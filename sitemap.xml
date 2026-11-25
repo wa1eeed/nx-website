@@ -274,6 +274,22 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://nx.sa/en/legal/refunds/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nx.sa/en/legal/refunds/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nx.sa/ar/legal/refunds/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nx.sa/en/legal/refunds/"/>
+    <lastmod>2026-11-25</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nx.sa/ar/legal/refunds/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nx.sa/en/legal/refunds/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nx.sa/ar/legal/refunds/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nx.sa/en/legal/refunds/"/>
+    <lastmod>2026-11-25</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://nx.sa/ar/legal/affiliate-terms/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://nx.sa/en/legal/affiliate-terms/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://nx.sa/ar/legal/affiliate-terms/"/>
