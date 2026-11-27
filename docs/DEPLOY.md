@@ -89,9 +89,12 @@ If the logo changes, update `assets/images/logo.png` and re-run, then bump
 
 ## DNS / domains & TLS
 
-- **Server IP:** `187.124.218.110`. Both `nx.sa` and `www.nx.sa` A-records point
-  here. Other projects share the same Coolify host under their own subdomains
-  (e.g. `lam.nx.sa`) or independent domains (e.g. `bznss.one`).
+- **Server IP:** not recorded here — this repository is public, and publishing
+  the origin address would defeat the Cloudflare rollout below, whose whole point
+  is to keep it hidden. Read it from the Hostinger VPS panel or from Coolify when
+  you need it. Both `nx.sa` and `www.nx.sa` A-records point at it, and other
+  projects share the same Coolify host under their own subdomains or independent
+  domains.
 - **Primary/canonical host:** **nx.sa** (apex) — used in every `canonical`,
   `hreflang`, `og:url`, and `sitemap.xml`. Root `index.html` redirects to `/en/`
   or `/ar/` by browser language.
