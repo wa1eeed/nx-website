@@ -1,9 +1,46 @@
 # NX Solutions — TODO / Roadmap
 
 Prioritized backlog. `[ ]` open · `[~]` in progress · `[x]` done.
-Last updated: 2026-07-29.
+Last updated: 2026-11-27.
 
 ---
+
+## ⏳ Open from 2026-11-27 — needs the user, not code
+
+Three items that cannot be closed from this repo. Each is blocked on a decision
+or on someone outside it, so they are parked here rather than left in a chat log.
+
+- [ ] **Currency bug in the delivery platform — `logist.nx.sa` shows Iraqi dinar.**
+      The operations dashboard and the Demand Intelligence screens render amounts
+      as **د.ع** while the waybills render **﷼**. Root cause is visible in the
+      product repo: the core was seeded with Iraqi demo data (Baghdad / Basra /
+      Erbil couriers in `ShipmentsDemoSeeder.cs`), then Arabised for the Saudi
+      market, and the currency format stayed behind on some screens.
+      **Why it matters now:** the 77-second promo video published on
+      `/{ar,en}/solutions/delivery/` shows it, and so does any live demo given to
+      a Saudi client. The landing page itself is clean — it renders ﷼ everywhere,
+      because its screens were rebuilt in HTML rather than screenshotted.
+      **To close:** fix the formatting in the platform, re-export the promo, then
+      drop the new file at `assets/video/delivery-tour.mp4` (same path, no markup
+      change) and refresh the poster from a frame of the new cut.
+
+- [ ] **Decide whether `/affiliate/` should be indexed.** `/ar/affiliate/` and
+      `/en/affiliate/` are public landing pages with **no `noindex`**, but they are
+      **not listed in `sitemap.xml`** — so they can be crawled if found, yet are
+      not advertised. That is an accidental middle state, not a decision.
+      **Two clean options:** add both to the sitemap so the partner program is
+      discoverable, or add `noindex` to keep it genuinely unlisted.
+      The portal / login / admin pages under `/affiliate/*` already carry
+      `noindex` correctly and must stay out of the sitemap either way.
+
+- [ ] **Ask the payments provider to re-run their scan.** Their technical team
+      raised a finding about an exposed management interface. It was remediated at
+      the VPS firewall on **2026-11-27** and the rule was verified as live.
+      **The finding does not close in their records until they re-scan** — nothing
+      on our side can close it, so the only remaining action is to ask them.
+      Follow-up hardening items from that review are deliberately **not listed
+      here: this repository is public.** They are tracked with the user directly.
+
 
 ## 🤝 Affiliate / NX Partners program (in progress)
 
