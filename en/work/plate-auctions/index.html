@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<!--
+  NX Solutions · nx.sa — the technology partner for digital transformation.
+  Engineered in Riyadh: investable, compliant, built to scale.
+  Liked what you saw under the hood? We're hiring → hello@nx.sa
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-W6KJDFJJ');</script>
+<!-- End Google Tag Manager -->
+
+<title>Plate Trading Marketplace — vehicle plate auctions | NX Solutions</title>
+<meta name="description" content="Case study: a marketplace for distinctive vehicle plates with three ways to sell — auction, fixed price and sealed offers — with wallet-held deposits, a secret reserve, auto-extension, and funds held until ownership transfers through Absher.">
+<link rel="canonical" href="https://nx.sa/en/work/plate-auctions/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/nx.css?v=139">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon.png?v=119">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png?v=119">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#136B7E">
+<link rel="alternate" hreflang="en" href="https://nx.sa/en/work/plate-auctions/">
+<link rel="alternate" hreflang="ar" href="https://nx.sa/ar/work/plate-auctions/">
+<link rel="alternate" hreflang="x-default" href="https://nx.sa/en/work/plate-auctions/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://nx.sa/en/work/plate-auctions/">
+<meta property="og:title" content="Plate Trading Marketplace — vehicle plate auctions | NX Solutions">
+<meta property="og:description" content="Case study: a marketplace for distinctive vehicle plates with three ways to sell — auction, fixed price and sealed offers — with wallet-held deposits, a secret reserve, auto-extension, and funds held until ownership transfers through Absher.">
+<meta property="og:image" content="https://nx.sa/assets/images/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Plate Trading Marketplace — vehicle plate auctions | NX Solutions">
+<meta name="twitter:description" content="Case study: a marketplace for distinctive vehicle plates with three ways to sell — auction, fixed price and sealed offers — with wallet-held deposits, a secret reserve, auto-extension, and funds held until ownership transfers through Absher.">
+<meta name="twitter:image" content="https://nx.sa/assets/images/og-cover.png">
+<style>
+/* ══ دراسة حالة: سوق تداول اللوحات — عرض المميزات بلقطات فعلية ══ */
+.pa{--pa-g:#0E7C4A;--pa-g2:#13A862;--pa-ink:#0A1A2F;--pa-sand:#F7F3EA;
+  --pa-ease:cubic-bezier(.22,1,.36,1)}
+
+/* ── ثلاث طرق للبيع: كل طريقة ببانر المنصّة الفعلي ── */
+.pa-ways{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:1.9rem}
+.pa-way{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  display:flex;flex-direction:column;transition:transform .35s var(--pa-ease),box-shadow .35s var(--pa-ease)}
+.pa-way:hover{transform:translateY(-5px);box-shadow:0 26px 48px -28px rgba(10,26,47,.4)}
+.pa-way img{display:block;inline-size:100%;block-size:auto}
+.pa-way-b{padding:18px 20px 20px}
+.pa-way h4{font-size:1.06rem;font-weight:800;margin-bottom:.45rem;color:var(--pa-ink)}
+.pa-way p{font-size:.9rem;line-height:1.75;color:var(--muted);margin:0}
+.pa-way .tag{display:inline-flex;align-items:center;gap:.35rem;font-size:.7rem;font-weight:800;
+  padding:.24rem .6rem;border-radius:7px;background:#E7F5EE;color:var(--pa-g);margin-bottom:.6rem}
+
+/* ── صفوف المميزات: شرح + لقطة فعلية ── */
+.pa-row{display:grid;grid-template-columns:.9fr 1.25fr;gap:40px;align-items:center;margin-top:3.2rem}
+.pa-row.flip>.pa-txt{order:2}
+.pa-txt h3{font-size:1.42rem;font-weight:800;line-height:1.4;margin-bottom:.7rem;color:var(--pa-ink)}
+.pa-txt p{font-size:.97rem;line-height:1.85;color:var(--muted);margin:0 0 1rem}
+.pa-marks{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:0}
+.pa-marks li{font-size:.76rem;font-weight:700;color:var(--pa-g);background:#EAF6F0;
+  border:1px solid #CFE8DC;border-radius:8px;padding:.33rem .66rem}
+
+/* إطار متصفّح حول كل لقطة */
+.pa-fr{border-radius:14px;overflow:hidden;background:#fff;border:1px solid #DDE4EC;
+  box-shadow:0 30px 60px -30px rgba(10,26,47,.45);transition:transform .4s var(--pa-ease)}
+.pa-row:hover .pa-fr{transform:translateY(-4px)}
+.pa-fr-bar{display:flex;align-items:center;gap:.4rem;padding:.5rem .75rem;background:#F2F5F9;
+  border-bottom:1px solid #E2E8F0}
+.pa-fr-bar i{inline-size:8px;block-size:8px;border-radius:50%;background:#CBD5E1;flex:none}
+.pa-fr-bar .lb{font-size:.72rem;font-weight:700;color:#5B6B7F}
+.pa-fr-bar .ur{margin-inline-start:auto;font-family:var(--mono,monospace);font-size:.68rem;
+  color:#8B9AAC;direction:ltr}
+.pa-fr img{display:block;inline-size:100%;block-size:auto}
+
+/* ── شريط القصص ── */
+.pa-stories{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:1.9rem}
+.pa-st{position:relative;border-radius:20px;overflow:hidden;background:#111;
+  box-shadow:0 22px 44px -26px rgba(10,26,47,.5);transition:transform .4s var(--pa-ease)}
+.pa-st::before{content:"";position:absolute;inset-block-start:9px;inset-inline:9px;block-size:2.5px;
+  border-radius:2px;background:rgba(255,255,255,.35);z-index:2}
+.pa-st::after{content:"";position:absolute;inset-block-start:9px;inset-inline-start:9px;block-size:2.5px;
+  inline-size:34%;border-radius:2px;background:#fff;z-index:3}
+.pa-st img{display:block;inline-size:100%;block-size:auto}
+.pa-st:hover{transform:translateY(-6px) scale(1.02)}
+.pa-st b{position:absolute;inset-block-end:0;inset-inline:0;padding:28px 12px 12px;
+  font-size:.76rem;font-weight:700;color:#fff;line-height:1.5;
+  background:linear-gradient(180deg,transparent,rgba(8,18,14,.86))}
+
+/* ── لوحة حيّة داكنة ── */
+.pa-live{background:linear-gradient(162deg,#07261A,#0C3F2A 55%,#082D1F);border-radius:22px;
+  padding:34px;color:#DCEFE4;position:relative;overflow:hidden}
+.pa-live::before{content:"";position:absolute;inset-block-start:-40%;inset-inline-end:-10%;
+  inline-size:60%;block-size:160%;border-radius:50%;
+  background:radial-gradient(circle,rgba(19,168,98,.26),transparent 62%)}
+.pa-live-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:34px;align-items:center;position:relative}
+.pa-live h3{font-size:1.5rem;font-weight:800;color:#fff;line-height:1.45;margin-bottom:.7rem}
+.pa-live p{font-size:.95rem;line-height:1.85;color:#A8CBB9;margin:0 0 1.1rem}
+.pa-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pa-kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;
+  padding:12px 14px}
+.pa-kpi b{display:block;font-size:1.15rem;font-weight:800;color:#fff;line-height:1.3}
+.pa-kpi span{display:block;font-size:.72rem;color:#8FBBA4;margin-top:.15rem}
+
+@media(max-width:980px){
+  .pa-ways{grid-template-columns:1fr}
+  .pa-row,.pa-live-grid{grid-template-columns:1fr;gap:24px}
+  .pa-row.flip>.pa-txt{order:0}
+  .pa-stories{grid-template-columns:repeat(3,1fr)}
+  .pa-live{padding:24px}
+}
+@media(max-width:620px){
+  .pa-stories{grid-template-columns:repeat(2,1fr)}
+  .pa-kpis{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .pa-way,.pa-fr,.pa-st{transition:none}
+  .pa-way:hover,.pa-row:hover .pa-fr,.pa-st:hover{transform:none}
+}
+</style>
+</head>
+<body class="p-work">
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W6KJDFJJ"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<nav class="bar" id="bar">
+  <div class="wrap bar-in">
+    <a href="/en/" class="logo"><img src="/assets/images/logo.png" alt="NX Solutions" class="logo-img" width="132" height="40"></a>
+    <div class="nav-drawer">
+      <div class="nav-links">
+        <a href="/en/#services"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="nt">Services</span></a>
+        <a href="/en/#sectors"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/></svg></span><span class="nt">Sectors</span></a>
+        <a href="/en/solutions/"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg></span><span class="nt">Solutions</span></a>
+        <a href="/en/solutions/commerce/"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-6 9 6v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 21V12h6v9"/></svg></span><span class="nt">Smart Commerce</span></a>
+        <a href="/en/work/" class="active"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></span><span class="nt">Work</span></a>
+        <a href="/en/#why"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.6L20 9.3l-4.2 3.9 1.1 5.8L12 16.9 7.1 19l1.1-5.8L4 9.3l5.6-.7z"/></svg></span><span class="nt">Why NX</span></a>
+        <a href="/en/contact/"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg></span><span class="nt">Contact</span></a>
+      </div>
+      <div class="nav-cta">
+        <span class="lang" onclick="location.href='/ar/work/plate-auctions/'">العربية</span>
+        <a href="/en/#contact" class="btn btn-primary">Start a project
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+    <button class="burger" type="button" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<header class="phero">
+  <div class="wrap">
+    <div class="crumb rv in"><a href="/en/">Home</a> / <a href="/en/work/">Our work</a> / Plate Trading Marketplace</div>
+    <div class="phero-grid">
+      <div class="rv in">
+        <h1>Plate Trading Marketplace <span class="g">an auction and sale marketplace for distinctive vehicle plates, with deposits, wallets and funds held until ownership transfers</span></h1>
+        <p class="lede">Three ways to sell in one marketplace — timed auctions, direct fixed-price sale, and sealed offers — with a secret reserve price, a deposit held from the bidder's wallet, automatic extension that stops last-second sniping, and funds held in escrow until the plate transfers through Absher and the platform verifies it.</p>
+        <div class="hero-actions" style="margin-top:1.6rem">
+          <a href="/en/#contact" class="btn btn-primary">Start a project like this <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+      <div class="rv in">
+        <div class="deck sdeck" data-deck="3400">
+          <div class="deck-stage"><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">The marketplace</span><span class="u">mazad.payone.one</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-hero.png?v=119" alt="The marketplace" loading="lazy" decoding="async"></div></div><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">Auction page</span><span class="u">mazad.payone.one</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-bid.png?v=119" alt="Auction page" loading="lazy" decoding="async"></div></div><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">Browse and filter</span><span class="u">mazad.payone.one</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-browse.png?v=119" alt="Browse and filter" loading="lazy" decoding="async"></div></div></div><div class="deck-fx" style="--fx:#13A862"><div class="dfx-note" style="--i:0"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l7-7M9 9l6 6M13 5l6 6-3 3-6-6z"/></svg></span><div class="dfx-tx"><b>New bid</b><span>Plate JDA 3322</span></div><em>now</em></div><div class="dfx-note" style="--i:1"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span><div class="dfx-tx"><b>Deposit held</b><span>from the wallet</span></div><em>now</em></div><span class="dfx-live"><i></i>auctions live</span></div>
+          <div class="deck-prog"><i></i></div>
+          <div class="deck-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 7l5 5-5 5M5 12h14" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Swipe to browse the screens</div>
+        </div>
+      </div>
+    </div>
+    <div class="phero-stats rv in">
+      <div class="s"><b>Three ways to sell</b><span>Auction · fixed price · offers</span></div>
+      <div class="s"><b>Deposit and wallet</b><span>held on the first bid, returned at once</span></div>
+      <div class="s"><b>Transfer via Absher</b><span>your money held until it completes</span></div>
+    </div>
+  </div>
+</header><section class="sec" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="factbar rv">
+      <div class="f"><div class="k">Role</div><b>Design and build</b></div>
+      <div class="f"><div class="k">Sector</div><b>Marketplaces and auctions</b></div>
+      <div class="f"><div class="k">Type</div><b>Trading marketplace with auctions and escrow</b></div>
+      <div class="f"><div class="k">Platform</div><b>Web · iOS and Android apps</b></div>
+      <div class="f"><div class="k">Languages</div><b>Arabic, right to left</b></div>
+    </div>
+  </div>
+</section><section class="sec">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">How it works today</span><h2>How are distinctive plates traded today?</h2><p>A post in a WhatsApp group or on social media, a negotiation in private messages, and a bank transfer on trust — no contract, no guarantee, no record.</p></div>
+    <div class="mth rv">
+      <div class="mstep"><div class="mn">01</div><h5>Posted in a private group</h5></div>
+      <div class="mstep"><div class="mn">02</div><h5>Haggling with no stated price</h5></div>
+      <div class="mstep"><div class="mn">03</div><h5>Bids nobody can verify</h5></div>
+      <div class="mstep"><div class="mn">04</div><h5>A bank transfer on trust</h5></div>
+      <div class="mstep"><div class="mn">05</div><h5>No cover until the plate moves</h5></div>
+    </div>
+    <div class="rv" style="background:#fff4f2;border:1px solid #f6d9d2;border-radius:14px;padding:16px 20px;margin-top:18px;color:#a23b28;font-size:.95rem;font-weight:600">The result: a seller who cannot trust the buyer, a buyer who fears paying first, and a price that does not reflect the market.</div>
+  </div>
+</section><section class="sec pa" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">Three ways to sell</span><h2>The seller chooses how the plate sells.</h2><p>One account both buys and sells, and every plate is its own listing with whichever method suits it.</p></div>
+    <div class="pa-ways rv-stagger">
+      <div class="pa-way" style="--i:0"><img src="/assets/images/projects/plate-banner-auction.jpg?v=119" alt="Live auction" loading="lazy" decoding="async">
+        <div class="pa-way-b"><span class="tag">Auction</span>
+          <h4>Bid until the clock runs out</h4>
+          <p>One clock for everyone, and any bid in the closing minutes extends the auction automatically — so the plate is not sniped in its final seconds, and the highest bid wins rather than the fastest connection.</p></div>
+      </div>
+      <div class="pa-way" style="--i:1"><img src="/assets/images/projects/plate-banner-fixed.jpg?v=119" alt="Direct sale" loading="lazy" decoding="async">
+        <div class="pa-way-b"><span class="tag">Fixed price</span>
+          <h4>Buy it outright</h4>
+          <p>The seller sets a price and the buyer takes it immediately, with no auction to wait for. The plate is reserved and paid for within 48 hours, and the money is held until ownership transfers.</p></div>
+      </div>
+      <div class="pa-way" style="--i:2"><img src="/assets/images/projects/plate-banner-offers.jpg?v=119" alt="Sealed offers" loading="lazy" decoding="async">
+        <div class="pa-way-b"><span class="tag">Offers</span>
+          <h4>Name your price, the seller decides</h4>
+          <p>Each buyer sees only their own offer and never anyone else's, with one live offer per buyer per plate. The seller compares and picks.</p></div>
+      </div>
+    </div>
+  </div>
+</section><section class="sec pa" style="padding-top:0">
+  <div class="wrap">
+    <div class="pa-live rv">
+      <div class="pa-live-grid">
+        <div>
+          <h3>Everything in the auction is out in the open.</h3>
+          <p>The auction page shows the current price, the countdown and how much of the run has elapsed, the required deposit, and a bid ledger with every bid's time and amount — even a cancelled bid stays on the record, marked as cancelled.</p>
+          <div class="pa-kpis">
+            <div class="pa-kpi"><b>5 minutes</b><span>auto-extension on a late bid</span></div>
+            <div class="pa-kpi"><b>48 hours</b><span>for the winner to pay</span></div>
+            <div class="pa-kpi"><b>Secret</b><span>the reserve price, seen by nobody</span></div>
+          </div>
+        </div>
+        <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Auction page</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-bid.png?v=119" alt="Auction page and countdown" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </div>
+</section><section class="sec pa" id="screens" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">Inside the platform</span><h2>Every feature, with a real screen of it.</h2><p>The screens below are the running platform, not illustrations.</p></div>
+    <div class="pa-row rv"><div class="pa-txt"><h3>Find the plate you are after</h3><p>Filter by sale method, plate type, letter count and digit count, and sort by newest, ending soonest, highest price or most bids — with direct search by letters or numbers. Browsing is open without an account; registration is only needed to trade.</p><ul class="pa-marks"><li>Combined filters</li><li>Multiple sorts</li><li>Letter and digit search</li><li>Browse without signing up</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Market</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-browse.png?v=119" alt="Filtering plates in the market" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv flip"><div class="pa-txt"><h3>The deposit keeps bidders serious</h3><p>On the first bid, the deposit is held from the bidder's wallet, so only someone who can actually pay bids against you. It returns in full the moment they are outbid, and counts toward the price if they win.</p><ul class="pa-marks"><li>Held from the wallet</li><li>Returned instantly</li><li>Applied on winning</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Deposit guarantee</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-deposit.png?v=119" alt="The deposit guarantee" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv"><div class="pa-txt"><h3>You see every term before you bid</h3><p>Opening price, minimum increment, auto-extension window, required deposit, the winner's payment deadline, and the platform fee calculated on the current price — all laid out in one table on the plate's own page.</p><ul class="pa-marks"><li>Minimum increment</li><li>Auto-extension</li><li>Calculated fee</li><li>Listing number and date</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Auction terms</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-specs.png?v=119" alt="The auction terms table" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv flip"><div class="pa-txt"><h3>The money is held until the plate moves</h3><p>The buyer pays through the platform and the money stays there, out of the seller's reach. The seller transfers ownership through Absher and uploads the proof, the platform verifies it, and only then is the money released. The buyer can open a dispute at any point before release, which freezes it until the platform rules.</p><ul class="pa-marks"><li>Paid through the platform</li><li>Transfer via Absher</li><li>Verified before release</li><li>Dispute ticket</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Escrow</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-trust.png?v=119" alt="Funds held until ownership transfers" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv"><div class="pa-txt"><h3>The rules are written down for everyone</h3><p>A bid or an accepted offer is a binding commitment, nobody bids on their own listing, the closing time is the same for everyone regardless of device clocks, and a cancelled bid stays in the ledger marked as cancelled.</p><ul class="pa-marks"><li>Binding commitment</li><li>One shared clock</li><li>No self-bidding</li><li>Cancelled bids stay visible</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Trading rules</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-rules.png?v=119" alt="The published trading rules" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv flip"><div class="pa-txt"><h3>Every question answered on the auction page</h3><p>On the auction page itself: what the reserve price is and why it stays hidden, when the deposit is taken and when it returns, how the fee is calculated, and how to transfer the plate in Absher — so a bidder never leaves the page to ask.</p><ul class="pa-marks"><li>Pre-bid questions</li><li>Deposit and fee explained</li><li>Absher steps</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Auction FAQ</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-faq.png?v=119" alt="FAQ on the auction page" loading="lazy" decoding="async"></div></div>
+  </div>
+</section><section class="sec pa" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">Stories feature</span><h2>Story Mode — unlimited clips and ads.</h2><p>A Snapchat-style stories feature: clips and ad creatives publish with no cap on how many, and open full-screen above the market — teaching the sale methods, the deposit and the escrow, or promoting particular plates and auctions.</p></div>
+    <div class="pa-stories rv-stagger">
+      <div class="pa-st" style="--i:0"><img src="/assets/images/projects/plate-story-1.jpg?v=119" alt="The plate marketplace" loading="lazy" decoding="async"><b>The marketplace</b></div>
+      <div class="pa-st" style="--i:1"><img src="/assets/images/projects/plate-story-2.jpg?v=119" alt="Auction or fixed price" loading="lazy" decoding="async"><b>Auction or fixed price</b></div>
+      <div class="pa-st" style="--i:2"><img src="/assets/images/projects/plate-story-3.jpg?v=119" alt="Bid with confidence" loading="lazy" decoding="async"><b>Bid with confidence</b></div>
+      <div class="pa-st" style="--i:3"><img src="/assets/images/projects/plate-story-4.jpg?v=119" alt="Verified bidding" loading="lazy" decoding="async"><b>The deposit proves intent</b></div>
+      <div class="pa-st" style="--i:4"><img src="/assets/images/projects/plate-story-5.jpg?v=119" alt="Safe selling" loading="lazy" decoding="async"><b>Funds held until delivery</b></div>
+    </div>
+    <div class="pa-row rv" style="margin-top:2.6rem">
+      <div class="pa-txt">
+        <h3>How it looks on the home page</h3>
+        <p>Story circles sit above the market under “new today” — the same visual language visitors already know from social apps, used here to teach the rules of a market they have not traded in before.</p>
+        <ul class="pa-marks"><li>Five stories</li><li>Full-screen viewer</li><li>Above the market</li></ul>
+      </div>
+      <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Market stories</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-stories.png?v=119" alt="The market stories strip" loading="lazy" decoding="async"></div>
+    </div>
+  </div>
+</section><section class="sec">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">The plate's journey</span><h2>From listing the plate to the money landing.</h2><p>Seven steps, each with a state both sides can see.</p></div>
+    <div class="mth rv">
+      <div class="mstep"><div class="mn">01</div><h5>Add the plate as a draft</h5></div>
+      <div class="mstep"><div class="mn">02</div><h5>Choose the sale method</h5></div>
+      <div class="mstep"><div class="mn">03</div><h5>Publish and the clock starts</h5></div>
+      <div class="mstep"><div class="mn">04</div><h5>Bids against held deposits</h5></div>
+      <div class="mstep"><div class="mn">05</div><h5>Winner pays within 48 hours</h5></div>
+      <div class="mstep"><div class="mn">06</div><h5>Ownership moves via Absher</h5></div>
+      <div class="mstep"><div class="mn">07</div><h5>Verified, then paid to the wallet</h5></div>
+    </div>
+  </div>
+</section><section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">Platform modules</span><h2>Twelve modules working as one platform.</h2><p>From listing the plate to the money arriving — all in one place.</p></div>
+    <div class="deli rv"><div class="dcard"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></svg></div><h4>Market and search</h4><p>Letter and digit search with combined filters.</p></div><div class="dcard"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6zM11 7l6 6-6 6-3-3zM3 21h8"/></svg></div><h4>Auctions</h4><p>One clock, auto-extension and a bid ledger.</p></div><div class="dcard"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12V5a2 2 0 012-2h7l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg></div><h4>Fixed-price sale</h4><p>Instant purchase, reservation and a payment window.</p></div><div class="dcard"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg></div><h4>Sealed offers</h4><p>Sealed offers; each buyer sees only their own.</p></div><div class="dcard"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M16 11h5v4h-5a2 2 0 010-4z"/></svg></div><h4>Wallet</h4><p>Balance, held deposits and sale proceeds.</p></div><div class="dcard"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><h4>Deposits</h4><p>Held and released automatically with the bid.</p></div><div class="dcard"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h4>Escrow and payment</h4><p>Funds released only by the platform's decision.</p></div><div class="dcard"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h12M12 4l4 4-4 4M20 16H8M12 12l-4 4 4 4"/></svg></div><h4>Ownership transfer</h4><p>Absher transfer proof, uploaded and verified.</p></div><div class="dcard"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/></svg></div><h4>Reserve price</h4><p>Secret; only its status shows, met or not.</p></div><div class="dcard"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.4 7.2L4 21l1.8-5.6A8 8 0 1121 12z"/></svg></div><h4>Tickets and disputes</h4><p>A dispute freezes release until it is settled.</p></div><div class="dcard"><div class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 9.5l4 2.5-4 2.5z"/></svg></div><h4>Story Mode</h4><p>Unlimited clips and ads, full-screen.</p></div><div class="dcard"><div class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/><circle cx="17.5" cy="6" r="2.6"/></svg></div><h4>App and alerts</h4><p>Alerts when you are outbid or an auction nears its end.</p></div></div>
+  </div>
+</section><section class="sec pa" style="padding-top:0">
+  <div class="wrap">
+    <div class="pa-row rv flip">
+      <div class="pa-txt">
+        <h3>The mobile app — iOS and Android</h3>
+        <p>You get an alert the moment someone outbids you, or an auction you follow is about to close. Bid with one tap, and message the other side inside the app.</p>
+        <ul class="pa-marks"><li>Outbid alerts</li><li>One-tap bidding</li><li>In-deal chat</li><li>iOS · Android</li></ul>
+      </div>
+      <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">The app</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-app.png?v=119" alt="The marketplace app" loading="lazy" decoding="async"></div>
+    </div>
+  </div>
+</section><section class="sec" style="padding-top:0">
+  <div class="wrap rv">
+    <div class="cta">
+      <h2>Want an auction marketplace under your brand,<br>with deposits, escrow and wallets?</h2>
+      <p>We build it from scratch for whatever gets traded — plates, assets or equipment — with the rules your market needs.</p>
+      <div style="display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap">
+        <a href="/en/#contact" class="btn btn-primary">Start your project with NX <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="/en/solutions/plate-market/" class="btn btn-ghost">See it as a product</a>
+      </div>
+    </div>
+  </div>
+</section><section class="sec relband" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv" style="margin-bottom:32px"><span class="eyebrow">More work</span><h2 style="font-size:1.6rem">Other products we build and run</h2></div>
+    <div class="rel rv">
+      <a href="/en/work/nqlah/"><span class="rel-ava"><img src="/assets/images/projects/nqlah-desktop.png?v=119" alt="" loading="lazy" decoding="async"></span><span class="rn">↗</span><b>Nqlah</b><span>A logistics marketplace with live tracking and escrow.</span></a>
+      <a href="/en/work/nx-logistic/"><span class="rel-ava"><img src="/assets/images/projects/lam-dashboard-en.png?v=119" alt="" loading="lazy" decoding="async"></span><span class="rn">↗</span><b>NX Logistic</b><span>Fleet, asset and operations management.</span></a>
+      <a href="/en/work/ibp/"><span class="rel-ava"><img src="/assets/images/projects/ibp-dashboard-en.png?v=119" alt="" loading="lazy" decoding="async"></span><span class="rn">↗</span><b>IBP · Insurance</b><span>A full platform for insurance brokerages.</span></a>
+      <a href="/en/work/"><span class="rel-ava all"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="rn">→</span><b>All work</b><span>Browse everything we build.</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="fb">
+        <a href="/en/" class="logo"><img src="/assets/images/logo.png" alt="NX Solutions" class="logo-img" width="132" height="40"></a>
+        <p>The technology partner for the digital transformation of enterprises and companies, from first build to scale.</p>
+        <div class="seals"><span>TGA</span><span>NCA ECC 1.0</span><span>PDPL</span><span>PCI-DSS</span></div>
+      </div>
+      <div class="foot-cols">
+        <div class="fc"><b>Services</b>
+          <a href="/en/services/launch/">NX Launch</a>
+          <a href="/en/services/grow/">NX Grow</a>
+          <a href="/en/services/automation360/">NX 360</a>
+          <a href="/en/services/connect/">NX Connect</a>
+          <a href="/en/services/scale/">NX Scale</a>
+        </div>
+        <div class="fc"><b>Company</b>
+          <a href="/en/solutions/commerce/">Smart Commerce</a>
+          <a href="/en/work/">Our Work</a>
+          <a href="/en/#sectors">Sectors</a>
+        <a href="/en/#why">Why NX</a>
+          <a href="/en/contact/">Contact</a>
+        </div>
+                <div class="fc"><b>Partnerships</b>
+          <a href="/en/affiliate/">Affiliate Program</a>
+          <a href="/en/legal/affiliate-terms/">Program Terms</a>
+        </div>
+        <div class="fc"><b>Policies &amp; Compliance</b>
+          <a href="/en/legal/privacy/">Privacy (PDPL)</a>
+          <a href="/en/legal/terms/">Terms</a>
+          <a href="/en/legal/refunds/">Refund Policy</a>
+          <a href="/en/legal/sla/">SLA</a>
+        </div>
+      </div>
+    </div>
+    <div class="copy"><span>© 2025 NX Solutions, Riyadh, Kingdom of Saudi Arabia.</span><span class="mono">CR 7053481185 · Licensed Saudi LLC</span></div>
+  </div>
+</footer>
+
+<script src="/assets/js/nx.js?v=139" defer></script>
+<!-- Zoho Desk feedback widget initialiser -->
+<script src="https://desk.zoho.sa/portal/api/feedbackwidget/13864000000213003?orgId=150001325171&displayType=iframe"></script>
+<script src="/assets/js/nx-zoho.js?v=119" defer></script>
+</body>
+</html>

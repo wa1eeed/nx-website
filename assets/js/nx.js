@@ -302,6 +302,24 @@
     };
     // rich in-page "story": a project's animated screen + a 2-column spec sheet
     const PROJECTS = {
+      plateauctions: {
+        prefix: 'plate', shots: ['hero','bid','browse','specs'], url: 'mazad.payone.one',
+        visitUrl: 'https://mazad.payone.one/', isLive: true,
+        ar: { title: 'سوق تداول اللوحات', live: 'مباشر', head: 'كل ما تفعله المنصّة',
+          groups: [
+            ['طرق البيع', ['مزاد بمزايدات','بيع بسعر مباشر','استقبال سوم','سعر احتياطي سرّي']],
+            ['ضمان المال', ['عربون من المحفظة','مبلغ أمانة حتى النقل','تذكرة اعتراض','تحقّق قبل التحويل']],
+            ['قواعد المزاد', ['تمديد تلقائي','توقيت موحّد','كشف مزايدات','حدّ أدنى للزيادة']],
+            ['المنصّة', ['ويب','تطبيق iOS و Android','تنبيهات فورية','قصص السوق']]
+          ], visit: 'زيارة ومشاهدة المشروع', full: 'دراسة الحالة الكاملة', start: 'ابدأ مشروعاً مماثلاً', casePath: '/ar/work/plate-auctions/' },
+        en: { title: 'Plate Trading Marketplace', live: 'Live', head: 'Everything the platform does',
+          groups: [
+            ['Ways to sell', ['Timed auction','Fixed price','Sealed offers','Secret reserve']],
+            ['Money safety', ['Wallet-held deposit','Funds held to transfer','Dispute ticket','Verified before release']],
+            ['Auction rules', ['Auto-extension','One shared clock','Public bid ledger','Minimum increment']],
+            ['Platform', ['Web','iOS and Android apps','Instant alerts','Market stories']]
+          ], visit: 'Visit the live product', full: 'Full case study', start: 'Start a project like this', casePath: '/en/work/plate-auctions/' }
+      },
       ibp: {
         prefix: 'ibp', shots: ['dashboard','clients','requests','claims'], url: 'ibp.payone.one',
         visitUrl: 'https://ibp.payone.one/', isLive: true,

@@ -16,6 +16,7 @@ def load(name):
 DATA = {'ar': load('data'), 'en': load('data_en')}
 spec = importlib.util.spec_from_file_location('build', HERE / 'build.py')
 build = importlib.util.module_from_spec(spec); spec.loader.exec_module(build)
+cardui = load('cardui')          # the little live screen at the top of each card
 
 ICON = {'marketplace': 'shop', 'pay-for-saas': 'link', 'services': 'bolt',
         'booking': 'cal', 'payouts': 'bank', 'affiliate': 'split',
@@ -37,6 +38,7 @@ def cards(lang):
         go = 'استعرض الحل' if lang == 'ar' else 'Explore the solution'
         out.append(
             f'<a class="plat-card" href="{href}">'
+            f'{cardui.ui(d["slug"], lang)}'
             f'<div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
             f'stroke-linecap="round" stroke-linejoin="round">{build.ICONS[ICON[d["slug"]]]}</svg></div>'
             f'<h3>{d["kicker"]}</h3><p>{lede}</p>'

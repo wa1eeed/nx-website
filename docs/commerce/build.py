@@ -10,7 +10,10 @@ is written there as a PENDING marker, which this script refuses to ship silently
 it counts them and prints the total, so a half-transcribed page can never look
 finished.
 """
-import pathlib, re, importlib.util
+import pathlib, re, importlib.util, html as _html
+
+_fq = importlib.util.spec_from_file_location('cx_faq', pathlib.Path(__file__).parent / 'faq.py')
+FQ = importlib.util.module_from_spec(_fq); _fq.loader.exec_module(FQ)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]   # docs/commerce/ -> repo root
 HERE = pathlib.Path(__file__).parent
@@ -82,8 +85,47 @@ def jsonld(d, lang, url):
              {"@type": "ListItem", "position": i, "name": n, "item": u}
              for i, (n, u) in enumerate(crumbs, 1)]},
     ]
+    _f = faq_schema(d, lang)
+    if _f:
+        graph.append(_f)
     return '\n'.join('<script type="application/ld+json">%s</script>'
                      % json.dumps(g, ensure_ascii=False, separators=(',', ':')) for g in graph)
+
+
+
+def faq(d, lang):
+    """قسم الأسئلة الشائعة — ظاهر للزائر، ومنه تُشتقّ سكيما FAQPage.
+
+    محرّكات الإجابة تقتبس ما تحت سؤال يطابق صيغة الباحث، فوجود السؤال نصًّا
+    على الصفحة شرط لاقتباسه. و<details> يجعله مقروءًا للزاحف وموجزًا للزائر."""
+    items = FQ.FAQ.get(lang, {}).get(d.get('slug', ''), [])
+    if not items:
+        return ''
+    head = {'ar': 'أسئلة شائعة', 'en': 'Common questions'}[lang]
+    qs = ''.join(
+        f'<details class="cx-q"{" open" if i == 0 else ""}>'
+        f'<summary>{q}</summary><p>{a}</p></details>'
+        for i, (q, a) in enumerate(items))
+    return f"""
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv"><h2 style="font-size:clamp(1.4rem,2.8vw,1.9rem)">{head}</h2></div>
+    <div class="cx-faq rv">{qs}</div>
+  </div>
+</section>
+"""
+
+
+def faq_schema(d, lang):
+    """FAQPage مبنيّ من نفس القائمة التي رُسمت على الصفحة — فلا تفترقان."""
+    import json
+    items = FQ.FAQ.get(lang, {}).get(d.get('slug', ''), [])
+    if not items:
+        return None
+    return {"@context": "https://schema.org", "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": q,
+                            "acceptedAnswer": {"@type": "Answer", "text": a}}
+                           for q, a in items]}
 
 
 def related(d, lang):
@@ -659,6 +701,7 @@ def page(d, _ver, lang='ar'):
   </div>
 </section>
 
+{faq(d, lang)}
 {related(d, lang)}
 
 <section class="sec" style="padding-top:0">
@@ -743,6 +786,8 @@ def hub(_ver, lang='ar'):
     <div class="cx-caps cx-cat rv">{cat}</div>
   </div>
 </section>
+
+{faq({'slug': ''}, lang)}
 
 <section class="sec" style="padding-top:0">
   <div class="wrap">

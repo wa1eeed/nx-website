@@ -10,15 +10,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-W6KJDFJJ');</script>
 <!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Our Digital Products | NX Solutions</title>
-<meta name="description" content="NX's own ready-to-use platforms and digital systems — coming soon. For our industry expertise, explore our sectors.">
+<title>Ready Digital Platforms and Systems | NX Solutions</title>
+<meta name="description" content="Ready-to-run platforms from NX, launched under your brand: plate auctions, parcel delivery, and ten commerce solutions for marketplaces, payments and payouts.">
 <link rel="canonical" href="https://nx.sa/en/solutions/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/nx.css?v=139">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon.png?v=118">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png?v=118">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon.png?v=119">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png?v=119">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#136B7E">
 <link rel="alternate" hreflang="en" href="https://nx.sa/en/solutions/">
@@ -26,13 +26,195 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="alternate" hreflang="x-default" href="https://nx.sa/en/solutions/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nx.sa/en/solutions/">
-<meta property="og:title" content="Our Digital Products | NX Solutions">
-<meta property="og:description" content="NX's own ready-to-use platforms and digital systems — coming soon. For our industry expertise, explore our sectors.">
+<meta property="og:title" content="Ready Digital Platforms and Systems | NX Solutions">
+<meta property="og:description" content="Ready-to-run platforms from NX, launched under your brand: plate auctions, parcel delivery, and ten commerce solutions for marketplaces, payments and payouts.">
 <meta property="og:image" content="https://nx.sa/assets/images/og-cover.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Our Digital Products | NX Solutions">
-<meta name="twitter:description" content="NX's own ready-to-use platforms and digital systems — coming soon. For our industry expertise, explore our sectors.">
+<meta name="twitter:title" content="Ready Digital Platforms and Systems | NX Solutions">
+<meta name="twitter:description" content="Ready-to-run platforms from NX, launched under your brand: plate auctions, parcel delivery, and ten commerce solutions for marketplaces, payments and payouts.">
 <meta name="twitter:image" content="https://nx.sa/assets/images/og-cover.png">
+<style id="pcui">
+/* ══ لابتوب على طرف الكرت، النظام داخل شاشته، والإشعارات تطير حوله ══
+   المسرح داكن كي تتوهّج الشاشة · الكلمات في الإشعارات لا داخل الشاشة
+   (٧ بكسل لا تُقرأ) · كل الحركة تبدأ عند الظهور وتسكن مع تقليل الحركة. */
+.plat-card .pc-ui{position:relative;display:block;margin:-30px -28px 1.05rem;
+  block-size:152px;overflow:hidden;
+  background:linear-gradient(158deg,#0C1D33 0%,#143257 58%,#0E2745 100%);
+  border-bottom:1px solid var(--line);--u-ease:cubic-bezier(.22,1,.36,1)}
+
+/* توهّج خلف اللابتوب */
+.pc-ui::before{content:"";position:absolute;inset-block-start:-30%;inset-inline-end:-10%;
+  inline-size:70%;block-size:150%;border-radius:50%;
+  background:radial-gradient(circle,rgba(91,163,223,.3),transparent 62%);
+  opacity:.75;transition:opacity .45s var(--u-ease)}
+.plat-card:hover .pc-ui::before{opacity:1}
+
+/* ── اللابتوب: مثبّت على الطرف ومقصوص بحافة الكرت ── */
+.pc-ui .lap{position:absolute;inset-block-start:15px;inset-inline-end:-34px;inline-size:200px;
+  transform:perspective(680px) rotateY(-14deg) rotateX(5deg);transform-origin:100% 50%;
+  transition:transform .5s var(--u-ease)}
+html[dir="rtl"] .pc-ui .lap{transform:perspective(680px) rotateY(14deg) rotateX(5deg);
+  transform-origin:0 50%}
+.plat-card:hover .pc-ui .lap{transform:perspective(680px) rotateY(-7deg) rotateX(2deg) translateY(-5px)}
+html[dir="rtl"] .plat-card:hover .pc-ui .lap{transform:perspective(680px) rotateY(7deg) rotateX(2deg) translateY(-5px)}
+
+.pc-ui .lap-scr{display:block;border:3px solid #2B3F5A;border-radius:7px 7px 2px 2px;
+  background:#0A1626;padding:3px;box-shadow:0 18px 34px -14px rgba(0,0,0,.75)}
+.pc-ui .scr{display:block;aspect-ratio:16/10;background:#F6F9FC;border-radius:3px;overflow:hidden;
+  position:relative}
+.pc-ui .lap-base{display:block;block-size:5px;inline-size:116%;margin-inline-start:-8%;
+  border-radius:0 0 7px 7px;background:linear-gradient(180deg,#C9D4E1,#8E9DB1);
+  box-shadow:0 7px 12px -7px rgba(0,0,0,.6)}
+.pc-ui .lap-base::after{content:"";display:block;inline-size:22%;block-size:2px;margin:1px auto 0;
+  border-radius:2px;background:rgba(10,22,38,.3)}
+
+/* ── داخل الشاشة: نظام مصغّر حقيقي ──
+   يُرسم بمقاس ٤٨٠×٣٠٠ بخطّ مقروء ثم يُصغَّر إلى مقاس الشاشة،
+   تمامًا كما تبدو لقطة شاشة حقيقية مصغّرة — لا أشكال مجرّدة. */
+.pc-ui .ux{position:absolute;left:0;top:0;width:480px;height:300px;
+  transform:scale(.3917);transform-origin:left top;      /* ١٨٨ ÷ ٤٨٠ */
+  background:#F6F9FC;display:flex;flex-direction:column;font-family:var(--sans);
+  text-align:start}
+
+/* الشريط العلوي */
+.pc-ui .ux-top{flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;height:34px;
+  background:#fff;border-bottom:1px solid #E3EAF2}
+.pc-ui .ux-logo{width:38px;height:11px;border-radius:3px;flex:none;
+  background:linear-gradient(90deg,#144272,#2C74B3)}
+.pc-ui .ux-find{flex:1;height:19px;border-radius:5px;background:#F2F6FA;border:1px solid #E3EAF2;
+  display:flex;align-items:center;padding:0 8px;font-size:9px;color:#9AA9BC}
+.pc-ui .ux-av{width:16px;height:16px;border-radius:50%;flex:none;background:#CBD8E6}
+
+/* القائمة الجانبية */
+.pc-ui .ux-body{flex:1;display:flex;min-height:0}
+.pc-ui .ux-nav{width:96px;flex:none;background:#fff;border-inline-end:1px solid #E3EAF2;
+  padding:8px 7px;display:flex;flex-direction:column;gap:4px}
+.pc-ui .ux-nav span{display:flex;align-items:center;gap:6px;font-size:9.5px;color:#6B7D93;
+  padding:3.5px 5px;border-radius:4px;line-height:1.3;white-space:nowrap;overflow:hidden}
+.pc-ui .ux-nav span::before{content:"";width:7px;height:7px;border-radius:2px;background:#D6E0EB;flex:none}
+.pc-ui .ux-nav span.on{background:#EAF2FA;color:#144272;font-weight:700}
+.pc-ui .ux-nav span.on::before{background:#2C74B3}
+
+/* منطقة العمل */
+.pc-ui .ux-main{flex:1;padding:9px 10px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.pc-ui .ux-h{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;color:#13293F}
+.pc-ui .ux-h em{font-style:normal;font-size:8.5px;font-weight:600;color:#8395AA;margin-inline-start:auto}
+
+/* بطاقات مؤشرات */
+.pc-ui .ux-k{display:flex;gap:6px;flex:none}
+.pc-ui .ux-k>span{flex:1;background:#fff;border:1px solid #E6ECF4;border-radius:6px;padding:5px 7px;min-width:0}
+.pc-ui .ux-k em{display:block;font-style:normal;font-size:8px;color:#8395AA;line-height:1.5;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-ui .ux-k b{display:block;font-size:14px;font-weight:800;color:#102844;line-height:1.35}
+
+/* جدول */
+.pc-ui .ux-t{background:#fff;border:1px solid #E6ECF4;border-radius:6px;overflow:hidden;flex:1;min-height:0}
+.pc-ui .ux-th,.pc-ui .ux-tr{display:flex;align-items:center;gap:7px;padding:4.5px 8px}
+.pc-ui .ux-th{background:#F4F8FC;border-bottom:1px solid #E6ECF4;font-size:8px;color:#8395AA;font-weight:700}
+.pc-ui .ux-tr{border-bottom:1px solid #F2F6FA;font-size:9.5px;color:#22394F}
+.pc-ui .ux-tr:last-child{border-bottom:0}
+.pc-ui .ux-th>span,.pc-ui .ux-tr>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pc-ui .c1{flex:1.5}.pc-ui .c2{flex:1.2}.pc-ui .c3{flex:.9;text-align:end}
+.pc-ui .ux-tr b{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* وسوم الحالة */
+.pc-ui .ux-c{font-size:8px;font-weight:700;padding:1.5px 5px;border-radius:4px;flex:none;white-space:nowrap}
+.pc-ui .ux-c.ok{background:#E3F5ED;color:#14795B}
+.pc-ui .ux-c.go{background:#E6EFF9;color:#1C5A95}
+.pc-ui .ux-c.wait{background:#FBF0DC;color:#8A6410}
+.pc-ui .ux-c.bad{background:#FBE7E5;color:#A33F38}
+
+/* رسم أعمدة */
+.pc-ui .ux-ch{display:flex;align-items:flex-end;gap:5px;height:64px;background:#fff;
+  border:1px solid #E6ECF4;border-radius:6px;padding:8px}
+.pc-ui .ux-ch i{flex:1;height:0;border-radius:2px 2px 0 0;
+  background:linear-gradient(180deg,#5B9FD8,#1E5590);transition:height .85s var(--u-ease)}
+.pc-ui.on .ux-ch i{height:var(--h)}
+.pc-ui .ux-ch i.g{background:linear-gradient(180deg,#E0B84A,#B7902E)}
+.pc-ui.on .ux-ch i:nth-child(2){transition-delay:.07s}
+.pc-ui.on .ux-ch i:nth-child(3){transition-delay:.14s}
+.pc-ui.on .ux-ch i:nth-child(4){transition-delay:.21s}
+.pc-ui.on .ux-ch i:nth-child(5){transition-delay:.28s}
+.pc-ui.on .ux-ch i:nth-child(6){transition-delay:.35s}
+.pc-ui.on .ux-ch i:nth-child(7){transition-delay:.42s}
+
+/* شريط توزيع مبلغ */
+.pc-ui .ux-sp{display:flex;height:9px;border-radius:5px;overflow:hidden;background:#EDF2F8;gap:1.5px}
+.pc-ui .ux-sp i{width:0;transition:width 1s var(--u-ease)}
+.pc-ui.on .ux-sp i{width:var(--w)}
+.pc-ui .ux-sp i:nth-child(1){background:linear-gradient(90deg,#144272,#2C74B3)}
+.pc-ui .ux-sp i:nth-child(2){background:#7FB2E0}
+.pc-ui .ux-sp i:nth-child(3){background:#C9A13A}
+.pc-ui.on .ux-sp i:nth-child(2){transition-delay:.2s}
+.pc-ui.on .ux-sp i:nth-child(3){transition-delay:.4s}
+.pc-ui .ux-lg{display:flex;gap:9px;font-size:8px;color:#7D8EA2}
+.pc-ui .ux-lg span{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.pc-ui .ux-lg i{width:6px;height:6px;border-radius:2px;flex:none}
+.pc-ui .ux-lg span:nth-child(1) i{background:#1E5590}
+.pc-ui .ux-lg span:nth-child(2) i{background:#7FB2E0}
+.pc-ui .ux-lg span:nth-child(3) i{background:#C9A13A}
+
+/* تقويم أسبوعي */
+.pc-ui .ux-cal{background:#fff;border:1px solid #E6ECF4;border-radius:6px;padding:7px;flex:1;
+  display:grid;grid-template-columns:repeat(7,1fr);gap:3.5px;align-content:start}
+.pc-ui .ux-cal i{height:12px;border-radius:3px;background:#F0F4F9;transition:background .45s var(--u-ease)}
+.pc-ui .ux-cal i.d{background:#E2E9F2}
+.pc-ui.on .ux-cal i.f{background:#2C74B3;transition-delay:calc(var(--i,0)*65ms)}
+.pc-ui.on .ux-cal i.h{background:#C9A13A;transition-delay:calc(var(--i,0)*65ms)}
+
+/* قائمة خطوات */
+.pc-ui .ux-ck{display:flex;flex-direction:column;gap:5px;flex:1}
+.pc-ui .ux-ck span{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #E6ECF4;
+  border-radius:6px;padding:5.5px 8px;font-size:9.5px;color:#22394F;white-space:nowrap;overflow:hidden}
+.pc-ui .ux-ck span::before{content:"";width:11px;height:11px;border-radius:50%;flex:none;
+  border:1.5px solid #CBD8E6;transition:all .45s var(--u-ease)}
+.pc-ui.on .ux-ck span.f::before{background:#1C8C6A;border-color:#1C8C6A;
+  transition-delay:calc(var(--i,0)*140ms)}
+
+/* بطاقة اللوحة في المزاد */
+.pc-ui .ux-pl{background:#fff;border:1px solid #E6ECF4;border-radius:6px;padding:7px;
+  display:flex;align-items:center;gap:9px}
+.pc-ui .ux-pl img{width:118px;height:auto;flex:none}
+.pc-ui .ux-pl em{font-style:normal;font-size:8px;color:#8395AA;display:block;line-height:1.5}
+.pc-ui .ux-pl b{font-size:14px;font-weight:800;color:#102844;display:block;line-height:1.3}
+
+
+/* ── الإشعارات حول اللابتوب ── */
+.pc-ui .pc-nt{position:absolute;inset-inline-start:11px;display:inline-flex;align-items:center;gap:.28rem;
+  max-inline-size:60%;background:rgba(255,255,255,.97);color:#122339;border-radius:7px;
+  padding:.26rem .45rem;font-size:.555rem;font-weight:700;line-height:1.35;
+  box-shadow:0 10px 20px -9px rgba(0,0,0,.6);
+  opacity:0;transform:translateY(9px) scale(.95);pointer-events:none;z-index:2}
+.pc-ui .pc-nt::before{content:"";inline-size:5px;block-size:5px;border-radius:50%;flex:none;
+  background:#22A37C;box-shadow:0 0 0 2px rgba(34,163,124,.22)}
+.pc-ui .pc-nt.b::before{background:#2C74B3;box-shadow:0 0 0 2px rgba(44,116,179,.22)}
+.pc-ui .pc-nt.y::before{background:#D8A72C;box-shadow:0 0 0 2px rgba(216,167,44,.22)}
+.pc-ui .pc-nt:nth-of-type(1){inset-block-start:16px}
+.pc-ui .pc-nt:nth-of-type(2){inset-block-start:63px}
+.pc-ui .pc-nt:nth-of-type(3){inset-block-end:16px}
+.pc-ui.on .pc-nt{animation:nt-cyc 7.2s var(--u-ease) infinite;animation-delay:var(--d,0s)}
+@keyframes nt-cyc{
+  0%{opacity:0;transform:translateY(9px) scale(.95)}
+  5%{opacity:1;transform:none}
+  27%{opacity:1;transform:none}
+  33%{opacity:0;transform:translateY(-9px) scale(.97)}
+  100%{opacity:0;transform:translateY(-9px) scale(.97)}
+}
+
+@media(max-width:380px){.pc-ui .pc-nt{font-size:.53rem;max-inline-size:58%}}
+@media(prefers-reduced-motion:reduce){
+  .pc-ui.on .pc-nt{animation:none;opacity:1;transform:none}
+  .pc-ui .pc-nt:nth-of-type(2),.pc-ui .pc-nt:nth-of-type(3){display:none}
+  .pc-ui .lap,.plat-card:hover .pc-ui .lap{transition:none}
+  .pc-ui .s-split i,.pc-ui .s-cols i,.pc-ui .s-grid i,.pc-ui .s-row b{transition:none}
+  .pc-ui.on .s-split i,.pc-ui.on .s-cols i,.pc-ui.on .s-grid i.f,.pc-ui.on .s-grid i.h{transition-delay:0s}
+}
+</style>
+<!-- nx:schema -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"NX Solutions","url":"https://nx.sa/en/","logo":"https://nx.sa/assets/images/logo.png","areaServed":{"@type":"Country","name":"Saudi Arabia"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Our Digital Products","description":"NX's own ready-to-use platforms and digital systems — coming soon. For our industry expertise, explore our sectors.","url":"https://nx.sa/en/solutions/","inLanguage":"en","mainEntity":{"@type":"ItemList","numberOfItems":12,"itemListElement":[{"@type":"ListItem","position":1,"name":"Plate Auctions Platform","url":"https://nx.sa/en/solutions/plate-market/"},{"@type":"ListItem","position":2,"name":"Parcel Delivery Platform","url":"https://nx.sa/en/solutions/delivery/"},{"@type":"ListItem","position":3,"name":"NX Marketplace Engine","url":"https://nx.sa/en/solutions/commerce/marketplace/"},{"@type":"ListItem","position":4,"name":"NX Pay for SaaS","url":"https://nx.sa/en/solutions/commerce/pay-for-saas/"},{"@type":"ListItem","position":5,"name":"NX Services","url":"https://nx.sa/en/solutions/commerce/services/"},{"@type":"ListItem","position":6,"name":"NX Booking","url":"https://nx.sa/en/solutions/commerce/booking/"},{"@type":"ListItem","position":7,"name":"NX Payouts","url":"https://nx.sa/en/solutions/commerce/payouts/"},{"@type":"ListItem","position":8,"name":"NX Affiliate","url":"https://nx.sa/en/solutions/commerce/affiliate/"},{"@type":"ListItem","position":9,"name":"NX Franchise","url":"https://nx.sa/en/solutions/commerce/franchise/"},{"@type":"ListItem","position":10,"name":"NX Logistics Pay","url":"https://nx.sa/en/solutions/commerce/logistics-pay/"},{"@type":"ListItem","position":11,"name":"NX Experts","url":"https://nx.sa/en/solutions/commerce/experts/"},{"@type":"ListItem","position":12,"name":"NX Market Builder","url":"https://nx.sa/en/solutions/commerce/market-builder/"}]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nx.sa/en/"},{"@type":"ListItem","position":2,"name":"Solutions","item":"https://nx.sa/en/solutions/"}]}</script>
+<!-- /nx:schema -->
 </head>
 <body class="p-work">
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W6KJDFJJ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -62,19 +244,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <section class="sec" style="padding-top:0"><div class="wrap">
   <div class="plat-grid rv">
-    <a class="plat-card" href="/en/solutions/plate-market/"><span class="pc-shot"><img src="/assets/images/plate-market-plate.svg?v=118" alt="A premium plate — L U J 2030" width="930" height="200" loading="lazy" decoding="async"></span><div class="pc-ic pc-bare"><img src="/assets/images/stopwatch.svg?v=118" alt="" width="58" height="62" loading="lazy" decoding="async"></div><h3>Plate Auctions Platform</h3><p>A complete plate marketplace under your own name: live auctions, direct sale and sealed offers — with wallets, deposits and funds held until ownership transfers, plus a fifteen-screen admin console.</p><span class="pc-go">Explore the platform <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="plat-card" href="/en/solutions/delivery/"><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h12v10H1zM13 10h4.5l3.5 3.5V17h-8z"/><circle cx="5.5" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg></div><h3>Parcel Delivery Platform</h3><p>Run a full delivery company under your own name: orders, couriers, sorting hubs and line-haul between them, barcode scanning and 4×6 waybills, and cash-on-delivery collection and merchant settlement.</p><span class="pc-go">Explore the platform <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="plat-card" href="/en/solutions/plate-market/"><span class="pc-ui" data-ui="auction" aria-hidden="true"><span class="pc-nt b" style="--d:0.0s">New bid · SAR 186,400</span><span class="pc-nt y" style="--d:2.4s">18 bidders live</span><span class="pc-nt " style="--d:4.8s">Closes in 2:41</span><span class="lap"><span class="lap-scr"><span class="scr"><span class="ux"><span class="ux-top"><span class="ux-logo"></span><span class="ux-find">Search…</span><span class="ux-av"></span></span><span class="ux-body"><span class="ux-nav"><span class="on">Auctions</span><span class="">Direct sale</span><span class="">Offers</span><span class="">Wallet</span><span class="">Reports</span></span><span class="ux-main"><span class="ux-h">Live auction<em>ends 2:41</em></span><span class="ux-pl"><img src="/assets/images/plate-market-plate.svg?v=119" alt="" width="930" height="200" loading="lazy" decoding="async"><span><em>Top bid</em><b>186,400 SAR</b></span></span><span class="ux-t"><span class="ux-th"><span class="c1">Bidder</span><span class="c2">Time</span><span class="c3">Amount</span></span><span class="ux-tr"><span class="c1">F. Alghamdi</span><span class="c2">00:04</span><span class="c3"><b>186,400</b></span><span class="ux-c ok">Leading</span></span><span class="ux-tr"><span class="c1">M. Alotaibi</span><span class="c2">00:31</span><span class="c3"><b>184,900</b></span><span class="ux-c go">Bid</span></span><span class="ux-tr"><span class="c1">S. Alharbi</span><span class="c2">01:12</span><span class="c3"><b>181,000</b></span><span class="ux-c go">Bid</span></span><span class="ux-tr"><span class="c1">N. Alshammari</span><span class="c2">02:40</span><span class="c3"><b>178,500</b></span><span class="ux-c go">Bid</span></span></span></span></span></span></span></span><span class="lap-base"></span></span></span><div class="pc-ic pc-bare"><img src="/assets/images/stopwatch.svg?v=119" alt="" width="58" height="62" loading="lazy" decoding="async"></div><h3>Plate Auctions Platform</h3><p>A complete plate marketplace under your own name: live auctions, direct sale and sealed offers — with wallets, deposits and funds held until ownership transfers, plus a fifteen-screen admin console.</p><span class="pc-go">Explore the platform <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="plat-card" href="/en/solutions/delivery/"><span class="pc-ui" data-ui="track" aria-hidden="true"><span class="pc-nt b" style="--d:0.0s">New order · Riyan Perfumes</span><span class="pc-nt y" style="--d:2.4s">Scanned at Riyadh hub</span><span class="pc-nt " style="--d:4.8s">Delivered · SAR 608 collected</span><span class="lap"><span class="lap-scr"><span class="scr"><span class="ux"><span class="ux-top"><span class="ux-logo"></span><span class="ux-find">Search…</span><span class="ux-av"></span></span><span class="ux-body"><span class="ux-nav"><span class="on">Dashboard</span><span class="">Shipments</span><span class="">Couriers</span><span class="">Hubs</span><span class="">Collections</span></span><span class="ux-main"><span class="ux-k"><span><em>Orders today</em><b>248</b></span><span><em>Success</em><b>96%</b></span><span><em>In COD</em><b>31k</b></span></span><span class="ux-t"><span class="ux-th"><span class="c1">Tracking</span><span class="c2">To</span><span class="c3">COD</span></span><span class="ux-tr"><span class="c1">LX26000000831</span><span class="c2">Riyadh</span><span class="c3"><b>608</b></span><span class="ux-c ok">Delivered</span></span><span class="ux-tr"><span class="c1">LX26000001169</span><span class="c2">Dammam</span><span class="c3"><b>346</b></span><span class="ux-c go">With courier</span></span><span class="ux-tr"><span class="c1">LX26000000559</span><span class="c2">Jeddah</span><span class="c3">—</span><span class="ux-c wait">On shelf</span></span><span class="ux-tr"><span class="c1">LX26000000419</span><span class="c2">Dammam</span><span class="c3"><b>175</b></span><span class="ux-c bad">Attempt failed</span></span><span class="ux-tr"><span class="c1">LX26000000774</span><span class="c2">Abha</span><span class="c3">—</span><span class="ux-c go">In transit</span></span><span class="ux-tr"><span class="c1">LX26000000912</span><span class="c2">Riyadh</span><span class="c3"><b>130</b></span><span class="ux-c wait">Awaiting pickup</span></span></span></span></span></span></span></span><span class="lap-base"></span></span></span><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h12v10H1zM13 10h4.5l3.5 3.5V17h-8z"/><circle cx="5.5" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg></div><h3>Parcel Delivery Platform</h3><p>Run a full delivery company under your own name: orders, couriers, sorting hubs and line-haul between them, barcode scanning and 4×6 waybills, and cash-on-delivery collection and merchant settlement.</p><span class="pc-go">Explore the platform <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     <!-- commerce:start -->
-    <a class="plat-card" href="/en/solutions/commerce/marketplace/"><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-6 9 6v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 21V12h6v9"/></svg></div><h3>NX Marketplace Engine</h3><p>A multi-vendor marketplace, tailored to how you operate.</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="plat-card" href="/en/solutions/commerce/pay-for-saas/"><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg></div><h3>NX Pay for SaaS</h3><p>Add payments inside your product, and earn from every transaction</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="plat-card" href="/en/solutions/commerce/services/"><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><h3>NX Services</h3><p>A service marketplace customers trust, where money is captured after the job is done</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="plat-card" href="/en/solutions/commerce/booking/"><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><h3>NX Booking</h3><p>Booking infrastructure, with cancellation policies that apply themselves</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="plat-card" href="/en/solutions/commerce/payouts/"><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/></svg></div><h3>NX Payouts</h3><p>Driver earnings in their accounts, at the tap of a button</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="plat-card" href="/en/solutions/commerce/affiliate/"><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h5l3-5 3 10 3-5h4"/></svg></div><h3>NX Affiliate</h3><p>Store, affiliate and platform — every party gets their share the moment a sale happens</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="plat-card" href="/en/solutions/commerce/franchise/"><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.6L20 9.3l-4.2 3.9 1.1 5.8L12 16.9 7.1 19l1.1-5.8L4 9.3l5.6-.7z"/></svg></div><h3>NX Franchise</h3><p>All your branches under one payment umbrella, with royalties arriving automatically</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="plat-card" href="/en/solutions/commerce/logistics-pay/"><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="14" height="10" rx="1"/><path d="M15 9h4l3 3v4h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></div><h3>NX Logistics Pay</h3><p>Shipment value distributed across every party, the moment delivery is proven</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="plat-card" href="/en/solutions/commerce/experts/"><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/></svg></div><h3>NX Experts</h3><p>A marketplace for experts and creators, earning from subscriptions and transactions</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="plat-card" href="/en/solutions/commerce/market-builder/"><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg></div><h3>NX Market Builder</h3><p>Your own multi-vendor marketplace, built on a ready solution.</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="plat-card" href="/en/solutions/commerce/marketplace/"><span class="pc-ui" data-ui="split" aria-hidden="true"><span class="pc-nt b" style="--d:0.0s">Order #4812 · SAR 450</span><span class="pc-nt " style="--d:2.4s">Vendor SAR 378</span><span class="pc-nt y" style="--d:4.8s">Platform fee SAR 72</span><span class="lap"><span class="lap-scr"><span class="scr"><span class="ux"><span class="ux-top"><span class="ux-logo"></span><span class="ux-find">Search…</span><span class="ux-av"></span></span><span class="ux-body"><span class="ux-nav"><span class="on">Orders</span><span class="">Vendors</span><span class="">Products</span><span class="">Commissions</span><span class="">Settlements</span></span><span class="ux-main"><span class="ux-h">Order #4812<em>SAR 450</em></span><span class="ux-sp"><i style="--w:84%"></i><i style="--w:16%"></i></span><span class="ux-lg"><span><i></i>Vendor 378</span><span><i></i>Platform 72</span></span><span class="ux-t"><span class="ux-th"><span class="c1">Vendor</span><span class="c2">Items</span><span class="c3">Net</span></span><span class="ux-tr"><span class="c1">Anaqa Store</span><span class="c2">3</span><span class="c3"><b>246</b></span><span class="ux-c ok">Paid</span></span><span class="ux-tr"><span class="c1">Lamar Boutique</span><span class="c2">1</span><span class="c3"><b>132</b></span><span class="ux-c go">Settling</span></span><span class="ux-tr"><span class="c1">Riyadh Books</span><span class="c2">2</span><span class="c3"><b>98</b></span><span class="ux-c ok">Paid</span></span><span class="ux-tr"><span class="c1">Riyan Perfumes</span><span class="c2">1</span><span class="c3"><b>214</b></span><span class="ux-c ok">Paid</span></span><span class="ux-tr"><span class="c1">Khobar Fashion</span><span class="c2">4</span><span class="c3"><b>520</b></span><span class="ux-c wait">Awaiting ship</span></span></span></span></span></span></span></span><span class="lap-base"></span></span></span><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-6 9 6v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 21V12h6v9"/></svg></div><h3>NX Marketplace Engine</h3><p>A multi-vendor marketplace, tailored to how you operate.</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="plat-card" href="/en/solutions/commerce/pay-for-saas/"><span class="pc-ui" data-ui="cols" aria-hidden="true"><span class="pc-nt b" style="--d:0.0s">Payment inside your product</span><span class="pc-nt " style="--d:2.4s">SAR 1,200 captured</span><span class="pc-nt y" style="--d:4.8s">Your cut SAR 84</span><span class="lap"><span class="lap-scr"><span class="scr"><span class="ux"><span class="ux-top"><span class="ux-logo"></span><span class="ux-find">Search…</span><span class="ux-av"></span></span><span class="ux-body"><span class="ux-nav"><span class="on">Payments</span><span class="">API keys</span><span class="">Webhooks</span><span class="">Revenue</span><span class="">Reports</span></span><span class="ux-main"><span class="ux-k"><span><em>Today</em><b>314</b></span><span><em>Your cut</em><b>3,840</b></span></span><span class="ux-ch"><i style="--h:38%"></i><i style="--h:56%"></i><i style="--h:44%"></i><i style="--h:72%"></i><i class="g" style="--h:90%"></i><i style="--h:64%"></i><i style="--h:48%"></i></span><span class="ux-t"><span class="ux-th"><span class="c1">Payment</span><span class="c2">Account</span><span class="c3">Amount</span></span><span class="ux-tr"><span class="c1">pi_8f21c4</span><span class="c2">Sidra</span><span class="c3"><b>1,200</b></span><span class="ux-c ok">Succeeded</span></span><span class="ux-tr"><span class="c1">pi_8f21b7</span><span class="c2">Nuha</span><span class="c3"><b>340</b></span><span class="ux-c ok">Succeeded</span></span><span class="ux-tr"><span class="c1">pi_8f219e</span><span class="c2">Diyar</span><span class="c3"><b>890</b></span><span class="ux-c bad">Declined</span></span></span></span></span></span></span></span><span class="lap-base"></span></span></span><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg></div><h3>NX Pay for SaaS</h3><p>Add payments inside your product, and earn from every transaction</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="plat-card" href="/en/solutions/commerce/services/"><span class="pc-ui" data-ui="escrow" aria-hidden="true"><span class="pc-nt b" style="--d:0.0s">Service request #220</span><span class="pc-nt y" style="--d:2.4s">Funds held in escrow</span><span class="pc-nt " style="--d:4.8s">Released on completion</span><span class="lap"><span class="lap-scr"><span class="scr"><span class="ux"><span class="ux-top"><span class="ux-logo"></span><span class="ux-find">Search…</span><span class="ux-av"></span></span><span class="ux-body"><span class="ux-nav"><span class="on">Requests</span><span class="">Providers</span><span class="">Escrow</span><span class="">Disputes</span><span class="">Reports</span></span><span class="ux-main"><span class="ux-h">Held in escrow<em>9 open</em></span><span class="ux-t"><span class="ux-th"><span class="c1">Request</span><span class="c2">Provider</span><span class="c3">Amount</span></span><span class="ux-tr"><span class="c1">#220</span><span class="c2">Diyar Works</span><span class="c3"><b>1,450</b></span><span class="ux-c wait">Held</span></span><span class="ux-tr"><span class="c1">#218</span><span class="c2">Sidra Tech</span><span class="c3"><b>800</b></span><span class="ux-c ok">Released</span></span><span class="ux-tr"><span class="c1">#214</span><span class="c2">Nuha Est.</span><span class="c3"><b>620</b></span><span class="ux-c bad">Disputed</span></span><span class="ux-tr"><span class="c1">#211</span><span class="c2">Design Studio</span><span class="c3"><b>2,100</b></span><span class="ux-c wait">Held</span></span><span class="ux-tr"><span class="c1">#207</span><span class="c2">Gulf Maint.</span><span class="c3"><b>470</b></span><span class="ux-c ok">Released</span></span><span class="ux-tr"><span class="c1">#203</span><span class="c2">Landscaping</span><span class="c3"><b>1,300</b></span><span class="ux-c ok">Released</span></span></span></span></span></span></span></span><span class="lap-base"></span></span></span><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><h3>NX Services</h3><p>A service marketplace customers trust, where money is captured after the job is done</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="plat-card" href="/en/solutions/commerce/booking/"><span class="pc-ui" data-ui="cal" aria-hidden="true"><span class="pc-nt b" style="--d:0.0s">New booking · 7:30 pm</span><span class="pc-nt " style="--d:2.4s">Customer auto-confirmed</span><span class="pc-nt y" style="--d:4.8s">2 slots left today</span><span class="lap"><span class="lap-scr"><span class="scr"><span class="ux"><span class="ux-top"><span class="ux-logo"></span><span class="ux-find">Search…</span><span class="ux-av"></span></span><span class="ux-body"><span class="ux-nav"><span class="on">Calendar</span><span class="">Services</span><span class="">Staff</span><span class="">Cancellation</span><span class="">Customers</span></span><span class="ux-main"><span class="ux-h">Week of 27 Nov<em>6 booked</em></span><span class="ux-cal"><i class="d"></i><i class=""></i><i class="f" style="--i:0"></i><i class="f" style="--i:1"></i><i class=""></i><i class=""></i><i class=""></i><i class="d"></i><i class="f" style="--i:2"></i><i class=""></i><i class=""></i><i class="f" style="--i:3"></i><i class="h" style="--i:4"></i><i class=""></i><i class="d"></i><i class=""></i><i class="f" style="--i:5"></i><i class=""></i><i class=""></i><i class="f" style="--i:6"></i><i class=""></i><i class="d"></i><i class=""></i><i class=""></i><i class="f" style="--i:7"></i><i class=""></i><i class=""></i><i class=""></i></span><span class="ux-t"><span class="ux-th"><span class="c1">Slot</span><span class="c2">Customer</span><span class="c3">Amount</span></span><span class="ux-tr"><span class="c1">7:30 pm</span><span class="c2">R. Almutairi</span><span class="c3"><b>280</b></span><span class="ux-c ok">Confirmed</span></span><span class="ux-tr"><span class="c1">6:00 pm</span><span class="c2">D. Alfaisal</span><span class="c3"><b>280</b></span><span class="ux-c ok">Confirmed</span></span><span class="ux-tr"><span class="c1">4:15 pm</span><span class="c2">N. Alqahtani</span><span class="c3"><b>190</b></span><span class="ux-c go">Awaiting pay</span></span></span></span></span></span></span></span><span class="lap-base"></span></span></span><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><h3>NX Booking</h3><p>Booking infrastructure, with cancellation policies that apply themselves</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="plat-card" href="/en/solutions/commerce/payouts/"><span class="pc-ui" data-ui="payouts" aria-hidden="true"><span class="pc-nt b" style="--d:0.0s">Batch of 12 couriers</span><span class="pc-nt " style="--d:2.4s">Fahad Alghamdi SAR 1,240</span><span class="pc-nt y" style="--d:4.8s">Batch transferred</span><span class="lap"><span class="lap-scr"><span class="scr"><span class="ux"><span class="ux-top"><span class="ux-logo"></span><span class="ux-find">Search…</span><span class="ux-av"></span></span><span class="ux-body"><span class="ux-nav"><span class="on">Batches</span><span class="">Recipients</span><span class="">Bank accounts</span><span class="">History</span></span><span class="ux-main"><span class="ux-h">Today's batch<em>12 recipients</em></span><span class="ux-t"><span class="ux-th"><span class="c1">Recipient</span><span class="c2">IBAN</span><span class="c3">Amount</span></span><span class="ux-tr"><span class="c1">Fahad Alghamdi</span><span class="c2">••4721</span><span class="c3"><b>1,240</b></span><span class="ux-c ok">Sent</span></span><span class="ux-tr"><span class="c1">Noura Alqahtani</span><span class="c2">••9038</span><span class="c3"><b>860</b></span><span class="ux-c ok">Sent</span></span><span class="ux-tr"><span class="c1">Reem Almutairi</span><span class="c2">••1154</span><span class="c3"><b>630</b></span><span class="ux-c go">Sending</span></span><span class="ux-tr"><span class="c1">Nasser Alamri</span><span class="c2">••6280</span><span class="c3"><b>590</b></span><span class="ux-c ok">Sent</span></span><span class="ux-tr"><span class="c1">Sara Alzahrani</span><span class="c2">••3319</span><span class="c3"><b>440</b></span><span class="ux-c ok">Sent</span></span><span class="ux-tr"><span class="c1">Khaled Alsubaie</span><span class="c2">••7702</span><span class="c3"><b>310</b></span><span class="ux-c go">Sending</span></span></span></span></span></span></span></span><span class="lap-base"></span></span></span><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/></svg></div><h3>NX Payouts</h3><p>Driver earnings in their accounts, at the tap of a button</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="plat-card" href="/en/solutions/commerce/affiliate/"><span class="pc-ui" data-ui="split" aria-hidden="true"><span class="pc-nt b" style="--d:0.0s">Sale on a referral code · SAR 780</span><span class="pc-nt " style="--d:2.4s">Affiliate SAR 140</span><span class="pc-nt y" style="--d:4.8s">Merchant SAR 546</span><span class="lap"><span class="lap-scr"><span class="scr"><span class="ux"><span class="ux-top"><span class="ux-logo"></span><span class="ux-find">Search…</span><span class="ux-av"></span></span><span class="ux-body"><span class="ux-nav"><span class="on">Affiliates</span><span class="">Links</span><span class="">Commissions</span><span class="">Payouts</span><span class="">Reports</span></span><span class="ux-main"><span class="ux-h">Sale #9174<em>SAR 780</em></span><span class="ux-sp"><i style="--w:70%"></i><i style="--w:18%"></i><i style="--w:12%"></i></span><span class="ux-lg"><span><i></i>Merchant</span><span><i></i>Affiliate</span><span><i></i>Platform</span></span><span class="ux-t"><span class="ux-th"><span class="c1">Affiliate</span><span class="c2">Code</span><span class="c3">Cut</span></span><span class="ux-tr"><span class="c1">M. Alharthi</span><span class="c2">RM-204</span><span class="c3"><b>140</b></span><span class="ux-c ok">Earned</span></span><span class="ux-tr"><span class="c1">S. Aldossari</span><span class="c2">SD-087</span><span class="c3"><b>95</b></span><span class="ux-c go">Pending</span></span><span class="ux-tr"><span class="c1">L. Alshehri</span><span class="c2">LS-331</span><span class="c3"><b>210</b></span><span class="ux-c ok">Earned</span></span><span class="ux-tr"><span class="c1">A. Alqarni</span><span class="c2">AQ-019</span><span class="c3"><b>68</b></span><span class="ux-c ok">Earned</span></span><span class="ux-tr"><span class="c1">N. Bawazir</span><span class="c2">NB-540</span><span class="c3"><b>124</b></span><span class="ux-c go">Pending</span></span></span></span></span></span></span></span><span class="lap-base"></span></span></span><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h5l3-5 3 10 3-5h4"/></svg></div><h3>NX Affiliate</h3><p>Store, affiliate and platform — every party gets their share the moment a sale happens</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="plat-card" href="/en/solutions/commerce/franchise/"><span class="pc-ui" data-ui="cols" aria-hidden="true"><span class="pc-nt b" style="--d:0.0s">Riyadh branch SAR 4,200</span><span class="pc-nt " style="--d:2.4s">Jeddah branch SAR 3,150</span><span class="pc-nt y" style="--d:4.8s">Franchise fees SAR 1,102</span><span class="lap"><span class="lap-scr"><span class="scr"><span class="ux"><span class="ux-top"><span class="ux-logo"></span><span class="ux-find">Search…</span><span class="ux-av"></span></span><span class="ux-body"><span class="ux-nav"><span class="on">Branches</span><span class="">Fees</span><span class="">Settlements</span><span class="">Reports</span><span class="">Agreements</span></span><span class="ux-main"><span class="ux-k"><span><em>Branches</em><b>7</b></span><span><em>Fees MTD</em><b>1,102</b></span></span><span class="ux-ch"><i style="--h:70%"></i><i style="--h:52%"></i><i class="g" style="--h:86%"></i><i style="--h:41%"></i><i style="--h:63%"></i><i style="--h:58%"></i></span><span class="ux-t"><span class="ux-th"><span class="c1">Branch</span><span class="c2">Sales</span><span class="c3">Fee</span></span><span class="ux-tr"><span class="c1">Riyadh — Olaya</span><span class="c2"><b>4,200</b></span><span class="c3"><b>210</b></span><span class="ux-c ok">Collected</span></span><span class="ux-tr"><span class="c1">Jeddah — Rawdah</span><span class="c2"><b>3,150</b></span><span class="c3"><b>158</b></span><span class="ux-c ok">Collected</span></span><span class="ux-tr"><span class="c1">Dammam — Shati</span><span class="c2"><b>2,640</b></span><span class="c3"><b>132</b></span><span class="ux-c go">Due</span></span><span class="ux-tr"><span class="c1">Abha — Manhal</span><span class="c2"><b>1,980</b></span><span class="c3"><b>99</b></span><span class="ux-c ok">Collected</span></span></span></span></span></span></span></span><span class="lap-base"></span></span></span><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.6L20 9.3l-4.2 3.9 1.1 5.8L12 16.9 7.1 19l1.1-5.8L4 9.3l5.6-.7z"/></svg></div><h3>NX Franchise</h3><p>All your branches under one payment umbrella, with royalties arriving automatically</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="plat-card" href="/en/solutions/commerce/logistics-pay/"><span class="pc-ui" data-ui="split" aria-hidden="true"><span class="pc-nt b" style="--d:0.0s">Proof of delivery confirmed</span><span class="pc-nt " style="--d:2.4s">Carrier SAR 372</span><span class="pc-nt y" style="--d:4.8s">Merchant SAR 156</span><span class="lap"><span class="lap-scr"><span class="scr"><span class="ux"><span class="ux-top"><span class="ux-logo"></span><span class="ux-find">Search…</span><span class="ux-av"></span></span><span class="ux-body"><span class="ux-nav"><span class="on">Shipments</span><span class="">Proof of delivery</span><span class="">Allocation</span><span class="">Settlements</span></span><span class="ux-main"><span class="ux-h">Shipment LX‑000377<em>SAR 608</em></span><span class="ux-sp"><i style="--w:62%"></i><i style="--w:26%"></i><i style="--w:12%"></i></span><span class="ux-lg"><span><i></i>Carrier</span><span><i></i>Merchant</span><span><i></i>Platform</span></span><span class="ux-t"><span class="ux-th"><span class="c1">Party</span><span class="c2">Share</span><span class="c3">Amount</span></span><span class="ux-tr"><span class="c1">Sharq Carrier</span><span class="c2">62%</span><span class="c3"><b>372</b></span><span class="ux-c ok">Released</span></span><span class="ux-tr"><span class="c1">Anaqa Store</span><span class="c2">26%</span><span class="c3"><b>156</b></span><span class="ux-c ok">Released</span></span><span class="ux-tr"><span class="c1">Sorting hub</span><span class="c2">8%</span><span class="c3"><b>48</b></span><span class="ux-c ok">Released</span></span><span class="ux-tr"><span class="c1">Platform</span><span class="c2">4%</span><span class="c3"><b>32</b></span><span class="ux-c ok">Released</span></span></span></span></span></span></span></span><span class="lap-base"></span></span></span><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="14" height="10" rx="1"/><path d="M15 9h4l3 3v4h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></div><h3>NX Logistics Pay</h3><p>Shipment value distributed across every party, the moment delivery is proven</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="plat-card" href="/en/solutions/commerce/experts/"><span class="pc-ui" data-ui="cols" aria-hidden="true"><span class="pc-nt b" style="--d:0.0s">New subscription · monthly</span><span class="pc-nt " style="--d:2.4s">Consulting session · SAR 450</span><span class="pc-nt y" style="--d:4.8s">This month SAR 13,500</span><span class="lap"><span class="lap-scr"><span class="scr"><span class="ux"><span class="ux-top"><span class="ux-logo"></span><span class="ux-find">Search…</span><span class="ux-av"></span></span><span class="ux-body"><span class="ux-nav"><span class="on">Experts</span><span class="">Sessions</span><span class="">Subscriptions</span><span class="">Earnings</span><span class="">Reviews</span></span><span class="ux-main"><span class="ux-k"><span><em>Subscriptions</em><b>8,400</b></span><span><em>Transactions</em><b>5,100</b></span></span><span class="ux-ch"><i style="--h:46%"></i><i class="g" style="--h:74%"></i><i style="--h:58%"></i><i style="--h:88%"></i><i style="--h:52%"></i><i style="--h:66%"></i></span><span class="ux-t"><span class="ux-th"><span class="c1">Expert</span><span class="c2">Sessions</span><span class="c3">Earnings</span></span><span class="ux-tr"><span class="c1">Dr. Hind Alamri</span><span class="c2">14</span><span class="c3"><b>4,300</b></span><span class="ux-c ok">Active</span></span><span class="ux-tr"><span class="c1">Badr Alhaji</span><span class="c2">9</span><span class="c3"><b>2,750</b></span><span class="ux-c ok">Active</span></span><span class="ux-tr"><span class="c1">Lina Saleh</span><span class="c2">6</span><span class="c3"><b>1,900</b></span><span class="ux-c go">Upcoming</span></span><span class="ux-tr"><span class="c1">Dr. Sami Rashad</span><span class="c2">4</span><span class="c3"><b>1,200</b></span><span class="ux-c ok">Active</span></span></span></span></span></span></span></span><span class="lap-base"></span></span></span><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/></svg></div><h3>NX Experts</h3><p>A marketplace for experts and creators, earning from subscriptions and transactions</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="plat-card" href="/en/solutions/commerce/market-builder/"><span class="pc-ui" data-ui="blocks" aria-hidden="true"><span class="pc-nt b" style="--d:0.0s">Storefront ready</span><span class="pc-nt " style="--d:2.4s">Payments connected</span><span class="pc-nt y" style="--d:4.8s">Your market is live</span><span class="lap"><span class="lap-scr"><span class="scr"><span class="ux"><span class="ux-top"><span class="ux-logo"></span><span class="ux-find">Search…</span><span class="ux-av"></span></span><span class="ux-body"><span class="ux-nav"><span class="on">Setup</span><span class="">Storefront</span><span class="">Payments</span><span class="">Shipping</span><span class="">Go live</span></span><span class="ux-main"><span class="ux-h">Market setup<em>4 of 5</em></span><span class="ux-ck"><span class="f" style="--i:0">Brand and domain</span><span class="f" style="--i:1">Vendors and fees</span><span class="f" style="--i:2">Payment gateway</span><span class="f" style="--i:3">Shipping carriers</span><span class="">Public launch</span></span></span></span></span></span></span><span class="lap-base"></span></span></span><div class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg></div><h3>NX Market Builder</h3><p>Your own multi-vendor marketplace, built on a ready solution.</p><span class="pc-go">Explore the solution <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     <!-- commerce:end -->
   </div>
 </div></section>
@@ -130,6 +312,43 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/assets/js/nx.js?v=139" defer></script>
 <!-- Zoho Desk feedback widget initialiser -->
 <script src="https://desk.zoho.sa/portal/api/feedbackwidget/13864000000213003?orgId=150001325171&displayType=iframe"></script>
-<script src="/assets/js/nx-zoho.js?v=118" defer></script>
+<script src="/assets/js/nx-zoho.js?v=119" defer></script>
+<script id="pcuijs">
+/* ══ شاشات كروت الحلول ══
+   الحركة كلّها في CSS؛ هذا يفتحها عند الظهور ويغلقها عند المغادرة،
+   فلا مؤقّتات تعمل خارج الشاشة. والمرور بالمؤشّر يعيد تشغيل العرض. */
+(function () {
+  'use strict';
+  var slow = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var all = [].slice.call(document.querySelectorAll('.pc-ui'));
+  if (!all.length) return;
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target.classList.toggle('on', e.isIntersecting); });
+    }, { threshold: 0.3 });
+    all.forEach(function (el) { io.observe(el); });
+  } else {
+    all.forEach(function (el) { el.classList.add('on'); });
+  }
+
+  if (slow) return;
+  all.forEach(function (el) {
+    var card = el.closest ? el.closest('.plat-card') : null;
+    if (!card) return;
+    var armed = true;
+    function replay() {
+      if (!armed || !el.classList.contains('on')) return;
+      armed = false;
+      el.classList.remove('on');
+      void el.offsetWidth;                 /* إعادة التدفّق تُعيد بدء الحركة */
+      el.classList.add('on');
+      setTimeout(function () { armed = true; }, 1300);
+    }
+    card.addEventListener('mouseenter', replay);
+    card.addEventListener('focus', replay);
+  });
+})();
+</script>
 </body>
 </html>

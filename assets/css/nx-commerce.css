@@ -1037,3 +1037,18 @@ html[dir="rtl"] .cx-pf-term { direction: ltr; text-align: right; }
   .cx-hp-step.at .cx-hp-mark::after { display: none; }
   .cx-hp-chip { opacity: 1 !important; transform: none !important; }
 }
+
+/* ══ أسئلة شائعة — ظاهرة للزائر، ومنها تُشتقّ سكيما FAQPage ══ */
+.cx-faq{display:grid;gap:10px;max-width:860px;margin-inline:auto}
+.cx-q{background:#fff;border:1px solid var(--line,#E3EAF2);border-radius:14px;
+  padding:14px 18px;transition:border-color .3s,box-shadow .3s}
+.cx-q[open]{border-color:#CFE0F2;box-shadow:0 14px 30px -22px rgba(10,26,47,.4)}
+.cx-q summary{display:flex;align-items:center;gap:.6rem;cursor:pointer;list-style:none;
+  font-size:.99rem;font-weight:700;color:var(--ink,#0A1A2F);line-height:1.6}
+.cx-q summary::-webkit-details-marker{display:none}
+.cx-q summary::after{content:"";margin-inline-start:auto;inline-size:9px;block-size:9px;flex:none;
+  border-right:2px solid var(--brand-2,#205295);border-bottom:2px solid var(--brand-2,#205295);
+  transform:rotate(45deg);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.cx-q[open] summary::after{transform:rotate(-135deg)}
+.cx-q p{margin:.7rem 0 0;font-size:.93rem;line-height:1.85;color:var(--muted,#5A6B80)}
+@media(prefers-reduced-motion:reduce){.cx-q,.cx-q summary::after{transition:none}}

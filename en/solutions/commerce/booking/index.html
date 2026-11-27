@@ -17,9 +17,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/nx.css?v=139">
-<link rel="stylesheet" href="/assets/css/nx-commerce.css?v=169">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon.png?v=118">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png?v=118">
+<link rel="stylesheet" href="/assets/css/nx-commerce.css?v=170">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon.png?v=119">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png?v=119">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#136B7E">
 <link rel="alternate" hreflang="en" href="https://nx.sa/en/solutions/commerce/booking/">
@@ -37,8 +37,188 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta property="twitter:title" content="Booking Platform with Automated Cancellation | NX Solutions">
 <meta property="twitter:description" content="Booking infrastructure for chalets, clinics, pitches and car rental: hold at booking, capture under your policy, refund partially on cancellation.">
 <meta property="twitter:image" content="https://nx.sa/assets/images/og/en-booking.jpg">
+<style id="pcui">
+/* ══ لابتوب على طرف الكرت، النظام داخل شاشته، والإشعارات تطير حوله ══
+   المسرح داكن كي تتوهّج الشاشة · الكلمات في الإشعارات لا داخل الشاشة
+   (٧ بكسل لا تُقرأ) · كل الحركة تبدأ عند الظهور وتسكن مع تقليل الحركة. */
+.plat-card .pc-ui{position:relative;display:block;margin:-30px -28px 1.05rem;
+  block-size:152px;overflow:hidden;
+  background:linear-gradient(158deg,#0C1D33 0%,#143257 58%,#0E2745 100%);
+  border-bottom:1px solid var(--line);--u-ease:cubic-bezier(.22,1,.36,1)}
+
+/* توهّج خلف اللابتوب */
+.pc-ui::before{content:"";position:absolute;inset-block-start:-30%;inset-inline-end:-10%;
+  inline-size:70%;block-size:150%;border-radius:50%;
+  background:radial-gradient(circle,rgba(91,163,223,.3),transparent 62%);
+  opacity:.75;transition:opacity .45s var(--u-ease)}
+.plat-card:hover .pc-ui::before{opacity:1}
+
+/* ── اللابتوب: مثبّت على الطرف ومقصوص بحافة الكرت ── */
+.pc-ui .lap{position:absolute;inset-block-start:15px;inset-inline-end:-34px;inline-size:200px;
+  transform:perspective(680px) rotateY(-14deg) rotateX(5deg);transform-origin:100% 50%;
+  transition:transform .5s var(--u-ease)}
+html[dir="rtl"] .pc-ui .lap{transform:perspective(680px) rotateY(14deg) rotateX(5deg);
+  transform-origin:0 50%}
+.plat-card:hover .pc-ui .lap{transform:perspective(680px) rotateY(-7deg) rotateX(2deg) translateY(-5px)}
+html[dir="rtl"] .plat-card:hover .pc-ui .lap{transform:perspective(680px) rotateY(7deg) rotateX(2deg) translateY(-5px)}
+
+.pc-ui .lap-scr{display:block;border:3px solid #2B3F5A;border-radius:7px 7px 2px 2px;
+  background:#0A1626;padding:3px;box-shadow:0 18px 34px -14px rgba(0,0,0,.75)}
+.pc-ui .scr{display:block;aspect-ratio:16/10;background:#F6F9FC;border-radius:3px;overflow:hidden;
+  position:relative}
+.pc-ui .lap-base{display:block;block-size:5px;inline-size:116%;margin-inline-start:-8%;
+  border-radius:0 0 7px 7px;background:linear-gradient(180deg,#C9D4E1,#8E9DB1);
+  box-shadow:0 7px 12px -7px rgba(0,0,0,.6)}
+.pc-ui .lap-base::after{content:"";display:block;inline-size:22%;block-size:2px;margin:1px auto 0;
+  border-radius:2px;background:rgba(10,22,38,.3)}
+
+/* ── داخل الشاشة: نظام مصغّر حقيقي ──
+   يُرسم بمقاس ٤٨٠×٣٠٠ بخطّ مقروء ثم يُصغَّر إلى مقاس الشاشة،
+   تمامًا كما تبدو لقطة شاشة حقيقية مصغّرة — لا أشكال مجرّدة. */
+.pc-ui .ux{position:absolute;left:0;top:0;width:480px;height:300px;
+  transform:scale(.3917);transform-origin:left top;      /* ١٨٨ ÷ ٤٨٠ */
+  background:#F6F9FC;display:flex;flex-direction:column;font-family:var(--sans);
+  text-align:start}
+
+/* الشريط العلوي */
+.pc-ui .ux-top{flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;height:34px;
+  background:#fff;border-bottom:1px solid #E3EAF2}
+.pc-ui .ux-logo{width:38px;height:11px;border-radius:3px;flex:none;
+  background:linear-gradient(90deg,#144272,#2C74B3)}
+.pc-ui .ux-find{flex:1;height:19px;border-radius:5px;background:#F2F6FA;border:1px solid #E3EAF2;
+  display:flex;align-items:center;padding:0 8px;font-size:9px;color:#9AA9BC}
+.pc-ui .ux-av{width:16px;height:16px;border-radius:50%;flex:none;background:#CBD8E6}
+
+/* القائمة الجانبية */
+.pc-ui .ux-body{flex:1;display:flex;min-height:0}
+.pc-ui .ux-nav{width:96px;flex:none;background:#fff;border-inline-end:1px solid #E3EAF2;
+  padding:8px 7px;display:flex;flex-direction:column;gap:4px}
+.pc-ui .ux-nav span{display:flex;align-items:center;gap:6px;font-size:9.5px;color:#6B7D93;
+  padding:3.5px 5px;border-radius:4px;line-height:1.3;white-space:nowrap;overflow:hidden}
+.pc-ui .ux-nav span::before{content:"";width:7px;height:7px;border-radius:2px;background:#D6E0EB;flex:none}
+.pc-ui .ux-nav span.on{background:#EAF2FA;color:#144272;font-weight:700}
+.pc-ui .ux-nav span.on::before{background:#2C74B3}
+
+/* منطقة العمل */
+.pc-ui .ux-main{flex:1;padding:9px 10px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.pc-ui .ux-h{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;color:#13293F}
+.pc-ui .ux-h em{font-style:normal;font-size:8.5px;font-weight:600;color:#8395AA;margin-inline-start:auto}
+
+/* بطاقات مؤشرات */
+.pc-ui .ux-k{display:flex;gap:6px;flex:none}
+.pc-ui .ux-k>span{flex:1;background:#fff;border:1px solid #E6ECF4;border-radius:6px;padding:5px 7px;min-width:0}
+.pc-ui .ux-k em{display:block;font-style:normal;font-size:8px;color:#8395AA;line-height:1.5;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-ui .ux-k b{display:block;font-size:14px;font-weight:800;color:#102844;line-height:1.35}
+
+/* جدول */
+.pc-ui .ux-t{background:#fff;border:1px solid #E6ECF4;border-radius:6px;overflow:hidden;flex:1;min-height:0}
+.pc-ui .ux-th,.pc-ui .ux-tr{display:flex;align-items:center;gap:7px;padding:4.5px 8px}
+.pc-ui .ux-th{background:#F4F8FC;border-bottom:1px solid #E6ECF4;font-size:8px;color:#8395AA;font-weight:700}
+.pc-ui .ux-tr{border-bottom:1px solid #F2F6FA;font-size:9.5px;color:#22394F}
+.pc-ui .ux-tr:last-child{border-bottom:0}
+.pc-ui .ux-th>span,.pc-ui .ux-tr>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pc-ui .c1{flex:1.5}.pc-ui .c2{flex:1.2}.pc-ui .c3{flex:.9;text-align:end}
+.pc-ui .ux-tr b{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* وسوم الحالة */
+.pc-ui .ux-c{font-size:8px;font-weight:700;padding:1.5px 5px;border-radius:4px;flex:none;white-space:nowrap}
+.pc-ui .ux-c.ok{background:#E3F5ED;color:#14795B}
+.pc-ui .ux-c.go{background:#E6EFF9;color:#1C5A95}
+.pc-ui .ux-c.wait{background:#FBF0DC;color:#8A6410}
+.pc-ui .ux-c.bad{background:#FBE7E5;color:#A33F38}
+
+/* رسم أعمدة */
+.pc-ui .ux-ch{display:flex;align-items:flex-end;gap:5px;height:64px;background:#fff;
+  border:1px solid #E6ECF4;border-radius:6px;padding:8px}
+.pc-ui .ux-ch i{flex:1;height:0;border-radius:2px 2px 0 0;
+  background:linear-gradient(180deg,#5B9FD8,#1E5590);transition:height .85s var(--u-ease)}
+.pc-ui.on .ux-ch i{height:var(--h)}
+.pc-ui .ux-ch i.g{background:linear-gradient(180deg,#E0B84A,#B7902E)}
+.pc-ui.on .ux-ch i:nth-child(2){transition-delay:.07s}
+.pc-ui.on .ux-ch i:nth-child(3){transition-delay:.14s}
+.pc-ui.on .ux-ch i:nth-child(4){transition-delay:.21s}
+.pc-ui.on .ux-ch i:nth-child(5){transition-delay:.28s}
+.pc-ui.on .ux-ch i:nth-child(6){transition-delay:.35s}
+.pc-ui.on .ux-ch i:nth-child(7){transition-delay:.42s}
+
+/* شريط توزيع مبلغ */
+.pc-ui .ux-sp{display:flex;height:9px;border-radius:5px;overflow:hidden;background:#EDF2F8;gap:1.5px}
+.pc-ui .ux-sp i{width:0;transition:width 1s var(--u-ease)}
+.pc-ui.on .ux-sp i{width:var(--w)}
+.pc-ui .ux-sp i:nth-child(1){background:linear-gradient(90deg,#144272,#2C74B3)}
+.pc-ui .ux-sp i:nth-child(2){background:#7FB2E0}
+.pc-ui .ux-sp i:nth-child(3){background:#C9A13A}
+.pc-ui.on .ux-sp i:nth-child(2){transition-delay:.2s}
+.pc-ui.on .ux-sp i:nth-child(3){transition-delay:.4s}
+.pc-ui .ux-lg{display:flex;gap:9px;font-size:8px;color:#7D8EA2}
+.pc-ui .ux-lg span{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.pc-ui .ux-lg i{width:6px;height:6px;border-radius:2px;flex:none}
+.pc-ui .ux-lg span:nth-child(1) i{background:#1E5590}
+.pc-ui .ux-lg span:nth-child(2) i{background:#7FB2E0}
+.pc-ui .ux-lg span:nth-child(3) i{background:#C9A13A}
+
+/* تقويم أسبوعي */
+.pc-ui .ux-cal{background:#fff;border:1px solid #E6ECF4;border-radius:6px;padding:7px;flex:1;
+  display:grid;grid-template-columns:repeat(7,1fr);gap:3.5px;align-content:start}
+.pc-ui .ux-cal i{height:12px;border-radius:3px;background:#F0F4F9;transition:background .45s var(--u-ease)}
+.pc-ui .ux-cal i.d{background:#E2E9F2}
+.pc-ui.on .ux-cal i.f{background:#2C74B3;transition-delay:calc(var(--i,0)*65ms)}
+.pc-ui.on .ux-cal i.h{background:#C9A13A;transition-delay:calc(var(--i,0)*65ms)}
+
+/* قائمة خطوات */
+.pc-ui .ux-ck{display:flex;flex-direction:column;gap:5px;flex:1}
+.pc-ui .ux-ck span{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #E6ECF4;
+  border-radius:6px;padding:5.5px 8px;font-size:9.5px;color:#22394F;white-space:nowrap;overflow:hidden}
+.pc-ui .ux-ck span::before{content:"";width:11px;height:11px;border-radius:50%;flex:none;
+  border:1.5px solid #CBD8E6;transition:all .45s var(--u-ease)}
+.pc-ui.on .ux-ck span.f::before{background:#1C8C6A;border-color:#1C8C6A;
+  transition-delay:calc(var(--i,0)*140ms)}
+
+/* بطاقة اللوحة في المزاد */
+.pc-ui .ux-pl{background:#fff;border:1px solid #E6ECF4;border-radius:6px;padding:7px;
+  display:flex;align-items:center;gap:9px}
+.pc-ui .ux-pl img{width:118px;height:auto;flex:none}
+.pc-ui .ux-pl em{font-style:normal;font-size:8px;color:#8395AA;display:block;line-height:1.5}
+.pc-ui .ux-pl b{font-size:14px;font-weight:800;color:#102844;display:block;line-height:1.3}
+
+
+/* ── الإشعارات حول اللابتوب ── */
+.pc-ui .pc-nt{position:absolute;inset-inline-start:11px;display:inline-flex;align-items:center;gap:.28rem;
+  max-inline-size:60%;background:rgba(255,255,255,.97);color:#122339;border-radius:7px;
+  padding:.26rem .45rem;font-size:.555rem;font-weight:700;line-height:1.35;
+  box-shadow:0 10px 20px -9px rgba(0,0,0,.6);
+  opacity:0;transform:translateY(9px) scale(.95);pointer-events:none;z-index:2}
+.pc-ui .pc-nt::before{content:"";inline-size:5px;block-size:5px;border-radius:50%;flex:none;
+  background:#22A37C;box-shadow:0 0 0 2px rgba(34,163,124,.22)}
+.pc-ui .pc-nt.b::before{background:#2C74B3;box-shadow:0 0 0 2px rgba(44,116,179,.22)}
+.pc-ui .pc-nt.y::before{background:#D8A72C;box-shadow:0 0 0 2px rgba(216,167,44,.22)}
+.pc-ui .pc-nt:nth-of-type(1){inset-block-start:16px}
+.pc-ui .pc-nt:nth-of-type(2){inset-block-start:63px}
+.pc-ui .pc-nt:nth-of-type(3){inset-block-end:16px}
+.pc-ui.on .pc-nt{animation:nt-cyc 7.2s var(--u-ease) infinite;animation-delay:var(--d,0s)}
+@keyframes nt-cyc{
+  0%{opacity:0;transform:translateY(9px) scale(.95)}
+  5%{opacity:1;transform:none}
+  27%{opacity:1;transform:none}
+  33%{opacity:0;transform:translateY(-9px) scale(.97)}
+  100%{opacity:0;transform:translateY(-9px) scale(.97)}
+}
+
+@media(max-width:380px){.pc-ui .pc-nt{font-size:.53rem;max-inline-size:58%}}
+@media(prefers-reduced-motion:reduce){
+  .pc-ui.on .pc-nt{animation:none;opacity:1;transform:none}
+  .pc-ui .pc-nt:nth-of-type(2),.pc-ui .pc-nt:nth-of-type(3){display:none}
+  .pc-ui .lap,.plat-card:hover .pc-ui .lap{transition:none}
+  .pc-ui .s-split i,.pc-ui .s-cols i,.pc-ui .s-grid i,.pc-ui .s-row b{transition:none}
+  .pc-ui.on .s-split i,.pc-ui.on .s-cols i,.pc-ui.on .s-grid i.f,.pc-ui.on .s-grid i.h{transition-delay:0s}
+}
+</style>
+<!-- nx:schema -->
+<!-- /nx:schema -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"NX Booking","serviceType":"NX Booking","provider":{"@type":"Organization","name":"NX Solutions","url":"https://nx.sa/en/"},"areaServed":{"@type":"Country","name":"Saudi Arabia"},"description":"Booking infrastructure for chalets, clinics, pitches and car rental: hold at booking, capture under your policy, refund partially on cancellation.","url":"https://nx.sa/en/solutions/commerce/booking/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nx.sa/en/"},{"@type":"ListItem","position":2,"name":"Solutions","item":"https://nx.sa/en/solutions/"},{"@type":"ListItem","position":3,"name":"Commerce Infrastructure","item":"https://nx.sa/en/solutions/commerce/"},{"@type":"ListItem","position":4,"name":"Booking infrastructure","item":"https://nx.sa/en/solutions/commerce/booking/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is the cancellation policy applied?","acceptedAnswer":{"@type":"Answer","text":"Automatically at the moment of cancellation, with no manual review. You write your policy once — how much is refunded and when — and the system works out the refund and carries it out itself."}},{"@type":"Question","name":"Which businesses does it suit?","acceptedAnswer":{"@type":"Answer","text":"Any business selling time or space: chalets and rest houses, clinics, sports pitches, salons, car rental and tourism experiences."}},{"@type":"Question","name":"When is the booking amount captured?","acceptedAnswer":{"@type":"Answer","text":"It is held at the time of booking and captured according to your own policy. You decide the moment a hold becomes a charge."}},{"@type":"Question","name":"How does the platform earn?","acceptedAnswer":{"@type":"Answer","text":"A commission on every booking, subscriptions for providers, and cancellation fees under the published policy."}},{"@type":"Question","name":"Can part of the amount be refunded?","acceptedAnswer":{"@type":"Answer","text":"Yes. Partial refunds are part of the policy, calculated and carried out automatically on cancellation."}}]}</script>
 </head>
 <body class="p-work">
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W6KJDFJJ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -206,6 +386,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </div>
 </section>
 
+
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv"><h2 style="font-size:clamp(1.4rem,2.8vw,1.9rem)">Common questions</h2></div>
+    <div class="cx-faq rv"><details class="cx-q" open><summary>How is the cancellation policy applied?</summary><p>Automatically at the moment of cancellation, with no manual review. You write your policy once — how much is refunded and when — and the system works out the refund and carries it out itself.</p></details><details class="cx-q"><summary>Which businesses does it suit?</summary><p>Any business selling time or space: chalets and rest houses, clinics, sports pitches, salons, car rental and tourism experiences.</p></details><details class="cx-q"><summary>When is the booking amount captured?</summary><p>It is held at the time of booking and captured according to your own policy. You decide the moment a hold becomes a charge.</p></details><details class="cx-q"><summary>How does the platform earn?</summary><p>A commission on every booking, subscriptions for providers, and cancellation fees under the published policy.</p></details><details class="cx-q"><summary>Can part of the amount be refunded?</summary><p>Yes. Partial refunds are part of the policy, calculated and carried out automatically on cancellation.</p></details></div>
+  </div>
+</section>
+
 <section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-head rv"><h2 style="font-size:clamp(1.3rem,2.6vw,1.7rem)">More in Commerce Infrastructure</h2></div><div class="cx-rels rv"><a class="cx-rel" href="/en/solutions/commerce/payouts/"><span class="cx-rel-k">NX Payouts</span><span class="cx-rel-t">Driver earnings in their accounts, at the tap of a button</span></a><a class="cx-rel" href="/en/solutions/commerce/affiliate/"><span class="cx-rel-k">NX Affiliate</span><span class="cx-rel-t">Store, affiliate and platform — every party gets their share the moment a sale happens</span></a><a class="cx-rel" href="/en/solutions/commerce/franchise/"><span class="cx-rel-k">NX Franchise</span><span class="cx-rel-t">All your branches under one payment umbrella, with royalties arriving automatically</span></a></div></div></section>
 
 <section class="sec" style="padding-top:0">
@@ -262,9 +450,46 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </footer>
 
 <script src="/assets/js/nx.js?v=139" defer></script>
-<script src="/assets/js/nx-commerce.js?v=169" defer></script>
+<script src="/assets/js/nx-commerce.js?v=170" defer></script>
 <!-- Zoho Desk feedback widget initialiser -->
 <script src="https://desk.zoho.sa/portal/api/feedbackwidget/13864000000213003?orgId=150001325171&displayType=iframe"></script>
-<script src="/assets/js/nx-zoho.js?v=118" defer></script>
+<script src="/assets/js/nx-zoho.js?v=119" defer></script>
+<script id="pcuijs">
+/* ══ شاشات كروت الحلول ══
+   الحركة كلّها في CSS؛ هذا يفتحها عند الظهور ويغلقها عند المغادرة،
+   فلا مؤقّتات تعمل خارج الشاشة. والمرور بالمؤشّر يعيد تشغيل العرض. */
+(function () {
+  'use strict';
+  var slow = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var all = [].slice.call(document.querySelectorAll('.pc-ui'));
+  if (!all.length) return;
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target.classList.toggle('on', e.isIntersecting); });
+    }, { threshold: 0.3 });
+    all.forEach(function (el) { io.observe(el); });
+  } else {
+    all.forEach(function (el) { el.classList.add('on'); });
+  }
+
+  if (slow) return;
+  all.forEach(function (el) {
+    var card = el.closest ? el.closest('.plat-card') : null;
+    if (!card) return;
+    var armed = true;
+    function replay() {
+      if (!armed || !el.classList.contains('on')) return;
+      armed = false;
+      el.classList.remove('on');
+      void el.offsetWidth;                 /* إعادة التدفّق تُعيد بدء الحركة */
+      el.classList.add('on');
+      setTimeout(function () { armed = true; }, 1300);
+    }
+    card.addEventListener('mouseenter', replay);
+    card.addEventListener('focus', replay);
+  });
+})();
+</script>
 </body>
 </html>

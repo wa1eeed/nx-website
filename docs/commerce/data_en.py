@@ -254,9 +254,9 @@ MARKETPLACE = {'slug': 'marketplace',
  'console': CONSOLE_EN,
  'hero': HERO_EN,
  'crumb': 'Custom branded marketplace',
- 'title': 'Custom Marketplace Workflows and Integrations | NX Marketplace Engine',
- 'desc': 'A multi-vendor marketplace solution for specific business requirements. NX tailors interfaces, '
-         'workflows and permissions, with integrations assessed within your project scope.',
+ 'title': 'Custom Marketplace Workflows | NX Marketplace Engine',
+ 'desc': 'A multi-vendor marketplace built around your requirements. NX tailors interfaces, '
+         'workflows and permissions, with integrations defined in your project scope.',
  'badge': 'A solution tailored to your operations',
  'kicker': 'NX Marketplace Engine',
  'h1': ['A multi-vendor marketplace,', 'tailored to how you operate.'],
