@@ -544,6 +544,86 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 .dx-awb .dx-toasts{inset-block-end:8px;inset-inline:8px}
 .dx-awb .dx-toast{font-size:.63rem;padding:.42rem .5rem}
 .dx-ins p{margin:0;transition:opacity .32s var(--dx-ease)}
+/* nx:browser */
+
+/* ══════════ متصفّح شاشات المنصّة — تسعة عشر شاشة فعلية ══════════
+   القائمة الجانبية تحاكي قائمة المنصّة نفسها، فيتصفّحها الزائر كما
+   يتصفّحها المشغّل. والمسار في شريط المتصفّح هو المسار الحقيقي. */
+.dx-br{background:linear-gradient(170deg,#0A1A2F,#102C4C 60%,#0C2238);
+  border-radius:22px;padding:clamp(16px,2.4vw,28px);box-shadow:var(--dx-pane);
+  position:relative;overflow:hidden}
+.dx-br::before{content:"";position:absolute;inset-block-start:-35%;inset-inline-end:-8%;
+  inline-size:55%;block-size:150%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(91,163,223,.22),transparent 62%)}
+.dx-br-grid{display:grid;grid-template-columns:232px 1fr;gap:clamp(14px,2vw,24px);
+  position:relative;align-items:start}
+
+/* ── القائمة ── */
+.dx-nav{display:grid;gap:3px;max-block-size:560px;overflow-y:auto;scrollbar-width:thin;
+  padding-inline-end:4px}
+.dx-nav::-webkit-scrollbar{inline-size:4px}
+.dx-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:3px}
+.dx-nav b{display:block;font-size:.6rem;font-weight:800;color:#7E97B4;letter-spacing:.06em;
+  margin:.75rem 0 .3rem;padding-inline-start:.5rem}
+.dx-nav b:first-child{margin-block-start:0}
+.dx-nav button{display:flex;align-items:center;gap:.5rem;inline-size:100%;text-align:start;
+  background:transparent;border:0;border-radius:9px;padding:.46rem .6rem;cursor:pointer;
+  font-family:var(--sans);font-size:.78rem;font-weight:600;color:#B9CBDF;line-height:1.5;
+  transition:background .22s var(--dx-ease),color .22s var(--dx-ease)}
+.dx-nav button i{inline-size:5px;block-size:5px;border-radius:50%;background:#3C597A;flex:none;
+  transition:background .22s,transform .22s}
+.dx-nav button:hover{background:rgba(255,255,255,.07);color:#E6F0FA}
+.dx-nav button[aria-selected="true"]{background:rgba(44,116,179,.26);color:#fff;font-weight:700}
+.dx-nav button[aria-selected="true"] i{background:#5BA3DF;transform:scale(1.5)}
+.dx-nav button:focus-visible{outline:2px solid #5BA3DF;outline-offset:1px}
+
+/* ── الشاشة ── */
+.dx-br-stage{min-inline-size:0}
+.dx-win{background:#fff;border-radius:12px;overflow:hidden;
+  box-shadow:0 34px 70px -30px rgba(0,0,0,.72)}
+.dx-win-bar{display:flex;align-items:center;gap:.4rem;padding:.5rem .8rem;background:#E9EFF6;
+  border-block-end:1px solid #D6E0EB}
+.dx-win-bar s{inline-size:9px;block-size:9px;border-radius:50%;background:#C3D0DE;flex:none;
+  text-decoration:none}
+.dx-win-url{margin-inline-start:.5rem;flex:1;background:#fff;border:1px solid #D9E2EC;
+  border-radius:7px;padding:.18rem .6rem;font-family:var(--mono);font-size:.66rem;
+  color:#5D7186}
+.dx-win-shot{display:block;position:relative;background:#F4F7FA;aspect-ratio:1600/817}
+.dx-win-shot img{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;
+  opacity:0;transition:opacity .4s var(--dx-ease)}
+.dx-win-shot img.on{opacity:1}
+
+/* ── شرح الشاشة + التنقّل ── */
+.dx-br-cap{display:flex;align-items:flex-start;gap:.8rem;margin-block-start:.9rem;
+  color:#A9C2DA;font-size:.84rem;line-height:1.75;min-block-size:3.2rem}
+.dx-br-cap h4{font-size:.98rem;font-weight:800;color:#fff;margin:0 0 .2rem;line-height:1.5}
+.dx-br-cap p{margin:0}
+.dx-br-move{display:flex;gap:.4rem;margin-inline-start:auto;flex:none}
+.dx-br-move button{inline-size:34px;block-size:34px;border-radius:9px;cursor:pointer;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#DCE7F3;
+  display:grid;place-items:center;transition:all .22s var(--dx-ease)}
+.dx-br-move button:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
+.dx-br-move svg{inline-size:15px;block-size:15px}
+.dx-br-move button:last-child svg{transform:scaleX(-1)}
+.dx-br-count{font-family:var(--mono);font-size:.68rem;color:#7E97B4;align-self:center;
+  margin-inline-start:.5rem;flex:none}
+
+@media(max-width:900px){
+  .dx-br-grid{grid-template-columns:1fr}
+  .dx-nav{display:flex;gap:.35rem;overflow-x:auto;overflow-y:visible;max-block-size:none;
+    padding-block-end:6px;scrollbar-width:none}
+  .dx-nav::-webkit-scrollbar{display:none}
+  .dx-nav b{display:none}
+  .dx-nav button{inline-size:auto;flex:none;white-space:nowrap;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+  .dx-br-cap{flex-wrap:wrap}
+  .dx-br-move{margin-inline-start:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .dx-win-shot img{transition:none}
+  .dx-nav button,.dx-br-move button{transition:none}
+}
+/* /nx:browser */
 </style>
 <!-- nx:schema -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"NX Solutions","url":"https://nx.sa/en/","logo":"https://nx.sa/assets/images/logo.png","areaServed":{"@type":"Country","name":"Saudi Arabia"}}</script>
@@ -588,7 +668,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <p class="dx-lede">From the moment a merchant hands over the parcel to the moment it reaches the customer and the cash is collected: orders, couriers, warehouses, sorting hubs, line-haul trucks and financial collection — one system, running under your own name.</p>
       <div class="dx-cta">
         <button class="dx-btn dx-btn-main" type="button" data-nx-request-open="demo">Request a demo</button>
-        <a class="dx-btn dx-btn-ghost" href="/assets/docs/nx-delivery-platform-ar.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11.4M12 14.4l-3.9-3.9M12 14.4l3.9-3.9M4.2 16.8v2.1A2.5 2.5 0 006.7 21.4h10.6a2.5 2.5 0 002.5-2.5v-2.1"/></svg>Download the brochure <em>PDF · Arabic</em></a>
+        <a class="dx-btn dx-btn-ghost" href="/assets/docs/nx-delivery-platform-ar.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11.4M12 14.4l-3.9-3.9M12 14.4l3.9-3.9M4.2 16.8v2.1A2.5 2.5 0 006.7 21.4h10.6a2.5 2.5 0 002.5-2.5v-2.1"/></svg>Download the brochure <em>PDF · 21 pages · Arabic</em></a>
       </div>
       <p class="dx-note">Built for merchant goods and parcels · <b>Arabic and English</b> · works on phone and desktop</p>
     </div>
@@ -901,6 +981,40 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </div>
 </section>
 
+
+<!-- nx:browser -->
+<!-- ══ متصفّح شاشات المنصّة ══ -->
+<section class="dx-shots" style="padding-block-start:0">
+  <div class="dx-wrap">
+    <div class="dx-head rv">
+      <span class="dx-kicker">Real screens</span>
+      <h2>Browse the platform the way your team does.</h2>
+      <p>Nineteen screens from the running platform — pick from the menu just as you would inside it.</p>
+    </div>
+    <div class="dx-br rv" id="dxBrowser" data-caps="[{&quot;t&quot;:&quot;Dashboard&quot;,&quot;d&quot;:&quot;Everything happening right now in one strip: parcels in the warehouse, with couriers and on trucks, cash still to collect, and open alerts.&quot;,&quot;u&quot;:&quot;logist.nx.sa/admin&quot;},{&quot;t&quot;:&quot;Late shipments&quot;,&quot;d&quot;:&quot;Every shipment past its due date behind a single filter, with destination, customer and the amount due on delivery.&quot;,&quot;u&quot;:&quot;logist.nx.sa/shipments?late=true&quot;},{&quot;t&quot;:&quot;Failed attempts&quot;,&quot;d&quot;:&quot;Parcels that could not be delivered and how many attempts each has had, before they turn into returns.&quot;,&quot;u&quot;:&quot;logist.nx.sa/shipments?status=DeliveryFailed&quot;},{&quot;t&quot;:&quot;Returns in transit&quot;,&quot;d&quot;:&quot;What is heading back to the merchant and why — refused or undeliverable — and how far along the return it is.&quot;,&quot;u&quot;:&quot;logist.nx.sa/shipments?status=Return&quot;},{&quot;t&quot;:&quot;Hub station&quot;,&quot;d&quot;:&quot;One screen the hub clerk works on: receive, hand to a courier, load a truck, check the route — all by scanning.&quot;,&quot;u&quot;:&quot;logist.nx.sa/warehouse&quot;},{&quot;t&quot;:&quot;Sorting plan&quot;,&quot;d&quot;:&quot;Rules tried in order to decide which shelf each parcel goes on, so nobody has to memorise anything.&quot;,&quot;u&quot;:&quot;logist.nx.sa/warehouse/sort-plan&quot;},{&quot;t&quot;:&quot;Line-haul trucks&quot;,&quot;d&quot;:&quot;Every trip between two hubs: driver, plate, load sheet and timing — with an alert when it runs late.&quot;,&quot;u&quot;:&quot;logist.nx.sa/transfers&quot;},{&quot;t&quot;:&quot;Returns&quot;,&quot;d&quot;:&quot;Parcels going back to merchants, handed over on a signed sheet, with return reasons grouped.&quot;,&quot;u&quot;:&quot;logist.nx.sa/returns&quot;},{&quot;t&quot;:&quot;Waybills and barcodes&quot;,&quot;d&quot;:&quot;4×6 waybills for a thermal printer: a Code-128 barcode, the hub code and the amount to collect — printed in one batch.&quot;,&quot;u&quot;:&quot;logist.nx.sa/shipments/labels&quot;},{&quot;t&quot;:&quot;Merchants&quot;,&quot;d&quot;:&quot;The Instagram shops and online stores whose parcels you deliver, with their contact, province and daily volume.&quot;,&quot;u&quot;:&quot;logist.nx.sa/merchants&quot;},{&quot;t&quot;:&quot;A merchant&#x27;s file&quot;,&quot;d&quot;:&quot;Everything about a single merchant: their orders, returns, collected cash and what is still outstanding.&quot;,&quot;u&quot;:&quot;logist.nx.sa/merchants/…&quot;},{&quot;t&quot;:&quot;Finance and settlement&quot;,&quot;d&quot;:&quot;Reconciling what was collected from customers, working out delivery fees, and settling each merchant&#x27;s net.&quot;,&quot;u&quot;:&quot;logist.nx.sa/finance&quot;},{&quot;t&quot;:&quot;Fleet and couriers&quot;,&quot;d&quot;:&quot;Each courier: their vehicle, hub, round and success rate, and the cash they are still holding.&quot;,&quot;u&quot;:&quot;logist.nx.sa/fleet&quot;},{&quot;t&quot;:&quot;Customer requests&quot;,&quot;d&quot;:&quot;What customers and merchants ask for: an address change, a reschedule, a return, a complaint — with its source and how long it has waited.&quot;,&quot;u&quot;:&quot;logist.nx.sa/requests&quot;},{&quot;t&quot;:&quot;Automation and alerts&quot;,&quot;d&quot;:&quot;Rules that run every minute, catching delays and parcels sitting too long on a shelf, and raising the alert themselves.&quot;,&quot;u&quot;:&quot;logist.nx.sa/automation&quot;},{&quot;t&quot;:&quot;Demand intelligence&quot;,&quot;d&quot;:&quot;Where demand comes from on the map, each province&#x27;s growth and success rate, and its average order value.&quot;,&quot;u&quot;:&quot;logist.nx.sa/insights&quot;},{&quot;t&quot;:&quot;Planning&quot;,&quot;d&quot;:&quot;Today&#x27;s rounds, worked out automatically: who takes which parcels and in what order, within each courier&#x27;s time, capacity and cash limit.&quot;,&quot;u&quot;:&quot;logist.nx.sa/planning&quot;},{&quot;t&quot;:&quot;Team and permissions&quot;,&quot;d&quot;:&quot;Who can sign in and what each role may do — enforced by the server itself, not just hidden in the interface.&quot;,&quot;u&quot;:&quot;logist.nx.sa/team&quot;},{&quot;t&quot;:&quot;The mobile app&quot;,&quot;d&quot;:&quot;What each kind of account sees in the app — courier, merchant, manager — switched on and off from here.&quot;,&quot;u&quot;:&quot;logist.nx.sa/mobile-app&quot;}]">
+      <div class="dx-br-grid">
+        <div class="dx-nav" role="tablist" aria-label="Platform screens"><b>Operations</b><button type="button" role="tab" aria-selected="true" data-i="0"><i></i>Dashboard</button><button type="button" role="tab" aria-selected="false" data-i="1"><i></i>Late shipments</button><button type="button" role="tab" aria-selected="false" data-i="2"><i></i>Failed attempts</button><button type="button" role="tab" aria-selected="false" data-i="3"><i></i>Returns in transit</button><b>Hubs and transport</b><button type="button" role="tab" aria-selected="false" data-i="4"><i></i>Hub station</button><button type="button" role="tab" aria-selected="false" data-i="5"><i></i>Sorting plan</button><button type="button" role="tab" aria-selected="false" data-i="6"><i></i>Line-haul trucks</button><button type="button" role="tab" aria-selected="false" data-i="7"><i></i>Returns</button><button type="button" role="tab" aria-selected="false" data-i="8"><i></i>Waybills and barcodes</button><b>Merchants and money</b><button type="button" role="tab" aria-selected="false" data-i="9"><i></i>Merchants</button><button type="button" role="tab" aria-selected="false" data-i="10"><i></i>A merchant's file</button><button type="button" role="tab" aria-selected="false" data-i="11"><i></i>Finance and settlement</button><button type="button" role="tab" aria-selected="false" data-i="12"><i></i>Fleet and couriers</button><b>Customer service</b><button type="button" role="tab" aria-selected="false" data-i="13"><i></i>Customer requests</button><button type="button" role="tab" aria-selected="false" data-i="14"><i></i>Automation and alerts</button><b>Analytics</b><button type="button" role="tab" aria-selected="false" data-i="15"><i></i>Demand intelligence</button><button type="button" role="tab" aria-selected="false" data-i="16"><i></i>Planning</button><b>Administration</b><button type="button" role="tab" aria-selected="false" data-i="17"><i></i>Team and permissions</button><button type="button" role="tab" aria-selected="false" data-i="18"><i></i>The mobile app</button></div>
+        <div class="dx-br-stage">
+          <div class="dx-win">
+            <div class="dx-win-bar"><s></s><s></s><s></s>
+              <span class="dx-win-url" id="dxBrUrl">logist.nx.sa/admin</span></div>
+            <div class="dx-win-shot"><img src="/assets/images/logist/logist-dashboard.webp?v=119" alt="Dashboard" width="1600" height="817" decoding="async" class="on"><img src="/assets/images/logist/logist-ship-late.webp?v=119" alt="Late shipments" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-ship-failed.webp?v=119" alt="Failed attempts" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-ship-returns.webp?v=119" alt="Returns in transit" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-hub.webp?v=119" alt="Hub station" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-sortplan.webp?v=119" alt="Sorting plan" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-transfers.webp?v=119" alt="Line-haul trucks" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-returns.webp?v=119" alt="Returns" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-labels.webp?v=119" alt="Waybills and barcodes" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-merchants.webp?v=119" alt="Merchants" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-merchant.webp?v=119" alt="A merchant's file" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-finance.webp?v=119" alt="Finance and settlement" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-fleet.webp?v=119" alt="Fleet and couriers" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-requests.webp?v=119" alt="Customer requests" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-automation.webp?v=119" alt="Automation and alerts" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-insights.webp?v=119" alt="Demand intelligence" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-planning.webp?v=119" alt="Planning" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-team.webp?v=119" alt="Team and permissions" width="1600" height="817" loading="lazy" decoding="async"><img src="/assets/images/logist/logist-app.webp?v=119" alt="The mobile app" width="1600" height="817" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="dx-br-cap">
+            <div><h4 id="dxBrTitle"></h4><p id="dxBrDesc"></p></div>
+            <span class="dx-br-count" id="dxBrCount"></span>
+            <div class="dx-br-move">
+              <button type="button" id="dxBrPrev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+              <button type="button" id="dxBrNext" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- /nx:browser -->
+
 <!-- ══ 5 · Video tour ══ -->
 <section class="dx-tour" id="tour">
   <div class="dx-wrap">
@@ -913,7 +1027,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="/assets/images/video/delivery-poster.jpg" alt="A frame from the platform tour" width="1280" height="720" loading="lazy" decoding="async">
       <button class="dx-play" type="button" data-src="/assets/video/delivery-tour.mp4" aria-label="Play the platform tour">
         <i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>
-        <em>Inside the platform · 1:17</em>
+        <em>Inside the platform · 1:32</em>
       </button>
     </div>
   </div>
@@ -1528,6 +1642,50 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     }, 5400, { delay: 5400 });   /* تُقرأ الرؤية الأولى قبل أن تتبدّل */
   })();
 })();
+/* nx:browserjs */
+/* ══ متصفّح شاشات المنصّة ══ */
+(function () {
+  'use strict';
+  var root = document.getElementById('dxBrowser');
+  if (!root) return;
+  var caps; try { caps = JSON.parse(root.getAttribute('data-caps')); } catch (e) { return; }
+  var tabs = [].slice.call(root.querySelectorAll('.dx-nav button'));
+  var imgs = [].slice.call(root.querySelectorAll('.dx-win-shot img'));
+  var elU = document.getElementById('dxBrUrl'), elT = document.getElementById('dxBrTitle');
+  var elD = document.getElementById('dxBrDesc'), elC = document.getElementById('dxBrCount');
+  var AR = document.documentElement.lang === 'ar';
+  var AR_D = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  function dig(s) { return AR ? String(s).replace(/[0-9]/g, function (d) { return AR_D[+d]; }) : String(s); }
+  var at = 0;
+
+  function show(n) {
+    n = (n + caps.length) % caps.length;
+    at = n;
+    tabs.forEach(function (b, i) { b.setAttribute('aria-selected', String(i === n)); });
+    imgs.forEach(function (im, i) {
+      if (i === n) { im.removeAttribute('loading'); im.classList.add('on'); }
+      else im.classList.remove('on');
+    });
+    /* حمّل الجارتين مسبقًا فلا ينتظر الزائر عند التنقّل */
+    [n + 1, n - 1].forEach(function (k) {
+      var im = imgs[(k + imgs.length) % imgs.length];
+      if (im) im.removeAttribute('loading');
+    });
+    var c = caps[n];
+    elU.textContent = c.u; elT.textContent = c.t; elD.textContent = c.d;
+    elC.textContent = dig(n + 1) + ' / ' + dig(caps.length);
+  }
+
+  tabs.forEach(function (b, i) { b.addEventListener('click', function () { show(i); }); });
+  document.getElementById('dxBrPrev').addEventListener('click', function () { show(at - 1); });
+  document.getElementById('dxBrNext').addEventListener('click', function () { show(at + 1); });
+  root.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { show(AR ? at - 1 : at + 1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { show(AR ? at + 1 : at - 1); e.preventDefault(); }
+  });
+  show(0);
+})();
+/* /nx:browserjs */
 </script>
 </body>
 </html>

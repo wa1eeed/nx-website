@@ -7,22 +7,17 @@ Last updated: 2026-11-27.
 
 ## ⏳ Open from 2026-11-27 — needs the user, not code
 
-Three items that cannot be closed from this repo. Each is blocked on a decision
-or on someone outside it, so they are parked here rather than left in a chat log.
+Items that cannot be closed from this repo — blocked on a decision or on
+someone outside it, so they are parked here rather than left in a chat log.
 
-- [ ] **Currency bug in the delivery platform — `logist.nx.sa` shows Iraqi dinar.**
-      The operations dashboard and the Demand Intelligence screens render amounts
-      as **د.ع** while the waybills render **﷼**. Root cause is visible in the
-      product repo: the core was seeded with Iraqi demo data (Baghdad / Basra /
-      Erbil couriers in `ShipmentsDemoSeeder.cs`), then Arabised for the Saudi
-      market, and the currency format stayed behind on some screens.
-      **Why it matters now:** the 77-second promo video published on
-      `/{ar,en}/solutions/delivery/` shows it, and so does any live demo given to
-      a Saudi client. The landing page itself is clean — it renders ﷼ everywhere,
-      because its screens were rebuilt in HTML rather than screenshotted.
-      **To close:** fix the formatting in the platform, re-export the promo, then
-      drop the new file at `assets/video/delivery-tour.mp4` (same path, no markup
-      change) and refresh the poster from a frame of the new cut.
+- [x] **2026-11-28 — Currency bug fixed in the delivery platform.** The
+      operations dashboard and the Demand Intelligence screens were rendering
+      amounts in Iraqi dinar while the waybills used Riyal — a leftover from the
+      Iraqi-seeded core being Arabised for the Saudi market. Verified fixed at
+      1600px in both the new platform screenshots and the re-exported promo
+      («مبالغ قيد التحصيل 1,710 ﷼»). The page now carries the 92-second cut and
+      the 21-page brochure, and `/{ar,en}/solutions/delivery/` gained an
+      interactive browser of 19 real screens.
 
 - [ ] **Decide whether `/affiliate/` should be indexed.** `/ar/affiliate/` and
       `/en/affiliate/` are public landing pages with **no `noindex`**, but they are
