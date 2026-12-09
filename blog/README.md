@@ -57,7 +57,9 @@ the voice, structure or rules; it is served by `get_blog_guide`.
 2. `nx-media` → **Settings → Custom Domains → Connect domain** → `media.nx.sa`.
    (This needs the `nx.sa` DNS zone on Cloudflare. If it is not, turn on the
    bucket's **Public Development URL** (`https://pub-….r2.dev`) to start, and
-   use it as `R2_PUBLIC_URL`; move to `media.nx.sa` later.)
+   use it as `R2_PUBLIC_URL`; move to `media.nx.sa` later. When you move, set
+   `R2_PUBLIC_URL=https://media.nx.sa` and `R2_OLD_PUBLIC_URLS=<the r2.dev URL>`:
+   links in existing articles are rewritten automatically.)
 3. **Create bucket** → `nx-blog-content` (the articles). Leave it **private**:
    no custom domain, no public URL.
 4. R2 → **Manage API tokens → Create API token** → permission **Object Read &

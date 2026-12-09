@@ -44,6 +44,10 @@ export const config = {
     secretAccessKey: env.R2_SECRET_ACCESS_KEY || '',
     bucket: env.R2_BUCKET || 'nx-media',
     publicUrl: (env.R2_PUBLIC_URL || 'https://media.nx.sa').replace(/\/$/, ''),
+    // Earlier public URLs of the media bucket (e.g. the r2.dev URL before moving
+    // to media.nx.sa). Links saved with them are rewritten to publicUrl when
+    // pages are built, so old articles follow the move automatically.
+    oldPublicUrls: (env.R2_OLD_PUBLIC_URLS || '').split(',').map((u) => u.trim().replace(/\/$/, '')).filter(Boolean),
     prefix: (env.R2_PREFIX || 'blog').replace(/^\/|\/$/g, ''),
     // Private bucket (no public domain) holding the articles and their history.
     contentBucket: env.R2_CONTENT_BUCKET || 'nx-blog-content',

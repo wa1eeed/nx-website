@@ -83,7 +83,12 @@ export function build() {
   const js = fs.readFileSync(path.join(APP_DIR, 'assets', 'blog.js'));
   const assetsV = crypto.createHash('md5').update(css).update(js).digest('hex').slice(0, 8);
 
+  const moveMedia = (v) => config.r2.oldPublicUrls.reduce((acc, old) => acc.split(old).join(config.r2.publicUrl), String(v));
   for (const p of all) {
+    if (config.r2.oldPublicUrls.length) {
+      p.body = moveMedia(p.body);
+      if (p.data.cover) p.data.cover = moveMedia(p.data.cover);
+    }
     const r = renderMarkdown(p.body, { lang: p.lang });
     p.rendered = r;
     p.minutes = r.minutes;
