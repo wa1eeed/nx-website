@@ -1,0 +1,7 @@
+node_modules
+dist
+dist.*
+content
+.cache
+*.md
+!src/guide.md

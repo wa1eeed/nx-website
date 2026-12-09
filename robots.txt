@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /diag-zoho.html
+Disallow: /ar/blog/_preview/
+Disallow: /en/blog/_preview/
 
 Sitemap: https://nx.sa/sitemap.xml
+Sitemap: https://nx.sa/ar/blog/sitemap.xml
