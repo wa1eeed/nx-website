@@ -26,22 +26,13 @@ export const config = {
   // Signs draft preview links so they cannot be guessed.
   previewSecret: env.PREVIEW_SECRET || env.MCP_TOKEN || 'dev-preview-secret',
 
-  // Git: content is committed to the website repo so GitHub keeps every version.
-  git: {
-    repo: env.GIT_REPO || 'https://github.com/wa1eeed/nx-website.git',
-    branch: env.GIT_BRANCH || 'main',
-    token: env.BLOG_GITHUB_TOKEN || '',
-    authorName: env.GIT_AUTHOR_NAME || 'NX Blog Bot',
-    authorEmail: env.GIT_AUTHOR_EMAIL || 'blog-bot@nx.sa',
-    workdir: env.GIT_WORKDIR || '/data/repo',
-  },
-
-  // Where the repo root is when running without git sync (local dev):
-  // blog/ sits inside the website repo, so the root is one level up.
+  // Articles (Markdown). R2 is the permanent store; this folder is the
+  // working copy, restored from R2 on every start.
+  contentDir: env.CONTENT_DIR || path.join(APP_DIR, 'content'),
+  // Cached copy of the site's header/footer pages, refreshed from the live site.
+  cacheDir: env.CACHE_DIR || path.join(APP_DIR, '.cache'),
+  // Local development only: read the header/footer and sitemap from this repo.
   localRepoRoot: env.LOCAL_REPO_ROOT || path.resolve(APP_DIR, '..'),
-
-  // Path of the content folder inside the repo.
-  contentPath: 'blog/content',
 
   // Built pages.
   distDir: env.DIST_DIR || path.join(APP_DIR, 'dist'),
@@ -54,12 +45,16 @@ export const config = {
     bucket: env.R2_BUCKET || 'nx-media',
     publicUrl: (env.R2_PUBLIC_URL || 'https://media.nx.sa').replace(/\/$/, ''),
     prefix: (env.R2_PREFIX || 'blog').replace(/^\/|\/$/g, ''),
+    // Private bucket (no public domain) holding the articles and their history.
+    contentBucket: env.R2_CONTENT_BUCKET || 'nx-blog-content',
+    // Optional override (tests or another S3-compatible host).
+    endpoint: (env.R2_ENDPOINT || '').replace(/\/$/, ''),
   },
 
   // Chromium for render_image (installed in the Docker image).
   chromiumPath: env.CHROMIUM_PATH || '/usr/bin/chromium',
 
-  // How often to pull from GitHub and check for scheduled posts (minutes).
+  // How often to refresh the site header/footer and publish scheduled posts (minutes).
   syncMinutes: Number(env.SYNC_MINUTES || 10),
 };
 
@@ -81,7 +76,6 @@ export const CATEGORIES = {
 
 export function ready() {
   return {
-    git: Boolean(config.git.token),
     r2: Boolean(config.r2.accountId && config.r2.accessKeyId && config.r2.secretAccessKey),
     mcp: Boolean(config.mcpToken),
   };

@@ -6,7 +6,8 @@ import { config, CATEGORIES, ready } from './config.js';
 import {
   readPost, writePost, deletePost, listPosts, isLive, checkSlug, checkLang, checkCategory,
 } from './content.js';
-import * as git from './git.js';
+import * as storage from './storage.js';
+import { serialize, parse } from './content.js';
 import { build, lastBuild, previewPath } from './build.js';
 import { postUrl } from './templates.js';
 import { presignUpload, importFromUrl, uploadBase64, listMedia, MAX_BASE64 } from './media.js';
@@ -55,16 +56,12 @@ function warnings(data) {
   return w;
 }
 
-async function save(slug, lang, data, body, message) {
+// Save to R2 first (the permanent copy), then the working copy, then rebuild.
+async function save(slug, lang, data, body) {
+  const saved = await storage.persist(slug, lang, serialize(data, body));
   writePost(slug, lang, data, body);
-  let commit;
-  try {
-    commit = await git.commit(message);
-  } catch (e) {
-    commit = { committed: false, error: e.message };
-  }
   const b = build();
-  return { commit, build: { at: b.at } };
+  return { saved: saved.stored, build: { at: b.at } };
 }
 
 function summary(p) {
@@ -102,9 +99,15 @@ export const tools = [
     description: 'Lists the nx.sa website pages (from its sitemap) so articles can link to the right service, sector and solution pages.',
     inputSchema: { type: 'object', properties: { lang: LANG } },
     run: async ({ lang }) => {
-      const file = path.join(git.repoRoot(), 'sitemap.xml');
-      if (!fs.existsSync(file)) return { pages: [] };
-      const locs = [...fs.readFileSync(file, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+      let xml = '';
+      if (config.dev) {
+        const file = path.join(config.localRepoRoot, 'sitemap.xml');
+        if (fs.existsSync(file)) xml = fs.readFileSync(file, 'utf8');
+      } else {
+        const res = await fetch(`${config.siteUrl}/sitemap.xml`, { signal: AbortSignal.timeout(15_000) });
+        if (res.ok) xml = await res.text();
+      }
+      const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
       return { pages: locs.filter((u) => !lang || u.includes(`/${lang}/`)).filter((u) => !u.includes('/legal/')) };
     },
   },
@@ -148,7 +151,7 @@ export const tools = [
         title: a.title, description: a.description, category: a.category, tags: a.tags, cover: a.cover,
         coverAlt: a.coverAlt, status: 'draft', author: a.author, faq: a.faq, cta: a.cta,
       };
-      const res = await save(a.slug, a.lang, data, a.body, `blog: draft ${a.slug} (${a.lang})`);
+      const res = await save(a.slug, a.lang, data, a.body);
       return { ok: true, ...summary(readPost(a.slug, a.lang)), warnings: warnings(data), ...res };
     },
   },
@@ -187,10 +190,11 @@ export const tools = [
       if (a.newSlug && a.newSlug !== a.slug) {
         checkSlug(a.newSlug);
         if (readPost(a.newSlug, a.lang)) throw new Error(`Slug "${a.newSlug}" is already used.`);
+        await storage.remove(a.slug, a.lang);
         deletePost(a.slug, a.lang);
         slug = a.newSlug;
       }
-      const res = await save(slug, a.lang, data, body, `blog: update ${slug} (${a.lang})`);
+      const res = await save(slug, a.lang, data, body);
       return { ok: true, ...summary(readPost(slug, a.lang)), warnings: warnings(data), ...res };
     },
   },
@@ -218,7 +222,7 @@ export const tools = [
         data.date = nowIso();
       }
       data.status = 'published';
-      const res = await save(slug, lang, data, p.body, `blog: publish ${slug} (${lang})`);
+      const res = await save(slug, lang, data, p.body);
       const post = readPost(slug, lang);
       return {
         ok: true, ...summary(post),
@@ -235,13 +239,13 @@ export const tools = [
       checkSlug(slug); checkLang(lang);
       const p = need(readPost(slug, lang), slug, lang);
       const data = { ...p.data, status: 'draft' };
-      const res = await save(slug, lang, data, p.body, `blog: unpublish ${slug} (${lang})`);
+      const res = await save(slug, lang, data, p.body);
       return { ok: true, ...summary(readPost(slug, lang)), ...res };
     },
   },
   {
     name: 'delete_post',
-    description: 'Deletes an article in one language. Confirm with the user first. Its history stays in GitHub, so it can be recovered.',
+    description: 'Deletes an article in one language. Confirm with the user first. Its last version stays in history and can be brought back with restore_version.',
     inputSchema: {
       type: 'object',
       properties: { slug: SLUG, lang: LANG, confirm: { type: 'boolean', description: 'Must be true: the user confirmed the deletion.' } },
@@ -251,11 +255,10 @@ export const tools = [
       checkSlug(slug); checkLang(lang);
       if (confirm !== true) throw new Error('Set confirm: true after the user confirms the deletion.');
       need(readPost(slug, lang), slug, lang);
+      await storage.remove(slug, lang);
       deletePost(slug, lang);
-      let commit;
-      try { commit = await git.commit(`blog: delete ${slug} (${lang})`); } catch (e) { commit = { committed: false, error: e.message }; }
       build();
-      return { ok: true, deleted: { slug, lang }, commit };
+      return { ok: true, deleted: { slug, lang }, note: 'The last version is kept in history and can be restored with restore_version.' };
     },
   },
   {
@@ -319,15 +322,35 @@ export const tools = [
   },
   {
     name: 'blog_status',
-    description: 'Shows setup status, the last build, counts of live, draft and scheduled articles, and pulls the latest content from GitHub and rebuilds when refresh is true.',
+    description: 'Shows setup status, storage, the last build and counts of live, draft and scheduled articles. refresh: true reloads all articles from storage and rebuilds.',
     inputSchema: { type: 'object', properties: { refresh: { type: 'boolean' } } },
     run: async ({ refresh }) => {
-      let pulled = null;
-      if (refresh) {
-        pulled = await git.pull().catch((e) => `pull failed: ${e.message}`);
-        build();
-      }
-      return { setup: ready(), lastBuild, gitHead: await git.head().catch(() => null), pulled };
+      if (refresh) { await storage.init(); build(); }
+      return { setup: ready(), storage: storage.status, lastBuild };
+    },
+  },
+  {
+    name: 'list_versions',
+    description: 'Lists the saved previous versions of an article (every save keeps the version before it), newest first.',
+    inputSchema: { type: 'object', properties: { slug: SLUG, lang: LANG }, required: ['slug', 'lang'] },
+    run: async ({ slug, lang }) => {
+      checkSlug(slug); checkLang(lang);
+      return { versions: await storage.history(slug, lang) };
+    },
+  },
+  {
+    name: 'restore_version',
+    description: 'Restores an article to a previous version from list_versions (also brings back a deleted article). The current version is kept in history. Confirm with the user first.',
+    inputSchema: {
+      type: 'object',
+      properties: { slug: SLUG, lang: LANG, version: { type: 'string', description: 'Version id from list_versions.' } },
+      required: ['slug', 'lang', 'version'],
+    },
+    run: async ({ slug, lang, version }) => {
+      checkSlug(slug); checkLang(lang);
+      const { data, body } = parse(await storage.readVersion(slug, lang, version));
+      const res = await save(slug, lang, data, body);
+      return { ok: true, restored: version, ...summary(readPost(slug, lang)), ...res };
     },
   },
 ];

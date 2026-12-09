@@ -25,8 +25,41 @@ function r2() {
   return client;
 }
 
-const endpoint = () => `https://${config.r2.accountId}.r2.cloudflarestorage.com/${config.r2.bucket}`;
-const objectUrl = (key) => `${endpoint()}/${key.split('/').map(encodeURIComponent).join('/')}`;
+const endpoint = (bucket = config.r2.bucket) => `${config.r2.endpoint || `https://${config.r2.accountId}.r2.cloudflarestorage.com`}/${bucket}`;
+const objectUrl = (key, bucket) => `${endpoint(bucket)}/${key.split('/').map(encodeURIComponent).join('/')}`;
+
+// Low-level helpers, also used for the private content bucket.
+export async function r2Put(bucket, key, body, type) {
+  const res = await r2().fetch(objectUrl(key, bucket), { method: 'PUT', body, headers: { 'content-type': type } });
+  if (!res.ok) throw new Error(`Storage write failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+}
+export async function r2Get(bucket, key) {
+  const res = await r2().fetch(objectUrl(key, bucket));
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Storage read failed (${res.status}).`);
+  return Buffer.from(await res.arrayBuffer());
+}
+export async function r2Delete(bucket, key) {
+  const res = await r2().fetch(objectUrl(key, bucket), { method: 'DELETE' });
+  if (!res.ok && res.status !== 404) throw new Error(`Storage delete failed (${res.status}).`);
+}
+export async function r2List(bucket, prefix) {
+  const out = [];
+  let token = '';
+  do {
+    const url = `${endpoint(bucket)}?list-type=2&max-keys=1000&prefix=${encodeURIComponent(prefix)}${token ? `&continuation-token=${encodeURIComponent(token)}` : ''}`;
+    const res = await r2().fetch(url);
+    if (!res.ok) throw new Error(`Storage list failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
+    const xml = await res.text();
+    for (const m of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+      const get = (tag) => (new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(m[1]) || [])[1];
+      out.push({ key: xmlDecode(get('Key')), bytes: Number(get('Size')), lastModified: get('LastModified') });
+    }
+    token = /<IsTruncated>true<\/IsTruncated>/.test(xml) ? xmlDecode((/<NextContinuationToken>([^<]*)</.exec(xml) || [])[1] || '') : '';
+  } while (token);
+  return out;
+}
+const xmlDecode = (s) => String(s || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 export const publicUrl = (key) => `${config.r2.publicUrl}/${key}`;
 
 export function typeFor(filename, contentType) {
@@ -109,15 +142,7 @@ export async function uploadBase64({ data, filename, contentType, folder }) {
 
 export async function listMedia({ prefix, limit = 50 }) {
   const p = `${config.r2.prefix}/${String(prefix || '').replace(/^\/+/, '')}`;
-  const url = `${endpoint()}?list-type=2&max-keys=1000&prefix=${encodeURIComponent(p)}`;
-  const res = await r2().fetch(url);
-  if (!res.ok) throw new Error(`Could not list media (${res.status}).`);
-  const xml = await res.text();
-  const items = [...xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)].map((m) => {
-    const get = (tag) => (new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(m[1]) || [])[1];
-    const key = get('Key');
-    return { url: publicUrl(key), key, bytes: Number(get('Size')), lastModified: get('LastModified') };
-  });
+  const items = (await r2List(config.r2.bucket, p)).map((o) => ({ url: publicUrl(o.key), ...o }));
   items.sort((a, b) => String(b.lastModified).localeCompare(String(a.lastModified)));
   return items.slice(0, Math.min(Number(limit) || 50, 200));
 }

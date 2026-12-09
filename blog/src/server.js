@@ -8,7 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { config } from './config.js';
-import * as git from './git.js';
+import * as storage from './storage.js';
+import { refreshShell } from './shell.js';
 import { build, lastBuild } from './build.js';
 import { handleMessage } from './mcp.js';
 import { listPosts, isLive } from './content.js';
@@ -159,23 +160,36 @@ function safeBuild(reason) {
   }
 }
 
-// Every few minutes: pull edits made on GitHub and publish scheduled posts.
+// Every few minutes: pick up header/footer changes on nx.sa and publish
+// scheduled posts whose time has come.
 let lastLiveSet = '';
 const liveSet = () => listPosts().filter((p) => isLive(p)).map((p) => `${p.slug}/${p.lang}`).sort().join(',');
 async function tick() {
   try {
-    const changed = await git.pull();
+    if (storage.status.error) {
+      // Startup restore failed (e.g. storage unreachable): try again.
+      await storage.init();
+      storage.status.error = null;
+      safeBuild('articles restored from R2');
+    }
+    const changed = await refreshShell();
     const now = liveSet();
-    if (changed || now !== lastLiveSet) safeBuild(changed ? 'sync' : 'schedule');
+    if (changed || now !== lastLiveSet) safeBuild(changed ? 'site header/footer changed' : 'scheduled post');
     lastLiveSet = liveSet();
   } catch (e) {
-    console.error('[sync]', e.message);
+    console.error('[tick]', e.message);
   }
 }
 
 async function main() {
   if (!config.mcpToken) console.warn('[mcp] MCP_TOKEN is not set: the MCP endpoint is disabled.');
-  try { await git.init(); } catch (e) { console.error('[git] init failed:', e.message); }
+  try {
+    await storage.init();
+  } catch (e) {
+    storage.status.error = e.message;
+    console.error('[storage] restore from R2 failed:', e.message);
+  }
+  await refreshShell().catch(() => {});
   safeBuild('startup');
   lastLiveSet = liveSet();
   setInterval(tick, Math.max(1, config.syncMinutes) * 60_000).unref();

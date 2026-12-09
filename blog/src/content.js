@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
-import { contentDir } from './git.js';
+import { contentDir } from './storage.js';
 import { LANGS, CATEGORIES } from './config.js';
 
 const FIELD_ORDER = ['title', 'description', 'category', 'tags', 'cover', 'coverAlt',

@@ -1,9 +1,9 @@
 # NX Blog: static blog pages + MCP server (Coolify resource, base directory /blog)
 FROM node:22-bookworm-slim
 
-# git: syncs articles with GitHub. chromium + fonts: render_image (HTML to PNG).
+# chromium + fonts: render_image (HTML to PNG).
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git ca-certificates chromium fonts-noto-core \
+ && apt-get install -y --no-install-recommends ca-certificates chromium fonts-noto-core \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -12,11 +12,13 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 COPY src ./src
 COPY assets ./assets
+COPY shell ./shell
 
 ENV NODE_ENV=production \
     PORT=3000 \
     CHROMIUM_PATH=/usr/bin/chromium \
-    GIT_WORKDIR=/data/repo \
+    CONTENT_DIR=/data/content \
+    CACHE_DIR=/data/cache \
     DIST_DIR=/data/dist
 
 EXPOSE 3000

@@ -1,16 +1,45 @@
 // The blog borrows the live site's header, footer, fonts, analytics and CSS
-// version from the site's own contact pages, so any change to the site's
-// navigation shows up on the blog after the next sync, with no copy to update.
+// version from the site's own contact pages (nx.sa/{lang}/contact/), refreshed
+// every few minutes, so any change to the site's navigation shows up on the
+// blog with no copy to update. shell/{lang}.html is the bundled fallback.
 import fs from 'node:fs';
 import path from 'node:path';
-import { repoRoot } from './git.js';
+import { config, APP_DIR, LANGS } from './config.js';
 
 const pick = (html, re) => (re.exec(html) || [])[0] || '';
+const cached = (lang) => path.join(config.cacheDir, `${lang}-contact.html`);
+
+function pageHtml(lang) {
+  const candidates = config.dev
+    ? [path.join(config.localRepoRoot, lang, 'contact', 'index.html')]
+    : [cached(lang), path.join(APP_DIR, 'shell', `${lang}.html`)];
+  for (const f of candidates) if (fs.existsSync(f)) return fs.readFileSync(f, 'utf8');
+  return null;
+}
+
+// Fetch the live contact pages; returns true when the header/footer changed.
+export async function refreshShell() {
+  if (config.dev) return false;
+  let changed = false;
+  fs.mkdirSync(config.cacheDir, { recursive: true });
+  for (const lang of LANGS) {
+    try {
+      const res = await fetch(`${config.siteUrl}/${lang}/contact/`, { signal: AbortSignal.timeout(15_000), headers: { 'user-agent': 'NX-Blog/1.0' } });
+      if (!res.ok) continue;
+      const html = await res.text();
+      if (!html.includes('<nav class="bar"') || !html.includes('<footer>')) continue;
+      const old = fs.existsSync(cached(lang)) ? fs.readFileSync(cached(lang), 'utf8') : '';
+      if (old !== html) { fs.writeFileSync(cached(lang), html); changed = true; }
+    } catch (e) {
+      console.warn(`[shell] could not refresh ${lang}: ${e.message}`);
+    }
+  }
+  return changed;
+}
 
 function fromPage(lang) {
-  const file = path.join(repoRoot(), lang, 'contact', 'index.html');
-  if (!fs.existsSync(file)) return null;
-  const html = fs.readFileSync(file, 'utf8');
+  const html = pageHtml(lang);
+  if (!html) return null;
   const head = pick(html, /<head>[\s\S]*?<\/head>/);
 
   let nav = pick(html, /<nav class="bar"[\s\S]*?<\/nav>/);

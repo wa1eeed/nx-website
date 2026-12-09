@@ -6,18 +6,24 @@ published from a chat in Claude or ChatGPT through an MCP connector.
 
 ```
 Claude / ChatGPT ──MCP──▶ blog.nx.sa/mcp/<token>   (this app, own Coolify resource)
-                              │  writes blog/content/posts/<slug>/<lang>.md
-                              │  commits + pushes to GitHub (full history)
-                              │  rebuilds the static pages (under a second)
-                              │  stores images/video/PDF on Cloudflare R2
+                              │  saves the article to R2 (private bucket nx-blog-content)
+                              │  keeps every previous version in history/
+                              │  rebuilds the static pages (under a second): live at once
+                              │  stores images/video/PDF on R2 (public bucket nx-media)
                               ▼
 visitor ──▶ nx.sa/ar/blog/... ──(site nginx proxies)──▶ this app's static pages
 media   ──▶ media.nx.sa/blog/...                         (R2, never this server)
 ```
 
+- **Storage:** articles live in a **private** R2 bucket (`nx-blog-content`, no
+  public domain, so drafts stay private); media in the public bucket
+  (`nx-media` on `media.nx.sa`). The server only keeps a working copy, restored
+  from R2 on every start, so a redeploy or a new server loses nothing. Nothing
+  is committed to GitHub.
 - **Pages:** generated from Markdown with the site's own design (`/assets/css/nx.css`),
-  header and footer (read from `ar/contact/index.html` and `en/contact/index.html`
-  on every build, so nav changes on the site show up here automatically).
+  header and footer, read from `nx.sa/{ar,en}/contact/` every few minutes, so
+  nav changes on the site show up here automatically (`shell/` holds a bundled
+  fallback copy).
 - **SEO:** canonical + hreflang (AR/EN pairs share a slug), BlogPosting,
   BreadcrumbList and FAQPage JSON-LD, Open Graph/Twitter cards, RSS per language,
   sitemap at `/ar/blog/sitemap.xml` (listed in `robots.txt`).
@@ -25,7 +31,8 @@ media   ──▶ media.nx.sa/blog/...                         (R2, never this s
   preview link (`/{lang}/blog/_preview/<key>/<slug>/`).
 - **Scheduling:** `publish_post` with a future `publishAt`; the app checks every
   `SYNC_MINUTES` (default 10).
-- **Edits on GitHub** (or by anyone else) are pulled in on the same schedule.
+- **History:** every save keeps the previous version; `list_versions` and
+  `restore_version` bring any of them back, including deleted articles.
 
 ## MCP tools
 
@@ -34,7 +41,8 @@ media   ──▶ media.nx.sa/blog/...                         (R2, never this s
 body, or find/replace edits) · `publish_post` (now or scheduled) ·
 `unpublish_post` · `delete_post` · `render_image` (HTML → PNG/JPEG on R2) ·
 `get_media_upload_url` (one-time R2 upload link) · `import_media_from_url` ·
-`upload_media_base64` (small files) · `list_media` · `blog_status`.
+`upload_media_base64` (small files) · `list_media` · `list_versions` ·
+`restore_version` · `blog_status`.
 
 The editorial guide the assistant follows is `src/guide.md`. Edit it to change
 the voice, structure or rules; it is served by `get_blog_guide`.
@@ -43,64 +51,58 @@ the voice, structure or rules; it is served by `get_blog_guide`.
 
 ## Go-live
 
-### 1) Cloudflare R2 (media storage)
+### 1) Cloudflare R2 (two buckets)
 
-1. Cloudflare dashboard → **R2** → **Create bucket** → name `nx-media`.
-2. Bucket → **Settings → Custom Domains → Connect domain** → `media.nx.sa`.
+1. Cloudflare dashboard → **R2** → **Create bucket** → `nx-media` (images, video, PDF).
+2. `nx-media` → **Settings → Custom Domains → Connect domain** → `media.nx.sa`.
    (This needs the `nx.sa` DNS zone on Cloudflare. If it is not, turn on the
    bucket's **Public Development URL** (`https://pub-….r2.dev`) to start, and
    use it as `R2_PUBLIC_URL`; move to `media.nx.sa` later.)
-3. R2 → **Manage API tokens → Create API token** → permission **Object Read &
-   Write**, scoped to the `nx-media` bucket. Keep the **Access Key ID**, the
-   **Secret Access Key** and your **Account ID** (shown on the R2 overview page).
+3. **Create bucket** → `nx-blog-content` (the articles). Leave it **private**:
+   no custom domain, no public URL.
+4. R2 → **Manage API tokens → Create API token** → permission **Object Read &
+   Write**, applied to **both** buckets. Keep the **Access Key ID**, the
+   **Secret Access Key** (shown once) and your **Account ID**.
 
-### 2) GitHub token (so articles are saved to this repo)
+### 2) (no GitHub token needed)
 
-GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate:
-- Repository access: **Only select repositories → `wa1eeed/nx-website`**
-- Permissions: **Contents → Read and write** (nothing else)
-- Expiration: up to you (set a reminder to rotate it).
-
-The app only ever writes inside `blog/content/`, but GitHub cannot limit a
-token to one folder, so keep this token private (Coolify env only).
+Articles are stored on R2, so the app never writes to GitHub.
 
 ### 3) Coolify resource
 
 1. Coolify → same project → **+ New → Application** → this repository, branch `main`.
 2. **Build pack: Dockerfile**, **Base directory: `/blog`**, port **3000**.
 3. Domain: `https://blog.nx.sa` (DNS `A`/`CNAME` for `blog.nx.sa` → the server).
-4. **Watch paths** (Configuration → General → Build), so new articles do not
-   rebuild the app:
+4. **Watch paths** (Configuration → General → Build), so only blog code
+   changes redeploy the blog:
    ```
    blog/**
-   !blog/content/**
    ```
 5. Environment variables:
    ```
    MCP_TOKEN=<openssl rand -hex 24>
-   BLOG_GITHUB_TOKEN=<fine-grained token from step 2>
    R2_ACCOUNT_ID=<account id>
    R2_ACCESS_KEY_ID=<access key id>
    R2_SECRET_ACCESS_KEY=<secret access key>
    R2_BUCKET=nx-media
+   R2_CONTENT_BUCKET=nx-blog-content
    R2_PUBLIC_URL=https://media.nx.sa
    ```
-   Optional: `GIT_BRANCH` (default `main`), `SITE_URL` (default `https://nx.sa`),
+   Optional: `SITE_URL` (default `https://nx.sa`),
    `APP_HOST` (default `blog.nx.sa`), `SYNC_MINUTES` (default `10`),
    `PREVIEW_SECRET` (defaults to `MCP_TOKEN`).
-6. Optional: persistent storage mounted at `/data` (faster restarts; without it
-   the app re-clones the blog content on start, which takes a few seconds).
+6. No persistent storage is needed: articles are restored from R2 on start.
 7. Deploy. Check `https://blog.nx.sa/healthz` → `{"ok":true,...}`.
 
 ### 4) The website (this repo's root)
 
-Merging the blog PR changes three things on the live site:
+Merging the blog PR changes these things on the live site:
 - `nginx.conf`: `/ar/blog` and `/en/blog` are proxied to `https://blog.nx.sa`.
 - `robots.txt`: blog sitemap + previews disallowed.
 - Footer: a Blog / المدونة link on every page with a Company column.
 
 Redeploy the static site after merging. Recommended **watch paths** for the
-static site, so publishing an article does not redeploy the whole site:
+static site, so blog code changes do not redeploy it:
 ```
 **
 !blog/**
@@ -132,12 +134,12 @@ BLOG_DEV=1 MCP_TOKEN=dev CHROMIUM_PATH="$(which chromium || which google-chrome)
 # http://localhost:3000/ar/blog/   (site assets are served from the repo root)
 # MCP: http://localhost:3000/mcp/dev
 ```
-Without `BLOG_GITHUB_TOKEN` the app works on the local `blog/content/` folder and
-never commits or pushes.
+Without R2 credentials the app works on the local `blog/content/` folder only
+(git-ignored), and reads the header/footer and sitemap from this repo.
 
 ## Content format
 
-`blog/content/posts/<slug>/<lang>.md`:
+`posts/<slug>/<lang>.md` in the content bucket (and in the local working copy):
 
 ```markdown
 ---
