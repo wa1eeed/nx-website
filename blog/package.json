@@ -1,0 +1,22 @@
+{
+  "name": "nx-blog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NX Solutions blog (nx.sa/ar/blog, nx.sa/en/blog): static pages built from Markdown, published and edited from Claude/ChatGPT through an MCP server.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "BLOG_DEV=1 node --watch src/server.js",
+    "build": "node src/cli-build.js"
+  },
+  "dependencies": {
+    "aws4fetch": "^1.0.20",
+    "marked": "^15.0.12",
+    "playwright-core": "^1.65.2",
+    "yaml": "^2.9.1"
+  }
+}

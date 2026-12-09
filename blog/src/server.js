@@ -1,0 +1,185 @@
+// NX Blog server:
+//   /ar/blog/..., /en/blog/...   static pages (reached through nx.sa's nginx)
+//   /mcp/<MCP_TOKEN>             MCP endpoint for Claude / ChatGPT
+//   /healthz                     health check
+// Anyone opening blog.nx.sa directly is sent to the same page on nx.sa.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { config } from './config.js';
+import * as git from './git.js';
+import { build, lastBuild } from './build.js';
+import { handleMessage } from './mcp.js';
+import { listPosts, isLive } from './content.js';
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
+};
+
+function safeEqual(a, b) {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
+function send(res, status, body, headers = {}) {
+  res.writeHead(status, headers);
+  res.end(body);
+}
+
+function json(res, status, obj) {
+  send(res, status, JSON.stringify(obj), { 'content-type': 'application/json' });
+}
+
+function readBody(req, limit = 12 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > limit) { reject(new Error('too large')); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
+async function mcp(req, res, token) {
+  // 403 without WWW-Authenticate so clients do not start an OAuth flow.
+  if (!config.mcpToken || !safeEqual(decodeURIComponent(token || ''), config.mcpToken)) {
+    return json(res, 403, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Forbidden' } });
+  }
+  if (req.method === 'GET') return json(res, 200, { ok: true, transport: 'streamable-http', mode: 'stateless' });
+  if (req.method === 'DELETE') return send(res, 204, '');
+  if (req.method !== 'POST') return send(res, 405, '', { allow: 'GET, POST' });
+  let body;
+  try {
+    body = JSON.parse(await readBody(req));
+  } catch {
+    return json(res, 400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
+  }
+  const out = await handleMessage(body);
+  if (out === null) return send(res, 202, '');
+  return json(res, 200, out);
+}
+
+function fileFor(root, urlPath) {
+  const rel = decodeURIComponent(urlPath).replace(/\/+/g, '/');
+  const full = path.normalize(path.join(root, rel));
+  if (!full.startsWith(path.normalize(root + path.sep))) return null;
+  return full;
+}
+
+function serveFile(res, file, { status = 200, cache, noindex } = {}) {
+  const headers = {
+    'content-type': TYPES[path.extname(file)] || 'application/octet-stream',
+    'cache-control': cache,
+    'x-content-type-options': 'nosniff',
+  };
+  if (noindex) headers['x-robots-tag'] = 'noindex, nofollow';
+  res.writeHead(status, headers);
+  fs.createReadStream(file).pipe(res);
+}
+
+function serveBlog(req, res, pathname) {
+  const m = /^\/(ar|en)\/blog(\/.*)?$/.exec(pathname);
+  if (!m) return false;
+  const lang = m[1];
+  if (!m[2]) return send(res, 301, '', { location: `/${lang}/blog/` }), true;
+
+  const preview = pathname.includes('/blog/_preview/');
+  let file = fileFor(config.distDir, pathname.endsWith('/') ? `${pathname}index.html` : pathname);
+  if (file && !path.extname(file) && fs.existsSync(path.join(file, 'index.html'))) {
+    send(res, 301, '', { location: `${pathname}/` });
+    return true;
+  }
+  if (file && fs.existsSync(file) && fs.statSync(file).isFile()) {
+    const ext = path.extname(file);
+    const cache = preview ? 'no-store'
+      : pathname.includes('/_a/') ? 'public, max-age=31536000, immutable'
+        : ext === '.html' ? 'public, max-age=60, must-revalidate'
+          : 'public, max-age=300';
+    serveFile(res, file, { cache, noindex: preview });
+    return true;
+  }
+  const nf = path.join(config.distDir, lang, 'blog', '404.html');
+  if (fs.existsSync(nf)) serveFile(res, nf, { status: 404, cache: 'no-store', noindex: true });
+  else send(res, 404, 'Not found');
+  return true;
+}
+
+// Local development: serve the website's own files too, so pages look right.
+function serveDevSite(res, pathname) {
+  if (pathname === '/') return send(res, 302, '', { location: '/ar/blog/' }), true;
+  let file = fileFor(config.localRepoRoot, pathname.endsWith('/') ? `${pathname}index.html` : pathname);
+  if (file && fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+  if (file && fs.existsSync(file)) return serveFile(res, file, { cache: 'no-store' }), true;
+  return false;
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://x');
+    const { pathname } = url;
+    const host = String(req.headers.host || '').split(':')[0].toLowerCase();
+
+    if (pathname === '/healthz') return json(res, 200, { ok: true, lastBuild: lastBuild.at });
+
+    const mm = /^\/mcp\/([^/]+)\/?$/.exec(pathname);
+    if (mm) return await mcp(req, res, mm[1]);
+
+    // Direct visits to the app's own domain go to the public address on nx.sa.
+    if (!config.dev && host === config.appHost && !req.headers[config.proxyHeader]) {
+      const target = /^\/(ar|en)\/blog(\/|$)/.test(pathname) ? pathname + url.search : '/ar/blog/';
+      return send(res, 301, '', { location: config.siteUrl + target });
+    }
+
+    if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, '');
+    if (serveBlog(req, res, pathname)) return;
+    if (config.dev && serveDevSite(res, pathname)) return;
+    send(res, 404, 'Not found');
+  } catch (e) {
+    console.error('[http]', e);
+    if (!res.headersSent) send(res, 500, 'Server error');
+  }
+});
+
+function safeBuild(reason) {
+  try {
+    const b = build();
+    console.log(`[build] ${reason}: ${b.live} live, ${b.drafts} drafts, ${b.scheduled} scheduled`);
+  } catch (e) {
+    lastBuild.error = e.message;
+    console.error('[build] failed:', e);
+  }
+}
+
+// Every few minutes: pull edits made on GitHub and publish scheduled posts.
+let lastLiveSet = '';
+const liveSet = () => listPosts().filter((p) => isLive(p)).map((p) => `${p.slug}/${p.lang}`).sort().join(',');
+async function tick() {
+  try {
+    const changed = await git.pull();
+    const now = liveSet();
+    if (changed || now !== lastLiveSet) safeBuild(changed ? 'sync' : 'schedule');
+    lastLiveSet = liveSet();
+  } catch (e) {
+    console.error('[sync]', e.message);
+  }
+}
+
+async function main() {
+  if (!config.mcpToken) console.warn('[mcp] MCP_TOKEN is not set: the MCP endpoint is disabled.');
+  try { await git.init(); } catch (e) { console.error('[git] init failed:', e.message); }
+  safeBuild('startup');
+  lastLiveSet = liveSet();
+  setInterval(tick, Math.max(1, config.syncMinutes) * 60_000).unref();
+  server.listen(config.port, () => console.log(`[http] NX Blog on :${config.port}${config.dev ? ' (dev)' : ''}`));
+}
+
+main();

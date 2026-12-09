@@ -10,3 +10,6 @@ README.md
 # the affiliate backend is a SEPARATE service (deployed at api.nx.sa) —
 # never bundle its source into the static site image
 backend
+# the blog is a SEPARATE service (blog/, its own Coolify resource at
+# blog.nx.sa, proxied at /ar/blog and /en/blog): never bundle it here
+blog
