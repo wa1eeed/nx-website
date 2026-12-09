@@ -1,9 +1,9 @@
 # NX Blog: static blog pages + MCP server (Coolify resource, base directory /blog)
 FROM node:22-bookworm-slim
 
-# chromium + fonts: render_image (HTML to PNG).
+# chromium + fonts: render_image (HTML to PNG). curl + wget: Coolify's health check.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates chromium fonts-noto-core \
+ && apt-get install -y --no-install-recommends ca-certificates curl wget chromium fonts-noto-core \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

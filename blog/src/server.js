@@ -130,6 +130,10 @@ const server = http.createServer(async (req, res) => {
     const host = String(req.headers.host || '').split(':')[0].toLowerCase();
 
     if (pathname === '/healthz') return json(res, 200, { ok: true, lastBuild: lastBuild.at });
+    // Coolify's health check calls http://localhost:<port>/ from inside the container.
+    if (pathname === '/' && host !== config.appHost && !req.headers[config.proxyHeader] && !config.dev) {
+      return send(res, 200, 'NX Blog OK', { 'content-type': 'text/plain' });
+    }
 
     const mm = /^\/mcp\/([^/]+)\/?$/.exec(pathname);
     if (mm) return await mcp(req, res, mm[1]);
