@@ -453,10 +453,10 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
   return head({
     lang, shell, title: `${d.title} | ${t.blogName}`, ogTitle: d.title, description: d.description,
     canonical: preview ? null : url, alternates: preview ? [] : alternates,
-    image: d.ogImage || d.cover, type: 'article',
+    image: d.shareImage || d.ogImage || d.cover, type: 'article',
     imageMeta: d.cover ? [
       `<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">`,
-      `<meta property="og:image:type" content="${/\.png($|\?)/i.test(d.ogImage || d.cover) ? 'image/png' : 'image/jpeg'}">`,
+      `<meta property="og:image:type" content="${/\.png($|\?)/i.test(d.shareImage || d.ogImage || d.cover) ? 'image/png' : 'image/jpeg'}">`,
       d.coverAlt ? `<meta property="og:image:alt" content="${esc(d.coverAlt)}">\n<meta name="twitter:image:alt" content="${esc(d.coverAlt)}">` : '',
     ].filter(Boolean).join('\n') : '', noindex: preview, jsonld: preview ? [] : jsonld, assetsV,
     extraMeta: preview ? '' : [
