@@ -16,6 +16,11 @@ export const T = {
     faq: 'أسئلة شائعة', related: 'مقالات ذات صلة', empty: 'المقالات الأولى في الطريق. تابعنا قريباً.',
     author: 'فريق NX Solutions', latest: 'أحدث مقال',
     summary: 'باختصار', takeaways: 'أهم النقاط', topics: 'نكتب عن',
+    search: 'ابحث في المقالات', noResults: 'لا توجد مقالات تطابق بحثك.', latestH: 'أحدث المقالات',
+    follow: 'تابع NX', followText: 'محتوى يومي عن التقنية والأعمال في السعودية على حساباتنا.',
+    listen: 'استمع للمقال', pause: 'إيقاف مؤقت', resume: 'متابعة الاستماع',
+    askAi: 'اسأل الذكاء الاصطناعي عن هذا المقال', askPrompt: 'لخّص لي أهم ما في هذا المقال وكيف أطبقه في منشأتي:',
+    shareNative: 'مشاركة', top: 'للأعلى', shareCard: 'شارك',
     about: 'عن NX Solutions',
     aboutText: 'NX Solutions شركة سعودية مقرها الرياض، الشريك التقني للتحول الرقمي للمنشآت والشركات: نبني المنصات الرقمية ونطوّرها، ونربطها بالأنظمة الحكومية والمالية، بمعايير الامتثال في المملكة.',
     aboutLink: 'تعرّف على حلولنا',
@@ -35,6 +40,11 @@ export const T = {
     faq: 'FAQ', related: 'Related articles', empty: 'Our first articles are on their way. Check back soon.',
     author: 'NX Solutions Team', latest: 'Latest article',
     summary: 'In short', takeaways: 'Key takeaways', topics: 'We write about',
+    search: 'Search articles', noResults: 'No articles match your search.', latestH: 'Latest articles',
+    follow: 'Follow NX', followText: 'Daily insight on technology and business in Saudi Arabia on our channels.',
+    listen: 'Listen to this article', pause: 'Pause', resume: 'Resume',
+    askAi: 'Ask AI about this article', askPrompt: 'Summarise the key points of this article and how I can apply them in my business:',
+    shareNative: 'Share', top: 'Top', shareCard: 'Share',
     about: 'About NX Solutions',
     aboutText: 'NX Solutions is a Riyadh-based technology partner for the digital transformation of Saudi businesses. We build and modernise digital platforms and connect them to government and financial systems, to Saudi compliance standards.',
     aboutLink: 'Explore our solutions',
@@ -60,6 +70,55 @@ export const ORG = {
     'https://www.snapchat.com/add/nx.saudi',
   ],
 };
+
+
+const IC = {
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.2 2.2 2.2 0 00.1-1.3c0-.1-.2-.2-.4-.3z"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg>',
+  li: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z"/></svg>',
+  tg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.6l-3 14.3c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.5.5-1 .5l.4-4.7 8.5-7.7c.4-.3-.1-.5-.6-.2L7.2 12.9 2.7 11.5c-1-.3-1-1 .2-1.5l17.6-6.8c.8-.3 1.6.2 1.4 1.4z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 001.5.9l10.4-6.5a1 1 0 000-1.8L9.5 4.6A1 1 0 008 5.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  tt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.4 2.1 1.7 3.6 3.9 3.9v3.1a7.6 7.6 0 01-3.9-1.2v6.4A6.3 6.3 0 1110.3 9v3.2a3.1 3.1 0 102.2 3V3z"/></svg>',
+  sc: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c3 0 5.2 2.3 5.2 5.3v2.6c.6.3 1.4.1 1.8-.1.6-.2 1 .5.4.9-.6.4-1.6.8-2.1 1 .5 1.7 2 3.3 3.8 3.8.5.2.4.8-.1.9-.8.2-1.6.3-2 .6-.3.3-.2 1.1-.7 1.2-.7.1-1.4-.3-2.5 0-1.2.3-2 1.6-3.8 1.6s-2.6-1.3-3.8-1.6c-1.1-.3-1.8.1-2.5 0-.5-.1-.4-.9-.7-1.2-.4-.3-1.2-.4-2-.6-.5-.1-.6-.7-.1-.9 1.8-.5 3.3-2.1 3.8-3.8-.5-.2-1.5-.6-2.1-1-.6-.4-.2-1.1.4-.9.4.2 1.2.4 1.8.1V7.8c0-3 2.2-5.3 5.2-5.3z"/></svg>',
+};
+
+const SOCIAL = [
+  ['x', 'X', 'https://x.com/nx_saudi'],
+  ['ig', 'Instagram', 'https://www.instagram.com/nx.saudi'],
+  ['tt', 'TikTok', 'https://www.tiktok.com/@nx.saudi'],
+  ['sc', 'Snapchat', 'https://www.snapchat.com/add/nx.saudi'],
+];
+
+// Share links for one article. kind: 'row' (labelled buttons) or 'icons'.
+function shareLinks(lang, url, title, kind = 'icons') {
+  const t = T[lang];
+  const u = encodeURIComponent(abs(url));
+  const ti = encodeURIComponent(title);
+  const items = [
+    ['wa', 'WhatsApp', `https://wa.me/?text=${ti}%0A${u}`],
+    ['x', 'X', `https://twitter.com/intent/tweet?url=${u}&amp;text=${ti}`],
+    ['li', 'LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
+    ['tg', 'Telegram', `https://t.me/share/url?url=${u}&amp;text=${ti}`],
+    ['mail', lang === 'ar' ? 'البريد' : 'Email', `mailto:?subject=${ti}&amp;body=${u}`],
+  ];
+  const links = items.map(([k, label, href]) => `<a class="bx-s bx-s-${k}" href="${href}" target="_blank" rel="noopener" aria-label="${esc(label)}" title="${esc(label)}">${IC[k]}${kind === 'row' ? `<span>${esc(label)}</span>` : ''}</a>`).join('');
+  return `${links}<button type="button" class="bx-s bx-copy" data-url="${esc(abs(url))}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}" title="${esc(t.copy)}">${IC.copy}${kind === 'row' ? `<span>${esc(t.copy)}</span>` : ''}</button><button type="button" class="bx-s bx-native" data-url="${esc(abs(url))}" data-title="${esc(title)}" aria-label="${esc(t.shareNative)}" title="${esc(t.shareNative)}" hidden>${IC.share}${kind === 'row' ? `<span>${esc(t.shareNative)}</span>` : ''}</button>`;
+}
+
+function followBand(lang) {
+  const t = T[lang];
+  return `<section class="bx-follow"><div class="wrap"><div class="bx-follow-in">
+  <div><b>${esc(t.follow)}</b><p>${esc(t.followText)}</p></div>
+  <div class="bx-follow-links">${SOCIAL.map(([k, label, href]) => `<a href="${href}" target="_blank" rel="noopener me" aria-label="${label}" title="${label}">${IC[k]}</a>`).join('')}</div>
+</div></div></section>`;
+}
 
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
@@ -143,19 +202,28 @@ function ctaBlock(lang, cta) {
 
 function card(lang, p, { big } = {}) {
   const t = T[lang];
+  const url = postUrl(lang, p.slug);
   const cover = p.data.cover
-    ? `<img src="${esc(p.data.cover)}" alt="${esc(p.data.coverAlt || p.data.title)}" loading="lazy" decoding="async">`
-    : `<span class="bx-noimg" aria-hidden="true">NX</span>`;
-  return `<a class="bx-card${big ? ' bx-card-big' : ''}" href="${postUrl(lang, p.slug)}">
-  <span class="bx-cover">${cover}</span>
-  <span class="bx-card-body">
-    <span class="eyebrow">${esc(catLabel(lang, p.data.category))}</span>
-    <span class="bx-card-title">${esc(p.data.title)}</span>
-    <span class="bx-card-desc">${esc(p.data.description)}</span>
-    <span class="bx-meta mono">${meta([esc(fmtDate(lang, p.data.date)), esc(t.minRead(p.minutes))])}</span>
-    ${big ? `<span class="bx-more">${esc(t.read)} ${ARROW}</span>` : ''}
-  </span>
-</a>`;
+    ? `<img src="${esc(p.data.cover)}" alt="${esc(p.data.coverAlt || p.data.title)}" width="1200" height="630" ${big ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
+    : '<span class="bx-noimg" aria-hidden="true">NX</span>';
+  const search = `${p.data.title} ${p.data.description} ${(p.data.tags || []).join(' ')} ${catLabel(lang, p.data.category)}`.toLowerCase();
+  return `<article class="bx-card${big ? ' bx-card-big' : ''}" data-search="${esc(search)}">
+  <a class="bx-cover" href="${url}" tabindex="-1" aria-hidden="true">${cover}</a>
+  <div class="bx-card-body">
+    <a class="bx-pill" href="/${lang}/blog/c/${esc(p.data.category)}/">${esc(catLabel(lang, p.data.category))}</a>
+    <h${big ? 2 : 3} class="bx-card-title"><a href="${url}">${esc(p.data.title)}</a></h${big ? 2 : 3}>
+    <p class="bx-card-desc">${esc(big ? (p.data.summary || p.data.description) : p.data.description)}</p>
+    <div class="bx-card-foot">
+      <span class="bx-meta mono">${meta([esc(fmtDate(lang, p.data.date)), esc(t.minRead(p.minutes))])}</span>
+      <span class="bx-card-share">
+        <a class="bx-s bx-s-wa" href="https://wa.me/?text=${encodeURIComponent(p.data.title)}%0A${encodeURIComponent(abs(url))}" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">${IC.wa}</a>
+        <button type="button" class="bx-s bx-native" data-url="${esc(abs(url))}" data-title="${esc(p.data.title)}" aria-label="${esc(t.shareCard)}" title="${esc(t.shareCard)}" hidden>${IC.share}</button>
+        <button type="button" class="bx-s bx-copy" data-url="${esc(abs(url))}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}" title="${esc(t.copy)}">${IC.copy}</button>
+      </span>
+    </div>
+    ${big ? `<a class="btn btn-primary bx-read" href="${url}">${esc(t.read)} ${ARROW}</a>` : ''}
+  </div>
+</article>`;
 }
 
 export function indexPage({ lang, shell, posts, category, categoriesUsed, catLangs, assetsV }) {
@@ -169,14 +237,18 @@ export function indexPage({ lang, shell, posts, category, categoriesUsed, catLan
       : `<span class="chip bx-chip-soon">${esc(catLabel(lang, k))}</span>`)))
     .join('');
   const [first, ...rest] = posts;
+  const gridPosts = category ? posts : rest;
   const list = !posts.length
     ? `<p class="bx-empty">${esc(t.empty)}</p>`
-    : `${category ? '' : `<div class="bx-feature rv">${card(lang, first, { big: true })}</div>`}
-<div class="bx-grid rv-stagger">${(category ? posts : rest).map((p, i) => card(lang, p).replace('<a class="bx-card"', `<a style="--i:${i}" class="bx-card"`)).join('\n')}</div>`;
+    : `${category ? '' : `<div class="bx-feature">${card(lang, first, { big: true })}</div>`}
+${gridPosts.length ? `<div class="bx-sec-h"><h2>${esc(category ? catLabel(lang, category) : t.latestH)}</h2><span class="mono">${gridPosts.length}</span></div>
+<div class="bx-grid">${gridPosts.map((p) => card(lang, p)).join('\n')}</div>` : ''}
+<p class="bx-empty bx-noresults" hidden>${esc(t.noResults)}</p>`;
 
   const jsonld = [{
     '@context': 'https://schema.org', '@type': 'Blog', name: t.blogName, url: abs(canonical), inLanguage: lang,
     publisher: ORG,
+    blogPost: posts.slice(0, 20).map((p) => ({ '@type': 'BlogPosting', headline: p.data.title, url: abs(postUrl(lang, p.slug)), datePublished: p.data.date, image: p.data.cover || undefined })),
   }, breadcrumbs(lang, category ? [[t.blog, base], [catLabel(lang, category), canonical]] : [[t.blog, base]])];
 
   return head({
@@ -187,16 +259,22 @@ export function indexPage({ lang, shell, posts, category, categoriesUsed, catLan
   }) + bodyOpen({ lang, shell, switchTo: category && (catLangs || []).includes(t.other) ? `/${t.other}/blog/c/${category}/` : `/${t.other}/blog/` }) + `
 <header class="phero bx-hero">
   <div class="wrap">
-    <div class="crumb rv in"><a href="/${lang}/">${esc(t.home)}</a> / ${category ? `<a href="${base}">${esc(t.blog)}</a> / ${esc(catLabel(lang, category))}` : esc(t.blog)}</div>
-    <span class="eyebrow rv in">${esc(t.blogName)}</span>
-    <h1 class="rv in">${category ? esc(catLabel(lang, category)) : t.heroTitle}</h1>
-    <p class="rv in">${esc(t.heroLede)}</p>
-    <nav class="bx-chips rv in" aria-label="${esc(t.topics)}"><span class="bx-chips-l">${esc(t.topics)}</span>${chips}</nav>
+    <div class="crumb"><a href="/${lang}/">${esc(t.home)}</a> / ${category ? `<a href="${base}">${esc(t.blog)}</a> / ${esc(catLabel(lang, category))}` : esc(t.blog)}</div>
+    <div class="bx-hero-grid">
+      <div>
+        <span class="eyebrow">${esc(t.blogName)}</span>
+        <h1>${category ? esc(catLabel(lang, category)) : t.heroTitle}</h1>
+        <p>${esc(t.heroLede)}</p>
+      </div>
+      <label class="bx-search">${IC.search}<input type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" autocomplete="off"></label>
+    </div>
+    <nav class="bx-chips" aria-label="${esc(t.topics)}">${chips}</nav>
   </div>
 </header>
 <main class="sec bx-list"><div class="wrap">
 ${list}
 </div></main>
+${followBand(lang)}
 ${ctaBlock(lang)}
 ` + bodyClose({ lang, shell, assetsV });
 }
@@ -289,8 +367,13 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
     <h1 class="rv in">${esc(d.title)}</h1>
     <p class="rv in">${esc(d.description)}</p>
     <div class="bx-meta mono rv in">${meta([esc(d.author || t.author), d.date ? `<time datetime="${esc(d.date)}">${esc(fmtDate(lang, d.date))}</time>` : '', esc(t.minRead(rendered.minutes)), d.date && updated ? updated : ''])}</div>
+    <div class="bx-actions rv in">
+      <button type="button" class="bx-listen" data-lang="${lang}" data-l-play="${esc(t.listen)}" data-l-pause="${esc(t.pause)}" data-l-resume="${esc(t.resume)}" hidden><span class="bx-listen-i">${IC.play}</span><span class="bx-listen-t">${esc(t.listen)}</span></button>
+      <div class="bx-share-row">${shareLinks(lang, url, d.title)}</div>
+    </div>
   </div>
 </header>
+<div class="bx-progress" aria-hidden="true"><span></span></div>
 <main class="bx-post">
   <div class="wrap">
     ${d.cover ? `<figure class="bx-hero-img rv in"><img src="${esc(d.cover)}" alt="${esc(d.coverAlt || d.title)}" width="1200" height="630" fetchpriority="high"></figure>` : ''}
@@ -300,17 +383,24 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
         ${rendered.html}
         ${faqHtml}
         ${(d.tags || []).length ? `<div class="bx-tags">${d.tags.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>` : ''}
+        <section class="bx-share-end" aria-label="${esc(t.share)}">
+          <b>${esc(t.share)}</b>
+          <div class="bx-share-row bx-share-labels">${shareLinks(lang, url, d.title, 'row')}</div>
+        </section>
+        <section class="bx-ask" aria-label="${esc(t.askAi)}">
+          <b>${esc(t.askAi)}</b>
+          <div>${[
+            ['ChatGPT', 'https://chatgpt.com/?q='],
+            ['Claude', 'https://claude.ai/new?q='],
+            ['Perplexity', 'https://www.perplexity.ai/search?q='],
+          ].map(([n, h]) => `<a href="${h}${encodeURIComponent(`${t.askPrompt} ${abs(url)}`)}" target="_blank" rel="noopener nofollow">${n}</a>`).join('')}</div>
+        </section>
         ${aboutHtml}
       </article>
       <aside class="bx-side">
         ${tocHtml}
         <div class="bx-share"><b>${esc(t.share)}</b>
-          <div class="bx-share-row">
-            <a href="https://twitter.com/intent/tweet?url=${share}&amp;text=${shareText}" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a>
-            <a href="https://www.linkedin.com/sharing/share-offsite/?url=${share}" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z"/></svg></a>
-            <a href="https://wa.me/?text=${shareText}%20${share}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.2 2.2 2.2 0 00.1-1.3c0-.1-.2-.2-.4-.3z"/></svg></a>
-            <button type="button" class="bx-copy" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg></button>
-          </div>
+          <div class="bx-share-row">${shareLinks(lang, url, d.title)}</div>
         </div>
       </aside>
     </div>
@@ -318,6 +408,13 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
 </main>
 ${ctaBlock(lang, d.cta)}
 ${relatedHtml}
+<nav class="bx-mbar" aria-label="${esc(t.share)}">
+  <a class="bx-s bx-s-wa" href="https://wa.me/?text=${encodeURIComponent(d.title)}%0A${encodeURIComponent(abs(url))}" target="_blank" rel="noopener" aria-label="WhatsApp">${IC.wa}<span>WhatsApp</span></a>
+  <button type="button" class="bx-s bx-native" data-url="${esc(abs(url))}" data-title="${esc(d.title)}" aria-label="${esc(t.shareNative)}" hidden>${IC.share}<span>${esc(t.shareNative)}</span></button>
+  <button type="button" class="bx-s bx-copy bx-mbar-copy" data-url="${esc(abs(url))}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}">${IC.copy}<span>${esc(t.copy)}</span></button>
+  <button type="button" class="bx-s bx-mbar-listen" aria-label="${esc(t.listen)}" hidden>${IC.play}<span>${esc(t.listen)}</span></button>
+  <button type="button" class="bx-s bx-top" aria-label="${esc(t.top)}">${IC.up}<span>${esc(t.top)}</span></button>
+</nav>
 ` + bodyClose({ lang, shell, assetsV, preview });
 }
 
