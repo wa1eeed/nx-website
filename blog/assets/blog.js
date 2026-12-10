@@ -22,25 +22,45 @@
     $$('.bx-native').forEach(function (b) {
       b.hidden = false;
       b.addEventListener('click', function () {
-        navigator.share({ title: b.getAttribute('data-title') || document.title, text: b.getAttribute('data-text') || undefined, url: b.getAttribute('data-url') || location.href }).catch(function () {});
+        // One message with the link inside it: WhatsApp and others then build
+        // the link preview (image, title) from the link in the text.
+        var text = b.getAttribute('data-text');
+        var data = text ? { title: b.getAttribute('data-title') || document.title, text: text } : { title: document.title, url: b.getAttribute('data-url') || location.href };
+        navigator.share(data).catch(function () {});
       });
     });
   }
 
-  // ---- search on the blog home ----
+  // ---- search + "show more" on the blog home ----
   var input = $('.bx-search input');
-  if (input) {
-    var cards = $$('.bx-list .bx-card');
-    var none = $('.bx-noresults');
+  var all = $('.bx-all');
+  if (input && all) {
+    var cards = $$('.bx-card', all);
+    var none = $('.bx-noresults', all);
+    var head = $('.bx-sec-h h2', all);
+    var count = $('.bx-count', all);
+    var moreWrap = $('.bx-more-wrap', all);
+    var countText = count ? count.textContent : '';
+    var root = document.documentElement;
     input.addEventListener('input', function () {
       var q = input.value.trim().toLowerCase();
+      root.classList.toggle('bx-searching', !!q);
       var shown = 0;
       cards.forEach(function (c) {
         var hit = !q || (c.getAttribute('data-search') || '').indexOf(q) !== -1;
-        c.style.display = hit ? '' : 'none';
+        c.classList.toggle('bx-miss', !hit);
         if (hit) shown++;
       });
-      if (none) none.hidden = shown > 0;
+      if (none) none.hidden = !q || shown > 0;
+      if (head) head.textContent = head.getAttribute(q ? 'data-l-search' : 'data-l-default');
+      if (count) count.textContent = q ? String(shown) : countText;
+      if (q && all.getBoundingClientRect().top < 0) all.scrollIntoView({ block: 'start' });
+    });
+    var moreBtn = $('.bx-more-btn', all);
+    if (moreBtn) moreBtn.addEventListener('click', function () {
+      var hidden = $$('.bx-card.bx-more', all);
+      hidden.slice(0, 9).forEach(function (c) { c.classList.remove('bx-more'); });
+      if (hidden.length <= 9 && moreWrap) moreWrap.hidden = true;
     });
   }
 
@@ -77,78 +97,42 @@
     Object.keys(map).forEach(function (id) { var h = document.getElementById(id); if (h) io.observe(h); });
   }
 
-  // ---- listen: reads the article aloud with the device's own voice ----
-  var listen = $('.bx-listen');
+  // ---- listen: natural-voice audio of the article ----
+  var box = $('.bx-audio');
+  if (!box) return;
+  var audio = $('audio', box);
+  var btn = $('.bx-audio-btn', box);
+  var icon = $('.bx-audio-i', box);
+  var barEl = $('.bx-audio-bar', box);
+  var seek = $('.bx-audio-seek', box);
+  var cur = $('.bx-audio-time', box);
+  var dur = $('.bx-audio-dur', box);
+  var rateBtn = $('.bx-audio-rate', box);
   var mListen = $('.bx-mbar-listen');
-  var synth = window.speechSynthesis;
-  if (!listen || !synth || !window.SpeechSynthesisUtterance) return;
-
-  var lang = listen.getAttribute('data-lang');
-  var label = $('.bx-listen-t', listen);
-  var icon = $('.bx-listen-i', listen);
   var PLAY = icon.innerHTML;
   var PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
-  var voice = null;
-  var queue = [];
-  var state = 'idle';
-
-  function pickVoice() {
-    var vs = synth.getVoices();
-    var want = lang === 'ar' ? ['ar-SA', 'ar'] : ['en-GB', 'en-US', 'en'];
-    for (var i = 0; i < want.length && !voice; i++) {
-      for (var j = 0; j < vs.length; j++) {
-        if (vs[j].lang && vs[j].lang.replace('_', '-').toLowerCase().indexOf(want[i].toLowerCase()) === 0) { voice = vs[j]; break; }
-      }
-    }
-    var ok = !!voice;
-    listen.hidden = !ok;
-    if (mListen) mListen.hidden = !ok;
-  }
-  pickVoice();
-  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = pickVoice;
-
-  function chunks() {
-    var parts = [];
-    var h1 = $('.bx-post-hero h1');
-    if (h1) parts.push(h1.textContent);
-    $$('.bx-summary p, .bx-summary li, .bx-article > h2, .bx-article > h3, .bx-article > p, .bx-article > ul > li, .bx-article > ol > li, .bx-article blockquote p').forEach(function (el) {
-      var t = el.textContent.replace(/\s+/g, ' ').trim();
-      if (t) parts.push(t);
-    });
-    // Short pieces: some engines stop on long utterances.
-    var out = [];
-    parts.forEach(function (t) {
-      (t.match(/[^.!?؟]+[.!?؟]*\s*/g) || [t]).forEach(function (s) {
-        while (s.length > 220) { var k = s.lastIndexOf(' ', 220); if (k < 80) k = 220; out.push(s.slice(0, k)); s = s.slice(k); }
-        if (s.trim()) out.push(s);
-      });
-    });
-    return out;
-  }
-
-  function setUi(s) {
-    state = s;
-    var on = s === 'playing';
-    listen.classList.toggle('on', on);
-    if (mListen) mListen.classList.toggle('on', on);
+  var rates = [1, 1.25, 1.5, 0.9];
+  var ri = 0;
+  var fmt = function (x) { x = Math.max(0, Math.floor(x || 0)); return Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2); };
+  function ui() {
+    var on = !audio.paused;
+    box.classList.toggle('on', on);
     icon.innerHTML = on ? PAUSE : PLAY;
-    label.textContent = listen.getAttribute(on ? 'data-l-pause' : s === 'paused' ? 'data-l-resume' : 'data-l-play');
+    btn.setAttribute('aria-label', box.getAttribute(on ? 'data-l-pause' : 'data-l-play'));
+    if (mListen) { mListen.classList.toggle('on', on); $('svg', mListen).outerHTML = on ? PAUSE : PLAY; }
   }
-
-  function speakNext() {
-    if (!queue.length) { setUi('idle'); return; }
-    var u = new SpeechSynthesisUtterance(queue.shift());
-    u.voice = voice; u.lang = voice.lang; u.rate = lang === 'ar' ? 0.95 : 1;
-    u.onend = function () { if (state === 'playing') speakNext(); };
-    synth.speak(u);
-  }
-
   function toggle() {
-    if (state === 'idle') { synth.cancel(); queue = chunks(); setUi('playing'); speakNext(); }
-    else if (state === 'playing') { synth.pause(); setUi('paused'); }
-    else { synth.resume(); setUi('playing'); }
+    barEl.hidden = false;
+    if (audio.paused) audio.play().catch(function () {}); else audio.pause();
   }
-  listen.addEventListener('click', toggle);
+  btn.addEventListener('click', toggle);
   if (mListen) mListen.addEventListener('click', toggle);
-  window.addEventListener('pagehide', function () { synth.cancel(); });
+  audio.addEventListener('play', ui);
+  audio.addEventListener('pause', ui);
+  audio.addEventListener('ended', function () { audio.currentTime = 0; ui(); });
+  audio.addEventListener('loadedmetadata', function () { if (isFinite(audio.duration)) { seek.max = Math.floor(audio.duration); dur.textContent = fmt(audio.duration); } });
+  audio.addEventListener('timeupdate', function () { if (!seek.dragging) seek.value = Math.floor(audio.currentTime); cur.textContent = fmt(audio.currentTime); });
+  seek.addEventListener('input', function () { seek.dragging = true; cur.textContent = fmt(seek.value); });
+  seek.addEventListener('change', function () { audio.currentTime = Number(seek.value); seek.dragging = false; });
+  rateBtn.addEventListener('click', function () { ri = (ri + 1) % rates.length; audio.playbackRate = rates[ri]; rateBtn.textContent = rates[ri] + '×'; });
 })();

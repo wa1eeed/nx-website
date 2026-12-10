@@ -55,6 +55,14 @@ export const config = {
     endpoint: (env.R2_ENDPOINT || '').replace(/\/$/, ''),
   },
 
+  // Article audio (natural voice MP3 made on publish). Azure AI Speech.
+  tts: {
+    key: String(env.AZURE_SPEECH_KEY || '').trim(),
+    region: String(env.AZURE_SPEECH_REGION || '').trim(),
+    voiceAr: env.TTS_VOICE_AR || 'ar-SA-HamedNeural',
+    voiceEn: env.TTS_VOICE_EN || 'en-US-AndrewNeural',
+  },
+
   // Chromium for render_image (installed in the Docker image).
   chromiumPath: env.CHROMIUM_PATH || '/usr/bin/chromium',
 
@@ -82,5 +90,6 @@ export function ready() {
   return {
     r2: Boolean(config.r2.accountId && config.r2.accessKeyId && config.r2.secretAccessKey),
     mcp: Boolean(config.mcpToken),
+    tts: Boolean(config.tts.key && config.tts.region),
   };
 }

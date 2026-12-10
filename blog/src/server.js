@@ -14,7 +14,8 @@ import { submit as indexNow } from './indexnow.js';
 import { build, lastBuild } from './build.js';
 import { handleMessage } from './mcp.js';
 import { listPosts, isLive, writePost, serialize } from './content.js';
-import { ensureOg, ogCurrent } from './og.js';
+import { ensureOg, ogCurrent, syncOgCache } from './og.js';
+import { queueMissing, setOnChange } from './tts.js';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -189,6 +190,7 @@ async function tick() {
     });
     if (lastLiveSet && fresh.length) indexNow([...fresh, `${config.siteUrl}/ar/blog/`, `${config.siteUrl}/en/blog/`]).catch(() => {});
     lastLiveSet = now;
+    queueMissing();
   } catch (e) {
     console.error('[tick]', e.message);
   }
@@ -222,9 +224,13 @@ async function main() {
     console.error('[storage] restore from R2 failed:', e.message);
   }
   await refreshShell().catch(() => {});
+  if (!storage.status.error) await syncOgCache(listPosts()).catch((e) => console.error('[og]', e.message));
   safeBuild('startup');
+  setOnChange((why) => safeBuild(why));
   lastLiveSet = liveSet();
-  if (!storage.status.error) backfillOg().catch((e) => console.error('[og]', e.message));
+  if (!storage.status.error) {
+    backfillOg().catch((e) => console.error('[og]', e.message)).finally(() => queueMissing());
+  }
   setInterval(tick, Math.max(1, config.syncMinutes) * 60_000).unref();
   server.listen(config.port, () => console.log(`[http] NX Blog on :${config.port}${config.dev ? ' (dev)' : ''}`));
 }

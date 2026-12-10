@@ -1,5 +1,6 @@
 // Static site generator: turns blog/content into HTML under dist/.
 // A full build takes well under a second, so every change rebuilds everything.
+import { localOg } from './og.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -119,6 +120,12 @@ export function build() {
       p.body = moveMedia(p.body);
       if (p.data.cover) p.data.cover = moveMedia(p.data.cover);
     }
+    // Share image served from nx.sa next to the article (same domain as the page).
+    const og = localOg(p.data.ogImage);
+    if (og) {
+      p.shareFile = og;
+      p.data.shareImage = `/${p.lang}/blog/${p.slug}/${path.basename(og)}`;
+    }
     const r = renderMarkdown(p.body, { lang: p.lang });
     p.rendered = r;
     p.minutes = r.minutes;
@@ -137,11 +144,12 @@ export function build() {
     const shell = loadShell(lang);
     const mine = live.filter((p) => p.lang === lang).sort(byDateDesc);
     const usedHere = Object.keys(CATEGORIES).filter((k) => mine.some((p) => p.data.category === k));
+    const catCounts = Object.fromEntries(usedHere.map((k) => [k, mine.filter((p) => p.data.category === k).length]));
 
-    write(tmp, `${lang}/blog/index.html`, indexPage({ lang, shell, posts: mine, categoriesUsed: usedHere, assetsV }));
+    write(tmp, `${lang}/blog/index.html`, indexPage({ lang, shell, posts: mine, categoriesUsed: usedHere, catCounts, total: mine.length, assetsV }));
     for (const cat of usedHere) {
       write(tmp, `${lang}/blog/c/${cat}/index.html`, indexPage({
-        lang, shell, posts: mine.filter((p) => p.data.category === cat), category: cat, categoriesUsed: usedHere, catLangs: categoriesUsed[cat], assetsV,
+        lang, shell, posts: mine.filter((p) => p.data.category === cat), category: cat, categoriesUsed: usedHere, catCounts, total: mine.length, catLangs: categoriesUsed[cat], assetsV,
       }));
     }
 
@@ -155,6 +163,7 @@ export function build() {
     for (const p of mine) {
       write(tmp, `${lang}/blog/${p.slug}/index.html`, pagesFor(p, false));
       write(tmp, `${lang}/blog/${p.slug}/index.md`, markdownCopy(lang, p));
+      if (p.shareFile) write(tmp, `${lang}/blog/${p.slug}/${path.basename(p.shareFile)}`, fs.readFileSync(p.shareFile));
     }
     write(tmp, `${lang}/blog/llms.txt`, llmsTxt(lang, mine));
     write(tmp, `${lang}/blog/${indexNowKey()}.txt`, indexNowKey());

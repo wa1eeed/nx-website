@@ -93,6 +93,18 @@ Articles are stored on R2, so the app never writes to GitHub.
    Optional: `SITE_URL` (default `https://nx.sa`),
    `APP_HOST` (default `blog.nx.sa`), `SYNC_MINUTES` (default `10`),
    `PREVIEW_SECRET` (defaults to `MCP_TOKEN`).
+
+   Article audio (optional): a natural-voice MP3 is made with Azure AI Speech
+   when an article is published or its text changes, stored on R2 and shown as
+   a player. Create a Speech resource in the Azure portal and add:
+   ```
+   AZURE_SPEECH_KEY=<key 1 of the Speech resource>
+   AZURE_SPEECH_REGION=<its region, e.g. uaenorth or westeurope>
+   ```
+   Optional voices: `TTS_VOICE_AR` (default `ar-SA-HamedNeural`, or
+   `ar-SA-ZariyahNeural`) and `TTS_VOICE_EN` (default `en-US-AndrewNeural`).
+   Without these the article shows no listen button. Existing articles get
+   their audio automatically after the next deploy.
 6. No persistent storage is needed: articles are restored from R2 on start.
 7. Deploy. Check `https://blog.nx.sa/healthz` → `{"ok":true,...}`.
 

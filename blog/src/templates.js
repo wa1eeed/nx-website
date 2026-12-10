@@ -21,6 +21,8 @@ export const T = {
     listen: 'استمع للمقال', pause: 'إيقاف مؤقت', resume: 'متابعة الاستماع',
     askAi: 'اسأل الذكاء الاصطناعي عن هذا المقال', askPrompt: 'لخّص لي أهم ما في هذا المقال وكيف أطبقه في منشأتي:',
     shareNative: 'مشاركة', top: 'للأعلى', shareCard: 'شارك',
+    allH: 'جميع المقالات', more: 'عرض المزيد', results: 'نتائج البحث', count: (n) => (n === 1 ? 'مقال واحد' : n === 2 ? 'مقالان' : n <= 10 ? `${n} مقالات` : `${n} مقالاً`),
+    listenMin: (m) => `استمع للمقال · ${m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتان' : m <= 10 ? `${m} دقائق` : `${m} دقيقة`}`, speed: 'سرعة التشغيل', audioNote: 'نسخة صوتية من المقال',
     about: 'عن NX Solutions',
     aboutText: 'NX Solutions شركة سعودية مقرها الرياض، الشريك التقني للتحول الرقمي للمنشآت والشركات: نبني المنصات الرقمية ونطوّرها، ونربطها بالأنظمة الحكومية والمالية، بمعايير الامتثال في المملكة.',
     aboutLink: 'تعرّف على حلولنا',
@@ -45,6 +47,8 @@ export const T = {
     listen: 'Listen to this article', pause: 'Pause', resume: 'Resume',
     askAi: 'Ask AI about this article', askPrompt: 'Summarise the key points of this article and how I can apply them in my business:',
     shareNative: 'Share', top: 'Top', shareCard: 'Share',
+    allH: 'All articles', more: 'Show more', results: 'Search results', count: (n) => (n === 1 ? '1 article' : `${n} articles`),
+    listenMin: (m) => `Listen · ${m} min`, speed: 'Playback speed', audioNote: 'Audio version of this article',
     about: 'About NX Solutions',
     aboutText: 'NX Solutions is a Riyadh-based technology partner for the digital transformation of Saudi businesses. We build and modernise digital platforms and connect them to government and financial systems, to Saudi compliance standards.',
     aboutLink: 'Explore our solutions',
@@ -118,7 +122,7 @@ function shareMsg(lang, d, url) {
     x: `${title}\n\n${clip(d.description || sum, Math.max(60, 250 - title.length))}`,
     tg: `${title}\n\n${sum}`,
     mailBody: `${sum}\n\n${t.readFull}\n${link}`,
-    native: `${title}\n\n${sum}`,
+    native: `${title}\n\n${sum}\n\n${t.readFull}\n${link}`,
   };
 }
 
@@ -235,20 +239,20 @@ function ctaBlock(lang, cta) {
 </div></div></section>`;
 }
 
-function card(lang, p, { big } = {}) {
+function card(lang, p, { big, feat, cls = '' } = {}) {
   const t = T[lang];
   const url = postUrl(lang, p.slug);
   const sm = shareMsg(lang, p.data, url);
   const cover = p.data.cover
-    ? `<img src="${esc(p.data.cover)}" alt="${esc(p.data.coverAlt || p.data.title)}" width="1200" height="630" ${big ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
+    ? `<img src="${esc(p.data.cover)}" alt="${esc(p.data.coverAlt || p.data.title)}" width="1200" height="630" ${big || feat ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
     : '<span class="bx-noimg" aria-hidden="true">NX</span>';
-  const search = `${p.data.title} ${p.data.description} ${(p.data.tags || []).join(' ')} ${catLabel(lang, p.data.category)}`.toLowerCase();
-  return `<article class="bx-card${big ? ' bx-card-big' : ''}" data-search="${esc(search)}">
+  const search = `${p.data.title} ${p.data.description} ${p.data.summary || ''} ${(p.data.tags || []).join(' ')} ${catLabel(lang, p.data.category)}`.toLowerCase();
+  return `<article class="bx-card${big ? ' bx-card-big' : ''}${feat ? ' bx-card-feat' : ''}${cls}" data-search="${esc(search)}">
   <a class="bx-cover" href="${url}" tabindex="-1" aria-hidden="true">${cover}</a>
   <div class="bx-card-body">
     <a class="bx-pill" href="/${lang}/blog/c/${esc(p.data.category)}/">${esc(catLabel(lang, p.data.category))}</a>
-    <h${big ? 2 : 3} class="bx-card-title"><a href="${url}">${esc(p.data.title)}</a></h${big ? 2 : 3}>
-    <p class="bx-card-desc">${esc(big ? (p.data.summary || p.data.description) : p.data.description)}</p>
+    <h${big || feat ? 2 : 3} class="bx-card-title"><a href="${url}">${esc(p.data.title)}</a></h${big || feat ? 2 : 3}>
+    <p class="bx-card-desc">${esc(big || feat ? (p.data.summary || p.data.description) : p.data.description)}</p>
     <div class="bx-card-foot">
       <span class="bx-meta mono">${meta([esc(fmtDate(lang, p.data.date)), esc(t.minRead(p.minutes))])}</span>
       <span class="bx-card-share">
@@ -257,29 +261,68 @@ function card(lang, p, { big } = {}) {
         <button type="button" class="bx-s bx-copy" data-url="${esc(abs(url))}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}" title="${esc(t.copy)}">${IC.copy}</button>
       </span>
     </div>
-    ${big ? `<a class="btn btn-primary bx-read" href="${url}">${esc(t.read)} ${ARROW}</a>` : ''}
+    ${big || feat ? `<a class="btn btn-primary bx-read" href="${url}">${esc(t.read)} ${ARROW}</a>` : ''}
   </div>
 </article>`;
 }
 
-export function indexPage({ lang, shell, posts, category, categoriesUsed, catLangs, assetsV }) {
+// Compact row for the "latest" list beside the featured article.
+function mini(lang, p) {
+  const t = T[lang];
+  const url = postUrl(lang, p.slug);
+  const img = p.data.cover
+    ? `<img src="${esc(p.data.cover)}" alt="" width="1200" height="630" loading="lazy" decoding="async">`
+    : '<span class="bx-noimg" aria-hidden="true">NX</span>';
+  return `<article class="bx-mini">
+  <a class="bx-mini-img" href="${url}" tabindex="-1" aria-hidden="true">${img}</a>
+  <div class="bx-mini-b">
+    <span class="bx-mini-cat">${esc(catLabel(lang, p.data.category))}</span>
+    <h3><a href="${url}">${esc(p.data.title)}</a></h3>
+    <span class="bx-meta mono">${meta([esc(fmtDate(lang, p.data.date)), esc(t.minRead(p.minutes))])}</span>
+  </div>
+</article>`;
+}
+
+const PAGE = 9; // cards shown in "All articles" before "Show more"
+
+export function indexPage({ lang, shell, posts, category, categoriesUsed, catCounts = {}, total, catLangs, assetsV }) {
   const t = T[lang];
   const base = `/${lang}/blog/`;
   const canonical = category ? `${base}c/${category}/` : base;
   const title = category ? `${catLabel(lang, category)} | ${t.blogName}` : `${t.blogName} | NX Solutions`;
-  const chips = [`<a class="chip${category ? '' : ' on'}" href="${base}">${esc(t.all)}</a>`]
-    .concat(Object.keys(CATEGORIES).map((k) => (categoriesUsed.includes(k)
-      ? `<a class="chip${k === category ? ' on' : ''}" href="${base}c/${k}/">${esc(catLabel(lang, k))}</a>`
-      : `<span class="chip bx-chip-soon">${esc(catLabel(lang, k))}</span>`)))
+  const chip = (href, label, n, on) => `<a class="chip${on ? ' on' : ''}" href="${href}"${on ? ' aria-current="page"' : ''}>${esc(label)}<span class="bx-chip-n">${n}</span></a>`;
+  const chips = [chip(base, t.all, total ?? posts.length, !category)]
+    .concat(categoriesUsed.map((k) => chip(`${base}c/${k}/`, catLabel(lang, k), catCounts[k] || 0, k === category)))
     .join('');
-  const [first, ...rest] = posts;
-  const gridPosts = category ? posts : rest;
+
+  // Home: featured article beside the next four, then every article in a grid
+  // (the first five are hidden there until the reader searches).
+  const topN = category ? 0 : Math.min(posts.length, 5);
+  const [first, ...next] = posts.slice(0, topN);
+  const top = !topN ? '' : `<section class="bx-top${next.length ? '' : ' bx-top-solo'}">
+  <div class="bx-top-main">${card(lang, first, { big: !next.length, feat: Boolean(next.length) })}</div>
+  ${next.length ? `<aside class="bx-top-side" aria-label="${esc(t.latestH)}">
+    <div class="bx-side-h">${esc(t.latestH)}</div>
+    ${next.map((p) => mini(lang, p)).join('\n')}
+  </aside>` : ''}
+</section>`;
+  const rest = posts.length - topN;
+  let shown = 0;
+  const gridCards = posts.map((p, i) => {
+    const dup = i < topN;
+    const more = !dup && shown++ >= PAGE;
+    return card(lang, p, { cls: `${dup ? ' bx-dup' : ''}${more ? ' bx-more' : ''}` });
+  }).join('\n');
+  const gridHead = category ? `${catLabel(lang, category)}` : t.allH;
   const list = !posts.length
     ? `<p class="bx-empty">${esc(t.empty)}</p>`
-    : `${category ? '' : `<div class="bx-feature">${card(lang, first, { big: true })}</div>`}
-${gridPosts.length ? `<div class="bx-sec-h"><h2>${esc(category ? catLabel(lang, category) : t.latestH)}</h2><span class="mono">${gridPosts.length}</span></div>
-<div class="bx-grid">${gridPosts.map((p) => card(lang, p)).join('\n')}</div>` : ''}
-<p class="bx-empty bx-noresults" hidden>${esc(t.noResults)}</p>`;
+    : `${top}
+<section class="bx-all${rest ? '' : ' bx-all-empty'}">
+  <div class="bx-sec-h"><h2 data-l-search="${esc(t.results)}" data-l-default="${esc(gridHead)}">${esc(gridHead)}</h2><span class="mono bx-count" data-n="${category ? posts.length : rest}">${esc(t.count(category ? posts.length : rest))}</span></div>
+  <div class="bx-grid">${gridCards}</div>
+  ${rest > PAGE ? `<div class="bx-more-wrap"><button type="button" class="btn btn-ghost bx-more-btn">${esc(t.more)}</button></div>` : ''}
+  <p class="bx-empty bx-noresults" hidden>${esc(t.noResults)}</p>
+</section>`;
 
   const jsonld = [{
     '@context': 'https://schema.org', '@type': 'Blog', name: t.blogName, url: abs(canonical), inLanguage: lang,
@@ -302,9 +345,9 @@ ${gridPosts.length ? `<div class="bx-sec-h"><h2>${esc(category ? catLabel(lang, 
         <h1>${category ? esc(catLabel(lang, category)) : t.heroTitle}</h1>
         <p>${esc(t.heroLede)}</p>
       </div>
-      <label class="bx-search">${IC.search}<input type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" autocomplete="off"></label>
+      <label class="bx-search">${IC.search}<input type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" autocomplete="off" enterkeyhint="search"></label>
     </div>
-    <nav class="bx-chips" aria-label="${esc(t.topics)}">${chips}</nav>
+    ${categoriesUsed.length > 1 || category ? `<nav class="bx-chips" aria-label="${esc(t.topics)}">${chips}</nav>` : ''}
   </div>
 </header>
 <main class="sec bx-list"><div class="wrap">
@@ -322,6 +365,21 @@ function breadcrumbs(lang, items) {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: all.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(href) })),
   };
+}
+
+// Natural-voice audio of the article (MP3 on R2), made when it is published.
+function audioPlayer(t, d) {
+  const mins = Math.max(1, Math.round((d.audioSeconds || 0) / 60));
+  return `<div class="bx-audio" data-l-play="${esc(t.listen)}" data-l-pause="${esc(t.pause)}">
+  <button type="button" class="bx-audio-btn" aria-label="${esc(t.listen)}"><span class="bx-audio-i">${IC.play}</span><span class="bx-audio-t">${esc(t.listenMin(mins))}</span></button>
+  <div class="bx-audio-bar" hidden>
+    <span class="bx-audio-time mono">0:00</span>
+    <input type="range" class="bx-audio-seek" min="0" max="${d.audioSeconds || 100}" value="0" step="1" aria-label="${esc(t.listen)}">
+    <span class="bx-audio-dur mono">${Math.floor((d.audioSeconds || 0) / 60)}:${String((d.audioSeconds || 0) % 60).padStart(2, '0')}</span>
+    <button type="button" class="bx-audio-rate mono" aria-label="${esc(t.speed)}" title="${esc(t.speed)}">1×</button>
+  </div>
+  <audio preload="none" src="${esc(d.audio)}"></audio>
+</div>`;
 }
 
 export function postPage({ lang, shell, post, rendered, translation, related, assetsV, preview }) {
@@ -343,6 +401,10 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
     publisher: ORG,
     mainEntityOfPage: abs(url), wordCount: rendered.words,
     articleSection: catLabel(lang, d.category), keywords: (d.tags || []).join(', ') || undefined,
+    audio: d.audio ? {
+      '@type': 'AudioObject', contentUrl: d.audio, encodingFormat: 'audio/mpeg', name: d.title,
+      description: t.audioNote, inLanguage: lang, duration: d.audioSeconds ? `PT${Math.floor(d.audioSeconds / 60)}M${d.audioSeconds % 60}S` : undefined,
+    } : undefined,
   }, breadcrumbs(lang, [[t.blog, `/${lang}/blog/`], [catLabel(lang, d.category), `/${lang}/blog/c/${d.category}/`], [d.title, url]])];
   if (Array.isArray(d.faq) && d.faq.length) {
     jsonld.push({
@@ -406,7 +468,7 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
     <p class="rv in">${esc(d.description)}</p>
     <div class="bx-meta mono rv in">${meta([esc(d.author || t.author), d.date ? `<time datetime="${esc(d.date)}">${esc(fmtDate(lang, d.date))}</time>` : '', esc(t.minRead(rendered.minutes)), d.date && updated ? updated : ''])}</div>
     <div class="bx-actions rv in">
-      <button type="button" class="bx-listen" data-lang="${lang}" data-l-play="${esc(t.listen)}" data-l-pause="${esc(t.pause)}" data-l-resume="${esc(t.resume)}" hidden><span class="bx-listen-i">${IC.play}</span><span class="bx-listen-t">${esc(t.listen)}</span></button>
+      ${d.audio ? audioPlayer(t, d) : ''}
       <div class="bx-share-row">${shareLinks(lang, url, d)}</div>
     </div>
   </div>
@@ -450,7 +512,7 @@ ${relatedHtml}
   <a class="bx-s bx-s-wa" href="${waHref(sm)}" target="_blank" rel="noopener" aria-label="WhatsApp">${IC.wa}<span>WhatsApp</span></a>
   ${nativeBtn(t, sm, t.shareNative)}
   <button type="button" class="bx-s bx-copy bx-mbar-copy" data-url="${esc(abs(url))}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}">${IC.copy}<span>${esc(t.copy)}</span></button>
-  <button type="button" class="bx-s bx-mbar-listen" aria-label="${esc(t.listen)}" hidden>${IC.play}<span>${esc(t.listen)}</span></button>
+  ${d.audio ? `<button type="button" class="bx-s bx-mbar-listen" aria-label="${esc(t.listen)}">${IC.play}<span>${esc(t.listen)}</span></button>` : ''}
   <button type="button" class="bx-s bx-top" aria-label="${esc(t.top)}">${IC.up}<span>${esc(t.top)}</span></button>
 </nav>
 ` + bodyClose({ lang, shell, assetsV, preview });

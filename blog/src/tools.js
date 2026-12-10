@@ -11,6 +11,7 @@ import { serialize, parse } from './content.js';
 import { build, lastBuild, previewPath } from './build.js';
 import { postUrl } from './templates.js';
 import { ensureOg } from './og.js';
+import { queueAudio, status as ttsStatus } from './tts.js';
 import { presignUpload, importFromUrl, uploadBase64, listMedia, MAX_BASE64 } from './media.js';
 import { renderImage, BRAND } from './render.js';
 import { submit as indexNow } from './indexnow.js';
@@ -79,7 +80,9 @@ async function save(slug, lang, data, body) {
   const saved = await storage.persist(slug, lang, serialize(data, body));
   writePost(slug, lang, data, body);
   const b = build();
-  return { saved: saved.stored, build: { at: b.at } };
+  // Natural-voice audio is made in the background for published articles.
+  const audio = data.status === 'published' ? (queueAudio(slug, lang) ? 'audio is being generated in the background' : 'audio not configured (AZURE_SPEECH_KEY, AZURE_SPEECH_REGION)') : undefined;
+  return { saved: saved.stored, build: { at: b.at }, audio };
 }
 
 function summary(p) {
@@ -349,7 +352,7 @@ export const tools = [
     inputSchema: { type: 'object', properties: { refresh: { type: 'boolean' } } },
     run: async ({ refresh }) => {
       if (refresh) { await storage.init(); build(); }
-      return { setup: ready(), storage: storage.status, lastBuild };
+      return { setup: ready(), storage: storage.status, lastBuild, audio: ttsStatus };
     },
   },
   {
