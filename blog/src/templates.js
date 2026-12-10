@@ -12,7 +12,7 @@ export const T = {
     metaDesc: 'مدونة NX Solutions: مقالات عملية عن التحول الرقمي والتقنية المالية والربط الحكومي والامتثال وتجربة العملاء للشركات في السعودية.',
     all: 'الكل', read: 'اقرأ المقال',
     minRead: (m) => (m === 1 ? 'دقيقة قراءة' : m === 2 ? 'دقيقتا قراءة' : m <= 10 ? `${m} دقائق قراءة` : `${m} دقيقة قراءة`),
-    updated: 'آخر تحديث', toc: 'محتوى المقال', share: 'شارك المقال', copy: 'نسخ الرابط', copied: 'تم النسخ',
+    updated: 'آخر تحديث', toc: 'محتوى المقال', share: 'شارك المقال', copy: 'نسخ الرابط', copied: 'تم النسخ', readFull: 'اقرأ المقال كاملاً:',
     faq: 'أسئلة شائعة', related: 'مقالات ذات صلة', empty: 'المقالات الأولى في الطريق. تابعنا قريباً.',
     author: 'فريق NX Solutions', latest: 'أحدث مقال',
     summary: 'باختصار', takeaways: 'أهم النقاط', topics: 'نكتب عن',
@@ -36,7 +36,7 @@ export const T = {
     heroLede: 'Clear, practical articles on digital transformation, fintech, government integration and customer experience, written by the NX team from building platforms for businesses in Saudi Arabia.',
     metaDesc: 'The NX Solutions blog: practical articles on digital transformation, fintech, government integration, compliance and customer experience for businesses in Saudi Arabia.',
     all: 'All', read: 'Read article', minRead: (m) => `${m} min read`,
-    updated: 'Updated', toc: 'In this article', share: 'Share', copy: 'Copy link', copied: 'Copied',
+    updated: 'Updated', toc: 'In this article', share: 'Share', copy: 'Copy link', copied: 'Copied', readFull: 'Read the full article:',
     faq: 'FAQ', related: 'Related articles', empty: 'Our first articles are on their way. Check back soon.',
     author: 'NX Solutions Team', latest: 'Latest article',
     summary: 'In short', takeaways: 'Key takeaways', topics: 'We write about',
@@ -96,20 +96,53 @@ const SOCIAL = [
   ['sc', 'Snapchat', 'https://www.snapchat.com/add/nx.saudi'],
 ];
 
-// Share links for one article. kind: 'row' (labelled buttons) or 'icons'.
-function shareLinks(lang, url, title, kind = 'icons') {
+// Cut text at a word boundary.
+function clip(text, max) {
+  const x = String(text || '').replace(/\s+/g, ' ').trim();
+  if (x.length <= max) return x;
+  const cut = x.slice(0, max - 1);
+  const sp = cut.lastIndexOf(' ');
+  return `${(sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,،.؛:;]+$/, '')}…`;
+}
+
+// What a shared article says: title, a real summary and the link.
+// The link preview (image, title, description) comes from the og: tags.
+function shareMsg(lang, d, url) {
   const t = T[lang];
-  const u = encodeURIComponent(abs(url));
-  const ti = encodeURIComponent(title);
+  const link = abs(url);
+  const title = String(d.title || '');
+  const sum = clip(d.summary || d.description, 340);
+  return {
+    link, title, sum,
+    wa: `*${title}*\n\n${sum}\n\n${t.readFull}\n${link}`,
+    x: `${title}\n\n${clip(d.description || sum, Math.max(60, 250 - title.length))}`,
+    tg: `${title}\n\n${sum}`,
+    mailBody: `${sum}\n\n${t.readFull}\n${link}`,
+    native: `${title}\n\n${sum}`,
+  };
+}
+
+const enc = encodeURIComponent;
+const waHref = (m) => `https://wa.me/?text=${enc(m.wa)}`;
+
+// Share links for one article. kind: 'row' (labelled buttons) or 'icons'.
+function shareLinks(lang, url, d, kind = 'icons') {
+  const t = T[lang];
+  const m = shareMsg(lang, d, url);
+  const u = enc(m.link);
   const items = [
-    ['wa', 'WhatsApp', `https://wa.me/?text=${ti}%0A${u}`],
-    ['x', 'X', `https://twitter.com/intent/tweet?url=${u}&amp;text=${ti}`],
+    ['wa', 'WhatsApp', waHref(m)],
+    ['x', 'X', `https://twitter.com/intent/tweet?url=${u}&amp;text=${enc(m.x)}`],
     ['li', 'LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
-    ['tg', 'Telegram', `https://t.me/share/url?url=${u}&amp;text=${ti}`],
-    ['mail', lang === 'ar' ? 'البريد' : 'Email', `mailto:?subject=${ti}&amp;body=${u}`],
+    ['tg', 'Telegram', `https://t.me/share/url?url=${u}&amp;text=${enc(m.tg)}`],
+    ['mail', lang === 'ar' ? 'البريد' : 'Email', `mailto:?subject=${enc(m.title)}&amp;body=${enc(m.mailBody)}`],
   ];
   const links = items.map(([k, label, href]) => `<a class="bx-s bx-s-${k}" href="${href}" target="_blank" rel="noopener" aria-label="${esc(label)}" title="${esc(label)}">${IC[k]}${kind === 'row' ? `<span>${esc(label)}</span>` : ''}</a>`).join('');
-  return `${links}<button type="button" class="bx-s bx-copy" data-url="${esc(abs(url))}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}" title="${esc(t.copy)}">${IC.copy}${kind === 'row' ? `<span>${esc(t.copy)}</span>` : ''}</button><button type="button" class="bx-s bx-native" data-url="${esc(abs(url))}" data-title="${esc(title)}" aria-label="${esc(t.shareNative)}" title="${esc(t.shareNative)}" hidden>${IC.share}${kind === 'row' ? `<span>${esc(t.shareNative)}</span>` : ''}</button>`;
+  return `${links}<button type="button" class="bx-s bx-copy" data-url="${esc(m.link)}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}" title="${esc(t.copy)}">${IC.copy}${kind === 'row' ? `<span>${esc(t.copy)}</span>` : ''}</button>${nativeBtn(t, m, kind === 'row' ? t.shareNative : null)}`;
+}
+
+function nativeBtn(t, m, label, aria) {
+  return `<button type="button" class="bx-s bx-native" data-url="${esc(m.link)}" data-title="${esc(m.title)}" data-text="${esc(m.native)}" aria-label="${esc(aria || t.shareNative)}" title="${esc(aria || t.shareNative)}" hidden>${IC.share}${label ? `<span>${esc(label)}</span>` : ''}</button>`;
 }
 
 function followBand(lang) {
@@ -132,7 +165,7 @@ export const catLabel = (lang, key) => (CATEGORIES[key] ? CATEGORIES[key][lang] 
 export const postUrl = (lang, slug) => `/${lang}/blog/${slug}/`;
 export const abs = (p) => (/^https?:/.test(p) ? p : config.siteUrl + p);
 
-function head({ lang, shell, title, description, canonical, alternates, image, type, noindex, jsonld, assetsV, extraMeta = '' }) {
+function head({ lang, shell, title, ogTitle, description, canonical, alternates, image, imageMeta = '', type, noindex, jsonld, assetsV, extraMeta = '' }) {
   const t = T[lang];
   const alt = (alternates || []).map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${abs(a.href)}">`).join('\n');
   const xdef = (alternates || []).length > 1 ? `\n<link rel="alternate" hreflang="x-default" href="${abs((alternates.find((a) => a.lang === 'ar') || alternates[0]).href)}">` : '';
@@ -151,13 +184,15 @@ ${alt}${xdef}
 ${extraMeta}
 <meta property="og:site_name" content="NX Solutions">
 <meta property="og:locale" content="${t.locale}">
-<meta property="og:title" content="${esc(title)}">
+<meta property="og:title" content="${esc(ogTitle || title)}">
 <meta property="og:description" content="${esc(description)}">
 ${canonical ? `<meta property="og:url" content="${abs(canonical)}">` : ''}
 <meta property="og:image" content="${esc(img)}">
+<meta property="og:image:secure_url" content="${esc(img)}">
+${imageMeta}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@nx_saudi">
-<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:title" content="${esc(ogTitle || title)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${esc(img)}">
 <link rel="alternate" type="application/rss+xml" title="${esc(t.blogName)}" href="${config.siteUrl}/${lang}/blog/rss.xml">
@@ -203,6 +238,7 @@ function ctaBlock(lang, cta) {
 function card(lang, p, { big } = {}) {
   const t = T[lang];
   const url = postUrl(lang, p.slug);
+  const sm = shareMsg(lang, p.data, url);
   const cover = p.data.cover
     ? `<img src="${esc(p.data.cover)}" alt="${esc(p.data.coverAlt || p.data.title)}" width="1200" height="630" ${big ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
     : '<span class="bx-noimg" aria-hidden="true">NX</span>';
@@ -216,8 +252,8 @@ function card(lang, p, { big } = {}) {
     <div class="bx-card-foot">
       <span class="bx-meta mono">${meta([esc(fmtDate(lang, p.data.date)), esc(t.minRead(p.minutes))])}</span>
       <span class="bx-card-share">
-        <a class="bx-s bx-s-wa" href="https://wa.me/?text=${encodeURIComponent(p.data.title)}%0A${encodeURIComponent(abs(url))}" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">${IC.wa}</a>
-        <button type="button" class="bx-s bx-native" data-url="${esc(abs(url))}" data-title="${esc(p.data.title)}" aria-label="${esc(t.shareCard)}" title="${esc(t.shareCard)}" hidden>${IC.share}</button>
+        <a class="bx-s bx-s-wa" href="${waHref(sm)}" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">${IC.wa}</a>
+        ${nativeBtn(t, sm, null, t.shareCard)}
         <button type="button" class="bx-s bx-copy" data-url="${esc(abs(url))}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}" title="${esc(t.copy)}">${IC.copy}</button>
       </span>
     </div>
@@ -292,8 +328,7 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
   const t = T[lang];
   const d = post.data;
   const url = postUrl(lang, post.slug);
-  const share = encodeURIComponent(abs(url));
-  const shareText = encodeURIComponent(d.title);
+  const sm = shareMsg(lang, d, url);
   const alternates = [{ lang, href: url }];
   if (translation) alternates.push({ lang: translation.lang, href: postUrl(translation.lang, translation.slug) });
 
@@ -346,17 +381,20 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
     ? `${esc(t.updated)} ${esc(fmtDate(lang, d.updated))}` : '';
 
   return head({
-    lang, shell, title: `${d.title} | ${t.blogName}`, description: d.description,
+    lang, shell, title: `${d.title} | ${t.blogName}`, ogTitle: d.title, description: d.description,
     canonical: preview ? null : url, alternates: preview ? [] : alternates,
-    image: d.cover, type: 'article', noindex: preview, jsonld: preview ? [] : jsonld, assetsV,
+    image: d.ogImage || d.cover, type: 'article',
+    imageMeta: d.cover ? [
+      `<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">`,
+      `<meta property="og:image:type" content="${/\.png($|\?)/i.test(d.ogImage || d.cover) ? 'image/png' : 'image/jpeg'}">`,
+      d.coverAlt ? `<meta property="og:image:alt" content="${esc(d.coverAlt)}">\n<meta name="twitter:image:alt" content="${esc(d.coverAlt)}">` : '',
+    ].filter(Boolean).join('\n') : '', noindex: preview, jsonld: preview ? [] : jsonld, assetsV,
     extraMeta: preview ? '' : [
       d.date ? `<meta property="article:published_time" content="${esc(d.date)}">` : '',
       `<meta property="article:modified_time" content="${esc(d.updated || d.date || '')}">`,
       `<meta property="article:section" content="${esc(catLabel(lang, d.category))}">`,
       ...(d.tags || []).map((x) => `<meta property="article:tag" content="${esc(x)}">`),
       `<meta property="article:author" content="${esc(d.author || 'NX Solutions')}">`,
-      `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,
-      d.coverAlt ? `<meta property="og:image:alt" content="${esc(d.coverAlt)}">` : '',
       `<link rel="alternate" type="text/markdown" title="Markdown" href="${abs(url)}index.md">`,
     ].filter(Boolean).join('\n'),
   }) + bodyOpen({ lang, shell, noindex: preview, switchTo: translation ? postUrl(translation.lang, translation.slug) : `/${t.other}/blog/` }) + `
@@ -369,7 +407,7 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
     <div class="bx-meta mono rv in">${meta([esc(d.author || t.author), d.date ? `<time datetime="${esc(d.date)}">${esc(fmtDate(lang, d.date))}</time>` : '', esc(t.minRead(rendered.minutes)), d.date && updated ? updated : ''])}</div>
     <div class="bx-actions rv in">
       <button type="button" class="bx-listen" data-lang="${lang}" data-l-play="${esc(t.listen)}" data-l-pause="${esc(t.pause)}" data-l-resume="${esc(t.resume)}" hidden><span class="bx-listen-i">${IC.play}</span><span class="bx-listen-t">${esc(t.listen)}</span></button>
-      <div class="bx-share-row">${shareLinks(lang, url, d.title)}</div>
+      <div class="bx-share-row">${shareLinks(lang, url, d)}</div>
     </div>
   </div>
 </header>
@@ -385,7 +423,7 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
         ${(d.tags || []).length ? `<div class="bx-tags">${d.tags.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>` : ''}
         <section class="bx-share-end" aria-label="${esc(t.share)}">
           <b>${esc(t.share)}</b>
-          <div class="bx-share-row bx-share-labels">${shareLinks(lang, url, d.title, 'row')}</div>
+          <div class="bx-share-row bx-share-labels">${shareLinks(lang, url, d, 'row')}</div>
         </section>
         <section class="bx-ask" aria-label="${esc(t.askAi)}">
           <b>${esc(t.askAi)}</b>
@@ -400,7 +438,7 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
       <aside class="bx-side">
         ${tocHtml}
         <div class="bx-share"><b>${esc(t.share)}</b>
-          <div class="bx-share-row">${shareLinks(lang, url, d.title)}</div>
+          <div class="bx-share-row">${shareLinks(lang, url, d)}</div>
         </div>
       </aside>
     </div>
@@ -409,8 +447,8 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
 ${ctaBlock(lang, d.cta)}
 ${relatedHtml}
 <nav class="bx-mbar" aria-label="${esc(t.share)}">
-  <a class="bx-s bx-s-wa" href="https://wa.me/?text=${encodeURIComponent(d.title)}%0A${encodeURIComponent(abs(url))}" target="_blank" rel="noopener" aria-label="WhatsApp">${IC.wa}<span>WhatsApp</span></a>
-  <button type="button" class="bx-s bx-native" data-url="${esc(abs(url))}" data-title="${esc(d.title)}" aria-label="${esc(t.shareNative)}" hidden>${IC.share}<span>${esc(t.shareNative)}</span></button>
+  <a class="bx-s bx-s-wa" href="${waHref(sm)}" target="_blank" rel="noopener" aria-label="WhatsApp">${IC.wa}<span>WhatsApp</span></a>
+  ${nativeBtn(t, sm, t.shareNative)}
   <button type="button" class="bx-s bx-copy bx-mbar-copy" data-url="${esc(abs(url))}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}">${IC.copy}<span>${esc(t.copy)}</span></button>
   <button type="button" class="bx-s bx-mbar-listen" aria-label="${esc(t.listen)}" hidden>${IC.play}<span>${esc(t.listen)}</span></button>
   <button type="button" class="bx-s bx-top" aria-label="${esc(t.top)}">${IC.up}<span>${esc(t.top)}</span></button>

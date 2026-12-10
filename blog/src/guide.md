@@ -43,7 +43,9 @@ want to understand a topic well enough to make a decision.
 - `summary` (required): 2 or 3 sentences, 40 to 60 words, that directly answer
   the article's main question. It is shown first as "In short" and is what
   search snippets and AI assistants quote. Write it as a complete, standalone
-  answer (no "in this article").
+  answer (no "in this article"). It is also the text of the WhatsApp,
+  Telegram, email and phone share messages (title, summary, link), so it must
+  read well on its own in a chat: concrete, with the key fact or number.
 - `takeaways`: 3 to 5 short factual points (numbers, steps, decisions).
 - Opening: 2 or 3 short paragraphs: the reader's problem, why it matters now,
   what they will get. The first paragraph is styled as the lead.
@@ -96,6 +98,11 @@ must do the rest:
 - `title`: up to about 60 characters (Arabic up to about 65), contains the main
   keyword, specific and honest (no clickbait).
 - `description`: 140 to 160 characters, keyword plus the reader's benefit.
+  It is the text under the link preview on WhatsApp, LinkedIn, X and Facebook
+  and the text of X shares, so make it a sharp one-line takeaway, not a teaser.
+- Share previews use the cover: keep its title text large and centred so it
+  still reads when chat apps crop or shrink it. A light JPEG share copy of the
+  cover is made automatically on save.
 - `slug`: English, lowercase, hyphens, 3 to 6 meaningful words. The Arabic and
   English versions of an article share the same slug.
 - `tags`: 3 to 6 short tags. `category`: one of the fixed category keys.

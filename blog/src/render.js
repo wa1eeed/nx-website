@@ -48,7 +48,7 @@ async function getBrowser() {
   return browser;
 }
 
-export async function renderToBuffer({ html, width = 1200, height = 630, format = 'png', scale = 1 }) {
+export async function renderToBuffer({ html, width = 1200, height = 630, format = 'png', scale = 1, quality = 90 }) {
   width = Math.min(Math.max(Number(width) || 1200, 100), 4000);
   height = Math.min(Math.max(Number(height) || 630, 100), 4000);
   scale = [1, 2].includes(Number(scale)) ? Number(scale) : 1;
@@ -59,7 +59,7 @@ export async function renderToBuffer({ html, width = 1200, height = 630, format 
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(150);
     const type = format === 'jpeg' || format === 'jpg' ? 'jpeg' : 'png';
-    const buf = await page.screenshot({ type, quality: type === 'jpeg' ? 90 : undefined, clip: { x: 0, y: 0, width, height } });
+    const buf = await page.screenshot({ type, quality: type === 'jpeg' ? quality : undefined, clip: { x: 0, y: 0, width, height } });
     return { buf, type: type === 'jpeg' ? 'image/jpeg' : 'image/png' };
   } finally {
     await page.close().catch(() => {});

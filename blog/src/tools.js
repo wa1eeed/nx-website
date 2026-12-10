@@ -10,6 +10,7 @@ import * as storage from './storage.js';
 import { serialize, parse } from './content.js';
 import { build, lastBuild, previewPath } from './build.js';
 import { postUrl } from './templates.js';
+import { ensureOg } from './og.js';
 import { presignUpload, importFromUrl, uploadBase64, listMedia, MAX_BASE64 } from './media.js';
 import { renderImage, BRAND } from './render.js';
 import { submit as indexNow } from './indexnow.js';
@@ -74,6 +75,7 @@ function bodyWarnings(body) {
 
 // Save to R2 first (the permanent copy), then the working copy, then rebuild.
 async function save(slug, lang, data, body) {
+  await ensureOg(data);
   const saved = await storage.persist(slug, lang, serialize(data, body));
   writePost(slug, lang, data, body);
   const b = build();

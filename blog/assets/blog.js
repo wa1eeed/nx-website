@@ -22,7 +22,7 @@
     $$('.bx-native').forEach(function (b) {
       b.hidden = false;
       b.addEventListener('click', function () {
-        navigator.share({ title: b.getAttribute('data-title') || document.title, url: b.getAttribute('data-url') || location.href }).catch(function () {});
+        navigator.share({ title: b.getAttribute('data-title') || document.title, text: b.getAttribute('data-text') || undefined, url: b.getAttribute('data-url') || location.href }).catch(function () {});
       });
     });
   }

@@ -13,7 +13,8 @@ import { refreshShell } from './shell.js';
 import { submit as indexNow } from './indexnow.js';
 import { build, lastBuild } from './build.js';
 import { handleMessage } from './mcp.js';
-import { listPosts, isLive } from './content.js';
+import { listPosts, isLive, writePost, serialize } from './content.js';
+import { ensureOg, ogCurrent } from './og.js';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -193,6 +194,25 @@ async function tick() {
   }
 }
 
+// Give older articles a light share image (og:image) once, then rebuild.
+async function backfillOg() {
+  let n = 0;
+  for (const p of listPosts()) {
+    if (!p.data.cover || ogCurrent(p.data)) continue;
+    const data = { ...p.data };
+    await ensureOg(data);
+    if (!data.ogImage) continue;
+    try {
+      await storage.persist(p.slug, p.lang, serialize(data, p.body));
+      writePost(p.slug, p.lang, data, p.body);
+      n++;
+    } catch (e) {
+      console.error('[og] save failed:', p.slug, p.lang, e.message);
+    }
+  }
+  if (n) safeBuild(`share images for ${n} article(s)`);
+}
+
 async function main() {
   if (!config.mcpToken) console.warn('[mcp] MCP_TOKEN is not set: the MCP endpoint is disabled.');
   try {
@@ -204,6 +224,7 @@ async function main() {
   await refreshShell().catch(() => {});
   safeBuild('startup');
   lastLiveSet = liveSet();
+  if (!storage.status.error) backfillOg().catch((e) => console.error('[og]', e.message));
   setInterval(tick, Math.max(1, config.syncMinutes) * 60_000).unref();
   server.listen(config.port, () => console.log(`[http] NX Blog on :${config.port}${config.dev ? ' (dev)' : ''}`));
 }
