@@ -8,7 +8,7 @@ const SERVER_INFO = { name: 'nx-blog', title: 'NX Blog', version: '1.0.0' };
 
 const INSTRUCTIONS = `NX Blog publishes and edits articles on the NX Solutions blog (nx.sa/ar/blog and nx.sa/en/blog).
 Before writing, call get_blog_guide and follow it (voice, structure, SEO, accuracy, no em dashes).
-New articles are saved as drafts with a private preview link; publish_post only after the user explicitly approves.
+New articles are saved as drafts with a private preview link; publish_post once the user approves, or directly when the user's own instructions (such as a scheduled daily run) say to publish.
 All media (images, video, PDF) is stored on Cloudflare R2 (media.nx.sa): make covers with render_image.`;
 
 const ok = (id, result) => ({ jsonrpc: '2.0', id, result });

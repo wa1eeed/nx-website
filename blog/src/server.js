@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import { config } from './config.js';
 import * as storage from './storage.js';
 import { refreshShell } from './shell.js';
+import { submit as indexNow } from './indexnow.js';
 import { build, lastBuild } from './build.js';
 import { handleMessage } from './mcp.js';
 import { listPosts, isLive } from './content.js';
@@ -18,7 +19,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
-  '.webmanifest': 'application/manifest+json',
+  '.webmanifest': 'application/manifest+json', '.md': 'text/markdown; charset=utf-8',
 };
 
 function safeEqual(a, b) {
@@ -179,7 +180,14 @@ async function tick() {
     const changed = await refreshShell();
     const now = liveSet();
     if (changed || now !== lastLiveSet) safeBuild(changed ? 'site header/footer changed' : 'scheduled post');
-    lastLiveSet = liveSet();
+    // Scheduled posts that just went live: notify search engines.
+    const before = new Set(lastLiveSet.split(',').filter(Boolean));
+    const fresh = now.split(',').filter((k) => k && !before.has(k)).map((k) => {
+      const [slug, lang] = k.split('/');
+      return `${config.siteUrl}/${lang}/blog/${slug}/`;
+    });
+    if (lastLiveSet && fresh.length) indexNow([...fresh, `${config.siteUrl}/ar/blog/`, `${config.siteUrl}/en/blog/`]).catch(() => {});
+    lastLiveSet = now;
   } catch (e) {
     console.error('[tick]', e.message);
   }

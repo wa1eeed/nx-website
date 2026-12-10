@@ -15,6 +15,10 @@ export const T = {
     updated: 'آخر تحديث', toc: 'محتوى المقال', share: 'شارك المقال', copy: 'نسخ الرابط', copied: 'تم النسخ',
     faq: 'أسئلة شائعة', related: 'مقالات ذات صلة', empty: 'المقالات الأولى في الطريق. تابعنا قريباً.',
     author: 'فريق NX Solutions', latest: 'أحدث مقال',
+    summary: 'باختصار', takeaways: 'أهم النقاط', topics: 'نكتب عن',
+    about: 'عن NX Solutions',
+    aboutText: 'NX Solutions شركة سعودية مقرها الرياض، الشريك التقني للتحول الرقمي للمنشآت والشركات: نبني المنصات الرقمية ونطوّرها، ونربطها بالأنظمة الحكومية والمالية، بمعايير الامتثال في المملكة.',
+    aboutLink: 'تعرّف على حلولنا',
     preview: 'معاينة: هذه الصفحة غير منشورة ولا يراها الزوار.',
     cta: { title: 'تفكر في خطوتك الرقمية القادمة؟', text: 'فريق NX يساعدك تختار الحل المناسب وتبنيه بمعايير السوق السعودي، من الفكرة إلى الإطلاق.', label: 'ابدأ مشروعك', href: '/ar/#contact' },
     notFound: 'هذا المقال غير موجود أو تم نقله.', back: 'العودة للمدونة',
@@ -30,6 +34,10 @@ export const T = {
     updated: 'Updated', toc: 'In this article', share: 'Share', copy: 'Copy link', copied: 'Copied',
     faq: 'FAQ', related: 'Related articles', empty: 'Our first articles are on their way. Check back soon.',
     author: 'NX Solutions Team', latest: 'Latest article',
+    summary: 'In short', takeaways: 'Key takeaways', topics: 'We write about',
+    about: 'About NX Solutions',
+    aboutText: 'NX Solutions is a Riyadh-based technology partner for the digital transformation of Saudi businesses. We build and modernise digital platforms and connect them to government and financial systems, to Saudi compliance standards.',
+    aboutLink: 'Explore our solutions',
     preview: 'Preview: this page is not published and visitors cannot see it.',
     cta: { title: 'Planning your next digital move?', text: 'The NX team helps you choose the right solution and build it to Saudi market standards, from idea to launch.', label: 'Start your project', href: '/en/#contact' },
     notFound: 'This article does not exist or has moved.', back: 'Back to the blog',
@@ -39,6 +47,19 @@ export const T = {
 
 // Each meta item is isolated so Arabic, English and numbers never reorder.
 const meta = (parts) => parts.filter(Boolean).map((x) => `<span class="bx-mi">${x}</span>`).join('<span class="bx-dot"> · </span>');
+
+export const ORG = {
+  '@type': 'Organization',
+  name: 'NX Solutions',
+  url: config.siteUrl,
+  logo: { '@type': 'ImageObject', url: `${config.siteUrl}/assets/images/logo.png` },
+  sameAs: [
+    'https://x.com/nx_saudi',
+    'https://www.instagram.com/nx.saudi',
+    'https://www.tiktok.com/@nx.saudi',
+    'https://www.snapchat.com/add/nx.saudi',
+  ],
+};
 
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
@@ -52,7 +73,7 @@ export const catLabel = (lang, key) => (CATEGORIES[key] ? CATEGORIES[key][lang] 
 export const postUrl = (lang, slug) => `/${lang}/blog/${slug}/`;
 export const abs = (p) => (/^https?:/.test(p) ? p : config.siteUrl + p);
 
-function head({ lang, shell, title, description, canonical, alternates, image, type, noindex, jsonld, assetsV }) {
+function head({ lang, shell, title, description, canonical, alternates, image, type, noindex, jsonld, assetsV, extraMeta = '' }) {
   const t = T[lang];
   const alt = (alternates || []).map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${abs(a.href)}">`).join('\n');
   const xdef = (alternates || []).length > 1 ? `\n<link rel="alternate" hreflang="x-default" href="${abs((alternates.find((a) => a.lang === 'ar') || alternates[0]).href)}">` : '';
@@ -62,12 +83,13 @@ function head({ lang, shell, title, description, canonical, alternates, image, t
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-${noindex ? '<meta name="robots" content="noindex, nofollow">' : shell.gtmHead}
+${noindex ? '<meta name="robots" content="noindex, nofollow">' : `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">\n${shell.gtmHead}`}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${canonical ? `<link rel="canonical" href="${abs(canonical)}">` : ''}
 ${alt}${xdef}
 <meta property="og:type" content="${type || 'website'}">
+${extraMeta}
 <meta property="og:site_name" content="NX Solutions">
 <meta property="og:locale" content="${t.locale}">
 <meta property="og:title" content="${esc(title)}">
@@ -142,7 +164,9 @@ export function indexPage({ lang, shell, posts, category, categoriesUsed, catLan
   const canonical = category ? `${base}c/${category}/` : base;
   const title = category ? `${catLabel(lang, category)} | ${t.blogName}` : `${t.blogName} | NX Solutions`;
   const chips = [`<a class="chip${category ? '' : ' on'}" href="${base}">${esc(t.all)}</a>`]
-    .concat(categoriesUsed.map((k) => `<a class="chip${k === category ? ' on' : ''}" href="${base}c/${k}/">${esc(catLabel(lang, k))}</a>`))
+    .concat(Object.keys(CATEGORIES).map((k) => (categoriesUsed.includes(k)
+      ? `<a class="chip${k === category ? ' on' : ''}" href="${base}c/${k}/">${esc(catLabel(lang, k))}</a>`
+      : `<span class="chip bx-chip-soon">${esc(catLabel(lang, k))}</span>`)))
     .join('');
   const [first, ...rest] = posts;
   const list = !posts.length
@@ -152,7 +176,7 @@ export function indexPage({ lang, shell, posts, category, categoriesUsed, catLan
 
   const jsonld = [{
     '@context': 'https://schema.org', '@type': 'Blog', name: t.blogName, url: abs(canonical), inLanguage: lang,
-    publisher: { '@type': 'Organization', name: 'NX Solutions', logo: { '@type': 'ImageObject', url: `${config.siteUrl}/assets/images/logo.png` } },
+    publisher: ORG,
   }, breadcrumbs(lang, category ? [[t.blog, base], [catLabel(lang, category), canonical]] : [[t.blog, base]])];
 
   return head({
@@ -167,7 +191,7 @@ export function indexPage({ lang, shell, posts, category, categoriesUsed, catLan
     <span class="eyebrow rv in">${esc(t.blogName)}</span>
     <h1 class="rv in">${category ? esc(catLabel(lang, category)) : t.heroTitle}</h1>
     <p class="rv in">${esc(t.heroLede)}</p>
-    ${categoriesUsed.length ? `<nav class="bx-chips rv in" aria-label="${esc(t.blog)}">${chips}</nav>` : ''}
+    <nav class="bx-chips rv in" aria-label="${esc(t.topics)}"><span class="bx-chips-l">${esc(t.topics)}</span>${chips}</nav>
   </div>
 </header>
 <main class="sec bx-list"><div class="wrap">
@@ -197,11 +221,13 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
 
   const jsonld = [{
     '@context': 'https://schema.org', '@type': 'BlogPosting',
-    headline: d.title, description: d.description, inLanguage: lang,
-    image: d.cover ? [abs(d.cover)] : undefined,
+    headline: d.title, description: d.description, abstract: d.summary || undefined, inLanguage: lang,
+    image: d.cover ? { '@type': 'ImageObject', url: abs(d.cover), width: 1200, height: 630, caption: d.coverAlt || d.title } : undefined,
+    isPartOf: { '@type': 'Blog', name: t.blogName, url: abs(`/${lang}/blog/`) },
+    about: catLabel(lang, d.category),
     datePublished: d.date, dateModified: d.updated || d.date,
-    author: { '@type': 'Organization', name: d.author || 'NX Solutions', url: config.siteUrl },
-    publisher: { '@type': 'Organization', name: 'NX Solutions', logo: { '@type': 'ImageObject', url: `${config.siteUrl}/assets/images/logo.png` } },
+    author: d.author ? { '@type': 'Person', name: d.author, worksFor: ORG } : ORG,
+    publisher: ORG,
     mainEntityOfPage: abs(url), wordCount: rendered.words,
     articleSection: catLabel(lang, d.category), keywords: (d.tags || []).join(', ') || undefined,
   }, breadcrumbs(lang, [[t.blog, `/${lang}/blog/`], [catLabel(lang, d.category), `/${lang}/blog/c/${d.category}/`], [d.title, url]])];
@@ -216,6 +242,19 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
   const tocHtml = toc.length > 1
     ? `<div class="bx-toc"><b>${esc(t.toc)}</b><ol>${toc.map((h) => `<li><a href="#${h.id}">${esc(h.text)}</a></li>`).join('')}</ol></div>`
     : '';
+
+  const takeaways = Array.isArray(d.takeaways) ? d.takeaways.filter(Boolean) : [];
+  const summaryHtml = d.summary || takeaways.length
+    ? `<aside class="bx-summary" aria-label="${esc(t.summary)}">
+        <b>${esc(t.summary)}</b>
+        ${d.summary ? `<p>${esc(d.summary)}</p>` : ''}
+        ${takeaways.length ? `<ul>${takeaways.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      </aside>`
+    : '';
+  const aboutHtml = `<section class="bx-about" aria-label="${esc(t.about)}">
+      <img src="/assets/images/logo.png" alt="NX Solutions" width="96" height="52" loading="lazy">
+      <div><b>${esc(t.about)}</b><p>${esc(t.aboutText)}</p><a href="/${lang}/solutions/">${esc(t.aboutLink)} ${ARROW}</a></div>
+    </section>`;
 
   const faqHtml = Array.isArray(d.faq) && d.faq.length
     ? `<section class="bx-faq" aria-labelledby="faq-h"><h2 id="faq-h">${esc(t.faq)}</h2>${d.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>`
@@ -232,6 +271,16 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
     lang, shell, title: `${d.title} | ${t.blogName}`, description: d.description,
     canonical: preview ? null : url, alternates: preview ? [] : alternates,
     image: d.cover, type: 'article', noindex: preview, jsonld: preview ? [] : jsonld, assetsV,
+    extraMeta: preview ? '' : [
+      d.date ? `<meta property="article:published_time" content="${esc(d.date)}">` : '',
+      `<meta property="article:modified_time" content="${esc(d.updated || d.date || '')}">`,
+      `<meta property="article:section" content="${esc(catLabel(lang, d.category))}">`,
+      ...(d.tags || []).map((x) => `<meta property="article:tag" content="${esc(x)}">`),
+      `<meta property="article:author" content="${esc(d.author || 'NX Solutions')}">`,
+      `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,
+      d.coverAlt ? `<meta property="og:image:alt" content="${esc(d.coverAlt)}">` : '',
+      `<link rel="alternate" type="text/markdown" title="Markdown" href="${abs(url)}index.md">`,
+    ].filter(Boolean).join('\n'),
   }) + bodyOpen({ lang, shell, noindex: preview, switchTo: translation ? postUrl(translation.lang, translation.slug) : `/${t.other}/blog/` }) + `
 <header class="phero bx-post-hero">
   <div class="wrap">
@@ -247,9 +296,11 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
     ${d.cover ? `<figure class="bx-hero-img rv in"><img src="${esc(d.cover)}" alt="${esc(d.coverAlt || d.title)}" width="1200" height="630" fetchpriority="high"></figure>` : ''}
     <div class="bx-layout">
       <article class="bx-article">
+        ${summaryHtml}
         ${rendered.html}
         ${faqHtml}
         ${(d.tags || []).length ? `<div class="bx-tags">${d.tags.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>` : ''}
+        ${aboutHtml}
       </article>
       <aside class="bx-side">
         ${tocHtml}

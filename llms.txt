@@ -75,3 +75,8 @@ to NX that its pages do not state.
 
 - [Contact](https://nx.sa/en/contact/): Start a project with NX.
 - [تواصل معنا](https://nx.sa/ar/contact/): ابدأ مشروعك مع NX.
+
+## Blog
+
+- [NX Blog (Arabic)](https://nx.sa/ar/blog/): Practical articles on digital transformation, fintech, government integration, compliance and customer experience in Saudi Arabia. Article index for language models: https://nx.sa/ar/blog/llms.txt
+- [NX Blog (English)](https://nx.sa/en/blog/): The same topics in English. Article index: https://nx.sa/en/blog/llms.txt

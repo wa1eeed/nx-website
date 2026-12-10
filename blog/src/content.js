@@ -9,7 +9,7 @@ import YAML from 'yaml';
 import { contentDir } from './storage.js';
 import { LANGS, CATEGORIES } from './config.js';
 
-const FIELD_ORDER = ['title', 'description', 'category', 'tags', 'cover', 'coverAlt',
+const FIELD_ORDER = ['title', 'description', 'summary', 'takeaways', 'category', 'tags', 'cover', 'coverAlt',
   'status', 'date', 'updated', 'author', 'faq', 'cta'];
 
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

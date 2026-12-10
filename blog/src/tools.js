@@ -12,6 +12,7 @@ import { build, lastBuild, previewPath } from './build.js';
 import { postUrl } from './templates.js';
 import { presignUpload, importFromUrl, uploadBase64, listMedia, MAX_BASE64 } from './media.js';
 import { renderImage, BRAND } from './render.js';
+import { submit as indexNow } from './indexnow.js';
 
 const GUIDE = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'guide.md'), 'utf8');
 
@@ -29,6 +30,8 @@ const CTA = {
 const POST_FIELDS = {
   title: { type: 'string', description: 'Article title (about 60 characters max), contains the main keyword.' },
   description: { type: 'string', description: 'Meta description and lede, 140 to 160 characters.' },
+  summary: { type: 'string', description: 'Answer-first summary: 2 or 3 sentences (40 to 60 words) that directly answer the article\'s main question. Shown at the top as "In short" and used by search and AI answer engines.' },
+  takeaways: { type: 'array', items: { type: 'string' }, description: '3 to 5 short, factual key takeaways, shown under the summary.' },
   category: { type: 'string', enum: CAT_KEYS, description: 'One fixed category key.' },
   tags: { type: 'array', items: { type: 'string' }, description: '3 to 6 short tags.' },
   cover: { type: 'string', description: 'Cover image URL (1200x630) on media.nx.sa, usually from render_image.' },
@@ -53,6 +56,19 @@ function warnings(data) {
   if (!data.cover) w.push('no cover image yet; make one with render_image (1200x630).');
   if (data.cover && !data.coverAlt) w.push('cover has no coverAlt text.');
   if (/[—–]/.test(`${data.title} ${data.description}`)) w.push('title/description contain a dash (— or –); NX style avoids them.');
+  if (!data.summary) w.push('no summary yet: add a 2 to 3 sentence answer-first summary (AEO).');
+  if (!Array.isArray(data.takeaways) || data.takeaways.length < 3) w.push('add 3 to 5 takeaways.');
+  if (!Array.isArray(data.faq) || data.faq.length < 3) w.push('add 3 to 5 FAQ items.');
+  return w;
+}
+
+function bodyWarnings(body) {
+  const w = [];
+  const images = (String(body).match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
+  if (images < 1) w.push('no in-body image yet: add at least one visual (diagram, comparison, infographic) made with render_image.');
+  if (/[—–]/.test(body)) w.push('the body contains em/en dashes; NX style avoids them.');
+  const words = String(body).replace(/[#>*_`|-]/g, ' ').split(/\s+/).filter(Boolean).length;
+  if (words < 700) w.push(`body is about ${words} words; guides should be 1,200 to 2,000.`);
   return w;
 }
 
@@ -142,17 +158,17 @@ export const tools = [
     inputSchema: {
       type: 'object',
       properties: { slug: SLUG, lang: LANG, ...POST_FIELDS },
-      required: ['slug', 'lang', 'title', 'description', 'category', 'body'],
+      required: ['slug', 'lang', 'title', 'description', 'summary', 'category', 'body'],
     },
     run: async (a) => {
       checkSlug(a.slug); checkLang(a.lang); checkCategory(a.category);
       if (readPost(a.slug, a.lang)) throw new Error(`An ${a.lang} article with slug "${a.slug}" already exists. Use update_post to change it.`);
       const data = {
-        title: a.title, description: a.description, category: a.category, tags: a.tags, cover: a.cover,
+        title: a.title, description: a.description, summary: a.summary, takeaways: a.takeaways, category: a.category, tags: a.tags, cover: a.cover,
         coverAlt: a.coverAlt, status: 'draft', author: a.author, faq: a.faq, cta: a.cta,
       };
       const res = await save(a.slug, a.lang, data, a.body);
-      return { ok: true, ...summary(readPost(a.slug, a.lang)), warnings: warnings(data), ...res };
+      return { ok: true, ...summary(readPost(a.slug, a.lang)), warnings: [...warnings(data), ...bodyWarnings(a.body)], ...res };
     },
   },
   {
@@ -195,7 +211,9 @@ export const tools = [
         slug = a.newSlug;
       }
       const res = await save(slug, a.lang, data, body);
-      return { ok: true, ...summary(readPost(slug, a.lang)), warnings: warnings(data), ...res };
+      const post = readPost(slug, a.lang);
+      const pinged = isLive(post) ? await indexNow([`${config.siteUrl}${postUrl(a.lang, slug)}`]).catch(() => null) : null;
+      return { ok: true, ...summary(post), warnings: [...warnings(data), ...bodyWarnings(body)], indexNow: pinged, ...res };
     },
   },
   {
@@ -224,8 +242,11 @@ export const tools = [
       data.status = 'published';
       const res = await save(slug, lang, data, p.body);
       const post = readPost(slug, lang);
+      const pinged = isLive(post)
+        ? await indexNow([`${config.siteUrl}${postUrl(lang, slug)}`, `${config.siteUrl}/${lang}/blog/`]).catch(() => null)
+        : null;
       return {
-        ok: true, ...summary(post),
+        ok: true, ...summary(post), indexNow: pinged,
         scheduled: !isLive(post) ? `Goes live automatically at ${data.date} (checked every ${config.syncMinutes} minutes).` : null,
         ...res,
       };

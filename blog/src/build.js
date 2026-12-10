@@ -7,7 +7,8 @@ import { config, LANGS, CATEGORIES, APP_DIR } from './config.js';
 import { listPosts, isLive } from './content.js';
 import { renderMarkdown, esc } from './markdown.js';
 import { loadShell } from './shell.js';
-import { indexPage, postPage, notFoundPage, postUrl, abs, catLabel, T } from './templates.js';
+import { indexPage, postPage, notFoundPage, postUrl, abs, catLabel, T, fmtDate } from './templates.js';
+import { indexNowKey } from './indexnow.js';
 
 export function previewKey(slug, lang) {
   return crypto.createHmac('sha256', config.previewSecret).update(`${slug}:${lang}`).digest('hex').slice(0, 20);
@@ -61,14 +62,43 @@ function sitemap(liveBySlug, categoriesUsed) {
     for (const v of versions) paths[v.lang] = postUrl(v.lang, slug);
     for (const u of pair(paths)) {
       const v = versions.find((x) => abs(postUrl(x.lang, slug)) === u.loc);
-      urls.push({ ...u, lastmod: String(v.data.updated || v.data.date || '').slice(0, 10) });
+      urls.push({ ...u, lastmod: String(v.data.updated || v.data.date || '').slice(0, 10), image: v.data.cover ? abs(v.data.cover) : null });
     }
   }
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urls.map((u) => `<url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}${u.alts}</url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${urls.map((u) => `<url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}${u.alts}${u.image ? `<image:image><image:loc>${esc(u.image)}</image:loc></image:image>` : ''}</url>`).join('\n')}
 </urlset>
 `;
+}
+
+// Clean Markdown copy of an article for AI assistants and answer engines.
+function markdownCopy(lang, p) {
+  const d = p.data;
+  const lines = [`# ${d.title}`, '', `> ${d.description}`, '',
+    `- URL: ${abs(postUrl(lang, p.slug))}`,
+    `- Published: ${String(d.date || '').slice(0, 10)}${d.updated ? ` (updated ${String(d.updated).slice(0, 10)})` : ''}`,
+    `- Category: ${catLabel(lang, d.category)}`,
+    `- Publisher: NX Solutions (${config.siteUrl})`, ''];
+  if (d.summary) lines.push(`## ${T[lang].summary}`, '', d.summary, '');
+  if (Array.isArray(d.takeaways) && d.takeaways.length) lines.push(`## ${T[lang].takeaways}`, '', ...d.takeaways.map((x) => `- ${x}`), '');
+  lines.push(p.body.trim(), '');
+  if (Array.isArray(d.faq) && d.faq.length) {
+    lines.push(`## ${T[lang].faq}`, '');
+    for (const f of d.faq) lines.push(`### ${f.q}`, '', f.a, '');
+  }
+  return lines.join('\n');
+}
+
+function llmsTxt(lang, posts) {
+  const t = T[lang];
+  return [`# ${t.blogName}`, '', `> ${t.metaDesc}`, '',
+    lang === 'ar'
+      ? 'المقالات أدناه منشورة من NX Solutions. لكل مقال نسخة Markdown نظيفة بإضافة index.md إلى رابطه.'
+      : 'Articles published by NX Solutions. Each article has a clean Markdown copy: add index.md to its URL.',
+    '', `## ${t.blog}`, '',
+    ...posts.map((p) => `- [${p.data.title}](${abs(postUrl(lang, p.slug))}): ${p.data.summary || p.data.description}`),
+    ''].join('\n');
 }
 
 export const lastBuild = { at: null, live: 0, drafts: 0, scheduled: 0, nextScheduled: null, error: null };
@@ -122,7 +152,12 @@ export function build() {
         .concat(pool.filter((x) => x.data.category !== p.data.category)).slice(0, 3);
       return postPage({ lang, shell, post: p, rendered: p.rendered, translation: other, related, assetsV, preview });
     };
-    for (const p of mine) write(tmp, `${lang}/blog/${p.slug}/index.html`, pagesFor(p, false));
+    for (const p of mine) {
+      write(tmp, `${lang}/blog/${p.slug}/index.html`, pagesFor(p, false));
+      write(tmp, `${lang}/blog/${p.slug}/index.md`, markdownCopy(lang, p));
+    }
+    write(tmp, `${lang}/blog/llms.txt`, llmsTxt(lang, mine));
+    write(tmp, `${lang}/blog/${indexNowKey()}.txt`, indexNowKey());
     for (const p of all.filter((x) => x.lang === lang)) {
       write(tmp, `${previewPath(lang, p.slug).slice(1)}index.html`, pagesFor(p, true));
     }
