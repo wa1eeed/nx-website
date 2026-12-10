@@ -22,7 +22,7 @@ export const config = {
   proxyHeader: 'x-nx-proxy',
 
   // MCP endpoint: {appHost}/mcp/{MCP_TOKEN}. Keep the URL secret.
-  mcpToken: env.MCP_TOKEN || '',
+  mcpToken: String(env.MCP_TOKEN || '').trim().replace(/^['"]|['"]$/g, ''),
   // Signs draft preview links so they cannot be guessed.
   previewSecret: env.PREVIEW_SECRET || env.MCP_TOKEN || 'dev-preview-secret',
 
