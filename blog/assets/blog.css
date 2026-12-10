@@ -23,7 +23,7 @@
 .bx-meta{font-size:.74rem;color:var(--muted);margin-top:auto}
 .bx-card-big{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 .bx-card-big{align-items:center}
-.bx-card-big .bx-cover{aspect-ratio:1200/630;align-self:stretch;height:auto;margin:18px;margin-inline-end:0;border-radius:var(--r);border:1px solid var(--line)}
+.bx-card-big .bx-cover{aspect-ratio:1200/630;align-self:center;margin:18px;margin-inline-end:0;border-radius:var(--r);border:1px solid var(--line)}
 .bx-card-big .bx-cover img{object-fit:contain;background:#fff}
 .bx-card-big .bx-card-body{padding:40px;justify-content:center;gap:.9rem}
 .bx-card-big .bx-card-title{font-size:clamp(1.4rem,2.6vw,2rem);line-height:1.3}
