@@ -120,7 +120,10 @@ must do the rest:
   or an interface mock-up. Make them with render_image (1600 x 900, scale 2 for
   sharp text) and add them with ![alt](url "caption").
 - Video when it helps understanding: an MP4 stored on R2 (get_media_upload_url)
-  or a YouTube link, alone on its own line, becomes a player.
+  or a YouTube link, alone on its own line, becomes a player. Put a poster image
+  URL after the MP4 link on the same line (`<video.mp4> <poster.jpg>`) so the
+  player shows a strong frame before play; this also adds VideoObject data for
+  video search results.
 
 ## Accuracy
 

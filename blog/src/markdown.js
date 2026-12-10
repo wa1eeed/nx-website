@@ -9,7 +9,8 @@ export const esc = (s) => String(s ?? '')
 
 const YT_RE = /^https?:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})\S*$/;
 
-const VIDEO_RE = /^https?:\/\/\S+\.(?:mp4|webm)(?:\?\S*)?$/i;
+// A video file link alone on a line, optionally followed by a poster image link.
+const VIDEO_RE = /^(https?:\/\/\S+\.(?:mp4|webm)(?:\?\S*)?)(?:\s+(https?:\/\/\S+\.(?:jpe?g|png|webp)(?:\?\S*)?))?$/i;
 
 function youtube(id, title) {
   return `<figure class="bx-video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(title || 'YouTube video')}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></figure>`;
@@ -37,7 +38,7 @@ export function renderMarkdown(md, { lang }) {
         if (m) return youtube(m[1]);
         // A line holding only a video file link (e.g. on media.nx.sa) becomes a player.
         const v = VIDEO_RE.exec(t);
-        if (v) return `<figure class="bx-video bx-video-file"><video src="${esc(v[0])}" controls playsinline preload="metadata"></video></figure>\n`;
+        if (v) return `<figure class="bx-video bx-video-file"><video src="${esc(v[1])}"${v[2] ? ` poster="${esc(v[2])}"` : ''} controls playsinline preload="metadata"></video></figure>\n`;
         // A paragraph holding only an image becomes a figure.
         if (tokens.length === 1 && tokens[0].type === 'image') return this.parser.parseInline(tokens) + '\n';
         return `<p>${this.parser.parseInline(tokens)}</p>\n`;
@@ -72,5 +73,14 @@ export function renderMarkdown(md, { lang }) {
   const words = plain ? plain.split(' ').length : 0;
   const minutes = Math.max(1, Math.round(words / (lang === 'ar' ? 180 : 220)));
 
-  return { html, toc, words, minutes };
+  // Videos with a poster, for VideoObject structured data.
+  const videos = [];
+  for (const m of html.matchAll(/<video\b[^>]*>/g)) {
+    const src = (/\ssrc="([^"]+)"/.exec(m[0]) || [])[1];
+    const poster = (/\sposter="([^"]+)"/.exec(m[0]) || [])[1];
+    const title = (/\stitle="([^"]+)"/.exec(m[0]) || [])[1];
+    if (src && poster) videos.push({ src, poster, title });
+  }
+
+  return { html, toc, words, minutes, videos };
 }

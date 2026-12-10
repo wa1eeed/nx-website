@@ -206,6 +206,7 @@ html[dir="rtl"] .bx-progress span{margin-inline-start:0}
 .bx-video iframe,.bx-video video{width:100%;height:100%;border:0;display:block}
 .bx-video-file{aspect-ratio:auto}
 .bx-video-file video{height:auto;max-height:80vh}
+.bx-video figcaption{background:var(--surface);color:var(--muted);font-size:.86rem;text-align:center;padding:.7rem 1rem}
 .bx-tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);-webkit-overflow-scrolling:touch}
 .bx-tbl table{width:100%;border-collapse:collapse;font-size:.94rem;line-height:1.6;min-width:520px}
 .bx-tbl th,.bx-tbl td{padding:.8rem 1rem;text-align:start;border-bottom:1px solid var(--line-2);vertical-align:top}

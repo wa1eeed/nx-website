@@ -406,6 +406,14 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
       description: t.audioNote, inLanguage: lang, duration: d.audioSeconds ? `PT${Math.floor(d.audioSeconds / 60)}M${d.audioSeconds % 60}S` : undefined,
     } : undefined,
   }, breadcrumbs(lang, [[t.blog, `/${lang}/blog/`], [catLabel(lang, d.category), `/${lang}/blog/c/${d.category}/`], [d.title, url]])];
+  for (const v of rendered.videos || []) {
+    jsonld.push({
+      '@context': 'https://schema.org', '@type': 'VideoObject',
+      name: v.title || d.title, description: d.description, inLanguage: lang,
+      thumbnailUrl: abs(v.poster), contentUrl: abs(v.src), uploadDate: d.date || undefined,
+      publisher: ORG,
+    });
+  }
   if (Array.isArray(d.faq) && d.faq.length) {
     jsonld.push({
       '@context': 'https://schema.org', '@type': 'FAQPage',
