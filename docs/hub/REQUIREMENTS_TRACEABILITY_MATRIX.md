@@ -9,7 +9,8 @@ FR = future module: architecture readiness only, as the Spec instructs).
 acceptance scenario, `REV` = documented review, `STG` = staging verification).
 
 **Status:** `Done` (implemented + tested) · `Partial` (started, gaps listed) · `Planned` ·
-`P2` (Spec puts it in Phase 2) · `FR` (Spec: prepare only) · `Blocked` (needs owner input/authorisation).
+`P2` (Spec puts it in Phase 2) · `FR` (Spec: prepare only) · `Blocked` (needs owner input/authorisation) ·
+`Changed` (owner changed the requirement; the reason is in Notes).
 
 Automated tests for M1/M2 live in `backend/test/hub-landing.test.js` (14 tests, real PostgreSQL);
 each test name lists the S29 / R- ids it covers. Last run 2026-12-11: 14/14 pass.
@@ -27,9 +28,9 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-00-03 | Prepare (not build) orders, e-payments, invoices, subscriptions, contracts, quotes, customer portal, communication, support, CMS | core | FR | REV | Planned | |
 | R-00-04 | Keep existing site + blog and all their functions | ops | all | S29-20, S61-I8 | Planned | |
 | R-00-05 | Landing hub at `/landing`, pages at `/landing/{slug}` | landing | M2 | AT-LP-URL | Done | D-02/D-04 host decision |
-| R-00-06 | `landing.nx.sa` and `www.landing.nx.sa` redirect to main path | ops | M3 | S29-08 | Blocked | Needs DNS + nginx approval |
+| R-00-06 | `landing.nx.sa` and `www.landing.nx.sa` redirect to main path | ops | M3 | S29-08 | Changed | Owner decision 2026-12-11 (D-14): no subdomains at all; everything under nx.sa paths. landing.nx.sa is not created, so no redirect is needed. Re-open if a subdomain is ever added. |
 | R-00-07 | Replace old `/affiliate` program fully, keep the public URL, support register/login/dashboard routes | affiliates | M5/M8 | S61-A* | Planned | |
-| R-00-08 | Audit + migrate existing accounts, codes, referrals, balances before removing old implementation | migration | M8 | S61-I7 | Planned | DATA_MIGRATION_PLAN.md |
+| R-00-08 | Audit + migrate existing accounts, codes, referrals, balances before removing old implementation | migration | M8 | S61-I7 | Changed | Owner 2026-12-11 (D-15): no real legacy partner data exists, so nothing to migrate. M8 confirms the tables are empty/test-only, then retires the old code with approval. |
 | R-00-09 | Public sites, admin, affiliate portal, MCP, APIs share services/data/permissions | core | M1 | AT-CORE-SHARED | Partial | MCP + admin API share services (tested); affiliate portal joins in M5 |
 | R-00-10 | Affiliate code per approved affiliate; all eligible published pages auto-listed with personalised link; 90-day tracking; success only on actual qualifying payment; commission on collected amounts | affiliates | M5/M6 | S61 | Planned | |
 | R-00-11 | Master Implementation Plan + RTM linking each requirement to ID, module, phase, acceptance test, status | docs | M0 | REV | Done | this file |
@@ -374,7 +375,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-29-05 | S29-05 Publish and return URL | mcp | M2 | S29-05 | Done | |
 | R-29-06 | S29-06 Public page auto-listed in hub | landing | M2 | S29-06 | Done | |
 | R-29-07 | S29-07 Unlisted not in hub | landing | M2 | S29-07 | Done | |
-| R-29-08 | S29-08 Domains and redirects work | ops | M3 | S29-08 | Blocked | DNS |
+| R-29-08 | S29-08 Domains and redirects work | ops | M3 | S29-08 | Changed | D-14: only nx.sa paths; verified as: www→apex 301 (existing nginx) + /landing routes. No landing.nx.sa. |
 | R-29-09 | S29-09 UTM preserved | tracking | M3 | S29-09 | Planned | |
 | R-29-10 | S29-10 Canonical, meta, structured data | landing | M2 | S29-10 | Done | |
 | R-29-11 | S29-11 Sitemap updates on publish/remove | landing | M2 | S29-11 | Done | |
@@ -388,7 +389,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-29-19 | S29-19 Rollback | landing | M2 | S29-19 | Done | |
 | R-29-20 | S29-20 Site + blog unaffected | ops | M3 | S29-20 | Planned | |
 | R-29-21 | S29-21 No redeploy needed | landing | M2 | S29-21 | Done | |
-| R-29-22 | Test on staging before production | ops | M9 | STG | Blocked | staging resource |
+| R-29-22 | Test on staging before production | ops | M9 | STG | Planned | D-14: test on the Hub's private Coolify URL before nginx routes are switched |
 | R-30-01 | Final execution steps 1–12 (reuse, gaps, architecture, DB, components, MCP, plan, implement, test, fix, document, report) | all | M0–M9 | REV | Partial | |
 
 ## Part II — Business Hub
@@ -405,12 +406,12 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-32-01 | Manual admin UI in addition to MCP; reuse existing admin where suitable | web/admin | M2–M7 | S61-I2 | Partial | Admin REST API done (/api/hub); admin UI screens in M7 |
+| R-32-01 | Manual admin UI in addition to MCP; reuse existing admin where suitable | web/admin | M2b–M7 | S61-I2 | Partial | Admin REST API done (/api/hub). Admin UI at nx.sa/admin moved forward to M2b (D-16). |
 | R-32-02 | Sections: Overview, Landing Pages, Campaigns, Tracking Links, Forms, Leads, Customers, Affiliates, Affiliate Applications, Referrals, Commissions, Payment Records, Analytics, Media Library, Notifications, Integrations, Users & Permissions, Settings, Audit Logs | web/admin | M2–M7 | AT-ADMIN | Planned | one row per section in admin test |
 | R-32-03 | Same services/DB/permissions as MCP; MCP actions visible in admin and vice versa | core | M1 | S61-I2 | Done | |
 | R-32-04 | Works without MCP/AI | web/admin | M7 | REV | Planned | |
 | R-32-05 | Landing page tabs: Content, Design & Layout, Components, Conversion Goals, CTA Settings, Forms, SEO, Social Sharing, Tracking, Affiliate Settings, Notifications, Analytics, Revisions, Publishing Settings | web/admin | M2/M7 | AT-ADMIN-LP | Partial | Data + API for all tabs; UI in M7 |
-| R-32-06 | Practical section/content/design editor with live preview (no drag & drop required) | web/admin | M2 | AT-ADMIN-LP | Partial | API supports section editing + preview; UI editor in M7 |
+| R-32-06 | Practical section/content/design editor with live preview (no drag & drop required) | web/admin | M2b | AT-ADMIN-LP | Partial | API supports section editing + preview; UI editor in M2b (D-16) |
 
 ### §33 Replace existing affiliate program
 

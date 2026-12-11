@@ -1,5 +1,11 @@
 # Data Migration Plan — legacy NX Partners → NX Business Hub (Spec §33, §61 I7)
 
+> **Update 2026-12-11 (owner, D-15):** the legacy program holds **no real partner
+> data**. This plan is kept as the safety checklist for cut-over: run the
+> inventory query (section 2) to confirm the tables are empty or test-only, then
+> retire the old pages and code with the owner's approval. Data-mapping
+> sections apply only if the inventory unexpectedly finds real rows.
+
 Status: **plan only.** Nothing in production is touched until the owner approves
 the run (Spec: no data deletion or production change without authorisation).
 

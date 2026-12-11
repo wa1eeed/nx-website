@@ -33,6 +33,13 @@ Companion documents:
 - Money: `NUMERIC` in SQL, integer halalas in JS. Never floating point.
 - Keep the static site and the blog working; mirror site changes in `/ar/` and `/en/`.
 
+## URLs (owner decision D-14, 2026-12-11)
+
+One domain, paths only, no subdomains. Canonical host `https://nx.sa` (no www).
+`/admin` is the Hub control panel (all modules, incl. marketers and commissions);
+`/landing` is the landing hub (cards) and `/landing/{slug}` each page; `/affiliate`
+is the affiliate program's public page.
+
 ## Repository map
 
 | Path | What |

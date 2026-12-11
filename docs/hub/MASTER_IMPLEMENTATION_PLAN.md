@@ -25,7 +25,7 @@ endpoints, the REST API and the MCP server.
                        │ /landing* /go/* /affiliate* /admin* /t/* /api/hub/*            │
                        │                        → hub (backend/, proxied same-origin)  │
                        └──────────────────────────────────────────────────────────────┘
- landing.nx.sa, www.landing.nx.sa ── 301 (path + query kept) ──▶ https://nx.sa/landing/...
+ No subdomains (owner decision D-14): everything lives under nx.sa paths.
  Claude / any MCP client ──▶ hub /mcp  (Bearer or path token, scoped, audited)
 
  hub (backend/src)
@@ -59,7 +59,7 @@ permissions and business rules; no route or tool writes SQL of another module.
 | ID | Decision | Why |
 |---|---|---|
 | D-01 | Evolve `backend/` into the Hub (modular monolith). Package renamed `nx-business-hub`; directory kept so the Coolify resource keeps working. | §20/§31: reuse auth, DB, services; no microservices. |
-| D-02 | Canonical host = `SITE_URL` (default `https://nx.sa`, the site's current canonical apex). Pending owner confirmation; switching to `www` is one env var plus an nginx change. | Spec writes `www.nx.sa`, but the live site 301s www → apex; splitting hosts would hurt SEO (§14 duplicate prevention). |
+| D-02 | Canonical host = `SITE_URL` = `https://nx.sa` (apex, no www). **Confirmed by the owner 2026-12-11.** | Spec writes `www.nx.sa`, but the live site 301s www → apex; splitting hosts would hurt SEO (§14 duplicate prevention). |
 | D-03 | Landing pages are **structured JSON in PostgreSQL** (page + ordered sections, each validated against a component schema) and **server-rendered on request** with an in-process cache purged on change. | §04: no rebuild/redeploy to create or publish; §06: no free HTML/CSS/JS; §14: crawlable SSR HTML. |
 | D-04 | URLs: hub `/landing/` (Arabic chrome) and `/landing/en/` (English chrome); page `/landing/{slug}/`; each page has one language, translations linked by `translation_group` for hreflang. Reserved slugs: `en`, `ar`, `_preview`, `_a`, `page`, `category`, `sitemap.xml`. | §04 URL pattern is language-less; site is bilingual. |
 | D-05 | Hub is proxied **same-origin** by the site nginx (like the blog). | First-party cookies for attribution (§41), no CORS, one canonical origin; tracking cookies never cached (§55). |
@@ -70,6 +70,9 @@ permissions and business rules; no route or tool writes SQL of another module.
 | D-10 | MCP auth via hashed, scoped API tokens (`api_tokens`), each bound to a user; default scopes exclude publish and finance. | §22, §56: separate draft vs publish vs finance rights. |
 | D-11 | No AI API at runtime. Quality gate splits programmatic checks (blocking) from AI editorial scores (submitted via MCP, recorded). | §27, §25, §62. |
 | D-12 | No new heavy dependencies: in-house JSON-schema subset validator, server-rendered admin with vanilla JS, existing Express/pg. | §03. |
+| D-14 | **Owner decision 2026-12-11 — one domain, paths only.** The Hub is the control panel and core of the live site `nx.sa`: admin panel at `nx.sa/admin` (all modules: landing pages, campaigns, leads, affiliates/marketers, commissions, payments, settings); landing hub at `nx.sa/landing` (cards: cover, title, short intro, link) and pages at `nx.sa/landing/{slug}`; affiliate program public page at `nx.sa/affiliate`; marketers and commissions are managed inside `/admin`. No `landing.nx.sa` or any other subdomain. | Owner's direction; also simpler SEO (one origin) and first-party cookies. Spec §04 `landing.nx.sa` redirects are therefore not built (RTM R-00-06/R-29-08 note the reason). |
+| D-15 | **No real legacy affiliate data** (owner, 2026-12-11). The legacy NX Partners program has no real partners, referrals or balances, so M8 becomes a retirement of the old code/pages instead of a data migration. Dropping legacy tables or deleting old pages still waits for explicit owner approval at cut-over. | Owner's answer; removes migration risk. |
+| D-16 | **Admin panel moves earlier.** Because `/admin` is the core of the project for the owner, an admin shell (login, roles, landing pages, hub, knowledge, media, audit) ships as milestone **M2b**, right after M2; each later module (M3–M6) ships with its own admin screens instead of waiting for M7. Old `/{ar,en}/affiliate/admin` pages are retired at cut-over. | Owner's priority; Spec §32 sections unchanged. |
 | D-13 | Attribution policy stored as versioned rows; each referral stores the `policy_version` it was created under. | §42 no retroactive changes. |
 
 ## 3. Unified data model (§57)
@@ -153,12 +156,13 @@ in `SECURITY_AND_PERMISSIONS.md`.
 | M0 | Discovery & governance | Audit, this plan, RTM, spec in repo, `CLAUDE.md` | Docs merged |
 | M1 | Platform foundation | migrations runner, users/roles/permissions, sessions, API tokens, audit logs, domain events outbox + worker, settings, MCP server core (tools/resources/prompts) | unit + DB tests green |
 | M2 | Landing engine | component registry (core library + variants), renderer, hub page, lifecycle (draft/scheduled/published/archived/expired), revisions/rollback/duplicate, signed preview, SEO + JSON-LD + sitemap + robots, social metadata, quality gate, knowledge base, MCP landing tools, standards docs (§26) | §29 scenarios for pages pass on staging |
-| M3 | Tracking engine | visitors/visits/events, UTM + click IDs + custom allowlist, tracking links, `/go` short links, open-redirect guard, bot filter, attribution engine (90 d), nginx proxy + `landing.nx.sa` redirects | §61 Attribution scenarios pass |
+| M2b | Admin panel core at `/admin` (D-16) | server-rendered admin (vanilla JS, D-12): login, users & roles, landing pages list + section/content/design editor with live preview, publish/schedule/rollback, hub & categories, knowledge approvals, media, API/MCP tokens, audit log; nginx proxy plan for `/admin`, `/landing`, `/affiliate`, `/mcp` | admin scenarios S61-I2 + S29 via UI |
+| M3 | Tracking engine | visitors/visits/events, UTM + click IDs + custom allowlist, tracking links, `/go` short links, open-redirect guard, bot filter, attribution engine (90 d), admin screens for links | §61 Attribution scenarios pass |
 | M4 | Forms, leads, CRM base | form builder, submissions, conversion actions, WhatsApp refs, leads inbox, customers, opportunities, notifications engine (email + in-app), outbound webhooks | §61 Lead Conversion pass |
 | M5 | Affiliate program | public page, registration/verification/approval, codes, portal (overview, marketing library, referrals, commissions, analytics, settings), eligibility settings | §61 Affiliate Registration + Landing Integration pass |
 | M6 | Payments & commissions | payment records, confirmation workflow, successful referral logic, commission rules, ledger, manual payouts, refunds | §61 Payment & Commission pass |
 | M7 | Admin dashboard completion & analytics | all 19 sections (§32), landing tabs, live preview editor, unified analytics (§54), extended MCP tools (§56) | §61 Integration & Security pass |
-| M8 | Legacy migration & cut-over | backup, migrate, reconcile, redirect old portal URLs, retire old pages (with approval) | reconciliation report signed off |
+| M8 | Legacy retirement & cut-over (D-15) | backup, confirm the legacy tables hold no real data, redirect old portal URLs to the new routes, retire old affiliate pages/code (with approval) | reconciliation report signed off |
 | M9 | Staging acceptance & report | full §29 + §61 runs on staging, final report (§62 list) | owner approval for production |
 | P2 | Spec Phase 2 | A/B testing, advanced analytics, Zoho CRM sync, conversion APIs, ROI calculators, advanced interactive components, AI-assisted optimization | after Phase 1 stable |
 
@@ -167,11 +171,13 @@ statuses updated in the same PR.
 
 ## 8. Environments & authorisations needed
 
-- **Staging:** a second Coolify resource (compose: hub + Postgres) on e.g.
-  `staging-hub.nx.sa`, plus a staging copy of the static site. Needs the owner
-  to create it (DNS + Coolify). Until then tests run on a local PostgreSQL 16 in CI/sandbox.
+- **Pre-production check (no subdomain, D-14):** the Hub runs as its own Coolify
+  resource (hub + Postgres). Before nginx routes `/admin`, `/landing`, `/affiliate`
+  to it, it is tested on its private Coolify-generated URL. The switch of nginx
+  routes is the production step that needs approval. Tests also run on a local
+  PostgreSQL 16 in CI/sandbox.
 - **Production actions that need explicit approval:** nginx proxy changes,
-  DNS for `landing.nx.sa`/`www.landing.nx.sa`, running the legacy migration,
+  running the Hub migrations on the production database, retiring legacy tables,
   retiring old affiliate pages, any real money operation.
 - **Business inputs needed:** commission rates and payout policy (none are
   invented), affiliate terms text approval, WhatsApp business number, approved
