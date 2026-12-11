@@ -1,0 +1,139 @@
+'use strict';
+/* NX Business Hub MCP server — stateless Streamable HTTP, JSON-RPC 2.0 (same
+ * transport pattern as the NX Blog connector). Spec §22, §26, §56.
+ *   POST /mcp            Authorization: Bearer <token>
+ *   POST /mcp/<token>    token in path, for connectors without custom headers
+ * Tokens are scoped API tokens (api_tokens); every tool call is permission-checked
+ * in the services, rate limited per token, and writes are audited. */
+const express = require('express');
+const { pool } = require('../db/pool');
+const { tokenActor, can } = require('../core/actor');
+const { TOOLS } = require('./tools');
+const standards = require('./standards');
+const K = require('../modules/knowledge/service');
+
+const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+const SERVER_INFO = { name: 'nx-business-hub', title: 'NX Business Hub', version: '0.2.0' };
+const INSTRUCTIONS = `NX Business Hub manages NX Solutions marketing landing pages at nx.sa/landing.
+Workflow: get_landing_standards (start with LANDING_PAGE_PUBLISHING_WORKFLOW) → get_marketing_knowledge → prepare the campaign strategy → create_landing_page (draft) → preview_landing_page → validate_landing_page → submit_quality_review → publish only when allowed and asked.
+Never invent prices, clients, testimonials, statistics or claims: proof sections only take APPROVED knowledge entries. Use specific CTAs. No em dashes. Arabic pages are native Arabic copy, not translations.`;
+
+const PROMPTS = [
+  { name: 'create_landing_campaign', title: 'Create a landing page campaign',
+    description: 'Run the full NX campaign workflow (Spec §24) from a natural-language brief.',
+    arguments: [{ name: 'brief', description: 'What to promote, to whom, on which channels.', required: true }, { name: 'lang', description: 'ar or en (default ar)', required: false }] },
+  { name: 'improve_landing_page', title: 'Audit and improve a landing page',
+    description: 'Run the quality gate on an existing page and apply the improvements.',
+    arguments: [{ name: 'page', description: 'Page slug or id', required: true }] },
+];
+function promptText(name, args = {}) {
+  if (name === 'create_landing_campaign') {
+    return `Brief: ${args.brief}\nLanguage: ${args.lang || 'ar'}\n\nFollow LANDING_PAGE_PUBLISHING_WORKFLOW exactly:
+1. get_landing_standards(LANDING_PAGE_PUBLISHING_WORKFLOW), then MARKETING_PLAYBOOK, CAMPAIGN_STRATEGY_STANDARDS, COPYWRITING_STANDARDS, CRO_STANDARDS, ART_DIRECTION_STANDARDS, SEO_AEO_GEO_STANDARDS.
+2. get_marketing_knowledge for the company, the product/service, pricing, proof. List what is missing as open questions; do not invent it.
+3. search_landing_pages to avoid duplicates and keyword cannibalization.
+4. Write the campaign strategy (all §09 fields), the SEO strategy, the art direction and the section plan; each section must have a funnel purpose.
+5. create_landing_page with the complete document in one call (draft), then preview_landing_page.
+6. validate_landing_page, fix every blocking issue and the warnings that matter, then submit_quality_review with an honest score.
+7. Do not publish unless the user asked to and you hold landing.publish. Return: preview URL, final URL (after publishing), the strategy summary, open questions, and suggested tracking links per channel.`;
+  }
+  if (name === 'improve_landing_page') {
+    return `Page: ${args.page}\n1. get_landing_page and validate_landing_page.\n2. Read the standards relevant to the issues.\n3. Apply improvements with ONE update_landing_page call (operations[]), passing expected_version.\n4. validate again and submit_quality_review. Report what changed and why.`;
+  }
+  return null;
+}
+
+function checkArgs(schema, args) {
+  const errs = [];
+  for (const r of schema.required || []) if (args[r] === undefined || args[r] === null || args[r] === '') errs.push(`${r} is required`);
+  if (schema.additionalProperties === false) for (const k of Object.keys(args)) if (!(k in (schema.properties || {}))) errs.push(`unknown argument ${k}`);
+  return errs;
+}
+
+// Fixed-window rate limiting per token (Spec §22 rate limiting).
+const windows = new Map();
+function rateOk(actor) {
+  const k = actor.tokenId; const now = Date.now();
+  const w = windows.get(k);
+  if (!w || now - w.start > 60e3) { windows.set(k, { start: now, n: 1 }); return true; }
+  w.n++;
+  return w.n <= (actor.ratePerMin || 120);
+}
+
+const ok = (id, result) => ({ jsonrpc: '2.0', id, result });
+const fail = (id, code, message, data) => ({ jsonrpc: '2.0', id, error: { code, message, ...(data ? { data } : {}) } });
+
+async function handleOne(msg, actor) {
+  const { id, method, params = {} } = msg || {};
+  const notification = id === undefined || id === null;
+  try {
+    switch (method) {
+      case 'initialize': return ok(id, { protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
+        capabilities: { tools: { listChanged: false }, resources: { listChanged: false }, prompts: { listChanged: false } }, serverInfo: SERVER_INFO, instructions: INSTRUCTIONS });
+      case 'notifications/initialized': case 'notifications/cancelled': return null;
+      case 'ping': return ok(id, {});
+      case 'tools/list': return ok(id, { tools: TOOLS.filter(x => can(actor, x.permission)).map(({ name, description, inputSchema }) => ({ name, description, inputSchema })) });
+      case 'tools/call': {
+        const tl = TOOLS.find(x => x.name === params.name);
+        if (!tl) return fail(id, -32602, `Unknown tool: ${params.name}`);
+        if (!rateOk(actor)) return ok(id, { isError: true, content: [{ type: 'text', text: 'Error: rate limit exceeded, retry in a minute.' }] });
+        const args = params.arguments || {};
+        const errs = checkArgs(tl.inputSchema, args);
+        if (errs.length) return ok(id, { isError: true, content: [{ type: 'text', text: `Error: ${errs.join('; ')}` }] });
+        try {
+          const out = await tl.handler(actor, args);
+          return ok(id, { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], structuredContent: out && typeof out === 'object' && !Array.isArray(out) ? out : { result: out } });
+        } catch (e) {
+          if (!e.status || e.status >= 500) console.error(`[mcp] ${params.name}:`, e);
+          const body = { error: e.message, code: e.code || 'error', ...(e.details ? { details: e.details } : {}) };
+          return ok(id, { isError: true, content: [{ type: 'text', text: JSON.stringify(body, null, 2) }], structuredContent: body });
+        }
+      }
+      case 'resources/list': {
+        const res = standards.index().standards.map(s => ({ uri: s.uri, name: s.name, title: s.title, mimeType: 'text/markdown', description: `NX standard v${s.version}` }));
+        if (can(actor, 'knowledge.read')) res.push({ uri: 'nx://knowledge/approved', name: 'approved-knowledge', title: 'Approved marketing knowledge', mimeType: 'application/json' });
+        return ok(id, { resources: res });
+      }
+      case 'resources/read': {
+        const uri = String(params.uri || '');
+        let m = /^nx:\/\/standards\/([A-Z0-9_]+)$/.exec(uri);
+        if (m) { const s = standards.read(m[1]); return ok(id, { contents: [{ uri, mimeType: 'text/markdown', text: s.text }] }); }
+        if (uri === 'nx://knowledge/approved') {
+          const k = await K.list(actor, { status: 'approved', limit: 300 });
+          return ok(id, { contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(k, null, 2) }] });
+        }
+        return fail(id, -32002, `Resource not found: ${uri}`);
+      }
+      case 'prompts/list': return ok(id, { prompts: PROMPTS });
+      case 'prompts/get': {
+        const text = promptText(params.name, params.arguments || {});
+        if (!text) return fail(id, -32602, `Unknown prompt: ${params.name}`);
+        return ok(id, { description: PROMPTS.find(p => p.name === params.name).description, messages: [{ role: 'user', content: { type: 'text', text } }] });
+      }
+      default: return notification ? null : fail(id, -32601, `Method not found: ${method}`);
+    }
+  } catch (e) {
+    return notification ? null : fail(id, -32603, e.message);
+  }
+}
+
+const router = express.Router();
+router.use(express.json({ limit: '1mb' }));
+async function endpoint(req, res) {
+  const header = req.get('authorization') || '';
+  const raw = (header.match(/^Bearer\s+(.+)$/i) || [])[1] || req.params.token;
+  const actor = raw ? await tokenActor({ query: (t, p) => pool.query(t, p) }, decodeURIComponent(String(raw).trim()), 'mcp') : null;
+  // 403 without WWW-Authenticate so connectors do not start an OAuth flow.
+  if (!actor) return res.status(403).json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Forbidden' } });
+  if (req.method === 'GET') return res.json({ ok: true, transport: 'streamable-http', mode: 'stateless' });
+  if (req.method === 'DELETE') return res.status(204).end();
+  const body = req.body;
+  if (!body || typeof body !== 'object') return res.status(400).json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
+  const out = Array.isArray(body) ? (await Promise.all(body.map(m => handleOne(m, actor)))).filter(Boolean) : await handleOne(body, actor);
+  if (out === null || (Array.isArray(out) && !out.length)) return res.status(202).end();
+  res.set('Cache-Control', 'no-store').json(out);
+}
+router.all('/', endpoint);
+router.all('/:token', endpoint);
+
+module.exports = { router, handleOne };

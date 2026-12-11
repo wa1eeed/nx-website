@@ -1,0 +1,206 @@
+'use strict';
+/* NX Campaign Engine component library (Spec §08). Each component is a
+ * structured schema + a server-side renderer. AI clients compose pages from
+ * these through MCP; nothing outside these schemas can reach the HTML. */
+const S = require('./shared');
+const { T, RICH, ICON, IMAGE, VIDEO, CTA, SOURCED, HEADING, list, buttons, button, img, video, head, pointsList, esc, inline, icon } = S;
+
+const headProps = { eyebrow: T(60), heading: HEADING, intro: RICH(400) };
+const card = { type: 'object', required: ['title', 'text'], properties: { icon: ICON, title: T(90, 2), text: RICH(320) } };
+
+const C = [];
+const def = (o) => C.push(o);
+
+// ---------- Attention & hook ----------
+def({
+  type: 'announcement_bar', category: 'attention', variants: ['info', 'offer'],
+  description: 'Thin bar above the hero for a real announcement or a time-bound offer (needs a page expiry date when it mentions urgency).',
+  schema: { type: 'object', required: ['text'], properties: { text: RICH(160), cta: CTA } },
+  render: (p, s, ctx) => `<div class="lp-announce lp-announce-${s.variant || 'info'}"><div class="wrap"><p>${inline(p.text)}</p>${p.cta ? S.button(p.cta, ctx, 'ghost') : ''}</div></div>`,
+});
+def({
+  type: 'hero', category: 'attention', variants: ['centered', 'split', 'problem', 'offer', 'video', 'showcase'],
+  description: 'Opening section. Holds the page\'s only H1 (headline), the supporting subheadline, the unique value proposition and the primary CTA above the fold. Variants: centered (message-led), split (text + visual), problem (opens on the pain), offer (offer-led, needs offer props), video (video hero), showcase (large product visual under the text).',
+  schema: { type: 'object', required: ['headline', 'subheadline', 'primary_cta'], properties: {
+    eyebrow: T(60), headline: T(110, 8), subheadline: RICH(320),
+    value_points: list(T(90, 2), 4), primary_cta: CTA, secondary_cta: CTA,
+    image: IMAGE, video: VIDEO, trust_note: RICH(160),
+    problem: T(220, 4, { description: 'Problem statement shown before the headline (variant problem).' }),
+    offer: { type: 'object', required: ['badge', 'text'], properties: { badge: T(40), text: RICH(200) } },
+  } },
+  render: (p, s, ctx) => {
+    const v = s.variant || 'centered';
+    const media = v === 'video' ? video(p.video) : img(p.image, { eager: true, cls: 'lp-hero-img' });
+    const text = `<div class="lp-hero-text">
+      ${p.eyebrow ? `<p class="eyebrow">${esc(p.eyebrow)}</p>` : ''}
+      ${v === 'problem' && p.problem ? `<p class="lp-hero-problem">${esc(p.problem)}</p>` : ''}
+      ${v === 'offer' && p.offer ? `<p class="lp-badge">${esc(p.offer.badge)}</p>` : ''}
+      <h1>${esc(p.headline)}</h1>
+      <p class="lp-sub">${inline(p.subheadline)}</p>
+      ${v === 'offer' && p.offer ? `<p class="lp-offer-line">${inline(p.offer.text)}</p>` : ''}
+      ${pointsList(p.value_points)}
+      ${buttons([p.primary_cta, p.secondary_cta], ctx)}
+      ${p.trust_note ? `<p class="lp-trust-note">${inline(p.trust_note)}</p>` : ''}</div>`;
+    return `<div class="wrap lp-hero lp-hero-${v}">${text}${media ? `<div class="lp-hero-media">${media}</div>` : ''}</div>`;
+  },
+});
+def({
+  type: 'product_showcase', category: 'attention', variants: ['device', 'plain'],
+  description: 'Large real product visual with a short explanation and key points.',
+  schema: { type: 'object', required: ['image'], properties: { ...headProps, image: IMAGE, points: list(T(120, 2), 6), cta: CTA } },
+  render: (p, s, ctx) => `<div class="wrap">${head(p)}<div class="lp-showcase lp-showcase-${s.variant || 'device'}">${img(p.image)}</div>${pointsList(p.points)}${p.cta ? buttons([p.cta], ctx) : ''}</div>`,
+});
+
+// ---------- Persuasion ----------
+def({
+  type: 'pain_points', category: 'persuasion', variants: ['list', 'cards'],
+  description: 'Customer pains in the customer\'s own words (problem recognition).',
+  schema: { type: 'object', required: ['items'], properties: { ...headProps, items: list(card, 6, 2) } },
+  render: (p, s) => `<div class="wrap">${head(p)}<div class="lp-grid lp-${s.variant || 'list'}">${p.items.map(i => `<article class="lp-item">${icon(i.icon || 'target')}<h3>${esc(i.title)}</h3><p>${inline(i.text)}</p></article>`).join('')}</div></div>`,
+});
+def({
+  type: 'problem_solution', category: 'persuasion', variants: ['split', 'stacked'],
+  description: 'The problem and how the offer solves it, side by side.',
+  schema: { type: 'object', required: ['problem', 'solution'], properties: { ...headProps,
+    problem: { type: 'object', required: ['title', 'points'], properties: { title: T(90), points: list(RICH(200), 6) } },
+    solution: { type: 'object', required: ['title', 'points'], properties: { title: T(90), points: list(RICH(200), 6) } } } },
+  render: (p, s) => `<div class="wrap">${head(p)}<div class="lp-duo lp-duo-${s.variant || 'split'}"><div class="lp-duo-a"><h3>${esc(p.problem.title)}</h3>${pointsList(p.problem.points, 'target')}</div><div class="lp-duo-b"><h3>${esc(p.solution.title)}</h3>${pointsList(p.solution.points)}</div></div></div>`,
+});
+const gridComp = (type, description, variants) => def({
+  type, category: 'persuasion', variants, description,
+  schema: { type: 'object', required: ['items'], properties: { ...headProps, items: list(card, 9, 2) } },
+  render: (p, s) => `<div class="wrap">${head(p)}<div class="lp-grid lp-${s.variant || variants[0]}">${p.items.map((i, n) => `<article class="lp-item">${s.variant === 'numbered' ? `<span class="lp-num mono">${String(n + 1).padStart(2, '0')}</span>` : icon(i.icon || 'check')}<h3>${esc(i.title)}</h3><p>${inline(i.text)}</p></article>`).join('')}</div></div>`,
+});
+gridComp('benefits', 'Business benefits (what the customer gains), not features.', ['grid', 'rail', 'numbered']);
+gridComp('features', 'Capabilities, each translated into its business benefit.', ['grid', 'list', 'rail']);
+gridComp('outcomes', 'Business outcomes. Do not put numbers here unless they come from a verified statistic (use the stats component).', ['cards', 'rail']);
+def({
+  type: 'before_after', category: 'persuasion', variants: ['split'],
+  description: 'Before vs after the solution (BAB).',
+  schema: { type: 'object', required: ['before', 'after'], properties: { ...headProps,
+    before: { type: 'object', required: ['title', 'points'], properties: { title: T(90), points: list(RICH(200), 6) } },
+    after: { type: 'object', required: ['title', 'points'], properties: { title: T(90), points: list(RICH(200), 6) } } } },
+  render: (p) => `<div class="wrap">${head(p)}<div class="lp-duo lp-ba"><div class="lp-duo-a"><h3>${esc(p.before.title)}</h3>${pointsList(p.before.points, 'clock')}</div><div class="lp-duo-b"><h3>${esc(p.after.title)}</h3>${pointsList(p.after.points)}</div></div></div>`,
+});
+def({
+  type: 'how_it_works', category: 'persuasion', variants: ['steps', 'timeline'],
+  description: 'The path from first contact to result, in 3 to 6 steps.',
+  schema: { type: 'object', required: ['steps'], properties: { ...headProps, steps: list({ type: 'object', required: ['title', 'text'], properties: { title: T(90, 2), text: RICH(260) } }, 6, 2) } },
+  render: (p, s) => `<div class="wrap">${head(p)}<ol class="lp-steps lp-${s.variant || 'steps'}">${p.steps.map((st, n) => `<li><span class="lp-num mono">${String(n + 1).padStart(2, '0')}</span><h3>${esc(st.title)}</h3><p>${inline(st.text)}</p></li>`).join('')}</ol></div>`,
+});
+def({
+  type: 'screenshots', category: 'persuasion', variants: ['gallery', 'single'],
+  description: 'Real product screenshots with captions.',
+  schema: { type: 'object', required: ['images'], properties: { ...headProps, images: list(IMAGE, 8) } },
+  render: (p, s) => `<div class="wrap">${head(p)}<div class="lp-shots lp-shots-${s.variant || 'gallery'}">${p.images.map(i => img({ ...i, caption: i.caption })).join('')}</div></div>`,
+});
+def({
+  type: 'demo_video', category: 'persuasion', variants: ['framed'],
+  description: 'Product demonstration video.',
+  schema: { type: 'object', required: ['video'], properties: { ...headProps, video: VIDEO, cta: CTA } },
+  render: (p, s, ctx) => `<div class="wrap">${head(p)}<div class="lp-demo">${video(p.video)}</div>${p.cta ? buttons([p.cta], ctx) : ''}</div>`,
+});
+def({
+  type: 'use_cases', category: 'persuasion', variants: ['cards', 'list'],
+  description: 'Use cases by industry or role.',
+  schema: { type: 'object', required: ['items'], properties: { ...headProps, items: list({ type: 'object', required: ['title', 'text'], properties: { industry: T(60), title: T(90, 2), text: RICH(300), link: T(300, 1, { format: 'link' }) } }, 8, 2) } },
+  render: (p, s) => `<div class="wrap">${head(p)}<div class="lp-grid lp-${s.variant || 'cards'}">${p.items.map(i => `<article class="lp-item">${i.industry ? `<p class="lp-tag mono">${esc(i.industry)}</p>` : ''}<h3>${esc(i.title)}</h3><p>${inline(i.text)}</p>${i.link ? `<a class="lp-more" href="${esc(i.link)}">${icon('arrow')}</a>` : ''}</article>`).join('')}</div></div>`,
+});
+def({
+  type: 'comparison_table', category: 'persuasion', variants: ['table'],
+  description: 'Comparison against alternatives. Only claims that are true and verifiable; no competitor names unless the knowledge base supports the comparison.',
+  schema: { type: 'object', required: ['columns', 'rows'], properties: { ...headProps,
+    columns: list(T(40), 4, 2), highlight_column: { type: 'integer', minimum: 0, maximum: 3 },
+    rows: list({ type: 'object', required: ['label', 'values'], properties: { label: T(90), values: list({ type: ['string', 'boolean'] }, 4, 2) } }, 14, 2),
+    note: RICH(240) } },
+  render: (p) => `<div class="wrap">${head(p)}<div class="lp-table-wrap"><table class="lp-table"><thead><tr><th scope="col"><span class="lp-sr">—</span></th>${p.columns.map((c, i) => `<th scope="col"${i === p.highlight_column ? ' class="is-hi"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${p.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th>${r.values.map((v, i) => `<td${i === p.highlight_column ? ' class="is-hi"' : ''}>${v === true ? icon('check') + '<span class="lp-sr">✓</span>' : v === false ? '<span aria-label="no">—</span>' : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${p.note ? `<p class="lp-note">${inline(p.note)}</p>` : ''}</div>`,
+});
+
+// ---------- Trust (content comes from APPROVED knowledge entries) ----------
+const sourced = (type, kind, description, variants, renderItem, max = 9) => def({
+  type, category: 'trust', variants, description, claims: kind,
+  schema: { type: 'object', required: ['items'], properties: { ...headProps, items: list(SOURCED(kind), max) } },
+  render: (p, s, ctx) => {
+    const items = p.items.map(i => ctx.knowledge.get(i.source)).filter(Boolean);
+    if (!items.length) return '';
+    return `<div class="wrap">${head(p)}<div class="lp-grid lp-${type} lp-${s.variant || variants[0]}">${items.map(e => renderItem(e.data || {}, e)).join('')}</div></div>`;
+  },
+});
+sourced('testimonials', 'testimonial', 'Verified testimonials only (knowledge kind testimonial).', ['grid', 'single'],
+  (d) => `<figure class="lp-quote"><blockquote>${esc(d.quote)}</blockquote><figcaption><strong>${esc(d.author)}</strong>${d.role ? `<span>${esc(d.role)}${d.company ? ' · ' + esc(d.company) : ''}</span>` : ''}</figcaption></figure>`, 6);
+sourced('logos', 'customer_logo', 'Customer logos with permission (knowledge kind customer_logo).', ['strip'],
+  (d) => `<div class="lp-logo">${d.logo ? `<img src="${esc(d.logo)}" alt="${esc(d.name)}" loading="lazy">` : `<span>${esc(d.name)}</span>`}</div>`, 16);
+sourced('case_studies', 'case_study', 'Case studies (knowledge kind case_study).', ['cards'],
+  (d) => `<article class="lp-item lp-case"><p class="lp-tag mono">${esc(d.client)}</p><h3>${esc(d.title || d.result)}</h3><p>${esc(d.summary || d.solution || '')}</p>${d.link && S.esc(d.link) ? `<a class="lp-more" href="${esc(d.link)}">${icon('arrow')}</a>` : ''}</article>`, 6);
+sourced('stats', 'statistic', 'Verified statistics with their source (knowledge kind statistic).', ['band', 'inline'],
+  (d) => `<div class="lp-stat"><p class="lp-stat-v mono">${esc(d.value)}</p><p class="lp-stat-l">${esc(d.label)}</p>${d.as_of ? `<p class="lp-stat-src">${esc(d.as_of)}</p>` : ''}</div>`, 6);
+sourced('certifications', 'certification', 'Certifications and regulatory approvals actually held (knowledge kind certification).', ['strip', 'cards'],
+  (d) => `<div class="lp-item lp-cert">${icon('shield')}<h3>${esc(d.name)}</h3>${d.issuer ? `<p>${esc(d.issuer)}</p>` : ''}</div>`);
+sourced('integrations', 'integration', 'Integrations that really exist (knowledge kind integration).', ['strip', 'cards'],
+  (d) => `<div class="lp-item lp-integ">${d.logo ? `<img src="${esc(d.logo)}" alt="${esc(d.name)}" loading="lazy">` : icon('link')}<h3>${esc(d.name)}</h3>${d.text ? `<p>${esc(d.text)}</p>` : ''}</div>`, 16);
+def({
+  type: 'security_compliance', category: 'trust', variants: ['grid', 'rail'],
+  description: 'How the solution handles security, privacy and Saudi compliance (PDPL, NCA, ZATCA ...). Describe real practices; certifications themselves go in the certifications component.',
+  schema: { type: 'object', required: ['items'], properties: { ...headProps, items: list(card, 8, 2) } },
+  render: (p, s) => `<div class="wrap">${head(p)}<div class="lp-grid lp-${s.variant || 'grid'}">${p.items.map(i => `<article class="lp-item">${icon(i.icon || 'shield')}<h3>${esc(i.title)}</h3><p>${inline(i.text)}</p></article>`).join('')}</div></div>`,
+});
+def({
+  type: 'objections', category: 'trust', variants: ['list'],
+  description: 'Handle the main buying objections before asking for the decision.',
+  schema: { type: 'object', required: ['items'], properties: { ...headProps, items: list({ type: 'object', required: ['objection', 'answer'], properties: { objection: T(160, 4), answer: RICH(500) } }, 8, 2) } },
+  render: (p) => `<div class="wrap">${head(p)}<div class="lp-objections">${p.items.map(i => `<div class="lp-obj"><h3>${esc(i.objection)}</h3><p>${inline(i.answer)}</p></div>`).join('')}</div></div>`,
+});
+def({
+  type: 'faq', category: 'trust', variants: ['accordion', 'open'],
+  description: 'Questions buyers and answer engines ask; concise direct answers (AEO). Emits FAQPage JSON-LD.',
+  schema: { type: 'object', required: ['items'], properties: { ...headProps, items: list({ type: 'object', required: ['q', 'a'], properties: { q: T(200, 4), a: RICH(800) } }, 12, 2) } },
+  render: (p, s) => `<div class="wrap lp-narrow">${head(p)}<div class="lp-faq">${p.items.map(i => s.variant === 'open'
+    ? `<div class="lp-faq-i"><h3>${esc(i.q)}</h3><p>${inline(i.a)}</p></div>`
+    : `<details class="lp-faq-i"><summary><h3>${esc(i.q)}</h3></summary><p>${inline(i.a)}</p></details>`).join('')}</div></div>`,
+});
+
+// ---------- Conversion ----------
+def({
+  type: 'cta_banner', category: 'conversion', variants: ['primary', 'split', 'minimal'],
+  description: 'Primary, secondary or final call to action block.',
+  schema: { type: 'object', required: ['heading', 'primary_cta'], properties: { heading: HEADING, text: RICH(300), primary_cta: CTA, secondary_cta: CTA, reassurance: RICH(160) } },
+  render: (p, s, ctx) => `<div class="wrap"><div class="lp-cta lp-cta-${s.variant || 'primary'}"><div><h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}</div>${buttons([p.primary_cta, p.secondary_cta], ctx)}${p.reassurance ? `<p class="lp-trust-note">${inline(p.reassurance)}</p>` : ''}</div></div>`,
+});
+def({
+  type: 'pricing', category: 'conversion', variants: ['cards'], claims: 'pricing',
+  description: 'Pricing plans. Prices come only from APPROVED pricing entries in the knowledge base.',
+  schema: { type: 'object', required: ['plans'], properties: { ...headProps, note: RICH(300),
+    plans: list({ type: 'object', required: ['source', 'cta'], properties: { source: T(120, 2), highlight: { type: 'boolean' }, cta: CTA } }, 4) } },
+  render: (p, s, ctx) => `<div class="wrap">${head(p)}<div class="lp-pricing">${p.plans.map(pl => {
+    const e = ctx.knowledge.get(pl.source); if (!e) return '';
+    const d = e.data || {};
+    return `<article class="lp-plan${pl.highlight ? ' is-hi' : ''}"><h3>${esc(d.plan || e.title)}</h3><p class="lp-price"><span class="mono">${esc(d.price)}</span> ${esc(d.currency || '')}${d.period ? ` <small>/ ${esc(d.period)}</small>` : ''}</p>${pointsList(d.features || [])}${button(pl.cta, ctx, pl.highlight ? 'primary' : 'ghost')}${d.note ? `<p class="lp-note">${esc(d.note)}</p>` : ''}</article>`;
+  }).join('')}</div>${p.note ? `<p class="lp-note">${inline(p.note)}</p>` : ''}</div>`,
+});
+def({
+  type: 'offer', category: 'conversion', variants: ['card', 'band'],
+  description: 'A concrete offer. Urgency or deadlines only when real: the page must have an expiry date.',
+  schema: { type: 'object', required: ['heading', 'cta'], properties: { eyebrow: T(60), heading: HEADING, text: RICH(400), points: list(RICH(160), 6), cta: CTA, terms: RICH(400), deadline_label: T(80, 2, { description: 'e.g. "العرض ساري حتى 31 ديسمبر". Requires the page expires_at.' }) } },
+  render: (p, s, ctx) => `<div class="wrap"><div class="lp-offer lp-offer-${s.variant || 'card'}">${p.eyebrow ? `<p class="eyebrow">${esc(p.eyebrow)}</p>` : ''}<h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}${pointsList(p.points)}${p.deadline_label ? `<p class="lp-deadline mono">${icon('clock')} ${esc(p.deadline_label)}</p>` : ''}${buttons([p.cta], ctx)}${p.terms ? `<p class="lp-note">${inline(p.terms)}</p>` : ''}</div></div>`,
+});
+def({
+  type: 'whatsapp_cta', category: 'conversion', variants: ['band', 'card'],
+  description: 'WhatsApp conversation CTA using the approved company number. A click is tracked as a click, not as a lead.',
+  schema: { type: 'object', required: ['heading', 'label', 'message'], properties: { heading: HEADING, text: RICH(300), label: T(60, 2), message: T(400, 4) } },
+  render: (p, s, ctx) => `<div class="wrap"><div class="lp-wa lp-wa-${s.variant || 'band'}">${icon('chat')}<div><h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}</div>${button({ label: p.label, action: 'whatsapp', message: p.message, goal: 'whatsapp_inquiry' }, ctx, 'primary')}</div></div>`,
+});
+def({
+  type: 'lead_form', category: 'conversion', variants: ['inline', 'split', 'multi_step'],
+  description: 'Lead capture form bound to a Form (Dynamic Forms module, milestone M4). Until that module ships, pages that contain this section cannot pass the quality gate.',
+  schema: { type: 'object', required: ['form_key', 'heading'], properties: { heading: HEADING, text: RICH(300), form_key: T(80, 2) } },
+  render: (p) => `<div class="wrap"><div class="lp-form-ph"><h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}</div></div>`,
+});
+def({
+  type: 'rich_text', category: 'content', variants: ['narrow', 'wide'],
+  description: 'Answer-first explanatory text (definitions, context) for readers and answer engines.',
+  schema: { type: 'object', required: ['paragraphs'], properties: { ...headProps, paragraphs: list(RICH(900), 8) } },
+  render: (p, s) => `<div class="wrap ${s.variant === 'wide' ? '' : 'lp-narrow'}">${head(p)}<div class="lp-prose">${p.paragraphs.map(t => `<p>${inline(t)}</p>`).join('')}</div></div>`,
+});
+
+const REGISTRY = new Map(C.map(c => [c.type, c]));
+module.exports = { REGISTRY, COMPONENTS: C };

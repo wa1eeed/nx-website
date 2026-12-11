@@ -1,0 +1,139 @@
+'use strict';
+/* MCP tools for the NX Campaign Engine (Spec §22). Every tool calls the same
+ * module services as the admin API, so permissions, validation, audit and
+ * business rules are identical whichever client is used. */
+const L = require('../modules/landing/service');
+const K = require('../modules/knowledge/service');
+const { REGISTRY, COMPONENTS } = require('../modules/landing/components/library');
+const { DESIGN, STRATEGY, SEO, SOCIAL, SECTION, PAGE_TYPES, CARD } = require('../modules/landing/doc');
+const { query, tx } = require('../db/pool');
+const { requirePerm } = require('../core/actor');
+const { audit } = require('../core/audit');
+const { FORMATS } = require('../core/schema');
+const { HttpError } = require('../lib/http');
+const standards = require('./standards');
+
+const REF = { type: ['string', 'integer'], description: 'Landing page id or slug.' };
+const VER = { type: 'integer', description: 'Optimistic concurrency: the page version you read. The call fails with version_conflict if someone changed it since.' };
+const obj = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
+const t = [];
+const tool = (name, permission, description, inputSchema, handler) => t.push({ name, permission, description, inputSchema, handler });
+
+// ---------------- Campaign management ----------------
+tool('create_landing_page', 'landing.write',
+  'Create a landing page as a DRAFT. Read get_landing_standards and get_marketing_knowledge first, and prepare the campaign strategy (Spec §09) before writing. You may pass the whole document (sections, design, strategy, seo, social, card, conversion) in one call. Returns the page with its version.',
+  obj({ slug: { type: 'string', description: 'English URL slug, lowercase-hyphenated, e.g. logistics-management-system.' }, lang: { type: 'string', enum: ['ar', 'en'] },
+    page_type: { type: 'string', enum: PAGE_TYPES }, internal_name: { type: 'string' }, visibility: { type: 'string', enum: ['public', 'unlisted'] },
+    indexable: { type: 'boolean' }, category: { type: 'string', description: 'Category slug (manage_campaign_categories).' }, priority: { type: 'integer' },
+    expires_at: { type: 'string', description: 'ISO date; required for real deadlines/limited offers.' }, translation_of: REF,
+    doc: { type: 'object', description: 'Page document: { summary, sections[], design, strategy, seo, social, card, conversion, affiliate }. See get_component_schema.' },
+    idempotency_key: { type: 'string', description: 'Retry-safe key: the same key returns the first result instead of creating twice.' } },
+  ['slug', 'lang', 'page_type', 'internal_name']),
+  (a, x) => L.createPage(a, x));
+tool('get_landing_page', 'landing.read', 'Full page: settings, status, version, URLs and the working document.', obj({ page: REF }, ['page']), (a, x) => L.getPage(a, x.page));
+tool('list_landing_pages', 'landing.read', 'List pages (summary fields), filterable, paginated with offset/next_offset.',
+  obj({ status: { type: 'string', enum: ['draft', 'scheduled', 'published', 'archived', 'expired'] }, lang: { type: 'string', enum: ['ar', 'en'] },
+    visibility: { type: 'string', enum: ['public', 'unlisted'] }, featured: { type: 'boolean' }, category: { type: 'string' }, page_type: { type: 'string' },
+    limit: { type: 'integer', minimum: 1, maximum: 100 }, offset: { type: 'integer', minimum: 0 } }), (a, x) => L.listPages(a, x));
+tool('search_landing_pages', 'landing.read', 'Full-text search over slugs, names and content. Use it to avoid duplicate pages and keyword cannibalization before creating one.',
+  obj({ q: { type: 'string' }, status: { type: 'string' }, lang: { type: 'string' }, limit: { type: 'integer' }, offset: { type: 'integer' } }, ['q']), (a, x) => L.listPages(a, x));
+tool('update_landing_page', 'landing.write',
+  'Batch-edit a page in ONE call (saves tokens): settings changes plus any number of operations: add_section {section, after|before|position}, update_section {id, props (merged; replace_props:true to replace), variant, purpose, style, new_id}, remove_section {id}, move_section {id, after|before|position}, reorder_sections {order:[ids]}, set {key: summary|design|strategy|seo|social|card|conversion|affiliate, value (merged; replace:true to replace)}. Atomic: all or nothing. Creates a revision.',
+  obj({ page: REF, expected_version: VER, settings: { type: 'object', description: 'slug, internal_name, page_type, visibility, indexable, priority, category, expires_at, expiry_behavior (unlist_and_notice|redirect|archive), expiry_redirect.' },
+    operations: { type: 'array', items: { type: 'object' } }, doc: { type: 'object', description: 'Full replacement of the document (rarely needed).' }, note: { type: 'string' } }, ['page']),
+  (a, x) => L.updatePage(a, x.page, x));
+tool('duplicate_landing_page', 'landing.write', 'Copy a page into a new draft (optionally as the translation in the other language).',
+  obj({ page: REF, slug: { type: 'string' }, internal_name: { type: 'string' }, lang: { type: 'string', enum: ['ar', 'en'] } }, ['page', 'slug']), (a, x) => L.duplicatePage(a, x.page, x));
+tool('preview_landing_page', 'landing.read', 'Create a private, unguessable, noindex preview link of the current working copy (default 7 days).',
+  obj({ page: REF, hours: { type: 'integer', minimum: 1, maximum: 720 } }, ['page']), (a, x) => L.createPreviewLink(a, x.page, x));
+tool('validate_landing_page', 'landing.read', 'Run the Quality Gate: programmatic checks (blocking issues + warnings) and the latest editorial review for this exact version. Returns the full quality report and publishing readiness.',
+  obj({ page: REF }, ['page']), (a, x) => L.validatePage(a, x.page));
+tool('submit_quality_review', 'landing.write',
+  'Submit your editorial 100-point evaluation of the CURRENT version (Spec §25): scores {offer 0-15, hook 0-10, audience 0-10, content 0-15, design 0-10, cta 0-15, trust 0-10, seo 0-10, performance 0-5}, critical_issues[], improvements[], recommended_changes[]. Be strict and honest; target is 85+. Any edit invalidates the review.',
+  obj({ page: REF, scores: { type: 'object' }, critical_issues: { type: 'array', items: { type: 'string' } }, improvements: { type: 'array', items: { type: 'string' } }, recommended_changes: { type: 'array', items: { type: 'string' } } }, ['page', 'scores']),
+  (a, x) => L.submitQualityReview(a, x.page, x));
+tool('publish_landing_page', 'landing.publish', 'Publish now (needs landing.publish). Blocked by any critical quality issue; needs an editorial review of this version; below the 85 target requires override_reason. Returns the live URL.',
+  obj({ page: REF, override_reason: { type: 'string' } }, ['page']), (a, x) => L.publishPage(a, x.page, { override_reason: x.override_reason }));
+tool('schedule_landing_page', 'landing.publish', 'Schedule this version to go live at publish_at (ISO). Same quality gate as publishing.',
+  obj({ page: REF, publish_at: { type: 'string' }, override_reason: { type: 'string' } }, ['page', 'publish_at']), (a, x) => L.publishPage(a, x.page, x));
+tool('unpublish_landing_page', 'landing.publish', 'Take a live page offline (back to draft). History, leads and analytics are kept.', obj({ page: REF, reason: { type: 'string' } }, ['page']), (a, x) => L.unpublishPage(a, x.page, x));
+tool('archive_landing_page', 'landing.publish', 'Archive a page (offline, read-only, answers 410).', obj({ page: REF, reason: { type: 'string' } }, ['page']), (a, x) => L.archivePage(a, x.page, x));
+tool('restore_landing_page', 'landing.publish', 'Restore an archived page to draft.', obj({ page: REF }, ['page']), (a, x) => L.restorePage(a, x.page, x));
+tool('rollback_landing_page', 'landing.write', 'Restore the content of an earlier revision into the working copy (new revision). publish:true also republishes it (needs landing.publish and passes the gate). Leads and analytics are unaffected.',
+  obj({ page: REF, rev_no: { type: 'integer' }, publish: { type: 'boolean' }, override_reason: { type: 'string' } }, ['page', 'rev_no']), (a, x) => L.rollbackPage(a, x.page, x));
+tool('get_landing_page_revisions', 'landing.read', 'Revision history (newest first).', obj({ page: REF, limit: { type: 'integer' } }, ['page']), (a, x) => L.listRevisions(a, x.page, x));
+
+// ---------------- Content & design ----------------
+tool('list_landing_components', 'landing.read', 'The component library: type, category (attention, persuasion, trust, conversion, content), variants and when to use each. Use only what serves the journey.',
+  obj({}), () => ({ components: COMPONENTS.map(c => ({ type: c.type, category: c.category, variants: c.variants, description: c.description, proof_from_knowledge_kind: c.claims || null })) }));
+tool('get_component_schema', 'landing.read', 'JSON schema of a component\'s props, or of a page-level block: section | design | strategy | seo | social | card.',
+  obj({ type: { type: 'string' } }, ['type']), (a, x) => {
+    const blocks = { section: SECTION, design: DESIGN, strategy: STRATEGY, seo: SEO, social: SOCIAL, card: CARD };
+    if (blocks[x.type]) return { type: x.type, schema: blocks[x.type] };
+    const c = REGISTRY.get(x.type);
+    if (!c) throw new HttpError(404, `unknown component ${x.type}`, 'not_found');
+    return { type: c.type, variants: c.variants, description: c.description, props_schema: c.schema };
+  });
+const opTool = (name, desc, schema, build) => tool(name, 'landing.write', desc, obj({ page: REF, expected_version: VER, ...schema.properties }, ['page', ...(schema.required || [])]),
+  (a, x) => L.updatePage(a, x.page, { expected_version: x.expected_version, operations: build(x) }));
+opTool('add_landing_section', 'Add one section ({id, type, variant, purpose, props, style}) after/before a section id or at a position.',
+  { properties: { section: { type: 'object' }, after: { type: 'string' }, before: { type: 'string' }, position: { type: 'integer' } }, required: ['section'] },
+  (x) => [{ op: 'add_section', section: x.section, after: x.after, before: x.before, position: x.position }]);
+opTool('update_landing_section', 'Update one section: props (merged unless replace_props), variant, purpose, style.',
+  { properties: { id: { type: 'string' }, props: { type: 'object' }, replace_props: { type: 'boolean' }, variant: { type: 'string' }, purpose: { type: 'string' }, style: { type: 'object' } }, required: ['id'] },
+  (x) => [{ op: 'update_section', id: x.id, props: x.props, replace_props: x.replace_props, variant: x.variant, purpose: x.purpose, style: x.style }]);
+opTool('reorder_landing_sections', 'Set the full section order.', { properties: { order: { type: 'array', items: { type: 'string' } } }, required: ['order'] }, (x) => [{ op: 'reorder_sections', order: x.order }]);
+opTool('remove_landing_section', 'Remove a section.', { properties: { id: { type: 'string' } }, required: ['id'] }, (x) => [{ op: 'remove_section', id: x.id }]);
+const setTool = (name, key, desc) => opTool(name, desc, { properties: { value: { type: 'object' }, replace: { type: 'boolean' } }, required: ['value'] }, (x) => [{ op: 'set', key, value: x.value, replace: x.replace }]);
+setTool('update_landing_design', 'design', 'Update the design block (art_direction, color_scheme, accent, typography, density, corners, navigation, header_cta, sticky_mobile_cta, animation). Merged unless replace.');
+setTool('update_campaign_strategy', 'strategy', 'Update the campaign strategy (Spec §09 fields).');
+setTool('update_landing_seo', 'seo', 'Update SEO: title, description, keywords, intent, schema_type, breadcrumb_label.');
+setTool('update_social_sharing_metadata', 'social', 'Update Open Graph / X card: og_title, og_description, image (1200x630 on media.nx.sa), image_alt, x_card.');
+tool('upload_campaign_media', 'media.write',
+  'Register a media asset for campaigns. Upload or render the file with the NX Blog connector (render_image / import_media_from_url put it on media.nx.sa), then register its URL here with alt text. Only approved hosts are accepted.',
+  obj({ url: { type: 'string' }, kind: { type: 'string', enum: ['image', 'video', 'document'] }, alt_ar: { type: 'string' }, alt_en: { type: 'string' }, width: { type: 'integer' }, height: { type: 'integer' }, page: REF }, ['url', 'kind']),
+  async (a, x) => {
+    requirePerm(a, 'media.write');
+    if (!FORMATS.media(x.url)) throw new HttpError(400, 'url must be on media.nx.sa (or a site /assets/ path)', 'bad_request');
+    if (x.kind === 'image' && !x.alt_ar && !x.alt_en) throw new HttpError(400, 'images need alt text', 'bad_request');
+    return tx(async (db) => {
+      const pageId = x.page ? (await L.pageRow(db, x.page)).id : null;
+      const { rows } = await db.query(`INSERT INTO media_assets(url, kind, alt_ar, alt_en, width, height, page_id, source, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,'mcp',$8)
+        ON CONFLICT (url) DO UPDATE SET alt_ar=COALESCE($3, media_assets.alt_ar), alt_en=COALESCE($4, media_assets.alt_en), width=COALESCE($5, media_assets.width), height=COALESCE($6, media_assets.height), page_id=COALESCE($7, media_assets.page_id) RETURNING *`,
+        [x.url, x.kind, x.alt_ar || null, x.alt_en || null, x.width || null, x.height || null, pageId, a.label]);
+      await audit(db, a, 'media.register', { entityType: 'media_asset', entityId: rows[0].id, after: { url: x.url } });
+      return rows[0];
+    });
+  });
+tool('list_campaign_media', 'landing.read', 'List registered campaign media (optionally for one page).', obj({ page: REF, kind: { type: 'string' }, limit: { type: 'integer' } }),
+  async (a, x) => {
+    requirePerm(a, 'landing.read');
+    const args = []; let where = '';
+    if (x.page) { args.push((await L.pageRow({ query }, x.page)).id); where += ` AND page_id=$${args.length}`; }
+    if (x.kind) { args.push(x.kind); where += ` AND kind=$${args.length}`; }
+    return { items: (await query(`SELECT * FROM media_assets WHERE true ${where} ORDER BY created_at DESC LIMIT ${Math.min(+x.limit || 50, 200)}`, args)).rows };
+  });
+
+// ---------------- Hub ----------------
+tool('get_landing_hub', 'landing.read', 'Hub copy (ar, en), categories and featured campaigns.', obj({}), (a) => L.getHub(a));
+tool('update_landing_hub', 'hub.manage', 'Update the hub copy for one language: eyebrow, title, intro, seo_title, seo_description, og_image, per_page, cta {label, href}.',
+  obj({ lang: { type: 'string', enum: ['ar', 'en'] }, content: { type: 'object' } }, ['lang', 'content']), (a, x) => L.updateHub(a, x.lang, x.content));
+tool('manage_campaign_categories', 'hub.manage', 'List, upsert or delete hub categories.',
+  obj({ action: { type: 'string', enum: ['list', 'upsert', 'delete'] }, slug: { type: 'string' }, name_ar: { type: 'string' }, name_en: { type: 'string' }, description_ar: { type: 'string' }, description_en: { type: 'string' }, sort: { type: 'integer' } }, ['action']),
+  (a, x) => L.manageCategories(a, x));
+tool('set_featured_campaign', 'hub.manage', 'Feature or unfeature a page in the hub.', obj({ page: REF, featured: { type: 'boolean' }, rank: { type: 'integer' } }, ['page']), (a, x) => L.setFeatured(a, x.page, x));
+tool('update_campaign_visibility', 'landing.write', 'Hub visibility (public | unlisted) and search indexing are separate switches. On a live page this needs landing.publish.',
+  obj({ page: REF, visibility: { type: 'string', enum: ['public', 'unlisted'] }, indexable: { type: 'boolean' } }, ['page']), (a, x) => L.updateVisibility(a, x.page, x));
+tool('reorder_featured_campaigns', 'hub.manage', 'Set the order of featured campaigns (ids or slugs, first = top).', obj({ lang: { type: 'string', enum: ['ar', 'en'] }, order: { type: 'array', items: REF } }, ['order']), (a, x) => L.reorderFeatured(a, x));
+
+// ---------------- Knowledge & standards ----------------
+tool('get_marketing_knowledge', 'knowledge.read', 'Approved company knowledge (Spec §23): company profile, products, services, pricing, offers, integrations, industries, personas, claims, testimonials, case studies, statistics, certifications, logos, FAQs, contacts. ONLY status=approved entries are facts; never invent what is missing — mark it as needing confirmation or leave it out.',
+  obj({ kind: { type: 'string', enum: K.KINDS }, status: { type: 'string', enum: ['approved', 'needs_confirmation', 'retired'] }, lang: { type: 'string', enum: ['ar', 'en'] }, q: { type: 'string' }, key: { type: 'string' } }),
+  (a, x) => (x.key ? K.get(a, x.key) : K.list(a, x)));
+tool('propose_knowledge_entry', 'knowledge.write', 'Add or edit a knowledge entry. It is saved as needs_confirmation until a person approves it; it cannot back claims on a page before that.',
+  obj({ key: { type: 'string' }, kind: { type: 'string', enum: K.KINDS }, lang: { type: 'string', enum: ['ar', 'en'] }, title: { type: 'string' }, body: { type: 'string' }, data: { type: 'object' }, source: { type: 'string' } }, ['key', 'kind', 'title']),
+  (a, x) => K.upsert(a, { ...x, approve: false }));
+tool('get_landing_standards', 'landing.read', 'Permanent NX standards (Spec §26). Call with no name for the index; read the relevant ones before creating or editing a page.',
+  obj({ name: { type: 'string' } }), (a, x) => (x.name ? standards.read(x.name) : standards.index()));
+
+module.exports = { TOOLS: t };

@@ -3,19 +3,28 @@ const app = require('./app');
 const config = require('./config');
 const { pool } = require('./db/pool');
 const { ensureAdminFromEnv } = require('./db/ensure-admin');
+const { ensureMcpTokenFromEnv } = require('./core/users');
+const events = require('./core/events');
+const landing = require('./modules/landing/service');
 
 let server;
+let lifecycle;
 function shutdown(sig) {
-  console.log(`[nx-partners] ${sig} — shutting down`);
+  console.log(`[nx-hub] ${sig} — shutting down`);
+  events.stopWorker();
+  if (lifecycle) clearInterval(lifecycle);
   if (server) server.close(() => pool.end().finally(() => process.exit(0)));
   setTimeout(() => process.exit(1), 8000).unref();
 }
 ['SIGINT', 'SIGTERM'].forEach(s => process.on(s, () => shutdown(s)));
 
 (async () => {
-  // optional admin bootstrap from env (ADMIN_EMAIL + ADMIN_PASSWORD) — never blocks boot
+  // optional bootstraps from env — never block boot
   try { await ensureAdminFromEnv(); } catch (e) { console.error('[admin] bootstrap failed:', e.message); }
-  server = app.listen(config.port, () => {
-    console.log(`[nx-partners] listening on :${config.port} (${config.env})`);
-  });
+  try { if (await ensureMcpTokenFromEnv()) console.log('[mcp] MCP_TOKEN identity ready'); } catch (e) { console.error('[mcp] token bootstrap failed:', e.message); }
+  events.startWorker(pool);
+  // scheduled publishing and campaign expiry (Spec §21)
+  const tick = () => landing.runLifecycle().then(c => c.length && console.log('[landing] lifecycle:', c.join(', '))).catch(e => console.error('[landing] lifecycle', e.message));
+  lifecycle = setInterval(tick, 60e3); lifecycle.unref(); tick();
+  server = app.listen(config.port, () => console.log(`[nx-hub] listening on :${config.port} (${config.env})`));
 })();

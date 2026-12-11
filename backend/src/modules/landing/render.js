@@ -1,0 +1,249 @@
+'use strict';
+/* Server-side rendering of landing pages, the hub and the sitemap (Spec §05, §13–§17, §55).
+ * Output is identical for every visitor and every query string, so it is cache-safe:
+ * tracking happens in a separate beacon, never in the cached HTML (R-55-05/06). */
+const { REGISTRY } = require('./components/library');
+const { esc, inline, icon } = require('./html');
+const { ctaHref } = require('./components/shared');
+
+const ASSET_V = '1';
+const I18N = {
+  ar: { home: 'الرئيسية', hub: 'حلول وعروض NX', all: 'الكل', byPriority: 'الأبرز', byLatest: 'الأحدث', search: 'ابحث في الحلول', searchBtn: 'بحث', featured: 'حملات مميزة',
+    prev: 'السابق', next: 'التالي', page: 'صفحة', noResults: 'لا توجد صفحات مطابقة.', explore: 'اكتشف', expired: 'انتهت هذه الحملة. يمكنك استعراض حلولنا الحالية.',
+    privacy: 'سياسة الخصوصية', terms: 'الشروط والأحكام', preview: 'معاينة خاصة، غير منشورة', skip: 'تخطَّ إلى المحتوى', other: 'English' },
+  en: { home: 'Home', hub: 'NX solutions & offers', all: 'All', byPriority: 'Top', byLatest: 'Latest', search: 'Search solutions', searchBtn: 'Search', featured: 'Featured campaigns',
+    prev: 'Previous', next: 'Next', page: 'Page', noResults: 'No matching pages.', explore: 'Explore', expired: 'This campaign has ended. Browse our current solutions.',
+    privacy: 'Privacy policy', terms: 'Terms', preview: 'Private preview, not published', skip: 'Skip to content', other: 'العربية' },
+};
+const hubPath = (lang) => (lang === 'en' ? '/landing/en/' : '/landing/');
+const pagePath = (slug) => `/landing/${slug}/`;
+const jsonld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+
+function headTags({ ctx, title, description, canonical, robots, og, alternates = [], ld = [] }) {
+  const L = ctx.lang;
+  return `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description || '')}">
+<meta name="robots" content="${robots}">
+${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}
+${alternates.map(a => `<link rel="alternate" hreflang="${a.lang}" href="${esc(a.href)}">`).join('\n')}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NX Solutions">
+<meta property="og:locale" content="${L === 'ar' ? 'ar_SA' : 'en_US'}">
+<meta property="og:title" content="${esc(og.title)}">
+<meta property="og:description" content="${esc(og.description || '')}">
+${canonical ? `<meta property="og:url" content="${esc(canonical)}">` : ''}
+${og.image ? `<meta property="og:image" content="${esc(og.image)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">${og.imageAlt ? `\n<meta property="og:image:alt" content="${esc(og.imageAlt)}">` : ''}` : ''}
+<meta name="twitter:card" content="${og.card || (og.image ? 'summary_large_image' : 'summary')}">
+<meta name="twitter:title" content="${esc(og.title)}">
+<meta name="twitter:description" content="${esc(og.description || '')}">
+${og.image ? `<meta name="twitter:image" content="${esc(og.image)}">` : ''}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/nx.css">
+<link rel="stylesheet" href="/landing/_a/landing.css?v=${ASSET_V}">
+<link rel="icon" type="image/png" href="/assets/images/favicon.png">
+${ld.map(jsonld).join('\n')}`;
+}
+
+function siteHeader(ctx, { cta, navigation = 'minimal', homeHref }) {
+  const t = I18N[ctx.lang];
+  const ctaHtml = navigation === 'minimal' && cta && cta.label && cta.href
+    ? `<a class="btn btn-primary lp-head-cta" href="${esc(cta.href)}" data-lp-cta="header">${esc(cta.label)}</a>` : '';
+  return `<a class="lp-skip" href="#main">${t.skip}</a>
+<header class="lp-top"><div class="wrap lp-top-in"><a class="lp-logo" href="${esc(homeHref)}" aria-label="NX Solutions"><img src="/assets/images/logo.png" alt="NX Solutions" width="110" height="60"></a>${ctaHtml}</div></header>`;
+}
+function siteFooter(ctx) {
+  const t = I18N[ctx.lang];
+  const L = ctx.lang;
+  return `<footer class="lp-foot"><div class="wrap lp-foot-in"><p>© ${new Date().getUTCFullYear()} NX Solutions</p><nav aria-label="footer"><a href="/${L}/">${t.home}</a><a href="${hubPath(L)}">${t.hub}</a><a href="/${L}/legal/privacy/">${t.privacy}</a><a href="/${L}/legal/terms/">${t.terms}</a></nav></div></footer>`;
+}
+
+function themeClasses(design = {}) {
+  return ['lp', `lp-art-${design.art_direction || 'enterprise_corporate'}`, `lp-scheme-${design.color_scheme || 'light'}`,
+    `lp-accent-${design.accent || 'brand'}`, `lp-type-${design.typography || 'standard'}`, `lp-density-${design.density || 'comfortable'}`,
+    `lp-corners-${design.corners || 'soft'}`, design.animation === 'none' ? 'lp-noanim' : 'lp-anim'].join(' ');
+}
+
+function renderSections(sections, ctx) {
+  return sections.map(s => {
+    const c = REGISTRY.get(s.type);
+    if (!c) return '';
+    const inner = c.render(s.props || {}, s, ctx);
+    if (!inner) return '';
+    const st = s.style || {};
+    const cls = ['lp-s', `lp-s-${s.type}`, `lp-bg-${st.background || 'auto'}`, `lp-al-${st.align || 'auto'}`, `lp-sp-${st.spacing || 'md'}`,
+      ...(st.hide_on || []).map(h => `lp-hide-${h}`)].join(' ');
+    return `<section id="${esc(s.id)}" class="${cls}" data-lp-section="${esc(s.type)}"${s.purpose ? ` data-lp-purpose="${esc(s.purpose)}"` : ''}>${inner}</section>`;
+  }).join('\n');
+}
+
+function organization(siteUrl) {
+  return { '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: 'NX Solutions', url: `${siteUrl}/`, logo: `${siteUrl}/assets/images/logo.png` };
+}
+
+// Structured data only for what is visible on the page (Spec §14).
+function pageJsonLd(page, doc, ctx, canonical) {
+  const site = ctx.siteUrl;
+  const t = I18N[page.lang];
+  const hero = (doc.sections || []).find(s => s.type === 'hero');
+  const name = hero ? hero.props.headline : page.internal_name;
+  const description = (doc.seo && doc.seo.description) || doc.summary || '';
+  const graph = [organization(site),
+    { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: (doc.seo && doc.seo.title) || name, description,
+      inLanguage: page.lang, isPartOf: { '@id': `${site}/#website` }, publisher: { '@id': `${site}/#organization` },
+      ...(page.published_at ? { datePublished: new Date(page.first_published_at || page.published_at).toISOString() } : {}),
+      dateModified: new Date(page.updated_at || Date.now()).toISOString() },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t.home, item: `${site}/${page.lang}/` },
+      { '@type': 'ListItem', position: 2, name: t.hub, item: `${site}${hubPath(page.lang)}` },
+      { '@type': 'ListItem', position: 3, name: (doc.seo && doc.seo.breadcrumb_label) || name, item: canonical }] },
+  ];
+  const type = doc.seo && doc.seo.schema_type;
+  if (type && type !== 'WebPage') {
+    const node = { '@type': type, name, description, provider: { '@id': `${site}/#organization` }, url: canonical };
+    if (type === 'SoftwareApplication') node.applicationCategory = 'BusinessApplication';
+    const offers = [];
+    for (const s of doc.sections || []) {
+      if (s.type !== 'pricing') continue;
+      for (const pl of s.props.plans || []) {
+        const e = ctx.knowledge.get(pl.source);
+        const d = e && e.data;
+        if (d && d.price != null && /^[0-9.]+$/.test(String(d.price))) offers.push({ '@type': 'Offer', name: d.plan || e.title, price: String(d.price), priceCurrency: d.currency || 'SAR', url: canonical });
+      }
+    }
+    if (offers.length && type !== 'Service') node.offers = offers;
+    graph.push(node);
+  }
+  const faq = (doc.sections || []).filter(s => s.type === 'faq').flatMap(s => s.props.items || []);
+  if (faq.length) graph.push({ '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/\*\*|\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') } })) });
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+
+function stickyCta(design, ctx) {
+  const s = design && design.sticky_mobile_cta;
+  if (!s || !s.label) return '';
+  const href = s.action && s.action !== 'link' ? ctaHref({ action: s.action, href: s.href, message: s.message }, ctx) : s.href;
+  if (!href) return '';
+  return `<div class="lp-sticky" role="region" aria-label="CTA"><a class="btn btn-primary" href="${esc(href)}" data-lp-cta="sticky">${esc(s.label)}</a></div>`;
+}
+
+function renderPage(page, doc, ctx) {
+  const L = page.lang;
+  const t = I18N[L];
+  const canonical = `${ctx.siteUrl}${pagePath(page.slug)}`;
+  const seo = doc.seo || {};
+  const social = doc.social || {};
+  const hero = (doc.sections || []).find(s => s.type === 'hero');
+  const title = seo.title || (hero && hero.props.headline) || page.internal_name;
+  const description = seo.description || doc.summary || '';
+  const indexable = !ctx.preview && page.indexable && !ctx.expired;
+  const alternates = ctx.preview ? [] : (ctx.translations || []).map(tr => ({ lang: tr.lang, href: `${ctx.siteUrl}${pagePath(tr.slug)}` }));
+  if (alternates.length) alternates.unshift({ lang: L, href: canonical });
+  const design = doc.design || {};
+  const banner = ctx.preview ? `<div class="lp-preview-bar">${t.preview}</div>`
+    : ctx.expired ? `<div class="lp-expired"><div class="wrap"><p>${t.expired}</p><a class="btn btn-ghost" href="${hubPath(L)}">${t.hub}</a></div></div>` : '';
+  return `<!doctype html>
+<html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}">
+<head>
+${headTags({ ctx, title, description, canonical: ctx.preview ? null : canonical,
+    robots: indexable ? 'index, follow, max-image-preview:large' : 'noindex, nofollow',
+    og: { title: social.og_title || title, description: social.og_description || description, image: social.image || (doc.card && doc.card.cover), imageAlt: social.image_alt, card: social.x_card },
+    alternates, ld: ctx.preview ? [] : [pageJsonLd(page, doc, ctx, canonical)] })}
+</head>
+<body class="${themeClasses(design)}" data-lp-page="${page.id}" data-lp-lang="${L}">
+${banner}
+${design.navigation === 'none' ? siteHeader(ctx, { navigation: 'none', homeHref: hubPath(L) }) : siteHeader(ctx, { cta: design.header_cta, navigation: 'minimal', homeHref: hubPath(L) })}
+<nav class="lp-crumbs wrap" aria-label="breadcrumb"><a href="/${L}/">${t.home}</a><span aria-hidden="true">/</span><a href="${hubPath(L)}">${t.hub}</a></nav>
+<main id="main">
+${renderSections(doc.sections || [], ctx)}
+</main>
+${siteFooter(ctx)}
+${stickyCta(design, ctx)}
+<script src="/landing/_a/landing.js?v=${ASSET_V}" defer></script>
+</body>
+</html>`;
+}
+
+// ---------- Hub ----------
+function hubCard(p, lang, cats) {
+  const c = p.card || {};
+  const cat = p.category_id && cats.get(p.category_id);
+  return `<article class="lp-card">
+  <a class="lp-card-media" href="${pagePath(p.slug)}" tabindex="-1" aria-hidden="true">${c.cover ? `<img src="${esc(c.cover)}" alt="" loading="lazy" width="1200" height="630">` : `<span class="lp-card-ph">${icon('layers')}</span>`}</a>
+  <div class="lp-card-body">
+    <p class="lp-card-meta mono">${esc(c.campaign_type_label || '')}${cat ? `${c.campaign_type_label ? ' · ' : ''}${esc(lang === 'ar' ? cat.name_ar : cat.name_en)}` : ''}</p>
+    <h3><a href="${pagePath(p.slug)}">${esc(p.title)}</a></h3>
+    <p>${esc(c.summary || p.summary || '')}</p>
+    <a class="lp-card-cta" href="${pagePath(p.slug)}">${esc(c.cta_label || I18N[lang].explore)} ${icon('arrow')}</a>
+  </div></article>`;
+}
+
+function renderHub({ lang, hub, pages, featured, categories, q, category, sort, page, totalPages, total, ctx }) {
+  const t = I18N[lang];
+  const cats = new Map(categories.map(c => [Number(c.id), c]));
+  const base = hubPath(lang);
+  const qs = (over) => {
+    const p = new URLSearchParams();
+    const v = { q, category, sort, page, ...over };
+    if (v.q) p.set('q', v.q);
+    if (v.category) p.set('category', v.category);
+    if (v.sort === 'latest') p.set('sort', 'latest');
+    if (v.page && v.page > 1) p.set('page', v.page);
+    const s = p.toString();
+    return base + (s ? `?${s}` : '');
+  };
+  const filtered = !!(q || category || page > 1 || sort === 'latest');
+  const canonical = `${ctx.siteUrl}${filtered && !q ? qs({}) : base}`;
+  const other = lang === 'ar' ? 'en' : 'ar';
+  const ld = { '@context': 'https://schema.org', '@graph': [organization(ctx.siteUrl),
+    { '@type': 'CollectionPage', '@id': `${canonical}#webpage`, url: canonical, name: hub.seo_title || hub.title, description: hub.seo_description || hub.intro, inLanguage: lang },
+    { '@type': 'ItemList', itemListElement: pages.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${ctx.siteUrl}${pagePath(p.slug)}`, name: p.title })) }] };
+  return `<!doctype html>
+<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">
+<head>
+${headTags({ ctx, title: hub.seo_title || hub.title, description: hub.seo_description || hub.intro, canonical,
+    robots: q ? 'noindex, follow' : 'index, follow, max-image-preview:large',
+    og: { title: hub.seo_title || hub.title, description: hub.seo_description || hub.intro, image: hub.og_image || `${ctx.siteUrl}/assets/images/og-cover.png` },
+    alternates: filtered ? [] : [{ lang, href: `${ctx.siteUrl}${base}` }, { lang: other, href: `${ctx.siteUrl}${hubPath(other)}` }, { lang: 'x-default', href: `${ctx.siteUrl}/landing/` }],
+    ld: [ld] })}
+</head>
+<body class="lp lp-hub lp-anim">
+${siteHeader(ctx, { navigation: 'minimal', cta: hub.cta, homeHref: `/${lang}/` })}
+<main id="main">
+<section class="lp-hub-hero"><div class="wrap">
+  ${hub.eyebrow ? `<p class="eyebrow">${esc(hub.eyebrow)}</p>` : ''}
+  <h1>${esc(hub.title)}</h1>
+  <p class="lp-sub">${inline(hub.intro || '')}</p>
+  <form class="lp-search" role="search" action="${base}" method="get"><label class="lp-sr" for="lp-q">${t.search}</label><input id="lp-q" name="q" type="search" value="${esc(q || '')}" placeholder="${t.search}" maxlength="80"><button class="btn btn-primary" type="submit">${t.searchBtn}</button></form>
+  <p class="lp-lang"><a href="${hubPath(other)}" hreflang="${other}">${t.other}</a></p>
+</div></section>
+${featured.length && !filtered ? `<section class="lp-s lp-featured"><div class="wrap"><h2>${t.featured}</h2><div class="lp-cards lp-cards-featured">${featured.map(p => hubCard(p, lang, cats)).join('')}</div></div></section>` : ''}
+<section class="lp-s"><div class="wrap">
+  <nav class="lp-filters" aria-label="categories"><a href="${qs({ category: null, page: 1 })}"${!category ? ' aria-current="page"' : ''}>${t.all}</a>${categories.map(c => `<a href="${qs({ category: c.slug, page: 1 })}"${category === c.slug ? ' aria-current="page"' : ''}>${esc(lang === 'ar' ? c.name_ar : c.name_en)}</a>`).join('')}<span class="lp-sort"><a href="${qs({ sort: null, page: 1 })}"${sort !== 'latest' ? ' aria-current="true"' : ''}>${t.byPriority}</a><a href="${qs({ sort: 'latest', page: 1 })}"${sort === 'latest' ? ' aria-current="true"' : ''}>${t.byLatest}</a></span></nav>
+  ${pages.length ? `<div class="lp-cards">${pages.map(p => hubCard(p, lang, cats)).join('')}</div>` : `<p class="lp-empty">${t.noResults}</p>`}
+  ${totalPages > 1 ? `<nav class="lp-pager" aria-label="pagination">${page > 1 ? `<a rel="prev" href="${qs({ page: page - 1 })}">${t.prev}</a>` : ''}${Array.from({ length: totalPages }, (_, i) => i + 1).map(n => n === page ? `<span aria-current="page">${n}</span>` : `<a href="${qs({ page: n })}">${n}</a>`).join('')}${page < totalPages ? `<a rel="next" href="${qs({ page: page + 1 })}">${t.next}</a>` : ''}</nav>` : ''}
+</div></section>
+</main>
+${siteFooter({ ...ctx, lang })}
+<script src="/landing/_a/landing.js?v=${ASSET_V}" defer></script>
+</body>
+</html>`;
+}
+
+function renderSitemap(siteUrl, pages, groups) {
+  const urls = [
+    { loc: `${siteUrl}/landing/`, alt: [['ar', '/landing/'], ['en', '/landing/en/']] },
+    { loc: `${siteUrl}/landing/en/`, alt: [['ar', '/landing/'], ['en', '/landing/en/']] },
+    ...pages.map(p => ({ loc: `${siteUrl}${pagePath(p.slug)}`, lastmod: new Date(p.updated_at).toISOString(),
+      alt: (groups.get(p.translation_group) || []).length > 1 ? groups.get(p.translation_group).map(x => [x.lang, pagePath(x.slug)]) : [] })),
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.map(u => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}${u.alt.map(([l, h]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(siteUrl + h)}"/>`).join('')}</url>`).join('\n')}
+</urlset>`;
+}
+
+module.exports = { renderPage, renderHub, renderSitemap, pageJsonLd, pagePath, hubPath, I18N, ASSET_V };

@@ -11,6 +11,14 @@ app.set('trust proxy', 1); // behind nginx / Coolify — required for correct re
 app.disable('x-powered-by');
 
 app.use(helmet({ contentSecurityPolicy: false })); // JSON API; CSP handled by the site
+
+// ---- NX Business Hub (D-01): public landing pages and the MCP server are mounted
+// before the legacy JSON middleware; they set their own caching and auth. ----
+app.use('/landing', require('./modules/landing/public'));
+// Local development only: the site's own /assets (nginx serves them in production).
+if (!config.isProd) app.use('/assets', express.static(require('path').join(__dirname, '..', '..', 'assets')));
+app.use('/mcp', require('./mcp/server').router);
+
 app.use(mw.cors);
 app.use(express.json({ limit: '32kb' }));
 app.use(cookieParser());
@@ -18,13 +26,14 @@ app.use(rateLimit({ windowMs: 60 * 1000, max: 240, standardHeaders: true, legacy
 app.use(mw.loadUser);
 app.use(mw.originGuard);
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'nx-partners', env: config.env, time: new Date().toISOString() }));
+app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'nx-business-hub', env: config.env, time: new Date().toISOString() }));
 
 app.use('/api', require('./routes/public'));          // GET /api/program (public terms)
 app.use('/api/auth', require('./routes/auth'));
 app.use('/', require('./routes/track'));                              // /r + /track/conversion
 app.use('/api/partner', mw.requireAuth, require('./routes/partner'));
 app.use('/api/admin', mw.requireAuth, mw.requireAdmin, require('./routes/admin'));
+app.use('/api/hub', require('./core/routes/admin'));                 // Hub admin API (users, landing, knowledge, audit)
 
 app.use((_req, res) => res.status(404).json({ ok: false, error: 'Not found', code: 'not_found' }));
 app.use(mw.errorHandler);

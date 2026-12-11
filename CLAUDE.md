@@ -20,7 +20,7 @@ Companion documents:
 - [`docs/hub/MASTER_IMPLEMENTATION_PLAN.md`](docs/hub/MASTER_IMPLEMENTATION_PLAN.md) — architecture, decisions (D-xx), milestones.
 - [`docs/hub/CURRENT_SYSTEM_AUDIT.md`](docs/hub/CURRENT_SYSTEM_AUDIT.md) — what existed before the Hub.
 - [`docs/hub/DATA_MIGRATION_PLAN.md`](docs/hub/DATA_MIGRATION_PLAN.md) — legacy affiliate data migration.
-- `docs/hub/standards/` — permanent marketing, design, SEO and publishing standards (Spec §26), also served to AI clients as MCP resources.
+- [`backend/standards/`](backend/standards/) — the 15 permanent marketing, design, SEO and publishing standards (Spec §26). They ship with the Hub image and are served to AI clients as MCP resources (`nx://standards/<NAME>`) and through `get_landing_standards`.
 - `docs/hub/*.md` — per-module architecture and business-rule documents (Spec §59).
 
 ## Hard rules (from the spec)
