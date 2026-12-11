@@ -1,0 +1,693 @@
+# Requirements Traceability Matrix (RTM)
+
+Source: [`NX_BUSINESS_HUB_MASTER_SPECIFICATION.md`](NX_BUSINESS_HUB_MASTER_SPECIFICATION.md).
+Plan: [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md).
+
+**ID** = `R-<spec section>-<n>`. **MS** = milestone (M0–M9 in Spec Phase 1, P2 = Spec Phase 2,
+FR = future module: architecture readiness only, as the Spec instructs).
+**Test** = acceptance test ID (`AT-*` = automated in `backend/test/`, `S29-*` / `S61-*` = Spec
+acceptance scenario, `REV` = documented review, `STG` = staging verification).
+
+**Status:** `Done` (implemented + tested) · `Partial` (started, gaps listed) · `Planned` ·
+`P2` (Spec puts it in Phase 2) · `FR` (Spec: prepare only) · `Blocked` (needs owner input/authorisation).
+
+Rule: no requirement is removed. A requirement that changes scope gets a note with the reason.
+
+---
+
+## Vision & governance (header, §26, §30, §59, §62)
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-00-01 | One integrated project, one unified backend (Business Hub) | core | M1 | REV | Partial | D-01 |
+| R-00-02 | Phase 1 modules: Admin Dashboard, Landing Engine, Campaigns, Affiliate Program, Affiliate Portal, Tracking & Attribution, Dynamic Forms, Leads, Basic Customer & Opportunity, Payment Records, Referrals, Commissions, Analytics, Notifications, API & Webhooks, MCP | all | M1–M7 | S29, S61 | Planned | |
+| R-00-03 | Prepare (not build) orders, e-payments, invoices, subscriptions, contracts, quotes, customer portal, communication, support, CMS | core | FR | REV | Planned | |
+| R-00-04 | Keep existing site + blog and all their functions | ops | all | S29-20, S61-I8 | Planned | |
+| R-00-05 | Landing hub at `/landing`, pages at `/landing/{slug}` | landing | M2 | AT-LP-URL | Planned | D-02/D-04 host decision |
+| R-00-06 | `landing.nx.sa` and `www.landing.nx.sa` redirect to main path | ops | M3 | S29-08 | Blocked | Needs DNS + nginx approval |
+| R-00-07 | Replace old `/affiliate` program fully, keep the public URL, support register/login/dashboard routes | affiliates | M5/M8 | S61-A* | Planned | |
+| R-00-08 | Audit + migrate existing accounts, codes, referrals, balances before removing old implementation | migration | M8 | S61-I7 | Planned | DATA_MIGRATION_PLAN.md |
+| R-00-09 | Public sites, admin, affiliate portal, MCP, APIs share services/data/permissions | core | M1 | AT-CORE-SHARED | Planned | |
+| R-00-10 | Affiliate code per approved affiliate; all eligible published pages auto-listed with personalised link; 90-day tracking; success only on actual qualifying payment; commission on collected amounts | affiliates | M5/M6 | S61 | Planned | |
+| R-00-11 | Master Implementation Plan + RTM linking each requirement to ID, module, phase, acceptance test, status | docs | M0 | REV | Done | this file |
+| R-00-12 | Document decisions, business rules, data, APIs, MCP, permissions | docs | all | REV | Partial | |
+| R-00-13 | Test on Staging, keep site/blog stable | ops | M9 | STG | Blocked | Staging resource to be created by owner |
+| R-00-14 | Mock data / cosmetic UIs are not delivery | all | all | REV | Planned | |
+| R-00-15 | No AI API for programmable functions | all | all | REV | Planned | D-11 |
+| R-00-16 | No data deletion, production deploy, DNS change, or real money operation without authorisation | ops | all | REV | Planned | |
+| R-00-17 | Final report: features, decisions, DB, migration, admin, affiliate portal, MCP, attribution rules, payment/commission workflow, tests, security, configuration, limitations, future readiness | docs | M9 | REV | Planned | §62 list |
+| R-00-18 | Spec kept as permanent reference and referenced in CLAUDE.md | docs | M0 | REV | Done | |
+
+## Part I — Campaign Engine
+
+### §01–§02 Expertise & strategic goals
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-01-01 | Output quality at world-class level, not template-like or "AI-looking" | landing | M2 | REV + quality gate | Planned | encoded in standards docs + gate |
+| R-02-01 | Create marketing pages from natural language via MCP without code changes | mcp, landing | M2 | S29-01 | Planned | |
+| R-02-02 | Convert visitors to leads and deals | forms, crm | M4 | S61-L* | Planned | |
+| R-02-03 | Receive ad/social campaign traffic | tracking | M3 | AT-TRK-UTM | Planned | |
+| R-02-04 | Organic search traffic | landing SEO | M2 | S29-10 | Planned | |
+| R-02-05 | AI answer-engine visibility | landing SEO | M2 | REV | Planned | |
+| R-02-06 | Measure and improve campaigns continuously | analytics | M7 | S29-15 | Planned | |
+| R-02-07 | Growing owned library of marketing assets | landing | M2 | REV | Planned | |
+| R-02-08 | Success = measurable business results | analytics | M7 | REV | Planned | |
+
+### §03 Study existing project first
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-03-01 | Audit architecture, stack, DB, blog, MCP, auth, media, storage/CDN, APIs, design system, SEO, analytics, integrations, deployment, docs | docs | M0 | REV | Done | CURRENT_SYSTEM_AUDIT.md |
+| R-03-02 | Reuse existing components/services; do not rebuild what exists | all | all | REV | Partial | |
+| R-03-03 | No new tech/dependencies without engineering reason | all | all | REV | Planned | D-12 |
+| R-03-04 | Keep site, blog and services stable | ops | all | S29-20 | Planned | |
+
+### §04 URLs & domains
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-04-01 | Hub at `/landing` | landing | M2 | AT-LP-HUB | Planned | |
+| R-04-02 | Independent URL per page `/landing/{slug}` | landing | M2 | AT-LP-URL | Planned | |
+| R-04-03 | Main path is canonical | landing SEO | M2 | AT-LP-SEO | Planned | |
+| R-04-04 | Subdomains 301 to main path, keep path + UTM + ref params | ops | M3 | S29-08, S29-09 | Blocked | DNS/nginx approval |
+| R-04-05 | Single source of content, no duplicated pages or databases | landing | M2 | AT-LP-URL | Planned | |
+| R-04-06 | Create/edit/publish without rebuild or redeploy | landing | M2 | S29-21 | Planned | D-03 |
+
+### §05 Landing Pages Hub
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-05-01 | Professional hero, strong headline, marketing description | landing | M2 | AT-LP-HUB | Planned | editable via `update_landing_hub` |
+| R-05-02 | Pages as cards: cover, title, short description, campaign type + category, CTA per card | landing | M2 | AT-LP-HUB | Planned | |
+| R-05-03 | Featured campaigns | landing | M2 | AT-LP-HUB | Planned | |
+| R-05-04 | Categories and filters | landing | M2 | AT-LP-HUB | Planned | |
+| R-05-05 | Search inside pages | landing | M2 | AT-LP-HUB | Planned | server-side `?q=` (crawlable) |
+| R-05-06 | Order by priority or date | landing | M2 | AT-LP-HUB | Planned | |
+| R-05-07 | Valuable internal links | landing | M2 | REV | Planned | |
+| R-05-08 | Crawlable pagination | landing | M2 | AT-LP-HUB | Planned | `?page=N` real links |
+| R-05-09 | Published public pages appear automatically | landing | M2 | S29-06 | Planned | |
+| R-05-10 | Unlisted pages: reachable by URL, absent from hub | landing | M2 | S29-07 | Planned | |
+| R-05-11 | Hub visibility separate from indexing setting | landing | M2 | AT-LP-VIS | Planned | |
+| R-05-12 | Hub is itself a strong marketing page | landing | M2 | REV | Planned | |
+
+### §06 Dynamic builder
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-06-01 | Modular component-based architecture, no fixed template | landing | M2 | S29-02 | Planned | |
+| R-06-02 | AI controls structure, section selection, ordering, layout variants | landing | M2 | AT-LP-SECT | Planned | |
+| R-06-03 | AI controls typography, color schemes, backgrounds, visual hierarchy | landing | M2 | AT-LP-DESIGN | Planned | token-based enums |
+| R-06-04 | AI controls media placement, CTA placement, alignment, spacing/density | landing | M2 | AT-LP-DESIGN | Planned | |
+| R-06-05 | AI controls navigation visibility, form placement, responsive behaviour, animation | landing | M2 | AT-LP-DESIGN | Planned | |
+| R-06-06 | Structured content schemas, safe reusable components | landing | M2 | AT-LP-SCHEMA | Planned | |
+| R-06-07 | No unrestricted JS/HTML/CSS injection | landing | M2 | AT-LP-XSS | Planned | |
+| R-06-08 | Balance creativity vs. quality, security, brand | landing | M2 | REV | Planned | |
+| R-06-09 | Pages must not look identical with only text changed | landing | M2 | S29-02 | Planned | |
+
+### §07 Page types
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-07-01 | Types: product, SaaS, service, direct sales, promotional offer, lead gen, industry-specific, paid ads, product launch, demo booking, consultation booking, comparison, partnership, waitlist, event/webinar, limited-time | landing | M2 | AT-LP-TYPES | Planned | `page_type` enum |
+| R-07-02 | Strategy/design/content chosen per type, not one structure | landing, docs | M2 | REV | Planned | playbook per type |
+
+### §08 Component library
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-08-01 | Hero section (with design variants) | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-02 | Announcement bar | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-03 | Powerful headline / supporting subheadline / UVP | landing | M2 | AT-LP-COMP | Planned | part of hero + `headline` |
+| R-08-04 | Product showcase | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-05 | Video hero | landing | M2 | AT-LP-COMP | Planned | hero variant |
+| R-08-06 | Split hero | landing | M2 | AT-LP-COMP | Planned | hero variant |
+| R-08-07 | Problem-oriented hero | landing | M2 | AT-LP-COMP | Planned | hero variant |
+| R-08-08 | Offer-oriented hero | landing | M2 | AT-LP-COMP | Planned | hero variant |
+| R-08-09 | Customer pain points | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-10 | Problem & solution | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-11 | Benefits grid | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-12 | Features grid | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-13 | Business outcomes | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-14 | Before & after | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-15 | How it works | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-16 | Product screenshots | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-17 | Product demonstration (video) | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-18 | Industry use cases | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-19 | Comparison tables | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-20 | Interactive product showcase | landing | P2 | — | P2 | §28 Phase 2 "advanced interactive components" |
+| R-08-21 | ROI calculator | landing | P2 | — | P2 | §28 Phase 2 |
+| R-08-22 | Cost saving calculator | landing | P2 | — | P2 | §28 Phase 2 |
+| R-08-23 | Verified testimonials (only from knowledge base, verified flag) | landing | M2 | AT-LP-CLAIMS | Planned | |
+| R-08-24 | Customer logos | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-25 | Case studies | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-26 | Verified statistics (source required) | landing | M2 | AT-LP-CLAIMS | Planned | |
+| R-08-27 | Social proof | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-28 | Security & compliance | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-29 | Certifications | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-30 | Integrations | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-31 | Objection handling | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-32 | FAQ (+ FAQPage JSON-LD when appropriate) | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-33 | Primary / secondary CTA | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-34 | Sticky mobile CTA | landing | M2 | AT-LP-COMP | Planned | page design option |
+| R-08-35 | Pricing cards (approved prices only) | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-36 | Offer section | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-37 | Lead capture form | landing, forms | M4 | AT-FORM | Planned | placeholder section in M2, live in M4 |
+| R-08-38 | Multi-step form | forms | M4 | AT-FORM | Planned | |
+| R-08-39 | WhatsApp CTA | landing, forms | M4 | AT-WA | Planned | |
+| R-08-40 | Book a demo / request a quote / book a consultation / free trial | landing | M2 | AT-LP-COMP | Planned | CTA actions |
+| R-08-41 | Final CTA | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-42 | Thank-you page | landing, forms | M4 | AT-FORM | Planned | |
+| R-08-43 | Multiple design variants for key components | landing | M2 | AT-LP-COMP | Planned | |
+| R-08-44 | Use only components that serve the journey | docs, gate | M2 | REV | Planned | |
+
+### §09 Marketing intelligence framework
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-09-01 | Campaign strategy fields: objective, ICP, persona, industry, pains, outcomes, awareness level, motivation, objections, search intent, traffic source, alternatives, USP, value proposition, offer strategy, proof, primary/secondary conversion goals, recommended structure, copy framework, art direction | landing | M2 | AT-LP-STRAT | Planned | `strategy` JSON schema |
+| R-09-02 | Strategy is the basis of the page (required before publish) | landing gate | M2 | AT-LP-GATE | Planned | |
+| R-09-03 | Awareness levels: unaware … most aware | landing | M2 | AT-LP-STRAT | Planned | enum |
+| R-09-04 | Funnel stage TOFU/MOFU/BOFU drives message, length, CTA | landing, docs | M2 | REV | Planned | |
+
+### §10 Copywriting standards
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-10-01 | Frameworks AIDA, PAS, FAB, BAB, JTBD, direct response, outcome-based, VPD, storytelling, objection handling, customer-centric; not mechanical | docs | M2 | REV | Planned | COPYWRITING_STANDARDS.md |
+| R-10-02 | Mandatory content rules (hook, clarity in seconds, outcomes, benefits, objections, natural language, no clichés, Saudi market, scannable, length by complexity, message match) | docs, gate | M2 | REV | Planned | |
+| R-10-03 | Never fabricate clients, testimonials, numbers, achievements, partnerships; no unverifiable claims | gate, knowledge | M2 | AT-LP-CLAIMS | Planned | claims must reference knowledge entries |
+| R-10-04 | Scarcity/urgency only if real (expiry date required for countdown/limited offer) | gate | M2 | AT-LP-GATE | Planned | |
+
+### §11 Sales funnel
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-11-01 | Journey stages Attention…Conversion, each section has a marketing function | landing | M2 | AT-LP-SECT | Planned | `purpose` per section |
+| R-11-02 | No filler sections | docs, gate | M2 | REV | Planned | |
+| R-11-03 | Message match ad ↔ page ↔ offer ↔ CTA | docs | M2 | REV | Planned | |
+| R-11-04 | Different structures for paid, organic, retargeting, direct outreach | landing | M2 | REV | Planned | `traffic_source` in strategy |
+
+### §12 CRO
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-12-01 | Primary conversion goal per page (quote, demo, consultation, WhatsApp, lead, trial, registration, subscription, purchase) | landing | M2 | AT-LP-GATE | Planned | required to publish |
+| R-12-02 | CRO practices list (above-fold value + CTA, hierarchy, minimal distraction, low-friction forms, strategic CTAs, mobile-first, trust, objections, offer clarity, next steps, transparent pricing, contextual CTA, sticky mobile CTA, thank-you pages) | landing, docs | M2 | AT-LP-GATE + REV | Planned | |
+| R-12-03 | Specific CTA copy, not generic "Contact us" | gate | M2 | AT-LP-GATE | Planned | warning on generic labels |
+| R-12-04 | No assumed conversion rate; measure real data | analytics | M3 | REV | Planned | |
+
+### §13 Visual design
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-13-01 | Premium, conversion-focused, editorial quality, hierarchy, typography, white space, responsive, mobile-first | landing | M2 | REV + STG | Planned | |
+| R-13-02 | WCAG 2.2 AA | landing | M2 | AT-LP-A11Y | Planned | automated subset + review |
+| R-13-03 | Official NX identity (logo, colors, fonts) | landing | M2 | REV | Planned | uses nx.css tokens |
+| R-13-04 | Native Arabic RTL and English LTR | landing | M2 | S29-17 | Planned | |
+| R-13-05 | Art direction per campaign (enterprise, premium SaaS, minimalist, editorial, product-led, bold promo, industry, data-driven, cinematic) | landing | M2 | AT-LP-DESIGN | Planned | `art_direction` enum → theme |
+| R-13-06 | Avoid overuse of gradients, glassmorphism, generic illustrations, animations, decoration, repetitive cards, stock photos | docs, gate | M2 | REV | Planned | |
+| R-13-07 | Prefer real product images and approved assets | knowledge | M2 | REV | Planned | |
+
+### §14 SEO
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-14-01 | SSR, crawlable semantic HTML5 | landing | M2 | AT-LP-SEO | Planned | |
+| R-14-02 | Dynamic meta title/description, unique H1, heading hierarchy | landing | M2 | AT-LP-SEO | Planned | |
+| R-14-03 | SEO-friendly slugs | landing | M2 | AT-LP-SLUG | Planned | |
+| R-14-04 | Canonical URLs | landing | M2 | S29-10 | Planned | |
+| R-14-05 | Dynamic XML sitemap updated on publish/remove | landing | M2 | S29-11 | Planned | `/landing/sitemap.xml` |
+| R-14-06 | robots.txt entries | ops | M3 | REV | Planned | site robots.txt change |
+| R-14-07 | Index/noindex controls | landing | M2 | AT-LP-VIS | Planned | |
+| R-14-08 | Internal linking, breadcrumbs (+ BreadcrumbList) | landing | M2 | AT-LP-SEO | Planned | |
+| R-14-09 | Image alt text (required by schema) | landing | M2 | AT-LP-SCHEMA | Planned | |
+| R-14-10 | Open Graph, social metadata | landing | M2 | S29-12 | Planned | |
+| R-14-11 | JSON-LD: Organization, WebPage, CollectionPage, ItemList, Service, SoftwareApplication, Product, Offer, BreadcrumbList, FAQPage; matching visible content only | landing | M2 | AT-LP-JSONLD | Planned | |
+| R-14-12 | hreflang for equivalent language versions | landing | M2 | AT-LP-SEO | Planned | translation_group |
+| R-14-13 | Redirect management (slug changes keep old URLs) | landing | M2 | AT-LP-REDIR | Planned | `landing_redirects` |
+| R-14-14 | Search Console readiness, Core Web Vitals, orphan prevention, duplicate & cannibalization prevention | landing | M2 | AT-LP-SEO + REV | Planned | keyword overlap check in gate |
+| R-14-15 | SEO content strategy fields (primary/secondary/semantic/long-tail keywords, intents, queries, topics, internal links, overlap, unique value) | landing | M2 | AT-LP-STRAT | Planned | `seo_strategy` |
+| R-14-16 | No keyword stuffing; no near-duplicate pages; real data only for volumes | gate, docs | M2 | REV | Planned | |
+
+### §15 AEO & GEO
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-15-01 | Answer-first, entity-based, semantic, clear definitions, question headings, concise answers, facts, original insight, verifiable info, consistent entity, topical authority, structured info, transparent business info, accurate specs, freshness, internal links | landing, docs | M2 | REV | Planned | `summary` field + FAQ |
+| R-15-02 | Machine-readable NX ↔ products ↔ services ↔ sectors relations | landing | M2 | AT-LP-JSONLD | Planned | |
+| R-15-03 | Key info available without JS | landing | M2 | AT-LP-SEO | Planned | SSR |
+| R-15-04 | Separate search/retrieval crawler policy from training policy | ops | M3 | REV | Planned | robots.txt groups, current docs to be reviewed at change time |
+| R-15-05 | No unproven GEO/AEO claims or guarantees | docs | M2 | REV | Planned | |
+
+### §16 Social & sharing
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-16-01 | Custom OG title/description/image, X card, WhatsApp/LinkedIn/Facebook previews | landing | M2 | S29-12 | Planned | |
+| R-16-02 | Campaign tracking URLs + UTM per channel (X, LinkedIn, Instagram, TikTok, Snapchat, WhatsApp, Email, Google Ads, Direct outreach) | tracking | M3 | AT-TRK-URL | Planned | `generate_campaign_tracking_url` |
+| R-16-03 | AI customises sharing metadata per campaign | mcp | M2 | AT-MCP-LP | Planned | |
+| R-16-04 | Keep tracking params on redirects | tracking | M3 | S29-09 | Planned | |
+
+### §17 Performance
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-17-01 | CWV targets LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 (p75 field data when available) | landing | M2 | STG | Planned | |
+| R-17-02 | Responsive images, WebP/AVIF, optimisation, CDN, caching, font optimisation, lazy loading, minimal JS, code splitting, query optimisation | landing | M2 | AT-LP-PERF + STG | Planned | |
+| R-17-03 | Reuse current media/storage (R2) | media | M2 | REV | Planned | |
+| R-17-04 | Works on mobile / slow networks | landing | M2 | STG | Planned | |
+
+### §18 Leads (Part I view)
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-18-01 | Dynamic forms, custom fields, campaign ID, source, UTM attribution, status, qualification, duplicate detection, spam protection, notifications, webhooks, CRM integration, conversion tracking, sales attribution | forms, crm | M4 | S61-L* | Planned | CRM sync = P2 (§28) |
+| R-18-02 | Study integration with existing CRM (Zoho) instead of duplicating | crm | M4/P2 | REV | Planned | outbound webhook in M4, Zoho sync P2 |
+| R-18-03 | Know campaign, channel, action, status, qualification, deal, value per lead | crm, analytics | M4 | AT-LEAD | Planned | |
+| R-18-04 | PDPL-compliant consent & privacy | forms | M4 | AT-FORM-CONSENT | Planned | |
+
+### §19 Analytics
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-19-01 | Per page: views, unique visitors, sources, UTM, referrers, devices, scroll depth, CTA clicks, WhatsApp clicks, form starts/submits/abandonment, conversion rate, qualified leads, lead→customer, revenue | analytics | M3/M7 | S29-15 | Planned | |
+| R-19-02 | GA4, GTM, Meta, X, TikTok, Snapchat, LinkedIn pixels | tracking | M7 | AT-TRK-PIX | Planned | consent-gated, IDs from settings |
+| R-19-03 | Conversion APIs (server-side) | tracking | P2 | — | P2 | §28 Phase 2 |
+| R-19-04 | Separate CTA click vs conversion vs qualified vs closed deal; WhatsApp click ≠ deal | analytics | M3 | S61-L7 | Planned | |
+| R-19-05 | Event deduplication browser vs server (event_id) | tracking | M3 | AT-TRK-DEDUP | Planned | |
+| R-19-06 | AI reads/compares results via MCP and suggests improvements | mcp | M7 | AT-MCP-AN | Planned | |
+
+### §20 A/B testing
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-20-01 | Architecture supports experiments (control/variants, allocation, goals, duration, stats, history) | landing | M2 | REV | Planned | `variant_key` on events + revisions |
+| R-20-02 | Full A/B testing functions | landing | P2 | — | P2 | Spec §20/§28 allow deferral |
+| R-20-03 | MCP `create_ab_test`, `get_ab_test_results`, `list_ab_tests`, `stop_ab_test` | mcp | P2 | — | P2 | Not exposed by the MCP server until built, so no client sees a non-working tool |
+
+### §21 Lifecycle
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-21-01 | States draft, scheduled, published, archived, expired | landing | M2 | AT-LP-LIFE | Planned | |
+| R-21-02 | Independent controls: visibility, index, preview, featured, category, audience, objective, conversion goal, publish date, expiry, revisions, versions, rollback, duplication, social metadata, strategy, A/B variants | landing | M2 | AT-LP-LIFE | Planned | A/B = P2 |
+| R-21-03 | Secure preview links | landing | M2 | S29-04 | Planned | |
+| R-21-04 | Revisions + rollback without affecting leads/analytics | landing | M2 | S29-19 | Planned | |
+| R-21-05 | On expiry update state/content/visibility per strategy; never show expired offers as active | landing | M2 | AT-LP-EXPIRE | Planned | `expiry_behavior` |
+
+### §22 MCP (Part I tools)
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-22-01 | Campaign tools: create/get/list/search/update/duplicate/preview/validate/publish/schedule/unpublish/archive/rollback/get_revisions `_landing_page` | mcp | M2 | AT-MCP-LP | Planned | |
+| R-22-02 | Content & design tools: list_landing_components, get_component_schema, add/update/reorder/remove_landing_section, update_landing_design, update_campaign_strategy, upload_campaign_media, list_campaign_media, update_landing_seo, update_social_sharing_metadata | mcp | M2 | AT-MCP-LP | Planned | |
+| R-22-03 | Hub tools: get/update_landing_hub, manage_campaign_categories, set_featured_campaign, update_campaign_visibility, reorder_featured_campaigns | mcp | M2 | AT-MCP-LP | Planned | |
+| R-22-04 | Analytics & leads tools: get_campaign_analytics, compare_campaign_performance, get_campaign_leads, get_conversion_funnel, generate_campaign_tracking_url, get_traffic_sources, get_campaign_revenue_attribution | mcp | M3–M7 | AT-MCP-AN | Planned | |
+| R-22-05 | A/B tools | mcp | P2 | — | P2 | |
+| R-22-06 | Structured input/output schemas, auth, RBAC, scoped permissions, validation, rate limiting, idempotency, audit logs, errors, pagination, optimistic concurrency | mcp | M1 | AT-MCP-CORE | Planned | |
+| R-22-07 | Batch updates in one call | mcp | M2 | AT-MCP-BATCH | Planned | `update_landing_page.operations[]` |
+| R-22-08 | Reuse existing auth where suitable | mcp | M1 | REV | Planned | |
+| R-22-09 | Draft/edit rights separate from public publishing | mcp | M1 | AT-MCP-PERM | Planned | |
+| R-22-10 | Any MCP client bound by the same standards | mcp | M2 | REV | Planned | server-side gate |
+
+### §23 Knowledge base
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-23-01 | Company profile, brand guidelines, products, services, features, approved pricing, offers, integrations, industries, personas, approved claims, verified testimonials, case studies, FAQs, contacts, approved media | knowledge | M2 | AT-KB | Planned | `knowledge_entries` + seed from site content |
+| R-23-02 | Exposed as MCP resources / retrieval tools | mcp | M2 | AT-KB | Planned | |
+| R-23-03 | AI must not invent facts; mark "needs confirmation" or omit | gate, docs | M2 | AT-LP-CLAIMS | Planned | |
+
+### §24 Campaign creation workflow
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-24-01 | 23-step workflow from NL prompt to published links + summary | mcp prompts | M2 | S29-01 | Planned | MCP prompt `create_campaign` |
+| R-24-02 | No code changes or redeploy | landing | M2 | S29-21 | Planned | |
+| R-24-03 | Any authorised MCP client, not only Claude | mcp | M2 | REV | Planned | |
+
+### §25 Quality gate
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-25-01 | 100-point scoring (offer 15, hook 10, audience 10, content 15, design 10, CTA 15, trust 10, SEO 10, performance 5) | gate | M2 | AT-LP-GATE | Planned | |
+| R-25-02 | Target ≥ 85 before publishing | gate | M2 | AT-LP-GATE | Planned | configurable threshold |
+| R-25-03 | Report: overall, categories, critical issues, improvements, recommended changes, validation results, readiness | gate | M2 | AT-LP-GATE | Planned | |
+| R-25-04 | Separate AI editorial score from programmatic checks | gate | M2 | AT-LP-GATE | Planned | D-11 |
+| R-25-05 | Block publish on broken links, invalid forms, missing goal, broken CTA, unsupported claims, critical a11y, security, wrong canonical, rendering errors — regardless of score | gate | M2 | AT-LP-GATE | Planned | |
+
+### §26 Permanent AI instructions
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-26-01 | Docs: LANDING_PAGE_ARCHITECTURE, _COMPONENTS, _DESIGN_SYSTEM, MARKETING_PLAYBOOK, CAMPAIGN_STRATEGY_STANDARDS, COPYWRITING_STANDARDS, ART_DIRECTION_STANDARDS, CRO_STANDARDS, SALES_FUNNEL_STANDARDS, SEO_AEO_GEO_STANDARDS, SOCIAL_SHARING_STANDARDS, CAMPAIGN_ANALYTICS, MCP_LANDING_TOOLS, LANDING_PAGE_QUALITY_CHECKLIST, LANDING_PAGE_PUBLISHING_WORKFLOW | docs | M2 | REV | Planned | `docs/hub/standards/` |
+| R-26-02 | CLAUDE.md references them | docs | M2 | REV | Partial | |
+| R-26-03 | MCP resources + prompts serve them | mcp | M2 | AT-MCP-RES | Planned | |
+| R-26-04 | Versioned standards, updatable without system changes | mcp | M2 | AT-MCP-RES | Planned | |
+
+### §27 Security & architecture principles
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-27-01 | SoC, SSOT, modular, secure/privacy by design, API-first, MCP-compatible, maintainable, extensible, scalable, backward compatible, observable, cost efficient | all | all | REV | Planned | |
+| R-27-02 | No unrestricted AI DB access | mcp | M1 | REV | Planned | tools call services only |
+| R-27-03 | No untrusted code in pages | landing | M2 | AT-LP-XSS | Planned | |
+| R-27-04 | Protect forms, files, media, publishing tools | all | M2–M4 | AT-SEC | Planned | |
+| R-27-05 | AI not needed to serve pages; AI for content/config/analysis only | landing | M2 | REV | Planned | |
+| R-27-06 | No unnecessary AI provider costs or lock-in | all | all | REV | Planned | |
+
+### §28–§30 Roadmap, acceptance, execution
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-28-01 | Phase 1 list (hub, builder, components, DB, lifecycle, preview/publish, MCP, knowledge, SEO, social, lead capture, basic analytics, UTM, gate, AI instructions, docs) + §60 | all | M1–M9 | S29, S61 | Planned | |
+| R-28-02 | Phase 2 list (advanced analytics, CRM integration, advanced qualified-lead tracking, advanced revenue attribution, A/B, advanced interactive components, ROI calculators, conversion APIs, AI-assisted optimisation) | all | P2 | — | P2 | |
+| R-28-03 | No multi-tenancy | core | M1 | REV | Planned | |
+| R-29-01 | S29-01 Create full page via MCP without code | mcp | M2 | S29-01 | Planned | |
+| R-29-02 | S29-02 Multiple pages with different designs/structures | landing | M2 | S29-02 | Planned | |
+| R-29-03 | S29-03 Edit content + reorder sections via MCP | mcp | M2 | S29-03 | Planned | |
+| R-29-04 | S29-04 Secure preview | landing | M2 | S29-04 | Planned | |
+| R-29-05 | S29-05 Publish and return URL | mcp | M2 | S29-05 | Planned | |
+| R-29-06 | S29-06 Public page auto-listed in hub | landing | M2 | S29-06 | Planned | |
+| R-29-07 | S29-07 Unlisted not in hub | landing | M2 | S29-07 | Planned | |
+| R-29-08 | S29-08 Domains and redirects work | ops | M3 | S29-08 | Blocked | DNS |
+| R-29-09 | S29-09 UTM preserved | tracking | M3 | S29-09 | Planned | |
+| R-29-10 | S29-10 Canonical, meta, structured data | landing | M2 | S29-10 | Planned | |
+| R-29-11 | S29-11 Sitemap updates on publish/remove | landing | M2 | S29-11 | Planned | |
+| R-29-12 | S29-12 Social metadata works | landing | M2 | S29-12 | Planned | |
+| R-29-13 | S29-13 All CTAs work | landing | M2/M4 | S29-13 | Planned | |
+| R-29-14 | S29-14 Forms received, leads recorded | forms | M4 | S29-14 | Planned | |
+| R-29-15 | S29-15 Conversion + analytics events recorded | tracking | M3/M4 | S29-15 | Planned | |
+| R-29-16 | S29-16 Mobile + desktop rendering | landing | M2 | S29-16 | Planned | Playwright screenshots |
+| R-29-17 | S29-17 RTL + LTR | landing | M2 | S29-17 | Planned | |
+| R-29-18 | S29-18 Permissions + MCP tools safe | mcp | M2 | S29-18 | Planned | |
+| R-29-19 | S29-19 Rollback | landing | M2 | S29-19 | Planned | |
+| R-29-20 | S29-20 Site + blog unaffected | ops | M3 | S29-20 | Planned | |
+| R-29-21 | S29-21 No redeploy needed | landing | M2 | S29-21 | Planned | |
+| R-29-22 | Test on staging before production | ops | M9 | STG | Blocked | staging resource |
+| R-30-01 | Final execution steps 1–12 (reuse, gaps, architecture, DB, components, MCP, plan, implement, test, fix, document, report) | all | M0–M9 | REV | Partial | |
+
+## Part II — Business Hub
+
+### §31 Vision
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-31-01 | Campaign Engine is one module of NX Business Hub | core | M1 | REV | Planned | |
+| R-31-02 | Modular architecture ready for: customer mgmt, customer portal, orders, affiliates, campaigns, leads, sales, payments, billing, subscriptions, quotes, contracts, communication, support, notifications, analytics, website CMS, AI/MCP mgmt | core | FR | REV | Planned | module folders + shared identity/customer/payment entities |
+| R-31-03 | Modular monolith, no microservices | core | M1 | REV | Planned | D-01 |
+
+### §32 Admin dashboard
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-32-01 | Manual admin UI in addition to MCP; reuse existing admin where suitable | web/admin | M2–M7 | S61-I2 | Planned | |
+| R-32-02 | Sections: Overview, Landing Pages, Campaigns, Tracking Links, Forms, Leads, Customers, Affiliates, Affiliate Applications, Referrals, Commissions, Payment Records, Analytics, Media Library, Notifications, Integrations, Users & Permissions, Settings, Audit Logs | web/admin | M2–M7 | AT-ADMIN | Planned | one row per section in admin test |
+| R-32-03 | Same services/DB/permissions as MCP; MCP actions visible in admin and vice versa | core | M1 | S61-I2 | Planned | |
+| R-32-04 | Works without MCP/AI | web/admin | M7 | REV | Planned | |
+| R-32-05 | Landing page tabs: Content, Design & Layout, Components, Conversion Goals, CTA Settings, Forms, SEO, Social Sharing, Tracking, Affiliate Settings, Notifications, Analytics, Revisions, Publishing Settings | web/admin | M2/M7 | AT-ADMIN-LP | Planned | |
+| R-32-06 | Practical section/content/design editor with live preview (no drag & drop required) | web/admin | M2 | AT-ADMIN-LP | Planned | |
+
+### §33 Replace existing affiliate program
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-33-01 | Inspect public page, registration, accounts, codes, DB, auth, commission rules, referral records, integrations | docs | M0 | REV | Done | CURRENT_SYSTEM_AUDIT.md §11 |
+| R-33-02 | Replace with native Hub affiliate system | affiliates | M5 | S61-A* | Planned | |
+| R-33-03 | Keep public URL `/affiliate`, redesign page + registration | affiliates | M5 | AT-AFF-PUB | Planned | |
+| R-33-04 | No deletion of history, accounts, referrals, dues without safe migration; keep active codes/links working | migration | M8 | S61-I7 | Planned | |
+| R-33-05 | DB migration + backup + rollback plan before removing old implementation | migration | M8 | S61-I7 | Partial | plan written |
+
+### §34 Public affiliate page
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-34-01 | Explains idea, joining, promoting, links, 90-day tracking, referral counting, success definition, earning/payout conditions, eligible products/services, portal benefits, FAQ, terms, privacy, CTA | affiliates | M5 | AT-AFF-PUB | Planned | |
+| R-34-02 | Same CRO/copy/UX/SEO/AEO/GEO standards | affiliates | M5 | REV | Planned | |
+| R-34-03 | No unapproved rates, dates or financial promises; business info editable from admin | affiliates | M5 | AT-AFF-PUB | Planned | |
+
+### §35 Registration & onboarding
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-35-01 | Individuals, companies, institutions | affiliates | M5 | S61-R1 | Planned | |
+| R-35-02 | Fields: name, email, mobile, account type, company, country, channels, website, social, experience, terms + privacy acceptance | affiliates | M5 | S61-R2 | Planned | |
+| R-35-03 | No mandatory ID/bank data at signup | affiliates | M5 | REV | Planned | |
+| R-35-04 | Email verification, secure auth, password reset, activation, review, approval, suspension, reactivation, terms version tracking | affiliates | M5 | S61-R* | Planned | |
+| R-35-05 | States: pending verification, pending approval, active, suspended, rejected, closed | affiliates | M5 | AT-AFF-STATE | Planned | |
+| R-35-06 | Manual vs auto approval setting; default manual | affiliates | M5 | AT-AFF-APPROVE | Planned | |
+| R-35-07 | Reuse auth; separate admin/affiliate/customer roles | core | M1 | AT-AUTH | Planned | D-09 |
+
+### §36 Affiliate identity & code
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-36-01 | Internal immutable affiliate ID + unique public code (e.g. NX-A1048) | affiliates | M5 | S61-R4 | Planned | |
+| R-36-02 | Code works on all pages, not product-bound, no personal data, tamper-proof ownership, short-link friendly, future product/checkout integration | affiliates | M5 | AT-AFF-CODE | Planned | |
+| R-36-03 | Admin code change keeps old codes/links/referrals working (alias) | affiliates | M5 | AT-AFF-CODE | Planned | `affiliate_codes` many-to-one |
+| R-36-04 | Code is never authentication | affiliates | M5 | REV | Planned | |
+
+### §37 Affiliate portal
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-37-01 | Responsive, AR/EN, at `/affiliate/dashboard` (+ `/affiliate/register`, `/affiliate/login`) | web/affiliate | M5 | S61-R5 | Planned | |
+| R-37-02 | Overview: code, clicks, unique visitors, active referrals, interested leads, successful referrals, conversion rate, pending/approved/payable/paid/reversed commissions | web/affiliate | M5 | AT-AFF-OV | Planned | |
+| R-37-03 | Marketing library auto-lists eligible published pages with card fields (title, cover, description, product/service, category, commission info if approved, status, expiry, preview, personal link, copy, share, assets, per-page stats) | web/affiliate | M5 | S61-P3 | Planned | |
+| R-37-04 | New MCP-published pages appear automatically; personal links auto-generated (`?ref=CODE`) | affiliates | M5 | S61-P3, S61-P4 | Planned | |
+| R-37-05 | No per-affiliate page copies | affiliates | M5 | S61-P5 | Planned | |
+| R-37-06 | Referrals view with masked customer data | web/affiliate | M5 | S61-L6 | Planned | |
+| R-37-07 | Commissions view (reference, referral ref, product, type, amount, status, calc/approval/expected payout/paid dates, reversal reason) | web/affiliate | M6 | AT-AFF-COM | Planned | |
+| R-37-08 | Analytics (own only): clicks/leads by page, successes, conversion, sources, commission performance, date filters | web/affiliate | M5 | AT-AFF-AN | Planned | |
+| R-37-09 | Account settings: profile, channels, notifications, payout details when needed; no automated payouts now | web/affiliate | M5 | AT-AFF-SET | Planned | |
+
+### §38 Eligibility
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-38-01 | All public eligible pages available to affiliates by default | affiliates | M5 | S61-P3 | Planned | |
+| R-38-02 | Per page/campaign: enabled, eligible affiliates, groups, commission rule, eligibility period, visibility, assets, custom terms | affiliates | M5 | AT-AFF-ELIG | Planned | |
+| R-38-03 | Disable affiliate for a page without unpublishing | affiliates | M5 | AT-AFF-ELIG | Planned | |
+| R-38-04 | Exclude unpublished/expired/archived/unauthorised pages automatically | affiliates | M5 | S61-P6 | Planned | |
+| R-38-05 | Disabling never deletes historic referrals/commissions | affiliates | M5 | AT-AFF-ELIG | Planned | |
+| R-38-06 | Separate landing page, campaign, product/service, affiliate program, commission rule (many-to-many) | core | M2 | REV | Planned | |
+
+### §39 Tracking engine
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-39-01 | Central reusable tracking engine for landing pages now and whole site later | tracking | M3 | AT-TRK | Planned | |
+| R-39-02 | UTM params (source, medium, campaign, content, term, id) | tracking | M3 | AT-TRK-UTM | Planned | |
+| R-39-03 | ref, affiliate_id, sub_id, click_id, tracking_id, gclid, fbclid, ttclid, msclkid, twclid | tracking | M3 | AT-TRK-UTM | Planned | |
+| R-39-04 | Custom parameters with allowlist (admin + MCP) | tracking | M3 | AT-TRK-PARAM | Planned | |
+| R-39-05 | Tracking URL builder (admin) + MCP tools per page, campaign, affiliate, source, channel, ad, post, content | tracking | M3 | AT-TRK-URL | Planned | |
+| R-39-06 | Separate marketing attribution vs affiliate attribution | tracking | M3 | AT-TRK-ATTR | Planned | |
+| R-39-07 | Untrusted URL params never decide commissions or financial records; validate code, affiliate status, campaign server-side | tracking | M3 | AT-TRK-ATTR | Planned | |
+| R-39-08 | No sensitive PII in tracking URLs | tracking | M3 | REV | Planned | |
+
+### §40 Short links
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-40-01 | `nx.sa/go/{code}` linked to page/campaign/affiliate/UTM/custom params/destination | tracking | M3 | AT-GO | Planned | |
+| R-40-02 | Affiliates create/copy own short links for allowed pages; admin/MCP for campaigns | tracking | M3/M5 | AT-GO | Planned | |
+| R-40-03 | Unique codes, click tracking, destination mgmt, status, expiry, redirect history, UTM + ref preservation, analytics | tracking | M3 | AT-GO | Planned | |
+| R-40-04 | Open-redirect prevention (allowlisted hosts only) | tracking | M3 | AT-GO-SEC | Planned | |
+| R-40-05 | Destination edits keep historic data | tracking | M3 | AT-GO | Planned | |
+| R-40-06 | Short-link visit + landing visit counted as one click | tracking | M3 | AT-GO-DEDUP | Planned | click_id handoff |
+
+### §41–§42 Attribution window & rules
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-41-01 | Valid affiliate link visit starts 90-day window (admin-configurable) | tracking | M3 | S61-T1, S61-T2 | Planned | |
+| R-41-02 | First-party visitor ID, first-party cookies, server-side attribution, sessions, affiliate clicks, touchpoints, expiry, lead attribution, future authenticated attribution | tracking | M3 | AT-TRK-ATTR | Planned | |
+| R-41-03 | Persist across direct returns, page changes, search arrivals; browser session end does not expire it | tracking | M3 | S61-T3, S61-T4 | Planned | |
+| R-41-04 | No fingerprinting; respect privacy/refusal; PDPL | tracking | M3 | S61-T10 | Planned | |
+| R-41-05 | No guarantee when cookies deleted/device changed; recovery only via valid customer ID or referral reference | tracking | M3 | S61-T10 | Planned | |
+| R-42-01 | First Valid Affiliate Touch, 90 days, rules 1–10 | tracking | M3 | S61-T5, S61-T6 | Planned | |
+| R-42-02 | Example: day 1 click, day 70 quote, day 110 payment = success | tracking, payments | M6 | S61-T9 | Planned | |
+| R-42-03 | Click/CTA ≠ confirmed interested lead | tracking | M3 | S61-L7 | Planned | |
+| R-42-04 | Configurable models later (first/last touch, others) | tracking | M3 | REV | Planned | `attribution_policies.model` |
+| R-42-05 | Store applied policy version per referral; no retroactive change without documented admin action | tracking | M3 | AT-TRK-POLICY | Planned | D-13 |
+| R-42-06 | Admin procedures for disputes, existing customers, repeat referrals, ineligible referrals | affiliates | M6 | AT-REF-ADMIN | Planned | |
+
+### §43 Referral lifecycle
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-43-01 | Separate statuses for clicks, referrals, leads, opportunities, payments, commissions | core | M3–M6 | REV | Planned | |
+| R-43-02 | Click/attribution: tracked, active, expired, invalid | tracking | M3 | AT-TRK-ATTR | Planned | |
+| R-43-03 | Referral: interested lead, under review, qualified, in progress, awaiting payment, successful, rejected, cancelled, reversed | affiliates | M4/M6 | AT-REF | Planned | |
+| R-43-04 | Commission: pending, under review, approved, payable, paid, reversed, adjusted | commissions | M6 | AT-COM | Planned | |
+| R-43-05 | Affiliate understands the 8 stages (UI copy) | web/affiliate | M5 | REV | Planned | |
+| R-43-06 | Successful only after confirmed qualifying payment linked to customer + opportunity + referral | payments | M6 | S61-PC1–3 | Planned | |
+
+### §44 Leads & customers
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-44-01 | Lead fields: IDs (lead, customer, page, campaign, affiliate, referral, tracking link, visitor/session), contact, requested product/service, submission, first/last touch, affiliate attribution, status, assignee, created, activity | crm | M4 | AT-LEAD | Planned | |
+| R-44-02 | Inbox, search/filter, assignment, notes, qualification, status, duplicate detection, customer matching, opportunity creation, timeline, export, notifications | crm | M4 | AT-LEAD | Planned | |
+| R-44-03 | Convert lead → customer + opportunity keeping referral/tracking history | crm | M4 | AT-LEAD-CONVERT | Planned | |
+| R-44-04 | Customer separate from opportunities/requests; multiple interests per customer | crm | M4 | AT-LEAD-CONVERT | Planned | |
+| R-44-05 | No big CRM now; base entities only | crm | M4 | REV | Planned | |
+
+### §45 Forms & conversion actions
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-45-01 | Field types text, email, phone, number, select, multi-select, checkbox, radio, textarea; required/optional; validation; conditional logic; consent; success messages; thank-you pages | forms | M4 | AT-FORM | Planned | |
+| R-45-02 | Page-specific or shared forms | forms | M4 | AT-FORM | Planned | |
+| R-45-03 | CTA actions: open form, submit lead, request quote, demo, callback, WhatsApp, email, book appointment, download asset, redirect to product, free trial, (future) checkout | landing, forms | M4 | S29-13 | Planned | checkout = FR |
+| R-45-04 | Interaction events linked to campaign, page, referral | tracking | M4 | AT-FORM | Planned | |
+| R-45-05 | Submit pipeline steps 1–8 in order, DB first, not email-only | forms | M4 | AT-FORM-PIPE | Planned | |
+
+### §46 WhatsApp & communication
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-46-01 | Click event, link to page/campaign/affiliate, unique reference code, prefilled message with reference, approved number | forms | M4 | AT-WA | Planned | |
+| R-46-02 | Manual lead from WhatsApp via reference code in admin | crm | M4 | S61-L8 | Planned | `match_referral_reference` |
+| R-46-03 | Click ≠ message sent | analytics | M4 | S61-L7 | Planned | |
+| R-46-04 | Ready for WhatsApp Business inbound webhooks | webhooks | FR | REV | Planned | |
+| R-46-05 | Same click-vs-confirmed principle for phone/email | forms | M4 | AT-WA | Planned | |
+| R-46-06 | Communication Center ready, not built | core | FR | REV | Planned | |
+
+### §47–§48 Payments
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-47-01 | Payment record fields (payment, customer, opportunity, lead, referral, product/service, invoice ref, external ref, amount, currency, tax, eligible net, method, date, status, verification, recorded by, verified by, notes) | payments | M6 | AT-PAY | Planned | |
+| R-47-02 | Methods: bank transfer, gateway, card, other approved | payments | M6 | AT-PAY | Planned | |
+| R-47-03 | Statuses: pending, confirmed, failed, partially refunded, refunded, reversed | payments | M6 | AT-PAY | Planned | |
+| R-47-04 | Unconfirmed payment never makes referral successful or earns commission | payments | M6 | S61-PC1 | Planned | |
+| R-47-05 | Confirmation pipeline steps 1–10 | payments | M6 | S61-PC2–4 | Planned | |
+| R-47-06 | Partial payments, installments, refunds without double commission | payments | M6 | S61-PC6–8 | Planned | |
+| R-47-07 | Success at first qualifying non-zero payment unless admin sets a minimum | payments | M6 | S61-PC3 | Planned | |
+| R-47-08 | Commission on paid amounts, not contract value | commissions | M6 | S61-PC4 | Planned | |
+| R-47-09 | No rule ⇒ no invented rate; show "success, commission needs setup" | commissions | M6 | AT-COM-NORULE | Planned | |
+| R-48-01 | Provider-independent module; adapters for gateways, links, checkout, transfers, invoicing, subscriptions, accounting | payments | FR | REV | Planned | adapter interface defined |
+| R-48-02 | External transaction IDs, webhook signature verification, replay protection | payments | M6 | S61-I5 | Planned | |
+| R-48-03 | Gateway confirmation runs the same business logic as manual confirmation | payments | M6 | AT-PAY-ADAPTER | Planned | |
+| R-48-04 | Client-side redirect never proof of payment | payments | M6 | REV | Planned | |
+
+### §49–§50 Commissions & ledger
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-49-01 | Percentage, fixed, product, service, campaign, affiliate-specific; eligibility rules; approval; reversal; adjustments | commissions | M6 | AT-COM | Planned | |
+| R-49-02 | Ready for qualified-lead, recurring, renewal, tiered, bonuses, hybrid | commissions | FR | REV | Planned | `rule_type` extensible |
+| R-49-03 | Phase 1: commission only on confirmed payment | commissions | M6 | S61-PC | Planned | |
+| R-49-04 | Admin defines type, rate, fixed amount, product/service, affiliate, campaign, effective/expiry dates, minimum payment, approval rules, holding period, payout eligibility | commissions | M6 | AT-COM | Planned | |
+| R-49-05 | Clear priority; no double commission on same amount | commissions | M6 | AT-COM-PRIO | Planned | |
+| R-49-06 | Rule snapshot on accrual | commissions | M6 | AT-COM-SNAP | Planned | |
+| R-49-07 | Base = net paid excl. VAT and refunds (exceptions configurable) | commissions | M6 | S61-PC4 | Planned | |
+| R-49-08 | Decimal/money types, no floats | commissions | M6 | AT-MONEY | Planned | D-07 |
+| R-49-09 | No default commercial rates without approval | commissions | M6 | REV | Planned | legacy 15 % default not carried over |
+| R-50-01 | Ledger of earned, approved, reversed, adjusted, paid, payout reference; each linked to cause | commissions | M6 | S61-PC10 | Planned | |
+| R-50-02 | Balances derived: pending, approved, payable, paid, reversed | commissions | M6 | S61-PC10 | Planned | |
+| R-50-03 | No direct balance edits; no deleting financial history; reversing entries | commissions | M6 | AT-LEDGER | Planned | DB trigger blocks UPDATE/DELETE |
+| R-50-04 | Manual payout recording only; no transfers, wallets, custody | commissions | M6 | REV | Planned | |
+
+### §51 Notifications
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-51-01 | Email + in-app, templates, rules, recipients, delivery logs, retries | notifications | M4 | AT-NOTIF | Planned | reuses Resend mailer |
+| R-51-02 | Recipients by page, campaign, product, service, assignee, event type | notifications | M4 | AT-NOTIF | Planned | |
+| R-51-03 | Events: affiliate registered/approved/rejected, lead created, referral registered/qualified, payment confirmed, referral successful, commission created/approved/paid/reversed | notifications | M4–M6 | AT-NOTIF | Planned | |
+| R-51-04 | Persist core operation first, send independently; email failure never loses data | notifications | M4 | AT-NOTIF-FAIL | Planned | outbox |
+| R-51-05 | Control which notifications reach admin/affiliates/customers | notifications | M4 | AT-NOTIF | Planned | |
+| R-51-06 | Ready for WhatsApp, SMS, push | notifications | FR | REV | Planned | channel adapter |
+
+### §52 Fraud & security
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-52-01 | Self-referral, duplicate lead, duplicate conversion, duplicate commission, invalid codes, suspicious clicks, bot filtering, rate limiting, spam, cookie stuffing, forced redirects, payment verification, refunds, suspicious account review | affiliates, tracking | M3–M6 | AT-FRAUD | Planned | |
+| R-52-02 | Classify suspicious clicks; they cannot affect money without verification | tracking | M3 | AT-FRAUD | Planned | |
+| R-52-03 | Affiliate cannot: see others, see sensitive customer data, change referral status, record payments, approve own commission, edit rules, change balances, steal locked referrals — enforced at API level | core | M5 | S61-R6, S61-I4 | Planned | |
+
+### §53 Domain events
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-53-01 | Events: landing_page.published/updated, campaign.activated/expired, tracking_link.clicked, affiliate.registered/approved/suspended, referral.attributed/expired/successful, lead.created/qualified, customer.created, opportunity.created, payment.recorded/confirmed/refunded, commission.created/approved/reversed/paid, notification.sent | core | M1+ | AT-EVT | Planned | |
+| R-53-02 | Idempotent handling, event IDs, retries, delivery logs, dedupe, transactional outbox, webhook signatures, versioning | core | M1 | AT-EVT | Planned | D-08 |
+| R-53-03 | No paid broker required | core | M1 | REV | Planned | |
+| R-53-04 | Add payment/CRM/external services without rebuilding referral/commission logic | core | FR | REV | Planned | |
+
+### §54 Unified analytics
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-54-01 | Funnel Traffic → Page → Campaign → Affiliate → Lead → Customer → Opportunity → Payment → Commission | analytics | M7 | AT-AN | Planned | |
+| R-54-02 | Metrics: visits per page/campaign/affiliate, interested, qualified, successful, paid, revenue per campaign/affiliate, due/paid commissions, refunds, conversion, revenue per lead/visitor, affiliate acquisition cost, ROI (with cost data) | analytics | M7 | AT-AN | Planned | |
+| R-54-03 | Filters: period, product, service, campaign, page, affiliate, source | analytics | M7 | AT-AN | Planned | |
+| R-54-04 | No double counting; each attribution model shown separately; contracted vs collected separate | analytics | M7 | AT-AN | Planned | |
+
+### §55 Affiliate SEO
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-55-01 | Canonical without tracking params | landing | M2 | AT-LP-SEO | Planned | |
+| R-55-02 | Referral URLs not in sitemap; no per-affiliate copies | landing | M2 | AT-LP-SEO | Planned | |
+| R-55-03 | Keep UTM + affiliate params across redirects | tracking | M3 | S29-09 | Planned | |
+| R-55-04 | Portal and internal data not indexed or reachable by crawlers | web | M5 | AT-AFF-NOINDEX | Planned | |
+| R-55-05 | Tracking does not hurt content, social metadata, CDN performance | landing | M3 | AT-LP-CACHE | Planned | page HTML identical with/without params |
+| R-55-06 | No visitor tracking data leaks between visitors via cache | landing | M3 | S61-I10 | Planned | `Vary`/no personal data in cached HTML |
+
+### §56 Extended MCP
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-56-01 | Forms tools (create/get/update/list form, attach_form_to_landing_page, update_conversion_action) | mcp | M4 | AT-MCP-FORM | Planned | |
+| R-56-02 | Tracking tools (create_tracking_link, create_short_link, list/update_tracking_link, get_tracking_analytics, manage_tracking_parameters, get_attribution_report) | mcp | M3 | AT-MCP-TRK | Planned | |
+| R-56-03 | Affiliate tools (list/get affiliate, list applications, approve, suspend, analytics, generate link, list campaigns, update landing affiliate settings) | mcp | M5 | AT-MCP-AFF | Planned | |
+| R-56-04 | Referral & lead tools (list/get referral, list/get lead, update status, assign, add note, create manual lead, match_referral_reference, get_customer_opportunities) | mcp | M4 | AT-MCP-LEAD | Planned | |
+| R-56-05 | Payment & commission tools (list/get payment, create_payment_record_draft, referral payment history, list/get commission, financial summary, list rules, preview calculation) | mcp | M6 | AT-MCP-FIN | Planned | |
+| R-56-06 | Notification tools (list/update rules, update template, delivery logs) | mcp | M4 | AT-MCP-NOTIF | Planned | |
+| R-56-07 | AI cannot confirm payments, approve commissions, pay, or change balances without explicit finance permission; read-only finance by default; drafts for human review; marketing vs finance separation; audit of every sensitive action | mcp | M1/M6 | S61-I3 | Planned | |
+
+### §57 Data architecture
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-57-01 | Logical entities Core/Marketing/Tracking/Sales/Affiliate/Payments/Infrastructure designed without duplication | core | M1–M6 | REV | Planned | plan §3 |
+| R-57-02 | Reuse existing entities (products, settings, users) | core | M1 | REV | Planned | |
+| R-57-03 | FKs, indexes, unique constraints, transactions; replay of the same financial event cannot duplicate referrals/commissions | core | M1–M6 | AT-DB | Planned | |
+
+### §58 Customer portal readiness
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-58-01 | Customer identity, records, payments, access control designed for future portal; lead → customer account keeps history | crm, core | FR | REV | Planned | `customers.user_id` nullable |
+
+### §59 Documentation
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-59-01 | NX_BUSINESS_HUB_ARCHITECTURE, BUSINESS_MODULES_ROADMAP, ADMIN_PORTAL_ARCHITECTURE, AFFILIATE_PROGRAM_ARCHITECTURE, AFFILIATE_PORTAL, AFFILIATE_ATTRIBUTION_RULES, AFFILIATE_COMMISSION_RULES, AFFILIATE_FINANCIAL_LEDGER, TRACKING_ENGINE, TRACKING_PARAMETER_STANDARDS, LEAD_MANAGEMENT, PAYMENT_RECORDS, CONVERSION_ENGINE, NOTIFICATION_ENGINE, DOMAIN_EVENTS, SECURITY_AND_PERMISSIONS, FUTURE_CUSTOMER_PORTAL, DATA_MIGRATION_PLAN, REQUIREMENTS_TRACEABILITY_MATRIX | docs | M1–M8 | REV | Partial | written with each module |
+| R-59-02 | CLAUDE.md + MCP resources/prompts for rules | docs, mcp | M2 | AT-MCP-RES | Partial | |
+| R-59-03 | Business rules documented: 90-day window, first valid touch, lead lock, success conditions, confirmed payment, commission eligibility, refunds/reversals, duplicates, finance permissions | docs | M3–M6 | REV | Planned | |
+| R-59-04 | Rules enforced in backend code, not only in AI instructions | core | M3–M6 | AT-* | Planned | |
+
+### §60 Updated Phase 1 scope
+
+| ID | Requirement | Module | MS | Test | Status | Notes |
+|---|---|---|---|---|---|---|
+| R-60-01 | Admin dashboard, affiliate onboarding, auth & permissions, portal, marketing library, personal links, short links, tracking, 90-day attribution, referral lifecycle, forms, leads, basic customers/opportunities, manual payments, confirmation workflow, success logic, commissions, ledger, manual payouts, email + in-app notifications, basic analytics, API & webhooks, MCP, security & audit, legacy migration, docs | all | M1–M8 | S61 | Planned | |
+| R-60-02 | Future: orders, customer portal, checkout, gateway, automated payouts, CRM, billing, subscriptions, quotes/contracts, WhatsApp Business, communication center, support, CMS, advanced revenue attribution, advanced A/B, AI sales ops | all | FR | REV | Planned | |
+
+### §61 End-to-end acceptance tests
+
+| ID | Scenario | MS | Status |
+|---|---|---|---|
+| S61-R1…R6 | Register, validate, approve, unique code, portal login, no cross-affiliate access | M5 | Planned |
+| S61-P1…P6 | Create via MCP, publish, auto in library, per-affiliate link, no copies, expired removed | M5 | Planned |
+| S61-T1…T10 | Valid link visit, 90-day start, direct return, cross-page persistence, other affiliate during window, first touch wins, expiry without lead, lead locks, payment after day 90 keeps attribution, refusal/cookie deletion handled | M3/M6 | Planned |
+| S61-L1…L8 | Form submit, stored, visible to admin, interested referral visible to affiliate, admin notified, no PII exposure, WhatsApp click ≠ lead, manual WhatsApp link via reference | M4/M5 | Planned |
+| S61-PC1…PC10 | Unconfirmed payment no success, confirm, success, correct commission, rule applied, partials, duplicate payment no double commission, partial/full refund, approval + payout recorded, balances reconcile with ledger | M6 | Planned |
+| S61-I1…I10 | MCP allowed functions, MCP changes visible in admin, unauthorised finance blocked, no cross-affiliate access, webhook dedupe, audit logs, backup/migration/rollback, site + blog unaffected, SEO + core links safe, no CDN/cache leaks | M7–M9 | Planned |

@@ -1,0 +1,55 @@
+# CLAUDE.md — NX Solutions website & NX Business Hub
+
+## Permanent reference (read first)
+
+**[`docs/hub/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md`](docs/hub/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md)**
+is the official, unified source of every engineering, marketing and business
+requirement for the NX Business Hub (landing pages / Campaign Engine, affiliate
+program, tracking, leads, payments, commissions, MCP). It is binding for all
+work in this repository:
+
+- Do not drop, shrink or reinterpret a requirement without writing down why in
+  the RTM (`Notes` column) and telling the owner.
+- On conflict, the vision and Part II win on architecture, scope, business,
+  affiliate and payments; Part I standards stay mandatory.
+- Every change that implements a requirement updates its row in
+  [`docs/hub/REQUIREMENTS_TRACEABILITY_MATRIX.md`](docs/hub/REQUIREMENTS_TRACEABILITY_MATRIX.md).
+
+Companion documents:
+
+- [`docs/hub/MASTER_IMPLEMENTATION_PLAN.md`](docs/hub/MASTER_IMPLEMENTATION_PLAN.md) — architecture, decisions (D-xx), milestones.
+- [`docs/hub/CURRENT_SYSTEM_AUDIT.md`](docs/hub/CURRENT_SYSTEM_AUDIT.md) — what existed before the Hub.
+- [`docs/hub/DATA_MIGRATION_PLAN.md`](docs/hub/DATA_MIGRATION_PLAN.md) — legacy affiliate data migration.
+- `docs/hub/standards/` — permanent marketing, design, SEO and publishing standards (Spec §26), also served to AI clients as MCP resources.
+- `docs/hub/*.md` — per-module architecture and business-rule documents (Spec §59).
+
+## Hard rules (from the spec)
+
+- No production deploy, DNS change, data deletion or real money operation without the owner's explicit approval. Never merge to `main` without approval.
+- No mock data or cosmetic UI counted as delivered. Features must work end to end with the database, business logic and permissions.
+- No AI API at runtime for anything that can be done programmatically. AI writes content and configuration through MCP; the backend renders, stores, tracks and calculates.
+- Business rules (90-day first-valid-touch attribution, lead lock, success only on confirmed payment, commission on net collected amounts, append-only ledger, finance permissions) are enforced in backend code, never only in prompts.
+- Never invent prices, commission rates, testimonials, statistics, clients or claims.
+- Money: `NUMERIC` in SQL, integer halalas in JS. Never floating point.
+- Keep the static site and the blog working; mirror site changes in `/ar/` and `/en/`.
+
+## Repository map
+
+| Path | What |
+|---|---|
+| `/ar`, `/en`, `assets/` | Static bilingual site (nginx). See `docs/PROJECT.md`. |
+| `blog/` | NX Blog app + its MCP (`blog.nx.sa`, proxied at `/{ar,en}/blog`). See `blog/README.md`. |
+| `backend/` | **NX Business Hub** (Express + PostgreSQL modular monolith, evolved from the legacy NX Partners API). See `backend/README.md`. |
+| `docs/hub/` | Hub spec, plan, RTM, module docs, standards. |
+| `nginx.conf` | Site routing; proxies the blog (and, after approval, the Hub). |
+
+## Working on the Hub
+
+```bash
+cd backend && npm install
+# needs PostgreSQL 16; tests create and drop their own database
+npm run migrate        # legacy baseline + versioned migrations
+npm test               # node --test against a real Postgres (DATABASE_URL or local socket)
+```
+
+Work branch for the current effort: `claude/project-thread-kbhxcd`. One PR per milestone.
