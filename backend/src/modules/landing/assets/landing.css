@@ -47,6 +47,21 @@ html[lang=ar] .lp,html[lang=ar] .lp h1,html[lang=ar] .lp h2,html[lang=ar] .lp h3
 .lp-hero-centered .lp-hero-text,.lp-hero-problem .lp-hero-text,.lp-hero-offer .lp-hero-text,.lp-hero-video .lp-hero-text,.lp-hero-showcase .lp-hero-text{max-width:860px;margin-inline:auto}
 .lp-hero-centered .lp-ctas,.lp-hero-problem .lp-ctas,.lp-hero-offer .lp-ctas,.lp-hero-video .lp-ctas,.lp-hero-showcase .lp-ctas,.lp-hero-centered .lp-points,.lp-hero-problem .lp-points,.lp-hero-offer .lp-points,.lp-hero-showcase .lp-points,.lp-hero-video .lp-points{justify-content:center}
 @media(min-width:900px){.lp-hero-split{grid-template-columns:1.05fr .95fr;text-align:start}}
+/* split hero visual without a photo: the journey as a numbered card stack */
+.lp-journey{margin:0;background:var(--lp-surf);border:1px solid var(--lp-line);border-radius:calc(var(--lp-r) * 1.4);padding:clamp(1.25rem,3vw,2rem);box-shadow:var(--shadow-l);text-align:start;position:relative;overflow:hidden}
+.lp-journey::before{content:"";position:absolute;inset-inline:0;top:0;height:4px;background:var(--grad)}
+.lp-journey figcaption{margin-bottom:1rem}
+.lp-journey ol{list-style:none;margin:0;padding:0;display:grid;gap:.75rem;counter-reset:j}
+.lp-journey li{display:flex;gap:1rem;align-items:center;padding:.9rem 1rem;border:1px solid var(--lp-line);border-radius:var(--lp-r);background:var(--lp-bg);position:relative}
+.lp-journey li+li::before{content:"";position:absolute;inset-inline-start:2.05rem;top:-.8rem;height:.8rem;border-inline-start:2px dashed color-mix(in srgb,var(--lp-acc) 45%,transparent)}
+.lp-journey li:last-child{background:var(--grad);border-color:transparent;color:#fff}
+.lp-journey li:last-child small{color:rgba(255,255,255,.82)}
+.lp-journey li:last-child .lp-journey-n{background:rgba(255,255,255,.16);color:#fff}
+.lp-journey-n{flex:none;display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:10px;background:color-mix(in srgb,var(--lp-acc) 12%,transparent);color:var(--lp-acc);font-size:.8rem;font-weight:600}
+.lp-journey strong{display:block;font-size:1rem}
+.lp-journey small{display:block;color:var(--lp-ink2);font-size:.86rem;margin-top:.15rem}
+@media(prefers-reduced-motion:no-preference){.lp-anim .lp-journey li{animation:lpj .6s both}.lp-anim .lp-journey li:nth-child(2){animation-delay:.12s}.lp-anim .lp-journey li:nth-child(3){animation-delay:.24s}.lp-anim .lp-journey li:nth-child(4){animation-delay:.36s}.lp-anim .lp-journey li:nth-child(5){animation-delay:.48s}}
+@keyframes lpj{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .lp-hero-media img,.lp-hero-media video{width:100%;height:auto;border-radius:var(--lp-r);box-shadow:var(--shadow-l)}
 .lp-hero-problem .lp-hero-problem{font-family:var(--mono);color:var(--lp-acc);font-size:.9rem}
 .lp-badge{display:inline-block;background:var(--gold);color:#fff;font-family:var(--mono);font-size:.75rem;padding:.3rem .8rem;border-radius:999px}
@@ -60,6 +75,10 @@ html[lang=ar] .lp,html[lang=ar] .lp h1,html[lang=ar] .lp h2,html[lang=ar] .lp h3
 .lp-grid{display:grid;gap:1.25rem}
 @media(min-width:720px){.lp-grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1000px){.lp-grid.lp-grid,.lp-cards{grid-template-columns:repeat(3,1fr)}.lp-list{grid-template-columns:1fr 1fr}}
+/* balanced grids: 4 cards sit as 4 (or 2x2), never 3 + 1 orphan */
+@media(min-width:1000px){.lp-grid.lp-grid:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1180px){.lp-grid.lp-grid:not(.lp-list):has(>:nth-child(4):last-child){grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1000px){.lp-grid.lp-grid:not(.lp-list):has(>:nth-child(2):last-child){grid-template-columns:repeat(2,1fr)}}
 .lp-item{background:var(--lp-surf);border:1px solid var(--lp-line);border-radius:var(--lp-r);padding:1.5rem}
 .lp-rail{gap:0;border-block:1px solid var(--lp-line)}.lp-rail .lp-item{background:none;border:0;border-inline-start:1px solid var(--lp-line);border-radius:0}
 .lp-list .lp-item{background:none;border:0;border-bottom:1px solid var(--lp-line);border-radius:0;padding-inline:0}

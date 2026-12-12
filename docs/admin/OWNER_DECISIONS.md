@@ -85,6 +85,8 @@ Status: **Done** = implemented, tested and merged. **Owner** = an action only th
 | 6.13 | Widen Claude's MCP permissions to everything, except finance: payments and commissions stay read-only. | Migration 013 (D-23). Also kept with people for security: users and API tokens, approving knowledge facts, and secret settings | Done |
 | 6.14 | Fix the MCP link on the settings page: the copied link was wrong. | Link built on `SITE_URL` (`https://nx.sa/mcp/<token>`) from a key pasted in the browser; new keys show a ready link | Done |
 | 6.15 | Generate the Claude key from the MCP settings page and show the correct ready link. | One-click connector key (shown once with `https://nx.sa/mcp/<key>`, hashed, rotate, revoke) | Done |
+| 6.16 | Content and design made through MCP must reach the highest creative standard and full SEO, AEO and GEO compliance (2026-12-12). | Copy follows `COPYWRITING_STANDARDS` and `SEO_AEO_GEO_STANDARDS`; design gaps found while drafting `/affiliate` closed in code (split hero journey visual, balanced grids, campaign cards, bilingual proof fields) | Done |
+| 6.17 | Landing pages are standalone marketable campaigns, not copies of the site's service pages (2026-12-12). | Each page: one offer, one audience, one problem, built to sell and to be shared by affiliates; the knowledge base only supplies verified facts | Ongoing |
 
 ## 7. Owner actions still open
 

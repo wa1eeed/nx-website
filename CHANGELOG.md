@@ -11,6 +11,24 @@ are named here.
 
 ## [Unreleased]
 
+### Added
+- Hero `visual_steps` / `visual_title`: a split hero without a real image shows a numbered journey
+  card beside the text. The `/affiliate` hero uses it by default when set to `split`, built from the
+  live rules (visit, interest lock, confirmed payment, commission).
+- `/affiliate` "What you promote" lists the open campaigns in the page language as cards (title,
+  summary, link to `/landing/<slug>`, up to 6) once two or more are published; before that it stays a
+  short paragraph, never an empty heading.
+
+### Changed
+- Knowledge-sourced components (stats, case studies, integrations, testimonials ...) read the page
+  language field first (`label_en`, `summary_en`, `text_en` ...), so one bilingual entry serves both
+  languages and an English page never shows the Arabic label.
+- Balanced grids: 4 cards sit in one row of 4 (or 2 by 2), never 3 plus an orphan. Landing asset
+  version 8.
+
+### Fixed
+- A `split` or `showcase` hero with no image left an empty half; it now falls back to centered.
+
 ### Fixed
 - الإعدادات → ربط Claude copied an unusable link (`/mcp/<المفتاح>` with an Arabic placeholder, on
   the host the panel was opened from). It now builds the full link on the public site address

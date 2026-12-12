@@ -13,7 +13,13 @@ Rules
 - Use only the sections that serve the journey; no filler. Every section has a `purpose` (Spec §11).
 - The hero is the only H1 and must carry the value proposition and primary CTA above the fold.
 - Proof components take items as `{ "source": "<knowledge key>" }`; the text comes from the approved
-  entry. A page cannot publish with unapproved or missing proof.
+  entry. A page cannot publish with unapproved or missing proof. One bilingual entry may carry
+  per-language fields (`label` + `label_en`, `summary` + `summary_en`, `text` + `text_en`,
+  `as_of` + `as_of_en`): the page language field wins when present.
+- Hero `split` needs a visual. With no real image, give `visual_steps` (2 to 5 numbered steps, plus an
+  optional `visual_title`): they render as a typographic journey card, never a fake screenshot. A
+  `split` or `showcase` hero with no visual falls back to the centered layout (no empty column).
+- Grids balance themselves: 4 cards render as one row of 4 (or 2 by 2), never 3 plus an orphan.
 - Pricing shows only approved pricing entries. Offers with deadlines require a real `expires_at`.
 - Section `style`: background (canvas, surface, ink, brand, muted), align (start, center), spacing
   (sm, md, lg), hide_on (mobile | desktop).

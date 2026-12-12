@@ -34,7 +34,9 @@ const LANG = obj({
   extra_faq: { type: 'array', maxItems: 6, items: { type: 'object', required: ['q', 'a'], properties: { q: T(200, 4), a: T(800, 1) } } },
   sections: obj({
     hero: obj({ eyebrow: P('hero', 'eyebrow'), value_points: P('hero', 'value_points'), variant: { type: 'string', enum: REGISTRY.get('hero').variants },
-      register_label: T(60, 2), login_label: T(60, 2) }),
+      register_label: T(60, 2), login_label: T(60, 2),
+      visual_title: P('hero', 'visual_title'),
+      visual_steps: { ...P('hero', 'visual_steps'), description: 'Split hero visual: the referral journey as numbered steps. Default: the live journey (visit, interest lock, confirmed payment, commission).' } }),
     how: obj({ heading: T(140, 2), intro: P('how_it_works', 'intro'), steps: P('how_it_works', 'steps'), variant: { type: 'string', enum: REGISTRY.get('how_it_works').variants } }),
     rules: obj({ heading: T(140, 2), intro: P('features', 'intro') }, 'Rule cards come from live configuration; only the heading and intro change.'),
     promote: obj({ heading: T(140, 2), intro: T(400, 1) }),
@@ -115,6 +117,8 @@ const COPY = {
       ['lock', 'تثبيت الإحالة عند التسجيل', 'إذا سجّل العميل اهتمامه (نموذج أو محادثة مؤكدة) خلال المدة، تثبت الإحالة لك حتى إتمام الفرصة، حتى لو انتهت المدة بعدها.'],
       ['wallet', 'متى تنجح الإحالة', 'تنجح الإحالة بعد تسجيل دفعة مالية فعلية مؤكدة من العميل، وليس بمجرد التواصل أو طلب عرض سعر أو توقيع عقد.'],
       ['shield', 'تتبع عادل وشفاف', 'لا نحتسب النقرات الآلية أو المشبوهة أو الإحالة الذاتية، ونحتفظ بسجل كامل لكل قرار يخص إحالاتك.']],
+    journeyTitle: 'رحلة الإحالة', journey: (d) => [['زيارة عبر رابطك', `تُنسب لك ${d} يوما من أول زيارة`], ['العميل يسجّل اهتمامه', 'تُثبت الإحالة باسمك'], ['دفعة مؤكدة من العميل', 'هنا تنجح الإحالة'], ['عمولتك', 'على المبلغ المحصّل فعلا']],
+    open: 'افتح الحملة',
     promote: 'ماذا تسوّق', promoteIntro: (n) => n ? `حاليا ${n} صفحة هبوط متاحة للتسويق، وتظهر أي حملة جديدة في لوحتك تلقائيا فور نشرها.` : 'تظهر كل حملة جديدة في لوحتك تلقائيا فور نشرها.',
     portal: 'لوحة المسوق', portalItems: [
       ['layers', 'مكتبة التسويق', 'كل الحملات المتاحة في بطاقات، مع رابطك الخاص لكل صفحة ومعاينتها.'],
@@ -146,6 +150,8 @@ const COPY = {
       ['lock', 'Locked when the customer registers', 'If the customer registers interest (a form or a confirmed conversation) within the window, the referral is locked to you until the deal closes, even after the window ends.'],
       ['wallet', 'When a referral succeeds', 'A referral succeeds once an actual, confirmed payment from the customer is recorded, not at first contact, a quotation request or a signed contract.'],
       ['shield', 'Fair, transparent tracking', 'Automated or suspicious clicks and self-referrals are not counted, and every decision about your referrals is kept on record.']],
+    journeyTitle: 'The referral journey', journey: (d) => [['A visit through your link', `Credited to you for ${d} days from the first visit`], ['The client registers interest', 'The referral locks to you'], ['A confirmed payment', 'This is where the referral succeeds'], ['Your commission', 'On the amount actually collected']],
+    open: 'Open the campaign',
     promote: 'What you promote', promoteIntro: (n) => n ? `${n} landing pages are open to affiliates right now, and every new campaign appears in your dashboard as soon as it is published.` : 'Every new campaign appears in your dashboard as soon as it is published.',
     portal: 'Your affiliate dashboard', portalItems: [
       ['layers', 'Marketing library', 'Every open campaign as a card, with your personal link and a preview.'],
@@ -166,11 +172,37 @@ const COPY = {
 
 async function liveFacts() {
   const pol = (await query(`SELECT window_days FROM attribution_policies WHERE is_current`)).rows[0];
-  const pages = (await query(`SELECT published_snapshot->'affiliate' AS a FROM landing_pages WHERE status='published' AND visibility='public' AND (expires_at IS NULL OR expires_at > now())`)).rows;
+  const pages = (await query(`SELECT p.slug, p.lang, published_snapshot->'affiliate' AS a, published_snapshot->'card' AS card, published_snapshot->>'summary' AS summary,
+      (SELECT s->'props'->>'headline' FROM jsonb_array_elements(published_snapshot->'sections') s WHERE s->>'type'='hero' LIMIT 1) AS title,
+      extract(epoch FROM p.published_at) AS at, c.name_ar, c.name_en
+    FROM landing_pages p LEFT JOIN landing_categories c ON c.id=p.category_id
+    WHERE p.status='published' AND p.visibility='public' AND (p.expires_at IS NULL OR p.expires_at > now())`)).rows
+    .map(r => ({ ...r, at: Number(r.at) || 0, category: { ar: r.name_ar, en: r.name_en } }));
   const now = Date.now();
-  const open = pages.filter(p => { const a = p.a || {}; return a.enabled !== false && !(a.eligible_from && Date.parse(a.eligible_from) > now) && !(a.eligible_until && Date.parse(a.eligible_until) < now); }).length;
+  const isOpen = (p) => { const a = p.a || {}; return a.enabled !== false && !(a.eligible_from && Date.parse(a.eligible_from) > now) && !(a.eligible_until && Date.parse(a.eligible_until) < now); };
+  const open = pages.filter(isOpen).length;
+  // The newest open campaigns, shown as cards in the "promote" section (title and summary from the page card).
+  const campaigns = pages.filter(isOpen).sort((a, b) => (b.at || 0) - (a.at || 0))
+    .map(p => ({ slug: p.slug, lang: p.lang, category: p.category, title: (p.card && p.card.title) || p.title, text: (p.card && p.card.summary) || p.summary }))
+    .filter(x => x.title && x.text);
   const cats = (await query(`SELECT DISTINCT c.name_ar, c.name_en FROM landing_pages p JOIN landing_categories c ON c.id=p.category_id WHERE p.status='published' AND p.visibility='public'`)).rows;
-  return { days: pol ? pol.window_days : 90, open, cats };
+  return { days: pol ? pol.window_days : 90, open, cats, campaigns };
+}
+
+// "What you promote": cards of the open campaigns in this language (newest first, up to 6),
+// or a short paragraph when none is open yet. Never an empty heading.
+function promoteSection(L, c, o, f, fill) {
+  const heading = o.heading || c.promote;
+  const intro = o.intro ? fill(o.intro) : c.promoteIntro(f.open);
+  const mine = (f.campaigns || []).filter(x => x.lang === L).slice(0, 6);
+  if (mine.length >= 2) {
+    return { id: 'promote', type: 'use_cases', variant: 'cards', props: { heading, intro: intro.slice(0, 400), items: mine.map(x => ({
+      ...(x.category && x.category[L] ? { industry: String(x.category[L]).slice(0, 60) } : {}),
+      title: String(x.title).slice(0, 90), text: String(x.text).slice(0, 300), link: `/landing/${x.slug}` })) } };
+  }
+  return { id: 'promote', type: 'rich_text', variant: 'narrow', props: { heading, paragraphs: [intro,
+    ...(mine.length === 1 ? [`[${mine[0].title}](/landing/${mine[0].slug})`] : []),
+    ...(f.cats.length ? [f.cats.map(x => (L === 'en' ? x.name_en : x.name_ar)).filter(Boolean).join(' · ')] : [])] } };
 }
 
 function sections(L, c, ov, f) {
@@ -184,10 +216,12 @@ function sections(L, c, ov, f) {
   const faqDefault = c.faqItems(f.days).map(([q, a]) => ({ q, a }));
   const faqExtra = [...(o('faq').items || []), ...(ov.extra_faq || [])];
   const S = [
-    { id: 'hero', type: 'hero', variant: o('hero').variant || 'centered', props: keep({ eyebrow: o('hero').eyebrow, headline: ov.hero_headline || c.headline, subheadline: fill(ov.hero_subheadline || c.sub), value_points: o('hero').value_points, primary_cta: reg, secondary_cta: login }) },
+    { id: 'hero', type: 'hero', variant: o('hero').variant || 'centered', props: keep({ eyebrow: o('hero').eyebrow, headline: ov.hero_headline || c.headline, subheadline: fill(ov.hero_subheadline || c.sub), value_points: o('hero').value_points, primary_cta: reg, secondary_cta: login,
+      visual_title: o('hero').visual_title || c.journeyTitle,
+      visual_steps: o('hero').visual_steps || c.journey(f.days).map(([title, text]) => ({ title, text })) }) },
     { id: 'how', type: 'how_it_works', variant: o('how').variant || 'steps', props: keep({ heading: o('how').heading || c.how, intro: o('how').intro, steps: o('how').steps || c.steps.map(([title, text]) => ({ title, text })) }) },
     { id: 'rules', type: 'features', variant: 'grid', props: keep({ heading: o('rules').heading || c.rules, intro: o('rules').intro, items: c.rulesItems(f.days).map(([icon, title, text]) => ({ icon, title, text })) }) },
-    { id: 'promote', type: 'rich_text', variant: 'narrow', props: { heading: o('promote').heading || c.promote, paragraphs: [o('promote').intro ? fill(o('promote').intro) : c.promoteIntro(f.open), ...(f.cats.length ? [f.cats.map(x => (L === 'en' ? x.name_en : x.name_ar)).filter(Boolean).join(' · ')] : [])] } },
+    promoteSection(L, c, o('promote'), f, fill),
     { id: 'portal', type: 'benefits', variant: o('portal').variant || 'grid', props: keep({ heading: o('portal').heading || c.portal, intro: o('portal').intro, items: o('portal').items || c.portalItems.map(([icon, title, text]) => ({ icon, title, text })) }) },
     { id: 'commission', type: 'rich_text', variant: 'narrow', props: { heading: o('commission').heading || c.commission, paragraphs: [ov.commission_text || c.commissionDefault, ...(ov.payout_text ? [ov.payout_text] : []),
       L === 'en' ? `[${c.terms}](${base}/terms/)` : `[${c.terms}](/affiliate/terms/)`] } },
