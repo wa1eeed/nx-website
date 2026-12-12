@@ -128,3 +128,20 @@ test('MCP manages non-secret settings with audit; finance stays read-only', asyn
   const denied = await mcp('tools/call', { name: 'confirm_payment', arguments: { payment: 1 } });
   assert.ok(denied.error || denied.result.isError, 'finance write is refused');
 });
+
+test('Claude connector keys: created from the panel, shown once with the nx.sa link, hashed, revocable', async () => {
+  const k = await admin('POST', '/mcp/connector-keys', { name: 'Claude owner' });
+  assert.equal(k.status, 200);
+  assert.match(k.json.connector_url, /^https:\/\/nx\.sa\/mcp\/nxh_[\w-]+$/);
+  const path = new URL(k.json.connector_url).pathname;
+  const list = await fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) }).then(r => r.json());
+  assert.ok(list.result.tools.some(t => t.name === 'update_affiliate_page'), 'the link works as a connector URL');
+  const keys = await admin('GET', '/mcp/connector-keys');
+  assert.equal(keys.json.mcp_url, 'https://nx.sa/mcp');
+  assert.ok(keys.json.items.some(x => x.name === 'Claude owner' && x.active));
+  assert.doesNotMatch(JSON.stringify(keys.json), /nxh_|token_hash/, 'keys are never listed');
+  const rot = await admin('POST', '/mcp/connector-keys', { name: 'rotated', revoke_others: true });
+  assert.equal(rot.status, 200);
+  const after = await fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) });
+  assert.equal(after.status, 403, 'rotation revokes the previous key');
+});

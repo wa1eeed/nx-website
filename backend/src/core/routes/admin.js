@@ -65,7 +65,10 @@ router.use(asyncH(async (req, _res, next) => {
   next();
 }));
 router.post('/auth/logout', asyncH(async (req, res) => { await users.logout(req.cookies[COOKIE]); res.clearCookie(COOKIE, { path: '/' }); res.json({ ok: true }); }));
-router.get('/auth/me', asyncH(async (req, res) => res.json({ ok: true, user: { id: req.actor.userId, email: req.actor.label, roles: req.actor.roles, permissions: [...req.actor.permissions],
+// public origin of the site (SITE_URL), so links shown in the panel are right even when the
+// panel is opened on the Hub's own host (api.nx.sa)
+const publicSite = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
+router.get('/auth/me', asyncH(async (req, res) => res.json({ ok: true, site_url: publicSite(), mcp_url: `${publicSite()}/mcp`, user: { id: req.actor.userId, email: req.actor.label, roles: req.actor.roles, permissions: [...req.actor.permissions],
   mfa: { ...(await users.mfaStatus(req.actor.userId)), enrol_required: !!req.mfaEnrolRequired } } })));
 
 // own account (every signed-in user): password, sessions, two-factor
@@ -123,6 +126,8 @@ router.post('/tokens', A(async (a, r) => {
 }));
 
 router.get('/api-tokens', A((a) => users.listTokens(a)));
+router.get('/mcp/connector-keys', A((a) => users.connectorKeys(a)));
+router.post('/mcp/connector-keys', A((a, r) => users.createConnectorKey(a, r.body || {})));
 router.post('/tokens/:id/revoke', A((a, r) => users.revokeToken(a, r.params.id)));
 
 // overview (dashboard home)
