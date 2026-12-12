@@ -1,0 +1,62 @@
+'use strict';
+/* M8: the static site's own forms and ?ref= capture go to the Hub (same origin),
+ * replacing the legacy api.nx.sa calls (D-14, D-15). */
+const H = require('./helpers');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+let pool, server, base;
+const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
+function client() {
+  const jar = {};
+  const cookie = () => Object.entries(jar).map(([k, v]) => `${k}=${v}`).join('; ');
+  const take = (r) => { for (const c of r.headers.getSetCookie()) { const kv = c.split(';')[0]; const i = kv.indexOf('='); const v = kv.slice(i + 1); if (v) jar[kv.slice(0, i)] = v; else delete jar[kv.slice(0, i)]; } return r; };
+  const post = async (p, b) => { const r = take(await fetch(base + p, { method: 'POST', headers: { 'user-agent': UA, 'content-type': 'application/json', accept: 'application/json', 'sec-fetch-site': 'same-origin', cookie: cookie() }, body: JSON.stringify(b) }));
+    const text = await r.text(); let json = null; try { json = JSON.parse(text); } catch (_) {} return { status: r.status, json, text }; };
+  return { post };
+}
+async function affiliate(code) {
+  const p = (await pool.query(`INSERT INTO affiliate_profiles(display_name, status) VALUES ($1,'active') RETURNING id`, [code])).rows[0];
+  await pool.query(`INSERT INTO affiliate_codes(profile_id, code) VALUES ($1,$2)`, [p.id, code]);
+  return Number(p.id);
+}
+test.before(async () => {
+  await H.createDb();
+  const { migrate } = require('../src/db/migrate');
+  ({ pool } = require('../src/db/pool'));
+  await migrate(pool, { log: () => {} });
+  require('../src/services/mailer').send = async () => ({ ok: true });
+  server = require('../src/app').listen(0);
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+test.after(async () => { server.close(); await pool.end(); await H.dropDb(); });
+
+test('site form is seeded and records a lead from any site page', async () => {
+  const f = (await pool.query(`SELECT key, status FROM forms WHERE key='site-request'`)).rows[0];
+  assert.equal(f.status, 'active');
+  const r = await client().post('/landing/_form/site-request', { name: 'شركة', email: 'site@corp.example', company: 'Corp', interest: 'launch', message: 'نحتاج متجر', site_form: 'contact', _path: '/ar/contact/', _lang: 'ar' });
+  assert.equal(r.status, 200, r.text);
+  const l = (await pool.query(`SELECT name, company, interest, affiliate_profile_id FROM hub_leads WHERE email='site@corp.example'`)).rows[0];
+  assert.equal(l.company, 'Corp'); assert.equal(l.interest, 'launch'); assert.equal(l.affiliate_profile_id, null, 'no touch, no affiliate');
+});
+
+test('?ref= on a static site page is a first valid touch; the site lead is locked to that marketer', async () => {
+  const id = await affiliate('NX-S7001');
+  const v = client();
+  assert.equal((await v.post('/t/e', { type: 'page_view', path: '/ar/services/launch/', query: 'ref=NX-S7001&utm_source=x', referrer: '' })).status, 204);
+  const r = await v.post('/landing/_form/site-request', { name: 'عميل محال', phone: '0551234567', site_form: 'product', _path: '/ar/services/launch/', _lang: 'ar' });
+  assert.equal(r.status, 200, r.text);
+  const l = (await pool.query(`SELECT id, affiliate_profile_id FROM hub_leads WHERE phone LIKE '%551234567'`)).rows[0];
+  assert.equal(Number(l.affiliate_profile_id), id);
+  assert.ok((await pool.query('SELECT 1 FROM referrals WHERE lead_id=$1 AND profile_id=$2', [l.id, id])).rows[0], 'referral locked');
+});
+
+test('a code the visitor only types is kept for review and never attributes', async () => {
+  await affiliate('NX-S7002');
+  const r = await client().post('/landing/_form/site-request', { name: 'كتب كود', email: 'typed@corp.example', referral_code: 'NX-S7002', site_form: 'product', _path: '/ar/solutions/', _lang: 'ar' });
+  assert.equal(r.status, 200, r.text);
+  const l = (await pool.query(`SELECT id, affiliate_profile_id FROM hub_leads WHERE email='typed@corp.example'`)).rows[0];
+  assert.equal(l.affiliate_profile_id, null);
+  const sub = (await pool.query(`SELECT data FROM form_submissions WHERE data->>'email'='typed@corp.example'`)).rows[0];
+  assert.equal(sub.data.referral_code, 'NX-S7002', 'kept on the submission for sales to review');
+});

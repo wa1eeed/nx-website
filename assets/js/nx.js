@@ -8,21 +8,15 @@
     console.log('%cNX Solutions', 'font:700 22px/1.4 sans-serif;color:#205295', '\n  Built clean, compliant and fast — by hand.\n  Like what you see under the hood? hello@nx.sa');
   } catch (e) {}
 
-  // NX Partners — referral capture. Any nx.sa page carrying ?ref=CODE
-  //  (a) pings the affiliate backend to log the click + drop the first-party
-  //      (HttpOnly) attribution cookie, so the clean nx.sa/?ref= link is tracked;
-  //  (b) persists the code client-side — a JS-readable `.nx.sa` cookie + a
-  //      localStorage copy — so the contact form can attach it to the lead it
-  //      creates. The referral code carried on the lead is what attributes it to
-  //      a partner (NX has no online checkout — a submitted lead IS the conversion
-  //      event). Exposes window.NX.getRef() for nx-form.js and other scripts.
+  // Referral capture. Any nx.sa page carrying ?ref=CODE (or campaign parameters)
+  //  (a) sends one first-party beacon to the NX Business Hub (/t/e), which records the
+  //      visit and the marketer touch (90-day first valid touch) and sets its own
+  //      visitor cookie, so the clean nx.sa/?ref= link is tracked;
+  //  (b) keeps the code client-side so forms can show it (window.NX.getRef()).
+  //      The Hub never attributes a lead from that client copy alone.
   (function () {
     const KEEP_MS = 90 * 864e5;                       // client-side keep window
     const onNx = /(^|\.)nx\.sa$/i.test(location.hostname);
-    const apiBase = () => {
-      const meta = document.querySelector('meta[name="nx-api"]');
-      return (meta && meta.content ? meta.content : (onNx ? 'https://api.nx.sa' : '')).replace(/\/$/, '');
-    };
     const readCookie = (name) => {
       const m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
       return m ? decodeURIComponent(m[1]) : '';
@@ -51,8 +45,13 @@
       const ref = m ? decodeURIComponent(m[1]) : '';
       if (ref) {
         store(ref);
-        const api = apiBase();
-        if (api) fetch(api + '/track/click?ref=' + encodeURIComponent(ref), { credentials: 'include', mode: 'cors', keepalive: true }).catch(() => {});
+      }
+      // A visit that arrives with a marketer code or campaign parameters is recorded in
+      // the NX Business Hub (same origin, first-party). The Hub applies the 90-day
+      // first-valid-touch rule; plain visits send nothing.
+      if (/[?&](ref|utm_[a-z]+|gclid|fbclid|ttclid|msclkid|li_fat_id)=/.test(location.search)) {
+        fetch('/t/e', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'page_view', path: location.pathname, query: location.search.slice(1), referrer: document.referrer || '' }) }).catch(() => {});
       }
     } catch (e) {}
   })();

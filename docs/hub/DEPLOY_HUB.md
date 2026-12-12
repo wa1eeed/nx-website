@@ -63,6 +63,29 @@ from the two rewrite lists, otherwise the old pages keep answering. The old
 `/ar/affiliate/` and `/en/affiliate/` pages then get a 301 to `/affiliate/` and
 `/affiliate/en/`; deleting them is part of M8 and needs approval.
 
+Old affiliate URLs → new routes (M8, add with the Hub location, before the rewrites):
+
+```nginx
+location ~ ^/(ar|en)/affiliate/(admin|admin-login)(/.*)?$ { return 301 /admin/; }
+location ~ ^/ar/affiliate/portal(/.*)?$  { return 301 /affiliate/dashboard/; }
+location ~ ^/en/affiliate/portal(/.*)?$  { return 301 /affiliate/dashboard/?lang=en; }
+location ~ ^/ar/affiliate/(register|login|forgot|reset)/?$ { return 301 /affiliate/$1/$is_args$args; }
+location ~ ^/en/affiliate/(register|login|forgot|reset)/?$ { return 301 /affiliate/$1/?lang=en; }
+location ~ ^/ar/affiliate/?$ { return 301 /affiliate/$is_args$args; }
+location ~ ^/en/affiliate/?$ { return 301 /affiliate/en/$is_args$args; }
+```
+
+`$is_args$args` keeps `?ref=` and UTM parameters on the redirect. Site links were
+already moved to the new paths in M8, so these redirects only serve old bookmarks
+and shared links.
+
+**Site forms and referral capture (M8):** `assets/js/nx-form.js` now posts every
+site lead (contact wizard, product request) to `/landing/_form/site-request`
+(the form is seeded by migration 008 and editable in `/admin/#/forms`), next to
+the Zoho post. `assets/js/nx.js` sends one `/t/e` beacon when a page is opened
+with `?ref=` or campaign parameters. Both are same-origin, so they need the Hub
+location above; the legacy `api.nx.sa` API is no longer called by the site.
+
 The Hub sets its own security headers (CSP on `/admin`, `noindex` on admin and
 previews, caching on public pages). Session cookies are `HttpOnly`, `Secure`,
 `SameSite=Strict` on `nx.sa`.

@@ -13,7 +13,7 @@ acceptance scenario, `REV` = documented review, `STG` = staging verification).
 `Changed` (owner changed the requirement; the reason is in Notes).
 
 Automated tests live in `backend/test/hub-landing.test.js` (M1/M2) and `backend/test/hub-admin.test.js` (M2b, `AT-ADMIN`) and `backend/test/hub-tracking.test.js` (M3, `AT-TRK`), real PostgreSQL;
-each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 60/60 pass.
+each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 63/63 pass.
 
 Rule: no requirement is removed. A requirement that changes scope gets a note with the reason.
 
@@ -29,7 +29,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-00-04 | Keep existing site + blog and all their functions | ops | all | S29-20, S61-I8 | Planned | |
 | R-00-05 | Landing hub at `/landing`, pages at `/landing/{slug}` | landing | M2 | AT-LP-URL | Done | D-02/D-04 host decision |
 | R-00-06 | `landing.nx.sa` and `www.landing.nx.sa` redirect to main path | ops | M3 | S29-08 | Changed | Owner decision 2026-12-11 (D-14): no subdomains at all; everything under nx.sa paths. landing.nx.sa is not created, so no redirect is needed. Re-open if a subdomain is ever added. |
-| R-00-07 | Replace old `/affiliate` program fully, keep the public URL, support register/login/dashboard routes | affiliates | M5/M8 | AT-AFF (hub-affiliates.test.js) | Partial | M5: native /affiliate page, /affiliate/register, /login, /dashboard live in the Hub. Old static /ar/affiliate pages and the nginx switch are retired in M8 with approval. |
+| R-00-07 | Replace old `/affiliate` program fully, keep the public URL, support register/login/dashboard routes | affiliates | M5/M8 | AT-AFF, AT-SITE (hub-site.test.js) | Partial | M5: native /affiliate pages in the Hub. M8: all site links moved to /affiliate (90 links, /ar and /en), 301 map for old URLs written in DEPLOY_HUB.md (keeps ?ref and UTM), /affiliate added to sitemap.xml. Deleting the old static pages waits for the owner's answer. |
 | R-00-08 | Audit + migrate existing accounts, codes, referrals, balances before removing old implementation | migration | M8 | S61-I7 | Changed | Owner 2026-12-11 (D-15): no real legacy partner data exists, so nothing to migrate. M8 confirms the tables are empty/test-only, then retires the old code with approval. |
 | R-00-09 | Public sites, admin, affiliate portal, MCP, APIs share services/data/permissions | core | M1 | AT-AFF (hub-affiliates.test.js), AT-CORE-SHARED | Done | Admin, MCP and the affiliate portal all call the same affiliates/tracking/leads services and DB. |
 | R-00-10 | Affiliate code per approved affiliate; all eligible published pages auto-listed with personalised link; 90-day tracking; success only on actual qualifying payment; commission on collected amounts | affiliates | M5/M6 | AT-FIN (hub-finance.test.js), AT-AFF | Done | Success only on confirmed payment and commission on net collected amounts: M6. |
@@ -420,7 +420,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-33-01 | Inspect public page, registration, accounts, codes, DB, auth, commission rules, referral records, integrations | docs | M0 | REV | Done | CURRENT_SYSTEM_AUDIT.md §11 |
 | R-33-02 | Replace with native Hub affiliate system | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Hub affiliate module (affiliate_profiles, codes, status history, terms, portal). |
 | R-33-03 | Keep public URL `/affiliate`, redesign page + registration | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Public page at /affiliate (ar) and /affiliate/en, plus terms. Goes live when nginx routes /affiliate to the Hub (DEPLOY_HUB.md, needs approval). |
-| R-33-04 | No deletion of history, accounts, referrals, dues without safe migration; keep active codes/links working | migration | M8 | S61-I7 | Planned | |
+| R-33-04 | No deletion of history, accounts, referrals, dues without safe migration; keep active codes/links working | migration | M8 | AT-SITE (hub-site.test.js) | Partial | No real legacy data (D-15). Site forms and ?ref= capture now go to the Hub (/landing/_form/site-request, /t/e), so old links keep attributing after cut-over. Old table drop waits for approval. |
 | R-33-05 | DB migration + backup + rollback plan before removing old implementation | migration | M8 | S61-I7 | Partial | plan written |
 
 ### §34 Public affiliate page

@@ -359,39 +359,27 @@
     const m = location.search.match(/[?&]ref=([^&]+)/);
     return m ? decodeURIComponent(m[1]) : '';
   }
-  function apiBase() {
-    const meta = document.querySelector('meta[name="nx-api"]');
-    return (meta && meta.content ? meta.content : (/(^|\.)nx\.sa$/i.test(location.hostname) ? 'https://api.nx.sa' : '')).replace(/\/$/, '');
-  }
-  // Best-effort beacon → the NX Partners backend, whose Requests queue is the admin
-  // console. Records the lead against the partner when a code is present (the
-  // backend also cross-checks its own first-party cookie). `direct: true` opts a
-  // form into sending unreferred leads as well; both site forms set it, so the team
-  // works one inbox and an unreferred lead is simply tagged "direct".
-  // Note this means the backend stores contact details for every site lead, not
-  // only affiliate ones — retention there is governed like any other lead store.
+  // Records every site lead in the NX Business Hub (same origin, nx.sa/landing/_form/…),
+  // next to the Zoho Web-to-Lead post. The Hub attributes the lead to a marketer from
+  // its own first-party visit record (90-day first valid touch, set when the visitor
+  // arrived with ?ref=); a code the visitor merely remembers or types is kept on the
+  // lead for sales to review and never attributes on its own.
+  const HUB_FORM = '/landing/_form/site-request';
   function sendLead(data) {
     try {
-      const ref = data.ref || '';
-      const api = apiBase();
-      if (!api) return;
-      if (!ref && !data.direct) return;
-      fetch(api + '/track/lead', {
-        method: 'POST', credentials: 'include', mode: 'cors', keepalive: true,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ref: ref,
-          // This form never asks for a code — whatever it has was recalled from the
-          // browser, which on its own proves nothing about today's visit.
-          ref_source: data.ref_source || 'stored',
-          direct: !!data.direct, name: data.name || '', email: data.email || '',
-          phone: data.phone || '', company: data.company || '', service: data.service || '',
-          note: data.note || '', meta: data.meta || {},
-          source_page: data.source_page || location.pathname,
-        }),
-      }).catch(() => {});
+      const meta = data.meta || {};
+      const extra = Object.keys(meta).filter((k) => meta[k] && k !== 'form').map((k) => k + ': ' + meta[k]).join('\n');
+      const body = {
+        name: data.name || '', email: data.email || '', phone: data.phone || '', company: data.company || '',
+        interest: data.service || meta.product || '', message: [data.note || '', extra].filter(Boolean).join('\n\n').slice(0, 4000),
+        site_form: meta.form || 'contact', referral_code: data.ref_source === 'typed' ? (data.ref || '') : '',
+        _path: location.pathname + location.search, _lang: document.documentElement.lang === 'en' ? 'en' : 'ar',
+      };
+      fetch(HUB_FORM, { method: 'POST', credentials: 'same-origin', keepalive: true,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
     } catch (e) {}
   }
+
 
   // ---------- form renderer ----------
   function render(host) {
@@ -764,8 +752,8 @@
   // Other forms on the site (e.g. the plate-platform request) reuse the exact same
   // two destinations rather than re-declaring the Zoho credentials and field map:
   //   toZoho()     → Zoho CRM web-to-lead, via the hidden-iframe POST
-  //   toPartners() → the NX Partners backend, which records the request for the
-  //                  admin queue and attributes it when a referral code is present
+  //   toPartners() → the NX Business Hub (/landing/_form/site-request): the lead lands
+  //                  in /admin → Leads and is attributed from the Hub's own visit record
   // `details` is the only free-text field Zoho takes, so callers put their own
   // context there; enrich() adds the UTM/source/referral envelope for them.
   window.NXLead = {
