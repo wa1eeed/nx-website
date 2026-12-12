@@ -72,11 +72,14 @@ Status: **Done** = implemented, tested and merged. **Owner** = an action only th
 |---|---|---|---|
 | 6.1 | All landing pages and the affiliate page comply with SEO, AEO and GEO. | Canonical, hreflang with x-default, Open Graph with default image, JSON-LD, sitemaps, `llms.txt`, AI crawler policy (PR #5) | Done |
 | 6.2 | Re-read every instruction in the conversation and verify each is applied precisely. | This document; gaps found and closed in PR #5 and the security PR | Done |
-| 6.3 | Professional, detailed English documentation; choose between merging with the site docs or a dedicated folder. | Dedicated Hub folder `docs/hub/` with an index, plus repository-wide `README`, `CHANGELOG`, `CONTRIBUTING`, `SECURITY` at the root. See [README.md](README.md) | Done |
+| 6.3 | Professional, detailed English documentation; choose between merging with the site docs or a dedicated folder. | Dedicated control-panel folder `docs/admin/` with an index, plus repository-wide `README`, `CHANGELOG`, `CONTRIBUTING`, `SECURITY` at the root. See [README.md](README.md) | Done |
 | 6.4 | Include all conventional documentation files (README, CHANGELOG, and the rest), the MCP documentation and the owner's instructions in full. | Root files, [MCP_SERVER.md](MCP_SERVER.md), this document | Done |
 | 6.5 | Documentation is updated continuously and in sync with every development, change or update, without gaps. | Rule in `CLAUDE.md` and `CONTRIBUTING.md`, PR template checklist, generated references, `docs-sync` test | Done |
 | 6.6 | Protect the panel against cyber attacks, apply the essential platform security standards, and document them. | Lockout, two-factor, recovery codes, idle timeout, password policy, headers, SVG screening, dependency audit; [SECURITY_AND_PERMISSIONS.md](SECURITY_AND_PERMISSIONS.md) | Done |
 | 6.7 | Confirm every instruction since the start was applied, then publish. | Verification table in the final report of the security and documentation PR | Done |
+| 6.8 | Name the documentation folder `docs/admin` (not `docs/hub`). | Folder renamed, every link and the generator updated (D-22) | Done |
+| 6.9 | `/admin` will become the control panel for the **whole** site. After the landing pages and the affiliate program are proven, the static pages and the rest of nx.sa are connected to the same panel step by step. | Recorded as D-22 in the plan, the roadmap and the docs index; design new work so site content can move into the panel later | Recorded (roadmap) |
+| 6.10 | Correct any documentation that this decision makes out of date. | Index, architecture, plan, roadmap and changelog wording updated | Done |
 
 ## 7. Owner actions still open
 

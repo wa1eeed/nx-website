@@ -1,15 +1,17 @@
-# NX Business Hub documentation
+# nx.sa control panel documentation (NX Business Hub)
 
 The NX Business Hub is the backend and control panel of **nx.sa**. It runs the marketing
 landing pages (Campaign Engine), tracking and attribution, lead capture, the affiliate
 program, payments and commissions, analytics, and an MCP server through which Claude writes
 and manages content. It is one Express + PostgreSQL 16 modular monolith in [`backend/`](../../backend).
 
-**Why "Hub":** *NX Business Hub* is the name the binding specification gives to the whole
-platform behind nx.sa. This folder (`docs/hub/`) therefore documents everything that is not the
-static website or the blog: the control panel (`/admin`), the landing pages (`/landing`), the
-affiliate program (`/affiliate`), tracking, leads, payments, commissions and the MCP server. The
-code lives in `backend/`.
+**Naming and scope:** *NX Business Hub* is the name the binding specification gives to the
+platform; this folder is `docs/admin/` because the platform is, first of all, the nx.sa control
+panel (owner decision D-22). Today it runs the control panel (`/admin`), the landing pages
+(`/landing`), the affiliate program (`/affiliate`), tracking, leads, payments, commissions and the
+MCP server. **Roadmap:** once the landing pages and the affiliate program are proven in
+production, the static site pages and the rest of nx.sa will be brought under the same panel step
+by step, so `/admin` becomes the control panel for the whole site. The code lives in `backend/`.
 
 | Public path | What |
 |---|---|

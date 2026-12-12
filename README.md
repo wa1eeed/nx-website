@@ -29,8 +29,8 @@ cd backend && npm test                                          # full test suit
 
 | Topic | Where |
 |---|---|
-| **NX Business Hub** (architecture, configuration, MCP, security, operations, decisions) | [`docs/hub/README.md`](docs/hub/README.md) |
-| Hub binding specification | [`docs/hub/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md`](docs/hub/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md) |
+| **Control panel — NX Business Hub** (architecture, configuration, MCP, security, operations, decisions) | [`docs/admin/README.md`](docs/admin/README.md) |
+| Hub binding specification | [`docs/admin/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md`](docs/admin/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md) |
 | Website (design system, bilingual rules, integrations, SEO) | [`docs/PROJECT.md`](docs/PROJECT.md) |
 | Website deployment, caching, nginx | [`docs/DEPLOY.md`](docs/DEPLOY.md) |
 | NX Blog | [`blog/README.md`](blog/README.md) |

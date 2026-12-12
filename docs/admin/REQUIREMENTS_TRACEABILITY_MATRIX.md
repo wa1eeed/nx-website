@@ -39,7 +39,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-00-14 | Mock data / cosmetic UIs are not delivery | all | all | REV | Done | Every screen calls real services with DB, permissions and audit; tests run against real PostgreSQL |
 | R-00-15 | No AI API for programmable functions | all | all | REV | Done | No AI provider SDK or key in the Hub; rendering, attribution, commissions and analytics are code |
 | R-00-16 | No data deletion, production deploy, DNS change, or real money operation without authorisation | ops | all | REV | Done | Nothing merged, deployed or deleted without the owner; legacy deletion and cut-over await approval |
-| R-00-17 | Final report: features, decisions, DB, migration, admin, affiliate portal, MCP, attribution rules, payment/commission workflow, tests, security, configuration, limitations, future readiness | docs | M9 | REV | Done | docs/hub/FINAL_REPORT.md |
+| R-00-17 | Final report: features, decisions, DB, migration, admin, affiliate portal, MCP, attribution rules, payment/commission workflow, tests, security, configuration, limitations, future readiness | docs | M9 | REV | Done | docs/admin/FINAL_REPORT.md |
 | R-00-18 | Spec kept as permanent reference and referenced in CLAUDE.md | docs | M0 | REV | Done | |
 
 ## Part I — Campaign Engine
@@ -345,7 +345,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-26-01 | Docs: LANDING_PAGE_ARCHITECTURE, _COMPONENTS, _DESIGN_SYSTEM, MARKETING_PLAYBOOK, CAMPAIGN_STRATEGY_STANDARDS, COPYWRITING_STANDARDS, ART_DIRECTION_STANDARDS, CRO_STANDARDS, SALES_FUNNEL_STANDARDS, SEO_AEO_GEO_STANDARDS, SOCIAL_SHARING_STANDARDS, CAMPAIGN_ANALYTICS, MCP_LANDING_TOOLS, LANDING_PAGE_QUALITY_CHECKLIST, LANDING_PAGE_PUBLISHING_WORKFLOW | docs | M2 | REV | Done | `docs/hub/standards/` |
+| R-26-01 | Docs: LANDING_PAGE_ARCHITECTURE, _COMPONENTS, _DESIGN_SYSTEM, MARKETING_PLAYBOOK, CAMPAIGN_STRATEGY_STANDARDS, COPYWRITING_STANDARDS, ART_DIRECTION_STANDARDS, CRO_STANDARDS, SALES_FUNNEL_STANDARDS, SEO_AEO_GEO_STANDARDS, SOCIAL_SHARING_STANDARDS, CAMPAIGN_ANALYTICS, MCP_LANDING_TOOLS, LANDING_PAGE_QUALITY_CHECKLIST, LANDING_PAGE_PUBLISHING_WORKFLOW | docs | M2 | REV | Done | `docs/admin/standards/` |
 | R-26-02 | CLAUDE.md references them | docs | M2 | REV | Done | |
 | R-26-03 | MCP resources + prompts serve them | mcp | M2 | AT-MCP-RES | Done | |
 | R-26-04 | Versioned standards, updatable without system changes | mcp | M2 | AT-MCP-RES | Done | |
@@ -361,7 +361,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-27-05 | AI not needed to serve pages; AI for content/config/analysis only | landing | M2 | REV | Done | |
 | R-27-06 | No unnecessary AI provider costs or lock-in | all | all | REV | Done | No AI provider at runtime; MCP is client-agnostic |
 | R-27-07 | Owner addition 2026-12-12: control panel protected by the essential cyber-security controls (lockout, two-factor, idle timeout, password policy, secure headers, upload screening, dependency audit) and documented | core | M10 | AT-SEC (hub-security.test.js) | Done | SECURITY_AND_PERMISSIONS.md; OWNER_DECISIONS.md 6.6 |
-| R-27-08 | Owner addition 2026-12-12: professional English documentation (README, CHANGELOG, CONTRIBUTING, SECURITY, configuration, MCP, operations, owner decisions) kept in sync with every change | docs | M10 | AT-DOCS (docs-sync.test.js) | Done | docs/hub/README.md index; generated references; OWNER_DECISIONS.md 6.3–6.5 |
+| R-27-08 | Owner addition 2026-12-12: professional English documentation (README, CHANGELOG, CONTRIBUTING, SECURITY, configuration, MCP, operations, owner decisions) kept in sync with every change | docs | M10 | AT-DOCS (docs-sync.test.js) | Done | docs/admin/README.md index; generated references; OWNER_DECISIONS.md 6.3–6.5 |
 
 ### §28–§30 Roadmap, acceptance, execution
 
@@ -675,7 +675,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-59-01 | NX_BUSINESS_HUB_ARCHITECTURE, BUSINESS_MODULES_ROADMAP, ADMIN_PORTAL_ARCHITECTURE, AFFILIATE_PROGRAM_ARCHITECTURE, AFFILIATE_PORTAL, AFFILIATE_ATTRIBUTION_RULES, AFFILIATE_COMMISSION_RULES, AFFILIATE_FINANCIAL_LEDGER, TRACKING_ENGINE, TRACKING_PARAMETER_STANDARDS, LEAD_MANAGEMENT, PAYMENT_RECORDS, CONVERSION_ENGINE, NOTIFICATION_ENGINE, DOMAIN_EVENTS, SECURITY_AND_PERMISSIONS, FUTURE_CUSTOMER_PORTAL, DATA_MIGRATION_PLAN, REQUIREMENTS_TRACEABILITY_MATRIX | docs | M1–M8 | REV | Done | All §59 documents in docs/hub/ |
+| R-59-01 | NX_BUSINESS_HUB_ARCHITECTURE, BUSINESS_MODULES_ROADMAP, ADMIN_PORTAL_ARCHITECTURE, AFFILIATE_PROGRAM_ARCHITECTURE, AFFILIATE_PORTAL, AFFILIATE_ATTRIBUTION_RULES, AFFILIATE_COMMISSION_RULES, AFFILIATE_FINANCIAL_LEDGER, TRACKING_ENGINE, TRACKING_PARAMETER_STANDARDS, LEAD_MANAGEMENT, PAYMENT_RECORDS, CONVERSION_ENGINE, NOTIFICATION_ENGINE, DOMAIN_EVENTS, SECURITY_AND_PERMISSIONS, FUTURE_CUSTOMER_PORTAL, DATA_MIGRATION_PLAN, REQUIREMENTS_TRACEABILITY_MATRIX | docs | M1–M8 | REV | Done | All §59 documents in docs/admin/ |
 | R-59-02 | CLAUDE.md + MCP resources/prompts for rules | docs, mcp | M2 | AT-MCP-RES | Partial | CLAUDE.md + MCP resources/prompts for standards done |
 | R-59-03 | Business rules documented: 90-day window, first valid touch, lead lock, success conditions, confirmed payment, commission eligibility, refunds/reversals, duplicates, finance permissions | docs | M3–M6 | REV | Done | AFFILIATE_ATTRIBUTION_RULES.md, AFFILIATE_COMMISSION_RULES.md, AFFILIATE_FINANCIAL_LEDGER.md, PAYMENT_RECORDS.md |
 | R-59-04 | Rules enforced in backend code, not only in AI instructions | core | M3–M6 | AT-* | Done | Enforced in services and DB triggers; covered by hub-tracking, hub-leads, hub-finance, hub-acceptance |

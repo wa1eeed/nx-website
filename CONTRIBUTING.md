@@ -6,9 +6,9 @@ follow [`CLAUDE.md`](CLAUDE.md).
 ## Before you start
 
 - Read the area's documentation: the website in [`docs/PROJECT.md`](docs/PROJECT.md), the Hub in
-  [`docs/hub/README.md`](docs/hub/README.md), the blog in [`blog/README.md`](blog/README.md).
+  [`docs/admin/README.md`](docs/admin/README.md), the blog in [`blog/README.md`](blog/README.md).
 - Hub work is bound by the specification
-  [`docs/hub/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md`](docs/hub/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md).
+  [`docs/admin/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md`](docs/admin/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md).
   Do not drop, shrink or reinterpret a requirement without recording why in the traceability
   matrix and telling the owner.
 
@@ -48,13 +48,13 @@ documentation is not complete.
 | You changed | Update in the same pull request |
 |---|---|
 | Anything user-visible or behavioural | [`CHANGELOG.md`](CHANGELOG.md), Unreleased section |
-| An HTTP route, an MCP tool or the schema | `npm run docs` (regenerates `docs/hub/reference/`) |
-| An environment variable or a panel setting | [`docs/hub/CONFIGURATION.md`](docs/hub/CONFIGURATION.md) |
-| A security control | [`docs/hub/SECURITY_AND_PERMISSIONS.md`](docs/hub/SECURITY_AND_PERMISSIONS.md) |
-| A module's business rules | that module's document in `docs/hub/` |
-| A requirement's status | [`docs/hub/REQUIREMENTS_TRACEABILITY_MATRIX.md`](docs/hub/REQUIREMENTS_TRACEABILITY_MATRIX.md) |
-| An owner instruction or decision | [`docs/hub/OWNER_DECISIONS.md`](docs/hub/OWNER_DECISIONS.md) |
-| Deployment or recovery | [`docs/hub/OPERATIONS_RUNBOOK.md`](docs/hub/OPERATIONS_RUNBOOK.md) |
+| An HTTP route, an MCP tool or the schema | `npm run docs` (regenerates `docs/admin/reference/`) |
+| An environment variable or a panel setting | [`docs/admin/CONFIGURATION.md`](docs/admin/CONFIGURATION.md) |
+| A security control | [`docs/admin/SECURITY_AND_PERMISSIONS.md`](docs/admin/SECURITY_AND_PERMISSIONS.md) |
+| A module's business rules | that module's document in `docs/admin/` |
+| A requirement's status | [`docs/admin/REQUIREMENTS_TRACEABILITY_MATRIX.md`](docs/admin/REQUIREMENTS_TRACEABILITY_MATRIX.md) |
+| An owner instruction or decision | [`docs/admin/OWNER_DECISIONS.md`](docs/admin/OWNER_DECISIONS.md) |
+| Deployment or recovery | [`docs/admin/OPERATIONS_RUNBOOK.md`](docs/admin/OPERATIONS_RUNBOOK.md) |
 
 `backend/test/docs-sync.test.js` fails the build when the generated references, the
 environment variable list or the changelog fall behind the code.

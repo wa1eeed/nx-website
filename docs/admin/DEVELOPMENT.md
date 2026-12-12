@@ -42,7 +42,7 @@ backend/
     db/                    pool, migrate.js, migrations/NNN_*.sql, hub-cli.js
     lib/                   small shared helpers (auth, money, http errors)
   standards/               the 15 permanent marketing standards (served over MCP)
-  scripts/gen-docs.js      generates docs/hub/reference/*
+  scripts/gen-docs.js      generates docs/admin/reference/*
   test/                    node:test suites against a real PostgreSQL
 ```
 
@@ -76,10 +76,10 @@ update, in the same pull request, without gaps.
 | You changed | Update |
 |---|---|
 | Anything user-visible or behavioural | `CHANGELOG.md` (Unreleased section) |
-| An HTTP route, an MCP tool, or the schema | `cd backend && npm run docs` (regenerates `docs/hub/reference/`) |
+| An HTTP route, an MCP tool, or the schema | `cd backend && npm run docs` (regenerates `docs/admin/reference/`) |
 | An environment variable or a setting | [CONFIGURATION.md](CONFIGURATION.md) |
 | A security control | [SECURITY_AND_PERMISSIONS.md](SECURITY_AND_PERMISSIONS.md) |
-| A module's rules | that module's document in `docs/hub/` |
+| A module's rules | that module's document in `docs/admin/` |
 | A requirement's status | its row in [REQUIREMENTS_TRACEABILITY_MATRIX.md](REQUIREMENTS_TRACEABILITY_MATRIX.md) |
 | An owner decision or instruction | [OWNER_DECISIONS.md](OWNER_DECISIONS.md) |
 | Deployment or recovery steps | [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md), [DEPLOY_HUB.md](DEPLOY_HUB.md) |

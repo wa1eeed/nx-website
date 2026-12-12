@@ -14,6 +14,14 @@
 | Analytics, campaigns, outbound webhooks, pixels | `modules/analytics`, `campaigns`, `integrations` | M7 |
 | Legacy cut-over | site JS, links, `DEPLOY_HUB.md` | M8 |
 
+## Next phase: the whole site in `/admin` (D-22)
+
+After the landing pages and the affiliate program are proven in production, the static site pages
+(`/ar`, `/en`) and the rest of nx.sa are brought under the same control panel step by step, so
+`/admin` becomes the control panel for the whole site. The seams are already there: the site
+header and footer are rendered by the Hub (`core/site-shell.js`), pages are stored as versioned
+revisions, and SEO, sitemaps and `llms.txt` are generated from the database.
+
 ## Prepared, not built (Phase 2+)
 
 Each item below has a seam in the current design, so it can be added without rebuilding referral or commission logic (R-53-04).

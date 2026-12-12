@@ -1,5 +1,5 @@
 # Landing Page Architecture
-Version: 1.0 · Spec §04–§06, §21, §27 · Decisions D-02…D-05, D-11 in docs/hub/MASTER_IMPLEMENTATION_PLAN.md
+Version: 1.0 · Spec §04–§06, §21, §27 · Decisions D-02…D-05, D-11 in docs/admin/MASTER_IMPLEMENTATION_PLAN.md
 
 - **Single source:** a page is one row in `landing_pages` with a JSON document (`doc`) validated against
   the component schemas. The live page renders from `published_snapshot`; edits change the working copy

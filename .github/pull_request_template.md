@@ -13,10 +13,10 @@
 
 - [ ] `CHANGELOG.md` updated (Unreleased)
 - [ ] `npm run docs` run if routes, MCP tools or the schema changed
-- [ ] `docs/hub/CONFIGURATION.md` updated if an environment variable or setting changed
-- [ ] `docs/hub/SECURITY_AND_PERMISSIONS.md` updated if a security control changed
+- [ ] `docs/admin/CONFIGURATION.md` updated if an environment variable or setting changed
+- [ ] `docs/admin/SECURITY_AND_PERMISSIONS.md` updated if a security control changed
 - [ ] Module document and traceability matrix rows updated
-- [ ] `docs/hub/OWNER_DECISIONS.md` updated if this implements an owner instruction
+- [ ] `docs/admin/OWNER_DECISIONS.md` updated if this implements an owner instruction
 
 ## Deploy notes
 

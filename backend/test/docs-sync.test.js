@@ -28,7 +28,7 @@ test('generated references match the code and the schema', async () => {
   for (const [name, body] of Object.entries(files)) {
     const p = path.join(OUT, name);
     if (process.env.UPDATE_DOCS) fs.writeFileSync(p, body);
-    assert.equal(fs.existsSync(p) && fs.readFileSync(p, 'utf8') === body, true, `docs/hub/reference/${name} is out of date: run UPDATE_DOCS=1 npm test -- test/docs-sync.test.js`);
+    assert.equal(fs.existsSync(p) && fs.readFileSync(p, 'utf8') === body, true, `docs/admin/reference/${name} is out of date: run UPDATE_DOCS=1 npm test -- test/docs-sync.test.js`);
   }
 });
 
@@ -41,9 +41,9 @@ test('every environment variable the code reads is documented', () => {
     for (const m of s.matchAll(/process\.env\.([A-Z][A-Z0-9_]+)/g)) vars.add(m[1]);
     for (const m of s.matchAll(/\benv\.([A-Z][A-Z0-9_]+)/g)) vars.add(m[1]);
   }
-  const doc = read('docs/hub/CONFIGURATION.md');
+  const doc = read('docs/admin/CONFIGURATION.md');
   const missing = [...vars].filter(v => !doc.includes('`' + v + '`'));
-  assert.deepEqual(missing, [], 'add these to docs/hub/CONFIGURATION.md');
+  assert.deepEqual(missing, [], 'add these to docs/admin/CONFIGURATION.md');
 });
 
 test('CHANGELOG covers the package version and every migration', () => {

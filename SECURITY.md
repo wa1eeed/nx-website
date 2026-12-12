@@ -24,8 +24,8 @@ Please do not access other people's data, degrade the service, or publish detail
 The controls of the NX Business Hub (authentication with lockout and two-factor, sessions,
 permissions, CSRF and content-security policies, secrets encryption, upload screening,
 SSRF protection, audit trail, money safety) are documented in
-[`docs/hub/SECURITY_AND_PERMISSIONS.md`](docs/hub/SECURITY_AND_PERMISSIONS.md), and the
-recovery procedures in [`docs/hub/OPERATIONS_RUNBOOK.md`](docs/hub/OPERATIONS_RUNBOOK.md).
+[`docs/admin/SECURITY_AND_PERMISSIONS.md`](docs/admin/SECURITY_AND_PERMISSIONS.md), and the
+recovery procedures in [`docs/admin/OPERATIONS_RUNBOOK.md`](docs/admin/OPERATIONS_RUNBOOK.md).
 
 ## Repository hygiene
 

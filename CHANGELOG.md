@@ -11,6 +11,12 @@ are named here.
 
 ## [Unreleased]
 
+### Changed
+- Documentation folder renamed from `docs/hub/` to `docs/admin/` (owner decision D-22); every
+  link and the reference generator updated.
+- Recorded the roadmap that `/admin` becomes the control panel for the whole site, static pages
+  included, after the landing pages and the affiliate program are proven.
+
 ## [1.4.0] - 2026-12-12
 
 Security hardening and the documentation set.
@@ -33,7 +39,7 @@ Security hardening and the documentation set.
   `Cross-Origin-Opener-Policy` on `/admin`.
 - `ADMIN_PASSWORD_RESET` break-glass recovery for the bootstrap admin.
 - Documentation: repository `README`, `CHANGELOG`, `CONTRIBUTING`, `SECURITY`, a pull request
-  template, and in `docs/hub/`: an index, `CONFIGURATION`, `DEVELOPMENT`, `MCP_SERVER`,
+  template, and in `docs/admin/`: an index, `CONFIGURATION`, `DEVELOPMENT`, `MCP_SERVER`,
   `OPERATIONS_RUNBOOK`, `OWNER_DECISIONS`, a rewritten `SECURITY_AND_PERMISSIONS`, and references
   generated from the code (`npm run docs`: HTTP routes, MCP tools, data model).
 - `docs-sync` test: generated references, environment variables and this changelog must match the code.
