@@ -7,7 +7,9 @@ const config = require('./config');
 const mw = require('./middleware');
 
 const app = express();
-app.set('trust proxy', 1); // behind nginx / Coolify — required for correct req.ip
+// Proxy hops in front of the app, so req.ip is the visitor (rate limits, IP hashes).
+// On nx.sa: Traefik (nx.sa) → site nginx → Traefik (api.nx.sa) → Hub = 3 (docker-compose default).
+app.set('trust proxy', Math.max(1, parseInt(process.env.TRUST_PROXY || '1', 10) || 1));
 app.disable('x-powered-by');
 
 app.use(helmet({ contentSecurityPolicy: false })); // JSON API; CSP handled by the site
