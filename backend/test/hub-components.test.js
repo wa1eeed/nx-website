@@ -30,3 +30,12 @@ test('knowledge-sourced components use the page language fields (label_en on Eng
   assert.doesNotMatch(render('en'), /نظام ومنصة/);
   assert.match(render('ar'), /نظام ومنصة/);
 });
+
+test('quality gate: urgency detector matches whole words only ("depends on" is not "ends on")', () => {
+  const { URGENCY } = require('../src/modules/landing/quality');
+  assert.equal(URGENCY.test('The cost depends on the number of sources.'), false);
+  assert.equal(URGENCY.test('We are in a rush; hurrying is not urgency copy.'), false);
+  assert.equal(URGENCY.test('The offer ends on 31 March.'), true);
+  assert.equal(URGENCY.test('Hurry, places are going fast.'), true);
+  assert.equal(URGENCY.test('عرض محدود'), true);
+});

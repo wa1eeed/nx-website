@@ -28,6 +28,8 @@ are named here.
 
 ### Fixed
 - A `split` or `showcase` hero with no image left an empty half; it now falls back to centered.
+- Quality gate: the urgency detector matched words inside other words ("depends on" read as
+  "ends on"), blocking honest English pages. It now matches whole words only.
 
 ### Fixed
 - الإعدادات → ربط Claude copied an unusable link (`/mcp/<المفتاح>` with an Arabic placeholder, on
