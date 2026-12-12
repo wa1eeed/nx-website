@@ -65,7 +65,8 @@ test('migrations are idempotent and versioned', async () => {
   const again = await migrate(pool, { log: () => {} });
   assert.deepEqual(again, []);
   const v = (await pool.query('SELECT version FROM schema_migrations ORDER BY 1')).rows.map(r => r.version);
-  assert.deepEqual(v, ['001_hub_core', '002_landing_engine']);
+  assert.deepEqual(v.slice(0, 2), ['001_hub_core', '002_landing_engine']);
+  assert.deepEqual(v, [...v].sort(), 'applied in order');
 });
 
 test('MCP: auth, initialize, tools filtered by permission, resources, prompts', async () => {

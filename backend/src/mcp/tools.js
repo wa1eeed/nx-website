@@ -5,6 +5,7 @@
 const L = require('../modules/landing/service');
 const K = require('../modules/knowledge/service');
 const M = require('../modules/media/service');
+const TR = require('../modules/tracking/service');
 const { REGISTRY, COMPONENTS } = require('../modules/landing/components/library');
 const { DESIGN, STRATEGY, SEO, SOCIAL, SECTION, PAGE_TYPES, CARD } = require('../modules/landing/doc');
 const { requirePerm } = require('../core/actor');
@@ -93,6 +94,23 @@ tool('upload_campaign_media', 'media.write',
   (a, x) => M.register(a, x, 'mcp'));
 tool('list_campaign_media', 'landing.read', 'List registered campaign media (optionally for one page).', obj({ page: REF, kind: { type: 'string' }, limit: { type: 'integer' } }),
   (a, x) => M.list(a, x));
+
+// ---------------- Tracking (Spec §39, §40, §56) ----------------
+const PARAMS = { type: 'object', description: 'utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id, click ids, or admin-allowlisted custom parameters. Never personal data; never ref (use affiliate_code).' };
+tool('create_tracking_link', 'tracking.write',
+  'Create a branded short link https://nx.sa/go/<code> (and tracking record) for a landing page or any site path, per campaign / channel / ad / post. Destination must be a path on nx.sa (no external redirects). affiliate_code ties the link to a marketer.',
+  obj({ name: { type: 'string' }, page: REF, destination: { type: 'string', description: 'Site path, e.g. /landing/my-page/. Defaults to the page URL.' }, params: PARAMS,
+    channel: { type: 'string', description: 'Marketing channel, e.g. linkedin, google_ads, whatsapp, email.' }, affiliate_code: { type: 'string' }, expires_at: { type: 'string' }, code: { type: 'string', description: 'Optional custom short code (4-16 letters/digits).' } }, ['name']),
+  (a, x) => TR.createLink(a, x));
+tool('list_tracking_links', 'tracking.read', 'List tracking/short links with click and visit counts (bots and suspicious clicks excluded from human_clicks).',
+  obj({ page: REF, status: { type: 'string', enum: ['active', 'paused', 'archived'] }, q: { type: 'string' }, limit: { type: 'integer' } }), (a, x) => TR.listLinks(a, x));
+tool('update_tracking_link', 'tracking.write', 'Change a link name, destination, params, status (active|paused|archived) or expiry. History is kept; past clicks stay counted.',
+  obj({ link: { type: ['string', 'integer'] }, name: { type: 'string' }, destination: { type: 'string' }, params: PARAMS, status: { type: 'string', enum: ['active', 'paused', 'archived'] }, expires_at: { type: ['string', 'null'] }, channel: { type: 'string' } }, ['link']),
+  (a, x) => TR.updateLink(a, x.link, x));
+tool('build_tracking_url', 'tracking.read', 'Build a full tracking URL (canonical page URL + utm/custom params, optional ?ref=affiliate code) without creating a short link.',
+  obj({ page: REF, destination: { type: 'string' }, params: PARAMS, affiliate_code: { type: 'string' } }), (a, x) => TR.buildUrl(a, x));
+tool('get_tracking_stats', 'tracking.read', 'Visits, unique visitors, events (page views, CTA clicks), top sources and affiliate touch outcomes for a page or link over N days. Real data only.',
+  obj({ page: REF, link: { type: ['string', 'integer'] }, days: { type: 'integer' } }), (a, x) => TR.stats(a, x));
 
 // ---------------- Hub ----------------
 tool('get_landing_hub', 'landing.read', 'Hub copy (ar, en), categories and featured campaigns.', obj({}), (a) => L.getHub(a));

@@ -6,6 +6,7 @@ const { ensureAdminFromEnv } = require('./db/ensure-admin');
 const { ensureMcpTokenFromEnv, ensureHubAdminFromEnv } = require('./core/users');
 const events = require('./core/events');
 const landing = require('./modules/landing/service');
+const tracking = require('./modules/tracking/service');
 
 let server;
 let lifecycle;
@@ -25,7 +26,10 @@ function shutdown(sig) {
   try { if (await ensureMcpTokenFromEnv()) console.log('[mcp] MCP_TOKEN identity ready'); } catch (e) { console.error('[mcp] token bootstrap failed:', e.message); }
   events.startWorker(pool);
   // scheduled publishing and campaign expiry (Spec §21)
-  const tick = () => landing.runLifecycle().then(c => c.length && console.log('[landing] lifecycle:', c.join(', '))).catch(e => console.error('[landing] lifecycle', e.message));
+  const tick = () => {
+    landing.runLifecycle().then(c => c.length && console.log('[landing] lifecycle:', c.join(', '))).catch(e => console.error('[landing] lifecycle', e.message));
+    tracking.expireAttributions().then(n => n && console.log('[tracking] expired attributions:', n)).catch(e => console.error('[tracking] expiry', e.message));
+  };
   lifecycle = setInterval(tick, 60e3); lifecycle.unref(); tick();
   server = app.listen(config.port, () => console.log(`[nx-hub] listening on :${config.port} (${config.env})`));
 })();

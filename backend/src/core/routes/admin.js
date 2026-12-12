@@ -11,6 +11,7 @@ const users = require('../users');
 const L = require('../../modules/landing/service');
 const K = require('../../modules/knowledge/service');
 const M = require('../../modules/media/service');
+const TR = require('../../modules/tracking/service');
 const { REGISTRY, COMPONENTS } = require('../../modules/landing/components/library');
 const D = require('../../modules/landing/doc');
 const { getSetting, putSetting } = require('../settings');
@@ -148,5 +149,18 @@ router.put('/settings/hub', A(async (a, r) => {
     return { hub_contact: next };
   });
 }));
+
+// tracking & attribution (M3)
+router.get('/tracking/links', A((a, r) => TR.listLinks(a, r.query)));
+router.post('/tracking/links', A((a, r) => TR.createLink(a, r.body || {})));
+router.get('/tracking/links/:ref', A((a, r) => TR.getLink(a, r.params.ref)));
+router.patch('/tracking/links/:ref', A((a, r) => TR.updateLink(a, r.params.ref, r.body || {})));
+router.post('/tracking/build-url', A((a, r) => TR.buildUrl(a, r.body || {})));
+router.get('/tracking/stats', A((a, r) => TR.stats(a, r.query)));
+router.get('/tracking/config', A((a) => TR.getTrackingConfig(a)));
+router.post('/tracking/policy', A((a, r) => TR.setPolicy(a, r.body || {})));
+router.post('/tracking/parameters', A((a, r) => TR.manageParameter(a, r.body || {})));
+router.put('/tracking/settings', A((a, r) => TR.updateTrackingSettings(a, r.body || {})));
+router.get('/tracking/visitors/:id', A((a, r) => TR.visitorTrail(a, r.params.id)));
 
 module.exports = router;

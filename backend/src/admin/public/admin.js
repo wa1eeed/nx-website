@@ -98,6 +98,8 @@
     eligible_from: 'مؤهل من', eligible_until: 'مؤهل حتى', quote: 'الاقتباس', author: 'القائل', role: 'المنصب', company: 'الشركة',
     value: 'القيمة', as_of: 'تاريخ/مصدر الرقم', name: 'الاسم', logo: 'الشعار', client: 'العميل', link: 'الرابط', issuer: 'الجهة المانحة',
     plan: 'الباقة', currency: 'العملة', period: 'المدة', permission: 'إذن النشر',
+    session_minutes: 'مدة الزيارة (دقائق)', suspicious_clicks_per_hour: 'حد النقرات المشبوهة في الساعة', visitor_cookie_days: 'مدة ملف الزائر (أيام)',
+    channel: 'القناة', destination: 'الوجهة', affiliate_code: 'كود المسوق', expires_at: 'ينتهي في', page: 'صفحة الهبوط', params: 'معاملات التتبع',
   };
   const labelOf = (k) => (LABELS[k] ? `${LABELS[k]} (${k})` : k);
 
@@ -199,7 +201,8 @@
   const NAV = [
     ['الرئيسية', [['#/', 'نظرة عامة', null]]],
     ['صفحات الهبوط', [['#/pages', 'صفحات الهبوط', 'landing.read'], ['#/hub', 'صفحة /landing والتصنيفات', 'landing.read'], ['#/knowledge', 'قاعدة المعرفة', 'knowledge.read'], ['#/media', 'مكتبة الوسائط', 'landing.read']]],
-    ['قريباً (حسب الخطة)', [['', 'الحملات وروابط التتبع (M3)', 'x'], ['', 'النماذج والعملاء المحتملون (M4)', 'x'], ['', 'المسوقون بالعمولة (M5)', 'x'], ['', 'المدفوعات والعمولات (M6)', 'x'], ['', 'التحليلات (M7)', 'x']]],
+    ['التتبع', [['#/links', 'روابط التتبع والروابط المختصرة', 'tracking.read'], ['#/tracking', 'إعدادات التتبع والإسناد', 'tracking.read']]],
+    ['قريباً (حسب الخطة)', [['', 'الحملات', 'x'], ['', 'النماذج والعملاء المحتملون (M4)', 'x'], ['', 'المسوقون بالعمولة (M5)', 'x'], ['', 'المدفوعات والعمولات (M6)', 'x'], ['', 'التحليلات (M7)', 'x']]],
     ['الإدارة', [['#/users', 'المستخدمون والأدوار', 'users.manage'], ['#/tokens', 'مفاتيح MCP والـ API', 'users.manage'], ['#/settings', 'الإعدادات', 'settings.manage'], ['#/audit', 'سجل التدقيق', 'audit.read']]],
   ];
   function shell(title, actions, ...content) {
@@ -245,7 +248,7 @@
   const ROUTES = [
     [/^#\/?$/, viewOverview], [/^#\/pages$/, viewPages], [/^#\/pages\/(\d+)$/, viewPage], [/^#\/hub$/, viewHub],
     [/^#\/knowledge$/, viewKnowledge], [/^#\/media$/, viewMedia], [/^#\/users$/, viewUsers], [/^#\/tokens$/, viewTokens],
-    [/^#\/settings$/, viewSettings], [/^#\/audit$/, viewAudit],
+    [/^#\/settings$/, viewSettings], [/^#\/audit$/, viewAudit], [/^#\/links$/, viewLinks], [/^#\/links\/(\d+)$/, viewLink], [/^#\/tracking$/, viewTracking],
   ];
   async function route() {
     if (!S.me) {
@@ -389,7 +392,7 @@
     const reload = async () => { page = await api('GET', `/landing/pages/${id}`); doc = clone(page.doc); saved = JSON.stringify(doc); draw(); refreshPreview(); };
 
     const TABS = [['sections', 'الأقسام'], ['design', 'التصميم'], ['strategy', 'الاستراتيجية'], ['seo', 'SEO'], ['social', 'المشاركة'],
-      ['card', 'بطاقة /landing'], ['conversion', 'التحويل والملخص'], ['settings', 'الإعدادات'], ['quality', 'الجودة والنشر'], ['revisions', 'المراجعات']];
+      ['card', 'بطاقة /landing'], ['conversion', 'التحويل والملخص'], ['settings', 'الإعدادات'], ['quality', 'الجودة والنشر'], ['tracking', 'التتبع'], ['revisions', 'المراجعات']];
     function draw() {
       clear(topActions); add(topActions, header());
       main.querySelector('h1').textContent = page.internal_name;
@@ -403,8 +406,8 @@
           h('button', { class: 'btn sm', type: 'button', onclick: refreshPreview }, 'تحديث')), frame]);
       }
       clear(body);
-      ({ sections: tabSections, settings: tabSettings, quality: tabQuality, revisions: tabRevisions })[tab]
-        ? ({ sections: tabSections, settings: tabSettings, quality: tabQuality, revisions: tabRevisions })[tab]()
+      ({ sections: tabSections, settings: tabSettings, quality: tabQuality, revisions: tabRevisions, tracking: tabTracking })[tab]
+        ? ({ sections: tabSections, settings: tabSettings, quality: tabQuality, revisions: tabRevisions, tracking: tabTracking })[tab]()
         : tabBlock(tab);
     }
 
@@ -565,6 +568,15 @@
         } }, 'تكرار / ترجمة')));
       }
       box.appendChild(lifecycle);
+    }
+
+    async function tabTracking() {
+      if (!can('tracking.read')) { body.appendChild(h('p', { class: 'muted' }, 'يحتاج صلاحية tracking.read.')); return; }
+      const [st, links] = await Promise.all([api('GET', `/tracking/stats?page=${id}&days=30`), api('GET', `/tracking/links?page=${id}`)]);
+      body.appendChild(statsBlock(st));
+      body.appendChild(h('div', { class: 'row' }, h('h2', null, 'روابط هذه الصفحة'), h('span', { class: 'spacer' }),
+        can('tracking.write') ? h('button', { class: 'btn', type: 'button', onclick: () => linkDialog({ page: page.slug }) }, '+ رابط تتبع') : null));
+      body.appendChild(linksTable(links.items));
     }
 
     async function tabRevisions() {
@@ -752,6 +764,112 @@
         return r;
       });
     }
+  }
+
+  // ---------- tracking ----------
+  function statsBlock(st) {
+    const ev = Object.fromEntries(st.events.map(e => [e.type, e.n]));
+    const aff = Object.fromEntries(st.affiliate_touches.map(e => [e.outcome, e.n]));
+    return h('div', null,
+      h('div', { class: 'grid' }, [['زيارات (آخر ' + st.days + ' يوم)', st.visits], ['زوار فريدون', st.visitors], ['مشاهدات الصفحة', ev.page_view || 0], ['نقرات الأزرار', ev.cta_click || 0],
+        ['نقرات الروابط المختصرة', ev.short_link_click || 0], ['إحالات مسوقين جديدة', aff.attributed || 0], ['زيارات آلية مستبعدة', st.bot_visits]].map(([k, v]) =>
+        h('div', { class: 'card' }, h('div', { class: 'muted small' }, k), h('div', { class: 'stat' }, v)))),
+      st.sources.length ? h('div', { class: 'card' }, h('h3', null, 'المصادر'), h('table', null, h('tbody', null, st.sources.map(x => h('tr', null, h('td', null, x.source), h('td', null, x.visits)))))) : null,
+      st.affiliate_touches.length ? h('div', { class: 'card' }, h('h3', null, 'لمسات المسوقين'), h('p', { class: 'small muted' }, 'attributed = إحالة جديدة · repeat = نفس المسوق (لا تمدد المدة) · kept_existing = مسوق آخر خلال المدة · invalid / bot / suspicious / opted_out = لا تُحتسب'),
+        h('table', null, h('tbody', null, st.affiliate_touches.map(x => h('tr', null, h('td', { class: 'mono' }, x.outcome), h('td', null, x.n)))))) : null);
+  }
+  function linksTable(items) {
+    return h('table', null, h('thead', null, h('tr', null, ['الرابط', 'الرابط المختصر', 'الوجهة', 'القناة / المسوق', 'نقرات', 'الحالة'].map(t => h('th', null, t)))),
+      h('tbody', null, items.length ? items.map(l => h('tr', null, h('td', null, h('a', { href: `#/links/${l.id}` }, l.name)),
+        h('td', null, h('span', { class: 'mono' }, l.short_url), ' ', h('button', { class: 'btn sm', type: 'button', onclick: () => copy(l.short_url) }, 'نسخ')),
+        h('td', { class: 'mono' }, l.destination), h('td', { class: 'small' }, l.channel || '—', l.affiliate_code ? h('div', { class: 'mono' }, l.affiliate_code) : null),
+        h('td', null, `${l.human_clicks}`, h('div', { class: 'small muted' }, `${l.clicks - l.human_clicks} مستبعدة`)), h('td', null, badge(l.status === 'active' ? 'active' : l.status === 'paused' ? 'suspended' : 'archived'))))
+        : h('tr', null, h('td', { colspan: 6, class: 'muted' }, 'لا توجد روابط.'))));
+  }
+  async function copy(text) { try { await navigator.clipboard.writeText(text); toast('نُسخ'); } catch (_) { toast(text); } }
+  async function linkDialog(pre = {}, onDone) {
+    const cfg = await cached('trackingConfig', '/tracking/config');
+    const st = { ...pre, params: { ...(pre.params || {}) } };
+    const paramProps = {};
+    for (const k of cfg.standard_parameters.utm) paramProps[k] = { type: 'string', maxLength: 200 };
+    for (const p of cfg.parameters.filter(x => x.active)) paramProps[p.key] = { type: 'string', maxLength: 200, description: p.description || 'معامل مخصص' };
+    const S6 = { type: 'object', required: ['name'], properties: {
+      name: { type: 'string', maxLength: 160, description: 'اسم داخلي، مثل: منشور لينكدإن - إطلاق النظام' },
+      page: { type: 'string', maxLength: 80, description: 'رابط صفحة الهبوط (slug) أو اتركه فارغاً واستخدم الوجهة' },
+      destination: { type: 'string', maxLength: 500, format: 'link', description: 'مسار داخل nx.sa فقط، مثل /ar/contact/' },
+      channel: { type: 'string', maxLength: 60, description: 'linkedin، google_ads، whatsapp، email…' },
+      affiliate_code: { type: 'string', maxLength: 24, description: 'كود المسوق إن كان الرابط له (لا يتغير بعد الإنشاء)' },
+      expires_at: { type: 'string', format: 'date_time' },
+      params: { type: 'object', properties: paramProps } } };
+    dialog('رابط تتبع جديد', field(S6, 'link', () => st, (v) => { Object.keys(st).forEach(k => delete st[k]); Object.assign(st, v || {}); }),
+      async () => { const r = await api('POST', '/tracking/links', st); toast('أُنشئ الرابط: ' + r.short_url); if (onDone) onDone(r); else route(); return r; }, 'إنشاء');
+  }
+  async function viewLinks() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const list = await api('GET', '/tracking/links?' + qs);
+    const main = shell('روابط التتبع والروابط المختصرة', can('tracking.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: () => linkDialog() }, '+ رابط جديد')] : null);
+    main.appendChild(h('p', { class: 'small muted' }, 'كل رابط مختصر على nx.sa/go/… يوجّه لمسار داخل الموقع فقط، ويحافظ على معاملات UTM وكود المسوق. النقرات الآلية والمشبوهة لا تُحتسب.'));
+    main.appendChild(linksTable(list.items));
+    // URL builder
+    const cfg = await cached('trackingConfig', '/tracking/config');
+    const b = { params: {} }; const out = h('div');
+    const S7 = { type: 'object', properties: { page: { type: 'string', maxLength: 80, description: 'slug الصفحة' }, destination: { type: 'string', format: 'link', maxLength: 500 },
+      affiliate_code: { type: 'string', maxLength: 24 }, params: { type: 'object', properties: Object.fromEntries([...cfg.standard_parameters.utm, ...cfg.parameters.filter(x => x.active).map(x => x.key)].map(k => [k, { type: 'string', maxLength: 200 }])) } } };
+    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'منشئ روابط التتبع'), h('p', { class: 'small muted' }, 'يبني رابطاً كاملاً بمعاملات UTM بدون إنشاء رابط مختصر. الرابط الأساسي (canonical) لا يتغير.'),
+      field(S7, 'builder', () => b, (v) => { Object.keys(b).forEach(k => delete b[k]); Object.assign(b, v || { params: {} }); }), out,
+      h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/tracking/build-url', b), null, out); if (r) { clear(out); out.append(h('div', { class: 'msg ok mono' }, r.url), h('button', { class: 'btn sm', type: 'button', onclick: () => copy(r.url) }, 'نسخ')); } } }, 'بناء الرابط')));
+  }
+  async function viewLink(id) {
+    dirtyCheck = null;
+    const [l, st] = await Promise.all([api('GET', `/tracking/links/${id}`), api('GET', `/tracking/stats?link=${id}&days=90`)]);
+    const out = h('div');
+    const setStatus = async (status) => { if (await act(() => api('PATCH', `/tracking/links/${id}`, { status }), 'حُدّث', out)) viewLink(id); };
+    const main = shell(l.name, can('tracking.write') ? [
+      l.status !== 'active' ? h('button', { class: 'btn', type: 'button', onclick: () => setStatus('active') }, 'تفعيل') : h('button', { class: 'btn', type: 'button', onclick: () => setStatus('paused') }, 'إيقاف مؤقت'),
+      l.status !== 'archived' ? h('button', { class: 'btn danger', type: 'button', onclick: () => confirm('أرشفة الرابط؟ سيرجع 404 لكن الإحصاءات تبقى.') && setStatus('archived') }, 'أرشفة') : null] : null);
+    main.append(out, h('div', { class: 'card' }, h('div', null, 'الرابط المختصر: ', h('span', { class: 'mono' }, l.short_url), ' ', h('button', { class: 'btn sm', type: 'button', onclick: () => copy(l.short_url) }, 'نسخ')),
+      h('div', null, 'الوجهة: ', h('span', { class: 'mono' }, l.destination)), h('div', null, 'الحالة: ', badge(l.status === 'active' ? 'active' : l.status === 'paused' ? 'suspended' : 'archived')),
+      l.affiliate_code ? h('div', null, 'المسوق: ', h('span', { class: 'mono' }, l.affiliate_code)) : null,
+      Object.keys(l.params).length ? h('div', { class: 'mono small' }, new URLSearchParams(l.params).toString()) : null));
+    if (can('tracking.write')) {
+      const dest = h('input', { type: 'text', class: 'ltr', value: l.destination });
+      main.appendChild(h('div', { class: 'card row' }, h('label', { class: 'f spacer' }, h('span', null, 'تغيير الوجهة (يحفظ السجل والإحصاءات)'), dest),
+        h('button', { class: 'btn', type: 'button', onclick: async () => { if (await act(() => api('PATCH', `/tracking/links/${id}`, { destination: dest.value }), 'حُدّثت الوجهة', out)) viewLink(id); } }, 'حفظ')));
+    }
+    main.appendChild(statsBlock(st));
+    if (l.history.length) main.append(h('h2', null, 'سجل التغييرات'), h('table', null, h('tbody', null, l.history.map(x => h('tr', null, h('td', { class: 'small' }, fmtDate(x.changed_at)), h('td', { class: 'mono' }, x.changed_by),
+      h('td', { class: 'mono small' }, `${x.before.destination} → ${x.after.destination}`, x.before.status !== x.after.status ? ` · ${x.before.status} → ${x.after.status}` : ''))))));
+  }
+  async function viewTracking() {
+    dirtyCheck = null;
+    S.cache.trackingConfig = null;
+    const cfg = await cached('trackingConfig', '/tracking/config');
+    const main = shell('إعدادات التتبع والإسناد');
+    const cur = cfg.policies.find(p => p.is_current);
+    const out = h('div');
+    const days = h('input', { type: 'number', min: 1, max: 365, value: cur.window_days });
+    const note = h('input', { type: 'text', placeholder: 'سبب التغيير (يُسجّل)' });
+    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'سياسة إسناد المسوقين'), out,
+      h('p', null, `السياسة الحالية: الإصدار ${cur.version} · أول لمسة صحيحة (First Valid Touch) · ${cur.window_days} يوم.`),
+      h('p', { class: 'small muted' }, 'تغيير المدة يُنشئ إصداراً جديداً يطبق على الإحالات الجديدة فقط. الإحالات القائمة تحتفظ بسياستها (لا أثر رجعي).'),
+      can('settings.manage') ? h('div', { class: 'row' }, h('label', { class: 'f' }, h('span', null, 'مدة الإسناد بالأيام'), days), h('label', { class: 'f spacer' }, h('span', null, 'السبب'), note),
+        h('button', { class: 'btn', type: 'button', onclick: async () => { if (Number(days.value) === cur.window_days) return toast('نفس المدة الحالية'); if (confirm(`إنشاء سياسة جديدة بمدة ${days.value} يوم للإحالات الجديدة؟`) && await act(() => api('POST', '/tracking/policy', { window_days: Number(days.value), note: note.value }), 'أُنشئت سياسة جديدة', out)) viewTracking(); } }, 'حفظ كإصدار جديد')) : null,
+      h('table', null, h('thead', null, h('tr', null, ['الإصدار', 'المدة', 'بواسطة', 'التاريخ', 'ملاحظة'].map(t => h('th', null, t)))),
+        h('tbody', null, cfg.policies.map(p => h('tr', null, h('td', null, p.version, p.is_current ? [' ', badge('active')] : null), h('td', null, p.window_days), h('td', { class: 'small' }, p.created_by), h('td', { class: 'small' }, fmtDate(p.created_at)), h('td', { class: 'small' }, p.note || '')))))));
+    const st = clone(cfg.settings); const out2 = h('div');
+    const S8 = { type: 'object', properties: { session_minutes: { type: 'integer', minimum: 5, maximum: 240, description: 'مدة عدم النشاط التي تنهي الزيارة' },
+      suspicious_clicks_per_hour: { type: 'integer', minimum: 3, maximum: 1000, description: 'عدد نقرات نفس الكود من نفس الشبكة خلال ساعة قبل اعتبارها مشبوهة' },
+      visitor_cookie_days: { type: 'integer', minimum: 30, maximum: 395, description: 'مدة ملف تعريف الزائر (first-party)' } } };
+    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'إعدادات التتبع'), out2, field(S8, 'settings', () => st, (v) => { Object.keys(st).forEach(k => delete st[k]); Object.assign(st, v || {}); }),
+      can('settings.manage') ? h('button', { class: 'btn primary', type: 'button', onclick: () => act(() => api('PUT', '/tracking/settings', st), 'حُفظت', out2) }, 'حفظ') : null));
+    const out3 = h('div');
+    const key = h('input', { type: 'text', class: 'ltr', placeholder: 'مثال: ad_set' }); const desc = h('input', { type: 'text', placeholder: 'الوصف' });
+    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'معاملات تتبع مخصصة'), h('p', { class: 'small muted' }, `المعاملات القياسية مفعلة دائماً: ${[...cfg.standard_parameters.utm, ...cfg.standard_parameters.click_ids, 'ref'].join('، ')}. أي معامل آخر لا يُسجّل إلا إذا أضفته هنا.`), out3,
+      h('table', null, h('tbody', null, cfg.parameters.map(p => h('tr', null, h('td', { class: 'mono' }, p.key), h('td', null, p.description || ''), h('td', null, p.active ? badge('active') : badge('retired')),
+        h('td', null, p.active && can('tracking.write') ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (await act(() => api('POST', '/tracking/parameters', { action: 'deactivate', key: p.key }), 'أُوقف', out3)) viewTracking(); } }, 'إيقاف') : null))))),
+      can('tracking.write') ? h('div', { class: 'row' }, key, desc, h('button', { class: 'btn', type: 'button', onclick: async () => { if (await act(() => api('POST', '/tracking/parameters', { action: 'upsert', key: key.value, description: desc.value }), 'أُضيف', out3)) viewTracking(); } }, 'إضافة')) : null));
+    main.appendChild(h('div', { class: 'card small muted' }, 'الخصوصية: لا بصمة أجهزة. الزائر الذي يرفض التتبع (أو يرسل Global Privacy Control) لا يُعطى معرفاً ولا تُسجل له إحالة. حذف ملفات التعريف يجعله زائراً جديداً.'));
   }
 
   // ---------- settings ----------

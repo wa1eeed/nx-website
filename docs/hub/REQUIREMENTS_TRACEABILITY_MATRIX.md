@@ -12,8 +12,8 @@ acceptance scenario, `REV` = documented review, `STG` = staging verification).
 `P2` (Spec puts it in Phase 2) · `FR` (Spec: prepare only) · `Blocked` (needs owner input/authorisation) ·
 `Changed` (owner changed the requirement; the reason is in Notes).
 
-Automated tests live in `backend/test/hub-landing.test.js` (M1/M2) and `backend/test/hub-admin.test.js` (M2b, `AT-ADMIN`), real PostgreSQL;
-each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 23/23 pass.
+Automated tests live in `backend/test/hub-landing.test.js` (M1/M2) and `backend/test/hub-admin.test.js` (M2b, `AT-ADMIN`) and `backend/test/hub-tracking.test.js` (M3, `AT-TRK`), real PostgreSQL;
+each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 34/34 pass.
 
 Rule: no requirement is removed. A requirement that changes scope gets a note with the reason.
 
@@ -251,7 +251,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-16-01 | Custom OG title/description/image, X card, WhatsApp/LinkedIn/Facebook previews | landing | M2 | S29-12 | Done | |
 | R-16-02 | Campaign tracking URLs + UTM per channel (X, LinkedIn, Instagram, TikTok, Snapchat, WhatsApp, Email, Google Ads, Direct outreach) | tracking | M3 | AT-TRK-URL | Planned | `generate_campaign_tracking_url` |
 | R-16-03 | AI customises sharing metadata per campaign | mcp | M2 | AT-MCP-LP | Done | |
-| R-16-04 | Keep tracking params on redirects | tracking | M3 | S29-09 | Planned | |
+| R-16-04 | Keep tracking params on redirects | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Tracking params kept on redirects |
 
 ### §17 Performance
 
@@ -376,7 +376,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-29-06 | S29-06 Public page auto-listed in hub | landing | M2 | S29-06 | Done | |
 | R-29-07 | S29-07 Unlisted not in hub | landing | M2 | S29-07 | Done | |
 | R-29-08 | S29-08 Domains and redirects work | ops | M3 | S29-08 | Changed | D-14: only nx.sa paths; verified as: www→apex 301 (existing nginx) + /landing routes. No landing.nx.sa. |
-| R-29-09 | S29-09 UTM preserved | tracking | M3 | S29-09 | Planned | |
+| R-29-09 | S29-09 UTM preserved | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | UTM preserved through /go and redirects |
 | R-29-10 | S29-10 Canonical, meta, structured data | landing | M2 | S29-10 | Done | |
 | R-29-11 | S29-11 Sitemap updates on publish/remove | landing | M2 | S29-11 | Done | |
 | R-29-12 | S29-12 Social metadata works | landing | M2 | S29-12 | Done | |
@@ -449,8 +449,8 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 |---|---|---|---|---|---|---|
 | R-36-01 | Internal immutable affiliate ID + unique public code (e.g. NX-A1048) | affiliates | M5 | S61-R4 | Planned | |
 | R-36-02 | Code works on all pages, not product-bound, no personal data, tamper-proof ownership, short-link friendly, future product/checkout integration | affiliates | M5 | AT-AFF-CODE | Planned | |
-| R-36-03 | Admin code change keeps old codes/links/referrals working (alias) | affiliates | M5 | AT-AFF-CODE | Planned | `affiliate_codes` many-to-one |
-| R-36-04 | Code is never authentication | affiliates | M5 | REV | Planned | |
+| R-36-03 | Admin code change keeps old codes/links/referrals working (alias) | affiliates | M5 | AT-TRK (hub-tracking.test.js) | Partial | affiliate_codes alias/retired states resolved by tracking; admin code change UI in M5 |
+| R-36-04 | Code is never authentication | affiliates | M5 | AT-TRK (hub-tracking.test.js) | Done | Codes only attribute; never used for auth |
 
 ### §37 Affiliate portal
 
@@ -472,49 +472,49 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 |---|---|---|---|---|---|---|
 | R-38-01 | All public eligible pages available to affiliates by default | affiliates | M5 | S61-P3 | Planned | |
 | R-38-02 | Per page/campaign: enabled, eligible affiliates, groups, commission rule, eligibility period, visibility, assets, custom terms | affiliates | M5 | AT-AFF-ELIG | Planned | |
-| R-38-03 | Disable affiliate for a page without unpublishing | affiliates | M5 | AT-AFF-ELIG | Planned | |
+| R-38-03 | Disable affiliate for a page without unpublishing | affiliates | M5 | AT-TRK (hub-tracking.test.js) | Partial | Per-page affiliate.enabled + eligibility dates enforced by the attribution engine (M3); affiliate library UI in M5 |
 | R-38-04 | Exclude unpublished/expired/archived/unauthorised pages automatically | affiliates | M5 | S61-P6 | Planned | |
-| R-38-05 | Disabling never deletes historic referrals/commissions | affiliates | M5 | AT-AFF-ELIG | Planned | |
+| R-38-05 | Disabling never deletes historic referrals/commissions | affiliates | M5 | AT-TRK (hub-tracking.test.js) | Done | Disabling marketing keeps historic attributions (test) |
 | R-38-06 | Separate landing page, campaign, product/service, affiliate program, commission rule (many-to-many) | core | M2 | REV | Partial | Tables campaigns, campaign_pages, campaign_products, landing_page_products; commission rules in M6 |
 
 ### §39 Tracking engine
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-39-01 | Central reusable tracking engine for landing pages now and whole site later | tracking | M3 | AT-TRK | Planned | |
-| R-39-02 | UTM params (source, medium, campaign, content, term, id) | tracking | M3 | AT-TRK-UTM | Planned | |
-| R-39-03 | ref, affiliate_id, sub_id, click_id, tracking_id, gclid, fbclid, ttclid, msclkid, twclid | tracking | M3 | AT-TRK-UTM | Planned | |
-| R-39-04 | Custom parameters with allowlist (admin + MCP) | tracking | M3 | AT-TRK-PARAM | Planned | |
-| R-39-05 | Tracking URL builder (admin) + MCP tools per page, campaign, affiliate, source, channel, ad, post, content | tracking | M3 | AT-TRK-URL | Planned | |
-| R-39-06 | Separate marketing attribution vs affiliate attribution | tracking | M3 | AT-TRK-ATTR | Planned | |
-| R-39-07 | Untrusted URL params never decide commissions or financial records; validate code, affiliate status, campaign server-side | tracking | M3 | AT-TRK-ATTR | Planned | |
-| R-39-08 | No sensitive PII in tracking URLs | tracking | M3 | REV | Planned | |
+| R-39-01 | Central reusable tracking engine for landing pages now and whole site later | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | src/modules/tracking: /go, /t/e beacon, server-side touch on landing pages; reusable for any site path |
+| R-39-02 | UTM params (source, medium, campaign, content, term, id) | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | visits.utm_* + visitor first/last source |
+| R-39-03 | ref, affiliate_id, sub_id, click_id, tracking_id, gclid, fbclid, ttclid, msclkid, twclid | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | ref + click ids (gclid, fbclid, ttclid, msclkid, twclid, click_id, sub_id, tracking_id) recorded; affiliate_id reserved (never trusted, codes only) |
+| R-39-04 | Custom parameters with allowlist (admin + MCP) | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | tracking_parameters allowlist; unknown params dropped; admin /admin/#/tracking |
+| R-39-05 | Tracking URL builder (admin) + MCP tools per page, campaign, affiliate, source, channel, ad, post, content | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Admin URL builder + short links; MCP create_tracking_link, build_tracking_url, list/update/stats |
+| R-39-06 | Separate marketing attribution vs affiliate attribution | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | visitors.first/last_source (marketing) vs affiliate_attributions (affiliate) |
+| R-39-07 | Untrusted URL params never decide commissions or financial records; validate code, affiliate status, campaign server-side | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Code, affiliate status, page eligibility checked server-side; touches never touch money |
+| R-39-08 | No sensitive PII in tracking URLs | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Only codes/utm stored; builder refuses ref in params; IP stored as salted hash |
 
 ### §40 Short links
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-40-01 | `nx.sa/go/{code}` linked to page/campaign/affiliate/UTM/custom params/destination | tracking | M3 | AT-GO | Planned | |
-| R-40-02 | Affiliates create/copy own short links for allowed pages; admin/MCP for campaigns | tracking | M3/M5 | AT-GO | Planned | |
-| R-40-03 | Unique codes, click tracking, destination mgmt, status, expiry, redirect history, UTM + ref preservation, analytics | tracking | M3 | AT-GO | Planned | |
-| R-40-04 | Open-redirect prevention (allowlisted hosts only) | tracking | M3 | AT-GO-SEC | Planned | |
-| R-40-05 | Destination edits keep historic data | tracking | M3 | AT-GO | Planned | |
-| R-40-06 | Short-link visit + landing visit counted as one click | tracking | M3 | AT-GO-DEDUP | Planned | click_id handoff |
+| R-40-01 | `nx.sa/go/{code}` linked to page/campaign/affiliate/UTM/custom params/destination | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | tracking_links: page, campaign, affiliate code, params, destination |
+| R-40-02 | Affiliates create/copy own short links for allowed pages; admin/MCP for campaigns | tracking | M3/M5 | AT-TRK (hub-tracking.test.js) | Partial | Admin + MCP done; affiliate self-service links come with the portal (M5) |
+| R-40-03 | Unique codes, click tracking, destination mgmt, status, expiry, redirect history, UTM + ref preservation, analytics | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | codes, clicks (human vs filtered), destination edit, active/paused/archived, expiry, history, UTM + ref kept, stats |
+| R-40-04 | Open-redirect prevention (allowlisted hosts only) | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Destinations are nx.sa paths only, re-checked at redirect time |
+| R-40-05 | Destination edits keep historic data | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | tracking_link_history (append-only); clicks keep link_id |
+| R-40-06 | Short-link visit + landing visit counted as one click | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Short link + resulting page share one visit; second touch silent |
 
 ### §41–§42 Attribution window & rules
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-41-01 | Valid affiliate link visit starts 90-day window (admin-configurable) | tracking | M3 | S61-T1, S61-T2 | Planned | |
-| R-41-02 | First-party visitor ID, first-party cookies, server-side attribution, sessions, affiliate clicks, touchpoints, expiry, lead attribution, future authenticated attribution | tracking | M3 | AT-TRK-ATTR | Planned | |
-| R-41-03 | Persist across direct returns, page changes, search arrivals; browser session end does not expire it | tracking | M3 | S61-T3, S61-T4 | Planned | |
-| R-41-04 | No fingerprinting; respect privacy/refusal; PDPL | tracking | M3 | S61-T10 | Planned | |
-| R-41-05 | No guarantee when cookies deleted/device changed; recovery only via valid customer ID or referral reference | tracking | M3 | S61-T10 | Planned | |
-| R-42-01 | First Valid Affiliate Touch, 90 days, rules 1–10 | tracking | M3 | S61-T5, S61-T6 | Planned | |
+| R-41-01 | Valid affiliate link visit starts 90-day window (admin-configurable) | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | attribution_policies v1 = 90 days; new window = new version (admin) |
+| R-41-02 | First-party visitor ID, first-party cookies, server-side attribution, sessions, affiliate clicks, touchpoints, expiry, lead attribution, future authenticated attribution | tracking | M3 | AT-TRK (hub-tracking.test.js) | Partial | First-party nx_vid cookie, server-side attribution, sessions, touchpoints, expiry done; lead attribution lock = M4; authenticated attribution later |
+| R-41-03 | Persist across direct returns, page changes, search arrivals; browser session end does not expire it | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Cookie survives browser sessions (180 days default); direct/organic returns keep attribution |
+| R-41-04 | No fingerprinting; respect privacy/refusal; PDPL | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | No fingerprinting; nx_track=0 opt-out (/t/consent) and Global Privacy Control honoured |
+| R-41-05 | No guarantee when cookies deleted/device changed; recovery only via valid customer ID or referral reference | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Cleared cookie = new visitor; no identity guessing (test) |
+| R-42-01 | First Valid Affiliate Touch, 90 days, rules 1–10 | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | First Valid Touch, no replacement, repeats do not extend, expiry, new window after expiry; locked attributions survive (rule 8-9 lock set by M4) |
 | R-42-02 | Example: day 1 click, day 70 quote, day 110 payment = success | tracking, payments | M6 | S61-T9 | Planned | |
-| R-42-03 | Click/CTA ≠ confirmed interested lead | tracking | M3 | S61-L7 | Planned | |
-| R-42-04 | Configurable models later (first/last touch, others) | tracking | M3 | REV | Planned | `attribution_policies.model` |
-| R-42-05 | Store applied policy version per referral; no retroactive change without documented admin action | tracking | M3 | AT-TRK-POLICY | Planned | D-13 |
+| R-42-03 | Click/CTA ≠ confirmed interested lead | tracking | M3 | AT-TRK (hub-tracking.test.js) | Partial | CTA clicks are events only (WhatsApp click test); lead confirmation rules in M4 |
+| R-42-04 | Configurable models later (first/last touch, others) | tracking | M3 | AT-TRK (hub-tracking.test.js) | Partial | attribution_policies.model column; only first_valid_touch enforced in Phase 1 (other models refused with a clear error) |
+| R-42-05 | Store applied policy version per referral; no retroactive change without documented admin action | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | policy_id/version/window_days stored per attribution; change is a new version (test) |
 | R-42-06 | Admin procedures for disputes, existing customers, repeat referrals, ineligible referrals | affiliates | M6 | AT-REF-ADMIN | Planned | |
 
 ### §43 Referral lifecycle
@@ -522,7 +522,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-43-01 | Separate statuses for clicks, referrals, leads, opportunities, payments, commissions | core | M3–M6 | REV | Planned | |
-| R-43-02 | Click/attribution: tracked, active, expired, invalid | tracking | M3 | AT-TRK-ATTR | Planned | |
+| R-43-02 | Click/attribution: tracked, active, expired, invalid | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | affiliate_attributions.status tracked|active|expired|invalid + touchpoint outcomes |
 | R-43-03 | Referral: interested lead, under review, qualified, in progress, awaiting payment, successful, rejected, cancelled, reversed | affiliates | M4/M6 | AT-REF | Planned | |
 | R-43-04 | Commission: pending, under review, approved, payable, paid, reversed, adjusted | commissions | M6 | AT-COM | Planned | |
 | R-43-05 | Affiliate understands the 8 stages (UI copy) | web/affiliate | M5 | REV | Planned | |
@@ -610,8 +610,8 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-52-01 | Self-referral, duplicate lead, duplicate conversion, duplicate commission, invalid codes, suspicious clicks, bot filtering, rate limiting, spam, cookie stuffing, forced redirects, payment verification, refunds, suspicious account review | affiliates, tracking | M3–M6 | AT-FRAUD | Planned | |
-| R-52-02 | Classify suspicious clicks; they cannot affect money without verification | tracking | M3 | AT-FRAUD | Planned | |
+| R-52-01 | Self-referral, duplicate lead, duplicate conversion, duplicate commission, invalid codes, suspicious clicks, bot filtering, rate limiting, spam, cookie stuffing, forced redirects, payment verification, refunds, suspicious account review | affiliates, tracking | M3–M6 | AT-TRK (hub-tracking.test.js) | Partial | M3 done: invalid codes, self-referral, suspicious clicks, bot filtering, rate limiting (/go, /t), cookie stuffing (non-navigation loads), forced/open redirects. Duplicate lead/conversion/commission, payment verification, refunds in M4–M6. |
+| R-52-02 | Classify suspicious clicks; they cannot affect money without verification | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Bursts per network+code flagged suspicious; bots filtered; neither can attribute |
 | R-52-03 | Affiliate cannot: see others, see sensitive customer data, change referral status, record payments, approve own commission, edit rules, change balances, steal locked referrals — enforced at API level | core | M5 | S61-R6, S61-I4 | Planned | |
 
 ### §53 Domain events
@@ -638,10 +638,10 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 |---|---|---|---|---|---|---|
 | R-55-01 | Canonical without tracking params | landing | M2 | AT-LP-SEO | Done | |
 | R-55-02 | Referral URLs not in sitemap; no per-affiliate copies | landing | M2 | AT-LP-SEO | Done | |
-| R-55-03 | Keep UTM + affiliate params across redirects | tracking | M3 | S29-09 | Planned | |
+| R-55-03 | Keep UTM + affiliate params across redirects | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | /go and slug redirects keep utm, custom params and ref |
 | R-55-04 | Portal and internal data not indexed or reachable by crawlers | web | M5 | AT-AFF-NOINDEX | Planned | |
-| R-55-05 | Tracking does not hurt content, social metadata, CDN performance | landing | M3 | AT-LP-CACHE | Planned | page HTML identical with/without params |
-| R-55-06 | No visitor tracking data leaks between visitors via cache | landing | M3 | S61-I10 | Planned | `Vary`/no personal data in cached HTML |
+| R-55-05 | Tracking does not hurt content, social metadata, CDN performance | landing | M3 | AT-TRK (hub-tracking.test.js) | Done | HTML identical with/without params; plain requests stay public-cacheable |
+| R-55-06 | No visitor tracking data leaks between visitors via cache | landing | M3 | AT-TRK (hub-tracking.test.js) | Done | Responses that set the visitor cookie are private/no-store; no visitor data in HTML |
 
 ### §56 Extended MCP
 

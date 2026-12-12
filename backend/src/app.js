@@ -18,6 +18,8 @@ app.use('/landing', require('./modules/landing/public'));
 // Local development only: the site's own /assets (nginx serves them in production).
 if (!config.isProd) app.use('/assets', express.static(require('path').join(__dirname, '..', '..', 'assets')));
 app.use('/mcp', require('./mcp/server').router);
+// Tracking engine (M3): /go/:code short links and the /t/e first-party beacon.
+app.use(require('./modules/tracking/public').router);
 // Hub control panel UI (D-14, D-16): static, same-origin, strict CSP; data via /api/hub.
 app.use('/admin', require('./admin/static'));
 // Landing documents can be larger than the legacy 32kb JSON limit.

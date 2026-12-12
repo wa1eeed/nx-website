@@ -12,6 +12,8 @@ const svc = require('./service');
 const { renderPage, renderHub, renderSitemap, hubPath } = require('./render');
 
 const router = express.Router({ strict: true });
+router.use(require('cookie-parser')());
+const { landingTouch } = require('../tracking/public');
 const ASSETS = path.join(__dirname, 'assets');
 const cache = new Map();   // key -> { gen, html, status, headers }
 const MAX = 500;
@@ -113,7 +115,7 @@ router.get('/:slug/', asyncH(async (req, res) => {
     if (expired && p.expiry_behavior === 'redirect' && p.expiry_redirect) return { redirect: p.expiry_redirect, status: 302 };
     if (expired && p.expiry_behavior === 'archive') return { status: 410, lang: p.lang };
     const ctx = await svc.renderContext({ query }, p, p.published_snapshot, { expired });
-    return { html: renderPage(p, p.published_snapshot, ctx), headers: expired ? { 'X-Robots-Tag': 'noindex' } : {} };
+    return { pageId: Number(p.id), html: renderPage(p, p.published_snapshot, ctx), headers: expired ? { 'X-Robots-Tag': 'noindex' } : {} };
   });
   if (out.redirect) return res.redirect(out.status, out.redirect + qsOf(req));   // UTM / ref preserved
   if (!out.html) {
@@ -121,6 +123,10 @@ router.get('/:slug/', asyncH(async (req, res) => {
     return send(res, { status: out.status, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'public, max-age=30' },
       html: `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><meta charset="utf-8"><meta name="robots" content="noindex"><title>NX Solutions</title><link rel="stylesheet" href="/assets/css/nx.css"><body style="padding:4rem 1.5rem;text-align:center"><p>${lang === 'ar' ? 'هذه الصفحة غير متاحة.' : 'This page is not available.'}</p><p><a class="btn btn-primary" href="${hubPath(lang)}">${lang === 'ar' ? 'استعرض حلول NX' : 'Browse NX solutions'}</a></p></body></html>` });
   }
+  // Tracking params (?ref, utm_*, click ids) are recorded server-side; the HTML is
+  // identical for everyone, but a response that sets the visitor cookie is never
+  // stored by shared caches (§55: no leaking one visitor's tracking to another).
+  if (await landingTouch(req, res, out.pageId)) return send(res, { ...out, headers: { ...(out.headers || {}), 'Cache-Control': 'private, no-store' } });
   send(res, out);
 }));
 

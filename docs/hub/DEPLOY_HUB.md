@@ -13,6 +13,8 @@ production step below needs the owner's explicit approval (CLAUDE.md hard rules)
 | `/api/hub/*` | Hub admin API used by the panel |
 | `/landing/`, `/landing/en/`, `/landing/{slug}/`, `/landing/sitemap.xml` | Hub landing engine |
 | `/mcp` | Hub MCP server (Claude and other MCP clients) |
+| `/go/{code}` | branded short links (M3) |
+| `/t/e`, `/t/consent` | first-party tracking beacon and tracking opt-out (M3) |
 | `/affiliate` | affiliate public page (moves to the Hub in M5; today it is the static page) |
 
 No subdomain is created. The Hub has no public hostname of its own; nginx reaches
@@ -41,7 +43,7 @@ internal address on the Coolify network (for example `http://nx-hub:4000`) or it
 private Coolify URL.
 
 ```nginx
-location ~ ^/(admin|api/hub|landing|mcp)(/|$) {
+location ~ ^/(admin|api/hub|landing|mcp|go|t)(/|$) {
     set $nx_hub HUB_UPSTREAM;
     proxy_pass $nx_hub;
     proxy_set_header Host nx.sa;
