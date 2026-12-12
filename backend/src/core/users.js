@@ -30,7 +30,7 @@ async function createToken({ userId, name, scopes = [], expiresAt = null, rawTok
   const token = rawToken || `nxh_${crypto.randomBytes(24).toString('base64url')}`;
   return tx(async (db) => {
     const { rows } = await db.query(`INSERT INTO api_tokens(user_id, name, token_hash, scopes, expires_at) VALUES ($1,$2,$3,$4,$5)
-      ON CONFLICT (token_hash) DO UPDATE SET scopes=EXCLUDED.scopes, revoked_at=NULL RETURNING id`, [userId, name, sha256(token), scopes, expiresAt]);
+      ON CONFLICT (token_hash) DO UPDATE SET scopes=EXCLUDED.scopes RETURNING id`, [userId, name, sha256(token), scopes, expiresAt]);
     if (actor) await audit(db, actor, 'api_token.create', { entityType: 'api_token', entityId: rows[0].id, after: { name, scopes } });
     return { id: rows[0].id, token };
   });
@@ -39,10 +39,12 @@ async function createToken({ userId, name, scopes = [], expiresAt = null, rawTok
 // MCP_TOKEN in the environment → a system "AI agent" identity with the ai_agent role,
 // so the connector works on first deploy exactly like the blog's (D-10).
 // MCP_TOKEN_SCOPES narrows it further; add landing.publish there only if publishing via AI is wanted.
+const MCP_AGENT_EMAIL = 'mcp-agent@system.nx.sa';
+const mcpAgent = () => createUser({ email: MCP_AGENT_EMAIL, full_name: 'MCP agent', roles: ['ai_agent'], is_system: true });
 async function ensureMcpTokenFromEnv() {
   const raw = String(process.env.MCP_TOKEN || '').trim().replace(/^['"]|['"]$/g, '');
   if (!raw) return null;
-  const u = await createUser({ email: 'mcp-agent@system.nx.sa', full_name: 'MCP agent', roles: ['ai_agent'], is_system: true });
+  const u = await mcpAgent();
   const extra = String(process.env.MCP_EXTRA_ROLES || '').split(',').map(s => s.trim()).filter(Boolean);
   for (const r of extra) await query('INSERT INTO user_roles(user_id, role_key) VALUES ($1,$2) ON CONFLICT DO NOTHING', [u.id, r]);
   const scopes = String(process.env.MCP_TOKEN_SCOPES || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -350,6 +352,33 @@ async function revokeToken(actor, id) {
   });
 }
 
-module.exports = { createUser, createToken, ensureMcpTokenFromEnv, ensureHubAdminFromEnv, login, completeMfa, sessionUser, logout, SESSION_DAYS,
+// Claude connector keys, managed from الإعدادات → ربط Claude: keys of the system MCP agent
+// (role ai_agent). A new key is shown once, with its ready https://nx.sa/mcp/<key> link, and stored
+// hashed. Revocation is permanent, also for the MCP_TOKEN key (a restart does not restore it).
+const publicMcpUrl = () => `${(process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '')}/mcp`;
+async function connectorKeys(actor) {
+  requirePerm(actor, 'users.manage');
+  const u = await mcpAgent();
+  const envHash = process.env.MCP_TOKEN ? sha256(String(process.env.MCP_TOKEN).trim().replace(/^['"]|['"]$/g, '')) : null;
+  const { rows } = await query(`SELECT id, name, token_hash, last_used_at, expires_at, revoked_at, created_at FROM api_tokens WHERE user_id=$1 ORDER BY created_at DESC LIMIT 50`, [u.id]);
+  return { mcp_url: publicMcpUrl(), items: rows.map(({ token_hash, ...r }) => ({ ...r, from_env: token_hash === envHash,
+    active: !r.revoked_at && !(r.expires_at && new Date(r.expires_at) < new Date()) })) };
+}
+async function createConnectorKey(actor, { name, revoke_others = false } = {}) {
+  requirePerm(actor, 'users.manage');
+  const u = await mcpAgent();
+  const label = String(name || '').trim().slice(0, 80) || `Claude ${new Date().toISOString().slice(0, 10)}`;
+  const t = await createToken({ userId: u.id, name: label }, actor);
+  if (revoke_others) {
+    await tx(async (db) => {
+      const { rows } = await db.query('UPDATE api_tokens SET revoked_at=now() WHERE user_id=$1 AND id<>$2 AND revoked_at IS NULL RETURNING id, name', [u.id, t.id]);
+      for (const r of rows) await audit(db, actor, 'api_token.revoke', { entityType: 'api_token', entityId: r.id, after: { name: r.name, reason: 'rotated' } });
+    });
+  }
+  return { id: t.id, name: label, token: t.token, connector_url: `${publicMcpUrl()}/${t.token}`, mcp_url: publicMcpUrl(),
+    note: 'Shown once. Paste connector_url in Claude → Settings → Connectors → Add custom connector.' };
+}
+
+module.exports = { connectorKeys, createConnectorKey, createUser, createToken, ensureMcpTokenFromEnv, ensureHubAdminFromEnv, login, completeMfa, sessionUser, logout, SESSION_DAYS,
   changePassword, listSessions, endSession, mfaStatus, mfaSetup, mfaEnable, mfaDisable, mfaNewRecoveryCodes, resetUserMfa, unlockUser,
   listRoles, listUsers, updateUser, listTokens, revokeToken, STATUSES };

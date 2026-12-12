@@ -25,7 +25,11 @@ The full, generated list of tools is in [reference/MCP_TOOLS.md](reference/MCP_T
 
 ## Connecting Claude
 
-1. In `/admin` → الإعدادات → مفاتيح الوصول, create a token for the identity Claude should act as.
+1. In `/admin` → الإعدادات → ربط Claude, press **إنشاء مفتاح ورابط جديد**. The panel creates a key
+   for the MCP agent and shows, once, the ready link `https://nx.sa/mcp/<key>` with a copy button
+   (the key is stored hashed; the page lists keys with last use and lets you revoke or rotate them).
+   You can also use the `MCP_TOKEN` value set in Coolify: `https://nx.sa/mcp/<MCP_TOKEN>`, or create
+   a key for another user in الإعدادات → مفاتيح الوصول.
    The default identity created from `MCP_TOKEN` has the `ai_agent` role (owner decision D-23):
    it manages content, publishing, the `/affiliate` page, leads, customers, affiliates, forms,
    campaigns, tracking, notifications, webhooks and non-secret settings. Finance is read-only.

@@ -1378,13 +1378,34 @@
     tokIn.addEventListener('input', paint); paint();
     const copyWith = (build) => () => { const t = tok(); if (!t) { toast('الصق المفتاح أولاً في الحقل أعلاه', true); tokIn.focus(); return; } if (!/^[A-Za-z0-9_-]{16,200}$/.test(t)) { toast('المفتاح غير صالح: انسخه كما هو بدون مسافات', true); return; } copy(build(t)); };
     const row = (box, build) => h('div', { class: 'copyrow' }, box, h('button', { class: 'btn sm', type: 'button', onclick: copyWith(build) }, icon('copy'), 'نسخ'));
+    // Claude connector keys of the system MCP agent: create (shown once, with the ready link), list, revoke.
+    const keysBox = h('div');
+    const paintKeys = async () => {
+      const k = await api('GET', '/mcp/connector-keys');
+      const out = h('div'); const nm = h('input', { type: 'text', placeholder: 'مثال: Claude وليد' }); const rot = h('input', { type: 'checkbox' });
+      keysBox.replaceChildren(
+        h('p', { class: 'small' }, 'المفتاح يعمل بهوية «MCP agent»: يدير المنصة عدا المالية (قراءة فقط) والمستخدمين واعتماد المعلومات.'),
+        h('div', { class: 'grid2' }, fld('اسم المفتاح (اختياري)', nm), h('label', { class: 'check' }, rot, h('span', null, 'إلغاء المفاتيح السابقة (تدوير)'))),
+        h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+          if (rot.checked && !confirm('إلغاء كل مفاتيح Claude السابقة؟ أي ربط يستخدمها سيتوقف.')) return;
+          const r = await act(() => api('POST', '/mcp/connector-keys', { name: nm.value, revoke_others: rot.checked }), null, out); if (!r) return;
+          tokIn.value = r.token; paint();
+          dialog('رابط Claude جاهز', [h('p', null, 'انسخ الرابط الآن، فلن يظهر المفتاح مرة أخرى. الصقه في Claude ← Settings ← Connectors ← Add custom connector.'), copyRow(r.connector_url),
+            h('p', { class: 'small muted' }, 'الرابط فيه المفتاح، فعامله ككلمة مرور.')], async () => true, 'تم');
+          paintKeys(); } }, icon('key'), 'إنشاء مفتاح ورابط جديد'), out,
+        k.items.length ? h('div', { class: 'table-responsive' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, 'المفتاح'), h('th', null, 'الحالة'), h('th', null, 'آخر استخدام'), h('th', null, ''))),
+          h('tbody', null, k.items.map(t => h('tr', null, h('td', null, t.name, t.from_env ? h('div', { class: 'small muted' }, 'من متغير MCP_TOKEN') : null), h('td', null, badge(t.active ? 'active' : 'suspended', t.active ? 'فعّال' : 'ملغى')),
+            h('td', { class: 'small' }, t.last_used_at ? fmtDate(t.last_used_at) : 'لم يُستخدم'),
+            h('td', null, t.active ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`إلغاء المفتاح «${t.name}»؟ أي ربط يستخدمه سيتوقف فوراً.`) && await act(() => api('POST', `/tokens/${t.id}/revoke`), 'أُلغي المفتاح', out)) paintKeys(); } }, 'إلغاء') : null)))))) : null);
+    };
+    if (can('users.manage')) paintKeys();
     main.appendChild(h('div', { class: 'card' }, h('h2', null, '١. ربط Claude عبر MCP (الطريقة الأساسية)'),
       h('p', null, 'يكتب Claude صفحات الهبوط وصفحة المسوقين ويعدّلها وينشرها، ويدير المنصة من محادثتك، بصلاحيات المستخدم صاحب المفتاح. المالية للقراءة فقط.'),
       h('p', { class: 'small' }, 'عنوان خادم MCP: ', h('bdi', { class: 'mono' }, mcp)),
-      h('h3', null, 'الخطوة الأولى: جهّز المفتاح'),
-      h('ol', { class: 'steps' }, h('li', null, 'استخدم قيمة ', h('bdi', { class: 'mono' }, 'MCP_TOKEN'), ' المضبوطة في Coolify، أو أنشئ مفتاحاً من ', h('a', { href: '#/settings/tokens' }, 'مفاتيح الوصول'), ' (يظهر لك الرابط جاهزاً عند الإنشاء).'),
-        h('li', null, 'الصق المفتاح هنا ليُركّب الرابط الكامل. يبقى في متصفحك ولا يُرسل للخادم.')),
-      fld('المفتاح', tokIn),
+      h('h3', null, 'الخطوة الأولى: أنشئ مفتاحاً'),
+      can('users.manage') ? keysBox : h('p', { class: 'small muted' }, 'إنشاء المفاتيح يحتاج صلاحية إدارة المستخدمين.'),
+      h('details', null, h('summary', { class: 'small' }, 'عندك مفتاح من قبل (مثل قيمة MCP_TOKEN في Coolify)؟ الصقه هنا لتركيب الرابط'),
+        h('p', { class: 'small muted' }, 'يبقى في متصفحك ولا يُرسل للخادم.'), fld('المفتاح', tokIn)),
       h('h3', null, 'الخطوة الثانية: أضفه في Claude'),
       h('p', { class: 'small' }, h('b', null, 'Claude.ai أو تطبيق Claude: '), 'الإعدادات ← Connectors ← Add custom connector، الاسم: NX Hub، والرابط:'),
       row(urlBox, (t) => `${mcp}/${t}`),

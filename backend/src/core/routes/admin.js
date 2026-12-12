@@ -126,6 +126,8 @@ router.post('/tokens', A(async (a, r) => {
 }));
 
 router.get('/api-tokens', A((a) => users.listTokens(a)));
+router.get('/mcp/connector-keys', A((a) => users.connectorKeys(a)));
+router.post('/mcp/connector-keys', A((a, r) => users.createConnectorKey(a, r.body || {})));
 router.post('/tokens/:id/revoke', A((a, r) => users.revokeToken(a, r.params.id)));
 
 // overview (dashboard home)
