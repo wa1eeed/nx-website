@@ -6,6 +6,7 @@
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
+const { isSiteHost } = require('../../middleware');
 const TP = require('../tracking/public');
 const svc = require('./service');
 
@@ -16,7 +17,7 @@ const wantsJson = (req) => req.is('application/json') || /application\/json/.tes
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const safePath = (p) => (typeof p === 'string' && /^\/(?![\/\\])[^\s\\<>"'`]{0,300}$/.test(p) ? p : null);
 function refPath(req) {
-  try { const u = new URL(req.get('referer') || ''); return u.host === req.get('host') ? u.pathname + u.search : null; } catch (_) { return null; }
+  try { const u = new URL(req.get('referer') || ''); return isSiteHost(req, u.host) ? u.pathname + u.search : null; } catch (_) { return null; }
 }
 function page(lang, title, body, back) {
   const ar = lang !== 'en';

@@ -60,3 +60,20 @@ test('a code the visitor only types is kept for review and never attributes', as
   const sub = (await pool.query(`SELECT data FROM form_submissions WHERE data->>'email'='typed@corp.example'`)).rows[0];
   assert.equal(sub.data.referral_code, 'NX-S7002', 'kept on the submission for sales to review');
 });
+
+test('behind the site nginx: nx.sa origin accepted, visitor IP only from a proxy with the secret', async () => {
+  const config = require('../src/config');
+  const crypto = require('crypto');
+  const hash = (ip) => crypto.createHash('sha256').update(config.ipSalt + '|' + ip).digest('hex').slice(0, 32);
+  config.proxySecret = 's'.repeat(32);
+  const beacon = (headers, q) => fetch(base + '/t/e', { method: 'POST', headers: { 'user-agent': UA, 'content-type': 'application/json', origin: config.publicOrigin, 'sec-fetch-site': 'same-origin', ...headers },
+    body: JSON.stringify({ type: 'page_view', path: '/ar/', query: q, referrer: '' }) });
+  try {
+    assert.equal((await beacon({ 'x-nx-proxy-secret': config.proxySecret, 'x-nx-client-ip': '203.0.113.9' }, 'utm_source=proxied')).status, 204, 'nx.sa origin passes');
+    assert.equal((await beacon({ 'x-nx-proxy-secret': 'x'.repeat(32), 'x-nx-client-ip': '198.51.100.7' }, 'utm_source=spoofed')).status, 204);
+    assert.equal((await beacon({ origin: 'https://evil.example' }, 'utm_source=evil')).status, 403, 'foreign origin refused');
+    const ip = async (src) => (await pool.query(`SELECT ip_hash FROM visits WHERE utm_source=$1`, [src])).rows[0].ip_hash;
+    assert.equal(await ip('proxied'), hash('203.0.113.9'), 'trusted proxy sets the visitor IP');
+    assert.notEqual(await ip('spoofed'), hash('198.51.100.7'), 'wrong secret: header ignored');
+  } finally { config.proxySecret = null; }
+});

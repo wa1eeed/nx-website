@@ -17,69 +17,50 @@ production step below needs the owner's explicit approval (CLAUDE.md hard rules)
 | `/t/e`, `/t/consent` | first-party tracking beacon and tracking opt-out (M3) |
 | `/affiliate` | affiliate program: public page, terms, register, login, dashboard (built in the Hub, M5; today the static page answers) |
 
-No subdomain is created. The Hub has no public hostname of its own; nginx reaches
-it on the Coolify network (or its private Coolify-generated URL).
+No new subdomain is created. The Hub reuses the existing Coolify resource
+`api.nx.sa` (the retired NX Partners backend, same `backend/` folder and
+database). Visitors never see that host: the site nginx proxies the Hub paths to it,
+exactly as it does for the blog at `blog.nx.sa`.
 
-## 1. Create the Hub resource (Coolify)
+## 1. Point the existing api.nx.sa resource at the Hub (Coolify)
 
-1. New resource from this repository, base directory `backend/`, Dockerfile build.
-2. Attach a PostgreSQL 16 database (Coolify service). Set `DATABASE_URL`.
-3. Environment:
-   - `NODE_ENV=production`, `PORT=4000`
-   - `SITE_URL=https://nx.sa` (canonical, no www — D-02)
-   - `PUBLIC_ORIGIN=https://nx.sa`
-   - `SESSION_SECRET`, `IP_SALT`, `WEBHOOK_SECRET`: long random values
-   - `ADMIN_EMAIL` / `ADMIN_PASSWORD`: first super admin for `/admin` (password at least 10 characters; remove it after first login)
-   - `MCP_TOKEN`: long random value for the Claude connector (role `ai_agent`, cannot publish)
-4. Deploy. The container runs `npm run migrate` (legacy baseline + Hub migrations) and starts.
-5. **Pre-production check:** open the private Coolify URL: `/api/health`, `/admin/`
-   (log in, create a draft page, preview it), `/landing/`. Nothing is public yet.
+1. Resource `api.nx.sa`: base directory `/backend`, Docker Compose location
+   `/docker-compose.yaml`, branch `claude/project-thread-kbhxcd` until PR #2 merges,
+   then `main`.
+2. Environment: keep the existing variables (`DB_PASSWORD`, `SESSION_SECRET`,
+   `IP_SALT`, `WEBHOOK_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`) and add:
+   - `MCP_TOKEN`: 64 hex characters, for the Claude connector (role `ai_agent`, cannot publish)
+   - `HUB_PROXY_SECRET`: 64 hex characters; the **same value** goes on the site resource (step 2)
+   - `RESEND_API_KEY` (optional): transactional email
+   - `ADMIN_PASSWORD` must be at least 10 characters.
+3. Deploy. On start the container runs the migrations: the nine legacy tables are
+   dropped (migration 009) and the Hub tables are created in the same database.
+4. **Check:** `https://api.nx.sa/api/health` answers `"ok":true`; `https://api.nx.sa/admin/`
+   shows the login and accepts `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 
-## 2. Route the paths from the site nginx (approval needed)
+## 2. Route the paths from the site nginx (merge of PR #2, approval needed)
 
-Add to `nginx.conf` next to the blog locations (same variable + resolver pattern,
-so nginx still starts if the Hub is down). Replace `HUB_UPSTREAM` with the Hub's
-internal address on the Coolify network (for example `http://nx-hub:4000`) or its
-private Coolify URL.
+Already in `nginx.conf` on the branch, so merging PR #2 deploys it:
 
-```nginx
-location ~ ^/(admin|api/hub|api/aff|landing|affiliate|mcp|go|t)(/|$) {
-    set $nx_hub HUB_UPSTREAM;
-    proxy_pass $nx_hub;
-    proxy_set_header Host nx.sa;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto https;
-    proxy_http_version 1.1;
-    proxy_connect_timeout 5s;
-    proxy_read_timeout 60s;
-    client_max_body_size 2m;
-}
-```
+- `location ~ ^/(admin|landing|affiliate|mcp|go|t|api/hub)(/|$)` proxies to
+  `https://api.nx.sa` (variable + resolver, so the site starts even if the Hub is down;
+  `Host api.nx.sa` so its Traefik routes the request).
+- The api.nx.sa Traefik rewrites `X-Forwarded-For`, so nginx sends the visitor IP in
+  `X-NX-Client-IP` together with `X-NX-Proxy-Secret`. The Hub trusts that IP only when
+  the secret matches its own `HUB_PROXY_SECRET`. The header comes from
+  `deploy/nginx/hub-proxy.conf.template`, rendered at container start by the nginx
+  image (`envsubst`). **Add `HUB_PROXY_SECRET` to the site's Coolify resource** with the
+  Hub's value (hex only); without it the site works but every visitor shares one IP
+  for rate limits.
+- Server-level 301s for the retired pages (before the language rewrites, and
+  `affiliate` removed from those rewrites):
+  `/ar|en/affiliate/admin*` → `/admin/`, `/ar/affiliate/portal` → `/affiliate/dashboard/`
+  (English adds `?lang=en`), `/ar|en/affiliate/{register,login,forgot,reset}` →
+  `/affiliate/{same}/`, `/ar/affiliate/*` → `/affiliate/`, `/en/affiliate/*` →
+  `/affiliate/en/`, `/ar|en/legal/affiliate-terms/` → `/affiliate/terms/` and
+  `/affiliate/en/terms/`. Query strings (`?ref=`, UTM) are kept.
 
-**`/affiliate` today:** the site nginx rewrites `/affiliate` and `/affiliate/...` to
-`/$lang/affiliate/` (the legacy static pages, lines 66–67 of `nginx.conf`). The
-Hub location above must sit **before** those rewrites, and `affiliate` is removed
-from the two rewrite lists, otherwise the old pages keep answering. The old
-`/ar/affiliate/` and `/en/affiliate/` pages then get a 301 to `/affiliate/` and
-`/affiliate/en/`. The old pages were deleted in M8 (owner approval, 2026-12-12), so these redirects are required at cut-over.
-
-Old affiliate URLs → new routes (M8, add with the Hub location, before the rewrites):
-
-```nginx
-location ~ ^/(ar|en)/affiliate/(admin|admin-login)(/.*)?$ { return 301 /admin/; }
-location ~ ^/ar/affiliate/portal(/.*)?$  { return 301 /affiliate/dashboard/; }
-location ~ ^/en/affiliate/portal(/.*)?$  { return 301 /affiliate/dashboard/?lang=en; }
-location ~ ^/ar/affiliate/(register|login|forgot|reset)/?$ { return 301 /affiliate/$1/$is_args$args; }
-location ~ ^/en/affiliate/(register|login|forgot|reset)/?$ { return 301 /affiliate/$1/?lang=en; }
-location ~ ^/ar/affiliate/?$ { return 301 /affiliate/$is_args$args; }
-location ~ ^/en/affiliate/?$ { return 301 /affiliate/en/$is_args$args; }
-location ~ ^/ar/legal/affiliate-terms/?$ { return 301 /affiliate/terms/; }
-location ~ ^/en/legal/affiliate-terms/?$ { return 301 /affiliate/en/terms/; }
-```
-
-`$is_args$args` keeps `?ref=` and UTM parameters on the redirect. Site links were
-already moved to the new paths in M8, so these redirects only serve old bookmarks
-and shared links.
+Checked locally with nginx 1.24 (`nginx -t` and every redirect above) against a local Hub.
 
 **Site forms and referral capture (M8):** `assets/js/nx-form.js` now posts every
 site lead (contact wizard, product request) to `/landing/_form/site-request`
@@ -105,5 +86,5 @@ previews, caching on public pages). Session cookies are `HttpOnly`, `Secure`,
 
 ## Rollback
 
-Remove the nginx location and redeploy the site: the static site and blog are
+Revert the merge of PR #2 and redeploy the site: the static site and blog are
 unaffected. The Hub database is kept.

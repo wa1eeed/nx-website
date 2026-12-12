@@ -7,6 +7,7 @@
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
+const { isSiteHost } = require('../../middleware');
 const config = require('../../config');
 const { query } = require('../../db/pool');
 const T = require('./service');
@@ -67,7 +68,7 @@ function sameOrigin(req) {
   const site = req.get('sec-fetch-site');
   if (site && site !== 'same-origin') return false;
   const origin = req.get('origin');
-  if (origin) { try { if (new URL(origin).host !== req.get('host')) return false; } catch (_) { return false; } }
+  if (origin) { try { if (!isSiteHost(req, new URL(origin).host)) return false; } catch (_) { return false; } }
   return true;
 }
 

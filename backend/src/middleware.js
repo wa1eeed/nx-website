@@ -2,6 +2,33 @@
 const config = require('./config');
 const { HttpError } = require('./lib/http');
 
+const net = require('net');
+const crypto = require('crypto');
+
+/** Hosts a browser request may come from: the Hub's own host and the public site (nx.sa). */
+function isSiteHost(req, host) {
+  if (!host) return false;
+  if (host === req.get('host')) return true;
+  try { return host === new URL(config.publicOrigin).host; } catch (_) { return false; }
+}
+
+/**
+ * The site nginx proxies Hub paths to https://api.nx.sa, whose Traefik replaces
+ * X-Forwarded-For, so req.ip would be nginx for every visitor. nginx proves itself
+ * with HUB_PROXY_SECRET and passes the visitor's address in X-NX-Client-IP.
+ */
+function siteProxy(req, _res, next) {
+  const given = req.get('x-nx-proxy-secret');
+  if (config.proxySecret && given) {
+    const a = Buffer.from(given), b = Buffer.from(config.proxySecret);
+    const ip = String(req.get('x-nx-client-ip') || '').split(',')[0].trim();
+    if (a.length === b.length && crypto.timingSafeEqual(a, b) && net.isIP(ip)) {
+      Object.defineProperty(req, 'ip', { value: ip, configurable: true, enumerable: true });
+    }
+  }
+  next();
+}
+
 // CSRF-lite: for state-changing requests, the Origin (if present) must be an allowed host.
 function originGuard(req, _res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
@@ -9,9 +36,7 @@ function originGuard(req, _res, next) {
   if (!origin) return next(); // non-browser client (curl, server-to-server)
   let host;
   try { host = new URL(origin).host; } catch (_) { return next(new HttpError(403, 'Bad origin', 'forbidden')); }
-  const allowed = new Set([req.get('host')]);
-  try { allowed.add(new URL(config.publicOrigin).host); } catch (_) {}
-  return allowed.has(host) ? next() : next(new HttpError(403, 'Bad origin', 'forbidden'));
+  return isSiteHost(req, host) ? next() : next(new HttpError(403, 'Bad origin', 'forbidden'));
 }
 
 // Minimal CORS for the marketing-site origin, with credentials (cookies).
@@ -36,4 +61,4 @@ function errorHandler(err, _req, res, _next) {
   res.status(status).json({ ok: false, error: err.message || 'Server error', code: err.code || 'error', ...(err.details && status < 500 ? { details: err.details } : {}) });
 }
 
-module.exports = { originGuard, cors, errorHandler };
+module.exports = { isSiteHost, siteProxy, originGuard, cors, errorHandler };

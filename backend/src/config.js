@@ -12,6 +12,11 @@ const config = {
   ipSalt: process.env.IP_SALT || 'dev-ip-salt-change-me',
   webhookSecret: process.env.WEBHOOK_SECRET || 'dev-webhook-secret-change-me',
 
+  // Shared secret the site nginx sends with every proxied Hub request (X-NX-Proxy-Secret).
+  // Only then is X-NX-Client-IP trusted as the visitor IP: the api.nx.sa Traefik in front of
+  // the Hub rewrites X-Forwarded-For to nginx's own address. Under 16 chars = disabled.
+  proxySecret: (process.env.HUB_PROXY_SECRET || '').length >= 16 ? process.env.HUB_PROXY_SECRET : null,
+
   publicOrigin: (process.env.PUBLIC_ORIGIN || 'https://nx.sa').replace(/\/$/, ''),
   cookieDomain: process.env.COOKIE_DOMAIN || undefined,
 

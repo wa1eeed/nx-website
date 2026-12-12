@@ -5,6 +5,14 @@ FROM nginx:1.27-alpine
 RUN rm /etc/nginx/conf.d/default.conf
 COPY nginx.conf /etc/nginx/conf.d/nx.conf
 
+# Hub proxy secret: the image's entrypoint renders templates with envsubst at
+# start. The default keeps nginx valid when the variable is not set (the Hub
+# then simply ignores the header).
+ENV NGINX_ENVSUBST_OUTPUT_DIR=/etc/nginx/snippets \
+    HUB_PROXY_SECRET=not-set
+RUN mkdir -p /etc/nginx/snippets
+COPY deploy/nginx/hub-proxy.conf.template /etc/nginx/templates/hub-proxy.conf.template
+
 # Copy the static site into nginx's web root
 COPY . /usr/share/nginx/html
 
@@ -17,6 +25,7 @@ RUN rm -rf /usr/share/nginx/html/.git \
            /usr/share/nginx/html/HANDOFF_README.md \
            /usr/share/nginx/html/diag-zoho.html \
            /usr/share/nginx/html/docs \
+           /usr/share/nginx/html/deploy \
            /usr/share/nginx/html/README.md \
            /usr/share/nginx/html/.DS_Store
 
