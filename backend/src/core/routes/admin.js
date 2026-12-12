@@ -111,6 +111,37 @@ router.get('/overview', A(async (a) => {
   if (a.permissions.has('affiliates.read')) out.affiliates = (await query(`SELECT count(*) FILTER (WHERE status='pending_approval')::int AS pending, count(*) FILTER (WHERE status='active')::int AS active FROM affiliate_profiles`)).rows[0];
   if (a.permissions.has('payments.read')) out.finance = await FN.financeOverview(a);
   if (a.permissions.has('knowledge.read')) out.knowledge_pending = (await query(`SELECT count(*)::int AS n FROM knowledge_entries WHERE status='needs_confirmation'`)).rows[0].n;
+  // dashboard KPIs: each block is one card with a headline number and its breakdown
+  if (a.permissions.has('analytics.read')) {
+    out.traffic = (await query(`SELECT count(*) FILTER (WHERE started_at >= now() - interval '30 days')::int AS visits,
+        count(DISTINCT visitor_id) FILTER (WHERE started_at >= now() - interval '30 days')::int AS visitors,
+        count(*) FILTER (WHERE started_at < now() - interval '30 days')::int AS prev,
+        count(*) FILTER (WHERE started_at >= now() - interval '30 days' AND page_id IS NOT NULL)::int AS landing,
+        count(*) FILTER (WHERE started_at >= now() - interval '30 days' AND (link_id IS NOT NULL OR utm_source IS NOT NULL OR click_ids <> '{}'::jsonb))::int AS campaign
+      FROM visits WHERE NOT is_bot AND started_at >= now() - interval '60 days'`)).rows[0];
+    out.series = (await query(`SELECT to_char(d, 'YYYY-MM-DD') AS day,
+        (SELECT count(*)::int FROM visits v WHERE NOT v.is_bot AND v.started_at >= d AND v.started_at < d + interval '1 day') AS visits,
+        (SELECT count(*)::int FROM hub_leads l WHERE l.status <> 'spam' AND l.created_at >= d AND l.created_at < d + interval '1 day') AS leads
+      FROM generate_series(date_trunc('day', now()) - interval '13 days', date_trunc('day', now()), interval '1 day') d ORDER BY d`)).rows;
+  }
+  if (out.leads) Object.assign(out.leads, (await query(`SELECT count(*) FILTER (WHERE created_at >= now() - interval '30 days')::int AS month,
+      count(*) FILTER (WHERE created_at >= now() - interval '60 days' AND created_at < now() - interval '30 days')::int AS prev,
+      count(*) FILTER (WHERE status='qualified')::int AS qualified, count(*) FILTER (WHERE status='converted')::int AS converted,
+      count(*) FILTER (WHERE status='contacted')::int AS contacted
+    FROM hub_leads WHERE status <> 'spam'`)).rows[0]);
+  if (out.finance) {
+    const m = (await query(`SELECT currency, count(*)::int AS n, sum(amount)::text AS gross,
+        (sum(amount) - coalesce(sum((SELECT sum(r.amount) FROM refund_records r WHERE r.payment_id = p.id)), 0))::text AS collected
+      FROM payment_records p WHERE status IN ('confirmed','partially_refunded','refunded') AND paid_at >= date_trunc('month', now())::date
+      GROUP BY currency ORDER BY count(*) DESC`)).rows;
+    const pend = (await query(`SELECT count(*)::int AS n, coalesce(sum(amount), 0)::text AS amount FROM payment_records WHERE status='pending'`)).rows[0];
+    out.finance.month = m; out.finance.pending_amount = pend.amount;
+    if (a.permissions.has('commissions.read')) out.finance.commission_amounts = Object.fromEntries((await query(`SELECT status, coalesce(sum(amount), 0)::text AS amount
+      FROM commission_records WHERE status IN ('pending','under_review','approved','payable','paid') GROUP BY status`)).rows.map(r => [r.status, r.amount]));
+  }
+  if (out.affiliates) Object.assign(out.affiliates, (await query(`SELECT count(*) FILTER (WHERE status='suspended')::int AS suspended FROM affiliate_profiles`)).rows[0],
+    a.permissions.has('referrals.read') ? { referrals: (await query(`SELECT count(*) FILTER (WHERE status NOT IN ('successful','rejected','cancelled','reversed'))::int AS open,
+      count(*) FILTER (WHERE status='successful')::int AS successful, count(*) FILTER (WHERE created_at >= now() - interval '30 days')::int AS month FROM referrals`)).rows[0] } : {});
   if (a.permissions.has('audit.read')) out.recent_activity = (await query(`SELECT id, at, actor_label, channel, action, entity_type, entity_id FROM audit_logs ORDER BY id DESC LIMIT 10`)).rows;
   return out;
 }));

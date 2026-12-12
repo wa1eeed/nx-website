@@ -19,3 +19,13 @@
 | Administration | Users and roles, MCP/API tokens, settings, integrations and pixels, audit log |
 
 Navigation hides what the user's permissions do not allow, and the API enforces the same checks. A screen never assumes that a hidden button means an allowed action.
+
+## Design system (2026-12-12, owner request)
+
+- The UI is built on **Tabler 1.8.2** (MIT, RTL build, served locally from `src/admin/public/vendor/`), with **Tabler Icons** (MIT, local SVG sprite) and the **Tajawal** typeface (OFL, self-hosted). There is no CDN, so the CSP stays `'self'`.
+- Money uses the official **Saudi riyal symbol** (SAMA), drawn as SVG and placed after the amount. The admin uses `moneyEl()` and the affiliate portal uses `money()`.
+- Legacy class names in the views map onto Tabler classes in one place, `mapCls()` in `admin.js`. Fields, tables and checkboxes get their Tabler classes automatically in `h()`.
+- Navigation:
+  - The sidebar is grouped by workflow: المحتوى، التسويق، المبيعات، الشركاء، المالية، النظام.
+  - All settings live under **/admin → الإعدادات** (`#/settings/<section>`), with a grouped side menu. The old routes (`#/tokens`, `#/users`, `#/tracking`, `#/commission-rules`, `#/integrations`) redirect there.
+- The overview has KPI cards (a headline number, its trend against the previous 30 days, and a breakdown) and daily bar charts. The data comes from `GET /api/hub/overview`.

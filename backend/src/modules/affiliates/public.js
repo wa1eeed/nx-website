@@ -53,12 +53,12 @@ function appPage(view, L, extra = '') {
   const site = siteShell.chrome(L, { switchTo: `/affiliate/${view}${L === 'en' ? '' : '?lang=en'}`, analytics: false });
   return `<!doctype html><html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · NX Solutions</title><meta name="robots" content="noindex, nofollow">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>${site.head}<link rel="stylesheet" href="/affiliate/_a/affiliate.css?v=5"><link rel="icon" type="image/png" href="/assets/images/favicon.png"></head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>${site.head}<link rel="stylesheet" href="/affiliate/_a/affiliate.css?v=6"><link rel="icon" type="image/png" href="/assets/images/favicon.png"></head>
 <body class="aff-site">${site.bodyOpen}<div class="aff-wrap"><div id="aff" data-view="${view}" data-lang="${L}"${extra}><p class="aff-boot">${L === 'en' ? 'Loading…' : 'جار التحميل…'}</p></div>
 <noscript><p class="aff-boot">${L === 'en' ? 'Please enable JavaScript to use the affiliate portal.' : 'فعّل JavaScript لاستخدام بوابة المسوقين.'}</p></noscript></div>
 ${site.footer}
 ${site.script}
-<script src="/affiliate/_a/affiliate.js?v=5" defer></script></body></html>`;
+<script src="/affiliate/_a/affiliate.js?v=6" defer></script></body></html>`;
 }
 // '/affiliate/login/' (trailing slash) is a common hand-typed form: redirect, keeping the query.
 router.get(/^\/affiliate\/(register|login|forgot|dashboard|reset)\/$/, (req, res) => {

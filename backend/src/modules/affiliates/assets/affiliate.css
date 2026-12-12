@@ -55,3 +55,4 @@ body{background:#F6F7F9;margin:0}
 @media(max-width:640px){.aff-table td[data-label]{display:flex;justify-content:space-between;gap:1rem}.aff-table td[data-label]::before{content:attr(data-label);color:#6B7888;font-size:.8rem;flex:none}.aff-stat-v{font-size:1.25rem;word-break:break-word}}
 /* inside the main site: the site's fixed nav.bar and footer surround the portal */
 .aff-site .aff-wrap{padding-top:68px;min-height:70vh}
+.aff-money{display:inline-flex;align-items:baseline;gap:.22em;white-space:nowrap}.aff-sar{width:.9em;height:.9em;vertical-align:-.08em}

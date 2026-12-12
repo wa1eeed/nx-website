@@ -164,6 +164,17 @@
     });
   }
   new MutationObserver(function () { labelCells(); }).observe(document.documentElement, { childList: true, subtree: true });
+  // Saudi riyal: the official SAMA symbol drawn as SVG, placed after the amount.
+  const RIYAL_D = 'M0,0M750,1119 C730,1163,716,1211,711,1262 C711,1262,1136,1172,1136,1172 C1156,1127,1169,1079,1174,1028 C1174,1028,750,1119,750,1119Z M1136,901 C1136,901,1136,901,1136,901 C1156,857,1169,809,1174,758 C1174,758,843,828,843,828 C843,828,843,693,843,693 C843,693,1136,631,1136,631 C1156,587,1169,538,1174,488 C1174,488,843,558,843,558 C843,558,843,72,843,72 C793,100,748,138,711,183 C711,183,711,586,711,586 C711,586,579,614,579,614 C579,614,579,6,579,6 C528,34,483,72,447,117 C447,117,447,642,447,642 C447,642,151,705,151,705 C131,750,117,798,112,849 C112,849,447,777,447,777 C447,777,447,948,447,948 C447,948,88,1024,88,1024 C68,1068,55,1117,50,1167 C50,1167,425,1088,425,1088 C456,1081,482,1063,499,1038 C499,1038,568,936,568,936 C568,936,568,936,568,936 C575,926,579,913,579,899 C579,899,579,749,579,749 C579,749,711,721,711,721 C711,721,711,992,711,992 C711,992,1136,901,1136,901Z ';
+  function money(v, c) {
+    const cur = String(c || 'SAR').toUpperCase(); const [i, d] = String(v).split('.');
+    const txt = i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d && !/^0+$/.test(d) ? '.' + d : '');
+    const wrap = h('span', { class: 'aff-money' }, h('bdi', null, txt));
+    if (cur !== 'SAR') { wrap.appendChild(document.createTextNode(' ' + cur)); return wrap; }
+    const ns = 'http://www.w3.org/2000/svg'; const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '40 0 1150 1270'); svg.setAttribute('class', 'aff-sar');
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'ريال سعودي'); const path = document.createElementNS(ns, 'path'); path.setAttribute('d', RIYAL_D); path.setAttribute('fill', 'currentColor'); svg.appendChild(path);
+    wrap.appendChild(svg); return wrap;
+  }
   function stat(label, value, hint) { return h('div', { class: 'aff-stat' }, h('div', { class: 'aff-stat-l' }, label), h('div', { class: 'aff-stat-v' }, value), hint ? h('small', null, hint) : null); }
   function viewDashboard() {
     api('GET', '/me').then(function (me) {
@@ -203,8 +214,8 @@
           stat(t('عملاء مهتمون', 'Interested leads'), s.interested_leads), stat(t('إحالات قيد التنفيذ', 'Referrals in progress'), s.referrals_in_progress),
           stat(t('إحالات ناجحة', 'Successful referrals'), s.successful_referrals), stat(t('نسبة التحويل', 'Conversion rate'), s.conversion_rate + '%', t('عملاء مهتمون ÷ زوار فريدون', 'interested leads ÷ unique visitors'))));
         (s.commissions || []).forEach(function (b) {
-          out.appendChild(h('div', { class: 'aff-stats' }, stat(t('عمولات معلّقة', 'Pending commissions'), b.pending + ' ' + b.currency), stat(t('معتمدة', 'Approved'), b.approved + ' ' + b.currency),
-            stat(t('مستحقة الصرف', 'Payable'), b.payable + ' ' + b.currency), stat(t('مدفوعة', 'Paid'), b.paid + ' ' + b.currency)));
+          out.appendChild(h('div', { class: 'aff-stats' }, stat(t('عمولات معلّقة', 'Pending commissions'), money(b.pending, b.currency)), stat(t('معتمدة', 'Approved'), money(b.approved, b.currency)),
+            stat(t('مستحقة الصرف', 'Payable'), money(b.payable, b.currency)), stat(t('مدفوعة', 'Paid'), money(b.paid, b.currency))));
         });
         out.appendChild(h('p', { class: 'aff-note' }, t('تُحتسب العمولة فقط بعد دفعة مؤكدة من العميل، على الصافي المدفوع فعليا. التفاصيل في تبويب عمولاتي.', 'A commission is calculated only after a confirmed customer payment, on the net amount actually paid. Details are in My commissions.')));
         if (o.pages.length) out.appendChild(h('table', { class: 'aff-table' }, h('thead', null, h('tr', null, h('th', null, t('الصفحة', 'Page')), h('th', null, t('النقرات', 'Clicks')), h('th', null, t('عملاء مهتمون', 'Leads')))),
@@ -287,15 +298,15 @@
       body.appendChild(h('p', { class: 'aff-note' }, t('مراحل العمولة: تُسجّل عند تأكيد دفعة العميل، ثم تعتمدها الإدارة، ثم تصبح مستحقة الصرف بعد فترة الانتظار، ثم تُصرف بتحويل بنكي. إذا استُرد مبلغ من العميل تُعدّل العمولة بنفس النسبة.',
         'Commission stages: recorded when the customer payment is confirmed, approved by NX, payable after the holding period, then paid by bank transfer. If the customer gets a refund, the commission is adjusted in proportion.')));
       r.balances.forEach(function (b) {
-        body.appendChild(h('div', { class: 'aff-stats' }, stat(t('معلّقة', 'Pending'), b.pending + ' ' + b.currency), stat(t('معتمدة', 'Approved'), b.approved + ' ' + b.currency),
-          stat(t('مستحقة الصرف', 'Payable'), b.payable + ' ' + b.currency), stat(t('مدفوعة', 'Paid'), b.paid + ' ' + b.currency), stat(t('معكوسة', 'Reversed'), b.reversed + ' ' + b.currency)));
+        body.appendChild(h('div', { class: 'aff-stats' }, stat(t('معلّقة', 'Pending'), money(b.pending, b.currency)), stat(t('معتمدة', 'Approved'), money(b.approved, b.currency)),
+          stat(t('مستحقة الصرف', 'Payable'), money(b.payable, b.currency)), stat(t('مدفوعة', 'Paid'), money(b.paid, b.currency)), stat(t('معكوسة', 'Reversed'), money(b.reversed, b.currency))));
       });
       if (!r.items.length) { body.appendChild(h('p', null, t('لا توجد عمولات بعد. تظهر هنا عند تأكيد أول دفعة من عميل أحلته.', 'No commissions yet. They appear here once a customer you referred makes a confirmed payment.'))); return; }
       body.appendChild(h('div', { class: 'aff-scroll' }, h('table', { class: 'aff-table' }, h('thead', null, h('tr', null, [t('المرجع', 'Reference'), t('الإحالة', 'Referral'), t('المنتج', 'Product'), t('النوع', 'Type'), t('المبلغ', 'Amount'), t('الحالة', 'Status'), t('موعد الاستحقاق', 'Payable from'), t('تاريخ الصرف', 'Paid on')].map(function (x) { return h('th', null, x); }))),
         h('tbody', null, r.items.map(function (c) {
           return h('tr', null, h('td', { dir: 'ltr' }, c.ref), h('td', { dir: 'ltr' }, c.referral_ref), h('td', null, c.product || '—'),
             h('td', null, c.type === 'percentage' ? Number(c.rate) + '%' : c.type === 'fixed' ? t('مبلغ ثابت', 'Fixed') : '—'),
-            h('td', null, c.amount == null ? t('قيد الإعداد', 'Being set up') : c.amount + ' ' + c.currency),
+            h('td', null, c.amount == null ? t('قيد الإعداد', 'Being set up') : money(c.amount, c.currency)),
             h('td', null, h('span', { class: 'aff-badge ' + c.status }, CSTATUS[c.status] || c.status), c.reason ? h('div', { class: 'aff-note' }, c.reason) : null),
             h('td', null, c.expected_payable ? fmt(c.expected_payable) : '—'), h('td', null, c.paid_date ? fmt(c.paid_date) + (c.payout_ref ? ' · ' + c.payout_ref : '') : '—'));
         })))));
