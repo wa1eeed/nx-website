@@ -15,8 +15,9 @@ work in this repository:
 - Every change that implements a requirement updates its row in
   [`docs/hub/REQUIREMENTS_TRACEABILITY_MATRIX.md`](docs/hub/REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
-Companion documents:
+Companion documents (index: [`docs/hub/README.md`](docs/hub/README.md)):
 
+- [`docs/hub/OWNER_DECISIONS.md`](docs/hub/OWNER_DECISIONS.md) — every owner instruction and decision, with where it is implemented.
 - [`docs/hub/MASTER_IMPLEMENTATION_PLAN.md`](docs/hub/MASTER_IMPLEMENTATION_PLAN.md) — architecture, decisions (D-xx), milestones.
 - [`docs/hub/CURRENT_SYSTEM_AUDIT.md`](docs/hub/CURRENT_SYSTEM_AUDIT.md) — what existed before the Hub.
 - [`docs/hub/DATA_MIGRATION_PLAN.md`](docs/hub/DATA_MIGRATION_PLAN.md) — legacy affiliate data migration.
@@ -33,6 +34,22 @@ Companion documents:
 - Money: `NUMERIC` in SQL, integer halalas in JS. Never floating point.
 - Keep the static site and the blog working; mirror site changes in `/ar/` and `/en/`.
 
+## Documentation rule (owner instruction, 2026-12-12)
+
+Documentation is in English and is updated in the same pull request as every development,
+change or update, continuously and without gaps. Start at [`docs/hub/README.md`](docs/hub/README.md).
+Follow the table in [`CONTRIBUTING.md`](CONTRIBUTING.md#documentation-is-part-of-the-change):
+CHANGELOG, `npm run docs` for routes/MCP tools/schema, CONFIGURATION for env vars and settings,
+SECURITY_AND_PERMISSIONS for security controls, OWNER_DECISIONS for every new owner instruction.
+`backend/test/docs-sync.test.js` must pass.
+
+## Security baseline (owner instruction, 2026-12-12)
+
+Keep the controls in [`docs/hub/SECURITY_AND_PERMISSIONS.md`](docs/hub/SECURITY_AND_PERMISSIONS.md)
+working and documented: permission checks in services, audit in the same transaction, secrets
+sealed and never returned, strict CSP on `/admin`, lockout, two-factor, idle timeout, upload
+screening, `npm audit` clean before each release.
+
 ## URLs (owner decision D-14, 2026-12-11)
 
 One domain, paths only, no subdomains. Canonical host `https://nx.sa` (no www).
@@ -48,7 +65,7 @@ is the affiliate program's public page.
 | `blog/` | NX Blog app + its MCP (`blog.nx.sa`, proxied at `/{ar,en}/blog`). See `blog/README.md`. |
 | `backend/` | **NX Business Hub** (Express + PostgreSQL modular monolith, evolved from the legacy NX Partners API). See `backend/README.md`. |
 | `docs/hub/` | Hub spec, plan, RTM, module docs, standards. |
-| `nginx.conf` | Site routing; proxies the blog (and, after approval, the Hub). |
+| `nginx.conf` | Site routing; proxies the blog and the Hub paths. |
 
 ## Working on the Hub
 

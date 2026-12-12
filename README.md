@@ -1,28 +1,58 @@
-# NX Solutions — Website
+# NX Solutions — nx.sa
 
-Bilingual (EN/AR) static marketing site for **NX Solutions** (nx.sa) — the
-technology partner for the digital transformation of enterprises and companies.
+The official website of **NX Solutions** and the platform behind it. One domain,
+`https://nx.sa`, served by three applications in this repository:
 
-Hand-written static HTML + one CSS file + vanilla JS. **No build step.**
+| Application | Paths on nx.sa | Stack | Folder |
+|---|---|---|---|
+| **Website** | `/ar/…`, `/en/…`, `/assets/…` | Static HTML, one CSS file, vanilla JS, nginx | [`/ar`](ar), [`/en`](en), [`/assets`](assets) |
+| **NX Blog** | `/ar/blog`, `/en/blog` | Node app, articles on Cloudflare R2, MCP | [`blog/`](blog) |
+| **NX Business Hub** | `/admin`, `/landing`, `/affiliate`, `/mcp`, `/go`, `/api/hub` | Node + Express, PostgreSQL 16, MCP | [`backend/`](backend) |
+
+The **NX Business Hub** is the control panel and core of the live site: marketing landing
+pages generated through Claude (MCP), tracking and 90-day attribution, lead capture, the
+affiliate program, payments (Tap) and commissions, analytics, and the security and audit
+around them.
 
 ## Quick start
 
 ```bash
-python3 -m http.server 8765    # then open http://localhost:8765/en/  or  /ar/
+# Website (no build step)
+python3 -m http.server 8765            # http://localhost:8765/ar/  or  /en/
+
+# NX Business Hub (needs PostgreSQL 16)
+cd backend && npm install && npm run migrate && npm run dev     # http://localhost:4000/admin/
+cd backend && npm test                                          # full test suite
 ```
 
 ## Documentation
 
-- 📘 [`docs/PROJECT.md`](docs/PROJECT.md) — architecture, design system, bilingual
-  rules, integrations, SEO, conventions.
-- ✅ [`docs/TODO.md`](docs/TODO.md) — prioritized roadmap and a log of what's done.
-- 🚀 [`docs/DEPLOY.md`](docs/DEPLOY.md) — Docker/nginx/Coolify deploy, caching,
-  icon regeneration, post-deploy checklist.
+| Topic | Where |
+|---|---|
+| **NX Business Hub** (architecture, configuration, MCP, security, operations, decisions) | [`docs/hub/README.md`](docs/hub/README.md) |
+| Hub binding specification | [`docs/hub/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md`](docs/hub/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md) |
+| Website (design system, bilingual rules, integrations, SEO) | [`docs/PROJECT.md`](docs/PROJECT.md) |
+| Website deployment, caching, nginx | [`docs/DEPLOY.md`](docs/DEPLOY.md) |
+| NX Blog | [`blog/README.md`](blog/README.md) |
+| What changed and when | [`CHANGELOG.md`](CHANGELOG.md) |
+| How to contribute (branches, tests, documentation rule) | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| Security policy and reporting | [`SECURITY.md`](SECURITY.md) |
+| Rules for AI assistants working in this repository | [`CLAUDE.md`](CLAUDE.md) |
 
-## Stack
+## Ground rules
 
-Static HTML · CSS (`assets/css/nx.css`) · vanilla JS · nginx in Docker via
-Coolify · Zoho (CRM, Desk, SalesIQ, PageSense).
+- No production deploy, DNS change, data deletion or real money operation without the owner's
+  explicit approval. Nothing merges into `main` without approval.
+- Mirror every website change in both `/ar/` and `/en/`, and bump the `?v=N` cache-bust query
+  after any CSS or JS change.
+- Never invent prices, commission rates, testimonials, statistics, clients or claims.
+- Documentation changes in the same pull request as the code it describes.
 
-> Edit files directly, mirror every change in **both** `/en/` and `/ar/`, and
-> bump the `?v=N` cache-bust query after any CSS/JS change. See the docs.
+## Hosting
+
+All three applications run on Coolify. The website's nginx serves the static files and
+proxies the blog and Hub paths, so visitors only ever see `https://nx.sa`.
+
+## Ownership
+
+Proprietary. © NX Solutions. All rights reserved.

@@ -1,23 +1,122 @@
-# Security and permissions (Spec §27, §57)
+# Security and permissions (Spec §27, §52, §57)
 
-- **Roles:** `super_admin`, `marketing_manager`, `marketing_editor` (no publishing), `sales_agent`, `finance_manager`, `finance_viewer`, `ai_agent` (default MCP identity: drafts and analysis, read-only finance, no publishing), `affiliate`, `customer` (reserved).
-- **Permissions:** dotted keys such as `landing.publish`, `payments.confirm` and `commissions.approve`. They are checked in services, so admin REST, MCP and public routes share the same enforcement.
-- **MCP:**
-  - Bearer tokens, created in `/admin` → tokens and stored hashed, with per-token rate limits.
-  - Tools are filtered by permission.
-  - Arguments are checked by type, enum and pattern.
-  - Optimistic concurrency on page edits.
-- **Sessions:** HttpOnly, Secure, SameSite=Strict cookies, separate for admin (`nx_hub`) and marketers (`nx_aff`). Origin guard against CSRF.
-- **Headers:** CSP on `/admin` and the portal, `noindex` on private areas, `nosniff`.
-- **Data:**
-  - IPs hashed.
-  - No personal data in URLs, events or webhook payloads.
-  - Customer names masked in the portal.
-  - CSV export guarded against formula injection.
-- **Outbound:** webhook URLs must be https, resolve to public IPs and use no credentials. They are re-checked at send time (SSRF).
-- **Audit:** `audit_logs` is append-only and records who did what, with before and after values.
-- **Money safety:**
-  - four-eyes option
-  - confirmation needs a finance permission
-  - payouts cannot exceed payable
-  - the ledger cannot be edited
+This page describes how the NX Business Hub protects the control panel, the affiliate
+portal, the MCP server and the data behind them. The repository-wide policy, including
+how to report a vulnerability, is in [`/SECURITY.md`](../../SECURITY.md).
+
+Owner instruction (2026-12-12): apply the essential cyber-security standards to the platform
+and document them. Every control below is enforced in code and covered by automated tests
+(`backend/test/hub-security.test.js` and the module tests).
+
+## 1. Identity and roles
+
+- **Roles:** `super_admin`, `marketing_manager`, `marketing_editor` (no publishing),
+  `sales_agent`, `finance_manager`, `finance_viewer`, `ai_agent` (the default MCP identity:
+  drafts and analysis, read-only finance, no publishing), `affiliate`, `customer` (reserved).
+- **Permissions:** dotted keys such as `landing.publish`, `payments.confirm` and
+  `commissions.approve`, granted to roles in `role_permissions`.
+- **Where they are checked:** in the module services (`requirePerm`), not in the routes. The
+  control panel API, the MCP server and the public routes therefore share one enforcement
+  point (Spec §22, S61-I2).
+- **Separate sessions:** admin (`nx_hub`) and affiliate (`nx_aff`) sessions are scoped. An
+  affiliate session never opens the panel and the reverse is also true.
+
+## 2. Authentication (control panel)
+
+| Control | Implementation |
+|---|---|
+| Password storage | bcrypt, cost 12 (`backend/src/lib/auth.js`). |
+| Password policy | 10 to 72 bytes, not a common password, not one repeated character, must not contain the email name (`core/security.js → passwordProblem`). Applied to admins and affiliates. |
+| User enumeration | An unknown email runs a bcrypt comparison against a dummy hash, so it takes as long as a wrong password, and gets the same message. |
+| Brute force, per IP | 20 login attempts per 15 minutes per IP on `/api/hub/auth/login`, `/api/hub/auth/mfa` and `/api/aff/login`. |
+| Brute force, per account | After `lock_after` failures (default 5) the account is locked for `lock_minutes` (default 15). Each further lock doubles, capped at 24 hours. A locked account refuses even the right password (HTTP 429). An administrator can unlock from المستخدمون والأدوار. |
+| Two-factor (TOTP) | RFC 6238 (SHA-1, 30 s, 6 digits), ±1 step tolerance. Works with Google Authenticator, Microsoft Authenticator, 1Password and similar apps. The secret is sealed with AES-256-GCM. A code is accepted only once (`totp_last_step`), so a captured code cannot be replayed. |
+| Login with two-factor | The password step creates a 10-minute *pending* session that opens nothing except `/api/hub/auth/mfa`. Five wrong codes end it. On success the token is **rotated** (new session, old one deleted). |
+| Recovery codes | 10 single-use codes, shown once, stored as SHA-256 hashes. New codes need the password and a current TOTP code, and replace the old ones. |
+| Enforced two-factor | Policy switch *إلزام كل مستخدمي اللوحة بالتحقق بخطوتين*. A user without two-factor can then reach only the account page (`403 mfa_enrollment_required` elsewhere). The switch cannot be turned on by an admin who has not enrolled. |
+| Lost phone | An administrator resets the user's two-factor (المستخدمون والأدوار → إعادة ضبط 2FA). That ends the user's sessions; the user enrols again. Self-reset is refused. |
+| Break-glass | `ADMIN_PASSWORD_RESET=true` on the Hub resource resets the bootstrap admin on the next boot. Audited as `auth.break_glass_reset`. See [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md). |
+
+## 3. Sessions
+
+- 32 random bytes per session token. Only its SHA-256 hash is stored (`user_sessions`).
+- Cookie flags: `HttpOnly`, `Secure` in production, `SameSite=Strict`, host-only on nx.sa.
+- Absolute lifetime 14 days. **Idle timeout** `idle_minutes` (default 720 = 12 hours) for admin sessions.
+- Changing the password ends every other session of the user. An administrator suspending a
+  user or changing their password ends that user's sessions.
+- The account page lists active sessions (device, last activity) and can end one or all others.
+
+## 4. Requests and browser protection
+
+| Control | Implementation |
+|---|---|
+| CSRF | `SameSite=Strict` cookies plus an origin guard: a state-changing request whose `Origin` is not nx.sa is refused (`middleware.js → originGuard`). CORS allows only `PUBLIC_ORIGIN`. |
+| Content Security Policy (`/admin`) | `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://media.nx.sa https://nx.sa; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'`. No inline script or inline style attributes anywhere in the panel. |
+| Other headers | Helmet defaults (HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), plus `Permissions-Policy` (camera, microphone, geolocation, payment, USB off) and `Cross-Origin-Opener-Policy: same-origin` on `/admin`; `X-Robots-Tag: noindex` on private areas. |
+| Caching | `Cache-Control: no-store` on every `/api/hub` and `/api/aff` response. |
+| Input limits | JSON bodies 32 KB (1 MB for page documents), uploads 25 MB, schema checks on every document and MCP argument. |
+| Errors | In production a 5xx answers `Server error` only; details go to the server log. |
+| Rate limits | 240 requests per minute per IP on the API, 120 per minute on `/go`, 90 per minute on the tracking beacon, per-form limits on lead capture, and per-token limits on MCP. |
+| Visitor IP | Taken from `X-NX-Client-IP` only when the request carries the shared `HUB_PROXY_SECRET` (constant-time compare), so a client cannot spoof its address. |
+
+## 5. Secrets and keys
+
+- Payment (Tap), email (Resend), storage (R2) and Claude API keys are entered in the panel and
+  sealed with AES-256-GCM (`core/secrets.js`). The UI only ever receives `{ set, last4 }`.
+- Audit records of settings changes say *set* or *not set*, never the value.
+- MCP and API tokens are stored as SHA-256 hashes, can be scoped, expire, and can be revoked.
+- Environment secrets are checked at startup: production refuses development defaults.
+
+## 6. Files and media
+
+- Uploads go straight to the R2 bucket behind `media.nx.sa`, never to the app server's disk.
+- Allowed types: JPG, PNG, WebP, AVIF, SVG, GIF, MP4, WebM, PDF. Maximum 25 MB. Images need alt text.
+- **SVG screening:** an SVG with script, event handlers, `javascript:` URLs, `foreignObject`,
+  embedded HTML, entity declarations or external references is refused.
+- Media URLs in pages must point to approved hosts (`MEDIA_HOSTS`).
+
+## 7. Outbound calls
+
+Webhook URLs must be https, must resolve to public IP addresses and must not carry
+credentials. They are checked again at send time against DNS rebinding (SSRF).
+
+## 8. Data protection
+
+- Visitor IPs are stored only as salted one-way hashes.
+- No personal data in URLs, tracking events or webhook payloads.
+- Customer names are masked in the affiliate portal.
+- CSV exports are protected against formula injection.
+- First-party cookies only; Global Privacy Control and opt-out are honoured; ad pixels load
+  only after consent.
+
+## 9. Audit trail
+
+`audit_logs` is append-only (a database trigger refuses UPDATE and DELETE). It records who
+did what, from which channel, with before and after values. Security events recorded:
+`auth.login`, `auth.login_failed`, `auth.locked`, `auth.login_blocked`, `auth.mfa_failed`,
+`auth.mfa_enable`, `auth.mfa_disable`, `auth.mfa_reset`, `auth.mfa_recovery_codes`,
+`auth.password_change`, `auth.sessions_end`, `auth.unlock`, `auth.break_glass_reset`, and
+every `settings.*` change. They are visible in `/admin` → سجل التدقيق.
+
+## 10. Money safety
+
+- Optional four-eyes rule on finance actions.
+- Confirming a payment needs a finance permission. Test-mode gateway payments never confirm.
+- Payouts cannot exceed the payable amount.
+- The commission ledger, payment history, refunds and payouts are append-only.
+
+## 11. Dependencies
+
+`npm audit --omit=dev` must report no known vulnerability before a release. Last check:
+2026-12-12, 0 vulnerabilities (Express 4.22.3).
+
+## 12. Recommended platform settings (owner side)
+
+These are outside the code and are listed so nothing is forgotten:
+
+1. Turn on two-factor for your own account, then switch on *إلزام التحقق بخطوتين* in سياسة الأمان.
+2. Set `SETTINGS_ENCRYPTION_KEY` on the Hub resource once, and keep a copy in a password manager.
+3. Keep the Coolify dashboard behind its own strong password and two-factor.
+4. Enable automated PostgreSQL backups on the Hub database in Coolify.
+5. Restrict the Cloudflare R2 token to *Object Read & Write* on the media bucket only, and the
+   Resend key to *sending access* only.

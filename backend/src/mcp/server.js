@@ -13,7 +13,7 @@ const standards = require('./standards');
 const K = require('../modules/knowledge/service');
 
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_INFO = { name: 'nx-business-hub', title: 'NX Business Hub', version: '0.2.0' };
+const SERVER_INFO = { name: 'nx-business-hub', title: 'NX Business Hub', version: require('../../package.json').version };
 const INSTRUCTIONS = `NX Business Hub manages NX Solutions marketing landing pages at nx.sa/landing.
 Workflow: get_landing_standards (start with LANDING_PAGE_PUBLISHING_WORKFLOW) → get_marketing_knowledge → prepare the campaign strategy → create_landing_page (draft) → preview_landing_page → validate_landing_page → submit_quality_review → publish only when allowed and asked.
 Never invent prices, clients, testimonials, statistics or claims: proof sections only take APPROVED knowledge entries. Use specific CTAs. No em dashes. Arabic pages are native Arabic copy, not translations.`;

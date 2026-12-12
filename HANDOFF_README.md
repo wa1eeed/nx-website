@@ -1,3 +1,6 @@
+> **Historical document.** This is the original build brief for the static website, kept for
+> reference. Current documentation starts at [`README.md`](README.md).
+
 # NX Solutions Platform — Build Handoff
 
 Bilingual (EN/AR) enterprise website for **NX Solutions** (nx.sa), a Saudi

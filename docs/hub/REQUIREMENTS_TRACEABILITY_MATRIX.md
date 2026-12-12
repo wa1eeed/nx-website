@@ -360,6 +360,8 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-27-04 | Protect forms, files, media, publishing tools | all | M2–M4 | AT-LEAD (hub-leads.test.js) | Done | Forms: same-origin, rate limit, honeypot, timing, size limits, server validation; files via approved media hosts |
 | R-27-05 | AI not needed to serve pages; AI for content/config/analysis only | landing | M2 | REV | Done | |
 | R-27-06 | No unnecessary AI provider costs or lock-in | all | all | REV | Done | No AI provider at runtime; MCP is client-agnostic |
+| R-27-07 | Owner addition 2026-12-12: control panel protected by the essential cyber-security controls (lockout, two-factor, idle timeout, password policy, secure headers, upload screening, dependency audit) and documented | core | M10 | AT-SEC (hub-security.test.js) | Done | SECURITY_AND_PERMISSIONS.md; OWNER_DECISIONS.md 6.6 |
+| R-27-08 | Owner addition 2026-12-12: professional English documentation (README, CHANGELOG, CONTRIBUTING, SECURITY, configuration, MCP, operations, owner decisions) kept in sync with every change | docs | M10 | AT-DOCS (docs-sync.test.js) | Done | docs/hub/README.md index; generated references; OWNER_DECISIONS.md 6.3–6.5 |
 
 ### §28–§30 Roadmap, acceptance, execution
 
