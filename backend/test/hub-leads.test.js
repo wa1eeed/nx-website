@@ -282,7 +282,7 @@ test('S61 Lead Conversion: status, assignment, notes, convert to customer + oppo
   assert.equal(spam.json.status, 'spam');
 });
 
-test('Leads: export is CSV with formula-injection guard; MCP gets forms and aggregates only; roles respected; rate limit', async () => {
+test('Leads: export is CSV with formula-injection guard; MCP tools follow permissions (AI reads, cannot change); roles respected; rate limit', async () => {
   await pool.query(`UPDATE hub_leads SET company='=HYPERLINK("x")' WHERE email='khalid@example.com'`);
   const csv = await req('GET', '/api/hub/leads/export.csv');
   assert.equal(csv.status, 200);
@@ -291,8 +291,8 @@ test('Leads: export is CSV with formula-injection guard; MCP gets forms and aggr
 
   const list = await fetch(`${base}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${aiToken}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) }).then(r => r.json());
   const names = list.result.tools.map(t => t.name);
-  for (const n of ['create_form', 'update_form', 'list_forms', 'get_form', 'get_lead_stats']) assert.ok(names.includes(n), n);
-  assert.ok(!names.some(n => /^(list|get|export)_leads?$/.test(n)), 'no lead PII tools over MCP');
+  for (const n of ['create_form', 'update_form', 'list_forms', 'get_form', 'get_lead_stats', 'attach_form_to_landing_page', 'list_leads', 'get_lead', 'match_referral_reference']) assert.ok(names.includes(n), n);
+  assert.ok(!names.includes('update_lead_status') && !names.includes('create_manual_lead') && !names.includes('update_notification_rule'), 'default AI role reads leads but cannot change them');
   const call = await fetch(`${base}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${aiToken}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_lead_stats', arguments: { days: 30 } } }) }).then(r => r.json());
   const stats = call.result.structuredContent || JSON.parse(call.result.content[0].text);
   assert.ok(stats.leads_by_source.form >= 3);

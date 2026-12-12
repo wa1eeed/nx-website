@@ -8,6 +8,7 @@ const M = require('../modules/media/service');
 const TR = require('../modules/tracking/service');
 const FM = require('../modules/forms/service');
 const LD = require('../modules/leads/service');
+const NT = require('../modules/notifications/service');
 const { REGISTRY, COMPONENTS } = require('../modules/landing/components/library');
 const { DESIGN, STRATEGY, SEO, SOCIAL, SECTION, PAGE_TYPES, CARD } = require('../modules/landing/doc');
 const { requirePerm } = require('../core/actor');
@@ -137,8 +138,8 @@ tool('get_landing_standards', 'landing.read', 'Permanent NX standards (Spec §26
   obj({ name: { type: 'string' } }), (a, x) => (x.name ? standards.read(x.name) : standards.index()));
 
 // ---------------- Forms & leads (Spec §44, §45, §56) ----------------
-// Forms are configuration and can be written through MCP. Lead records hold personal
-// data, so MCP gets aggregates only (get_lead_stats); staff work leads in /admin.
+// Lead tools are gated by leads.read / leads.write like the admin API. The default
+// ai_agent role can read leads but not change them; every call is audited.
 const FORM_SCHEMA = obj({ key: { type: 'string', description: 'Lowercase-hyphenated id used by lead_form sections, e.g. demo-request.' }, name: { type: 'string' }, lang: { type: 'string', enum: ['ar', 'en'] },
   fields: { type: 'array', items: FM.FIELD, description: 'Typed fields. Use keys name, email, phone, company, message, interest to fill the lead record. At least one of email/phone must be required. Ask for the minimum (Spec §12).' },
   settings: FM.SETTINGS, expected_version: { type: 'integer' } }, ['key', 'name', 'fields']);
@@ -150,5 +151,27 @@ tool('update_form', 'forms.write', 'Replace a form definition (new version; past
   FORM_SCHEMA, async (a, x) => { await FM.getForm(a, x.key); return FM.saveForm(a, x); });
 tool('get_lead_stats', 'analytics.read', 'Aggregate lead numbers (by status, source, page), form submissions vs spam, WhatsApp clicks and referrals registered over N days. No personal data.',
   obj({ days: { type: 'integer' }, page: REF }), (a, x) => LD.leadStats(a, x));
+opTool('attach_form_to_landing_page', 'Add a lead_form section bound to an existing form (draft change; publishing stays a separate, permissioned step).',
+  { properties: { form_key: { type: 'string' }, heading: { type: 'string' }, text: { type: 'string' }, id: { type: 'string', description: 'Section id, e.g. demo (CTAs with action form point to it).' },
+    variant: { type: 'string', enum: ['inline', 'split', 'multi_step'] }, after: { type: 'string' }, position: { type: 'integer' } }, required: ['form_key', 'heading'] },
+  (x) => [{ op: 'add_section', section: { id: x.id || 'lead-form', type: 'lead_form', variant: x.variant || 'inline', purpose: 'conversion', props: { heading: x.heading, form_key: x.form_key, ...(x.text ? { text: x.text } : {}) } }, after: x.after, position: x.position }]);
+const LEADF = { status: { type: 'string', description: 'new|contacted|qualified|unqualified|converted|lost|spam|open' }, source: { type: 'string' }, page: { type: ['string', 'integer'] }, q: { type: 'string' },
+  assigned: { type: 'string', enum: ['me', 'none'] }, affiliate: { type: 'string', enum: ['yes'] }, from: { type: 'string' }, to: { type: 'string' }, limit: { type: 'integer' }, offset: { type: 'integer' } };
+tool('list_leads', 'leads.read', 'Lead inbox with filters (contains personal data: use only for the task at hand).', obj(LEADF), (a, x) => LD.listLeads(a, x));
+tool('get_lead', 'leads.read', 'One lead with activity timeline, form submissions, referral and opportunities.', obj({ lead: { type: ['string', 'integer'], description: 'Lead id or NX-L reference.' } }, ['lead']), (a, x) => LD.getLead(a, x.lead));
+tool('update_lead_status', 'leads.write', 'Change a lead status (new|contacted|qualified|unqualified|lost|spam) with a reason. The referral follows (qualified/rejected/cancelled) but never becomes successful without a confirmed payment.',
+  obj({ lead: { type: ['string', 'integer'] }, status: { type: 'string' }, reason: { type: 'string' } }, ['lead', 'status']), (a, x) => LD.updateLead(a, x.lead, { status: x.status, reason: x.reason }));
+tool('assign_lead', 'leads.write', 'Assign a lead to a user who can work on leads (null to unassign).', obj({ lead: { type: ['string', 'integer'] }, user_id: { type: ['integer', 'null'] } }, ['lead', 'user_id']), (a, x) => LD.updateLead(a, x.lead, { assigned_to: x.user_id }));
+tool('add_lead_note', 'leads.write', 'Add an internal note to a lead timeline.', obj({ lead: { type: ['string', 'integer'] }, body: { type: 'string' } }, ['lead', 'body']), (a, x) => LD.addNote(a, x.lead, x.body));
+tool('create_manual_lead', 'leads.write', 'Register a lead from a WhatsApp conversation, call or email. Pass the NX-WA reference from the customer message to link page, campaign and affiliate (locks the referral if the click was inside the attribution window).',
+  obj({ source: { type: 'string', enum: ['whatsapp', 'phone', 'email', 'manual'] }, name: { type: 'string' }, phone: { type: 'string' }, email: { type: 'string' }, company: { type: 'string' }, interest: { type: 'string' }, message: { type: 'string' }, ref_code: { type: 'string' } }, ['source']),
+  (a, x) => LD.createLead(a, x));
+tool('match_referral_reference', 'leads.read', 'Look up an interaction reference (NX-WA-…): click time, page, affiliate and whether it is inside the attribution window.', obj({ code: { type: 'string' } }, ['code']), (a, x) => LD.lookupRef(a, x.code));
+tool('get_customer_opportunities', 'customers.read', 'Opportunities of the customer behind a lead.', obj({ lead: { type: ['string', 'integer'] } }, ['lead']), async (a, x) => { requirePerm(a, 'leads.read'); const l = await LD.getLead(a, x.lead); return { customer_id: l.customer_id, opportunities: l.opportunities }; });
+// ---------------- Notifications (Spec §51, §56) ----------------
+tool('list_notification_rules', 'notifications.manage', 'Notification rules (event, channel, roles, extra emails, assignee) and recent email delivery log.', obj({}), (a) => NT.listRules(a));
+tool('update_notification_rule', 'notifications.manage', 'Create or change the rule for one event + channel (in_app|email).',
+  obj({ event_type: { type: 'string', enum: NT.EVENT_TYPES }, channel: { type: 'string', enum: ['in_app', 'email'] }, roles: { type: 'array', items: { type: 'string' } }, emails: { type: 'array', items: { type: 'string' } }, to_assigned: { type: 'boolean' }, active: { type: 'boolean' } }, ['event_type', 'channel']),
+  (a, x) => NT.saveRule(a, x));
 
 module.exports = { TOOLS: t };

@@ -29,6 +29,7 @@ const fail = (s, m, c, d) => { const e = new HttpError(s, m, c); if (d) e.detail
 const DEFAULT_LEADS = { max_submissions_per_10min: 5, min_fill_ms: 2500, duplicate_window_days: 30, whatsapp_ref_days: 30 };
 const STATUSES = ['new', 'contacted', 'qualified', 'unqualified', 'converted', 'lost', 'spam'];
 const OPEN = ['new', 'contacted', 'qualified'];
+const SRC_AR = { form: 'نموذج', whatsapp: 'واتساب', phone: 'اتصال', email: 'بريد', manual: 'يدوي' };
 const SOURCES = ['form', 'whatsapp', 'phone', 'email', 'manual'];
 const REF_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const refCode = (prefix) => prefix + Array.from(crypto.randomBytes(6), b => REF_CHARS[b % REF_CHARS.length]).join('');
@@ -88,7 +89,7 @@ async function lockReferral(db, lead, attribution, { contactAt = new Date(), act
     // Another affiliate already referred this customer: the first referral stands (§42).
     const prior = (await db.query(`SELECT r.* FROM referrals r WHERE r.customer_id=$1 AND r.status NOT IN ('rejected','cancelled','reversed') ORDER BY r.created_at LIMIT 1`, [lead.customer_id])).rows[0];
     if (prior && Number(prior.profile_id) !== Number(profile.id)) {
-      await activity(db, lead.id, actorLabel, 'referral', 'Customer already referred by another affiliate; existing referral kept.', { referral_id: Number(prior.id), outcome: 'kept_existing' });
+      await activity(db, lead.id, actorLabel, 'referral', 'العميل مُحال سابقاً من مسوق آخر؛ بقيت الإحالة الأولى.', { referral_id: Number(prior.id), outcome: 'kept_existing' });
       return { outcome: 'kept_existing', referralId: Number(prior.id) };
     }
     const cust = (await db.query('SELECT created_at FROM customers WHERE id=$1', [lead.customer_id])).rows[0];
@@ -100,7 +101,7 @@ async function lockReferral(db, lead, attribution, { contactAt = new Date(), act
     VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`, [profile.id, attribution.id, lead.id, lead.customer_id || null, attribution.policy_version, status, reason]);
   await db.query(`UPDATE affiliate_attributions SET locked_at=COALESCE(locked_at, now()), updated_at=now() WHERE id=$1`, [attribution.id]);
   await db.query(`UPDATE hub_leads SET affiliate_profile_id=$2, attribution_id=$3, updated_at=now() WHERE id=$1`, [lead.id, profile.id, attribution.id]);
-  await activity(db, lead.id, actorLabel, 'referral', `Referral registered (${status})`, { referral_id: Number(rows[0].id), profile_id: Number(profile.id), policy_version: attribution.policy_version, reason });
+  await activity(db, lead.id, actorLabel, 'referral', `سُجّلت إحالة للمسوق ${profile.display_name} (${status})`, { referral_id: Number(rows[0].id), profile_id: Number(profile.id), policy_version: attribution.policy_version, reason });
   await emit(db, 'referral.registered', { aggregateType: 'referral', aggregateId: rows[0].id,
     payload: { referral_id: Number(rows[0].id), lead_id: Number(lead.id), profile_id: Number(profile.id), status }, idempotencyKey: `referral.registered:${rows[0].id}` });
   return { outcome: 'registered', referralId: Number(rows[0].id), status };
@@ -113,7 +114,7 @@ async function intake(db, input, actorLabel) {
   const phone = input.phone || null;
   const dup = await findDuplicate(db, email, phone, st.duplicate_window_days);
   if (dup && OPEN.includes(dup.status)) {
-    await activity(db, dup.id, actorLabel, 'duplicate', `Submitted again via ${input.source}`, { source: input.source, page_id: input.pageId || null, data: input.extra || {} });
+    await activity(db, dup.id, actorLabel, 'duplicate', `أرسل مرة أخرى عبر ${SRC_AR[input.source] || input.source}`, { source: input.source, page_id: input.pageId || null, data: input.extra || {} });
     await db.query('UPDATE hub_leads SET updated_at=now(), last_touch=COALESCE($2, last_touch) WHERE id=$1', [dup.id, input.lastTouch || null]);
     let lock = { outcome: 'none' };
     if (!dup.attribution_id && input.attribution) lock = await lockReferral(db, dup, input.attribution, { contactAt: input.contactAt, actorLabel });
@@ -127,9 +128,9 @@ async function intake(db, input, actorLabel) {
     customer ? customer.id : null, input.pageId || null, input.campaignId || null, input.linkId || null, input.visitorId || null, input.visitId || null,
     input.firstTouch || null, input.lastTouch || null, dup ? dup.id : null, actorLabel, input.assignedTo || null]);
   const lead = rows[0];
-  await activity(db, lead.id, actorLabel, 'created', `Lead registered via ${input.source}`, { page_id: input.pageId || null, form: input.formKey || null });
-  if (dup) await activity(db, lead.id, actorLabel, 'duplicate', `Possible duplicate of ${dup.ref_code} (closed lead)`, { lead_id: Number(dup.id) });
-  if (customer) await activity(db, lead.id, actorLabel, 'customer', `Matched existing customer #${customer.id}`, { customer_id: Number(customer.id) });
+  await activity(db, lead.id, actorLabel, 'created', `سُجّل عميل محتمل عبر ${SRC_AR[input.source] || input.source}`, { page_id: input.pageId || null, form: input.formKey || null });
+  if (dup) await activity(db, lead.id, actorLabel, 'duplicate', `تكرار محتمل للسجل ${dup.ref_code} (مغلق)`, { lead_id: Number(dup.id) });
+  if (customer) await activity(db, lead.id, actorLabel, 'customer', `مطابق لعميل قائم #${customer.id}`, { customer_id: Number(customer.id) });
   const lock = await lockReferral(db, lead, input.attribution, { contactAt: input.contactAt, actorLabel });
   await emit(db, 'lead.created', { aggregateType: 'lead', aggregateId: lead.id,
     payload: { lead_id: Number(lead.id), ref_code: lead.ref_code, source: lead.source, page_id: lead.page_id && Number(lead.page_id), referral: lock.outcome === 'registered' },
@@ -291,7 +292,7 @@ async function followReferral(db, leadId, leadStatus, actorLabel) {
   if (!r || ['successful', 'reversed', 'awaiting_payment'].includes(r.status) || r.status === to) return;
   if (from && r.status !== from) return;
   await db.query(`UPDATE referrals SET status=$2, status_reason=$3, updated_at=now() WHERE id=$1`, [r.id, to, `lead marked ${leadStatus}`]);
-  await activity(db, leadId, actorLabel, 'referral', `Referral ${r.status} → ${to}`, { referral_id: Number(r.id) });
+  await activity(db, leadId, actorLabel, 'referral', `الإحالة: ${r.status} ← ${to}`, { referral_id: Number(r.id) });
 }
 
 async function updateLead(actor, ref, input = {}) {
@@ -314,8 +315,8 @@ async function updateLead(actor, ref, input = {}) {
         const u = (await db.query(`SELECT u.id, u.email FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN role_permissions rp ON rp.role_key=ur.role_key
           WHERE u.id=$1 AND u.status='active' AND rp.permission_key='leads.write' LIMIT 1`, [uid])).rows[0];
         if (!u) fail(400, 'assignee must be an active user who can work on leads', 'bad_request');
-        await activity(db, l.id, actor.label, 'assign', `Assigned to ${u.email}`, { user_id: uid });
-      } else await activity(db, l.id, actor.label, 'assign', 'Unassigned', {});
+        await activity(db, l.id, actor.label, 'assign', `أُسند إلى ${u.email}`, { user_id: uid });
+      } else await activity(db, l.id, actor.label, 'assign', 'أُلغي الإسناد', {});
       changes.assigned_to = uid;
     }
     for (const k of ['name', 'company', 'interest']) if (input[k] !== undefined) changes[k] = cleanText(input[k], 160);
@@ -368,9 +369,9 @@ async function convertLead(actor, ref, input = {}) {
       // under_review stays under review (a person must decide); otherwise the deal is in progress
       const next = r.status === 'under_review' ? 'under_review' : 'in_progress';
       await db.query(`UPDATE referrals SET status=$2, customer_id=$3, opportunity_id=$4, updated_at=now() WHERE id=$1`, [r.id, next, customerId, opp.id]);
-      await activity(db, l.id, actor.label, 'referral', `Referral ${r.status} → ${next}`, { referral_id: Number(r.id), opportunity_id: Number(opp.id) });
+      await activity(db, l.id, actor.label, 'referral', `الإحالة: ${r.status} ← ${next}`, { referral_id: Number(r.id), opportunity_id: Number(opp.id) });
     }
-    await activity(db, l.id, actor.label, 'opportunity', `Converted: customer #${customerId}, opportunity #${opp.id}`, { customer_id: Number(customerId), opportunity_id: Number(opp.id) });
+    await activity(db, l.id, actor.label, 'opportunity', `تحوّل إلى عميل #${customerId} وفرصة تجارية #${opp.id}`, { customer_id: Number(customerId), opportunity_id: Number(opp.id) });
     await audit(db, actor, 'lead.convert', { entityType: 'lead', entityId: l.id, after: { customer_id: Number(customerId), opportunity_id: Number(opp.id) } });
   });
   return getLead(actor, ref);
@@ -405,7 +406,7 @@ async function createLead(actor, input = {}) {
     }, actor.label);
     if (ref) {
       await db.query(`UPDATE interaction_refs SET lead_id=$2, linked_by=$3, linked_at=now() WHERE id=$1`, [ref.id, r.lead.id, actor.label]);
-      await activity(db, r.lead.id, actor.label, 'whatsapp', `Linked reference ${ref.code}`, { code: ref.code, clicked_at: ref.created_at });
+      await activity(db, r.lead.id, actor.label, 'whatsapp', `رُبطت محادثة واتساب بالمرجع ${ref.code}`, { code: ref.code, clicked_at: ref.created_at });
     }
     await audit(db, actor, 'lead.create', { entityType: 'lead', entityId: r.lead.id, after: { source, ref_code: ref ? ref.code : null, duplicate: r.duplicate, referral: r.lock.outcome } });
     return r;

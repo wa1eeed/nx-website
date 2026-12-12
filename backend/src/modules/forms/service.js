@@ -66,7 +66,7 @@ const present = (f) => ({ id: Number(f.id), key: f.key, name: f.name, lang: f.la
 async function listForms(actor) {
   requirePerm(actor, 'forms.read');
   const { rows } = await query(`SELECT f.*, (SELECT count(*) FROM form_submissions s WHERE s.form_id=f.id AND NOT s.is_spam) AS submissions FROM forms f ORDER BY f.updated_at DESC`);
-  return { items: rows.map(present), field_types: TYPES, lead_keys: LEAD_KEYS };
+  return { items: rows.map(present), field_types: TYPES, lead_keys: LEAD_KEYS, field_schema: FIELD, settings_schema: SETTINGS };
 }
 async function getForm(actor, key) {
   requirePerm(actor, 'forms.read');

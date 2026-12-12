@@ -13,7 +13,7 @@ acceptance scenario, `REV` = documented review, `STG` = staging verification).
 `Changed` (owner changed the requirement; the reason is in Notes).
 
 Automated tests live in `backend/test/hub-landing.test.js` (M1/M2) and `backend/test/hub-admin.test.js` (M2b, `AT-ADMIN`) and `backend/test/hub-tracking.test.js` (M3, `AT-TRK`), real PostgreSQL;
-each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 34/34 pass.
+each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 41/41 pass.
 
 Rule: no requirement is removed. A requirement that changes scope gets a note with the reason.
 
@@ -50,7 +50,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 |---|---|---|---|---|---|---|
 | R-01-01 | Output quality at world-class level, not template-like or "AI-looking" | landing | M2 | REV + quality gate | Partial | encoded in standards docs + gate; Component library + standards + quality gate; real quality proven on first pages |
 | R-02-01 | Create marketing pages from natural language via MCP without code changes | mcp, landing | M2 | S29-01 | Done | |
-| R-02-02 | Convert visitors to leads and deals | forms, crm | M4 | S61-L* | Planned | |
+| R-02-02 | Convert visitors to leads and deals | forms, crm | M4 | AT-LEAD (hub-leads.test.js) | Partial | Forms → leads → customer + opportunity done (M4); deals/payments in M6 |
 | R-02-03 | Receive ad/social campaign traffic | tracking | M3 | AT-TRK-UTM | Planned | |
 | R-02-04 | Organic search traffic | landing SEO | M2 | S29-10 | Partial | SEO foundations done (SSR, meta, sitemap, JSON-LD); traffic outcome measured after launch |
 | R-02-05 | AI answer-engine visibility | landing SEO | M2 | REV | Partial | Answer-first structure + JSON-LD done; visibility measured after launch |
@@ -103,7 +103,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-06-02 | AI controls structure, section selection, ordering, layout variants | landing | M2 | AT-LP-SECT | Done | |
 | R-06-03 | AI controls typography, color schemes, backgrounds, visual hierarchy | landing | M2 | AT-LP-DESIGN | Done | token-based enums |
 | R-06-04 | AI controls media placement, CTA placement, alignment, spacing/density | landing | M2 | AT-LP-DESIGN | Done | |
-| R-06-05 | AI controls navigation visibility, form placement, responsive behaviour, animation | landing | M2 | AT-LP-DESIGN | Partial | navigation/animation/responsive done; form placement waits for Dynamic Forms (M4) |
+| R-06-05 | AI controls navigation visibility, form placement, responsive behaviour, animation | landing | M2 | AT-LP-DESIGN | Done | Form placement via lead_form sections (inline/split/multi_step) added in M4 |
 | R-06-06 | Structured content schemas, safe reusable components | landing | M2 | AT-LP-SCHEMA | Done | |
 | R-06-07 | No unrestricted JS/HTML/CSS injection | landing | M2 | AT-LP-XSS | Done | |
 | R-06-08 | Balance creativity vs. quality, security, brand | landing | M2 | REV | Partial | Schema limits + quality gate + standards; final judgement is editorial review |
@@ -156,12 +156,12 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-08-34 | Sticky mobile CTA | landing | M2 | AT-LP-COMP | Done | page design option |
 | R-08-35 | Pricing cards (approved prices only) | landing | M2 | AT-LP-COMP | Done | |
 | R-08-36 | Offer section | landing | M2 | AT-LP-COMP | Done | |
-| R-08-37 | Lead capture form | landing, forms | M4 | AT-FORM | Planned | placeholder section in M2, live in M4 |
-| R-08-38 | Multi-step form | forms | M4 | AT-FORM | Planned | |
-| R-08-39 | WhatsApp CTA | landing, forms | M4 | AT-WA | Planned | |
-| R-08-40 | Book a demo / request a quote / book a consultation / free trial | landing | M2 | AT-LP-COMP | Partial | CTA actions; Demo/consultation/quote via WhatsApp/link CTAs; form-based flows need M4 |
+| R-08-37 | Lead capture form | landing, forms | M4 | AT-LEAD (hub-leads.test.js) | Done | lead_form renders the real form; works with and without JS |
+| R-08-38 | Multi-step form | forms | M4 | AT-LEAD (hub-leads.test.js) | Done | variant multi_step (steps of three fields, per-step validation) |
+| R-08-39 | WhatsApp CTA | landing, forms | M4 | AT-LEAD (hub-leads.test.js) | Done | WhatsApp CTA adds an NX-WA reference via /t/wa |
+| R-08-40 | Book a demo / request a quote / book a consultation / free trial | landing | M2 | AT-LP-COMP | Done | Form CTAs (action form) now validated and live |
 | R-08-41 | Final CTA | landing | M2 | AT-LP-COMP | Done | |
-| R-08-42 | Thank-you page | landing, forms | M4 | AT-FORM | Planned | |
+| R-08-42 | Thank-you page | landing, forms | M4 | AT-LEAD (hub-leads.test.js) | Done | success message or thank_you_path per form |
 | R-08-43 | Multiple design variants for key components | landing | M2 | AT-LP-COMP | Done | |
 | R-08-44 | Use only components that serve the journey | docs, gate | M2 | REV | Partial | Every section has a purpose field; filler detection is advisory (quality warnings) |
 
@@ -197,7 +197,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-12-01 | Primary conversion goal per page (quote, demo, consultation, WhatsApp, lead, trial, registration, subscription, purchase) | landing | M2 | AT-LP-GATE | Done | required to publish |
-| R-12-02 | CRO practices list (above-fold value + CTA, hierarchy, minimal distraction, low-friction forms, strategic CTAs, mobile-first, trust, objections, offer clarity, next steps, transparent pricing, contextual CTA, sticky mobile CTA, thank-you pages) | landing, docs | M2 | AT-LP-GATE + REV | Partial | Above-fold CTA, sticky CTA, minimal nav done; low-friction forms need M4 |
+| R-12-02 | CRO practices list (above-fold value + CTA, hierarchy, minimal distraction, low-friction forms, strategic CTAs, mobile-first, trust, objections, offer clarity, next steps, transparent pricing, contextual CTA, sticky mobile CTA, thank-you pages) | landing, docs | M2 | AT-LP-GATE + REV | Done | Low-friction forms: minimal fields, half-width, inline errors, Saudi phone formats |
 | R-12-03 | Specific CTA copy, not generic "Contact us" | gate | M2 | AT-LP-GATE | Done | warning on generic labels |
 | R-12-04 | No assumed conversion rate; measure real data | analytics | M3 | REV | Planned | |
 
@@ -266,10 +266,10 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-18-01 | Dynamic forms, custom fields, campaign ID, source, UTM attribution, status, qualification, duplicate detection, spam protection, notifications, webhooks, CRM integration, conversion tracking, sales attribution | forms, crm | M4 | S61-L* | Planned | CRM sync = P2 (§28) |
-| R-18-02 | Study integration with existing CRM (Zoho) instead of duplicating | crm | M4/P2 | REV | Planned | outbound webhook in M4, Zoho sync P2 |
-| R-18-03 | Know campaign, channel, action, status, qualification, deal, value per lead | crm, analytics | M4 | AT-LEAD | Planned | |
-| R-18-04 | PDPL-compliant consent & privacy | forms | M4 | AT-FORM-CONSENT | Planned | |
+| R-18-01 | Dynamic forms, custom fields, campaign ID, source, UTM attribution, status, qualification, duplicate detection, spam protection, notifications, webhooks, CRM integration, conversion tracking, sales attribution | forms, crm | M4 | AT-LEAD (hub-leads.test.js) | Partial | Dynamic forms, source/UTM, status, duplicates, spam, notifications, conversion events done; outbound webhooks M7, CRM sync P2 |
+| R-18-02 | Study integration with existing CRM (Zoho) instead of duplicating | crm | M7/P2 | REV | Planned | Moved: outbound webhooks ship with the integrations module in M7 (one signed-webhook mechanism for all events); Zoho sync P2. Leads are stored in the Hub first either way (§45 step 2). |
+| R-18-03 | Know campaign, channel, action, status, qualification, deal, value per lead | crm, analytics | M4 | AT-LEAD (hub-leads.test.js) | Partial | campaign/channel/action/status per lead done; deal value with payments (M6) |
+| R-18-04 | PDPL-compliant consent & privacy | forms | M4 | AT-LEAD (hub-leads.test.js) | Done | consent field type; consent text + time stored with the submission; GPC/opt-out respected |
 
 ### §19 Analytics
 
@@ -327,7 +327,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-24-01 | 23-step workflow from NL prompt to published links + summary | mcp prompts | M2 | S29-01 | Partial | MCP prompt `create_campaign`; Workflow steps exposed as tools/prompt; lead capture steps arrive in M4 |
+| R-24-01 | 23-step workflow from NL prompt to published links + summary | mcp prompts | M2 | S29-01 | Partial | Lead capture steps added (create_form, attach_form_to_landing_page) |
 | R-24-02 | No code changes or redeploy | landing | M2 | S29-21 | Done | |
 | R-24-03 | Any authorised MCP client, not only Claude | mcp | M2 | REV | Done | |
 
@@ -357,7 +357,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-27-01 | SoC, SSOT, modular, secure/privacy by design, API-first, MCP-compatible, maintainable, extensible, scalable, backward compatible, observable, cost efficient | all | all | REV | Planned | |
 | R-27-02 | No unrestricted AI DB access | mcp | M1 | REV | Done | tools call services only |
 | R-27-03 | No untrusted code in pages | landing | M2 | AT-LP-XSS | Done | |
-| R-27-04 | Protect forms, files, media, publishing tools | all | M2–M4 | AT-SEC | Partial | Publishing tools + media hosts protected; forms/files protection in M4 |
+| R-27-04 | Protect forms, files, media, publishing tools | all | M2–M4 | AT-LEAD (hub-leads.test.js) | Done | Forms: same-origin, rate limit, honeypot, timing, size limits, server validation; files via approved media hosts |
 | R-27-05 | AI not needed to serve pages; AI for content/config/analysis only | landing | M2 | REV | Done | |
 | R-27-06 | No unnecessary AI provider costs or lock-in | all | all | REV | Planned | |
 
@@ -380,9 +380,9 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-29-10 | S29-10 Canonical, meta, structured data | landing | M2 | S29-10 | Done | |
 | R-29-11 | S29-11 Sitemap updates on publish/remove | landing | M2 | S29-11 | Done | |
 | R-29-12 | S29-12 Social metadata works | landing | M2 | S29-12 | Done | |
-| R-29-13 | S29-13 All CTAs work | landing | M2/M4 | S29-13 | Partial | Link/anchor/WhatsApp/email/phone CTAs validated; form CTAs in M4 |
-| R-29-14 | S29-14 Forms received, leads recorded | forms | M4 | S29-14 | Planned | |
-| R-29-15 | S29-15 Conversion + analytics events recorded | tracking | M3/M4 | S29-15 | Planned | |
+| R-29-13 | S29-13 All CTAs work | landing | M2/M4 | AT-LEAD (hub-leads.test.js) | Done | All CTA actions incl. form validated by the quality gate |
+| R-29-14 | S29-14 Forms received, leads recorded | forms | M4 | AT-LEAD (hub-leads.test.js) | Done | Form submissions stored and leads recorded (hub-leads.test.js) |
+| R-29-15 | S29-15 Conversion + analytics events recorded | tracking | M3/M4 | AT-LEAD (hub-leads.test.js) | Done | page_view, cta_click, form_submit, whatsapp_click events recorded |
 | R-29-16 | S29-16 Mobile + desktop rendering | landing | M2 | S29-16 | Partial | Playwright screenshots; Responsive CSS; visual check on staging pending |
 | R-29-17 | S29-17 RTL + LTR | landing | M2 | S29-17 | Done | |
 | R-29-18 | S29-18 Permissions + MCP tools safe | mcp | M2 | S29-18 | Done | |
@@ -407,7 +407,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-32-01 | Manual admin UI in addition to MCP; reuse existing admin where suitable | web/admin | M2b–M7 | AT-ADMIN (hub-admin.test.js) | Partial | Control panel live at /admin (M2b, D-16): landing pages, /landing hub + categories + featured, knowledge, media, users & roles, MCP/API tokens, settings, audit. Other modules add their screens in M3–M6. |
-| R-32-02 | Sections: Overview, Landing Pages, Campaigns, Tracking Links, Forms, Leads, Customers, Affiliates, Affiliate Applications, Referrals, Commissions, Payment Records, Analytics, Media Library, Notifications, Integrations, Users & Permissions, Settings, Audit Logs | web/admin | M2–M7 | AT-ADMIN | Partial | Done in /admin: Overview, Landing Pages, Media Library, Users & Permissions, Settings, Audit Logs (+ hub, knowledge, tokens). Campaigns/Tracking (M3), Forms/Leads/Customers/Notifications (M4), Affiliates/Applications/Referrals (M5), Commissions/Payments (M6), Analytics/Integrations (M7) are shown as "coming" and not counted. |
+| R-32-02 | Sections: Overview, Landing Pages, Campaigns, Tracking Links, Forms, Leads, Customers, Affiliates, Affiliate Applications, Referrals, Commissions, Payment Records, Analytics, Media Library, Notifications, Integrations, Users & Permissions, Settings, Audit Logs | web/admin | M2–M7 | AT-ADMIN | Partial | Done in /admin: Overview, Landing Pages, Media Library, Users & Permissions, Settings, Audit Logs (+ hub, knowledge, tokens). Tracking (M3), Forms/Leads/Notifications (M4) done; Campaigns, Affiliates/Applications/Referrals (M5), Commissions/Payments (M6), Analytics/Integrations (M7) are shown as "coming" and not counted. |
 | R-32-03 | Same services/DB/permissions as MCP; MCP actions visible in admin and vice versa | core | M1 | S61-I2 | Done | |
 | R-32-04 | Works without MCP/AI | web/admin | M2b–M7 | AT-ADMIN | Partial | Landing pages can be created, edited, reviewed and published entirely from /admin without MCP/AI (AT-ADMIN flow test). Later modules same rule. |
 | R-32-05 | Landing page tabs: Content, Design & Layout, Components, Conversion Goals, CTA Settings, Forms, SEO, Social Sharing, Tracking, Affiliate Settings, Notifications, Analytics, Revisions, Publishing Settings | web/admin | M2/M7 | AT-ADMIN | Partial | Tabs done: Sections (content/components), Design, Strategy, SEO, Social, Hub card, Conversion goals + summary + affiliate settings, Settings (visibility/index/category/expiry), Quality & publishing, Revisions. CTA settings are per section. Forms (M4), Tracking (M3), Notifications (M4), Analytics (M7) to come. |
@@ -506,13 +506,13 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-41-01 | Valid affiliate link visit starts 90-day window (admin-configurable) | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | attribution_policies v1 = 90 days; new window = new version (admin) |
-| R-41-02 | First-party visitor ID, first-party cookies, server-side attribution, sessions, affiliate clicks, touchpoints, expiry, lead attribution, future authenticated attribution | tracking | M3 | AT-TRK (hub-tracking.test.js) | Partial | First-party nx_vid cookie, server-side attribution, sessions, touchpoints, expiry done; lead attribution lock = M4; authenticated attribution later |
+| R-41-02 | First-party visitor ID, first-party cookies, server-side attribution, sessions, affiliate clicks, touchpoints, expiry, lead attribution, future authenticated attribution | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Lead attribution lock added in M4; authenticated attribution remains future |
 | R-41-03 | Persist across direct returns, page changes, search arrivals; browser session end does not expire it | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Cookie survives browser sessions (180 days default); direct/organic returns keep attribution |
 | R-41-04 | No fingerprinting; respect privacy/refusal; PDPL | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | No fingerprinting; nx_track=0 opt-out (/t/consent) and Global Privacy Control honoured |
 | R-41-05 | No guarantee when cookies deleted/device changed; recovery only via valid customer ID or referral reference | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Cleared cookie = new visitor; no identity guessing (test) |
 | R-42-01 | First Valid Affiliate Touch, 90 days, rules 1–10 | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | First Valid Touch, no replacement, repeats do not extend, expiry, new window after expiry; locked attributions survive (rule 8-9 lock set by M4) |
 | R-42-02 | Example: day 1 click, day 70 quote, day 110 payment = success | tracking, payments | M6 | S61-T9 | Planned | |
-| R-42-03 | Click/CTA ≠ confirmed interested lead | tracking | M3 | AT-TRK (hub-tracking.test.js) | Partial | CTA clicks are events only (WhatsApp click test); lead confirmation rules in M4 |
+| R-42-03 | Click/CTA ≠ confirmed interested lead | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Click ≠ lead; leads only from submitted forms or staff-confirmed conversations |
 | R-42-04 | Configurable models later (first/last touch, others) | tracking | M3 | AT-TRK (hub-tracking.test.js) | Partial | attribution_policies.model column; only first_valid_touch enforced in Phase 1 (other models refused with a clear error) |
 | R-42-05 | Store applied policy version per referral; no retroactive change without documented admin action | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | policy_id/version/window_days stored per attribution; change is a new version (test) |
 | R-42-06 | Admin procedures for disputes, existing customers, repeat referrals, ineligible referrals | affiliates | M6 | AT-REF-ADMIN | Planned | |
@@ -521,9 +521,9 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-43-01 | Separate statuses for clicks, referrals, leads, opportunities, payments, commissions | core | M3–M6 | REV | Planned | |
+| R-43-01 | Separate statuses for clicks, referrals, leads, opportunities, payments, commissions | core | M3–M6 | REV | Partial | Separate status sets for attribution, referral, lead, opportunity; payments/commissions in M6 |
 | R-43-02 | Click/attribution: tracked, active, expired, invalid | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | affiliate_attributions.status tracked|active|expired|invalid + touchpoint outcomes |
-| R-43-03 | Referral: interested lead, under review, qualified, in progress, awaiting payment, successful, rejected, cancelled, reversed | affiliates | M4/M6 | AT-REF | Planned | |
+| R-43-03 | Referral: interested lead, under review, qualified, in progress, awaiting payment, successful, rejected, cancelled, reversed | affiliates | M4/M6 | AT-LEAD (hub-leads.test.js) | Partial | All referral statuses in schema; interested_lead/under_review/qualified/in_progress/rejected/cancelled driven by leads; awaiting_payment/successful/reversed in M6 |
 | R-43-04 | Commission: pending, under review, approved, payable, paid, reversed, adjusted | commissions | M6 | AT-COM | Planned | |
 | R-43-05 | Affiliate understands the 8 stages (UI copy) | web/affiliate | M5 | REV | Planned | |
 | R-43-06 | Successful only after confirmed qualifying payment linked to customer + opportunity + referral | payments | M6 | S61-PC1–3 | Planned | |
@@ -532,31 +532,31 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-44-01 | Lead fields: IDs (lead, customer, page, campaign, affiliate, referral, tracking link, visitor/session), contact, requested product/service, submission, first/last touch, affiliate attribution, status, assignee, created, activity | crm | M4 | AT-LEAD | Planned | |
-| R-44-02 | Inbox, search/filter, assignment, notes, qualification, status, duplicate detection, customer matching, opportunity creation, timeline, export, notifications | crm | M4 | AT-LEAD | Planned | |
-| R-44-03 | Convert lead → customer + opportunity keeping referral/tracking history | crm | M4 | AT-LEAD-CONVERT | Planned | |
-| R-44-04 | Customer separate from opportunities/requests; multiple interests per customer | crm | M4 | AT-LEAD-CONVERT | Planned | |
-| R-44-05 | No big CRM now; base entities only | crm | M4 | REV | Planned | |
+| R-44-01 | Lead fields: IDs (lead, customer, page, campaign, affiliate, referral, tracking link, visitor/session), contact, requested product/service, submission, first/last touch, affiliate attribution, status, assignee, created, activity | crm | M4 | AT-LEAD (hub-leads.test.js) | Done | hub_leads + referrals + submissions + activities hold every listed field |
+| R-44-02 | Inbox, search/filter, assignment, notes, qualification, status, duplicate detection, customer matching, opportunity creation, timeline, export, notifications | crm | M4 | AT-LEAD (hub-leads.test.js) | Done | /admin leads inbox, filters, assign, notes, statuses, duplicates, customer matching, convert, timeline, CSV export, notifications |
+| R-44-03 | Convert lead → customer + opportunity keeping referral/tracking history | crm | M4 | AT-LEAD (hub-leads.test.js) | Done | convertLead keeps lead, referral, touches; referral → in_progress with opportunity |
+| R-44-04 | Customer separate from opportunities/requests; multiple interests per customer | crm | M4 | AT-LEAD (hub-leads.test.js) | Done | customers and opportunities are separate tables; one customer, many opportunities |
+| R-44-05 | No big CRM now; base entities only | crm | M4 | REV | Done | Base entities only |
 
 ### §45 Forms & conversion actions
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-45-01 | Field types text, email, phone, number, select, multi-select, checkbox, radio, textarea; required/optional; validation; conditional logic; consent; success messages; thank-you pages | forms | M4 | AT-FORM | Planned | |
-| R-45-02 | Page-specific or shared forms | forms | M4 | AT-FORM | Planned | |
-| R-45-03 | CTA actions: open form, submit lead, request quote, demo, callback, WhatsApp, email, book appointment, download asset, redirect to product, free trial, (future) checkout | landing, forms | M4 | S29-13 | Planned | checkout = FR |
-| R-45-04 | Interaction events linked to campaign, page, referral | tracking | M4 | AT-FORM | Planned | |
-| R-45-05 | Submit pipeline steps 1–8 in order, DB first, not email-only | forms | M4 | AT-FORM-PIPE | Planned | |
+| R-45-01 | Field types text, email, phone, number, select, multi-select, checkbox, radio, textarea; required/optional; validation; conditional logic; consent; success messages; thank-you pages | forms | M4 | AT-LEAD (hub-leads.test.js) | Done | All field types, required, validation, show_if, consent, success message, thank-you path |
+| R-45-02 | Page-specific or shared forms | forms | M4 | AT-LEAD (hub-leads.test.js) | Done | Forms are shared by key; any page can use any form |
+| R-45-03 | CTA actions: open form, submit lead, request quote, demo, callback, WhatsApp, email, book appointment, download asset, redirect to product, free trial, (future) checkout | landing, forms | M4 | AT-LEAD (hub-leads.test.js) | Partial | Open form, submit lead, demo/quote/callback (forms), WhatsApp, email, phone, link/redirect done; appointment booking, asset download, free trial, checkout later |
+| R-45-04 | Interaction events linked to campaign, page, referral | tracking | M4 | AT-LEAD (hub-leads.test.js) | Done | form_submit events carry page, visit, campaign link and attribution |
+| R-45-05 | Submit pipeline steps 1–8 in order, DB first, not email-only | forms | M4 | AT-LEAD (hub-leads.test.js) | Done | Validate → store → lead → attribution → referral → event → notify (outbox) → success; DB first |
 
 ### §46 WhatsApp & communication
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-46-01 | Click event, link to page/campaign/affiliate, unique reference code, prefilled message with reference, approved number | forms | M4 | AT-WA | Planned | |
-| R-46-02 | Manual lead from WhatsApp via reference code in admin | crm | M4 | S61-L8 | Planned | `match_referral_reference` |
-| R-46-03 | Click ≠ message sent | analytics | M4 | S61-L7 | Planned | |
+| R-46-01 | Click event, link to page/campaign/affiliate, unique reference code, prefilled message with reference, approved number | forms | M4 | AT-LEAD (hub-leads.test.js) | Done | whatsapp_click event, NX-WA code tied to page/visit/affiliate, prefilled message, approved number |
+| R-46-02 | Manual lead from WhatsApp via reference code in admin | crm | M4 | AT-LEAD (hub-leads.test.js) | Done | /admin manual lead with reference + MCP create_manual_lead |
+| R-46-03 | Click ≠ message sent | analytics | M4 | AT-LEAD (hub-leads.test.js) | Done | Click never creates a lead |
 | R-46-04 | Ready for WhatsApp Business inbound webhooks | webhooks | FR | REV | Planned | |
-| R-46-05 | Same click-vs-confirmed principle for phone/email | forms | M4 | AT-WA | Planned | |
+| R-46-05 | Same click-vs-confirmed principle for phone/email | forms | M4 | AT-LEAD (hub-leads.test.js) | Partial | Phone/email clicks are events only; manual leads by source phone/email. Reference codes for phone/email later |
 | R-46-06 | Communication Center ready, not built | core | FR | REV | Planned | |
 
 ### §47–§48 Payments
@@ -599,18 +599,18 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-51-01 | Email + in-app, templates, rules, recipients, delivery logs, retries | notifications | M4 | AT-NOTIF | Planned | reuses Resend mailer |
-| R-51-02 | Recipients by page, campaign, product, service, assignee, event type | notifications | M4 | AT-NOTIF | Planned | |
-| R-51-03 | Events: affiliate registered/approved/rejected, lead created, referral registered/qualified, payment confirmed, referral successful, commission created/approved/paid/reversed | notifications | M4–M6 | AT-NOTIF | Planned | |
-| R-51-04 | Persist core operation first, send independently; email failure never loses data | notifications | M4 | AT-NOTIF-FAIL | Planned | outbox |
-| R-51-05 | Control which notifications reach admin/affiliates/customers | notifications | M4 | AT-NOTIF | Planned | |
+| R-51-01 | Email + in-app, templates, rules, recipients, delivery logs, retries | notifications | M4 | AT-LEAD (hub-leads.test.js) | Partial | Email (Resend) + in-app, rules, recipients, delivery log, retries via outbox done; editable templates later |
+| R-51-02 | Recipients by page, campaign, product, service, assignee, event type | notifications | M4 | AT-LEAD (hub-leads.test.js) | Partial | Recipients by role, assignee, per-form extra emails, event type; per page/campaign/product rules later |
+| R-51-03 | Events: affiliate registered/approved/rejected, lead created, referral registered/qualified, payment confirmed, referral successful, commission created/approved/paid/reversed | notifications | M4–M6 | AT-LEAD (hub-leads.test.js) | Partial | lead.created, referral.registered done; affiliate/payment/commission events with M5–M6 |
+| R-51-04 | Persist core operation first, send independently; email failure never loses data | notifications | M4 | AT-LEAD (hub-leads.test.js) | Done | Outbox after commit; mail failure retried, never loses data |
+| R-51-05 | Control which notifications reach admin/affiliates/customers | notifications | M4 | AT-LEAD (hub-leads.test.js) | Partial | Admin rules in /admin settings; affiliate/customer channels with M5 |
 | R-51-06 | Ready for WhatsApp, SMS, push | notifications | FR | REV | Planned | channel adapter |
 
 ### §52 Fraud & security
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-52-01 | Self-referral, duplicate lead, duplicate conversion, duplicate commission, invalid codes, suspicious clicks, bot filtering, rate limiting, spam, cookie stuffing, forced redirects, payment verification, refunds, suspicious account review | affiliates, tracking | M3–M6 | AT-TRK (hub-tracking.test.js) | Partial | M3 done: invalid codes, self-referral, suspicious clicks, bot filtering, rate limiting (/go, /t), cookie stuffing (non-navigation loads), forced/open redirects. Duplicate lead/conversion/commission, payment verification, refunds in M4–M6. |
+| R-52-01 | Self-referral, duplicate lead, duplicate conversion, duplicate commission, invalid codes, suspicious clicks, bot filtering, rate limiting, spam, cookie stuffing, forced redirects, payment verification, refunds, suspicious account review | affiliates, tracking | M3–M6 | AT-TRK (hub-tracking.test.js) | Partial | M3 items + M4: duplicate lead detection, form spam (honeypot/timing/rate limit), existing-customer and self-referral review. Duplicate conversion/commission, payment verification, refunds in M6. |
 | R-52-02 | Classify suspicious clicks; they cannot affect money without verification | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Bursts per network+code flagged suspicious; bots filtered; neither can attribute |
 | R-52-03 | Affiliate cannot: see others, see sensitive customer data, change referral status, record payments, approve own commission, edit rules, change balances, steal locked referrals — enforced at API level | core | M5 | S61-R6, S61-I4 | Planned | |
 
@@ -618,7 +618,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-53-01 | Events: landing_page.published/updated, campaign.activated/expired, tracking_link.clicked, affiliate.registered/approved/suspended, referral.attributed/expired/successful, lead.created/qualified, customer.created, opportunity.created, payment.recorded/confirmed/refunded, commission.created/approved/reversed/paid, notification.sent | core | M1+ | AT-EVT | Partial | Outbox emits landing_page.* events; other events added with their modules |
+| R-53-01 | Events: landing_page.published/updated, campaign.activated/expired, tracking_link.clicked, affiliate.registered/approved/suspended, referral.attributed/expired/successful, lead.created/qualified, customer.created, opportunity.created, payment.recorded/confirmed/refunded, commission.created/approved/reversed/paid, notification.sent | core | M1+ | AT-EVT | Partial | landing_page.*, lead.created, referral.registered emitted; others with their modules |
 | R-53-02 | Idempotent handling, event IDs, retries, delivery logs, dedupe, transactional outbox, webhook signatures, versioning | core | M1 | AT-EVT | Done | D-08 |
 | R-53-03 | No paid broker required | core | M1 | REV | Done | |
 | R-53-04 | Add payment/CRM/external services without rebuilding referral/commission logic | core | FR | REV | Planned | |
@@ -647,12 +647,12 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-56-01 | Forms tools (create/get/update/list form, attach_form_to_landing_page, update_conversion_action) | mcp | M4 | AT-MCP-FORM | Planned | |
+| R-56-01 | Forms tools (create/get/update/list form, attach_form_to_landing_page, update_conversion_action) | mcp | M4 | AT-LEAD (hub-leads.test.js) | Done | create_form, get_form, update_form, list_forms, attach_form_to_landing_page; conversion actions via update_landing_page |
 | R-56-02 | Tracking tools (create_tracking_link, create_short_link, list/update_tracking_link, get_tracking_analytics, manage_tracking_parameters, get_attribution_report) | mcp | M3 | AT-MCP-TRK | Planned | |
 | R-56-03 | Affiliate tools (list/get affiliate, list applications, approve, suspend, analytics, generate link, list campaigns, update landing affiliate settings) | mcp | M5 | AT-MCP-AFF | Planned | |
-| R-56-04 | Referral & lead tools (list/get referral, list/get lead, update status, assign, add note, create manual lead, match_referral_reference, get_customer_opportunities) | mcp | M4 | AT-MCP-LEAD | Planned | |
+| R-56-04 | Referral & lead tools (list/get referral, list/get lead, update status, assign, add note, create manual lead, match_referral_reference, get_customer_opportunities) | mcp | M4 | AT-LEAD (hub-leads.test.js) | Partial | list/get lead, update status, assign, note, create manual lead, match_referral_reference, get_customer_opportunities (permission-gated; default AI role is read-only). list/get referral with M5 |
 | R-56-05 | Payment & commission tools (list/get payment, create_payment_record_draft, referral payment history, list/get commission, financial summary, list rules, preview calculation) | mcp | M6 | AT-MCP-FIN | Planned | |
-| R-56-06 | Notification tools (list/update rules, update template, delivery logs) | mcp | M4 | AT-MCP-NOTIF | Planned | |
+| R-56-06 | Notification tools (list/update rules, update template, delivery logs) | mcp | M4 | AT-LEAD (hub-leads.test.js) | Partial | list/update notification rules + delivery log; templates later |
 | R-56-07 | AI cannot confirm payments, approve commissions, pay, or change balances without explicit finance permission; read-only finance by default; drafts for human review; marketing vs finance separation; audit of every sensitive action | mcp | M1/M6 | S61-I3 | Partial | ai_agent role has no finance permissions; finance flows in M6 |
 
 ### §57 Data architecture
@@ -692,6 +692,6 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | S61-R1…R6 | Register, validate, approve, unique code, portal login, no cross-affiliate access | M5 | Planned |
 | S61-P1…P6 | Create via MCP, publish, auto in library, per-affiliate link, no copies, expired removed | M5 | Planned |
 | S61-T1…T10 | Valid link visit, 90-day start, direct return, cross-page persistence, other affiliate during window, first touch wins, expiry without lead, lead locks, payment after day 90 keeps attribution, refusal/cookie deletion handled | M3/M6 | Planned |
-| S61-L1…L8 | Form submit, stored, visible to admin, interested referral visible to affiliate, admin notified, no PII exposure, WhatsApp click ≠ lead, manual WhatsApp link via reference | M4/M5 | Planned |
+| S61-L1…L8 | Form submit, stored, visible to admin, interested referral visible to affiliate, admin notified, no PII exposure, WhatsApp click ≠ lead, manual WhatsApp link via reference | M4/M5 | Partial (L1–L3, L5–L8 in hub-leads.test.js; L4 affiliate portal view in M5) |
 | S61-PC1…PC10 | Unconfirmed payment no success, confirm, success, correct commission, rule applied, partials, duplicate payment no double commission, partial/full refund, approval + payout recorded, balances reconcile with ledger | M6 | Planned |
 | S61-I1…I10 | MCP allowed functions, MCP changes visible in admin, unauthorised finance blocked, no cross-affiliate access, webhook dedupe, audit logs, backup/migration/rollback, site + blog unaffected, SEO + core links safe, no CDN/cache leaks | M7–M9 | Planned |

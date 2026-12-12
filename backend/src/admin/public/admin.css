@@ -101,3 +101,19 @@ dialog::backdrop{background:rgba(10,26,47,.35)}
   table{display:block;overflow-x:auto;white-space:nowrap}
   .preview.mobile iframe{width:100%}
 }
+/* M4: leads, forms, notifications */
+.bell{position:relative;text-decoration:none;font-size:1.2rem;padding:.2rem .4rem}
+.bell .count{position:absolute;top:-.3rem;inset-inline-end:-.4rem;background:var(--bad);color:#fff;border-radius:99px;font-size:.68rem;font-weight:800;padding:.05rem .35rem;line-height:1.3}
+.grid2{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.grid2 .card>div{margin-bottom:.3rem}
+.pre{white-space:pre-wrap;word-break:break-word}
+.timeline .tl{padding:.6rem 0;border-bottom:1px solid var(--line)}.timeline .tl:last-child{border-bottom:0}
+.timeline .tl.unread{border-inline-start:3px solid var(--hi);padding-inline-start:.7rem}
+.timeline .tl a{text-decoration:none;color:var(--ink)}
+.rule{border-top:1px solid var(--line);padding:.8rem 0}
+.filters input[type=date]{width:auto}
+.filters select{width:auto}
+.badge.new,.badge.interested_lead,.badge.in_progress,.badge.open{background:#E5EEFA;color:var(--brand-2)}
+.badge.contacted,.badge.under_review,.badge.awaiting_payment{background:#FFF4D6;color:var(--warn)}
+.badge.qualified,.badge.converted,.badge.successful,.badge.won{background:#E3F4EA;color:var(--ok)}
+.badge.unqualified,.badge.lost,.badge.spam,.badge.cancelled,.badge.reversed{background:#FDE8E7;color:var(--bad)}
