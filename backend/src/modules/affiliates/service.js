@@ -109,7 +109,7 @@ async function register(input = {}) {
   const password = String(input.password || '');
   if (!full || full.length < 3) errors.full_name = en ? 'Enter your full name' : 'أدخل الاسم الكامل';
   if (!FORMATS.email(email) || email.length > 160) errors.email = en ? 'Enter a valid email' : 'أدخل بريدا إلكترونيا صحيحا';
-  if (password.length < 10 || password.length > 200) errors.password = en ? 'At least 10 characters' : 'عشرة أحرف على الأقل';
+  if (require('../../core/security').passwordProblem(password, email)) errors.password = en ? 'At least 10 characters, not a common password, and not containing your email name' : 'عشرة أحرف على الأقل، ليست كلمة شائعة، ولا تحتوي اسم بريدك';
   let phone = String(input.phone || '').replace(/[\s()-]/g, '').replace(/^00/, '+');
   if (/^05\d{8}$/.test(phone)) phone = '+966' + phone.slice(1);
   if (!FORMATS.phone(phone)) errors.phone = en ? 'Enter a valid mobile number' : 'أدخل رقم جوال صحيحا';
@@ -189,11 +189,11 @@ async function requestReset(email, lang = 'ar') {
   return { ok: true };   // same answer for every address
 }
 async function resetPassword(raw, password) {
-  if (String(password || '').length < 10) fail(422, 'Password must be at least 10 characters.', 'weak_password');
+  { const pr = require('../../core/security').passwordProblem(password); if (pr) fail(422, pr, 'weak_password'); }
   const pw = await hashPassword(String(password));
   await tx(async (db) => {
     const t = await useToken(db, raw, 'reset_password');
-    await db.query(`UPDATE users SET password_hash=$2, updated_at=now() WHERE id=$1`, [t.user_id, pw]);
+    await db.query(`UPDATE users SET password_hash=$2, password_changed_at=now(), failed_logins=0, locked_until=NULL, updated_at=now() WHERE id=$1`, [t.user_id, pw]);
     await db.query(`DELETE FROM user_sessions WHERE user_id=$1`, [t.user_id]);
   });
   return { ok: true };
@@ -558,8 +558,8 @@ async function portalChangePassword(userId, { current, password } = {}) {
   const { verifyPassword } = require('../../lib/auth');
   const u = (await query('SELECT password_hash FROM users WHERE id=$1', [userId])).rows[0];
   if (!(await verifyPassword(String(current || ''), u && u.password_hash))) fail(403, 'current password is wrong', 'forbidden');
-  if (String(password || '').length < 10) fail(422, 'Password must be at least 10 characters.', 'weak_password');
-  await query('UPDATE users SET password_hash=$2, updated_at=now() WHERE id=$1', [userId, await hashPassword(String(password))]);
+  { const pr = require('../../core/security').passwordProblem(password); if (pr) fail(422, pr, 'weak_password'); }
+  await query('UPDATE users SET password_hash=$2, password_changed_at=now(), updated_at=now() WHERE id=$1', [userId, await hashPassword(String(password))]);
   return { ok: true };
 }
 

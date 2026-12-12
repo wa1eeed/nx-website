@@ -6,6 +6,8 @@ const { hashPassword, verifyPassword } = require('../lib/auth');
 const { HttpError } = require('../lib/http');
 const { sha256, requirePerm } = require('./actor');
 const { audit } = require('./audit');
+const SEC = require('./security');
+const { seal, open } = require('./secrets');
 
 const SESSION_DAYS = 14;
 
@@ -49,24 +51,72 @@ async function ensureMcpTokenFromEnv() {
 }
 
 // ADMIN_EMAIL + ADMIN_PASSWORD → a Hub super_admin for /admin on first deploy (no terminal).
-// Idempotent; while ADMIN_PASSWORD is set it is re-asserted each boot (same rule as the legacy bootstrap).
+// Creates the account once. It does not overwrite a password changed in the panel, unless
+// ADMIN_PASSWORD_RESET=true (break-glass recovery: also clears the lock and two-factor).
 async function ensureHubAdminFromEnv() {
   const email = String(process.env.ADMIN_EMAIL || '').toLowerCase().trim();
   const password = process.env.ADMIN_PASSWORD || '';
   if (!email || !password) return null;
   if (password.length < 10) { console.warn('[hub-admin] ADMIN_PASSWORD shorter than 10 characters, skipping'); return null; }
+  const existing = (await query('SELECT id, password_hash FROM users WHERE lower(email)=lower($1)', [email])).rows[0];
+  const reset = /^(1|true|yes)$/i.test(String(process.env.ADMIN_PASSWORD_RESET || ''));
+  if (existing && existing.password_hash && !reset) {
+    await query('INSERT INTO user_roles(user_id, role_key) VALUES ($1, $2) ON CONFLICT DO NOTHING', [existing.id, 'super_admin']);
+    return existing.id;
+  }
   const u = await createUser({ email, full_name: process.env.ADMIN_NAME || 'NX Admin', password, roles: ['super_admin'] });
-  await query(`UPDATE users SET status='active' WHERE id=$1`, [u.id]);
+  await query(`UPDATE users SET status='active', failed_logins=0, locked_until=NULL, password_changed_at=now()
+    ${reset ? ', totp_secret=NULL, totp_pending_secret=NULL, totp_enabled_at=NULL, totp_last_step=NULL' : ''} WHERE id=$1`, [u.id]);
+  if (reset) {
+    await query('DELETE FROM user_sessions WHERE user_id=$1', [u.id]);
+    await query('DELETE FROM user_recovery_codes WHERE user_id=$1', [u.id]);
+    await audit({ query }, { type: 'system', id: null, label: 'env ADMIN_PASSWORD_RESET', channel: 'system' }, 'auth.break_glass_reset', { entityType: 'user', entityId: u.id });
+    console.warn('[hub-admin] ADMIN_PASSWORD_RESET applied. Remove it from the environment now.');
+  }
   return u.id;
 }
 
 // Sessions are scoped: an admin session never opens the affiliate portal and vice versa (Spec §35, §52).
 const AFFILIATE_LOGIN_STATUSES = ['pending_approval', 'active', 'suspended'];
 const PORTAL_ROLES = ['affiliate', 'customer'];
-async function login(email, password, ip, scope = 'admin') {
+const userAct = (u, channel) => ({ type: 'user', id: String(u.id), label: u.email, channel });
+const pubAct = (channel) => ({ type: 'public', id: null, label: 'public', channel });
+const MFA_PENDING_MINUTES = 10;
+
+async function newSession(db, u, scope, ip, ua, { mfaPending = false } = {}) {
+  const token = crypto.randomBytes(32).toString('base64url');
+  const ttl = mfaPending ? `${MFA_PENDING_MINUTES} minutes` : `${SESSION_DAYS} days`;
+  await db.query(`INSERT INTO user_sessions(token_hash, user_id, scope, expires_at, ip_hash, ua, mfa_pending) VALUES ($1,$2,$3, now() + interval '${ttl}', $4, $5, $6)`,
+    [sha256(token), u.id, scope, ip ? sha256(ip).slice(0, 32) : null, ua ? String(ua).slice(0, 200) : null, mfaPending]);
+  return token;
+}
+
+/**
+ * Password step. Unknown emails cost the same bcrypt time as wrong passwords; failures count
+ * per account and lock it for a growing period (security policy). Admin users with two-factor
+ * get a short "pending" session that only /auth/mfa accepts.
+ */
+async function login(email, password, ip, scope = 'admin', ua = null) {
+  const channel = scope === 'admin' ? 'admin' : 'affiliate';
+  const p = await SEC.policy();
   const u = (await query('SELECT * FROM users WHERE lower(email)=lower($1)', [email])).rows[0];
-  const okPw = await verifyPassword(password, u && u.password_hash);
-  if (!u || !okPw || u.is_system) throw new HttpError(401, 'Invalid email or password', 'unauthorized');
+  if (u && u.locked_until && new Date(u.locked_until) > new Date()) {
+    await SEC.dummyHash().then(h => verifyPassword(password, h));
+    await audit({ query }, userAct(u, channel), 'auth.login_blocked', { entityType: 'user', entityId: u.id, meta: { scope } });
+    throw new HttpError(429, 'Too many failed attempts. Try again later.', 'locked');
+  }
+  const okPw = await verifyPassword(password, (u && u.password_hash) || await SEC.dummyHash());
+  if (!u || !okPw || u.is_system) {
+    if (u && !u.is_system) {
+      const n = (await query('UPDATE users SET failed_logins=failed_logins+1 WHERE id=$1 RETURNING failed_logins', [u.id])).rows[0].failed_logins;
+      const mins = SEC.lockMinutesFor(n, p);
+      if (mins) await query(`UPDATE users SET locked_until=now() + make_interval(mins => $2) WHERE id=$1`, [u.id, mins]);
+      await audit({ query }, userAct(u, channel), mins ? 'auth.locked' : 'auth.login_failed', { entityType: 'user', entityId: u.id, meta: { scope, failures: n, lock_minutes: mins || undefined } });
+    } else {
+      await audit({ query }, pubAct(channel), 'auth.login_failed', { meta: { scope, unknown_account: true } });
+    }
+    throw new HttpError(401, 'Invalid email or password', 'unauthorized');
+  }
   const roles = (await query('SELECT role_key FROM user_roles WHERE user_id=$1', [u.id])).rows.map(r => r.role_key);
   if (scope === 'admin') {
     if (!roles.some(r => !PORTAL_ROLES.includes(r))) throw new HttpError(401, 'Invalid email or password', 'unauthorized');
@@ -76,19 +126,166 @@ async function login(email, password, ip, scope = 'admin') {
     if (!u.email_verified_at) throw new HttpError(403, 'Please verify your email first', 'email_unverified');
     if (!AFFILIATE_LOGIN_STATUSES.includes(u.status)) throw new HttpError(403, 'Account is not active', 'inactive');
   }
-  const token = crypto.randomBytes(32).toString('base64url');
-  await query(`INSERT INTO user_sessions(token_hash, user_id, scope, expires_at, ip_hash) VALUES ($1,$2,$3, now() + interval '${SESSION_DAYS} days', $4)`,
-    [sha256(token), u.id, scope, ip ? sha256(ip).slice(0, 32) : null]);
-  return { token, user: u };
+  await query('UPDATE users SET failed_logins=0, locked_until=NULL WHERE id=$1', [u.id]);
+  const mfa = scope === 'admin' && !!u.totp_enabled_at;
+  const token = await newSession({ query }, u, scope, ip, ua, { mfaPending: mfa });
+  if (!mfa) await audit({ query }, userAct(u, channel), 'auth.login', { entityType: 'user', entityId: u.id, meta: { scope } });
+  return { token, user: u, mfa_required: mfa };
 }
+
+/** Second step: a TOTP code or a recovery code. Replaces the pending session with a full one. */
+async function completeMfa(pendingToken, code, ip, ua) {
+  return tx(async (db) => {
+    const s = (await db.query(`SELECT s.token_hash, s.mfa_attempts, u.* FROM user_sessions s JOIN users u ON u.id=s.user_id
+      WHERE s.token_hash=$1 AND s.scope='admin' AND s.mfa_pending AND s.expires_at > now() AND u.status='active' FOR UPDATE OF s, u`, [sha256(pendingToken || '')])).rows[0];
+    if (!s) throw new HttpError(401, 'Sign in again', 'unauthorized');
+    const c = String(code || '').trim();
+    let ok = false, method = 'totp';
+    const st = SEC.verifyTotp(open(s.totp_secret), c, s.totp_last_step);
+    if (st != null) { ok = true; await db.query('UPDATE users SET totp_last_step=$2 WHERE id=$1', [s.id, st]); }
+    else if (/^[a-z0-9]{5}-?[a-z0-9]{5}$/i.test(c)) {
+      const r = await db.query('UPDATE user_recovery_codes SET used_at=now() WHERE user_id=$1 AND code_hash=$2 AND used_at IS NULL RETURNING id', [s.id, SEC.hashCode(c)]);
+      if (r.rows[0]) { ok = true; method = 'recovery_code'; }
+    }
+    if (!ok) {
+      const n = s.mfa_attempts + 1;
+      if (n >= 5) await db.query('DELETE FROM user_sessions WHERE token_hash=$1', [s.token_hash]);
+      else await db.query('UPDATE user_sessions SET mfa_attempts=$2 WHERE token_hash=$1', [s.token_hash, n]);
+      await audit(db, userAct(s, 'admin'), 'auth.mfa_failed', { entityType: 'user', entityId: s.id, meta: { attempts: n } });
+      throw new HttpError(401, n >= 5 ? 'Too many wrong codes. Sign in again.' : 'Invalid code', n >= 5 ? 'unauthorized' : 'invalid_code');
+    }
+    await db.query('DELETE FROM user_sessions WHERE token_hash=$1', [s.token_hash]);
+    const token = await newSession(db, s, 'admin', ip, ua);
+    await audit(db, userAct(s, 'admin'), 'auth.login', { entityType: 'user', entityId: s.id, meta: { scope: 'admin', mfa: method } });
+    return { token, user: s };
+  });
+}
+
 async function sessionUser(token, scope = 'admin') {
   if (!token) return null;
   const statuses = scope === 'admin' ? ['active'] : AFFILIATE_LOGIN_STATUSES;
-  const { rows } = await query(`SELECT u.* FROM user_sessions s JOIN users u ON u.id=s.user_id
-    WHERE s.token_hash=$1 AND s.scope=$2 AND s.expires_at > now() AND u.status = ANY($3)`, [sha256(token), scope, statuses]);
-  return rows[0] || null;
+  const idle = scope === 'admin' ? (await SEC.policy()).idle_minutes : SESSION_DAYS * 1440;
+  const { rows } = await query(`SELECT u.*, s.last_seen_at AS session_last_seen FROM user_sessions s JOIN users u ON u.id=s.user_id
+    WHERE s.token_hash=$1 AND s.scope=$2 AND s.expires_at > now() AND NOT s.mfa_pending
+      AND s.last_seen_at > now() - make_interval(mins => $4) AND u.status = ANY($3)`, [sha256(token), scope, statuses, idle]);
+  const u = rows[0];
+  if (u && Date.now() - new Date(u.session_last_seen).getTime() > 60e3) await query('UPDATE user_sessions SET last_seen_at=now() WHERE token_hash=$1', [sha256(token)]);
+  return u || null;
 }
 const logout = (token) => query('DELETE FROM user_sessions WHERE token_hash=$1', [sha256(token || '')]);
+
+// ---- own account: password, sessions, two-factor ----
+async function changePassword(actor, currentToken, { current_password, new_password } = {}) {
+  const u = (await query('SELECT * FROM users WHERE id=$1', [actor.userId])).rows[0];
+  if (!u || !(await verifyPassword(String(current_password || ''), u.password_hash))) throw new HttpError(400, 'current password is wrong', 'bad_request');
+  const problem = SEC.passwordProblem(new_password, u.email); if (problem) throw new HttpError(400, problem, 'weak_password');
+  if (await verifyPassword(String(new_password), u.password_hash)) throw new HttpError(400, 'choose a password you have not used here', 'bad_request');
+  const pw = await hashPassword(String(new_password));
+  return tx(async (db) => {
+    await db.query('UPDATE users SET password_hash=$2, password_changed_at=now(), updated_at=now() WHERE id=$1', [u.id, pw]);
+    const r = await db.query('DELETE FROM user_sessions WHERE user_id=$1 AND token_hash<>$2', [u.id, sha256(currentToken || '')]);
+    await audit(db, actor, 'auth.password_change', { entityType: 'user', entityId: u.id, meta: { other_sessions_ended: r.rowCount } });
+    return { ok: true, other_sessions_ended: r.rowCount };
+  });
+}
+async function listSessions(actor, currentToken) {
+  const { rows } = await query(`SELECT token_hash, scope, created_at, last_seen_at, expires_at, ua FROM user_sessions
+    WHERE user_id=$1 AND NOT mfa_pending AND expires_at > now() ORDER BY last_seen_at DESC LIMIT 50`, [actor.userId]);
+  const cur = sha256(currentToken || '');
+  return { items: rows.map(r => ({ id: r.token_hash.slice(0, 12), scope: r.scope, created_at: r.created_at, last_seen_at: r.last_seen_at, expires_at: r.expires_at, ua: r.ua, current: r.token_hash === cur })) };
+}
+async function endSession(actor, currentToken, id) {
+  const cur = sha256(currentToken || '');
+  return tx(async (db) => {
+    const r = id === 'others'
+      ? await db.query('DELETE FROM user_sessions WHERE user_id=$1 AND token_hash<>$2', [actor.userId, cur])
+      : await db.query('DELETE FROM user_sessions WHERE user_id=$1 AND token_hash<>$2 AND left(token_hash, 12)=$3', [actor.userId, cur, String(id || '').slice(0, 12)]);
+    await audit(db, actor, 'auth.sessions_end', { entityType: 'user', entityId: actor.userId, meta: { ended: r.rowCount } });
+    return { ok: true, ended: r.rowCount };
+  });
+}
+async function mfaStatus(userId) {
+  const u = (await query('SELECT totp_enabled_at FROM users WHERE id=$1', [userId])).rows[0] || {};
+  const left = (await query('SELECT count(*)::int AS n FROM user_recovery_codes WHERE user_id=$1 AND used_at IS NULL', [userId])).rows[0].n;
+  const p = await SEC.policy();
+  return { enabled: !!u.totp_enabled_at, enabled_at: u.totp_enabled_at || null, recovery_codes_left: left, required: p.require_2fa_admin };
+}
+async function mfaSetup(actor) {
+  const QR = require('qrcode');
+  const u = (await query('SELECT email, totp_enabled_at FROM users WHERE id=$1', [actor.userId])).rows[0];
+  if (u.totp_enabled_at) throw new HttpError(409, 'two-factor is already on', 'conflict');
+  const secret = SEC.newTotpSecret();
+  await query('UPDATE users SET totp_pending_secret=$2 WHERE id=$1', [actor.userId, seal(secret)]);
+  const uri = SEC.otpauthUri(secret, u.email);
+  return { secret, otpauth_uri: uri, qr: await QR.toDataURL(uri, { margin: 1, width: 220, errorCorrectionLevel: 'M' }) };
+}
+async function issueRecoveryCodes(db, userId) {
+  const codes = SEC.newRecoveryCodes();
+  await db.query('DELETE FROM user_recovery_codes WHERE user_id=$1', [userId]);
+  for (const c of codes) await db.query('INSERT INTO user_recovery_codes(user_id, code_hash) VALUES ($1,$2)', [userId, SEC.hashCode(c)]);
+  return codes;
+}
+async function mfaEnable(actor, { code } = {}) {
+  return tx(async (db) => {
+    const u = (await db.query('SELECT * FROM users WHERE id=$1 FOR UPDATE', [actor.userId])).rows[0];
+    if (u.totp_enabled_at) throw new HttpError(409, 'two-factor is already on', 'conflict');
+    const secret = open(u.totp_pending_secret); if (!secret) throw new HttpError(400, 'start the setup first', 'bad_request');
+    const st = SEC.verifyTotp(secret, code); if (st == null) throw new HttpError(400, 'invalid code: check the time on your phone and try again', 'invalid_code');
+    await db.query('UPDATE users SET totp_secret=$2, totp_pending_secret=NULL, totp_enabled_at=now(), totp_last_step=$3 WHERE id=$1', [u.id, seal(secret), st]);
+    const codes = await issueRecoveryCodes(db, u.id);
+    await audit(db, actor, 'auth.mfa_enable', { entityType: 'user', entityId: u.id });
+    return { ok: true, recovery_codes: codes };
+  });
+}
+async function verifyOwnSecondFactor(db, u, { password, code }) {
+  if (!(await verifyPassword(String(password || ''), u.password_hash))) throw new HttpError(400, 'password is wrong', 'bad_request');
+  const st = SEC.verifyTotp(open(u.totp_secret), code, u.totp_last_step);
+  if (st == null) throw new HttpError(400, 'invalid code', 'invalid_code');
+  await db.query('UPDATE users SET totp_last_step=$2 WHERE id=$1', [u.id, st]);
+}
+async function mfaDisable(actor, body = {}) {
+  return tx(async (db) => {
+    const u = (await db.query('SELECT * FROM users WHERE id=$1 FOR UPDATE', [actor.userId])).rows[0];
+    if (!u.totp_enabled_at) throw new HttpError(409, 'two-factor is off', 'conflict');
+    await verifyOwnSecondFactor(db, u, body);
+    await db.query('UPDATE users SET totp_secret=NULL, totp_enabled_at=NULL, totp_last_step=NULL WHERE id=$1', [u.id]);
+    await db.query('DELETE FROM user_recovery_codes WHERE user_id=$1', [u.id]);
+    await audit(db, actor, 'auth.mfa_disable', { entityType: 'user', entityId: u.id });
+    return { ok: true };
+  });
+}
+async function mfaNewRecoveryCodes(actor, body = {}) {
+  return tx(async (db) => {
+    const u = (await db.query('SELECT * FROM users WHERE id=$1 FOR UPDATE', [actor.userId])).rows[0];
+    if (!u.totp_enabled_at) throw new HttpError(409, 'two-factor is off', 'conflict');
+    await verifyOwnSecondFactor(db, u, body);
+    const codes = await issueRecoveryCodes(db, u.id);
+    await audit(db, actor, 'auth.mfa_recovery_codes', { entityType: 'user', entityId: u.id });
+    return { ok: true, recovery_codes: codes };
+  });
+}
+/** An administrator resets another user's two-factor (lost phone). The user enrols again. */
+async function resetUserMfa(actor, id) {
+  requirePerm(actor, 'users.manage');
+  if (String(id) === String(actor.userId)) throw new HttpError(400, 'use your own account page for your two-factor', 'bad_request');
+  return tx(async (db) => {
+    const r = await db.query('UPDATE users SET totp_secret=NULL, totp_pending_secret=NULL, totp_enabled_at=NULL, totp_last_step=NULL, failed_logins=0, locked_until=NULL WHERE id=$1 RETURNING id', [id]);
+    if (!r.rows[0]) throw new HttpError(404, 'user not found', 'not_found');
+    await db.query('DELETE FROM user_recovery_codes WHERE user_id=$1', [id]);
+    await db.query('DELETE FROM user_sessions WHERE user_id=$1', [id]);
+    await audit(db, actor, 'auth.mfa_reset', { entityType: 'user', entityId: id });
+    return { ok: true };
+  });
+}
+async function unlockUser(actor, id) {
+  requirePerm(actor, 'users.manage');
+  return tx(async (db) => {
+    const r = await db.query('UPDATE users SET failed_logins=0, locked_until=NULL WHERE id=$1 RETURNING id', [id]);
+    if (!r.rows[0]) throw new HttpError(404, 'user not found', 'not_found');
+    await audit(db, actor, 'auth.unlock', { entityType: 'user', entityId: id });
+    return { ok: true };
+  });
+}
 
 // ---- admin management (Spec §35, §52) ----
 const STATUSES = ['pending_verification', 'pending_approval', 'active', 'suspended', 'rejected', 'closed'];
@@ -104,7 +301,7 @@ async function listUsers(actor, { q, role, limit = 100 } = {}) {
   if (q) { args.push(`%${String(q).slice(0, 80)}%`); where.push(`(u.email ILIKE $${args.length} OR u.full_name ILIKE $${args.length})`); }
   if (role) { args.push(String(role)); where.push(`EXISTS (SELECT 1 FROM user_roles x WHERE x.user_id=u.id AND x.role_key=$${args.length})`); }
   const lim = Math.min(Math.max(parseInt(limit, 10) || 100, 1), 500);
-  const { rows } = await query(`SELECT u.id, u.email, u.full_name, u.phone, u.lang, u.status, u.is_system, u.created_at,
+  const { rows } = await query(`SELECT u.id, u.email, u.full_name, u.phone, u.lang, u.status, u.is_system, u.created_at, (u.totp_enabled_at IS NOT NULL) AS mfa_enabled, u.locked_until,
       COALESCE((SELECT array_agg(role_key ORDER BY role_key) FROM user_roles WHERE user_id=u.id), '{}') AS roles
     FROM users u ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY u.created_at DESC LIMIT ${lim}`, args);
   return { items: rows };
@@ -112,7 +309,7 @@ async function listUsers(actor, { q, role, limit = 100 } = {}) {
 async function updateUser(actor, id, { full_name, status, roles, password } = {}) {
   requirePerm(actor, 'users.manage');
   if (status != null && !STATUSES.includes(status)) throw new HttpError(400, `status must be one of ${STATUSES.join(', ')}`, 'bad_request');
-  if (password != null && String(password).length < 10) throw new HttpError(400, 'password must be at least 10 characters', 'bad_request');
+  if (password != null) { const pr = SEC.passwordProblem(password); if (pr) throw new HttpError(400, pr, 'weak_password'); }
   if (String(id) === String(actor.userId) && ((status && status !== 'active') || (roles && !roles.includes('super_admin') && actor.roles.includes('super_admin'))))
     throw new HttpError(400, 'you cannot suspend yourself or remove your own super_admin role', 'bad_request');
   return tx(async (db) => {
@@ -120,7 +317,7 @@ async function updateUser(actor, id, { full_name, status, roles, password } = {}
     if (!before) throw new HttpError(404, 'user not found', 'not_found');
     const beforeRoles = (await db.query('SELECT role_key FROM user_roles WHERE user_id=$1 ORDER BY role_key', [id])).rows.map(r => r.role_key);
     const pw = password != null ? await hashPassword(String(password)) : null;
-    await db.query(`UPDATE users SET full_name=COALESCE($2, full_name), status=COALESCE($3, status), password_hash=COALESCE($4, password_hash), updated_at=now() WHERE id=$1`,
+    await db.query(`UPDATE users SET full_name=COALESCE($2, full_name), status=COALESCE($3, status), password_hash=COALESCE($4, password_hash), password_changed_at=CASE WHEN $4::text IS NULL THEN password_changed_at ELSE now() END, updated_at=now() WHERE id=$1`,
       [id, full_name || null, status || null, pw]);
     if (Array.isArray(roles)) {
       const known = (await db.query('SELECT key FROM roles WHERE key = ANY($1)', [roles])).rows.map(r => r.key);
@@ -153,5 +350,6 @@ async function revokeToken(actor, id) {
   });
 }
 
-module.exports = { createUser, createToken, ensureMcpTokenFromEnv, ensureHubAdminFromEnv, login, sessionUser, logout, SESSION_DAYS,
+module.exports = { createUser, createToken, ensureMcpTokenFromEnv, ensureHubAdminFromEnv, login, completeMfa, sessionUser, logout, SESSION_DAYS,
+  changePassword, listSessions, endSession, mfaStatus, mfaSetup, mfaEnable, mfaDisable, mfaNewRecoveryCodes, resetUserMfa, unlockUser,
   listRoles, listUsers, updateUser, listTokens, revokeToken, STATUSES };

@@ -27,6 +27,11 @@ RUN rm -rf /usr/share/nginx/html/.git \
            /usr/share/nginx/html/docs \
            /usr/share/nginx/html/deploy \
            /usr/share/nginx/html/README.md \
+           /usr/share/nginx/html/CLAUDE.md \
+           /usr/share/nginx/html/CHANGELOG.md \
+           /usr/share/nginx/html/CONTRIBUTING.md \
+           /usr/share/nginx/html/SECURITY.md \
+           /usr/share/nginx/html/.github \
            /usr/share/nginx/html/.DS_Store
 
 EXPOSE 80

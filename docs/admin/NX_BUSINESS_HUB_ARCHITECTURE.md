@@ -3,8 +3,9 @@
 The Hub is one Express + PostgreSQL 16 **modular monolith** in `backend/`. It serves
 the control panel, the landing pages, the affiliate program, tracking, leads,
 payments, commissions, analytics, webhooks and the MCP server, all under
-`https://nx.sa` paths (D-14). The static site (`/ar`, `/en`) and the blog stay
-separate services behind the same nginx.
+`https://nx.sa` paths (D-14). The static site (`/ar`, `/en`) and the blog are, for now,
+separate services behind the same nginx. They are planned to come under `/admin` step by step
+after the landing pages and the affiliate program are proven (D-22, BUSINESS_MODULES_ROADMAP.md).
 
 ## Runtime layout
 

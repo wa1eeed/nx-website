@@ -1,0 +1,96 @@
+# Owner instructions and decisions
+
+Every instruction and decision the owner (Waleed, NX Solutions) gave for the NX Business Hub,
+in order, with where it is implemented. This is a standing record: new instructions are added
+here in the same pull request that implements them (see [DEVELOPMENT.md](DEVELOPMENT.md)).
+Architecture decisions with numbers (D-xx) are detailed in
+[MASTER_IMPLEMENTATION_PLAN.md](MASTER_IMPLEMENTATION_PLAN.md).
+
+Status: **Done** = implemented, tested and merged. **Owner** = an action only the owner can take.
+
+## 1. Mandate (2026-12-11)
+
+| # | Instruction | Where | Status |
+|---|---|---|---|
+| 1.1 | Replace the old backend and the old affiliate program at the domain root, or evolve them, to build a backend and a landing-page generation system following the same idea as the blog (content through MCP). | `backend/` (Hub), [NX_BUSINESS_HUB_ARCHITECTURE.md](NX_BUSINESS_HUB_ARCHITECTURE.md) | Done |
+| 1.2 | `NX_BUSINESS_HUB_MASTER_SPECIFICATION.md` is the official, unified reference for all engineering, marketing and business requirements. | [Specification](NX_BUSINESS_HUB_MASTER_SPECIFICATION.md) | Done |
+| 1.3 | Audit the current project: structure, database, blog, MCP, affiliate program. | [CURRENT_SYSTEM_AUDIT.md](CURRENT_SYSTEM_AUDIT.md) | Done |
+| 1.4 | Write a Master Implementation Plan and a Requirements Traceability Matrix so no requirement is missed. | [Plan](MASTER_IMPLEMENTATION_PLAN.md), [RTM](REQUIREMENTS_TRACEABILITY_MATRIX.md) | Done |
+| 1.5 | Make the specification a permanent reference and point to it from `CLAUDE.md`. | `CLAUDE.md` | Done |
+| 1.6 | Execute by the phases, controls and acceptance criteria of the specification; never shrink scope or drop a requirement without stating why. | RTM `Notes` column, [FINAL_REPORT.md](FINAL_REPORT.md) | Done |
+
+## 2. Scope and URL decisions (2026-12-12, D-14 to D-16)
+
+| # | Decision | Where | Status |
+|---|---|---|---|
+| 2.1 | Canonical host `https://nx.sa`, no www. | `nginx.conf`, `SITE_URL` | Done |
+| 2.2 | One domain, paths only, **no subdomains** (no `landing.nx.sa`). | `nginx.conf` proxies Hub paths | Done |
+| 2.3 | `/admin` is the control panel of the live site, the core of the platform; marketers and commissions are managed inside it. | `backend/src/admin/` | Done |
+| 2.4 | `/landing` is a hub of cards (title, short intro) linking to `/landing/{slug}`. | `modules/landing` | Done |
+| 2.5 | `/affiliate` is the affiliate program's public page. | `modules/affiliates` | Done |
+| 2.6 | No real legacy affiliate data exists: retire the old program instead of migrating it. Owner approved deleting the legacy pages, API and nine tables. | migration `009_retire_legacy_partners`, 301 redirects in `nginx.conf` | Done |
+| 2.7 | Build the control panel early (milestone M2b), not at the end. | Plan D-16 | Done |
+
+## 3. Working rules (2026-12-12)
+
+| # | Instruction | How it is applied | Status |
+|---|---|---|---|
+| 3.1 | Do not ask the owner for operational values (WhatsApp number, commission rates, keys, thresholds): make them admin settings with sensible defaults. | Every such value is in الإعدادات; [CONFIGURATION.md](CONFIGURATION.md) | Done |
+| 3.2 | Always apply best-practice standards; ask only for real decisions. | Decision cards only for merges and irreversible steps | Done |
+| 3.3 | Work continuously: when a milestone is done, start the next one. | M0 to M9 delivered back to back | Done |
+| 3.4 | Goal: finish every phase, merge, deploy, test live, and connect through MCP. | PR #2 merged and live; MCP at `nx.sa/mcp` | Done |
+| 3.5 | No production deploy, DNS change, data deletion or real money operation without explicit approval; never merge to `main` without approval. | Every merge was approved on a decision card | Done |
+
+## 4. Launch and integration (2026-12-12)
+
+| # | Instruction | Where | Status |
+|---|---|---|---|
+| 4.1 | Reuse the existing Coolify resource `api.nx.sa` for the Hub. | [DEPLOY_HUB.md](DEPLOY_HUB.md) | Done |
+| 4.2 | Generate the `MCP_TOKEN`. | Generated and handed over in the conversation, never committed | Done |
+| 4.3 | `/landing` and `/affiliate` use the main site's header and footer. | `core/site-shell.js` (PR #3) | Done |
+| 4.4 | Tracking-link builder: choose the landing page from a dropdown, best-practice fields. | `#/links` dialog (PR #3) | Done |
+| 4.5 | Settings page for generating landing pages through MCP and the Claude API, clear and guided. | الإعدادات → ربط Claude, [AI_CLAUDE_API.md](AI_CLAUDE_API.md) | Done |
+| 4.6 | Payment gateway: Tap (developers.tap.company), with test and live keys and an easy switch. | الإعدادات → الدفع الإلكتروني, [PAYMENT_GATEWAY_TAP.md](PAYMENT_GATEWAY_TAP.md) | Done |
+| 4.7 | Every `/admin` page follows best-practice UX and navigation and works fully on mobile. | PR #3, PR #4 | Done |
+
+## 5. Control panel design (2026-12-12, PR #4)
+
+| # | Instruction | Where | Status |
+|---|---|---|---|
+| 5.1 | A powerful, professional control panel comparable to any business dashboard. | Full redesign, [ADMIN_PORTAL_ARCHITECTURE.md](ADMIN_PORTAL_ARCHITECTURE.md) | Done |
+| 5.2 | Well-grouped sidebar navigation. | Groups: content, marketing, sales, partners, finance, system | Done |
+| 5.3 | All settings gathered in one elegant settings page. | الإعدادات with its own side menu; old links redirect there | Done |
+| 5.4 | Use a leading design library for all components, fields and buttons. | Tabler 1.8 (RTL) + Tabler Icons, vendored | Done |
+| 5.5 | Overview counters with a big number and a breakdown inside the same card; merge counters that measure the same thing. | `kpi()` cards, 14-day charts | Done |
+| 5.6 | Use the official Saudi riyal symbol. | SVG symbol after every amount: panel, affiliate portal, landing pricing | Done |
+| 5.7 | Panel font: Tajawal. | Vendored Tajawal (400, 500, 700, 800) | Done |
+| 5.8 | The panel must serve the overall goal of the project (landing pages for marketing). | Content group first; page editor, quality gate, tracking | Done |
+
+## 6. Quality, documentation and security (2026-12-12)
+
+| # | Instruction | Where | Status |
+|---|---|---|---|
+| 6.1 | All landing pages and the affiliate page comply with SEO, AEO and GEO. | Canonical, hreflang with x-default, Open Graph with default image, JSON-LD, sitemaps, `llms.txt`, AI crawler policy (PR #5) | Done |
+| 6.2 | Re-read every instruction in the conversation and verify each is applied precisely. | This document; gaps found and closed in PR #5 and the security PR | Done |
+| 6.3 | Professional, detailed English documentation; choose between merging with the site docs or a dedicated folder. | Dedicated control-panel folder `docs/admin/` with an index, plus repository-wide `README`, `CHANGELOG`, `CONTRIBUTING`, `SECURITY` at the root. See [README.md](README.md) | Done |
+| 6.4 | Include all conventional documentation files (README, CHANGELOG, and the rest), the MCP documentation and the owner's instructions in full. | Root files, [MCP_SERVER.md](MCP_SERVER.md), this document | Done |
+| 6.5 | Documentation is updated continuously and in sync with every development, change or update, without gaps. | Rule in `CLAUDE.md` and `CONTRIBUTING.md`, PR template checklist, generated references, `docs-sync` test | Done |
+| 6.6 | Protect the panel against cyber attacks, apply the essential platform security standards, and document them. | Lockout, two-factor, recovery codes, idle timeout, password policy, headers, SVG screening, dependency audit; [SECURITY_AND_PERMISSIONS.md](SECURITY_AND_PERMISSIONS.md) | Done |
+| 6.7 | Confirm every instruction since the start was applied, then publish. | Verification table in the final report of the security and documentation PR | Done |
+| 6.8 | Name the documentation folder `docs/admin` (not `docs/hub`). | Folder renamed, every link and the generator updated (D-22) | Done |
+| 6.9 | `/admin` will become the control panel for the **whole** site. After the landing pages and the affiliate program are proven, the static pages and the rest of nx.sa are connected to the same panel step by step. | Recorded as D-22 in the plan, the roadmap and the docs index; design new work so site content can move into the panel later | Recorded (roadmap) |
+| 6.10 | Correct any documentation that this decision makes out of date. | Index, architecture, plan, roadmap and changelog wording updated | Done |
+
+## 7. Owner actions still open
+
+These need the owner because they happen outside the repository:
+
+| # | Action | Where |
+|---|---|---|
+| 7.1 | Enter the Resend key and sender in الإعدادات → البريد الإلكتروني, then send a test. | `/admin` |
+| 7.2 | Enter the R2 keys in الإعدادات → التخزين والوسائط, then test the connection. | `/admin` |
+| 7.3 | Enter the Tap test keys, run a test payment, then the live keys when ready. | `/admin` |
+| 7.4 | Turn on two-factor for your account, then require it for everyone. | `/admin#/account`, سياسة الأمان |
+| 7.5 | Set `SETTINGS_ENCRYPTION_KEY` once on the Hub resource and keep a copy. | Coolify |
+| 7.6 | Enable daily PostgreSQL backups on the Hub database. | Coolify |
+| 7.7 | Add the commission rules and approve the knowledge entries (prices, proof) the pages may use. | `/admin` |

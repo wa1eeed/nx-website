@@ -30,7 +30,7 @@ Tests: **66/66 pass**. They are end-to-end tests against a real PostgreSQL 16, i
 
 ## 4. Documents
 
-Architecture and rules are in `docs/hub/`:
+Architecture and rules are in `docs/admin/`:
 
 - Architecture, roadmap and security: `NX_BUSINESS_HUB_ARCHITECTURE`, `BUSINESS_MODULES_ROADMAP`, `SECURITY_AND_PERMISSIONS`.
 - Control panel and affiliate program: `ADMIN_PORTAL_ARCHITECTURE`, `AFFILIATE_PROGRAM_ARCHITECTURE`, `AFFILIATE_PORTAL`.

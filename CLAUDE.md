@@ -2,7 +2,7 @@
 
 ## Permanent reference (read first)
 
-**[`docs/hub/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md`](docs/hub/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md)**
+**[`docs/admin/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md`](docs/admin/NX_BUSINESS_HUB_MASTER_SPECIFICATION.md)**
 is the official, unified source of every engineering, marketing and business
 requirement for the NX Business Hub (landing pages / Campaign Engine, affiliate
 program, tracking, leads, payments, commissions, MCP). It is binding for all
@@ -13,15 +13,16 @@ work in this repository:
 - On conflict, the vision and Part II win on architecture, scope, business,
   affiliate and payments; Part I standards stay mandatory.
 - Every change that implements a requirement updates its row in
-  [`docs/hub/REQUIREMENTS_TRACEABILITY_MATRIX.md`](docs/hub/REQUIREMENTS_TRACEABILITY_MATRIX.md).
+  [`docs/admin/REQUIREMENTS_TRACEABILITY_MATRIX.md`](docs/admin/REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
-Companion documents:
+Companion documents (index: [`docs/admin/README.md`](docs/admin/README.md)):
 
-- [`docs/hub/MASTER_IMPLEMENTATION_PLAN.md`](docs/hub/MASTER_IMPLEMENTATION_PLAN.md) — architecture, decisions (D-xx), milestones.
-- [`docs/hub/CURRENT_SYSTEM_AUDIT.md`](docs/hub/CURRENT_SYSTEM_AUDIT.md) — what existed before the Hub.
-- [`docs/hub/DATA_MIGRATION_PLAN.md`](docs/hub/DATA_MIGRATION_PLAN.md) — legacy affiliate data migration.
+- [`docs/admin/OWNER_DECISIONS.md`](docs/admin/OWNER_DECISIONS.md) — every owner instruction and decision, with where it is implemented.
+- [`docs/admin/MASTER_IMPLEMENTATION_PLAN.md`](docs/admin/MASTER_IMPLEMENTATION_PLAN.md) — architecture, decisions (D-xx), milestones.
+- [`docs/admin/CURRENT_SYSTEM_AUDIT.md`](docs/admin/CURRENT_SYSTEM_AUDIT.md) — what existed before the Hub.
+- [`docs/admin/DATA_MIGRATION_PLAN.md`](docs/admin/DATA_MIGRATION_PLAN.md) — legacy affiliate data migration.
 - [`backend/standards/`](backend/standards/) — the 15 permanent marketing, design, SEO and publishing standards (Spec §26). They ship with the Hub image and are served to AI clients as MCP resources (`nx://standards/<NAME>`) and through `get_landing_standards`.
-- `docs/hub/*.md` — per-module architecture and business-rule documents (Spec §59).
+- `docs/admin/*.md` — per-module architecture and business-rule documents (Spec §59).
 
 ## Hard rules (from the spec)
 
@@ -33,12 +34,34 @@ Companion documents:
 - Money: `NUMERIC` in SQL, integer halalas in JS. Never floating point.
 - Keep the static site and the blog working; mirror site changes in `/ar/` and `/en/`.
 
+## Documentation rule (owner instruction, 2026-12-12)
+
+Documentation is in English and is updated in the same pull request as every development,
+change or update, continuously and without gaps. Start at [`docs/admin/README.md`](docs/admin/README.md).
+Follow the table in [`CONTRIBUTING.md`](CONTRIBUTING.md#documentation-is-part-of-the-change):
+CHANGELOG, `npm run docs` for routes/MCP tools/schema, CONFIGURATION for env vars and settings,
+SECURITY_AND_PERMISSIONS for security controls, OWNER_DECISIONS for every new owner instruction.
+`backend/test/docs-sync.test.js` must pass.
+
+## Security baseline (owner instruction, 2026-12-12)
+
+Keep the controls in [`docs/admin/SECURITY_AND_PERMISSIONS.md`](docs/admin/SECURITY_AND_PERMISSIONS.md)
+working and documented: permission checks in services, audit in the same transaction, secrets
+sealed and never returned, strict CSP on `/admin`, lockout, two-factor, idle timeout, upload
+screening, `npm audit` clean before each release.
+
 ## URLs (owner decision D-14, 2026-12-11)
 
 One domain, paths only, no subdomains. Canonical host `https://nx.sa` (no www).
 `/admin` is the Hub control panel (all modules, incl. marketers and commissions);
 `/landing` is the landing hub (cards) and `/landing/{slug}` each page; `/affiliate`
 is the affiliate program's public page.
+
+## Roadmap (owner decision D-22, 2026-12-12)
+
+`/admin` starts with landing pages and the affiliate program. Once both are proven in production,
+the static site pages and the rest of nx.sa move under the same panel step by step, so `/admin`
+becomes the control panel for the whole site. Design new work with that in mind.
 
 ## Repository map
 
@@ -47,8 +70,8 @@ is the affiliate program's public page.
 | `/ar`, `/en`, `assets/` | Static bilingual site (nginx). See `docs/PROJECT.md`. |
 | `blog/` | NX Blog app + its MCP (`blog.nx.sa`, proxied at `/{ar,en}/blog`). See `blog/README.md`. |
 | `backend/` | **NX Business Hub** (Express + PostgreSQL modular monolith, evolved from the legacy NX Partners API). See `backend/README.md`. |
-| `docs/hub/` | Hub spec, plan, RTM, module docs, standards. |
-| `nginx.conf` | Site routing; proxies the blog (and, after approval, the Hub). |
+| `docs/admin/` | Hub spec, plan, RTM, module docs, standards. |
+| `nginx.conf` | Site routing; proxies the blog and the Hub paths. |
 
 ## Working on the Hub
 

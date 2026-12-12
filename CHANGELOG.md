@@ -1,0 +1,112 @@
+# Changelog
+
+All notable changes to nx.sa and the NX Business Hub. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the Hub uses
+[Semantic Versioning](https://semver.org/) (`backend/package.json`). Dates are in
+Asia/Riyadh time.
+
+Every pull request adds its entry under **Unreleased**; a release moves them under a version.
+The `docs-sync` test checks that the current package version and every database migration
+are named here.
+
+## [Unreleased]
+
+### Changed
+- Documentation folder renamed from `docs/hub/` to `docs/admin/` (owner decision D-22); every
+  link and the reference generator updated.
+- Recorded the roadmap that `/admin` becomes the control panel for the whole site, static pages
+  included, after the landing pages and the affiliate program are proven.
+
+## [1.4.0] - 2026-12-12
+
+Security hardening and the documentation set.
+
+### Added
+- Account lockout per user after repeated failed passwords (default 5), with a lock that
+  doubles on each repeat up to 24 hours; administrators can unlock. Migration `012_security`.
+- Two-factor authentication (TOTP, RFC 6238) with QR enrolment, replay protection and ten
+  single-use recovery codes. Login with two-factor uses a short pending session and rotates
+  the session token after the second step.
+- Security policy in الإعدادات → سياسة الأمان: require two-factor for every panel user, idle
+  session timeout, lockout threshold and duration.
+- Account page (`/admin#/account`): change password (ends other sessions), two-factor on/off,
+  new recovery codes, list and end active sessions.
+- Users page: two-factor and lock badges, unlock, reset two-factor.
+- Audit events for every login, failure, lock, two-factor change and password change.
+- Password policy (length, common passwords, email name) for admins and affiliates.
+- SVG uploads screened for script, event handlers and external references.
+- `Cache-Control: no-store` on all `/api/hub` and `/api/aff` responses; `Permissions-Policy` and
+  `Cross-Origin-Opener-Policy` on `/admin`.
+- `ADMIN_PASSWORD_RESET` break-glass recovery for the bootstrap admin.
+- Documentation: repository `README`, `CHANGELOG`, `CONTRIBUTING`, `SECURITY`, a pull request
+  template, and in `docs/admin/`: an index, `CONFIGURATION`, `DEVELOPMENT`, `MCP_SERVER`,
+  `OPERATIONS_RUNBOOK`, `OWNER_DECISIONS`, a rewritten `SECURITY_AND_PERMISSIONS`, and references
+  generated from the code (`npm run docs`: HTTP routes, MCP tools, data model).
+- `docs-sync` test: generated references, environment variables and this changelog must match the code.
+- `/api/health` and the MCP server report the package version.
+
+### Changed
+- `ADMIN_PASSWORD` creates the bootstrap admin once and no longer overwrites a password
+  changed in the panel.
+- The site image no longer ships `CLAUDE.md` and the new repository documentation files, so they are not served on nx.sa (`.dockerignore`, `Dockerfile`).
+- Express 4.22.3, which clears the `qs`, `body-parser` and `proxy-addr` advisories
+  (`npm audit`: 0 vulnerabilities).
+
+## [1.3.0] - 2026-12-12 (PR #5)
+
+### Added
+- Email (Resend) settings in the panel: sealed key, sender, reply-to, test send.
+- Storage (Cloudflare R2) settings in the panel and direct uploads from the media library to
+  `media.nx.sa`, with type, size and alt-text checks.
+- `/landing/llms.txt`; the root `llms.txt` links the landing hub and the affiliate program.
+- The official Saudi riyal symbol in the landing pricing component.
+
+### Fixed
+- SEO, AEO and GEO: default Open Graph image, hreflang with `x-default` on every page,
+  JSON-LD and a real description on the affiliate terms, affiliate pages in the sitemap.
+
+## [1.2.0] - 2026-12-12 (PR #4)
+
+### Changed
+- Control panel redesign: Tabler (RTL) and Tabler Icons, Tajawal font, official riyal symbol
+  after every amount, grouped sidebar, all settings in one page with its own menu, overview KPI
+  cards with breakdowns and 14-day charts.
+
+## [1.1.0] - 2026-12-12 (PR #3)
+
+### Added
+- The main site header and footer on `/landing` and `/affiliate`.
+- Tracking-link dialog with a dropdown of published landing pages.
+- Tap payment gateway with test and live keys (migration `010_payment_gateways`).
+- Claude API drafts from the panel (migration `011_ai_jobs`).
+- Mobile navigation for the panel; `/pay/return` route in nginx.
+
+## [1.0.0] - 2026-12-12 (PR #2)
+
+First production release of the NX Business Hub, milestones M0 to M9 and the cut-over.
+
+### Added
+- M0: specification in the repository, implementation plan, traceability matrix, system audit.
+- M1: core: users, roles and permissions, API tokens, append-only audit, transactional outbox
+  (migration `001_hub_core`).
+- M2: landing engine: 29 components, server rendering, landing hub, revisions, preview links,
+  quality gate, knowledge base, media registry, MCP server and the 15 standards
+  (migration `002_landing_engine`).
+- M2b: control panel at `/admin`.
+- M3: tracking: short links, first-party beacon, 90-day first-valid-touch attribution,
+  versioned policies (migration `003_tracking`).
+- M4: forms, leads, lead lock, WhatsApp references, notifications (migration `004_leads`).
+- M5: affiliate program: public page, registration, approval, portal, codes (migration `005_affiliates`).
+- M6: payments, commissions, append-only ledger, payouts (migration `006_payments_commissions`).
+- M7: analytics, campaigns, customers, outbound webhooks, pixels with consent (migration `007_analytics_integrations`).
+- M8: site forms and referral capture moved to the Hub (migration `008_site_forms`).
+- M9: acceptance tests, module documents, robots.txt AI crawler groups.
+
+### Removed
+- The legacy NX Partners program: pages, API and its nine tables (migration
+  `009_retire_legacy_partners`), with 301 redirects from the old URLs. Owner approved.
+
+## Website and blog
+
+Changes to the static website and the blog before the Hub are recorded in the git history
+and in [`docs/TODO.md`](docs/TODO.md).

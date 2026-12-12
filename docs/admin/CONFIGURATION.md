@@ -1,0 +1,88 @@
+# Configuration
+
+The Hub is configured in two places:
+
+1. **Environment variables**, set on the Coolify resource. They cover the infrastructure
+   and the bootstrap secrets the server needs before it can read its own database.
+2. **Settings in the control panel** (`/admin` → الإعدادات), stored in the `settings` table.
+   They cover every operational value. Secrets entered there are sealed with AES-256-GCM
+   (`backend/src/core/secrets.js`) and are never returned to the browser in full.
+
+Owner rule (2026-12-12): operational values such as commission rates, the WhatsApp number,
+API keys and thresholds belong in the control panel, never in a question to the owner and
+never in an environment variable when a setting can hold them. Where both exist, the
+setting wins and the environment variable is a fallback.
+
+`backend/test/docs-sync.test.js` fails when the code reads an environment variable that is
+not listed on this page.
+
+## Environment variables
+
+### Required in production
+
+The server refuses to start in production when a secret is left at its development default
+(`backend/src/config.js`).
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL 16 connection string. The Docker Compose file builds it from `DB_PASSWORD`. |
+| `SESSION_SECRET` | Signs first-party cookies. Also derives the settings encryption key when `SETTINGS_ENCRYPTION_KEY` is not set. 32+ random characters. |
+| `IP_SALT` | Salt for the one-way hashes of visitor IP addresses. 32+ random characters. |
+| `WEBHOOK_SECRET` | Shared secret of the legacy generic webhook endpoint. 32+ random characters. |
+| `NODE_ENV` | `production` on Coolify. Enables secure cookies and hides internal error messages. |
+
+### Strongly recommended
+
+| Variable | Purpose |
+|---|---|
+| `SETTINGS_ENCRYPTION_KEY` | Dedicated key for secrets sealed in the `settings` table. Set it once and never change it: changing it makes stored keys unreadable (they must then be entered again). |
+| `HUB_PROXY_SECRET` | 64 hex characters, **same value on the site resource and the Hub resource**. The site nginx sends it with every proxied request so the Hub can trust `X-NX-Client-IP` as the visitor address. Under 16 characters disables it. |
+| `MCP_TOKEN` | Creates (idempotently) the system MCP identity with the `ai_agent` role and this token. Used by the Claude connector at `https://nx.sa/mcp`. 64 hex characters. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Creates the first `super_admin` on first boot. It never overwrites a password changed later in the panel. Password: 10+ characters. |
+
+### Optional
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `ADMIN_NAME` | `NX Admin` | Display name of the bootstrap admin. |
+| `ADMIN_PASSWORD_RESET` | off | Break-glass recovery. When `true`, the next boot resets the bootstrap admin to `ADMIN_PASSWORD`, clears its lock and two-factor, and ends its sessions. Remove it right after use. See [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md). |
+| `MCP_TOKEN_SCOPES` | none | Comma-separated permission keys that narrow the env MCP token further. |
+| `MCP_EXTRA_ROLES` | none | Comma-separated roles added to the MCP identity, for example `marketing_manager` to let Claude publish. Off by default: AI drafts, humans publish. |
+| `PORT` | `4000` | HTTP port inside the container. |
+| `PUBLIC_ORIGIN` | `https://nx.sa` | Origin allowed by CORS and the origin guard. |
+| `SITE_URL` | `https://nx.sa` | Base for canonical URLs, sitemaps, emails and links. |
+| `COOKIE_DOMAIN` | unset | Leave unset: cookies are host-only on nx.sa. |
+| `TRUST_PROXY` | `1` | Number of proxy hops in front of the app. Traefik is one hop; visitor IPs from the site nginx arrive in `X-NX-Client-IP` instead (see `HUB_PROXY_SECRET`). |
+| `MEDIA_HOSTS` | `media.nx.sa,nx.sa,www.nx.sa` | Hosts accepted for media URLs in pages and the media library. |
+| `STANDARDS_DIR` | `backend/standards` | Folder of the 15 permanent standards served over MCP. |
+| `RESEND_API_KEY` | none | Fallback for the Resend key. Prefer الإعدادات → البريد الإلكتروني. |
+| `MAIL_FROM` | `NX Solutions <no-reply@server.nx.sa>` | Fallback sender. Prefer the panel setting. |
+| `MAIL_REPLY_TO` | `hello@nx.sa` | Fallback reply-to. |
+| `MAIL_ADMIN` | `hello@nx.sa` | Comma-separated inboxes for operational alerts when no notification rule matches. |
+| `RESET_TOKEN_MINUTES` | `60` | Lifetime of affiliate password-reset links. |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` | none, `nx-media`, `https://media.nx.sa` | Fallback for media uploads. Prefer الإعدادات → التخزين والوسائط. |
+| `R2_ENDPOINT` | Cloudflare default | Overrides the S3 endpoint (tests use a local fake). |
+| `TAP_API_BASE` | `https://api.tap.company/v2` | Overrides the Tap API base (tests use a local fake). |
+| `PAYMENT_WEBHOOK_SECRET_<PROVIDER>` | none | HMAC secret for a generic payment provider webhook (`/api/hub/payments/webhooks/<provider>`). No secret means the provider is disabled. Tap does not use it: Tap webhooks are verified with the Tap secret key from the panel. |
+
+## Settings in the control panel
+
+Every row below is a key in the `settings` table, edited from `/admin` → الإعدادات, with a
+permission check and an audit record on every change.
+
+| Panel section | Key | Holds | Permission |
+|---|---|---|---|
+| عام والتواصل | `hub_contact`, `hub_quality` | Approved WhatsApp, email and phone used by CTAs; the quality-gate threshold for publishing | `settings.manage` |
+| الإشعارات | rules in `notification_rules` | Who is notified of what, by which channel | `notifications.manage` |
+| استقبال العملاء المحتملين | `hub_leads` | Duplicate window, spam protection, lead lock | `leads.read` to view, `settings.manage` to change |
+| البريد الإلكتروني | `mail` | Resend key (sealed), sender, reply-to; test send | `settings.manage` |
+| التخزين والوسائط | `storage` | R2 account, access key, secret (sealed), bucket, folder; connection test | `settings.manage` |
+| ربط Claude | `ai_claude` | Claude API key (sealed), model, limits; MCP connection guide | `settings.manage` |
+| مفاتيح الوصول | table `api_tokens` | MCP and API tokens (stored as SHA-256 hashes), scopes, rate limits | `users.manage` |
+| الدفع الإلكتروني (Tap) | `tap`, `hub_finance` | Test and live keys (sealed), active mode, finance rules (four-eyes, VAT) | `settings.manage` |
+| قواعد العمولة | table `commission_rules` | Commission rules; no rate is ever seeded | `commissions.read` |
+| التتبع والإسناد | `hub_tracking` | Attribution window (90 days by spec), tracking parameters | `tracking.read` |
+| التكاملات والبكسلات | `hub_pixels`, table `webhook_endpoints` | Ad pixels (loaded only after consent), outbound webhooks | `integrations.manage` |
+| المستخدمون والأدوار | tables `users`, `user_roles` | Accounts, roles, unlock, two-factor reset | `users.manage` |
+| سياسة الأمان | `security` | Require two-factor, idle timeout, lockout threshold and duration | `settings.manage` |
+| برنامج التسويق بالعمولة | `hub_affiliate`, `affiliate_page` | Program rules, auto-approval, terms versions, public page content | `settings.manage` |

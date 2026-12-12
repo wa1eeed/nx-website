@@ -74,6 +74,12 @@ permissions and business rules; no route or tool writes SQL of another module.
 | D-15 | **No real legacy affiliate data** (owner, 2026-12-11). The legacy NX Partners program has no real partners, referrals or balances, so M8 becomes a retirement of the old code/pages instead of a data migration. Dropping legacy tables or deleting old pages still waits for explicit owner approval at cut-over. | Owner's answer; removes migration risk. |
 | D-16 | **Admin panel moves earlier.** Because `/admin` is the core of the project for the owner, an admin shell (login, roles, landing pages, hub, knowledge, media, audit) ships as milestone **M2b**, right after M2; each later module (M3–M6) ships with its own admin screens instead of waiting for M7. Old `/{ar,en}/affiliate/admin` pages are retired at cut-over. | Owner's priority; Spec §32 sections unchanged. |
 | D-13 | Attribution policy stored as versioned rows; each referral stores the `policy_version` it was created under. | §42 no retroactive changes. |
+| D-17 | **Payment gateway: Tap** (owner, 2026-12-12). Test and live keys entered in `/admin`, sealed at rest; test-mode charges never confirm a payment. | Owner's choice; see PAYMENT_GATEWAY_TAP.md. |
+| D-18 | **Control panel design system** (owner, 2026-12-12): Tabler (RTL) and Tabler Icons vendored, font Tajawal, official Saudi riyal symbol after every amount, grouped sidebar, all settings under الإعدادات, KPI cards with breakdowns. | Owner's direction; no CDN (strict CSP `'self'`). |
+| D-19 | **Operational values live in settings, not environment variables** (owner rule 3.1): email (Resend), storage (R2), payments (Tap), Claude, security policy. Environment variables remain a fallback. | Owner can manage everything from `/admin`; secrets sealed with AES-256-GCM. |
+| D-20 | **Security baseline** (owner, 2026-12-12): per-account lockout, TOTP two-factor with recovery codes (enforceable by policy), idle session timeout, password policy, SVG screening, no-store API responses, dependency audit per release. TOTP is implemented with `node:crypto`; QR codes use the small `qrcode` package; R2 signing uses `aws4fetch`. | Essential controls for an internet-facing admin; documented in SECURITY_AND_PERMISSIONS.md. Two small dependencies are accepted as an exception to D-12. |
+| D-21 | **Documentation**: a dedicated, English control-panel documentation set in `docs/admin/` (renamed from `docs/hub/` by D-22) (index `docs/admin/README.md`), repository-wide `README`, `CHANGELOG`, `CONTRIBUTING`, `SECURITY` at the root, references generated from code (`npm run docs`), and a `docs-sync` test. Docs change in the same PR as the code. | Owner instruction 6.3 to 6.5 (OWNER_DECISIONS.md). |
+| D-22 | **One control panel for the whole site** (owner, 2026-12-12): the docs folder is `docs/admin`. `/admin` starts with landing pages and the affiliate program; once both are proven in production, the static site pages and the rest of nx.sa are brought under the same panel step by step. | Owner instructions 6.8 and 6.9. New modules keep content in the database and rendering in the backend so site pages can move in later without a rewrite. |
 
 ## 3. Unified data model (§57)
 
@@ -147,7 +153,7 @@ in `SECURITY_AND_PERMISSIONS.md`.
 - **Admin REST:** `/api/hub/admin/{module}/...` (session + permission).
 - **Affiliate REST:** `/api/hub/affiliate/...` (session, own data only).
 - **Machine:** `/mcp` (Streamable HTTP, JSON-RPC 2.0), `/api/hub/webhooks/inbound/{provider}`.
-- Contracts documented per module in `docs/hub/*` and served as MCP resources.
+- Contracts documented per module in `docs/admin/*` and served as MCP resources.
 
 ## 7. Delivery milestones (all inside Spec Phase 1 unless marked)
 

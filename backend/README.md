@@ -1,15 +1,26 @@
-# NX Business Hub — backend (Node + PostgreSQL)
+# NX Business Hub (backend)
 
-This service is evolving into the **NX Business Hub** (see `../CLAUDE.md` and
-`../docs/hub/`). Hub parts, all on `https://nx.sa` paths (D-14):
+Express + PostgreSQL 16 modular monolith behind `https://nx.sa/admin`, `/landing`,
+`/affiliate`, `/mcp`, `/go` and `/api/hub`. Full documentation:
+[`docs/admin/README.md`](../docs/admin/README.md).
 
-| Path | What | Code |
-|---|---|---|
-| `/admin/` | Control panel (landing pages, /landing hub, knowledge, media, users, tokens, settings, audit) | `src/admin/`, API `src/core/routes/admin.js` at `/api/hub` |
-| `/landing/…` | Server-rendered landing pages, hub of cards, sitemap | `src/modules/landing/` |
-| `/mcp` | MCP server for Claude and other clients | `src/mcp/` |
+```bash
+npm install
+npm run migrate                    # legacy baseline + versioned migrations
+npm run hub -- create-user you@example.com 'A-long-passphrase-42' 'Your Name' super_admin
+npm run dev                        # http://localhost:4000/admin/
+npm test                           # full suite against a real PostgreSQL
+npm run docs                       # regenerate docs/admin/reference/ from the code
+```
 
-Local run: `npm run migrate && node src/db/hub-cli.js create-user you@example.com 'a-long-password' 'Name' super_admin && npm start`,
-then open `http://localhost:4000/admin/`. Deploy: `../docs/hub/DEPLOY_HUB.md`.
+| Script | What |
+|---|---|
+| `start` / `dev` | Run the server (with file watching in dev) |
+| `migrate` | Apply pending migrations from `src/db/migrations/` |
+| `hub` | Admin CLI: `create-user`, `create-token`, `approve-knowledge` |
+| `test` | `node --test` suites, one throwaway database each |
+| `docs` | Generate the HTTP route, MCP tool and data model references |
 
-The legacy NX Partners program (its API, tables and `/ar|en/affiliate` pages) was retired in M8 (owner decision, 2026-12-12). Its replacement is the Hub's affiliate program: see `docs/hub/AFFILIATE_PROGRAM_ARCHITECTURE.md`.
+Guides: [development](../docs/admin/DEVELOPMENT.md) · [configuration](../docs/admin/CONFIGURATION.md) ·
+[MCP](../docs/admin/MCP_SERVER.md) · [security](../docs/admin/SECURITY_AND_PERMISSIONS.md) ·
+[operations](../docs/admin/OPERATIONS_RUNBOOK.md) · [deploy](../docs/admin/DEPLOY_HUB.md).

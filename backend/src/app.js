@@ -15,6 +15,8 @@ app.disable('x-powered-by');
 app.use(mw.siteProxy); // visitor IP from the site nginx (before rate limits and IP hashes)
 
 app.use(helmet({ contentSecurityPolicy: false })); // JSON API; CSP handled by the site
+// Account and API responses carry personal data: never stored by browsers or shared caches.
+app.use(['/api/hub', '/api/aff'], (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
 // ---- NX Business Hub (D-01): public landing pages and the MCP server are mounted
 // before the JSON middleware; they set their own caching and auth. ----
@@ -46,7 +48,7 @@ app.use(cookieParser());
 app.use(rateLimit({ windowMs: 60 * 1000, max: 240, standardHeaders: true, legacyHeaders: false }));
 app.use(mw.originGuard);
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'nx-business-hub', env: config.env, time: new Date().toISOString() }));
+app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'nx-business-hub', version: require('../package.json').version, env: config.env, time: new Date().toISOString() }));
 
 app.use('/api/hub', require('./core/routes/admin'));                 // Hub admin API (users, landing, knowledge, audit)
 

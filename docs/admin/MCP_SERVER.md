@@ -1,0 +1,108 @@
+# MCP server
+
+The Hub exposes a [Model Context Protocol](https://modelcontextprotocol.io) server so Claude
+(or any MCP client) can plan, write and manage landing pages, tracking links, leads,
+affiliates and reports. It follows the same pattern as the NX Blog connector.
+
+Design rule (Spec §27, owner decision): **AI writes content and configuration through MCP;
+the backend renders, stores, tracks and calculates.** No AI API is called at runtime for
+anything the code can do. Business rules, permissions and validation live in the services,
+so a tool call can do exactly what the same user could do in the control panel, and nothing more.
+
+The full, generated list of tools is in [reference/MCP_TOOLS.md](reference/MCP_TOOLS.md).
+
+## Endpoint and transport
+
+| Item | Value |
+|---|---|
+| URL | `https://nx.sa/mcp` |
+| Transport | Streamable HTTP, stateless, JSON-RPC 2.0 (batches accepted) |
+| Protocol versions | `2025-06-18`, `2025-03-26`, `2024-11-05` (negotiated in `initialize`) |
+| Authentication | `Authorization: Bearer <token>`, or the token in the path (`https://nx.sa/mcp/<token>`) for clients that cannot send headers |
+| Failure without a valid token | HTTP 403 with JSON-RPC error `-32001` and no `WWW-Authenticate` header, so clients do not start an OAuth flow |
+| Server info | `nx-business-hub`, version = `backend/package.json` version |
+| Code | `backend/src/mcp/server.js` (protocol), `tools.js` (tools), `standards.js` (resources) |
+
+## Connecting Claude
+
+1. In `/admin` → الإعدادات → مفاتيح الوصول, create a token for the identity Claude should act as.
+   The default identity created from `MCP_TOKEN` has the `ai_agent` role: it drafts, analyses
+   and reads finance, but cannot publish or touch money.
+2. In Claude (claude.ai → Settings → Connectors → Add custom connector), add
+   `https://nx.sa/mcp/<token>`.
+3. Ask Claude to start with the prompt **create_landing_campaign**, or with any request; the
+   server instructions tell it to read the standards first.
+
+The panel page الإعدادات → ربط Claude shows the same steps with copy buttons.
+
+## Tokens and permissions
+
+- Tokens live in `api_tokens`, stored as SHA-256 hashes. They can be scoped to a subset of the
+  user's permissions, can expire, and can be revoked from the panel.
+- `tools/list` returns only the tools the token's permissions allow.
+- Every call is checked again in the service (`requirePerm`).
+- Every token has a fixed-window rate limit per minute (`rate_per_min`, default 120).
+- Writes are audited with channel `mcp`, so the audit trail shows which changes came from AI.
+- Arguments are checked against each tool's schema: required fields, unknown fields, types,
+  enums and patterns. Money arrives as a decimal string, never a float.
+- Page edits use optimistic concurrency (`expected_version`): a stale write fails with
+  `version_conflict` instead of overwriting someone else's change.
+
+## Capabilities
+
+### Tools (by group)
+
+| Group | Examples | Typical permission |
+|---|---|---|
+| Campaign management | `create_landing_page`, `update_landing_page`, `validate_landing_page`, `submit_quality_review`, `publish_landing_page`, `rollback_landing_page` | `landing.write`, `landing.publish` |
+| Content and design | `list_landing_components`, `get_component_schema`, `add_landing_section`, `update_landing_design`, `update_landing_seo`, `upload_campaign_media` | `landing.write` |
+| Tracking | `create_tracking_link`, `build_tracking_url`, `create_short_link`, `get_tracking_analytics`, `get_attribution_report` | `tracking.*` |
+| Landing hub | `get_landing_hub`, `update_landing_hub`, `set_featured_campaign`, `manage_campaign_categories` | `hub.manage` |
+| Knowledge and standards | `get_marketing_knowledge`, `propose_knowledge_entry`, `get_landing_standards` | `knowledge.*` |
+| Forms and leads | `create_form`, `attach_form_to_landing_page`, `list_leads`, `assign_lead`, `add_lead_note` | `forms.*`, `leads.*` |
+| Notifications | `list_notification_rules`, `update_notification_rule` | `notifications.manage` |
+| Affiliates | `list_affiliates`, `set_affiliate_status`, `list_referrals`, `review_referral` | `affiliates.*` |
+| Payments and commissions | `get_financial_summary`, `create_payment_record_draft`, `confirm_payment`, `preview_commission`, `approve_commission` | `payments.*`, `commissions.*` |
+| Analytics, campaigns, customers | `get_campaign_analytics`, `get_conversion_funnel`, `compare_landing_pages`, `create_campaign`, `list_customers` | `analytics.read`, `campaigns.*`, `customers.read` |
+
+### Resources
+
+| URI | Content |
+|---|---|
+| `nx://standards/<NAME>` | The 15 permanent standards in `backend/standards/` (Spec §26), for example `nx://standards/LANDING_PAGE_PUBLISHING_WORKFLOW` |
+| `nx://knowledge/approved` | Approved marketing knowledge (prices, proof, claims) as JSON. Needs `knowledge.read` |
+
+### Prompts
+
+| Name | Arguments | What it runs |
+|---|---|---|
+| `create_landing_campaign` | `brief` (required), `lang` | The full campaign workflow of Spec §24: standards, knowledge, duplicate check, strategy, draft, preview, validation, quality review. Publishing only when asked and allowed. |
+| `improve_landing_page` | `page` (required) | Quality gate on an existing page, then one batched update with `expected_version`, then a new review. |
+
+## Guard rails that apply to AI
+
+- Proof sections (testimonials, statistics, clients, prices) accept only **approved** knowledge
+  entries. AI can propose an entry; a human approves it.
+- The quality gate blocks publishing on broken links, unapproved claims, fake urgency and
+  missing required SEO fields.
+- `ai_agent` cannot publish, confirm payments or approve commissions. Give a token more
+  roles only on purpose (`MCP_EXTRA_ROLES`).
+
+## Example
+
+```http
+POST /mcp HTTP/1.1
+Host: nx.sa
+Authorization: Bearer nxh_...
+Content-Type: application/json
+
+{"jsonrpc":"2.0","id":1,"method":"tools/call",
+ "params":{"name":"build_tracking_url","arguments":{"page":"erp-demo","params":{"utm_source":"linkedin","utm_medium":"paid_social","utm_campaign":"q1-erp"}}}}
+```
+
+## Changing the MCP server
+
+Adding or changing a tool means: the service function first (with its permission check and
+audit), then the tool in `tools.js`, then a test in `backend/test/`, then `npm run docs` to
+refresh [reference/MCP_TOOLS.md](reference/MCP_TOOLS.md), then a CHANGELOG entry. The
+`docs-sync` test fails if the reference is stale.
