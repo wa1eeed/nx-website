@@ -14,6 +14,9 @@ const FN = require('../modules/finance/service');
 const AN = require('../modules/analytics/service');
 const CP = require('../modules/campaigns/service');
 const CU = require('../modules/customers/service');
+const IG = require('../modules/integrations/service');
+const SITESET = require('../core/site-settings');
+const AFPAGE = require('../modules/affiliates/page');
 const { REGISTRY, COMPONENTS } = require('../modules/landing/components/library');
 const { DESIGN, STRATEGY, SEO, SOCIAL, SECTION, PAGE_TYPES, CARD } = require('../modules/landing/doc');
 const { requirePerm } = require('../core/actor');
@@ -257,5 +260,81 @@ tool('update_campaign', 'campaigns.write', 'Update a campaign (status, period, p
   (a, { campaign, ...x }) => CP.saveCampaign(a, campaign, x));
 tool('list_customers', 'customers.read', 'Customers with opportunity counts and the referring affiliate. Contact details require customers.read.', obj({ q: { type: 'string' } }), (a, x) => CU.listCustomers(a, x));
 tool('get_customer', 'customers.read', 'One customer with opportunities, leads and (with payments.read) payments.', obj({ customer: { type: 'integer' } }, ['customer']), (a, x) => CU.getCustomer(a, x.customer));
+
+// ---------------- Affiliate page & program (owner decision D-23) ----------------
+// /affiliate is edited as a draft, previewed on a private link and published, like a landing page.
+tool('get_affiliate_page', 'affiliates.read', 'The /affiliate page: live content, the current draft (if any), the default text of every built-in section, section ids and the section types you may add. Read it before editing.',
+  obj({}), (a) => AF.getAffiliatePage(a));
+tool('update_affiliate_page', 'settings.manage', `Edit the /affiliate page DRAFT in one call (Arabic "ar" and/or English "en"). Per language you may set: seo_title, seo_description, og_image, hero_headline, hero_subheadline ({days} = attribution window), commission_text and payout_text (approved wording only, never invented rates), extra_faq, sections (text overrides per built-in section: ${AFPAGE.BUILTIN.join(', ')}), hidden (built-in sections to hide), order (section ids in display order) and custom_sections (extra sections from the landing component library: ${AFPAGE.CUSTOM_TYPES.join(', ')}). Keys you pass replace the stored ones, keys you omit are kept, null removes a key. Referral rule cards come from live configuration and cannot be rewritten. Then preview_affiliate_page and publish_affiliate_page.`,
+  { ...AFPAGE.PAGE_SCHEMA, additionalProperties: false }, (a, x) => AF.updateAffiliatePage(a, x));
+tool('preview_affiliate_page', 'affiliates.read', 'Private, noindex preview links (Arabic and English) of the /affiliate draft. Default 7 days.',
+  obj({ hours: { type: 'integer', minimum: 1, maximum: 720 } }), (a, x) => AF.previewAffiliatePage(a, x));
+tool('publish_affiliate_page', 'landing.publish', 'Publish the /affiliate draft: it replaces the live page. Needs landing.publish and settings.manage. The previous content is kept in the audit log.',
+  obj({}), (a) => AF.publishAffiliatePage(a));
+tool('discard_affiliate_page_draft', 'settings.manage', 'Delete the /affiliate draft without publishing it.', obj({}), (a) => AF.discardAffiliateDraft(a));
+tool('get_affiliate_program', 'affiliates.read', 'Program settings (approval mode, allowed account types, link limit), the terms versions and the marketing channels.',
+  obj({}), (a) => AF.getProgram(a));
+tool('update_affiliate_program_settings', 'settings.manage', 'Change program settings: approval_mode (manual | auto after email confirmation), allow_account_types, max_links_per_affiliate.',
+  obj({ approval_mode: { type: 'string', enum: ['manual', 'auto'] }, allow_account_types: { type: 'array', items: { type: 'string', enum: AF.ACCOUNT_TYPES }, minItems: 1 },
+    max_links_per_affiliate: { type: 'integer', minimum: 1, maximum: 1000 } }), (a, x) => AF.updateProgram(a, x));
+tool('publish_affiliate_terms', 'settings.manage', 'Publish a NEW version of the program terms (Arabic and English, plain text, at least 50 characters each). Versions are never edited in place; marketers accept the current version.',
+  obj({ version: { type: 'string', pattern: '^[0-9A-Za-z.-]{1,20}$' }, lang_ar: { type: 'string' }, lang_en: { type: 'string' } }, ['version', 'lang_ar', 'lang_en']), (a, x) => AF.publishTerms(a, x));
+tool('change_affiliate_code', 'affiliates.manage', 'Give an active affiliate a new referral code. The old code keeps working as an alias for published links.',
+  obj({ affiliate: { type: ['string', 'integer'] }, code: { type: 'string', description: 'e.g. NX-A1048' } }, ['affiliate', 'code']), (a, x) => AF.changeCode(a, x.affiliate, x));
+tool('retire_affiliate_code', 'affiliates.manage', 'Retire an old (alias) code of an affiliate so it stops attributing new visits.',
+  obj({ affiliate: { type: ['string', 'integer'] }, code: { type: 'string' } }, ['affiliate', 'code']), (a, x) => AF.retireCode(a, x.affiliate, x));
+tool('list_affiliate_groups', 'affiliates.read', 'Affiliate groups and their members (used to limit which pages a group may promote).', obj({}), (a) => AF.listGroups(a));
+tool('save_affiliate_group', 'affiliates.manage', 'Create or update a group by key: name and the full member list (affiliate ids).',
+  obj({ key: { type: 'string' }, name: { type: 'string' }, members: { type: 'array', items: { type: 'integer' } } }, ['key', 'name']), (a, x) => AF.saveGroup(a, x));
+tool('get_page_affiliate_audience', 'affiliates.read', 'Which affiliates may promote a landing page: all, or restricted to groups / affiliates.',
+  obj({ page_id: { type: 'integer' } }, ['page_id']), (a, x) => AF.getPageAudience(a, x.page_id));
+tool('set_page_affiliate_audience', 'affiliates.manage', 'Open a landing page to all affiliates (mode all) or restrict it to groups and/or affiliates (mode restricted).',
+  obj({ page_id: { type: 'integer' }, mode: { type: 'string', enum: ['all', 'restricted'] }, group_ids: { type: 'array', items: { type: 'integer' } }, affiliate_ids: { type: 'array', items: { type: 'integer' } } }, ['page_id', 'mode']),
+  (a, x) => AF.setPageAudience(a, x.page_id, x));
+
+// ---------------- Leads, customers, forms (more) ----------------
+tool('convert_lead', 'customers.write', 'Convert a lead into a customer and an opportunity (or attach it to an existing customer_id). Needs leads.write and customers.write. A referral stays locked; success still needs a confirmed payment.',
+  obj({ lead: { type: ['string', 'integer'] }, customer_id: { type: 'integer' }, customer_name: { type: 'string' }, title: { type: 'string' } }, ['lead']), (a, { lead, ...x }) => LD.convertLead(a, lead, x));
+tool('set_opportunity_status', 'customers.write', 'Set an opportunity to open, won or lost. Winning an opportunity does not make a referral successful: only a confirmed payment does.',
+  obj({ opportunity: { type: 'integer' }, status: { type: 'string', enum: ['open', 'won', 'lost'] } }, ['opportunity', 'status']), (a, x) => CU.setOpportunityStatus(a, x.opportunity, x.status));
+tool('get_lead_settings', 'leads.read', 'Lead capture settings: spam limits, minimum fill time, duplicate window, WhatsApp reference validity.', obj({}), (a) => LD.getLeadSettings(a));
+tool('update_lead_settings', 'settings.manage', 'Change lead capture settings (integers within safe limits).',
+  obj({ max_submissions_per_10min: { type: 'integer' }, min_fill_ms: { type: 'integer' }, duplicate_window_days: { type: 'integer' }, whatsapp_ref_days: { type: 'integer' } }), (a, x) => LD.updateLeadSettings(a, x));
+tool('archive_form', 'forms.write', 'Archive a form. Pages that use it keep their past submissions; attach another form to keep capturing leads.',
+  obj({ form: { type: 'string', description: 'Form key.' } }, ['form']), (a, x) => FM.archiveForm(a, x.form));
+
+// ---------------- Site settings, tracking settings (non-secret) ----------------
+tool('get_site_contact', 'settings.manage', 'Public contact details used by landing pages and CTAs: WhatsApp number, email, phone.', obj({}), (a) => SITESET.getContact(a));
+tool('update_site_contact', 'settings.manage', 'Set the public WhatsApp number (international digits, e.g. 9665XXXXXXXX), email and phone used by landing pages. Send all three; an empty value clears it.',
+  obj({ whatsapp: { type: 'string' }, email: { type: 'string' }, phone: { type: 'string' } }), (a, x) => SITESET.updateContact(a, x));
+tool('get_tracking_pixels', 'settings.manage', 'Ad and analytics pixel ids loaded on landing pages after visitor consent (GA4, GTM, Meta, TikTok, Snapchat, X, LinkedIn).', obj({}), (a) => SITESET.getPixels(a));
+tool('update_tracking_pixels', 'settings.manage', 'Set pixel ids (ids only, never scripts). Send every id you want to keep; an empty value removes it.',
+  obj(Object.fromEntries(Object.keys(SITESET.PIXEL_FORMATS).map(k => [k, { type: 'string' }]))), (a, x) => SITESET.updatePixels(a, x));
+tool('update_tracking_settings', 'settings.manage', 'Tracking settings: session_minutes (5-240), suspicious_clicks_per_hour (3-1000), visitor_cookie_days (30-395).',
+  obj({ session_minutes: { type: 'integer' }, suspicious_clicks_per_hour: { type: 'integer' }, visitor_cookie_days: { type: 'integer' } }), (a, x) => TR.updateTrackingSettings(a, x));
+tool('set_attribution_window', 'settings.manage', 'Publish a new attribution policy version with a new window in days (first valid touch). Existing referrals keep the policy they were created under.',
+  obj({ window_days: { type: 'integer', minimum: 1, maximum: 365 }, note: { type: 'string' } }, ['window_days']), (a, x) => TR.setPolicy(a, { window_days: x.window_days, note: x.note }));
+tool('get_visitor_trail', 'referrals.read', 'Evidence for one visitor (visits, touches, events) to resolve an attribution dispute.',
+  obj({ visitor: { type: 'string' } }, ['visitor']), (a, x) => TR.visitorTrail(a, x.visitor));
+
+// ---------------- Integrations (outbound webhooks) ----------------
+tool('list_webhooks', 'integrations.manage', 'Outbound webhook endpoints with their events and delivery counts. Secrets are never shown.', obj({}), (a) => IG.listEndpoints(a));
+tool('save_webhook', 'integrations.manage', 'Create (no id) or update a webhook endpoint: name, https url, events, active. The signing secret is returned ONCE on creation or rotate_secret; give it only to the receiving system.',
+  obj({ id: { type: 'integer' }, name: { type: 'string' }, url: { type: 'string' }, events: { type: 'array', items: { type: 'string', enum: IG.EVENTS } }, active: { type: 'boolean' }, rotate_secret: { type: 'boolean' } }),
+  (a, { id, ...x }) => IG.saveEndpoint(a, id || null, x));
+tool('delete_webhook', 'integrations.manage', 'Delete a webhook endpoint.', obj({ id: { type: 'integer' } }, ['id']), (a, x) => IG.deleteEndpoint(a, x.id));
+tool('list_webhook_deliveries', 'integrations.manage', 'Recent deliveries of one endpoint with status and last error.', obj({ id: { type: 'integer' } }, ['id']), (a, x) => IG.listDeliveries(a, x.id));
+tool('test_webhook', 'integrations.manage', 'Send a signed test event to one endpoint.', obj({ id: { type: 'integer' } }, ['id']), (a, x) => IG.sendTest(a, x.id));
+
+// ---------------- Audit ----------------
+tool('list_audit_log', 'audit.read', 'The latest 200 audit entries (who did what, before and after), optionally for one entity type and id.',
+  obj({ entity_type: { type: 'string' }, entity_id: { type: 'string' } }), async (a, x) => {
+    requirePerm(a, 'audit.read');
+    const { query } = require('../db/pool');
+    const args = []; let w = 'true';
+    if (x.entity_type) { args.push(x.entity_type); w += ` AND entity_type=$${args.length}`; }
+    if (x.entity_id) { args.push(String(x.entity_id)); w += ` AND entity_id=$${args.length}`; }
+    return { items: (await query(`SELECT id, at, actor_type, actor_label, channel, action, entity_type, entity_id, before, after, meta FROM audit_logs WHERE ${w} ORDER BY id DESC LIMIT 200`, args)).rows };
+  });
 
 module.exports = { TOOLS: t };

@@ -26,8 +26,9 @@ The full, generated list of tools is in [reference/MCP_TOOLS.md](reference/MCP_T
 ## Connecting Claude
 
 1. In `/admin` → الإعدادات → مفاتيح الوصول, create a token for the identity Claude should act as.
-   The default identity created from `MCP_TOKEN` has the `ai_agent` role: it drafts, analyses
-   and reads finance, but cannot publish or touch money.
+   The default identity created from `MCP_TOKEN` has the `ai_agent` role (owner decision D-23):
+   it manages content, publishing, the `/affiliate` page, leads, customers, affiliates, forms,
+   campaigns, tracking, notifications, webhooks and non-secret settings. Finance is read-only.
 2. In Claude (claude.ai → Settings → Connectors → Add custom connector), add
    `https://nx.sa/mcp/<token>`.
 3. Ask Claude to start with the prompt **create_landing_campaign**, or with any request; the
@@ -63,7 +64,39 @@ The panel page الإعدادات → ربط Claude shows the same steps with co
 | Notifications | `list_notification_rules`, `update_notification_rule` | `notifications.manage` |
 | Affiliates | `list_affiliates`, `set_affiliate_status`, `list_referrals`, `review_referral` | `affiliates.*` |
 | Payments and commissions | `get_financial_summary`, `create_payment_record_draft`, `confirm_payment`, `preview_commission`, `approve_commission` | `payments.*`, `commissions.*` |
-| Analytics, campaigns, customers | `get_campaign_analytics`, `get_conversion_funnel`, `compare_landing_pages`, `create_campaign`, `list_customers` | `analytics.read`, `campaigns.*`, `customers.read` |
+| Analytics, campaigns, customers | `get_campaign_analytics`, `get_conversion_funnel`, `compare_landing_pages`, `create_campaign`, `list_customers`, `convert_lead`, `set_opportunity_status` | `analytics.read`, `campaigns.*`, `customers.*` |
+| Affiliate page and program | `get_affiliate_page`, `update_affiliate_page`, `preview_affiliate_page`, `publish_affiliate_page`, `publish_affiliate_terms`, `update_affiliate_program_settings`, `change_affiliate_code`, `save_affiliate_group`, `set_page_affiliate_audience` | `affiliates.*`, `settings.manage`, `landing.publish` |
+| Site and tracking settings (non-secret) | `update_site_contact`, `update_tracking_pixels`, `update_tracking_settings`, `set_attribution_window`, `update_lead_settings` | `settings.manage` |
+| Integrations and audit | `list_webhooks`, `save_webhook`, `test_webhook`, `list_audit_log` | `integrations.manage`, `audit.read` |
+
+The full list with every argument is generated in [reference/MCP_TOOLS.md](reference/MCP_TOOLS.md).
+The panel shows the same catalogue, per permission and with what the default identity may do,
+at الإعدادات → ربط Claude (`GET /api/hub/mcp-catalog`).
+
+### What the default identity (`ai_agent`) may do (D-23)
+
+| Area | Allowed | Kept with people |
+|---|---|---|
+| Landing pages, hub, campaigns, forms, media, tracking | read, write, **publish** (quality gate still applies) | |
+| `/affiliate` page and program | edit draft, preview, publish, terms versions, program settings | |
+| Leads, customers, opportunities | read, update, assign, convert | |
+| Affiliates and referrals | approve, suspend, codes, groups, page audience, resolve disputes | |
+| Notifications, webhooks, non-secret settings, audit | manage / read | |
+| Payments and commissions | **read only** | record, confirm, refund, commission rules, approve, pay |
+| Users, roles, API tokens | | all |
+| Knowledge base | read, propose | approve (the human check behind "never invent claims") |
+| Secret settings (mail, storage, Tap, Claude API, security policy) | | all (no MCP tool exists) |
+
+### The `/affiliate` page workflow
+
+`get_affiliate_page` (live content, draft, default text of every built-in section) →
+`update_affiliate_page` (draft; per language: SEO, hero, per-section text, hidden sections,
+order, extra sections from the component library) → `preview_affiliate_page` (private,
+noindex) → `publish_affiliate_page`. Keys passed replace stored ones, omitted keys are kept,
+`null` removes a key. The referral rule cards (window days, lock, success on confirmed payment,
+fraud) are generated from live configuration and cannot be rewritten; commission and payout
+text must be approved wording. Extra sections are limited to types that do not show knowledge
+facts (no testimonials, statistics, logos, pricing or forms).
 
 ### Resources
 
@@ -85,8 +118,11 @@ The panel page الإعدادات → ربط Claude shows the same steps with co
   entries. AI can propose an entry; a human approves it.
 - The quality gate blocks publishing on broken links, unapproved claims, fake urgency and
   missing required SEO fields.
-- `ai_agent` cannot publish, confirm payments or approve commissions. Give a token more
+- `ai_agent` cannot record, confirm or refund payments, change commission rules, approve or pay
+  commissions, manage users or tokens, or approve knowledge entries (D-23). Give a token more
   roles only on purpose (`MCP_EXTRA_ROLES`).
+- No MCP tool reads or writes secret settings; webhook signing secrets are shown once, on
+  creation or rotation, for the receiving system.
 
 ## Example
 

@@ -16,6 +16,8 @@ const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const SERVER_INFO = { name: 'nx-business-hub', title: 'NX Business Hub', version: require('../../package.json').version };
 const INSTRUCTIONS = `NX Business Hub manages NX Solutions marketing landing pages at nx.sa/landing.
 Workflow: get_landing_standards (start with LANDING_PAGE_PUBLISHING_WORKFLOW) → get_marketing_knowledge → prepare the campaign strategy → create_landing_page (draft) → preview_landing_page → validate_landing_page → submit_quality_review → publish only when allowed and asked.
+The /affiliate program page works the same way: get_affiliate_page → update_affiliate_page (draft) → preview_affiliate_page → publish_affiliate_page.
+You can also manage leads, customers, affiliates, referrals, forms, campaigns, tracking, notifications, webhooks and non-secret settings. Finance is read-only for the default identity: never record, confirm or refund payments or approve commissions.
 Never invent prices, clients, testimonials, statistics or claims: proof sections only take APPROVED knowledge entries. Use specific CTAs. No em dashes. Arabic pages are native Arabic copy, not translations.`;
 
 const PROMPTS = [

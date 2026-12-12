@@ -75,7 +75,10 @@ test('MCP: auth, initialize, tools filtered by permission, resources, prompts', 
   assert.equal(init.body.result.serverInfo.name, 'nx-business-hub');
   const names = (await mcp(aiToken, 'tools/list')).body.result.tools.map(t => t.name);
   assert.ok(names.includes('create_landing_page'));
-  assert.ok(!names.includes('publish_landing_page'), 'AI agent must not see publish without landing.publish');
+  assert.ok(names.includes('publish_landing_page'), 'D-23: the default AI identity may publish (the quality gate still applies)');
+  assert.ok(!names.includes('confirm_payment') && !names.includes('approve_commission') && !names.includes('create_payment_record_draft'), 'D-23: finance stays read-only for the AI');
+  const edNames = (await mcp(editorToken, 'tools/list')).body.result.tools.map(t => t.name);
+  assert.ok(!edNames.includes('publish_landing_page'), 'a token scope cannot exceed the role: an editor never sees publish');
   const mgrNames = (await mcp(managerToken, 'tools/list')).body.result.tools.map(t => t.name);
   assert.ok(mgrNames.includes('publish_landing_page'));
   const resources = (await mcp(aiToken, 'resources/list')).body.result.resources;
@@ -86,7 +89,7 @@ test('MCP: auth, initialize, tools filtered by permission, resources, prompts', 
   assert.match(pr.body.result.messages[0].content.text, /LANDING_PAGE_PUBLISHING_WORKFLOW/);
 });
 
-test('S29-01/S29-18: create a full page via MCP; gate blocks unsupported claims; AI cannot publish', async () => {
+test('S29-01/S29-18: create a full page via MCP; gate blocks unsupported claims; a role without landing.publish cannot publish', async () => {
   const c = await call(aiToken, 'create_landing_page', { slug: 'logistics-management-system', lang: 'ar', page_type: 'saas', internal_name: 'NX Logistic', doc: page1(), idempotency_key: 'k1' });
   assert.equal(c.isError, false, JSON.stringify(c.data));
   assert.equal(c.data.status, 'draft');
@@ -110,7 +113,7 @@ test('S29-01/S29-18: create a full page via MCP; gate blocks unsupported claims;
   const r = await call(aiToken, 'submit_quality_review', { page: 'logistics-management-system', scores: REVIEW });
   assert.equal(r.data.overall_quality_score, 89);
   assert.equal(r.data.publishing_readiness, 'ready');
-  const denied = await call(aiToken, 'publish_landing_page', { page: 'logistics-management-system' });
+  const denied = await call(editorToken, 'publish_landing_page', { page: 'logistics-management-system' });
   assert.equal(denied.isError, true);
   assert.equal(denied.data.code, 'forbidden');
 });
@@ -266,7 +269,7 @@ test('hub management: categories, featured, hub copy; reserved slugs', async () 
   assert.match(await (await get('/landing/')).text(), /حلول NX للشركات/);
   const r = await call(managerToken, 'create_landing_page', { slug: 'en', lang: 'ar', page_type: 'saas', internal_name: 'x' });
   assert.equal(r.isError, true);
-  const noPerm = await call(aiToken, 'update_landing_hub', { lang: 'ar', content: { title: 'x' } });
+  const noPerm = await call(editorToken, 'update_landing_hub', { lang: 'ar', content: { title: 'x' } });
   assert.equal(noPerm.isError, true);
 });
 

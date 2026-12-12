@@ -12,13 +12,89 @@ const { esc } = require('../landing/html');
 const siteShell = require('../../core/site-shell');
 
 const T = (max, min = 1) => ({ type: 'string', minLength: min, maxLength: max });
-const LANG = { type: 'object', properties: {
-  hero_headline: T(110, 8), hero_subheadline: T(320, 10),
+const { SECTION, checkCtas } = require('../landing/doc');
+const { validate } = require('../../core/schema');
+const P = (type, key) => REGISTRY.get(type).schema.properties[key];
+// Built-in sections of /affiliate, in default order. Their text can be overridden per language;
+// the referral rules (days, lock, success, fraud) stay generated from live configuration.
+const BUILTIN = ['hero', 'how', 'rules', 'promote', 'portal', 'commission', 'faq', 'start'];
+const HIDEABLE = BUILTIN.filter(x => x !== 'hero');
+// Section types Claude may add to /affiliate. Types that show facts from the knowledge base
+// (testimonials, stats, pricing, logos ...) or need a form are excluded: the page has no claim gate.
+const CUSTOM_TYPES = ['announcement_bar', 'benefits', 'features', 'outcomes', 'how_it_works', 'use_cases', 'objections',
+  'faq', 'cta_banner', 'rich_text', 'pain_points', 'problem_solution', 'screenshots', 'demo_video'];
+const obj = (properties, desc) => ({ type: 'object', properties, ...(desc ? { description: desc } : {}) });
+const LANG = obj({
+  seo_title: { ...T(70, 10), description: 'Browser/search title. Default: the program name.' },
+  seo_description: { ...T(170, 50), description: 'Meta description. Default: the hero subheadline.' },
+  og_image: { type: 'string', format: 'media', description: '1200x630 share image on media.nx.sa.' },
+  hero_headline: T(110, 8), hero_subheadline: { ...T(320, 10), description: '{days} is replaced by the current attribution window.' },
   commission_text: { ...T(600, 10), description: 'Approved commission policy shown publicly. Leave empty until the management approves it (no invented rates).' },
   payout_text: { ...T(600, 10), description: 'Approved payout timing / method. Leave empty until approved.' },
   extra_faq: { type: 'array', maxItems: 6, items: { type: 'object', required: ['q', 'a'], properties: { q: T(200, 4), a: T(800, 1) } } },
-} };
+  sections: obj({
+    hero: obj({ eyebrow: P('hero', 'eyebrow'), value_points: P('hero', 'value_points'), variant: { type: 'string', enum: REGISTRY.get('hero').variants },
+      register_label: T(60, 2), login_label: T(60, 2) }),
+    how: obj({ heading: T(140, 2), intro: P('how_it_works', 'intro'), steps: P('how_it_works', 'steps'), variant: { type: 'string', enum: REGISTRY.get('how_it_works').variants } }),
+    rules: obj({ heading: T(140, 2), intro: P('features', 'intro') }, 'Rule cards come from live configuration; only the heading and intro change.'),
+    promote: obj({ heading: T(140, 2), intro: T(400, 1) }),
+    portal: obj({ heading: T(140, 2), intro: P('benefits', 'intro'), items: P('benefits', 'items'), variant: { type: 'string', enum: REGISTRY.get('benefits').variants } }),
+    commission: obj({ heading: T(140, 2) }),
+    faq: obj({ heading: T(140, 2), items: P('faq', 'items'), replace_defaults: { type: 'boolean', description: 'true: items replace the default questions; false (default): items are added after them.' } }),
+    start: obj({ heading: T(140, 2), text: T(300, 1) }),
+  }, 'Per-section text overrides. Omit a field to keep the default.'),
+  hidden: { type: 'array', maxItems: HIDEABLE.length, items: { type: 'string', enum: HIDEABLE }, description: 'Built-in sections to hide (the hero always shows).' },
+  order: { type: 'array', maxItems: 24, items: { type: 'string', pattern: '^[a-z][a-z0-9-]{0,39}$' }, description: 'Section ids in display order (built-in and custom). Missing ids keep their default place at the end.' },
+  custom_sections: { type: 'array', maxItems: 8, items: { ...SECTION, properties: { ...SECTION.properties, type: { type: 'string', enum: CUSTOM_TYPES } } },
+    description: `Extra sections from the landing component library (${CUSTOM_TYPES.join(', ')}). Ids must not clash with built-in ids.` },
+});
 const PAGE_SCHEMA = { type: 'object', properties: { ar: LANG, en: LANG } };
+
+// drop empty strings and empty objects so "" means "use the default"
+function prune(v) {
+  if (Array.isArray(v)) return v.map(prune);
+  if (v && typeof v === 'object') {
+    const o = {};
+    for (const [k, x] of Object.entries(v)) { const y = prune(x); if (y === '' || y === undefined || y === null) continue; if (y && typeof y === 'object' && !Array.isArray(y) && !Object.keys(y).length) continue; o[k] = y; }
+    return o;
+  }
+  return typeof v === 'string' ? v.trim() : v;
+}
+// Merge an update into the stored content: per language, top-level keys given replace the stored ones
+// (sections merge per section id); keys not given are kept. null removes a key.
+function mergePage(cur, input) {
+  const out = JSON.parse(JSON.stringify(cur || {}));
+  for (const L of ['ar', 'en']) {
+    if (!input || input[L] === undefined) continue;
+    if (input[L] === null) { delete out[L]; continue; }
+    const t = out[L] || (out[L] = {});
+    for (const [k, v] of Object.entries(input[L] || {})) {
+      if (v === null) delete t[k];
+      else if (k === 'sections') { t.sections = t.sections || {}; for (const [id, sv] of Object.entries(v || {})) { if (sv === null) delete t.sections[id]; else t.sections[id] = { ...(t.sections[id] || {}), ...sv }; } }
+      else t[k] = v;
+    }
+  }
+  return prune(out);
+}
+function validatePage(page) {
+  const errors = validate(PAGE_SCHEMA, page, '$');
+  if (errors.length) return errors;
+  for (const L of ['ar', 'en']) {
+    const p = page[L]; if (!p) continue;
+    const ids = new Set(BUILTIN);
+    (p.custom_sections || []).forEach((s, i) => {
+      const at = `$.${L}.custom_sections[${i}]`;
+      if (ids.has(s.id)) errors.push(`${at}.id: "${s.id}" is already used`);
+      ids.add(s.id);
+      const c = REGISTRY.get(s.type);
+      if (s.variant && !c.variants.includes(s.variant)) errors.push(`${at}.variant: must be one of ${c.variants.join(', ')}`);
+      validate(c.schema, s.props, `${at}.props`, errors);
+    });
+    checkCtas(p, `$.${L}`, errors);
+    for (const id of p.order || []) if (!ids.has(id)) errors.push(`$.${L}.order: unknown section id "${id}"`);
+  }
+  return errors;
+}
 
 let gen = 0; const cache = new Map();
 const bump = () => { gen++; cache.clear(); };
@@ -98,25 +174,33 @@ async function liveFacts() {
 }
 
 function sections(L, c, ov, f) {
-  const fill = (s) => s.replace('{days}', f.days);
+  const fill = (s) => String(s).replace(/\{days\}/g, f.days);
   const base = L === 'en' ? '/affiliate/en' : '/affiliate';
-  const reg = { label: c.register, action: 'link', href: `/affiliate/register${L === 'en' ? '?lang=en' : ''}`, goal: 'affiliate_signup' };
-  const login = { label: c.login, action: 'link', href: `/affiliate/login${L === 'en' ? '?lang=en' : ''}` };
+  const so = ov.sections || {};
+  const o = (id) => so[id] || {};
+  const reg = { label: o('hero').register_label || c.register, action: 'link', href: `/affiliate/register${L === 'en' ? '?lang=en' : ''}`, goal: 'affiliate_signup' };
+  const login = { label: o('hero').login_label || c.login, action: 'link', href: `/affiliate/login${L === 'en' ? '?lang=en' : ''}` };
+  const keep = (x) => Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined));
+  const faqDefault = c.faqItems(f.days).map(([q, a]) => ({ q, a }));
+  const faqExtra = [...(o('faq').items || []), ...(ov.extra_faq || [])];
   const S = [
-    { id: 'hero', type: 'hero', variant: 'centered', props: { headline: ov.hero_headline || c.headline, subheadline: fill(ov.hero_subheadline || c.sub), primary_cta: reg, secondary_cta: login } },
-    { id: 'how', type: 'how_it_works', variant: 'steps', props: { heading: c.how, steps: c.steps.map(([title, text]) => ({ title, text })) } },
-    { id: 'rules', type: 'features', variant: 'grid', props: { heading: c.rules, items: c.rulesItems(f.days).map(([icon, title, text]) => ({ icon, title, text })) } },
-    { id: 'promote', type: 'rich_text', variant: 'narrow', props: { heading: c.promote, paragraphs: [c.promoteIntro(f.open), ...(f.cats.length ? [f.cats.map(x => (L === 'en' ? x.name_en : x.name_ar)).filter(Boolean).join(' · ')] : [])] } },
-    { id: 'portal', type: 'benefits', variant: 'grid', props: { heading: c.portal, items: c.portalItems.map(([icon, title, text]) => ({ icon, title, text })) } },
-    { id: 'commission', type: 'rich_text', variant: 'narrow', props: { heading: c.commission, paragraphs: [ov.commission_text || c.commissionDefault, ...(ov.payout_text ? [ov.payout_text] : []),
+    { id: 'hero', type: 'hero', variant: o('hero').variant || 'centered', props: keep({ eyebrow: o('hero').eyebrow, headline: ov.hero_headline || c.headline, subheadline: fill(ov.hero_subheadline || c.sub), value_points: o('hero').value_points, primary_cta: reg, secondary_cta: login }) },
+    { id: 'how', type: 'how_it_works', variant: o('how').variant || 'steps', props: keep({ heading: o('how').heading || c.how, intro: o('how').intro, steps: o('how').steps || c.steps.map(([title, text]) => ({ title, text })) }) },
+    { id: 'rules', type: 'features', variant: 'grid', props: keep({ heading: o('rules').heading || c.rules, intro: o('rules').intro, items: c.rulesItems(f.days).map(([icon, title, text]) => ({ icon, title, text })) }) },
+    { id: 'promote', type: 'rich_text', variant: 'narrow', props: { heading: o('promote').heading || c.promote, paragraphs: [o('promote').intro ? fill(o('promote').intro) : c.promoteIntro(f.open), ...(f.cats.length ? [f.cats.map(x => (L === 'en' ? x.name_en : x.name_ar)).filter(Boolean).join(' · ')] : [])] } },
+    { id: 'portal', type: 'benefits', variant: o('portal').variant || 'grid', props: keep({ heading: o('portal').heading || c.portal, intro: o('portal').intro, items: o('portal').items || c.portalItems.map(([icon, title, text]) => ({ icon, title, text })) }) },
+    { id: 'commission', type: 'rich_text', variant: 'narrow', props: { heading: o('commission').heading || c.commission, paragraphs: [ov.commission_text || c.commissionDefault, ...(ov.payout_text ? [ov.payout_text] : []),
       L === 'en' ? `[${c.terms}](${base}/terms/)` : `[${c.terms}](/affiliate/terms/)`] } },
-    { id: 'faq', type: 'faq', variant: 'accordion', props: { heading: c.faq, items: [...c.faqItems(f.days).map(([q, a]) => ({ q, a })), ...(ov.extra_faq || [])] } },
-    { id: 'start', type: 'cta_banner', variant: 'primary', props: { heading: c.final, text: c.finalText, primary_cta: reg, secondary_cta: login } },
-  ];
-  return S;
+    { id: 'faq', type: 'faq', variant: 'accordion', props: { heading: o('faq').heading || c.faq, items: [...(o('faq').replace_defaults && faqExtra.length >= 2 ? [] : faqDefault), ...faqExtra].slice(0, 12).map(x => ({ q: fill(x.q), a: fill(x.a) })) } },
+    { id: 'start', type: 'cta_banner', variant: 'primary', props: { heading: o('start').heading || c.final, text: o('start').text || c.finalText, primary_cta: reg, secondary_cta: login } },
+    ...(ov.custom_sections || []),
+  ].filter(s => !(ov.hidden || []).includes(s.id));
+  const order = ov.order || [];
+  const rank = (s) => { const i = order.indexOf(s.id); return i === -1 ? order.length + S.indexOf(s) : i; };
+  return S.sort((a, b) => (a.id === 'hero' ? -1 : b.id === 'hero' ? 1 : rank(a) - rank(b)));
 }
 
-function shell(L, { title, description, canonical, alternates = [], ld = [], body, robots = 'index, follow', switchTo = null }) {
+function shell(L, { title, description, canonical, alternates = [], ld = [], body, robots = 'index, follow', switchTo = null, image = null }) {
   const c = COPY[L];
   const ctx = { lang: L, siteUrl: siteUrl(), contact: {} };
   const other = L === 'en' ? '/affiliate/' : '/affiliate/en/';
@@ -124,7 +208,7 @@ function shell(L, { title, description, canonical, alternates = [], ld = [], bod
   return `<!doctype html>
 <html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}">
 <head>
-${headTags({ ctx, title, description, canonical, robots, og: { title, description }, alternates, ld, chromeHead: site.head })}
+${headTags({ ctx, title, description, canonical, robots, og: { title, description, ...(image ? { image } : {}) }, alternates, ld, chromeHead: site.head })}
 </head>
 <body class="lp lp-site lp-art-enterprise_corporate lp-scheme-light lp-accent-brand lp-type-standard lp-density-comfortable lp-corners-soft lp-anim" data-lp-lang="${L}">
 ${site.bodyOpen}
@@ -142,28 +226,36 @@ const breadcrumb = (L, trail) => ({ '@type': 'BreadcrumbList', itemListElement: 
   .map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 function renderSections(list, ctx) {
-  return list.map(s => `<section id="${esc(s.id)}" class="lp-s lp-s-${s.type} lp-bg-${s.id === 'rules' || s.id === 'faq' ? 'surface' : 'auto'} lp-al-${s.type === 'hero' || s.type === 'cta_banner' ? 'center' : 'auto'} lp-sp-md" data-lp-section="${s.type}">${REGISTRY.get(s.type).render(s.props, s, ctx)}</section>`).join('\n');
+  return list.map(s => {
+    const st = s.style || {};
+    const bg = st.background || (s.id === 'rules' || s.id === 'faq' ? 'surface' : 'auto');
+    const al = st.align || (s.type === 'hero' || s.type === 'cta_banner' ? 'center' : 'auto');
+    const hide = (st.hide_on || []).map(x => ` lp-hide-${x}`).join('');
+    return `<section id="${esc(s.id)}" class="lp-s lp-s-${s.type} lp-bg-${bg} lp-al-${al} lp-sp-${st.spacing || 'md'}${hide}" data-lp-section="${s.type}">${REGISTRY.get(s.type).render(s.props, s, ctx)}</section>`;
+  }).join('\n');
 }
 
-async function renderProgram(L) {
+// content: the stored /affiliate content ({ar, en}); preview renders a draft with noindex.
+async function renderProgram(L, { content, preview = false } = {}) {
   const key = `program:${L}`;
-  const hit = cache.get(key); if (hit && hit.gen === gen && Date.now() - hit.at < 300e3) return hit.html;
+  if (!preview) { const hit = cache.get(key); if (hit && hit.gen === gen && Date.now() - hit.at < 300e3) return hit.html; }
   const c = COPY[L];
-  const ov = ((await getSetting({ query }, 'affiliate_page')) || {})[L] || {};
+  const ov = ((content !== undefined ? content : await getSetting({ query }, 'affiliate_page')) || {})[L] || {};
   const f = await liveFacts();
   const list = sections(L, c, ov, f);
   const ctx = { lang: L, siteUrl: siteUrl(), contact: {}, knowledge: new Map(), forms: new Map() };
   const canonical = `${siteUrl()}${L === 'en' ? '/affiliate/en/' : '/affiliate/'}`;
-  const description = (ov.hero_subheadline || c.sub).replace('{days}', f.days).slice(0, 300);
-  const faq = list.find(s => s.type === 'faq').props.items;
-  const html = shell(L, { title: `${c.title} | NX Solutions`, description, canonical,
+  const description = (ov.seo_description || ov.hero_subheadline || c.sub).replace(/\{days\}/g, f.days).slice(0, 300);
+  const title = ov.seo_title || `${c.title} | NX Solutions`;
+  const faq = list.find(s => s.type === 'faq' && s.id === 'faq');
+  const html = shell(L, { title, description, canonical, image: ov.og_image || null, robots: preview ? 'noindex, nofollow' : 'index, follow',
     alternates: [{ lang: 'ar', href: `${siteUrl()}/affiliate/` }, { lang: 'en', href: `${siteUrl()}/affiliate/en/` }, { lang: 'x-default', href: `${siteUrl()}/affiliate/` }],
     ld: [{ '@context': 'https://schema.org', '@graph': [organization(siteUrl()),
       { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: c.title, description, inLanguage: L, publisher: { '@id': `${siteUrl()}/#organization` }, about: { '@id': `${siteUrl()}/#organization` } },
       breadcrumb(L, [[c.title, canonical]]),
-      { '@type': 'FAQPage', mainEntity: faq.map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') } })) }] }],
+      ...(faq ? [{ '@type': 'FAQPage', mainEntity: faq.props.items.map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') } })) }] : [])] }],
     body: renderSections(list, ctx) });
-  cache.set(key, { gen, at: Date.now(), html });
+  if (!preview) cache.set(key, { gen, at: Date.now(), html });
   return html;
 }
 
@@ -186,4 +278,4 @@ async function renderTerms(L) {
       breadcrumb(L, [[c.title, progUrl], [c.terms, canonical]])] }] });
 }
 
-module.exports = { PAGE_SCHEMA, renderProgram, renderTerms, bump, COPY, shell };
+module.exports = { PAGE_SCHEMA, BUILTIN, CUSTOM_TYPES, mergePage, validatePage, prune, renderProgram, renderTerms, bump, COPY, shell };

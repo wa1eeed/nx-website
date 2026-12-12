@@ -80,6 +80,9 @@ Status: **Done** = implemented, tested and merged. **Owner** = an action only th
 | 6.8 | Name the documentation folder `docs/admin` (not `docs/hub`). | Folder renamed, every link and the generator updated (D-22) | Done |
 | 6.9 | `/admin` will become the control panel for the **whole** site. After the landing pages and the affiliate program are proven, the static pages and the rest of nx.sa are connected to the same panel step by step. | Recorded as D-22 in the plan, the roadmap and the docs index; design new work so site content can move into the panel later | Recorded (roadmap) |
 | 6.10 | Correct any documentation that this decision makes out of date. | Index, architecture, plan, roadmap and changelog wording updated | Done |
+| 6.11 | Every MCP permission is documented and explained in the docs and on the MCP settings page in the panel. | [MCP_SERVER.md](MCP_SERVER.md) (scope table), generated [reference/MCP_TOOLS.md](reference/MCP_TOOLS.md), panel الإعدادات → ربط Claude lists every permission, whether Claude has it, and its tools | Done |
+| 6.12 | The `/affiliate` page can be edited, styled and generated through MCP. | Draft → preview → publish tools; per-section text, order, hidden sections, extra component sections, SEO (D-23) | Done |
+| 6.13 | Widen Claude's MCP permissions to everything, except finance: payments and commissions stay read-only. | Migration 013 (D-23). Also kept with people for security: users and API tokens, approving knowledge facts, and secret settings | Done |
 
 ## 7. Owner actions still open
 

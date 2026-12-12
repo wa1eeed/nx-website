@@ -1,0 +1,130 @@
+'use strict';
+/* D-23: Claude manages the whole platform through MCP except money (finance read-only),
+ * users/tokens and knowledge approval; /affiliate is editable through a draft → preview → publish flow. */
+const H = require('./helpers');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+let pool, server, base, aiToken, adminCookie;
+async function mcp(method, params = {}) {
+  const r = await fetch(`${base}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${aiToken}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  return r.json();
+}
+async function call(name, args = {}) {
+  const res = (await mcp('tools/call', { name, arguments: args })).result;
+  return { isError: !!res.isError, data: res.structuredContent || JSON.parse(res.content[0].text) };
+}
+const get = (p) => fetch(base + p, { headers: { 'user-agent': 'Mozilla/5.0 (Macintosh) Chrome/126.0' } }).then(async r => ({ status: r.status, text: await r.text(), headers: r.headers }));
+async function admin(method, path, body) {
+  const r = await fetch(base + '/api/hub' + path, { method, headers: { 'content-type': 'application/json', cookie: adminCookie }, body: body ? JSON.stringify(body) : undefined });
+  return { status: r.status, json: await r.json().catch(() => null) };
+}
+
+test.before(async () => {
+  await H.createDb();
+  const { migrate } = require('../src/db/migrate');
+  ({ pool } = require('../src/db/pool'));
+  await migrate(pool, { log: () => {} });
+  const app = require('../src/app');
+  const users = require('../src/core/users');
+  server = app.listen(0);
+  base = `http://127.0.0.1:${server.address().port}`;
+  const ai = await users.createUser({ email: 'ai@nx.test', full_name: 'AI', roles: ['ai_agent'], is_system: true });
+  aiToken = (await users.createToken({ userId: ai.id, name: 'claude' })).token;
+  await users.createUser({ email: 'owner@nx.test', full_name: 'Owner', password: 'Maple-grove-6612', roles: ['super_admin'] });
+  const r = await fetch(`${base}/api/hub/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'owner@nx.test', password: 'Maple-grove-6612' }) });
+  adminCookie = r.headers.get('set-cookie').split(';')[0];
+});
+test.after(async () => { server.close(); await pool.end(); await H.dropDb(); });
+
+test('D-23: the default AI identity gets every non-financial tool; finance writes, users and secrets are absent', async () => {
+  const names = (await mcp('tools/list')).result.tools.map(t => t.name);
+  for (const n of ['publish_landing_page', 'update_landing_hub', 'update_affiliate_page', 'publish_affiliate_page', 'set_affiliate_status', 'review_referral',
+    'update_lead_status', 'convert_lead', 'update_site_contact', 'update_tracking_pixels', 'save_webhook', 'list_audit_log', 'update_notification_rule',
+    'list_payments', 'list_commissions', 'get_financial_summary']) assert.ok(names.includes(n), n);
+  for (const n of ['create_payment_record_draft', 'confirm_payment', 'approve_commission']) assert.ok(!names.includes(n), `${n} must stay out of reach`);
+  assert.ok(!names.some(n => /user|token|secret|mail_settings|storage|tap|claude_api|security/.test(n)), 'no MCP tool touches users, tokens or secret settings');
+  const cat = await admin('GET', '/mcp-catalog');
+  assert.equal(cat.status, 200);
+  const by = Object.fromEntries(cat.json.items.map(p => [p.key, p]));
+  assert.equal(by['landing.publish'].ai_agent, true);
+  for (const k of ['payments.record', 'payments.confirm', 'commissions.approve', 'commissions.manage', 'commissions.pay', 'users.manage', 'knowledge.approve']) assert.equal(by[k].ai_agent, false, k);
+  assert.ok(by['landing.publish'].tools.some(t => t.name === 'publish_affiliate_page'));
+});
+
+test('/affiliate: MCP edits a draft, preview is private and noindex, publish makes it live; bad content is refused', async () => {
+  const info = await call('get_affiliate_page');
+  assert.equal(info.isError, false);
+  assert.ok(info.data.defaults.ar.sections.how.steps.length >= 2 && info.data.builtin_sections.includes('faq'));
+
+  // knowledge-backed sections and HTML are refused
+  let bad = await call('update_affiliate_page', { ar: { custom_sections: [{ id: 'proof', type: 'testimonials', props: { items: [] } }] } });
+  assert.equal(bad.isError, true);
+  bad = await call('update_affiliate_page', { ar: { hero_headline: '<b>عنوان</b> طويل بما يكفي' } });
+  assert.equal(bad.isError, true);
+  bad = await call('update_affiliate_page', { ar: { order: ['nope'] } });
+  assert.equal(bad.isError, true);
+
+  const up = await call('update_affiliate_page', { ar: {
+    seo_title: 'برنامج المسوقين بالعمولة من NX',
+    hero_headline: 'انضم لشركاء NX واكسب من كل عميل يدفع',
+    sections: { how: { heading: 'أربع خطوات للبدء', steps: [{ title: 'سجّل', text: 'املأ الطلب.' }, { title: 'ابدأ', text: 'شارك روابطك.' }] }, start: { heading: 'ابدأ اليوم' } },
+    hidden: ['portal'],
+    custom_sections: [{ id: 'why-nx', type: 'rich_text', variant: 'narrow', props: { heading: 'لماذا تسوّق حلول NX', paragraphs: ['حلول برمجية للشركات في السعودية.'] } }],
+    order: ['why-nx', 'how'] } });
+  assert.equal(up.isError, false, JSON.stringify(up.data));
+  assert.equal(up.data.status, 'draft');
+
+  let live = await get('/affiliate/');
+  assert.doesNotMatch(live.text, /انضم لشركاء NX/, 'a draft is not live');
+
+  const pv = await call('preview_affiliate_page');
+  const path = new URL(pv.data.preview_url.ar).pathname;
+  const p = await get(path);
+  assert.equal(p.status, 200);
+  assert.match(p.text, /انضم لشركاء NX/);
+  assert.match(p.headers.get('x-robots-tag'), /noindex/);
+  assert.equal((await get('/affiliate/_preview/' + 'x'.repeat(32) + '/')).status, 404);
+
+  // a second partial update keeps the earlier keys
+  const up2 = await call('update_affiliate_page', { ar: { sections: { start: { text: 'قدّم طلبك وابدأ التسويق خلال أيام.' } } } });
+  assert.equal(up2.data.draft.ar.hero_headline, 'انضم لشركاء NX واكسب من كل عميل يدفع');
+  assert.equal(up2.data.draft.ar.sections.start.heading, 'ابدأ اليوم');
+
+  const pub = await call('publish_affiliate_page');
+  assert.equal(pub.isError, false, JSON.stringify(pub.data));
+  live = await get('/affiliate/');
+  assert.match(live.text, /انضم لشركاء NX/);
+  assert.match(live.text, /<title>برنامج المسوقين بالعمولة من NX<\/title>/);
+  assert.match(live.text, /أربع خطوات للبدء/);
+  assert.match(live.text, /لماذا تسوّق حلول NX/);
+  assert.doesNotMatch(live.text, /id="portal"/, 'hidden section is gone');
+  assert.ok(live.text.indexOf('id="why-nx"') < live.text.indexOf('id="how"'), 'order is applied');
+  assert.match(live.text, /id="rules"/, 'referral rules stay');
+  assert.equal((await get(path)).status, 404, 'preview links end when the draft is published');
+  const after = (await admin('GET', '/affiliate-page')).json;
+  assert.equal(after.draft, null, 'the draft is cleared after publishing');
+
+  // the admin form saves live content and keeps the advanced layout
+  const a = await admin('PUT', '/affiliate-program', { page: { ar: { hero_headline: '' } } });
+  assert.equal(a.status, 200, JSON.stringify(a.json));
+  live = await get('/affiliate/');
+  assert.doesNotMatch(live.text, /انضم لشركاء NX/, 'empty value returns to the default');
+  assert.match(live.text, /لماذا تسوّق حلول NX/, 'custom sections are kept');
+
+  const audits = (await pool.query(`SELECT action, channel FROM audit_logs WHERE action LIKE 'affiliate.page%' ORDER BY id`)).rows;
+  assert.ok(audits.some(x => x.action === 'affiliate.page_publish' && x.channel === 'mcp'));
+});
+
+test('MCP manages non-secret settings with audit; finance stays read-only', async () => {
+  const c = await call('update_site_contact', { whatsapp: '966570009449', email: 'hello@nx.sa', phone: '' });
+  assert.equal(c.isError, false);
+  assert.equal(c.data.hub_contact.whatsapp, '966570009449');
+  assert.equal((await call('update_site_contact', { whatsapp: '05x' })).isError, true);
+  const px = await call('update_tracking_pixels', { ga4: 'G-ABC12345' });
+  assert.equal(px.data.ga4, 'G-ABC12345');
+  const log = await call('list_audit_log', { entity_type: 'setting' });
+  assert.ok(log.data.items.some(x => x.action === 'settings.hub_contact' && x.channel === 'mcp'));
+  const denied = await mcp('tools/call', { name: 'confirm_payment', arguments: { payment: 1 } });
+  assert.ok(denied.error || denied.result.isError, 'finance write is refused');
+});

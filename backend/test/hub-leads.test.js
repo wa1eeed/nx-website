@@ -292,7 +292,8 @@ test('Leads: export is CSV with formula-injection guard; MCP tools follow permis
   const list = await fetch(`${base}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${aiToken}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) }).then(r => r.json());
   const names = list.result.tools.map(t => t.name);
   for (const n of ['create_form', 'update_form', 'list_forms', 'get_form', 'get_lead_stats', 'attach_form_to_landing_page', 'list_leads', 'get_lead', 'match_referral_reference']) assert.ok(names.includes(n), n);
-  assert.ok(!names.includes('update_lead_status') && !names.includes('create_manual_lead') && !names.includes('update_notification_rule'), 'default AI role reads leads but cannot change them');
+  assert.ok(names.includes('update_lead_status') && names.includes('create_manual_lead') && names.includes('update_notification_rule'), 'D-23: the default AI role manages leads and notifications');
+  assert.ok(!names.includes('confirm_payment') && !names.includes('create_payment_record_draft'), 'D-23: but finance stays read-only');
   const call = await fetch(`${base}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${aiToken}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_lead_stats', arguments: { days: 30 } } }) }).then(r => r.json());
   const stats = call.result.structuredContent || JSON.parse(call.result.content[0].text);
   assert.ok(stats.leads_by_source.form >= 3);

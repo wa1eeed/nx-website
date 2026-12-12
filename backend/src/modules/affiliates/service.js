@@ -368,15 +368,15 @@ async function updateProgram(actor, input = {}) {
     if (!Number.isInteger(n) || n < 1 || n > 1000) fail(400, 'max_links_per_affiliate must be 1-1000', 'bad_request');
     next.max_links_per_affiliate = n;
   }
-  const { PAGE_SCHEMA } = require('./page');
-  const { validate } = require('../../core/schema');
+  const PG = require('./page');
   await tx(async (db) => {
     if (input.page !== undefined) {
-      const errs = validate(PAGE_SCHEMA, input.page, '$');
-      if (errs.length) fail(400, 'Invalid page content: ' + errs.slice(0, 5).join('; '), 'bad_request');
       const before = await getSetting(db, 'affiliate_page');
-      await putSetting(db, 'affiliate_page', input.page);
-      await audit(db, actor, 'affiliate.page_update', { entityType: 'setting', entityId: 'affiliate_page', before, after: input.page });
+      const merged = PG.mergePage(before, input.page);
+      const errs = PG.validatePage(merged);
+      if (errs.length) fail(400, 'Invalid page content: ' + errs.slice(0, 5).join('; '), 'bad_request');
+      await putSetting(db, 'affiliate_page', merged);
+      await audit(db, actor, 'affiliate.page_update', { entityType: 'setting', entityId: 'affiliate_page', before, after: merged });
     }
     await putSetting(db, 'hub_affiliate', next);
     await audit(db, actor, 'settings.hub_affiliate', { entityType: 'setting', entityId: 'hub_affiliate', before: cur, after: next });
@@ -398,6 +398,86 @@ async function publishTerms(actor, { version, lang_ar, lang_en } = {}) {
   });
   require('./page').bump();
   return getProgram(actor);
+}
+
+// ---------------- /affiliate page: draft, preview, publish (MCP and admin) ----------------
+// Claude edits a draft (setting affiliate_page_draft); a private preview link renders it with noindex;
+// publishing copies it to the live content (setting affiliate_page). The admin form edits live content.
+const DRAFT = 'affiliate_page_draft';
+const readDraft = async (db) => { const d = await getSetting(db, DRAFT); return d && d.content ? d : null; };
+async function getAffiliatePage(actor) {
+  requirePerm(actor, 'affiliates.read');
+  const PG = require('./page');
+  const draft = await readDraft({ query });
+  const editable = (L) => { const c = PG.COPY[L]; return { hero_headline: c.headline, hero_subheadline: c.sub,
+    sections: { how: { heading: c.how, steps: c.steps.map(([title, text]) => ({ title, text })) }, rules: { heading: c.rules }, promote: { heading: c.promote },
+      portal: { heading: c.portal, items: c.portalItems.map(([icon, title, text]) => ({ icon, title, text })) }, commission: { heading: c.commission, default_text: c.commissionDefault },
+      faq: { heading: c.faq, default_items: c.faqItems('{days}').map(([q, a]) => ({ q, a })) }, start: { heading: c.final, text: c.finalText } } }; };
+  return { live: (await getSetting({ query }, 'affiliate_page')) || {}, draft: draft ? { content: draft.content, updated_by: draft.updated_by, updated_at: draft.updated_at } : null,
+    defaults: { ar: editable('ar'), en: editable('en') }, builtin_sections: PG.BUILTIN, custom_section_types: PG.CUSTOM_TYPES,
+    urls: { ar: `${siteUrl()}/affiliate/`, en: `${siteUrl()}/affiliate/en/` },
+    notes: 'Referral rules (window days, lock, success on confirmed payment, fraud) are generated from live configuration and cannot be rewritten. Commission and payout text must be approved by the management.' };
+}
+async function updateAffiliatePage(actor, input = {}) {
+  requirePerm(actor, 'settings.manage');
+  const PG = require('./page');
+  return tx(async (db) => {
+    const d = await readDraft(db);
+    const base = d ? d.content : (await getSetting(db, 'affiliate_page')) || {};
+    const merged = PG.mergePage(base, input);
+    const errs = PG.validatePage(merged);
+    if (errs.length) fail(400, 'Invalid page content: ' + errs.slice(0, 8).join('; '), 'bad_request', { errors: errs });
+    await putSetting(db, DRAFT, { content: merged, updated_by: actor.label, updated_at: new Date().toISOString(), previews: (d && d.previews) || [] });
+    await audit(db, actor, 'affiliate.page_draft', { entityType: 'setting', entityId: DRAFT, before: d ? d.content : base, after: merged });
+    return { draft: merged, status: 'draft', next: 'preview_affiliate_page to review, publish_affiliate_page to go live' };
+  });
+}
+async function previewAffiliatePage(actor, { hours = 168 } = {}) {
+  requirePerm(actor, 'affiliates.read');
+  return tx(async (db) => {
+    const d = await readDraft(db);
+    if (!d) fail(409, 'there is no draft; update_affiliate_page first (the live page is at /affiliate/)', 'conflict');
+    const token = crypto.randomBytes(24).toString('base64url');
+    const exp = new Date(Date.now() + Math.min(Math.max(Number(hours) || 168, 1), 720) * 3600e3).toISOString();
+    const previews = [...(d.previews || []).filter(x => x.expires_at > new Date().toISOString()), { hash: sha256(token), expires_at: exp }].slice(-20);
+    await putSetting(db, DRAFT, { ...d, previews });
+    await audit(db, actor, 'affiliate.page_preview_link', { entityType: 'setting', entityId: DRAFT, after: { expires_at: exp } });
+    return { preview_url: { ar: `${siteUrl()}/affiliate/_preview/${token}/`, en: `${siteUrl()}/affiliate/_preview/${token}/en/` }, expires_at: exp, note: 'Private, noindex, shows the current draft.' };
+  });
+}
+async function draftForPreview(token) {
+  const d = await readDraft({ query });
+  if (!d || !token) return null;
+  const h = sha256(String(token)); const now = new Date().toISOString();
+  return (d.previews || []).some(x => x.hash === h && x.expires_at > now) ? d.content : null;
+}
+async function publishAffiliatePage(actor) {
+  requirePerm(actor, 'landing.publish');
+  requirePerm(actor, 'settings.manage');
+  const PG = require('./page');
+  const out = await tx(async (db) => {
+    const d = await readDraft(db);
+    if (!d) fail(409, 'there is no draft to publish', 'conflict');
+    const errs = PG.validatePage(d.content);
+    if (errs.length) fail(400, 'Invalid page content: ' + errs.slice(0, 8).join('; '), 'bad_request');
+    const before = await getSetting(db, 'affiliate_page');
+    await putSetting(db, 'affiliate_page', d.content);
+    await db.query('DELETE FROM settings WHERE key=$1', [DRAFT]);
+    await audit(db, actor, 'affiliate.page_publish', { entityType: 'setting', entityId: 'affiliate_page', before, after: d.content });
+    return { status: 'published', urls: { ar: `${siteUrl()}/affiliate/`, en: `${siteUrl()}/affiliate/en/` } };
+  });
+  PG.bump();
+  return out;
+}
+async function discardAffiliateDraft(actor) {
+  requirePerm(actor, 'settings.manage');
+  return tx(async (db) => {
+    const d = await readDraft(db);
+    if (!d) return { status: 'no_draft' };
+    await db.query('DELETE FROM settings WHERE key=$1', [DRAFT]);
+    await audit(db, actor, 'affiliate.page_draft_discard', { entityType: 'setting', entityId: DRAFT, before: d.content });
+    return { status: 'discarded' };
+  });
 }
 
 // ---------------- portal (the affiliate's own data only) ----------------
@@ -564,5 +644,6 @@ async function portalChangePassword(userId, { current, password } = {}) {
 }
 
 module.exports = { mail, STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
+  getAffiliatePage, updateAffiliatePage, previewAffiliatePage, draftForPreview, publishAffiliatePage, discardAffiliateDraft,
   changeCode, retireCode, listReferrals, reviewReferral, getProgram, updateProgram, publishTerms, currentTerms, programSettings,
   portalMe, portalOverview, portalLibrary, portalCommissions, listGroups, saveGroup, getPageAudience, setPageAudience, portalLinks, portalCreateLink, portalSetLinkStatus, portalReferrals, portalUpdateProfile, portalChangePassword };
