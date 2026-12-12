@@ -13,3 +13,9 @@ backend
 # the blog is a SEPARATE service (blog/, its own Coolify resource at
 # blog.nx.sa, proxied at /ar/blog and /en/blog): never bundle it here
 blog
+# repository documentation and tooling: not part of the public site
+CLAUDE.md
+CHANGELOG.md
+CONTRIBUTING.md
+SECURITY.md
+.github

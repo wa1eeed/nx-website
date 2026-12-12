@@ -42,6 +42,7 @@ Security hardening and the documentation set.
 ### Changed
 - `ADMIN_PASSWORD` creates the bootstrap admin once and no longer overwrites a password
   changed in the panel.
+- The site image no longer ships `CLAUDE.md` and the new repository documentation files, so they are not served on nx.sa (`.dockerignore`, `Dockerfile`).
 - Express 4.22.3, which clears the `qs`, `body-parser` and `proxy-addr` advisories
   (`npm audit`: 0 vulnerabilities).
 
