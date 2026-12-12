@@ -189,11 +189,56 @@ def({
   schema: { type: 'object', required: ['heading', 'label', 'message'], properties: { heading: HEADING, text: RICH(300), label: T(60, 2), message: T(400, 4) } },
   render: (p, s, ctx) => `<div class="wrap"><div class="lp-wa lp-wa-${s.variant || 'band'}">${icon('chat')}<div><h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}</div>${button({ label: p.label, action: 'whatsapp', message: p.message, goal: 'whatsapp_inquiry' }, ctx, 'primary')}</div></div>`,
 });
+// Lead form markup. Works without JS (plain POST); landing.js adds inline submit,
+// conditional fields and multi-step. The server re-validates everything (Spec §45).
+function formField(f, L) {
+  const id = `f-${f.key}`;
+  const req = f.required ? ' required' : '';
+  const reqMark = f.required ? '<span class="lp-req" aria-hidden="true">*</span>' : '';
+  const help = f.help ? `<small class="lp-help" id="${id}-h">${esc(f.help)}</small>` : '';
+  const desc = f.help ? ` aria-describedby="${id}-h"` : '';
+  const ph = f.placeholder ? ` placeholder="${esc(f.placeholder)}"` : '';
+  const cond = f.show_if ? ` data-show-if="${esc(f.show_if.field)}" data-show-equals="${esc(f.show_if.equals)}"` : '';
+  const wrap = (inner, extra = '') => `<div class="lp-field lp-w-${f.width || 'full'}${extra}" data-field="${esc(f.key)}"${cond}>${inner}<small class="lp-err" role="alert"></small></div>`;
+  const opts = f.options || [];
+  switch (f.type) {
+    case 'textarea':
+      return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><textarea id="${id}" name="${esc(f.key)}" rows="4"${ph}${req}${desc} maxlength="${f.max_length || 2000}"></textarea>${help}`);
+    case 'select':
+      return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><select id="${id}" name="${esc(f.key)}"${req}${desc}><option value="">${L === 'en' ? 'Choose…' : 'اختر…'}</option>${opts.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}</select>${help}`);
+    case 'radio': case 'multi_select':
+      return wrap(`<fieldset${desc}><legend>${esc(f.label)}${reqMark}</legend>${opts.map((o, i) => `<label class="lp-opt"><input type="${f.type === 'radio' ? 'radio' : 'checkbox'}" name="${esc(f.key)}" value="${esc(o.value)}"${f.type === 'radio' && f.required && i === 0 ? ' required' : ''}> ${esc(o.label)}</label>`).join('')}${help}</fieldset>`, ' lp-field-group');
+    case 'checkbox': case 'consent':
+      return wrap(`<label class="lp-opt"><input type="checkbox" id="${id}" name="${esc(f.key)}" value="on"${req}${desc}> ${esc(f.type === 'consent' ? f.consent_text : f.label)}${reqMark}</label>${help}`, ' lp-field-check');
+    default: {
+      const type = { email: 'email', phone: 'tel', number: 'number' }[f.type] || 'text';
+      const extra = f.type === 'phone' ? ' inputmode="tel" autocomplete="tel" dir="ltr"' : f.type === 'email' ? ' autocomplete="email" dir="ltr"'
+        : f.key === 'name' ? ' autocomplete="name"' : f.key === 'company' ? ' autocomplete="organization"' : '';
+      const mm = f.type === 'number' ? `${f.min != null ? ` min="${f.min}"` : ''}${f.max != null ? ` max="${f.max}"` : ''}` : ` maxlength="${f.max_length || 200}"`;
+      return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><input id="${id}" type="${type}" name="${esc(f.key)}"${ph}${req}${desc}${extra}${mm}>${help}`);
+    }
+  }
+}
 def({
   type: 'lead_form', category: 'conversion', variants: ['inline', 'split', 'multi_step'],
-  description: 'Lead capture form bound to a Form (Dynamic Forms module, milestone M4). Until that module ships, pages that contain this section cannot pass the quality gate.',
-  schema: { type: 'object', required: ['form_key', 'heading'], properties: { heading: HEADING, text: RICH(300), form_key: T(80, 2) } },
-  render: (p) => `<div class="wrap"><div class="lp-form-ph"><h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}</div></div>`,
+  description: 'Lead capture form bound to a Form from the Dynamic Forms module (create it with create_form; reference it by form_key). Submissions are validated and stored server-side, create or update a lead and lock the affiliate referral. Variants: inline, split (copy beside the form), multi_step (fields in steps of three).',
+  schema: { type: 'object', required: ['form_key', 'heading'], properties: { heading: HEADING, text: RICH(300), form_key: T(80, 2), points: list(T(90, 2), 4, 0), privacy_note: RICH(200) } },
+  render: (p, s, ctx) => {
+    const form = ctx.forms && ctx.forms.get(p.form_key);
+    if (!form || form.status !== 'active') return '';
+    const L = form.lang || ctx.lang;
+    const st = form.settings || {};
+    const copy = `<div class="lp-form-copy"><h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}${p.points && p.points.length ? pointsList(p.points) : ''}</div>`;
+    const html = `<form class="lp-form${s.variant === 'multi_step' ? ' lp-form-multi' : ''}" method="post" action="/landing/_form/${esc(form.key)}" data-lp-form="${esc(form.key)}" accept-charset="utf-8">
+<input type="hidden" name="_page" value="${ctx.pageId || ''}"><input type="hidden" name="_lang" value="${L}"><input type="hidden" name="_path" value="${esc(ctx.pagePath || '')}"><input type="hidden" name="_t" value="">
+<div class="lp-hp" aria-hidden="true"><label>Website<input type="text" name="_hp" tabindex="-1" autocomplete="off"></label></div>
+<div class="lp-fields">${form.fields.map(f => formField(f, L)).join('')}</div>
+<p class="lp-form-msg" role="status" aria-live="polite"></p>
+<button class="btn btn-primary" type="submit" data-lp-cta="form_submit" data-lp-goal="lead_submission">${esc(st.submit_label || (L === 'en' ? 'Send' : 'إرسال'))}</button>
+${p.privacy_note ? `<p class="lp-form-privacy">${inline(p.privacy_note)}</p>` : ''}
+</form>`;
+    return `<div class="wrap"><div class="lp-form-box lp-form-${s.variant || 'inline'}">${copy}${html}</div></div>`;
+  },
 });
 def({
   type: 'rich_text', category: 'content', variants: ['narrow', 'wide'],

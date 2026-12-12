@@ -12,6 +12,9 @@ const L = require('../../modules/landing/service');
 const K = require('../../modules/knowledge/service');
 const M = require('../../modules/media/service');
 const TR = require('../../modules/tracking/service');
+const FM = require('../../modules/forms/service');
+const LD = require('../../modules/leads/service');
+const NT = require('../../modules/notifications/service');
 const { REGISTRY, COMPONENTS } = require('../../modules/landing/components/library');
 const D = require('../../modules/landing/doc');
 const { getSetting, putSetting } = require('../settings');
@@ -92,6 +95,11 @@ router.get('/overview', A(async (a) => {
     out.pages = (await query(`SELECT status, count(*)::int AS n FROM landing_pages GROUP BY status`)).rows;
     out.recent_pages = (await query(`SELECT id, slug, internal_name, status, lang, updated_at FROM landing_pages ORDER BY updated_at DESC LIMIT 6`)).rows;
   }
+  if (a.permissions.has('leads.read')) {
+    out.leads = (await query(`SELECT count(*) FILTER (WHERE status='new')::int AS new, count(*) FILTER (WHERE created_at > now() - interval '7 days' AND status<>'spam')::int AS week,
+      count(*) FILTER (WHERE status='new' AND assigned_to IS NULL)::int AS unassigned FROM hub_leads`)).rows[0];
+    out.recent_leads = (await query(`SELECT id, ref_code, name, source, status, created_at FROM hub_leads WHERE status<>'spam' ORDER BY created_at DESC LIMIT 6`)).rows;
+  }
   if (a.permissions.has('knowledge.read')) out.knowledge_pending = (await query(`SELECT count(*)::int AS n FROM knowledge_entries WHERE status='needs_confirmation'`)).rows[0].n;
   if (a.permissions.has('audit.read')) out.recent_activity = (await query(`SELECT id, at, actor_label, channel, action, entity_type, entity_id FROM audit_logs ORDER BY id DESC LIMIT 10`)).rows;
   return out;
@@ -162,5 +170,31 @@ router.post('/tracking/policy', A((a, r) => TR.setPolicy(a, r.body || {})));
 router.post('/tracking/parameters', A((a, r) => TR.manageParameter(a, r.body || {})));
 router.put('/tracking/settings', A((a, r) => TR.updateTrackingSettings(a, r.body || {})));
 router.get('/tracking/visitors/:id', A((a, r) => TR.visitorTrail(a, r.params.id)));
+
+// forms, leads, notifications (M4)
+router.get('/forms', A((a) => FM.listForms(a)));
+router.post('/forms', A((a, r) => FM.saveForm(a, r.body || {})));
+router.get('/forms/:key', A((a, r) => FM.getForm(a, r.params.key)));
+router.put('/forms/:key', A((a, r) => FM.saveForm(a, { ...(r.body || {}), key: r.params.key })));
+router.post('/forms/:key/archive', A((a, r) => FM.archiveForm(a, r.params.key)));
+router.get('/leads', A((a, r) => LD.listLeads(a, r.query)));
+router.post('/leads', A((a, r) => LD.createLead(a, r.body || {})));
+router.get('/leads/export.csv', asyncH(async (req, res) => {
+  const csv = await LD.exportLeads(req.actor, req.query);
+  res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="leads-${new Date().toISOString().slice(0, 10)}.csv"`, 'Cache-Control': 'no-store' }).send(csv);
+}));
+router.get('/leads/assignees', A((a) => LD.listAssignees(a)));
+router.get('/leads/settings', A((a) => LD.getLeadSettings(a)));
+router.put('/leads/settings', A((a, r) => LD.updateLeadSettings(a, r.body || {})));
+router.get('/leads/stats', A((a, r) => LD.leadStats(a, r.query)));
+router.get('/leads/:ref', A((a, r) => LD.getLead(a, r.params.ref)));
+router.patch('/leads/:ref', A((a, r) => LD.updateLead(a, r.params.ref, r.body || {})));
+router.post('/leads/:ref/notes', A((a, r) => LD.addNote(a, r.params.ref, (r.body || {}).body)));
+router.post('/leads/:ref/convert', A((a, r) => LD.convertLead(a, r.params.ref, r.body || {})));
+router.get('/interaction-refs/:code', A((a, r) => LD.lookupRef(a, r.params.code)));
+router.get('/notifications', A((a, r) => NT.listMine(a, r.query)));
+router.post('/notifications/read', A((a, r) => NT.markRead(a, r.body || {})));
+router.get('/notification-rules', A((a) => NT.listRules(a)));
+router.put('/notification-rules', A((a, r) => NT.saveRule(a, r.body || {})));
 
 module.exports = router;

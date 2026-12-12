@@ -6,7 +6,7 @@ const { REGISTRY } = require('./components/library');
 const { esc, inline, icon } = require('./html');
 const { ctaHref } = require('./components/shared');
 
-const ASSET_V = '1';
+const ASSET_V = '2';
 const I18N = {
   ar: { home: 'الرئيسية', hub: 'حلول وعروض NX', all: 'الكل', byPriority: 'الأبرز', byLatest: 'الأحدث', search: 'ابحث في الحلول', searchBtn: 'بحث', featured: 'حملات مميزة',
     prev: 'السابق', next: 'التالي', page: 'صفحة', noResults: 'لا توجد صفحات مطابقة.', explore: 'اكتشف', expired: 'انتهت هذه الحملة. يمكنك استعراض حلولنا الحالية.',

@@ -234,7 +234,10 @@ async function renderContext(db, page, doc, extra = {}) {
   const all = await knowledgeMap(db, doc);
   const translations = (await db.query(
     `SELECT slug, lang FROM landing_pages WHERE translation_group=$1 AND id<>$2 AND status='published' AND indexable`, [page.translation_group, page.id])).rows;
-  return { siteUrl: siteUrl(), lang: page.lang, knowledge: approvedOnly(all), knowledgeAll: all, contact: await getSetting(db, 'hub_contact'), translations, ...extra };
+  const formKeys = [...new Set((doc.sections || []).filter(s => s.type === 'lead_form' && s.props && s.props.form_key).map(s => s.props.form_key))];
+  const forms = await require('../forms/service').formsByKeys(db, formKeys);
+  return { siteUrl: siteUrl(), lang: page.lang, knowledge: approvedOnly(all), knowledgeAll: all, contact: await getSetting(db, 'hub_contact'), translations,
+    forms, pageId: Number(page.id), pagePath: `/landing/${page.slug}/`, ...extra };
 }
 
 async function qualityReport(db, page, doc = page.doc) {

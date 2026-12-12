@@ -85,8 +85,12 @@ function programmaticChecks(page, doc, ctx) {
   if (sticky && sticky.action === 'whatsapp') check('sticky_cta', !!contact.whatsapp, 'Sticky WhatsApp CTA has no approved number.');
   if (sticky && (sticky.action === 'anchor' || sticky.action === 'form')) check('sticky_cta', ids.has(String(sticky.href || '').replace(/^#/, '')), 'Sticky CTA target section does not exist.');
 
-  // Forms (Dynamic Forms ship in milestone M4)
-  check('forms', !sections.some(s => s.type === 'lead_form'), 'lead_form sections need the Dynamic Forms module (milestone M4); use WhatsApp/demo/link CTAs until then.');
+  // Forms (Spec §45): every lead_form must point to an active form in the same language
+  for (const s of sections.filter(x => x.type === 'lead_form')) {
+    const f = ctx.forms && ctx.forms.get(s.props && s.props.form_key);
+    check(`form:${s.id}`, !!f && f.status === 'active', `Section "${s.id}" uses form "${s.props && s.props.form_key}", which does not exist or is archived (create it with create_form).`);
+    if (f && f.lang !== page.lang) check(`form_lang:${s.id}`, false, `Form "${f.key}" is in ${f.lang} but the page is ${page.lang}.`, 'warning');
+  }
 
   // Claims must come from approved knowledge (Spec §10, §23, §25)
   for (const s of sections) {

@@ -14,6 +14,9 @@ app.use(helmet({ contentSecurityPolicy: false })); // JSON API; CSP handled by t
 
 // ---- NX Business Hub (D-01): public landing pages and the MCP server are mounted
 // before the legacy JSON middleware; they set their own caching and auth. ----
+// Lead forms and WhatsApp references (M4) — before /landing so POST /landing/_form/:key resolves here.
+app.use(require('./modules/leads/public'));
+require('./modules/notifications/service');   // registers outbox handlers (lead.created, referral.registered)
 app.use('/landing', require('./modules/landing/public'));
 // Local development only: the site's own /assets (nginx serves them in production).
 if (!config.isProd) app.use('/assets', express.static(require('path').join(__dirname, '..', '..', 'assets')));

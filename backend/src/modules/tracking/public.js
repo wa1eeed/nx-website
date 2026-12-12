@@ -61,14 +61,20 @@ router.get('/go/:code', rateLimit({ windowMs: 60e3, max: 120, standardHeaders: t
   } catch (e) { return next(e); }
 });
 
+/** Same-origin guard for browser POSTs (beacon, forms, WhatsApp refs). */
+function sameOrigin(req) {
+  const site = req.get('sec-fetch-site');
+  if (site && site !== 'same-origin') return false;
+  const origin = req.get('origin');
+  if (origin) { try { if (new URL(origin).host !== req.get('host')) return false; } catch (_) { return false; } }
+  return true;
+}
+
 const BEACON_TYPES = new Set(['page_view', 'cta_click', 'scroll_depth', 'outbound_click']);
 router.post('/t/e', rateLimit({ windowMs: 60e3, max: 90, standardHeaders: true, legacyHeaders: false }), express.json({ limit: '4kb' }), async (req, res, next) => {
   try {
     res.set('Cache-Control', 'no-store');
-    const site = req.get('sec-fetch-site');
-    if (site && site !== 'same-origin') return res.status(403).end();
-    const origin = req.get('origin');
-    if (origin) { try { if (new URL(origin).host !== req.get('host')) return res.status(403).end(); } catch (_) { return res.status(403).end(); } }
+    if (!sameOrigin(req)) return res.status(403).end();
     const b = req.body || {};
     if (!BEACON_TYPES.has(b.type)) return res.status(400).end();
     const qs = {};
@@ -112,4 +118,4 @@ async function landingTouch(req, res, pageId) {
   return true;
 }
 
-module.exports = { router, landingTouch, VID };
+module.exports = { router, landingTouch, VID, privacy, setVisitorCookie, ownHost, sameOrigin };

@@ -6,6 +6,8 @@ const L = require('../modules/landing/service');
 const K = require('../modules/knowledge/service');
 const M = require('../modules/media/service');
 const TR = require('../modules/tracking/service');
+const FM = require('../modules/forms/service');
+const LD = require('../modules/leads/service');
 const { REGISTRY, COMPONENTS } = require('../modules/landing/components/library');
 const { DESIGN, STRATEGY, SEO, SOCIAL, SECTION, PAGE_TYPES, CARD } = require('../modules/landing/doc');
 const { requirePerm } = require('../core/actor');
@@ -133,5 +135,20 @@ tool('propose_knowledge_entry', 'knowledge.write', 'Add or edit a knowledge entr
   (a, x) => K.upsert(a, { ...x, approve: false }));
 tool('get_landing_standards', 'landing.read', 'Permanent NX standards (Spec §26). Call with no name for the index; read the relevant ones before creating or editing a page.',
   obj({ name: { type: 'string' } }), (a, x) => (x.name ? standards.read(x.name) : standards.index()));
+
+// ---------------- Forms & leads (Spec §44, §45, §56) ----------------
+// Forms are configuration and can be written through MCP. Lead records hold personal
+// data, so MCP gets aggregates only (get_lead_stats); staff work leads in /admin.
+const FORM_SCHEMA = obj({ key: { type: 'string', description: 'Lowercase-hyphenated id used by lead_form sections, e.g. demo-request.' }, name: { type: 'string' }, lang: { type: 'string', enum: ['ar', 'en'] },
+  fields: { type: 'array', items: FM.FIELD, description: 'Typed fields. Use keys name, email, phone, company, message, interest to fill the lead record. At least one of email/phone must be required. Ask for the minimum (Spec §12).' },
+  settings: FM.SETTINGS, expected_version: { type: 'integer' } }, ['key', 'name', 'fields']);
+tool('list_forms', 'forms.read', 'List lead forms with their fields and valid-submission counts.', obj({}), (a) => FM.listForms(a));
+tool('get_form', 'forms.read', 'Read one form definition (fields, validation, conditional logic, success message, thank-you path).', obj({ form: { type: 'string' } }, ['form']), (a, x) => FM.getForm(a, x.form));
+tool('create_form', 'forms.write', 'Create a lead form (Dynamic Forms, Spec §45). Field types: text, email, phone, number, select, multi_select, checkbox, radio, textarea, consent. Reference it from a lead_form section with form_key.',
+  FORM_SCHEMA, async (a, x) => { const ex = await FM.listForms(a); if (ex.items.some(f => f.key === x.key)) throw new HttpError(409, `form ${x.key} exists; use update_form`, 'conflict'); return FM.saveForm(a, x); });
+tool('update_form', 'forms.write', 'Replace a form definition (new version; past submissions keep the version they were made with). Live pages using it refresh automatically.',
+  FORM_SCHEMA, async (a, x) => { await FM.getForm(a, x.key); return FM.saveForm(a, x); });
+tool('get_lead_stats', 'analytics.read', 'Aggregate lead numbers (by status, source, page), form submissions vs spam, WhatsApp clicks and referrals registered over N days. No personal data.',
+  obj({ days: { type: 'integer' }, page: REF }), (a, x) => LD.leadStats(a, x));
 
 module.exports = { TOOLS: t };
