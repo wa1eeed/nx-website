@@ -50,3 +50,6 @@ body{background:#F6F7F9;margin:0}
 .aff-badge.rejected,.aff-badge.cancelled,.aff-badge.reversed{background:#FDE8E7;color:#B42318}
 .aff-links{margin-bottom:1.2rem}.aff-links h3{margin:.2rem 0 .6rem}.aff-links .aff-row{margin:0;flex-wrap:nowrap}.aff-mono{font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
 @media(max-width:640px){.aff-links{overflow-x:auto}}
+.aff-commission{font-weight:700;color:#1F7A4D;margin:.2rem 0}.aff-scroll{overflow-x:auto}
+.aff-badge.pending,.aff-badge.approved{background:#FFF4D6;color:#9A6B00}.aff-badge.payable,.aff-badge.paid{background:#E3F4EA;color:#1F7A4D}
+@media(max-width:640px){.aff-table td[data-label]{display:flex;justify-content:space-between;gap:1rem}.aff-table td[data-label]::before{content:attr(data-label);color:#6B7888;font-size:.8rem;flex:none}.aff-stat-v{font-size:1.25rem;word-break:break-word}}

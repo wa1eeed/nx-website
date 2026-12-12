@@ -117,3 +117,8 @@ dialog::backdrop{background:rgba(10,26,47,.35)}
 .badge.contacted,.badge.under_review,.badge.awaiting_payment{background:#FFF4D6;color:var(--warn)}
 .badge.qualified,.badge.converted,.badge.successful,.badge.won{background:#E3F4EA;color:var(--ok)}
 .badge.unqualified,.badge.lost,.badge.spam,.badge.cancelled,.badge.reversed{background:#FDE8E7;color:var(--bad)}
+.notice{background:#FFF8E6;border:1px solid #F0D58C;color:#5C4400;padding:.7rem .9rem;border-radius:10px;margin:.6rem 0}
+.badge.pending,.badge.unverified,.badge.partially_refunded{background:#FFF4D6;color:var(--warn)}
+.badge.confirmed,.badge.verified,.badge.payable,.badge.paid{background:#E3F4EA;color:var(--ok)}
+.badge.failed,.badge.refunded{background:#FDE8E7;color:var(--bad)}
+.badge.adjusted{background:#E5EEFA;color:var(--brand-2)}

@@ -210,7 +210,8 @@ async function profileStats(profileId, { days = 90 } = {}) {
     FROM referrals WHERE profile_id=$1 AND created_at > now() - make_interval(days => $2)`, [profileId, d])).rows[0];
   return { days: d, clicks: tp.clicks, unique_visitors: tp.visitors, active_attributions: active, interested_leads: ref.leads, referrals_in_progress: ref.in_progress,
     successful_referrals: ref.successful, conversion_rate: tp.visitors ? Math.round((ref.leads / tp.visitors) * 1000) / 10 : 0,
-    commissions: null, commissions_note: 'Commissions appear once the payments & commissions module (M6) is live.' };
+    // commission balances come from the append-only ledger (all time, per currency): pending / approved / payable / paid / reversed
+    commissions: await require('../finance/service').balances({ query }, profileId) };
 }
 async function pageBreakdown(profileId, days = 90) {
   const { rows } = await query(`SELECT p.id, p.slug, COALESCE(p.published_snapshot->'card'->>'title', p.internal_name) AS title,
@@ -421,12 +422,18 @@ async function portalLibrary(userId) {
     WHERE p.status='published' AND p.visibility='public' AND (p.expires_at IS NULL OR p.expires_at > now()) ORDER BY p.priority DESC, p.published_at DESC`);
   const now = Date.now();
   const stats = new Map((await pageBreakdown(p.id, 90)).map(s => [s.page_id, s]));
+  // restricted pages (§38): listed only for their chosen groups / affiliates
+  const acc = (await query(`SELECT x.page_id, bool_or(x.profile_id = $1 OR m.profile_id IS NOT NULL) AS ok FROM page_affiliate_access x
+    LEFT JOIN affiliate_group_members m ON m.group_id = x.group_id AND m.profile_id = $1 GROUP BY x.page_id`, [p.id])).rows;
+  const restricted = new Set(acc.map(x => Number(x.page_id))); const allowed = new Set(acc.filter(x => x.ok).map(x => Number(x.page_id)));
+  const F = require('../finance/service');
   const items = [];
   for (const r of rows) {
     const doc = r.doc || {}; const a = doc.affiliate || {};
     if (a.enabled === false) continue;
     if (a.eligible_from && Date.parse(a.eligible_from) > now) continue;
     if (a.eligible_until && Date.parse(a.eligible_until) < now) continue;
+    if (restricted.has(Number(r.id)) && !allowed.has(Number(r.id))) continue;
     const hero = (doc.sections || []).find(s => s.type === 'hero');
     const card = doc.card || {};
     const url = `${siteUrl()}/landing/${r.slug}/`;
@@ -434,6 +441,7 @@ async function portalLibrary(userId) {
       summary: card.summary || doc.summary || '', category: r.lang === 'en' ? r.name_en : r.name_ar, campaign_type: card.campaign_type_label || null,
       expires_at: r.expires_at, eligible_until: a.eligible_until || null, marketing_notes: a.marketing_notes || null, terms: a.terms || null,
       preview_url: url, affiliate_link: p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null,
+      commission: await F.pageCommissionInfo(p.id, Number(r.id), r.lang),
       stats: stats.get(Number(r.id)) || { clicks: 0, leads: 0 } });
   }
   return { code: p.code, status: p.status, items };
@@ -477,6 +485,53 @@ async function portalSetLinkStatus(userId, linkId, status) {
   const l = await T.updateLink(require('../../core/actor').systemActor(`affiliate:${p.id}`), own.id, { status });
   delete l.created_by; return l;
 }
+// ---------- groups and per-page audience (§38) ----------
+async function listGroups(actor) {
+  requirePerm(actor, 'affiliates.read');
+  const { rows } = await query(`SELECT g.*, array_remove(array_agg(m.profile_id ORDER BY m.profile_id), NULL) AS members FROM affiliate_groups g
+    LEFT JOIN affiliate_group_members m ON m.group_id=g.id GROUP BY g.id ORDER BY g.name`);
+  return { items: rows.map(g => ({ id: Number(g.id), key: g.key, name: g.name, members: g.members.map(Number), created_at: g.created_at })) };
+}
+async function saveGroup(actor, input = {}) {
+  requirePerm(actor, 'affiliates.manage');
+  const name = clean(input.name, 80); if (!name) fail(400, 'name is required', 'bad_request');
+  const key = String(input.key || '').trim().toLowerCase();
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(key)) fail(400, 'key must be lowercase letters, digits and dashes', 'bad_request');
+  const members = [...new Set((input.members || []).map(Number).filter(Number.isInteger))];
+  return tx(async (db) => {
+    if (members.length) { const n = Number((await db.query('SELECT count(*) FROM affiliate_profiles WHERE id = ANY($1::bigint[])', [members])).rows[0].count); if (n !== members.length) fail(400, 'unknown affiliate in members', 'bad_request'); }
+    const g = (await db.query(`INSERT INTO affiliate_groups(key, name) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET name=EXCLUDED.name RETURNING id`, [key, name])).rows[0];
+    const before = (await db.query('SELECT profile_id FROM affiliate_group_members WHERE group_id=$1', [g.id])).rows.map(r => Number(r.profile_id));
+    await db.query('DELETE FROM affiliate_group_members WHERE group_id=$1', [g.id]);
+    for (const m of members) await db.query('INSERT INTO affiliate_group_members(group_id, profile_id) VALUES ($1,$2)', [g.id, m]);
+    await audit(db, actor, 'affiliate_group.save', { entityType: 'affiliate_group', entityId: g.id, before: { members: before }, after: { key, name, members } });
+    return { id: Number(g.id), key, name, members };
+  });
+}
+async function getPageAudience(actor, pageId) {
+  requirePerm(actor, 'affiliates.read');
+  const { rows } = await query('SELECT group_id, profile_id FROM page_affiliate_access WHERE page_id=$1', [Number(pageId) || 0]);
+  return { page_id: Number(pageId), mode: rows.length ? 'restricted' : 'all', group_ids: rows.filter(r => r.group_id).map(r => Number(r.group_id)), affiliate_ids: rows.filter(r => r.profile_id).map(r => Number(r.profile_id)) };
+}
+async function setPageAudience(actor, pageId, input = {}) {
+  requirePerm(actor, 'affiliates.manage');
+  const groups = input.mode === 'all' ? [] : [...new Set((input.group_ids || []).map(Number).filter(Number.isInteger))];
+  const profs = input.mode === 'all' ? [] : [...new Set((input.affiliate_ids || []).map(Number).filter(Number.isInteger))];
+  if (input.mode === 'restricted' && !groups.length && !profs.length) fail(400, 'choose at least one group or affiliate, or set mode to all', 'bad_request');
+  await tx(async (db) => {
+    if (!(await db.query('SELECT 1 FROM landing_pages WHERE id=$1', [Number(pageId) || 0])).rows[0]) fail(404, 'page not found', 'not_found');
+    const before = await getPageAudience(actor, pageId);
+    await db.query('DELETE FROM page_affiliate_access WHERE page_id=$1', [pageId]);
+    for (const g of groups) await db.query('INSERT INTO page_affiliate_access(page_id, group_id) VALUES ($1,$2)', [pageId, g]);
+    for (const x of profs) await db.query('INSERT INTO page_affiliate_access(page_id, profile_id) VALUES ($1,$2)', [pageId, x]);
+    await audit(db, actor, 'landing.affiliate_audience', { entityType: 'landing_page', entityId: pageId, before, after: { group_ids: groups, affiliate_ids: profs } });
+  });
+  return getPageAudience(actor, pageId);
+}
+async function portalCommissions(userId) {
+  const p = await portalProfile(userId);
+  return require('../finance/service').portalCommissions(p.id);
+}
 async function portalReferrals(userId) {
   const p = await portalProfile(userId);
   const { rows } = await query(`SELECT r.id, r.status, r.created_at, r.updated_at, l.name, l.interest, pg.slug,
@@ -508,6 +563,6 @@ async function portalChangePassword(userId, { current, password } = {}) {
   return { ok: true };
 }
 
-module.exports = { STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
+module.exports = { mail, STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
   changeCode, retireCode, listReferrals, reviewReferral, getProgram, updateProgram, publishTerms, currentTerms, programSettings,
-  portalMe, portalOverview, portalLibrary, portalLinks, portalCreateLink, portalSetLinkStatus, portalReferrals, portalUpdateProfile, portalChangePassword };
+  portalMe, portalOverview, portalLibrary, portalCommissions, listGroups, saveGroup, getPageAudience, setPageAudience, portalLinks, portalCreateLink, portalSetLinkStatus, portalReferrals, portalUpdateProfile, portalChangePassword };

@@ -16,6 +16,7 @@ const FM = require('../../modules/forms/service');
 const LD = require('../../modules/leads/service');
 const NT = require('../../modules/notifications/service');
 const AF = require('../../modules/affiliates/service');
+const FN = require('../../modules/finance/service');
 const { REGISTRY, COMPONENTS } = require('../../modules/landing/components/library');
 const D = require('../../modules/landing/doc');
 const { getSetting, putSetting } = require('../settings');
@@ -102,6 +103,7 @@ router.get('/overview', A(async (a) => {
     out.recent_leads = (await query(`SELECT id, ref_code, name, source, status, created_at FROM hub_leads WHERE status<>'spam' ORDER BY created_at DESC LIMIT 6`)).rows;
   }
   if (a.permissions.has('affiliates.read')) out.affiliates = (await query(`SELECT count(*) FILTER (WHERE status='pending_approval')::int AS pending, count(*) FILTER (WHERE status='active')::int AS active FROM affiliate_profiles`)).rows[0];
+  if (a.permissions.has('payments.read')) out.finance = await FN.financeOverview(a);
   if (a.permissions.has('knowledge.read')) out.knowledge_pending = (await query(`SELECT count(*)::int AS n FROM knowledge_entries WHERE status='needs_confirmation'`)).rows[0].n;
   if (a.permissions.has('audit.read')) out.recent_activity = (await query(`SELECT id, at, actor_label, channel, action, entity_type, entity_id FROM audit_logs ORDER BY id DESC LIMIT 10`)).rows;
   return out;
@@ -210,5 +212,41 @@ router.post('/referrals/:id/review', A((a, r) => AF.reviewReferral(a, r.params.i
 router.get('/affiliate-program', A((a) => AF.getProgram(a)));
 router.put('/affiliate-program', A((a, r) => AF.updateProgram(a, r.body || {})));
 router.post('/affiliate-program/terms', A((a, r) => AF.publishTerms(a, r.body || {})));
+router.get('/affiliate-groups', A((a) => AF.listGroups(a)));
+router.put('/affiliate-groups', A((a, r) => AF.saveGroup(a, r.body || {})));
+router.get('/landing/pages/:id/affiliate-audience', A((a, r) => AF.getPageAudience(a, r.params.id)));
+router.put('/landing/pages/:id/affiliate-audience', A((a, r) => AF.setPageAudience(a, r.params.id, r.body || {})));
+
+// payments & commissions (M6)
+router.get('/finance/overview', A((a) => FN.financeOverview(a)));
+router.get('/finance/settings', A((a) => FN.getFinanceSettings(a)));
+router.put('/finance/settings', A((a, r) => FN.updateFinanceSettings(a, r.body || {})));
+router.get('/payments', A((a, r) => FN.listPayments(a, r.query)));
+router.post('/payments', A((a, r) => FN.createPayment(a, r.body || {})));
+router.get('/payments/:id', A((a, r) => FN.getPayment(a, r.params.id)));
+router.patch('/payments/:id', A((a, r) => FN.updatePayment(a, r.params.id, r.body || {})));
+router.post('/payments/:id/confirm', A((a, r) => FN.confirmPayment(a, r.params.id, r.body || {})));
+router.post('/payments/:id/fail', A((a, r) => FN.failPayment(a, r.params.id, r.body || {})));
+router.post('/payments/:id/refund', A((a, r) => FN.refundPayment(a, r.params.id, r.body || {})));
+router.get('/commission-rules', A((a, r) => FN.listRules(a, r.query)));
+router.post('/commission-rules', A((a, r) => FN.saveRule(a, null, r.body || {})));
+router.patch('/commission-rules/:id', A((a, r) => FN.saveRule(a, r.params.id, r.body || {})));
+router.post('/commission-rules/:id/status', A((a, r) => FN.setRuleStatus(a, r.params.id, (r.body || {}).status)));
+router.get('/commissions', A((a, r) => FN.listCommissions(a, r.query)));
+router.get('/commissions/:id', A((a, r) => FN.getCommission(a, r.params.id)));
+router.post('/commissions/:id/approve', A((a, r) => FN.approveCommission(a, r.params.id, r.body || {})));
+router.post('/commissions/:id/reverse', A((a, r) => FN.reverseCommission(a, r.params.id, r.body || {})));
+router.post('/commissions/:id/adjust', A((a, r) => FN.adjustCommission(a, r.params.id, r.body || {})));
+router.post('/commissions/:id/recalculate', A((a, r) => FN.recalculateCommission(a, r.params.id)));
+router.get('/payouts', A((a, r) => FN.listPayouts(a, r.query)));
+router.post('/payouts', A((a, r) => FN.createPayout(a, r.body || {})));
+router.get('/payouts/:id', A((a, r) => FN.getPayout(a, r.params.id)));
+router.get('/affiliates/:ref/finance', A(async (a, r) => FN.affiliateFinance(a, (await AF.getAffiliate(a, r.params.ref)).id)));
+router.get('/customers', A(async (a, r) => { requirePerm(a, 'payments.record');
+  const q = `%${String(r.query.q || '').slice(0, 80)}%`;
+  const { rows } = await query(`SELECT c.id, c.name, c.company_name, (SELECT json_agg(json_build_object('id', o.id, 'title', o.title, 'status', o.status, 'lead_id', o.lead_id) ORDER BY o.id DESC) FROM opportunities o WHERE o.customer_id=c.id) AS opportunities
+    FROM customers c WHERE c.name ILIKE $1 OR c.company_name ILIKE $1 OR c.email ILIKE $1 ORDER BY c.id DESC LIMIT 20`, [q]);
+  return { items: rows.map(c => ({ id: Number(c.id), name: c.name, company_name: c.company_name, opportunities: c.opportunities || [] })) }; }));
+router.get('/products', A(async (a) => { requirePerm(a, 'payments.read'); return { items: (await query('SELECT id, slug, name_ar, name_en, kind FROM products ORDER BY sort, id')).rows }; }));
 
 module.exports = router;

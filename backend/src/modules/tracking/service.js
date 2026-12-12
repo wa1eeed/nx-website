@@ -96,7 +96,7 @@ async function touchVisit(db, { visitorId, params, path, refHost, linkId, pageId
 async function currentPolicy(db = { query }) {
   return (await db.query('SELECT * FROM attribution_policies WHERE is_current')).rows[0];
 }
-async function pageEligible(db, pageId) {
+async function pageEligible(db, pageId, profileId = null) {
   if (!pageId) return { ok: true };
   const p = (await db.query('SELECT status, published_snapshot AS doc FROM landing_pages WHERE id=$1', [pageId])).rows[0];
   if (!p) return { ok: true };
@@ -106,6 +106,12 @@ async function pageEligible(db, pageId) {
   const now = Date.now();
   if (a.eligible_from && Date.parse(a.eligible_from) > now) return { ok: false, reason: 'campaign eligibility not started' };
   if (a.eligible_until && Date.parse(a.eligible_until) < now) return { ok: false, reason: 'campaign eligibility ended' };
+  // Restricted audience (§38): when a page lists groups/affiliates, only they attribute there.
+  if (profileId) {
+    const acc = (await db.query(`SELECT count(*)::int AS n, bool_or(x.profile_id = $2 OR m.profile_id IS NOT NULL) AS ok
+      FROM page_affiliate_access x LEFT JOIN affiliate_group_members m ON m.group_id = x.group_id AND m.profile_id = $2 WHERE x.page_id=$1`, [pageId, profileId])).rows[0];
+    if (acc.n > 0 && !acc.ok) return { ok: false, reason: 'page is limited to other affiliates' };
+  }
   return { ok: true };
 }
 
@@ -126,7 +132,7 @@ async function affiliateTouch(db, { visitorId, visitId, code, linkId, pageId, bo
   if (!c || c.code_status === 'retired') return log('invalid', { reason: 'unknown or retired code' });
   if (c.status !== 'active') return log('invalid', { profile_id: c.profile_id, reason: `affiliate is ${c.status}` });
   if (sessionUserId && c.user_id && String(sessionUserId) === String(c.user_id)) return log('invalid', { profile_id: c.profile_id, reason: 'self-referral' });
-  const elig = await pageEligible(db, pageId);
+  const elig = await pageEligible(db, pageId, c.profile_id);
   if (!elig.ok) return log('invalid', { profile_id: c.profile_id, reason: elig.reason });
   if (suspicious) return log('suspicious', { profile_id: c.profile_id, reason: 'click burst from one network' });
 

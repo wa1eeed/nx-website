@@ -102,7 +102,7 @@ Logical entities → physical tables (prefix-free, one schema). Legacy tables
   `webhook_deliveries`, `inbound_webhooks`, `integration_settings`.
 
 Constraints: FKs everywhere, unique `(affiliate_codes.code)`, unique referral per
-`(opportunity_id)`, unique commission per `(payment_allocation_id, rule_id)`,
+`(opportunity_id)`, unique commission per payment (`commission_records.payment_id`, M6),
 unique `payment_records(provider, external_reference)`, unique
 `domain_events(idempotency_key)`.
 
@@ -160,7 +160,7 @@ in `SECURITY_AND_PERMISSIONS.md`.
 | M3 | Tracking engine — **delivered 2026-12-12** | visitors/visits/events, UTM + click IDs + custom allowlist, tracking links, `/go` short links, open-redirect guard, bot filter, attribution engine (90 d), admin screens for links | §61 Attribution scenarios pass |
 | M4 | Forms, leads, CRM base — **delivered 2026-12-12** | form builder, submissions, conversion actions, WhatsApp refs, leads inbox, customers, opportunities, notifications engine (email + in-app). Outbound webhooks moved to M7 (integrations) with the rest of R-18-01 sync; leads live in `hub_leads` because the legacy `leads` table stays until M8 | §61 Lead Conversion pass (L4 affiliate view in M5) |
 | M5 | Affiliate program — **delivered 2026-12-12** | public page, registration/verification/approval, codes, portal (overview, marketing library, self-service short links, referrals, analytics, settings), eligibility settings. Portal commissions tab, per-page commission info, and eligible affiliates/groups per page move to M6 with commission rules (same screen and data). Old static /ar/affiliate pages stay until M8 | §61 Affiliate Registration + Landing Integration pass |
-| M6 | Payments & commissions | payment records, confirmation workflow, successful referral logic, commission rules, ledger, manual payouts, refunds | §61 Payment & Commission pass |
+| M6 | Payments & commissions — **delivered 2026-12-12** | payment records, confirmation workflow, successful referral logic, commission rules, ledger, manual payouts, refunds, signed provider webhook, per-page affiliate audience + groups, portal commissions. Simplification: no `payment_allocations` table; a payment links to one opportunity and earns at most one commission (unique `commission_records.payment_id`), which gives the same no-double-commission guarantee. Split payments across deals are recorded as separate payments | §61 Payment & Commission pass |
 | M7 | Admin dashboard completion & analytics | all 19 sections (§32), landing tabs, live preview editor, unified analytics (§54), extended MCP tools (§56) | §61 Integration & Security pass |
 | M8 | Legacy retirement & cut-over (D-15) | backup, confirm the legacy tables hold no real data, redirect old portal URLs to the new routes, retire old affiliate pages/code (with approval) | reconciliation report signed off |
 | M9 | Staging acceptance & report | full §29 + §61 runs on staging, final report (§62 list) | owner approval for production |

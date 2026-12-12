@@ -149,7 +149,7 @@ test('S61 Affiliate: link visit → lead → referral visible in the portal with
   assert.equal(ov.json.stats.unique_visitors, 1);
   assert.equal(ov.json.stats.interested_leads, 1);
   assert.equal(ov.json.stats.conversion_rate, 100);
-  assert.equal(ov.json.stats.commissions, null, 'commissions arrive with M6, not faked');
+  assert.deepEqual(ov.json.stats.commissions, [], 'no ledger entries yet: no balances, nothing faked');
   assert.equal(ov.json.pages[0].slug, 'shipping');
   const refs = await c.get('/api/aff/referrals');
   assert.equal(refs.json.items.length, 1);

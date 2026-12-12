@@ -7,6 +7,7 @@ const { ensureMcpTokenFromEnv, ensureHubAdminFromEnv } = require('./core/users')
 const events = require('./core/events');
 const landing = require('./modules/landing/service');
 const tracking = require('./modules/tracking/service');
+const finance = require('./modules/finance/service');
 
 let server;
 let lifecycle;
@@ -29,6 +30,8 @@ function shutdown(sig) {
   const tick = () => {
     landing.runLifecycle().then(c => c.length && console.log('[landing] lifecycle:', c.join(', '))).catch(e => console.error('[landing] lifecycle', e.message));
     tracking.expireAttributions().then(n => n && console.log('[tracking] expired attributions:', n)).catch(e => console.error('[tracking] expiry', e.message));
+    // commission holding periods (§49): approved → payable when the hold ends
+    finance.releaseDue().then(n => n && console.log('[finance] commissions now payable:', n)).catch(e => console.error('[finance] release', e.message));
   };
   lifecycle = setInterval(tick, 60e3); lifecycle.unref(); tick();
   server = app.listen(config.port, () => console.log(`[nx-hub] listening on :${config.port} (${config.env})`));

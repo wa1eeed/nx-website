@@ -10,6 +10,7 @@ const FM = require('../modules/forms/service');
 const LD = require('../modules/leads/service');
 const NT = require('../modules/notifications/service');
 const AF = require('../modules/affiliates/service');
+const FN = require('../modules/finance/service');
 const { REGISTRY, COMPONENTS } = require('../modules/landing/components/library');
 const { DESIGN, STRATEGY, SEO, SOCIAL, SECTION, PAGE_TYPES, CARD } = require('../modules/landing/doc');
 const { requirePerm } = require('../core/actor');
@@ -185,5 +186,36 @@ tool('list_referrals', 'referrals.read', 'Referrals with status, affiliate, lead
   obj({ status: { type: 'string' }, affiliate: { type: ['string', 'integer'] } }), (a, x) => AF.listReferrals(a, x));
 tool('review_referral', 'referrals.manage', 'Resolve a referral under review or a dispute: interested_lead | qualified | in_progress | rejected | cancelled, with a reason. Successful needs a confirmed payment.',
   obj({ referral: { type: 'integer' }, status: { type: 'string' }, reason: { type: 'string' } }, ['referral', 'status', 'reason']), (a, x) => AF.reviewReferral(a, x.referral, x));
+// ---------------- Payments & commissions (Spec §47–§50, §56) ----------------
+// Read tools need payments.read / commissions.read. Money-moving tools need finance permissions the
+// default ai_agent role does not have: AI prepares drafts; a human finance user confirms (§56, R-56-07).
+const money = { type: 'string', pattern: '^\\d{1,12}(\\.\\d{1,2})?$', description: 'Decimal amount, e.g. "1150.00" (no floats).' };
+tool('get_financial_summary', 'payments.read', 'Counts of pending/confirmed payments and commissions under review/pending/payable.',
+  obj({}), (a) => FN.financeOverview(a));
+tool('list_payments', 'payments.read', 'Payment records (status pending/confirmed/failed/partially_refunded/refunded/reversed) with customer, opportunity, referral and affiliate. Filter by status, customer, affiliate, referral, opportunity or text.',
+  obj({ status: { type: 'string' }, customer: { type: 'integer' }, affiliate: { type: 'integer' }, referral: { type: 'integer' }, opportunity: { type: 'integer' }, q: { type: 'string' } }), (a, x) => FN.listPayments(a, x));
+tool('get_payment', 'payments.read', 'One payment record with its history, refunds and the commission it produced.',
+  obj({ payment: { type: ['string', 'integer'], description: 'Payment id or PAY- reference.' } }, ['payment']), (a, x) => FN.getPayment(a, x.payment));
+tool('get_referral_payment_history', 'payments.read', 'All payments linked to one referral (installments, refunds) to see why it is or is not successful.',
+  obj({ referral: { type: 'integer' } }, ['referral']), (a, x) => FN.listPayments(a, { referral: x.referral }));
+tool('create_payment_record_draft', 'payments.record', 'Record a payment as PENDING for a human finance user to verify and confirm. Never confirms. Requires customer_id; link opportunity_id so it can be confirmed later. Amounts are decimal strings; eligible_net_amount defaults to amount minus tax.',
+  obj({ customer_id: { type: 'integer' }, opportunity_id: { type: 'integer' }, product_id: { type: 'integer' }, amount: money, tax_amount: money, eligible_net_amount: money, currency: { type: 'string' },
+    method: { type: 'string', enum: FN.METHODS }, paid_at: { type: 'string', format: 'date' }, invoice_ref: { type: 'string' }, external_reference: { type: 'string' }, notes: { type: 'string' } }, ['customer_id', 'amount', 'paid_at']),
+  (a, x) => FN.createPayment(a, x));
+tool('confirm_payment', 'payments.confirm', 'Confirm and verify a pending payment (finance permission required). Runs the success + commission logic once; replays are safe.',
+  obj({ payment: { type: 'integer' }, note: { type: 'string' } }, ['payment']), (a, x) => FN.confirmPayment(a, x.payment, x));
+tool('list_commission_rules', 'commissions.read', 'Commission rules (draft/active/archived) with scope (affiliate, group, page, campaign, product), dates, minimum, holding period and approval mode.',
+  obj({ status: { type: 'string', enum: ['draft', 'active', 'archived'] } }), (a, x) => FN.listRules(a, x));
+tool('preview_commission', 'commissions.read', 'What a payment would earn today for an affiliate (and page/product) under the active rules. Read-only; returns null when no rule applies (never assume a rate).',
+  obj({ affiliate_id: { type: 'integer' }, amount: money, tax_amount: money, eligible_net_amount: money, page_id: { type: 'integer' }, product_id: { type: 'integer' }, paid_at: { type: 'string', format: 'date' }, currency: { type: 'string' } }, ['affiliate_id', 'amount']),
+  (a, x) => FN.previewCommission(a, x));
+tool('list_commissions', 'commissions.read', 'Commissions with status (pending, under_review, approved, payable, paid, reversed), amount, rule, payment and referral references.',
+  obj({ status: { type: 'string' }, affiliate: { type: 'integer' } }), (a, x) => FN.listCommissions(a, x));
+tool('get_commission', 'commissions.read', 'One commission with its frozen rule snapshot and ledger entries.',
+  obj({ commission: { type: ['string', 'integer'] } }, ['commission']), (a, x) => FN.getCommission(a, x.commission));
+tool('get_affiliate_balances', 'commissions.read', 'Ledger balances of one affiliate (pending, approved, payable, paid, reversed) and payable commissions.',
+  obj({ affiliate: { type: 'integer' } }, ['affiliate']), (a, x) => FN.affiliateFinance(a, x.affiliate));
+tool('approve_commission', 'commissions.approve', 'Approve a pending commission (finance permission required). It becomes payable when its holding period ends.',
+  obj({ commission: { type: 'integer' }, note: { type: 'string' } }, ['commission']), (a, x) => FN.approveCommission(a, x.commission, x));
 
 module.exports = { TOOLS: t };

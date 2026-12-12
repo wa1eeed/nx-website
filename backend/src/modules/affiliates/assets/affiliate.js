@@ -39,6 +39,8 @@
     interested_lead: t('عميل مهتم', 'Interested lead'), under_review: t('قيد المراجعة', 'Under review'), qualified: t('مؤهل', 'Qualified'), in_progress: t('قيد التنفيذ', 'In progress'),
     awaiting_payment: t('بانتظار الدفع', 'Awaiting payment'), successful: t('ناجحة', 'Successful'), rejected: t('مرفوضة', 'Rejected'), cancelled: t('ملغاة', 'Cancelled'), reversed: t('معكوسة', 'Reversed'),
     pending_approval: t('طلبك قيد المراجعة', 'Application under review'), active: t('نشط', 'Active'), suspended: t('موقوف', 'Suspended') };
+  var CSTATUS = { pending: t('بانتظار الاعتماد', 'Pending approval'), under_review: t('قيد المراجعة', 'Under review'), approved: t('معتمدة (فترة الانتظار)', 'Approved (holding period)'),
+    payable: t('مستحقة الصرف', 'Payable'), paid: t('مدفوعة', 'Paid'), reversed: t('معكوسة', 'Reversed'), adjusted: t('معدّلة', 'Adjusted') };
   var CH = { website: t('موقع إلكتروني', 'Website'), blog: t('مدونة', 'Blog'), social_media: t('التواصل الاجتماعي', 'Social media'), youtube: 'YouTube', podcast: t('بودكاست', 'Podcast'),
     email: t('بريد / نشرات', 'Email / newsletters'), whatsapp: t('واتساب', 'WhatsApp'), community: t('مجتمعات رقمية', 'Online communities'), consulting: t('استشارات وعلاقات مهنية', 'Consulting / network'),
     events: t('فعاليات', 'Events'), paid_ads: t('إعلانات مدفوعة', 'Paid ads'), other: t('أخرى', 'Other') };
@@ -154,13 +156,21 @@
     var done = function () { var o = btn.textContent; btn.textContent = t('نُسخ ✓', 'Copied ✓'); setTimeout(function () { btn.textContent = o; }, 1500); };
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { prompt('', text); }); else prompt('', text);
   }
+  // phones show table rows as cards: repeat each column header beside its value
+  function labelCells(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll('table.aff-table'), function (tb) {
+      var heads = Array.prototype.map.call(tb.querySelectorAll('thead th'), function (th) { return th.textContent; });
+      Array.prototype.forEach.call(tb.querySelectorAll('tbody tr'), function (tr) { Array.prototype.forEach.call(tr.children, function (td, i) { if (heads[i]) td.setAttribute('data-label', heads[i]); }); });
+    });
+  }
+  new MutationObserver(function () { labelCells(); }).observe(document.documentElement, { childList: true, subtree: true });
   function stat(label, value, hint) { return h('div', { class: 'aff-stat' }, h('div', { class: 'aff-stat-l' }, label), h('div', { class: 'aff-stat-v' }, value), hint ? h('small', null, hint) : null); }
   function viewDashboard() {
     api('GET', '/me').then(function (me) {
       ME = me;
       if (me.lang && me.lang !== L && !/lang=/.test(location.search)) { location.replace('/affiliate/dashboard' + (me.lang === 'en' ? '?lang=en' : '')); return; }
       var m = page();
-      var tabs = [['overview', t('نظرة عامة', 'Overview')], ['library', t('مكتبة التسويق', 'Marketing library')], ['referrals', t('إحالاتي', 'My referrals')], ['account', t('حسابي', 'Account')]];
+      var tabs = [['overview', t('نظرة عامة', 'Overview')], ['library', t('مكتبة التسويق', 'Marketing library')], ['referrals', t('إحالاتي', 'My referrals')], ['commissions', t('عمولاتي', 'My commissions')], ['account', t('حسابي', 'Account')]];
       var cur = (location.hash || '#overview').slice(1);
       if (!tabs.some(function (x) { return x[0] === cur; })) cur = 'overview';
       var head = h('div', { class: 'aff-head' }, h('div', null, h('h1', null, t('مرحبا ', 'Hello ') + me.display_name), me.code ? h('p', null, t('كود الإحالة: ', 'Referral code: '), h('strong', { class: 'aff-code', dir: 'ltr' }, me.code)) : null),
@@ -175,7 +185,7 @@
       var nav = h('nav', { class: 'aff-tabs', role: 'tablist' }, tabs.map(function (x) { return h('a', { href: '#' + x[0], role: 'tab', 'aria-selected': x[0] === cur ? 'true' : 'false', class: x[0] === cur ? 'on' : null }, x[1]); }));
       var body = h('div', { class: 'aff-body' });
       m.appendChild(nav); m.appendChild(body);
-      ({ overview: tabOverview, library: tabLibrary, referrals: tabReferrals, account: tabAccount })[cur](body);
+      ({ overview: tabOverview, library: tabLibrary, referrals: tabReferrals, commissions: tabCommissions, account: tabAccount })[cur](body);
     }).catch(function (e) { if (e.status === 401) location.href = '/affiliate/login' + q; else errBox(page(), e); });
   }
   window.addEventListener('hashchange', function () { if (VIEW === 'dashboard') viewDashboard(); });
@@ -192,7 +202,11 @@
           stat(t('زوار ضمن مدة الإسناد الآن', 'Visitors in attribution now'), s.active_attributions),
           stat(t('عملاء مهتمون', 'Interested leads'), s.interested_leads), stat(t('إحالات قيد التنفيذ', 'Referrals in progress'), s.referrals_in_progress),
           stat(t('إحالات ناجحة', 'Successful referrals'), s.successful_referrals), stat(t('نسبة التحويل', 'Conversion rate'), s.conversion_rate + '%', t('عملاء مهتمون ÷ زوار فريدون', 'interested leads ÷ unique visitors'))));
-        out.appendChild(h('p', { class: 'aff-note' }, t('العمولات تظهر هنا بعد تفعيل وحدة المدفوعات والعمولات، وتُحتسب فقط على الدفعات المؤكدة.', 'Commissions appear here once the payments and commissions module is live, and are calculated only on confirmed payments.')));
+        (s.commissions || []).forEach(function (b) {
+          out.appendChild(h('div', { class: 'aff-stats' }, stat(t('عمولات معلّقة', 'Pending commissions'), b.pending + ' ' + b.currency), stat(t('معتمدة', 'Approved'), b.approved + ' ' + b.currency),
+            stat(t('مستحقة الصرف', 'Payable'), b.payable + ' ' + b.currency), stat(t('مدفوعة', 'Paid'), b.paid + ' ' + b.currency)));
+        });
+        out.appendChild(h('p', { class: 'aff-note' }, t('تُحتسب العمولة فقط بعد دفعة مؤكدة من العميل، على الصافي المدفوع فعليا. التفاصيل في تبويب عمولاتي.', 'A commission is calculated only after a confirmed customer payment, on the net amount actually paid. Details are in My commissions.')));
         if (o.pages.length) out.appendChild(h('table', { class: 'aff-table' }, h('thead', null, h('tr', null, h('th', null, t('الصفحة', 'Page')), h('th', null, t('النقرات', 'Clicks')), h('th', null, t('عملاء مهتمون', 'Leads')))),
           h('tbody', null, o.pages.map(function (p) { return h('tr', null, h('td', null, p.title), h('td', null, p.clicks), h('td', null, p.leads)); }))));
       }).catch(function (e) { errBox(out, e); });
@@ -250,6 +264,7 @@
             h('p', { class: 'aff-meta' }, [p.category, p.campaign_type, p.lang === 'en' ? 'EN' : 'AR'].filter(Boolean).join(' · ')),
             h('h3', null, p.title), h('p', null, p.summary),
             p.marketing_notes ? h('p', { class: 'aff-notes' }, p.marketing_notes) : null,
+            p.commission ? h('p', { class: 'aff-commission' }, t('العمولة: ', 'Commission: ') + p.commission) : null,
             p.terms ? h('p', { class: 'aff-note' }, p.terms) : null,
             p.eligible_until || p.expires_at ? h('p', { class: 'aff-note' }, t('متاحة حتى ', 'Open until ') + fmt(p.eligible_until || p.expires_at)) : null,
             link ? h('input', { class: 'aff-link', readonly: true, value: link, dir: 'ltr', 'aria-label': t('رابطك الخاص', 'Your link'), onfocus: function (e) { e.target.select(); } }) : null,
@@ -265,6 +280,25 @@
       if (!r.items.length) { body.appendChild(h('p', null, t('لا توجد إحالات بعد.', 'No referrals yet.'))); return; }
       body.appendChild(h('table', { class: 'aff-table' }, h('thead', null, h('tr', null, [t('المرجع', 'Reference'), t('العميل', 'Customer'), t('الاهتمام', 'Interest'), t('الصفحة', 'Page'), t('الحالة', 'Status'), t('التاريخ', 'Date')].map(function (x) { return h('th', null, x); }))),
         h('tbody', null, r.items.map(function (x) { return h('tr', null, h('td', { dir: 'ltr' }, x.reference), h('td', null, x.customer), h('td', null, x.interest || '—'), h('td', null, x.page_title || '—'), h('td', null, h('span', { class: 'aff-badge ' + x.status }, STATUS[x.status] || x.status)), h('td', null, fmt(x.created_at))); }))));
+    }).catch(function (e) { errBox(body, e); });
+  }
+  function tabCommissions(body) {
+    api('GET', '/commissions').then(function (r) {
+      body.appendChild(h('p', { class: 'aff-note' }, t('مراحل العمولة: تُسجّل عند تأكيد دفعة العميل، ثم تعتمدها الإدارة، ثم تصبح مستحقة الصرف بعد فترة الانتظار، ثم تُصرف بتحويل بنكي. إذا استُرد مبلغ من العميل تُعدّل العمولة بنفس النسبة.',
+        'Commission stages: recorded when the customer payment is confirmed, approved by NX, payable after the holding period, then paid by bank transfer. If the customer gets a refund, the commission is adjusted in proportion.')));
+      r.balances.forEach(function (b) {
+        body.appendChild(h('div', { class: 'aff-stats' }, stat(t('معلّقة', 'Pending'), b.pending + ' ' + b.currency), stat(t('معتمدة', 'Approved'), b.approved + ' ' + b.currency),
+          stat(t('مستحقة الصرف', 'Payable'), b.payable + ' ' + b.currency), stat(t('مدفوعة', 'Paid'), b.paid + ' ' + b.currency), stat(t('معكوسة', 'Reversed'), b.reversed + ' ' + b.currency)));
+      });
+      if (!r.items.length) { body.appendChild(h('p', null, t('لا توجد عمولات بعد. تظهر هنا عند تأكيد أول دفعة من عميل أحلته.', 'No commissions yet. They appear here once a customer you referred makes a confirmed payment.'))); return; }
+      body.appendChild(h('div', { class: 'aff-scroll' }, h('table', { class: 'aff-table' }, h('thead', null, h('tr', null, [t('المرجع', 'Reference'), t('الإحالة', 'Referral'), t('المنتج', 'Product'), t('النوع', 'Type'), t('المبلغ', 'Amount'), t('الحالة', 'Status'), t('موعد الاستحقاق', 'Payable from'), t('تاريخ الصرف', 'Paid on')].map(function (x) { return h('th', null, x); }))),
+        h('tbody', null, r.items.map(function (c) {
+          return h('tr', null, h('td', { dir: 'ltr' }, c.ref), h('td', { dir: 'ltr' }, c.referral_ref), h('td', null, c.product || '—'),
+            h('td', null, c.type === 'percentage' ? Number(c.rate) + '%' : c.type === 'fixed' ? t('مبلغ ثابت', 'Fixed') : '—'),
+            h('td', null, c.amount == null ? t('قيد الإعداد', 'Being set up') : c.amount + ' ' + c.currency),
+            h('td', null, h('span', { class: 'aff-badge ' + c.status }, CSTATUS[c.status] || c.status), c.reason ? h('div', { class: 'aff-note' }, c.reason) : null),
+            h('td', null, c.expected_payable ? fmt(c.expected_payable) : '—'), h('td', null, c.paid_date ? fmt(c.paid_date) + (c.payout_ref ? ' · ' + c.payout_ref : '') : '—'));
+        })))));
     }).catch(function (e) { errBox(body, e); });
   }
   function tabAccount(body) {

@@ -13,7 +13,7 @@ acceptance scenario, `REV` = documented review, `STG` = staging verification).
 `Changed` (owner changed the requirement; the reason is in Notes).
 
 Automated tests live in `backend/test/hub-landing.test.js` (M1/M2) and `backend/test/hub-admin.test.js` (M2b, `AT-ADMIN`) and `backend/test/hub-tracking.test.js` (M3, `AT-TRK`), real PostgreSQL;
-each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 47/47 pass.
+each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 55/55 pass.
 
 Rule: no requirement is removed. A requirement that changes scope gets a note with the reason.
 
@@ -32,7 +32,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-00-07 | Replace old `/affiliate` program fully, keep the public URL, support register/login/dashboard routes | affiliates | M5/M8 | AT-AFF (hub-affiliates.test.js) | Partial | M5: native /affiliate page, /affiliate/register, /login, /dashboard live in the Hub. Old static /ar/affiliate pages and the nginx switch are retired in M8 with approval. |
 | R-00-08 | Audit + migrate existing accounts, codes, referrals, balances before removing old implementation | migration | M8 | S61-I7 | Changed | Owner 2026-12-11 (D-15): no real legacy partner data exists, so nothing to migrate. M8 confirms the tables are empty/test-only, then retires the old code with approval. |
 | R-00-09 | Public sites, admin, affiliate portal, MCP, APIs share services/data/permissions | core | M1 | AT-AFF (hub-affiliates.test.js), AT-CORE-SHARED | Done | Admin, MCP and the affiliate portal all call the same affiliates/tracking/leads services and DB. |
-| R-00-10 | Affiliate code per approved affiliate; all eligible published pages auto-listed with personalised link; 90-day tracking; success only on actual qualifying payment; commission on collected amounts | affiliates | M5/M6 | AT-AFF (hub-affiliates.test.js) | Partial | Code per approved affiliate, auto-listed eligible pages with personal links, 90-day tracking: done (M3/M5). Success only on confirmed payment and commission on collected amounts: M6. |
+| R-00-10 | Affiliate code per approved affiliate; all eligible published pages auto-listed with personalised link; 90-day tracking; success only on actual qualifying payment; commission on collected amounts | affiliates | M5/M6 | AT-FIN (hub-finance.test.js), AT-AFF | Done | Success only on confirmed payment and commission on net collected amounts: M6. |
 | R-00-11 | Master Implementation Plan + RTM linking each requirement to ID, module, phase, acceptance test, status | docs | M0 | REV | Done | this file |
 | R-00-12 | Document decisions, business rules, data, APIs, MCP, permissions | docs | all | REV | Partial | |
 | R-00-13 | Test on Staging, keep site/blog stable | ops | M9 | STG | Blocked | Staging resource to be created by owner |
@@ -457,13 +457,13 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-37-01 | Responsive, AR/EN, at `/affiliate/dashboard` (+ `/affiliate/register`, `/affiliate/login`) | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Done | /affiliate/register, /login, /forgot, /reset, /dashboard (ar/en, mobile checked). |
-| R-37-02 | Overview: code, clicks, unique visitors, active referrals, interested leads, successful referrals, conversion rate, pending/approved/payable/paid/reversed commissions | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Partial | Code, clicks, unique visitors, active in window, interested leads, successful, conversion rate: done. Commission totals return null until M6 (not faked). |
-| R-37-03 | Marketing library auto-lists eligible published pages with card fields (title, cover, description, product/service, category, commission info if approved, status, expiry, preview, personal link, copy, share, assets, per-page stats) | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Partial | Title, cover, summary, category, type, expiry, preview, personal link, copy, share, short links, per-page stats: done. Commission info per page and downloadable assets come with M6 commission rules. |
+| R-37-02 | Overview: code, clicks, unique visitors, active referrals, interested leads, successful referrals, conversion rate, pending/approved/payable/paid/reversed commissions | web/affiliate | M5 | AT-FIN (hub-finance.test.js), AT-AFF | Done | Commission balances (pending/approved/payable/paid/reversed) come from the ledger. |
+| R-37-03 | Marketing library auto-lists eligible published pages with card fields (title, cover, description, product/service, category, commission info if approved, status, expiry, preview, personal link, copy, share, assets, per-page stats) | web/affiliate | M5 | AT-FIN (hub-finance.test.js), AT-AFF | Done | Library card shows the active rule that applies to this affiliate on this page (or its public note). Downloadable assets: page media is linked from the page itself; a separate asset pack is not built (no source material yet). |
 | R-37-04 | New MCP-published pages appear automatically; personal links auto-generated (`?ref=CODE`) | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Library reads published snapshots live; no copy step. |
 | R-37-05 | No per-affiliate page copies | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | |
 | R-37-06 | Referrals view with masked customer data | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Done | Masked name + interest + status only; test asserts no email/company/surname. |
-| R-37-07 | Commissions view (reference, referral ref, product, type, amount, status, calc/approval/expected payout/paid dates, reversal reason) | web/affiliate | M6 | AT-AFF-COM | Planned | |
-| R-37-08 | Analytics (own only): clicks/leads by page, successes, conversion, sources, commission performance, date filters | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Partial | Own clicks/leads by page with date range: done. Commission performance with M6; source breakdown with M7 analytics. |
+| R-37-07 | Commissions view (reference, referral ref, product, type, amount, status, calc/approval/expected payout/paid dates, reversal reason) | web/affiliate | M6 | AT-FIN (hub-finance.test.js) | Done | Portal "My commissions": reference, referral ref, product, type/rate, amount, status, expected payable date, paid date + payout ref, reversal/review reason. |
+| R-37-08 | Analytics (own only): clicks/leads by page, successes, conversion, sources, commission performance, date filters | web/affiliate | M5 | AT-FIN (hub-finance.test.js), AT-AFF | Partial | Own clicks/leads by page with date range, commission balances: done. Source breakdown comes with M7 analytics. |
 | R-37-09 | Account settings: profile, channels, notifications, payout details when needed; no automated payouts now | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Done | Profile, channels, links, notification email, language, password, terms acceptance. Payout details deferred until payable (no automated payouts). |
 
 ### §38 Eligibility
@@ -471,7 +471,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-38-01 | All public eligible pages available to affiliates by default | affiliates | M5 | S61-P3 | Planned | |
-| R-38-02 | Per page/campaign: enabled, eligible affiliates, groups, commission rule, eligibility period, visibility, assets, custom terms | affiliates | M5 | AT-TRK, AT-AFF (hub-affiliates.test.js) | Partial | Per-page enabled + eligibility dates done (M3/M5). Eligible affiliates/groups and per-page commission rule move to M6 with commission rules, because both are per-page rules on the same screen (tables affiliate_groups/members already exist). |
+| R-38-02 | Per page/campaign: enabled, eligible affiliates, groups, commission rule, eligibility period, visibility, assets, custom terms | affiliates | M5 | AT-FIN (hub-finance.test.js), AT-TRK | Done | Per-page audience (all, or chosen groups/affiliates) enforced in attribution and the library; per-page/campaign/group/affiliate commission rules. |
 | R-38-03 | Disable affiliate for a page without unpublishing | affiliates | M5 | AT-TRK (hub-tracking.test.js) | Partial | Per-page affiliate.enabled + eligibility dates enforced by the attribution engine (M3); affiliate library UI in M5 |
 | R-38-04 | Exclude unpublished/expired/archived/unauthorised pages automatically | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Library lists only published, public, unexpired, affiliate-enabled pages inside their window. |
 | R-38-05 | Disabling never deletes historic referrals/commissions | affiliates | M5 | AT-TRK (hub-tracking.test.js) | Done | Disabling marketing keeps historic attributions (test) |
@@ -511,11 +511,11 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-41-04 | No fingerprinting; respect privacy/refusal; PDPL | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | No fingerprinting; nx_track=0 opt-out (/t/consent) and Global Privacy Control honoured |
 | R-41-05 | No guarantee when cookies deleted/device changed; recovery only via valid customer ID or referral reference | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Cleared cookie = new visitor; no identity guessing (test) |
 | R-42-01 | First Valid Affiliate Touch, 90 days, rules 1–10 | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | First Valid Touch, no replacement, repeats do not extend, expiry, new window after expiry; locked attributions survive (rule 8-9 lock set by M4) |
-| R-42-02 | Example: day 1 click, day 70 quote, day 110 payment = success | tracking, payments | M6 | S61-T9 | Planned | |
+| R-42-02 | Example: day 1 click, day 70 quote, day 110 payment = success | tracking, payments | M6 | AT-FIN (hub-finance.test.js) | Done | Lead lock keeps the referral after the window; a payment on any later date confirms it (tests use payments months after the click). |
 | R-42-03 | Click/CTA ≠ confirmed interested lead | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Click ≠ lead; leads only from submitted forms or staff-confirmed conversations |
 | R-42-04 | Configurable models later (first/last touch, others) | tracking | M3 | AT-TRK (hub-tracking.test.js) | Partial | attribution_policies.model column; only first_valid_touch enforced in Phase 1 (other models refused with a clear error) |
 | R-42-05 | Store applied policy version per referral; no retroactive change without documented admin action | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | policy_id/version/window_days stored per attribution; change is a new version (test) |
-| R-42-06 | Admin procedures for disputes, existing customers, repeat referrals, ineligible referrals | affiliates | M6 | AT-REF-ADMIN | Planned | |
+| R-42-06 | Admin procedures for disputes, existing customers, repeat referrals, ineligible referrals | affiliates | M6 | AT-AFF, AT-FIN (hub-finance.test.js) | Partial | Referral review (reason required), existing-customer and self-referral go to review (M4), commission review/recalculate/reverse/adjust (M6). A formal dispute ticket is not built. |
 
 ### §43 Referral lifecycle
 
@@ -523,10 +523,10 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 |---|---|---|---|---|---|---|
 | R-43-01 | Separate statuses for clicks, referrals, leads, opportunities, payments, commissions | core | M3–M6 | REV | Partial | Separate status sets for attribution, referral, lead, opportunity; payments/commissions in M6 |
 | R-43-02 | Click/attribution: tracked, active, expired, invalid | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | affiliate_attributions.status tracked|active|expired|invalid + touchpoint outcomes |
-| R-43-03 | Referral: interested lead, under review, qualified, in progress, awaiting payment, successful, rejected, cancelled, reversed | affiliates | M4/M6 | AT-LEAD (hub-leads.test.js) | Partial | All referral statuses in schema; interested_lead/under_review/qualified/in_progress/rejected/cancelled driven by leads; awaiting_payment/successful/reversed in M6 |
-| R-43-04 | Commission: pending, under review, approved, payable, paid, reversed, adjusted | commissions | M6 | AT-COM | Planned | |
+| R-43-03 | Referral: interested lead, under review, qualified, in progress, awaiting payment, successful, rejected, cancelled, reversed | affiliates | M4/M6 | AT-LEAD, AT-FIN (hub-finance.test.js) | Done | successful set only by a confirmed qualifying payment; reversed when all its money is refunded. |
+| R-43-04 | Commission: pending, under review, approved, payable, paid, reversed, adjusted | commissions | M6 | AT-FIN (hub-finance.test.js) | Done | pending, under_review, approved, payable, paid, reversed used; "adjusted" is recorded as ledger entries (amount changes keep the stage), status value reserved. |
 | R-43-05 | Affiliate understands the 8 stages (UI copy) | web/affiliate | M5 | REV | Done | Portal referral statuses and the public page explain the stages in Arabic and English. |
-| R-43-06 | Successful only after confirmed qualifying payment linked to customer + opportunity + referral | payments | M6 | S61-PC1–3 | Planned | |
+| R-43-06 | Successful only after confirmed qualifying payment linked to customer + opportunity + referral | payments | M6 | AT-FIN (hub-finance.test.js) | Done |  |
 
 ### §44 Leads & customers
 
@@ -563,37 +563,37 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-47-01 | Payment record fields (payment, customer, opportunity, lead, referral, product/service, invoice ref, external ref, amount, currency, tax, eligible net, method, date, status, verification, recorded by, verified by, notes) | payments | M6 | AT-PAY | Planned | |
-| R-47-02 | Methods: bank transfer, gateway, card, other approved | payments | M6 | AT-PAY | Planned | |
-| R-47-03 | Statuses: pending, confirmed, failed, partially refunded, refunded, reversed | payments | M6 | AT-PAY | Planned | |
-| R-47-04 | Unconfirmed payment never makes referral successful or earns commission | payments | M6 | S61-PC1 | Planned | |
-| R-47-05 | Confirmation pipeline steps 1–10 | payments | M6 | S61-PC2–4 | Planned | |
-| R-47-06 | Partial payments, installments, refunds without double commission | payments | M6 | S61-PC6–8 | Planned | |
-| R-47-07 | Success at first qualifying non-zero payment unless admin sets a minimum | payments | M6 | S61-PC3 | Planned | |
-| R-47-08 | Commission on paid amounts, not contract value | commissions | M6 | S61-PC4 | Planned | |
-| R-47-09 | No rule ⇒ no invented rate; show "success, commission needs setup" | commissions | M6 | AT-COM-NORULE | Planned | |
-| R-48-01 | Provider-independent module; adapters for gateways, links, checkout, transfers, invoicing, subscriptions, accounting | payments | FR | REV | Planned | adapter interface defined |
-| R-48-02 | External transaction IDs, webhook signature verification, replay protection | payments | M6 | S61-I5 | Planned | |
-| R-48-03 | Gateway confirmation runs the same business logic as manual confirmation | payments | M6 | AT-PAY-ADAPTER | Planned | |
-| R-48-04 | Client-side redirect never proof of payment | payments | M6 | REV | Planned | |
+| R-47-01 | Payment record fields (payment, customer, opportunity, lead, referral, product/service, invoice ref, external ref, amount, currency, tax, eligible net, method, date, status, verification, recorded by, verified by, notes) | payments | M6 | AT-FIN (hub-finance.test.js) | Done |  |
+| R-47-02 | Methods: bank transfer, gateway, card, other approved | payments | M6 | AT-FIN (hub-finance.test.js) | Done |  |
+| R-47-03 | Statuses: pending, confirmed, failed, partially refunded, refunded, reversed | payments | M6 | AT-FIN (hub-finance.test.js) | Done |  |
+| R-47-04 | Unconfirmed payment never makes referral successful or earns commission | payments | M6 | AT-FIN (hub-finance.test.js) | Done |  |
+| R-47-05 | Confirmation pipeline steps 1–10 | payments | M6 | AT-FIN (hub-finance.test.js) | Done | processConfirmed() in finance/service.js runs steps 1–10 for manual and webhook confirmations. |
+| R-47-06 | Partial payments, installments, refunds without double commission | payments | M6 | AT-FIN (hub-finance.test.js) | Done | One commission per payment; installments each earn on their own net; refunds recompute on the kept net with ledger entries. |
+| R-47-07 | Success at first qualifying non-zero payment unless admin sets a minimum | payments | M6 | AT-FIN (hub-finance.test.js) | Done | hub_finance.min_success_payment (default 0 = first non-zero confirmed payment). |
+| R-47-08 | Commission on paid amounts, not contract value | commissions | M6 | AT-FIN (hub-finance.test.js) | Done |  |
+| R-47-09 | No rule ⇒ no invented rate; show "success, commission needs setup" | commissions | M6 | AT-FIN (hub-finance.test.js) | Done | Commission under_review with no amount + "set up a rule, then recalculate". |
+| R-48-01 | Provider-independent module; adapters for gateways, links, checkout, transfers, invoicing, subscriptions, accounting | payments | FR | AT-FIN (hub-finance.test.js) | Partial | Provider-neutral records (provider + external_reference) and a signed generic webhook; provider-specific adapters are added when a gateway is chosen. |
+| R-48-02 | External transaction IDs, webhook signature verification, replay protection | payments | M6 | AT-FIN (hub-finance.test.js) | Done | HMAC-SHA256 with timestamp tolerance, unique (provider, event_id), unique external refs for payments and refunds. |
+| R-48-03 | Gateway confirmation runs the same business logic as manual confirmation | payments | M6 | AT-FIN (hub-finance.test.js) | Done |  |
+| R-48-04 | Client-side redirect never proof of payment | payments | M6 | AT-FIN (hub-finance.test.js), REV | Done | Only a confirmed record (human with payments.confirm or signed webhook) counts; no success-page path exists. |
 
 ### §49–§50 Commissions & ledger
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-49-01 | Percentage, fixed, product, service, campaign, affiliate-specific; eligibility rules; approval; reversal; adjustments | commissions | M6 | AT-COM | Planned | |
-| R-49-02 | Ready for qualified-lead, recurring, renewal, tiered, bonuses, hybrid | commissions | FR | REV | Planned | `rule_type` extensible |
-| R-49-03 | Phase 1: commission only on confirmed payment | commissions | M6 | S61-PC | Planned | |
-| R-49-04 | Admin defines type, rate, fixed amount, product/service, affiliate, campaign, effective/expiry dates, minimum payment, approval rules, holding period, payout eligibility | commissions | M6 | AT-COM | Planned | |
-| R-49-05 | Clear priority; no double commission on same amount | commissions | M6 | AT-COM-PRIO | Planned | |
-| R-49-06 | Rule snapshot on accrual | commissions | M6 | AT-COM-SNAP | Planned | |
-| R-49-07 | Base = net paid excl. VAT and refunds (exceptions configurable) | commissions | M6 | S61-PC4 | Planned | |
-| R-49-08 | Decimal/money types, no floats | commissions | M6 | AT-MONEY | Planned | D-07 |
-| R-49-09 | No default commercial rates without approval | commissions | M6 | REV | Planned | legacy 15 % default not carried over |
-| R-50-01 | Ledger of earned, approved, reversed, adjusted, paid, payout reference; each linked to cause | commissions | M6 | S61-PC10 | Planned | |
-| R-50-02 | Balances derived: pending, approved, payable, paid, reversed | commissions | M6 | S61-PC10 | Planned | |
-| R-50-03 | No direct balance edits; no deleting financial history; reversing entries | commissions | M6 | AT-LEDGER | Planned | DB trigger blocks UPDATE/DELETE |
-| R-50-04 | Manual payout recording only; no transfers, wallets, custody | commissions | M6 | REV | Planned | |
+| R-49-01 | Percentage, fixed, product, service, campaign, affiliate-specific; eligibility rules; approval; reversal; adjustments | commissions | M6 | AT-FIN (hub-finance.test.js) | Done | Percentage/fixed; affiliate, group, page, campaign, product scopes; min payment; approval manual or after hold; reverse; adjust. |
+| R-49-02 | Ready for qualified-lead, recurring, renewal, tiered, bonuses, hybrid | commissions | FR | REV | Partial | applies_to + kind columns extend to recurring/tiered later; not built (spec: future). |
+| R-49-03 | Phase 1: commission only on confirmed payment | commissions | M6 | AT-FIN (hub-finance.test.js) | Done |  |
+| R-49-04 | Admin defines type, rate, fixed amount, product/service, affiliate, campaign, effective/expiry dates, minimum payment, approval rules, holding period, payout eligibility | commissions | M6 | AT-FIN (hub-finance.test.js) | Done |  |
+| R-49-05 | Clear priority; no double commission on same amount | commissions | M6 | AT-FIN (hub-finance.test.js) | Done | Specificity: affiliate > group > page > campaign > product > general; ties newest. One commission per payment (unique). |
+| R-49-06 | Rule snapshot on accrual | commissions | M6 | AT-FIN (hub-finance.test.js) | Done | rule_snapshot JSON; active rule terms cannot be edited (409). |
+| R-49-07 | Base = net paid excl. VAT and refunds (exceptions configurable) | commissions | M6 | AT-FIN (hub-finance.test.js) | Done | Base = eligible net (amount − VAT, adjustable per payment for exclusions) minus the refunded share. |
+| R-49-08 | Decimal/money types, no floats | commissions | M6 | AT-FIN (hub-finance.test.js) | Done | NUMERIC(14,2) in SQL; integer halalas + BigInt in lib/money.js. |
+| R-49-09 | No default commercial rates without approval | commissions | M6 | AT-FIN (hub-finance.test.js) | Done | No rule seeded; legacy products.commission_pct (15) is not read. |
+| R-50-01 | Ledger of earned, approved, reversed, adjusted, paid, payout reference; each linked to cause | commissions | M6 | AT-FIN (hub-finance.test.js) | Done |  |
+| R-50-02 | Balances derived: pending, approved, payable, paid, reversed | commissions | M6 | AT-FIN (hub-finance.test.js) | Done |  |
+| R-50-03 | No direct balance edits; no deleting financial history; reversing entries | commissions | M6 | AT-FIN (hub-finance.test.js) | Done | DB triggers block UPDATE/DELETE on commission_ledger, refund_records, payout_records, payment_history. |
+| R-50-04 | Manual payout recording only; no transfers, wallets, custody | commissions | M6 | AT-FIN (hub-finance.test.js) | Done | Payout = record with bank reference; capped at the payable balance. |
 
 ### §51 Notifications
 
@@ -601,7 +601,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 |---|---|---|---|---|---|---|
 | R-51-01 | Email + in-app, templates, rules, recipients, delivery logs, retries | notifications | M4 | AT-LEAD (hub-leads.test.js) | Partial | Email (Resend) + in-app, rules, recipients, delivery log, retries via outbox done; editable templates later |
 | R-51-02 | Recipients by page, campaign, product, service, assignee, event type | notifications | M4 | AT-LEAD (hub-leads.test.js) | Partial | Recipients by role, assignee, per-form extra emails, event type; per page/campaign/product rules later |
-| R-51-03 | Events: affiliate registered/approved/rejected, lead created, referral registered/qualified, payment confirmed, referral successful, commission created/approved/paid/reversed | notifications | M4–M6 | AT-LEAD (hub-leads.test.js) | Partial | lead.created, referral.registered done; affiliate/payment/commission events with M5–M6 |
+| R-51-03 | Events: affiliate registered/approved/rejected, lead created, referral registered/qualified, payment confirmed, referral successful, commission created/approved/paid/reversed | notifications | M4–M6 | AT-LEAD, AT-AFF, AT-FIN (hub-finance.test.js) | Partial | In-app: lead created, referral registered, affiliate registered, payment recorded, referral successful, commission created. Affiliate emails: approval/status, referral successful, payout. Commission approved/reversed notices not yet. |
 | R-51-04 | Persist core operation first, send independently; email failure never loses data | notifications | M4 | AT-LEAD (hub-leads.test.js) | Done | Outbox after commit; mail failure retried, never loses data |
 | R-51-05 | Control which notifications reach admin/affiliates/customers | notifications | M4 | AT-LEAD (hub-leads.test.js) | Partial | Admin rules in /admin settings; affiliate/customer channels with M5 |
 | R-51-06 | Ready for WhatsApp, SMS, push | notifications | FR | REV | Planned | channel adapter |
@@ -612,7 +612,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 |---|---|---|---|---|---|---|
 | R-52-01 | Self-referral, duplicate lead, duplicate conversion, duplicate commission, invalid codes, suspicious clicks, bot filtering, rate limiting, spam, cookie stuffing, forced redirects, payment verification, refunds, suspicious account review | affiliates, tracking | M3–M6 | AT-TRK (hub-tracking.test.js) | Partial | M3 items + M4: duplicate lead detection, form spam (honeypot/timing/rate limit), existing-customer and self-referral review. Duplicate conversion/commission, payment verification, refunds in M6. |
 | R-52-02 | Classify suspicious clicks; they cannot affect money without verification | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Bursts per network+code flagged suspicious; bots filtered; neither can attribute |
-| R-52-03 | Affiliate cannot: see others, see sensitive customer data, change referral status, record payments, approve own commission, edit rules, change balances, steal locked referrals — enforced at API level | core | M5 | S61-R6, S61-I4, AT-AFF (hub-affiliates.test.js) | Partial | Portal API only reads/writes the signed-in affiliate (other affiliate gets 404, tested), masked customers, no referral status/rule/payment endpoints, locked referrals cannot move. Commission/balance protections land with M6. |
+| R-52-03 | Affiliate cannot: see others, see sensitive customer data, change referral status, record payments, approve own commission, edit rules, change balances, steal locked referrals — enforced at API level | core | M5 | S61-R6, S61-I4, AT-FIN (hub-finance.test.js), AT-AFF | Done | Affiliate session cannot reach /api/hub (401, tested); portal returns own records only; no payment/rule/balance endpoints for affiliates. |
 
 ### §53 Domain events
 
@@ -651,9 +651,9 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-56-02 | Tracking tools (create_tracking_link, create_short_link, list/update_tracking_link, get_tracking_analytics, manage_tracking_parameters, get_attribution_report) | mcp | M3 | AT-MCP-TRK | Planned | |
 | R-56-03 | Affiliate tools (list/get affiliate, list applications, approve, suspend, analytics, generate link, list campaigns, update landing affiliate settings) | mcp | M5 | AT-AFF (hub-affiliates.test.js) | Partial | list_affiliates (incl. pending applications), get_affiliate (with stats), set_affiliate_status, list_referrals, review_referral; links via create_tracking_link with affiliate_code; landing affiliate settings via page tools. list campaigns comes with the Campaigns module. |
 | R-56-04 | Referral & lead tools (list/get referral, list/get lead, update status, assign, add note, create manual lead, match_referral_reference, get_customer_opportunities) | mcp | M4 | AT-LEAD (hub-leads.test.js) | Partial | list/get lead, update status, assign, note, create manual lead, match_referral_reference, get_customer_opportunities (permission-gated; default AI role is read-only). list/get referral with M5 |
-| R-56-05 | Payment & commission tools (list/get payment, create_payment_record_draft, referral payment history, list/get commission, financial summary, list rules, preview calculation) | mcp | M6 | AT-MCP-FIN | Planned | |
+| R-56-05 | Payment & commission tools (list/get payment, create_payment_record_draft, referral payment history, list/get commission, financial summary, list rules, preview calculation) | mcp | M6 | AT-FIN (hub-finance.test.js) | Done | get_financial_summary, list/get_payment, get_referral_payment_history, create_payment_record_draft, list_commission_rules, preview_commission, list/get_commission, get_affiliate_balances. |
 | R-56-06 | Notification tools (list/update rules, update template, delivery logs) | mcp | M4 | AT-LEAD (hub-leads.test.js) | Partial | list/update notification rules + delivery log; templates later |
-| R-56-07 | AI cannot confirm payments, approve commissions, pay, or change balances without explicit finance permission; read-only finance by default; drafts for human review; marketing vs finance separation; audit of every sensitive action | mcp | M1/M6 | S61-I3 | Partial | ai_agent role has no finance permissions; finance flows in M6 |
+| R-56-07 | AI cannot confirm payments, approve commissions, pay, or change balances without explicit finance permission; read-only finance by default; drafts for human review; marketing vs finance separation; audit of every sensitive action | mcp | M1/M6 | AT-FIN (hub-finance.test.js) | Done | confirm_payment / approve_commission / create_payment_record_draft exist but are hidden from the default ai_agent role (tested); every action audited. |
 
 ### §57 Data architecture
 
@@ -693,5 +693,5 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | S61-P1…P6 | Create via MCP, publish, auto in library, per-affiliate link, no copies, expired removed | M5 | Pass (hub-affiliates.test.js, hub-landing.test.js) |
 | S61-T1…T10 | Valid link visit, 90-day start, direct return, cross-page persistence, other affiliate during window, first touch wins, expiry without lead, lead locks, payment after day 90 keeps attribution, refusal/cookie deletion handled | M3/M6 | Planned |
 | S61-L1…L8 | Form submit, stored, visible to admin, interested referral visible to affiliate, admin notified, no PII exposure, WhatsApp click ≠ lead, manual WhatsApp link via reference | M4/M5 | Partial (L1–L3, L5–L8 in hub-leads.test.js; L4 affiliate portal view in M5) |
-| S61-PC1…PC10 | Unconfirmed payment no success, confirm, success, correct commission, rule applied, partials, duplicate payment no double commission, partial/full refund, approval + payout recorded, balances reconcile with ledger | M6 | Planned |
+| S61-PC1…PC10 | Unconfirmed payment no success, confirm, success, correct commission, rule applied, partials, duplicate payment no double commission, partial/full refund, approval + payout recorded, balances reconcile with ledger | M6 | Pass (hub-finance.test.js) |
 | S61-I1…I10 | MCP allowed functions, MCP changes visible in admin, unauthorised finance blocked, no cross-affiliate access, webhook dedupe, audit logs, backup/migration/rollback, site + blog unaffected, SEO + core links safe, no CDN/cache leaks | M7–M9 | Planned |

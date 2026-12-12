@@ -16,7 +16,8 @@ app.use(helmet({ contentSecurityPolicy: false })); // JSON API; CSP handled by t
 // before the legacy JSON middleware; they set their own caching and auth. ----
 // Lead forms and WhatsApp references (M4) — before /landing so POST /landing/_form/:key resolves here.
 app.use(require('./modules/leads/public'));
-require('./modules/notifications/service');   // registers outbox handlers (lead.created, referral.registered)
+require('./modules/notifications/service');   // registers outbox handlers (lead.created, referral.registered, finance events)
+require('./modules/finance/notify');          // affiliate emails: referral successful, payout recorded
 app.use('/landing', require('./modules/landing/public'));
 // Affiliate program (M5): /affiliate public page, portal and /api/aff.
 app.use(require('./modules/affiliates/public'));
@@ -27,6 +28,8 @@ app.use('/mcp', require('./mcp/server').router);
 app.use(require('./modules/tracking/public').router);
 // Hub control panel UI (D-14, D-16): static, same-origin, strict CSP; data via /api/hub.
 app.use('/admin', require('./admin/static'));
+// Payment provider webhooks (M6, §48): raw body for signature checks, before any JSON parser.
+app.use(require('./modules/finance/webhooks').router);
 // Landing documents can be larger than the legacy 32kb JSON limit.
 app.use('/api/hub', express.json({ limit: '1mb' }));
 

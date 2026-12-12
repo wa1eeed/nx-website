@@ -15,7 +15,7 @@ const { HttpError } = require('../../lib/http');
 const mailer = require('../../services/mailer');
 
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
-const EVENT_TYPES = ['lead.created', 'referral.registered', 'affiliate.registered'];
+const EVENT_TYPES = ['lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created'];
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -38,6 +38,23 @@ async function describe(ev) {
     const a = (await query(`SELECT display_name, account_type FROM affiliate_profiles WHERE id=$1`, [p.profile_id])).rows[0];
     if (!a) return null;
     return { title: `طلب انضمام جديد لبرنامج المسوقين: ${a.display_name}`, body: 'بانتظار تأكيد البريد ثم المراجعة.', link: `/admin/#/affiliates/${p.profile_id}`, extraEmails: [] };
+  }
+  // Finance notices carry references and amounts only, never customer contact details.
+  if (ev.type === 'payment.recorded') {
+    const x = (await query(`SELECT ref, amount, currency, recorded_by FROM payment_records WHERE id=$1`, [p.payment_id])).rows[0];
+    if (!x) return null;
+    return { title: `دفعة جديدة بانتظار التأكيد ${x.ref}`, body: `${x.amount} ${x.currency} · سجّلها ${x.recorded_by}`, link: `/admin/#/payments/${p.payment_id}`, extraEmails: [] };
+  }
+  if (ev.type === 'referral.successful') {
+    const x = (await query(`SELECT ap.display_name, pr.ref FROM referrals r JOIN affiliate_profiles ap ON ap.id=r.profile_id LEFT JOIN payment_records pr ON pr.id=$2 WHERE r.id=$1`, [p.referral_id, p.payment_id])).rows[0];
+    if (!x) return null;
+    return { title: `إحالة ناجحة للمسوق ${x.display_name}`, body: `بعد تأكيد الدفعة ${x.ref || ''}`, link: `/admin/#/payments/${p.payment_id}`, extraEmails: [] };
+  }
+  if (ev.type === 'commission.created') {
+    const x = (await query(`SELECT c.ref, c.amount, c.currency, c.status, ap.display_name FROM commission_records c JOIN affiliate_profiles ap ON ap.id=c.profile_id WHERE c.id=$1`, [p.commission_id])).rows[0];
+    if (!x) return null;
+    return { title: x.amount == null ? `عمولة تحتاج إعداد قاعدة ${x.ref}` : `عمولة جديدة ${x.ref} بانتظار الاعتماد`,
+      body: `${x.display_name}${x.amount == null ? ' · لا توجد قاعدة عمولة معتمدة تنطبق على هذه الدفعة' : ` · ${x.amount} ${x.currency}`}`, link: `/admin/#/commissions/${p.commission_id}`, extraEmails: [] };
   }
   return null;
 }
