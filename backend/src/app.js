@@ -17,7 +17,8 @@ app.use(helmet({ contentSecurityPolicy: false })); // JSON API; CSP handled by t
 // Lead forms and WhatsApp references (M4) — before /landing so POST /landing/_form/:key resolves here.
 app.use(require('./modules/leads/public'));
 require('./modules/notifications/service');   // registers outbox handlers (lead.created, referral.registered, finance events)
-require('./modules/finance/notify');          // affiliate emails: referral successful, payout recorded
+require('./modules/finance/notify');
+require('./modules/integrations/service');    // outbound webhooks (M7, §55): registers its outbox handler          // affiliate emails: referral successful, payout recorded
 app.use('/landing', require('./modules/landing/public'));
 // Affiliate program (M5): /affiliate public page, portal and /api/aff.
 app.use(require('./modules/affiliates/public'));

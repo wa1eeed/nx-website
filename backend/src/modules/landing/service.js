@@ -237,7 +237,7 @@ async function renderContext(db, page, doc, extra = {}) {
   const formKeys = [...new Set((doc.sections || []).filter(s => s.type === 'lead_form' && s.props && s.props.form_key).map(s => s.props.form_key))];
   const forms = await require('../forms/service').formsByKeys(db, formKeys);
   return { siteUrl: siteUrl(), lang: page.lang, knowledge: approvedOnly(all), knowledgeAll: all, contact: await getSetting(db, 'hub_contact'), translations,
-    forms, pageId: Number(page.id), pagePath: `/landing/${page.slug}/`, ...extra };
+    pixels: await getSetting(db, 'hub_pixels'), forms, pageId: Number(page.id), pagePath: `/landing/${page.slug}/`, ...extra };
 }
 
 async function qualityReport(db, page, doc = page.doc) {

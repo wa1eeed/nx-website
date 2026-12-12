@@ -122,3 +122,9 @@ dialog::backdrop{background:rgba(10,26,47,.35)}
 .badge.confirmed,.badge.verified,.badge.payable,.badge.paid{background:#E3F4EA;color:var(--ok)}
 .badge.failed,.badge.refunded{background:#FDE8E7;color:var(--bad)}
 .badge.adjusted{background:#E5EEFA;color:var(--brand-2)}
+/* M7 analytics */
+.funnel{width:100%}.funnel th{width:30%;text-align:start;font-weight:500}.funnel .barcell{width:55%}.funnel .num{text-align:end;font-variant-numeric:tabular-nums}
+.funnel progress.bar{display:block;width:100%;height:.7rem;border:0;border-radius:4px;background:var(--line);appearance:none;-webkit-appearance:none}
+.funnel progress.bar::-webkit-progress-bar{background:var(--line);border-radius:4px}.funnel progress.bar::-webkit-progress-value{background:var(--hi);border-radius:4px}.funnel progress.bar::-moz-progress-bar{background:var(--hi);border-radius:4px}
+.badge.paused{background:#FFF3D6;color:#7A5200}.badge.ended{background:#EEE;color:#555}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:.5rem .8rem;margin:.6rem 0;max-height:14rem;overflow:auto}

@@ -17,6 +17,10 @@ const LD = require('../../modules/leads/service');
 const NT = require('../../modules/notifications/service');
 const AF = require('../../modules/affiliates/service');
 const FN = require('../../modules/finance/service');
+const AN = require('../../modules/analytics/service');
+const CP = require('../../modules/campaigns/service');
+const CU = require('../../modules/customers/service');
+const IG = require('../../modules/integrations/service');
 const { REGISTRY, COMPONENTS } = require('../../modules/landing/components/library');
 const D = require('../../modules/landing/doc');
 const { getSetting, putSetting } = require('../settings');
@@ -162,6 +166,27 @@ router.put('/settings/hub', A(async (a, r) => {
   });
 }));
 
+// ad / analytics pixels (M7, §19): IDs only; loaded on landing pages after visitor consent
+const PIXEL_FORMATS = { ga4: /^G-[A-Z0-9]{4,14}$/, gtm: /^GTM-[A-Z0-9]{4,12}$/, meta: /^\d{10,20}$/, tiktok: /^[A-Z0-9]{10,30}$/i,
+  snapchat: /^[a-f0-9-]{20,40}$/i, x: /^[a-z0-9]{4,12}$/i, linkedin: /^\d{4,12}$/ };
+router.get('/settings/pixels', A(async (a) => { requirePerm(a, 'settings.manage'); return getSetting({ query }, 'hub_pixels'); }));
+router.put('/settings/pixels', A(async (a, r) => {
+  requirePerm(a, 'settings.manage');
+  const b = r.body || {}; const next = {};
+  for (const [k, re] of Object.entries(PIXEL_FORMATS)) {
+    const v = String(b[k] || '').trim();
+    if (v && !re.test(v)) throw new HttpError(400, `${k} id format is not valid`, 'bad_request');
+    next[k] = v;
+  }
+  return tx(async (db) => {
+    const before = await getSetting(db, 'hub_pixels');
+    await putSetting(db, 'hub_pixels', next);
+    await audit(db, a, 'settings.pixels', { entityType: 'setting', entityId: 'hub_pixels', before, after: next });
+    L.bumpCache();
+    return next;
+  });
+}));
+
 // tracking & attribution (M3)
 router.get('/tracking/links', A((a, r) => TR.listLinks(a, r.query)));
 router.post('/tracking/links', A((a, r) => TR.createLink(a, r.body || {})));
@@ -223,6 +248,12 @@ router.get('/finance/settings', A((a) => FN.getFinanceSettings(a)));
 router.put('/finance/settings', A((a, r) => FN.updateFinanceSettings(a, r.body || {})));
 router.get('/payments', A((a, r) => FN.listPayments(a, r.query)));
 router.post('/payments', A((a, r) => FN.createPayment(a, r.body || {})));
+// Payment dialog lookup (needs payments.record, not customers.read).
+router.get('/payments/customer-lookup', A(async (a, r) => { requirePerm(a, 'payments.record');
+  const q = `%${String(r.query.q || '').slice(0, 80)}%`;
+  const { rows } = await query(`SELECT c.id, c.name, c.company_name, (SELECT json_agg(json_build_object('id', o.id, 'title', o.title, 'status', o.status, 'lead_id', o.lead_id) ORDER BY o.id DESC) FROM opportunities o WHERE o.customer_id=c.id) AS opportunities
+    FROM customers c WHERE c.name ILIKE $1 OR c.company_name ILIKE $1 OR c.email ILIKE $1 ORDER BY c.id DESC LIMIT 20`, [q]);
+  return { items: rows.map(c => ({ id: Number(c.id), name: c.name, company_name: c.company_name, opportunities: c.opportunities || [] })) }; }));
 router.get('/payments/:id', A((a, r) => FN.getPayment(a, r.params.id)));
 router.patch('/payments/:id', A((a, r) => FN.updatePayment(a, r.params.id, r.body || {})));
 router.post('/payments/:id/confirm', A((a, r) => FN.confirmPayment(a, r.params.id, r.body || {})));
@@ -242,11 +273,25 @@ router.get('/payouts', A((a, r) => FN.listPayouts(a, r.query)));
 router.post('/payouts', A((a, r) => FN.createPayout(a, r.body || {})));
 router.get('/payouts/:id', A((a, r) => FN.getPayout(a, r.params.id)));
 router.get('/affiliates/:ref/finance', A(async (a, r) => FN.affiliateFinance(a, (await AF.getAffiliate(a, r.params.ref)).id)));
-router.get('/customers', A(async (a, r) => { requirePerm(a, 'payments.record');
-  const q = `%${String(r.query.q || '').slice(0, 80)}%`;
-  const { rows } = await query(`SELECT c.id, c.name, c.company_name, (SELECT json_agg(json_build_object('id', o.id, 'title', o.title, 'status', o.status, 'lead_id', o.lead_id) ORDER BY o.id DESC) FROM opportunities o WHERE o.customer_id=c.id) AS opportunities
-    FROM customers c WHERE c.name ILIKE $1 OR c.company_name ILIKE $1 OR c.email ILIKE $1 ORDER BY c.id DESC LIMIT 20`, [q]);
-  return { items: rows.map(c => ({ id: Number(c.id), name: c.name, company_name: c.company_name, opportunities: c.opportunities || [] })) }; }));
 router.get('/products', A(async (a) => { requirePerm(a, 'payments.read'); return { items: (await query('SELECT id, slug, name_ar, name_en, kind FROM products ORDER BY sort, id')).rows }; }));
+
+// ---- M7: analytics (§52), campaigns (§37), customers (§44), outbound webhooks (§55) ----
+router.get('/analytics/funnel', A((a, r) => AN.funnel(a, r.query)));
+router.get('/analytics/breakdown', A((a, r) => AN.breakdown(a, r.query)));
+router.get('/analytics/page', A((a, r) => AN.pageEngagement(a, r.query)));
+router.get('/campaigns', A((a, r) => CP.listCampaigns(a, r.query)));
+router.post('/campaigns', A((a, r) => CP.saveCampaign(a, null, r.body || {})));
+router.get('/campaigns/:ref', A((a, r) => CP.getCampaign(a, r.params.ref)));
+router.put('/campaigns/:ref', A((a, r) => CP.saveCampaign(a, r.params.ref, r.body || {})));
+router.get('/customers', A((a, r) => CU.listCustomers(a, r.query)));
+router.get('/customers/:id', A((a, r) => CU.getCustomer(a, r.params.id)));
+router.post('/opportunities/:id/status', A((a, r) => CU.setOpportunityStatus(a, r.params.id, (r.body || {}).status)));
+router.get('/integrations/webhooks', A((a) => IG.listEndpoints(a)));
+router.post('/integrations/webhooks', A((a, r) => IG.saveEndpoint(a, null, r.body || {})));
+router.put('/integrations/webhooks/:id', A((a, r) => IG.saveEndpoint(a, r.params.id, r.body || {})));
+router.delete('/integrations/webhooks/:id', A((a, r) => IG.deleteEndpoint(a, r.params.id)));
+router.get('/integrations/webhooks/:id/deliveries', A((a, r) => IG.listDeliveries(a, r.params.id)));
+router.post('/integrations/webhooks/:id/test', A((a, r) => IG.sendTest(a, r.params.id)));
+router.get('/integrations/events', A((a) => { requirePerm(a, 'integrations.manage'); return { items: IG.EVENTS }; }));
 
 module.exports = router;

@@ -6,7 +6,15 @@ const { REGISTRY } = require('./components/library');
 const { esc, inline, icon } = require('./html');
 const { ctaHref } = require('./components/shared');
 
-const ASSET_V = '3';
+const ASSET_V = '5';
+// Configured ad/analytics pixels (§19). Loaded by landing.js only after the visitor accepts
+// the consent banner; never in previews. IDs are validated when saved (settings).
+const PIXEL_KEYS = ['ga4', 'gtm', 'meta', 'tiktok', 'snapchat', 'x', 'linkedin'];
+function pixelAttr(ctx) {
+  if (ctx.preview || !ctx.pixels) return '';
+  const on = {}; for (const k of PIXEL_KEYS) if (ctx.pixels[k]) on[k] = String(ctx.pixels[k]);
+  return Object.keys(on).length ? ` data-lp-px="${esc(JSON.stringify(on))}"` : '';
+}
 const I18N = {
   ar: { home: 'الرئيسية', hub: 'حلول وعروض NX', all: 'الكل', byPriority: 'الأبرز', byLatest: 'الأحدث', search: 'ابحث في الحلول', searchBtn: 'بحث', featured: 'حملات مميزة',
     prev: 'السابق', next: 'التالي', page: 'صفحة', noResults: 'لا توجد صفحات مطابقة.', explore: 'اكتشف', expired: 'انتهت هذه الحملة. يمكنك استعراض حلولنا الحالية.',
@@ -153,7 +161,7 @@ ${headTags({ ctx, title, description, canonical: ctx.preview ? null : canonical,
     og: { title: social.og_title || title, description: social.og_description || description, image: social.image || (doc.card && doc.card.cover), imageAlt: social.image_alt, card: social.x_card },
     alternates, ld: ctx.preview ? [] : [pageJsonLd(page, doc, ctx, canonical)] })}
 </head>
-<body class="${themeClasses(design)}" data-lp-page="${page.id}" data-lp-lang="${L}">
+<body class="${themeClasses(design)}" data-lp-page="${page.id}" data-lp-lang="${L}"${pixelAttr(ctx)}>
 ${banner}
 ${design.navigation === 'none' ? siteHeader(ctx, { navigation: 'none', homeHref: hubPath(L) }) : siteHeader(ctx, { cta: design.header_cta, navigation: 'minimal', homeHref: hubPath(L) })}
 <nav class="lp-crumbs wrap" aria-label="breadcrumb"><a href="/${L}/">${t.home}</a><span aria-hidden="true">/</span><a href="${hubPath(L)}">${t.hub}</a></nav>

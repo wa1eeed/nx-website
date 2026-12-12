@@ -11,6 +11,9 @@ const LD = require('../modules/leads/service');
 const NT = require('../modules/notifications/service');
 const AF = require('../modules/affiliates/service');
 const FN = require('../modules/finance/service');
+const AN = require('../modules/analytics/service');
+const CP = require('../modules/campaigns/service');
+const CU = require('../modules/customers/service');
 const { REGISTRY, COMPONENTS } = require('../modules/landing/components/library');
 const { DESIGN, STRATEGY, SEO, SOCIAL, SECTION, PAGE_TYPES, CARD } = require('../modules/landing/doc');
 const { requirePerm } = require('../core/actor');
@@ -217,5 +220,30 @@ tool('get_affiliate_balances', 'commissions.read', 'Ledger balances of one affil
   obj({ affiliate: { type: 'integer' } }, ['affiliate']), (a, x) => FN.affiliateFinance(a, x.affiliate));
 tool('approve_commission', 'commissions.approve', 'Approve a pending commission (finance permission required). It becomes payable when its holding period ends.',
   obj({ commission: { type: 'integer' }, note: { type: 'string' } }, ['commission']), (a, x) => FN.approveCommission(a, x.commission, x));
+
+// ---------------- Analytics, campaigns, customers (M7, §22, §52, §54) ----------------
+const FILTERS = { from: { type: 'string', format: 'date', description: 'YYYY-MM-DD, default 30 days before to.' }, to: { type: 'string', format: 'date', description: 'YYYY-MM-DD, default today.' },
+  page: REF, campaign: { type: 'integer' }, affiliate: { type: 'integer' }, product: { type: 'integer' }, source: { type: 'string', description: 'utm_source, referrer host or "direct".' } };
+tool('get_campaign_analytics', 'analytics.read', 'Full funnel for a period and optional filters: traffic, CTA/WhatsApp clicks, form starts and submits, leads, qualified, customers, opportunities, collected money (confirmed minus refunds), commissions, conversion rates and campaign ROI. Bots, spam and duplicates are excluded. Read the notes before drawing conclusions.',
+  obj(FILTERS), (a, x) => AN.funnel(a, x));
+tool('get_conversion_funnel', 'analytics.read', 'Alias of get_campaign_analytics for one page: pass page (id or slug).', obj(FILTERS, ['page']), (a, x) => AN.funnel(a, x));
+tool('get_analytics_breakdown', 'analytics.read', 'Compare pages, sources, devices, affiliates, campaigns or days side by side (visits, visitors, leads, customers, visitor-to-lead rate, collected money).',
+  obj({ ...FILTERS, by: { type: 'string', enum: ['page', 'source', 'device', 'affiliate', 'campaign', 'day'] } }, ['by']), (a, x) => AN.breakdown(a, x));
+tool('get_traffic_sources', 'analytics.read', 'Traffic by source (utm_source, referrer host or direct) with leads and conversion.', obj(FILTERS), (a, x) => AN.breakdown(a, { ...x, by: 'source' }));
+tool('get_page_engagement', 'analytics.read', 'Per-page engagement: scroll depth reached, CTA clicks by button and goal, referrers and UTM combinations. Use it to decide what to improve on a page.',
+  obj({ ...FILTERS }, ['page']), (a, x) => AN.pageEngagement(a, x));
+tool('compare_landing_pages', 'analytics.read', 'Compare two or more pages over the same period (funnel per page).',
+  obj({ pages: { type: 'array', items: { type: ['string', 'integer'] }, minItems: 2, maxItems: 6 }, from: FILTERS.from, to: FILTERS.to }, ['pages']),
+  async (a, x) => ({ items: await Promise.all(x.pages.map(async (p) => ({ page: p, ...(await AN.funnel(a, { from: x.from, to: x.to, page: p })) }))) }));
+tool('list_campaigns', 'campaigns.read', 'Campaigns (objective, status, period, cost, pages).', obj({ status: { type: 'string', enum: CP.STATUSES } }), (a, x) => CP.listCampaigns(a, x));
+tool('get_campaign', 'campaigns.read', 'One campaign with its pages and products.', obj({ campaign: { type: ['string', 'integer'] } }, ['campaign']), (a, x) => CP.getCampaign(a, x.campaign));
+const CAMPAIGN = { name: { type: 'string' }, objective: { type: 'string' }, status: { type: 'string', enum: CP.STATUSES }, starts_at: { type: 'string', format: 'date-time' }, ends_at: { type: 'string', format: 'date-time' },
+  strategy: { type: 'object' }, cost_amount: { type: ['string', 'null'], pattern: '^\\d{1,10}(\\.\\d{1,2})?$', description: 'Real spend only, as a decimal string. Never estimate.' }, currency: { type: 'string' },
+  page_ids: { type: 'array', items: { type: 'integer' } }, product_ids: { type: 'array', items: { type: 'integer' } } };
+tool('create_campaign', 'campaigns.write', 'Create a campaign grouping landing pages and products around one objective and period.', obj({ slug: { type: 'string' }, ...CAMPAIGN }, ['slug', 'name']), (a, x) => CP.saveCampaign(a, null, x));
+tool('update_campaign', 'campaigns.write', 'Update a campaign (status, period, pages, products, cost).', obj({ campaign: { type: ['string', 'integer'] }, ...CAMPAIGN }, ['campaign']),
+  (a, { campaign, ...x }) => CP.saveCampaign(a, campaign, x));
+tool('list_customers', 'customers.read', 'Customers with opportunity counts and the referring affiliate. Contact details require customers.read.', obj({ q: { type: 'string' } }), (a, x) => CU.listCustomers(a, x));
+tool('get_customer', 'customers.read', 'One customer with opportunities, leads and (with payments.read) payments.', obj({ customer: { type: 'integer' } }, ['customer']), (a, x) => CU.getCustomer(a, x.customer));
 
 module.exports = { TOOLS: t };

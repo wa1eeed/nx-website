@@ -47,6 +47,15 @@ function checkArgs(schema, args) {
   const errs = [];
   for (const r of schema.required || []) if (args[r] === undefined || args[r] === null || args[r] === '') errs.push(`${r} is required`);
   if (schema.additionalProperties === false) for (const k of Object.keys(args)) if (!(k in (schema.properties || {}))) errs.push(`unknown argument ${k}`);
+  // shallow type / enum / pattern check of top-level arguments (money must arrive as a decimal string, never a float)
+  const kind = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v);
+  for (const [k, v] of Object.entries(args)) {
+    const p = (schema.properties || {})[k]; if (!p || v === undefined) continue;
+    if (p.type) { const types = [].concat(p.type); const kv = kind(v);
+      if (!types.includes(kv) && !(kv === 'integer' && types.includes('number'))) { errs.push(`${k} must be ${types.join(' or ')}`); continue; } }
+    if (p.enum && !p.enum.includes(v)) errs.push(`${k} must be one of ${p.enum.join(', ')}`);
+    if (p.pattern && typeof v === 'string' && !new RegExp(p.pattern).test(v)) errs.push(`${k} has an invalid format`);
+  }
   return errs;
 }
 

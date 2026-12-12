@@ -94,7 +94,7 @@
           btn.disabled = false;
           if (r.status === 200 && r.body.ok) {
             if (r.body.redirect) { location.href = r.body.redirect; return; }
-            form.classList.add('is-done'); msg.textContent = r.body.message; msg.focus && msg.setAttribute('tabindex', '-1'); msg.focus && msg.focus();
+            form.classList.add('is-done'); try { document.dispatchEvent(new CustomEvent('lp:lead', { detail: { form: form.getAttribute('data-lp-form') } })); } catch (e) {} msg.textContent = r.body.message; msg.focus && msg.setAttribute('tabindex', '-1'); msg.focus && msg.focus();
             return;
           }
           msg.className = 'lp-form-msg is-bad'; msg.textContent = r.body.error || 'Error';
@@ -145,4 +145,61 @@
     if (!a) return;
     send({ type: 'cta_click', action: a.getAttribute('data-lp-cta'), goal: a.getAttribute('data-lp-goal') || '', cta: (a.textContent || '').trim().slice(0, 40) });
   }, true);
+  // form start (once per form) → abandonment = starts without a submit (§19)
+  var started = {};
+  document.addEventListener('focusin', function (ev) {
+    var f = ev.target && ev.target.closest ? ev.target.closest('form.lp-form') : null;
+    if (!f) return;
+    var k = f.getAttribute('data-lp-form') || 'form';
+    if (started[k]) return; started[k] = 1;
+    send({ type: 'form_start', form: k });
+  });
+  // scroll depth milestones 25/50/75/100, each once
+  var marks = [25, 50, 75, 100], hit = {}, ticking = false;
+  function depth() {
+    ticking = false;
+    var h = document.documentElement, max = (h.scrollHeight - window.innerHeight) || 1;
+    var pct = Math.min(100, Math.round((window.scrollY / max) * 100));
+    for (var i = 0; i < marks.length; i++) if (pct >= marks[i] && !hit[marks[i]]) { hit[marks[i]] = 1; send({ type: 'scroll_depth', depth: marks[i] }); }
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; setTimeout(depth, 250); } }, { passive: true });
+
+  // ---- third-party pixels (§19): only when configured AND the visitor accepts ----
+  var px = null; try { px = JSON.parse(document.body.getAttribute('data-lp-px') || 'null'); } catch (e) {}
+  if (!px) return;
+  var EN = document.body.getAttribute('data-lp-lang') === 'en';
+  var choice = (document.cookie.match(/(?:^|; )nx_consent=([01])/) || [])[1];
+  function load(src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); }
+  function startPixels() {
+    var w = window;
+    if (px.ga4 || px.gtm) { w.dataLayer = w.dataLayer || []; w.gtag = function () { w.dataLayer.push(arguments); }; }
+    if (px.gtm) { w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' }); load('https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(px.gtm)); }
+    if (px.ga4) { w.gtag('js', new Date()); w.gtag('config', px.ga4); load('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(px.ga4)); }
+    if (px.meta) { var f = w.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); }; if (!w._fbq) w._fbq = f; f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
+      load('https://connect.facebook.net/en_US/fbevents.js'); w.fbq('init', px.meta); w.fbq('track', 'PageView'); }
+    if (px.tiktok) { var t = w.ttq = w.ttq || []; t.methods = ['page', 'track', 'identify', 'instances', 'debug', 'on', 'off', 'once', 'ready', 'alias', 'group', 'enableCookie', 'disableCookie'];
+      t.setAndDefer = function (o, m) { o[m] = function () { o.push([m].concat([].slice.call(arguments, 0))); }; }; for (var i = 0; i < t.methods.length; i++) t.setAndDefer(t, t.methods[i]);
+      load('https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=' + encodeURIComponent(px.tiktok) + '&lib=ttq'); t.page(); }
+    if (px.snapchat) { var sn = w.snaptr = function () { sn.handleRequest ? sn.handleRequest.apply(sn, arguments) : sn.queue.push(arguments); }; sn.queue = [];
+      load('https://sc-static.net/scevent.min.js'); w.snaptr('init', px.snapchat); w.snaptr('track', 'PAGE_VIEW'); }
+    if (px.x) { var xq = w.twq = function () { xq.exe ? xq.exe.apply(xq, arguments) : xq.queue.push(arguments); }; xq.version = '1.1'; xq.queue = [];
+      load('https://static.ads-twitter.com/uwt.js'); w.twq('config', px.x); }
+    if (px.linkedin) { w._linkedin_partner_id = px.linkedin; w._linkedin_data_partner_ids = (w._linkedin_data_partner_ids || []).concat(px.linkedin); load('https://snap.licdn.com/li.lms-analytics/insight.min.js'); }
+    document.addEventListener('lp:lead', function () {
+      if (w.gtag) w.gtag('event', 'generate_lead');
+      if (w.fbq) w.fbq('track', 'Lead');
+      if (w.ttq) w.ttq.track('SubmitForm');
+      if (w.snaptr) w.snaptr('track', 'SIGN_UP');
+    });
+  }
+  if (choice === '1') { startPixels(); return; }
+  if (choice === '0') return;
+  var bar = document.createElement('div'); bar.className = 'lp-consent'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', EN ? 'Cookie consent' : 'الموافقة على ملفات الارتباط');
+  var p = document.createElement('p'); p.textContent = EN ? 'We use advertising and analytics cookies from partners (such as Google and Meta) to measure our campaigns. You can accept or decline; the page works either way.'
+    : 'نستخدم ملفات ارتباط إعلانية وتحليلية من شركاء (مثل Google وMeta) لقياس حملاتنا. يمكنك القبول أو الرفض، والصفحة تعمل في الحالتين.';
+  function decide(v) { document.cookie = 'nx_consent=' + v + '; Max-Age=' + (180 * 86400) + '; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); bar.remove(); if (v === '1') startPixels(); }
+  var yes = document.createElement('button'); yes.type = 'button'; yes.className = 'btn btn-primary'; yes.textContent = EN ? 'Accept' : 'موافق'; yes.addEventListener('click', function () { decide('1'); });
+  var no = document.createElement('button'); no.type = 'button'; no.className = 'btn btn-ghost'; no.textContent = EN ? 'Decline' : 'رفض'; no.addEventListener('click', function () { decide('0'); });
+  var row = document.createElement('div'); row.className = 'lp-consent-row'; row.appendChild(yes); row.appendChild(no);
+  bar.appendChild(p); bar.appendChild(row); document.body.appendChild(bar);
 })();

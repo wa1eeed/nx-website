@@ -215,8 +215,8 @@
     ['العملاء المحتملون', [['#/leads', 'صندوق العملاء المحتملين', 'leads.read'], ['#/forms', 'النماذج', 'forms.read'], ['#/notifications', 'الإشعارات', null]]],
     ['التسويق بالعمولة', [['#/affiliates', 'المسوقون', 'affiliates.read'], ['#/referrals', 'الإحالات', 'referrals.read'], ['#/affiliate-program', 'إعدادات البرنامج وصفحة /affiliate', 'affiliates.read']]],
     ['المالية', [['#/payments', 'المدفوعات', 'payments.read'], ['#/commissions', 'العمولات', 'commissions.read'], ['#/commission-rules', 'قواعد العمولة', 'commissions.read'], ['#/payouts', 'الصرف', 'commissions.read']]],
-    ['قريباً (حسب الخطة)', [['', 'الحملات', 'x'], ['', 'التحليلات (M7)', 'x']]],
-    ['الإدارة', [['#/users', 'المستخدمون والأدوار', 'users.manage'], ['#/tokens', 'مفاتيح MCP والـ API', 'users.manage'], ['#/settings', 'الإعدادات', 'settings.manage'], ['#/audit', 'سجل التدقيق', 'audit.read']]],
+    ['التحليلات والحملات', [['#/analytics', 'التحليلات', 'analytics.read'], ['#/campaigns', 'الحملات', 'campaigns.read'], ['#/customers', 'العملاء', 'customers.read']]],
+    ['الإدارة', [['#/users', 'المستخدمون والأدوار', 'users.manage'], ['#/tokens', 'مفاتيح MCP والـ API', 'users.manage'], ['#/settings', 'الإعدادات', 'settings.manage'], ['#/integrations', 'التكاملات والبكسلات', 'integrations.manage'], ['#/audit', 'سجل التدقيق', 'audit.read']]],
   ];
   function shell(title, actions, ...content) {
     const cur = location.hash.split('?')[0] || '#/';
@@ -268,6 +268,8 @@
     [/^#\/leads$/, viewLeads], [/^#\/leads\/(\d+)$/, viewLead], [/^#\/forms$/, viewForms], [/^#\/forms\/([a-z0-9-]+)$/, viewForm], [/^#\/notifications$/, viewNotifications],
     [/^#\/payments$/, viewPayments], [/^#\/payments\/(\d+)$/, viewPayment], [/^#\/commissions$/, viewCommissions], [/^#\/commissions\/(\d+)$/, viewCommission],
     [/^#\/commission-rules$/, viewRules], [/^#\/payouts$/, viewPayouts],
+    [/^#\/analytics$/, viewAnalytics], [/^#\/campaigns$/, viewCampaigns], [/^#\/campaigns\/(\d+)$/, viewCampaign], [/^#\/customers$/, viewCustomers], [/^#\/customers\/(\d+)$/, viewCustomer],
+    [/^#\/integrations$/, viewIntegrations],
   ];
   async function route() {
     if (!S.me) {
@@ -607,6 +609,7 @@
       if (!can('tracking.read')) { body.appendChild(h('p', { class: 'muted' }, 'يحتاج صلاحية tracking.read.')); return; }
       const [st, links] = await Promise.all([api('GET', `/tracking/stats?page=${id}&days=30`), api('GET', `/tracking/links?page=${id}`)]);
       body.appendChild(statsBlock(st));
+      if (can('analytics.read')) body.appendChild(await pageAnalyticsBlock(id).catch(errBox));
       body.appendChild(h('div', { class: 'row' }, h('h2', null, 'روابط هذه الصفحة'), h('span', { class: 'spacer' }),
         can('tracking.write') ? h('button', { class: 'btn', type: 'button', onclick: () => linkDialog({ page: page.slug }) }, '+ رابط تتبع') : null));
       body.appendChild(linksTable(links.items));
@@ -1298,7 +1301,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       inv: h('input', { dir: 'ltr' }), provider: h('input', { dir: 'ltr', value: 'manual' }), notes: h('textarea') };
     let timer;
     q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(async () => {
-      const r = await api('GET', '/customers?q=' + encodeURIComponent(q.value)); clear(res);
+      const r = await api('GET', '/payments/customer-lookup?q=' + encodeURIComponent(q.value)); clear(res);
       res.appendChild(h('div', { class: 'row' }, r.items.map(c => h('button', { class: 'btn sm' + (out.customer === c.id ? ' primary' : ''), type: 'button', onclick: () => {
         out.customer = c.id; clear(opp).appendChild(h('option', { value: '' }, 'اختر الفرصة التجارية'));
         c.opportunities.forEach(o => opp.appendChild(h('option', { value: o.id }, `${o.title} (${T.status[o.status] || o.status})`)));
@@ -1507,6 +1510,206 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     main.appendChild(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); location.hash = '#/audit?' + new URLSearchParams(Object.entries({ entity_type: type.value, entity_id: eid.value }).filter(([, v]) => v)); } }, type, eid, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
     main.appendChild(h('p', { class: 'small muted' }, 'السجل للإضافة فقط ولا يمكن تعديله أو حذفه. يظهر آخر 200 حدث.'));
     main.appendChild(auditTable(list.items));
+  }
+
+  // ---------------- M7: analytics, campaigns, customers, integrations ----------------
+  const NOTE_AR = { exclusions: 'الزيارات الآلية والطلبات المزعجة والمكررة مستبعدة، وكل عميل محتمل يُحسب مرة واحدة.',
+    collected_money: 'المبالغ هي المحصّل فعلا: الدفعات المؤكدة ناقص المسترد، حسب تاريخ الدفع. لا تُخلط بقيمة عقود.',
+    attribution_models: 'تقارير الصفحة والمصدر تنسب العميل المحتمل لمكان تحويله. تقارير المسوقين تعتمد الإحالة المقفلة (أول لمسة صحيحة خلال 90 يوما).',
+    product_payments_only: 'فلتر المنتج يطبَّق على المدفوعات فقط، لأن الزيارات والعملاء المحتملين غير مرتبطين بمنتج.' };
+  const pctTxt = (v) => (v == null ? '—' : `${v}%`);
+  const BY = { page: 'الصفحة', source: 'المصدر', device: 'الجهاز', affiliate: 'المسوق', campaign: 'الحملة', day: 'اليوم' };
+  const DEV = { mobile: 'جوال', desktop: 'كمبيوتر', tablet: 'جهاز لوحي' };
+  function filtersForm(qs, base, extra = []) {
+    const from = h('input', { type: 'date', value: qs.get('from') || '' }); const to = h('input', { type: 'date', value: qs.get('to') || '' });
+    return h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault();
+      const p = new URLSearchParams(qs); for (const [k, el] of [['from', from], ['to', to], ...extra]) { if (el.value) p.set(k, el.value); else p.delete(k); }
+      location.hash = base + '?' + p; } },
+    h('label', { class: 'f' }, h('span', null, 'من'), from), h('label', { class: 'f' }, h('span', null, 'إلى'), to),
+    extra.map(([k, el, label]) => h('label', { class: 'f' }, h('span', null, label), el)), h('button', { class: 'btn', type: 'submit' }, 'تطبيق'));
+  }
+  function funnelBlock(f) {
+    const stat = (k, v, sub) => h('div', { class: 'card' }, h('div', { class: 'muted small' }, k), h('div', { class: 'stat' }, v), sub ? h('div', { class: 'small muted' }, sub) : null);
+    const m = f.money.find(x => x.currency === 'SAR') || f.money[0];
+    const steps = [['زوار فريدون', f.traffic.unique_visitors], ['نقرات الأزرار', f.traffic.cta_clicks], ['بدء تعبئة نموذج', f.traffic.form_starts], ['عملاء محتملون', f.leads.leads],
+      ['مؤهلون', f.leads.qualified], ['عملاء', f.leads.customers], ['دفعات مؤكدة', m ? m.payments : 0]];
+    const top = Math.max(1, ...steps.map(s => s[1]));
+    return h('div', null,
+      h('div', { class: 'grid' }, stat('الزيارات', f.traffic.visits, `${f.traffic.unique_visitors} زائر فريد`), stat('عملاء محتملون', f.leads.leads, `نموذج ${f.leads.form_leads} · واتساب ${f.leads.whatsapp_leads}`),
+        stat('تحويل الزائر لعميل محتمل', pctTxt(f.rates.visitor_to_lead)), stat('عملاء', f.leads.customers, `إحالات ناجحة ${f.leads.successful_referrals}`),
+        stat('المحصّل', m ? money(m.collected, m.currency) : '—', m ? `الصافي المؤهل ${m.net_collected}` : 'لا دفعات مؤكدة في الفترة'),
+        f.commissions ? stat('العمولات', f.commissions.length ? f.commissions.map(c => money(c.due, c.currency)).join(' · ') : '—', f.commissions.length ? `مدفوعة ${f.commissions.map(c => c.paid).join(' · ')}` : null) : null,
+        f.roi ? stat('العائد على الحملة', pctTxt(f.roi.roi_percent), `التكلفة ${money(f.roi.cost, f.roi.currency)}`) : null),
+      h('div', { class: 'card' }, h('h2', null, 'القمع'), h('table', { class: 'funnel' }, h('tbody', null, steps.map(([k, v]) => h('tr', null, h('th', null, k),
+        h('td', { class: 'barcell' }, h('progress', { class: 'bar', value: v, max: top, 'aria-label': k })), h('td', { class: 'num' }, v))))),
+        h('div', { class: 'grid small' }, [['نقر الأزرار من المشاهدات', pctTxt(f.rates.cta_click_rate)], ['ترك النموذج بعد البدء', pctTxt(f.rates.form_abandonment)], ['عميل محتمل ← مؤهل', pctTxt(f.rates.lead_to_qualified)],
+          ['عميل محتمل ← عميل', pctTxt(f.rates.lead_to_customer)], ['الإيراد لكل زائر', f.rates.revenue_per_visitor || '—'], ['الإيراد لكل عميل محتمل', f.rates.revenue_per_lead || '—'],
+          ['تكلفة اكتساب العميل عبر المسوقين', f.rates.affiliate_acquisition_cost || '—']].map(([k, v]) => h('div', null, h('span', { class: 'muted' }, k + ': '), v)))),
+      h('ul', { class: 'small muted' }, (f.note_codes || []).map(c => h('li', null, NOTE_AR[c]))));
+  }
+  function breakdownTable(b) {
+    const hasCom = b.items.some(i => i.commissions !== undefined); const hasCost = b.by === 'campaign';
+    const lbl = (i) => b.by === 'device' ? (DEV[i.label] || i.label) : b.by === 'page' && i.key ? h('a', { href: `#/pages/${i.key}` }, i.label) : b.by === 'affiliate' && i.key ? h('a', { href: `#/affiliates/${i.key}` }, i.label)
+      : b.by === 'campaign' && i.key ? h('a', { href: `#/campaigns/${i.key}` }, i.label) : i.label === 'direct' ? 'مباشر' : i.label;
+    return h('table', null, h('thead', null, h('tr', null, [BY[b.by], 'زيارات', 'زوار', 'عملاء محتملون', 'تحويل', 'عملاء', 'المحصّل', ...(hasCom ? ['العمولات'] : []), ...(hasCost ? ['التكلفة'] : [])].map(t => h('th', null, t)))),
+      h('tbody', null, b.items.length ? b.items.map(i => h('tr', null, h('td', null, lbl(i)), h('td', null, i.visits), h('td', null, i.unique_visitors), h('td', null, i.leads), h('td', null, pctTxt(i.visitor_to_lead)),
+        h('td', null, i.customers), h('td', null, i.collected == null ? '—' : i.collected), hasCom ? h('td', null, i.commissions == null ? '—' : i.commissions) : null, hasCost ? h('td', null, i.cost == null ? '—' : i.cost) : null))
+        : h('tr', null, h('td', { colspan: 9, class: 'muted' }, 'لا توجد بيانات في هذه الفترة.'))));
+  }
+  async function viewAnalytics() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const by = qs.get('by') || 'page';
+    const f = Object.fromEntries([...qs].filter(([k]) => k !== 'by'));
+    const [fun, br, camps] = await Promise.all([api('GET', '/analytics/funnel?' + new URLSearchParams(f)), api('GET', '/analytics/breakdown?' + new URLSearchParams({ ...f, by })),
+      can('campaigns.read') ? api('GET', '/campaigns') : { items: [] }]);
+    const main = shell('التحليلات');
+    const camp = h('select', null, h('option', { value: '' }, 'كل الحملات'), camps.items.map(c => h('option', { value: c.id, selected: String(c.id) === qs.get('campaign') }, c.name)));
+    const src = h('input', { type: 'text', class: 'ltr', placeholder: 'google, linkedin, direct…', value: qs.get('source') || '' });
+    main.append(filtersForm(qs, '#/analytics', [['campaign', camp, 'الحملة'], ['source', src, 'المصدر']]),
+      h('p', { class: 'small muted' }, `الفترة ${fun.range.from} إلى ${fun.range.to}${fun.filters.page ? ` · صفحة #${fun.filters.page}` : ''}${fun.filters.affiliate ? ` · مسوق #${fun.filters.affiliate}` : ''}`),
+      funnelBlock(fun),
+      h('div', { class: 'row' }, h('h2', null, 'مقارنة حسب'), Object.entries(BY).map(([k, l]) => { const p = new URLSearchParams(qs); p.set('by', k);
+        return h('a', { class: 'btn sm' + (k === by ? ' primary' : ''), href: '#/analytics?' + p }, l); })),
+      breakdownTable(br));
+  }
+  async function pageAnalyticsBlock(id) {
+    const [fun, eng] = await Promise.all([api('GET', `/analytics/funnel?page=${id}`), api('GET', `/analytics/page?page=${id}`)]);
+    const t = (head, rows) => h('table', null, h('thead', null, h('tr', null, head.map(x => h('th', null, x)))), h('tbody', null, rows.length ? rows : h('tr', null, h('td', { colspan: head.length, class: 'muted' }, 'لا بيانات بعد.'))));
+    return h('div', null, h('h2', null, 'أداء الصفحة (آخر 30 يوما)'), funnelBlock(fun),
+      h('div', { class: 'grid2' },
+        h('div', { class: 'card' }, h('h3', null, 'عمق التمرير'), t(['وصل إلى', 'زيارات'], eng.scroll_depth.map(s => h('tr', null, h('td', null, s.depth + '%'), h('td', null, s.visits))))),
+        h('div', { class: 'card' }, h('h3', null, 'نقرات الأزرار'), t(['الزر', 'الهدف', 'نقرات'], eng.cta_clicks.map(c => h('tr', null, h('td', null, c.cta || '—'), h('td', { class: 'mono' }, c.goal || '—'), h('td', null, c.clicks))))),
+        h('div', { class: 'card' }, h('h3', null, 'المواقع المحيلة'), t(['المصدر', 'زيارات'], eng.referrers.map(r => h('tr', null, h('td', { class: 'mono' }, r.referrer === 'direct' ? 'مباشر' : r.referrer), h('td', null, r.visits))))),
+        h('div', { class: 'card' }, h('h3', null, 'حملات UTM'), t(['source', 'medium', 'campaign', 'زيارات'], eng.utm.map(u => h('tr', null, h('td', { class: 'mono' }, u.source), h('td', { class: 'mono' }, u.medium), h('td', { class: 'mono' }, u.campaign), h('td', null, u.visits)))))),
+      h('a', { class: 'btn sm', href: `#/analytics?page=${id}` }, 'فتح في التحليلات'));
+  }
+
+  const CSTAT = { draft: 'مسودة', active: 'نشطة', paused: 'متوقفة', ended: 'منتهية' };
+  async function campaignDialog(c) {
+    const pages = await api('GET', '/landing/pages').catch(() => ({ items: [] }));
+    const prods = await api('GET', '/products').catch(() => ({ items: [] }));
+    const sel = new Set((c && c.pages || []).map(p => p.id)); const selP = new Set((c && c.products || []).map(p => Number(p.id)));
+    const f = { name: h('input', { required: true, maxlength: 160, value: c ? c.name : '' }), slug: h('input', { required: !c, disabled: !!c, class: 'ltr', pattern: '[a-z0-9]+(-[a-z0-9]+)*', value: c ? c.slug : '' }),
+      objective: h('textarea', { maxlength: 500 }, c && c.objective || ''), status: h('select', null, Object.entries(CSTAT).map(([k, l]) => h('option', { value: k, selected: c && c.status === k }, l))),
+      starts: h('input', { type: 'date', value: c && c.starts_at ? c.starts_at.slice(0, 10) : '' }), ends: h('input', { type: 'date', value: c && c.ends_at ? c.ends_at.slice(0, 10) : '' }),
+      cost: h('input', { dir: 'ltr', inputmode: 'decimal', placeholder: 'الإنفاق الفعلي فقط', value: c && c.cost_amount || '' }) };
+    const pb = pages.items.map(p => ({ id: p.id, el: h('input', { type: 'checkbox', checked: sel.has(p.id) }), label: `${p.internal_name || p.slug} (${p.lang})` }));
+    const prb = prods.items.map(p => ({ id: Number(p.id), el: h('input', { type: 'checkbox', checked: selP.has(Number(p.id)) }), label: p.name_ar || p.slug }));
+    dialog(c ? 'تعديل الحملة' : 'حملة جديدة', [h('label', { class: 'f' }, h('span', null, 'الاسم'), f.name), h('label', { class: 'f' }, h('span', null, 'المعرّف (slug)'), f.slug),
+      h('label', { class: 'f' }, h('span', null, 'الهدف'), f.objective), h('div', { class: 'row' }, h('label', { class: 'f' }, h('span', null, 'الحالة'), f.status),
+        h('label', { class: 'f' }, h('span', null, 'تبدأ'), f.starts), h('label', { class: 'f' }, h('span', null, 'تنتهي'), f.ends)),
+      h('label', { class: 'f' }, h('span', null, 'التكلفة (ريال)'), f.cost, h('small', null, 'تُستخدم لحساب العائد. اتركها فارغة إن لم يكن هناك إنفاق مسجل.')),
+      h('fieldset', null, h('legend', null, 'صفحات الهبوط'), pb.length ? pb.map(b => h('label', { class: 'check' }, b.el, h('span', null, b.label))) : h('p', { class: 'muted small' }, 'لا صفحات.')),
+      prb.length ? h('fieldset', null, h('legend', null, 'المنتجات'), prb.map(b => h('label', { class: 'check' }, b.el, h('span', null, b.label)))) : null],
+    async () => { const body = { name: f.name.value, objective: f.objective.value, status: f.status.value, starts_at: f.starts.value || null, ends_at: f.ends.value || null, cost_amount: f.cost.value || null,
+      page_ids: pb.filter(b => b.el.checked).map(b => b.id), product_ids: prb.filter(b => b.el.checked).map(b => b.id) };
+      const r = c ? await api('PUT', `/campaigns/${c.id}`, body) : await api('POST', '/campaigns', { ...body, slug: f.slug.value });
+      toast('حُفظت الحملة'); location.hash = `#/campaigns/${r.id}`; route(); return r; });
+  }
+  async function viewCampaigns() {
+    dirtyCheck = null;
+    const list = await api('GET', '/campaigns');
+    const main = shell('الحملات', can('campaigns.write') ? h('button', { class: 'btn primary', type: 'button', onclick: () => campaignDialog(null) }, '+ حملة جديدة') : null);
+    main.append(h('p', { class: 'small muted' }, 'الحملة تجمع صفحات الهبوط والمنتجات حول هدف وفترة. أدخل التكلفة الفعلية ليُحسب العائد.'),
+      h('table', null, h('thead', null, h('tr', null, ['الحملة', 'الحالة', 'الفترة', 'الصفحات', 'التكلفة'].map(t => h('th', null, t)))),
+        h('tbody', null, list.items.length ? list.items.map(c => h('tr', null, h('td', null, h('a', { href: `#/campaigns/${c.id}` }, c.name), h('div', { class: 'small muted mono' }, c.slug)),
+          h('td', null, h('span', { class: 'badge ' + c.status }, CSTAT[c.status])), h('td', { class: 'small' }, `${c.starts_at ? c.starts_at.slice(0, 10) : '—'} ← ${c.ends_at ? c.ends_at.slice(0, 10) : '—'}`),
+          h('td', null, c.pages), h('td', null, c.cost_amount ? money(c.cost_amount, c.currency) : '—'))) : h('tr', null, h('td', { colspan: 5, class: 'muted' }, 'لا توجد حملات.')))));
+  }
+  async function viewCampaign(id) {
+    dirtyCheck = null;
+    const c = await api('GET', `/campaigns/${id}`);
+    const main = shell(`الحملة: ${c.name}`, can('campaigns.write') ? h('button', { class: 'btn', type: 'button', onclick: () => campaignDialog(c) }, 'تعديل') : null);
+    main.append(h('div', { class: 'card' }, h('div', null, 'الحالة: ', h('span', { class: 'badge ' + c.status }, CSTAT[c.status])), c.objective ? h('p', null, c.objective) : null,
+      h('div', { class: 'small muted' }, `الفترة: ${c.starts_at ? c.starts_at.slice(0, 10) : '—'} ← ${c.ends_at ? c.ends_at.slice(0, 10) : '—'} · التكلفة: ${c.cost_amount ? money(c.cost_amount, c.currency) : 'غير مسجلة'}`),
+      h('div', null, 'الصفحات: ', c.pages.length ? c.pages.map((p, i) => [i ? '، ' : '', h('a', { href: `#/pages/${p.id}` }, p.internal_name || p.slug)]) : '—'),
+      c.products.length ? h('div', null, 'المنتجات: ', c.products.map(p => p.name_ar || p.slug).join('، ')) : null));
+    if (can('analytics.read')) {
+      const from = c.starts_at ? c.starts_at.slice(0, 10) : undefined;
+      const fun = await api('GET', '/analytics/funnel?' + new URLSearchParams({ campaign: c.id, ...(from ? { from } : {}) }));
+      main.append(h('h2', null, 'الأداء'), funnelBlock(fun), h('a', { class: 'btn sm', href: `#/analytics?campaign=${c.id}&by=page` }, 'تفاصيل حسب الصفحة'));
+    }
+  }
+
+  async function viewCustomers() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const list = await api('GET', '/customers?' + qs);
+    const main = shell('العملاء');
+    const q = h('input', { type: 'search', placeholder: 'اسم، شركة، بريد أو جوال', value: qs.get('q') || '' });
+    main.append(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); location.hash = '#/customers' + (q.value ? '?q=' + encodeURIComponent(q.value) : ''); } }, q, h('button', { class: 'btn', type: 'submit' }, 'بحث')),
+      h('p', { class: 'small muted' }, 'العملاء يُنشأون بتحويل عميل محتمل من صندوق العملاء المحتملين.'),
+      h('table', null, h('thead', null, h('tr', null, ['العميل', 'التواصل', 'الفرص', 'المسوق', 'أُضيف'].map(t => h('th', null, t)))),
+        h('tbody', null, list.items.length ? list.items.map(c => h('tr', null, h('td', null, h('a', { href: `#/customers/${c.id}` }, c.name), c.company_name ? h('div', { class: 'small muted' }, c.company_name) : null),
+          h('td', { class: 'small ltr' }, c.email || '', c.phone ? h('div', null, c.phone) : null), h('td', null, `${c.open_opportunities} مفتوحة / ${c.opportunities}`),
+          h('td', null, c.affiliate_name || '—'), h('td', { class: 'small' }, fmtDate(c.created_at)))) : h('tr', null, h('td', { colspan: 5, class: 'muted' }, 'لا يوجد عملاء.')))));
+  }
+  async function viewCustomer(id) {
+    dirtyCheck = null;
+    const c = await api('GET', `/customers/${id}`);
+    const main = shell(`العميل: ${c.name}`);
+    const out = h('div');
+    main.append(out, h('div', { class: 'card' }, c.company_name ? h('div', null, `الشركة: ${c.company_name}`) : null, h('div', { class: 'ltr' }, c.email || '', c.phone ? ` · ${c.phone}` : ''), h('div', { class: 'small muted' }, `أُضيف ${fmtDate(c.created_at)}`)),
+      h('h2', null, 'الفرص التجارية'),
+      h('table', null, h('thead', null, h('tr', null, ['الفرصة', 'الحالة', 'العميل المحتمل', 'الإحالة'].map(t => h('th', null, t)))),
+        h('tbody', null, c.opportunities.length ? c.opportunities.map(o => {
+          const st = h('select', { disabled: !can('customers.write') }, ['open', 'won', 'lost'].map(s => h('option', { value: s, selected: o.status === s }, T.status[s])));
+          st.addEventListener('change', () => act(() => api('POST', `/opportunities/${o.id}/status`, { status: st.value }), 'حُدّثت الحالة', out));
+          return h('tr', null, h('td', null, o.title || `#${o.id}`, o.interest ? h('div', { class: 'small muted' }, o.interest) : null), h('td', null, st),
+            h('td', null, o.lead_id ? h('a', { class: 'mono', href: `#/leads/${o.lead_id}` }, o.lead_ref) : '—'),
+            h('td', null, o.referral_id ? [badge(o.referral_status), ' ', o.affiliate_id ? h('a', { href: `#/affiliates/${o.affiliate_id}` }, o.affiliate_name) : null] : '—'));
+        }) : h('tr', null, h('td', { colspan: 4, class: 'muted' }, 'لا فرص.')))),
+      h('p', { class: 'small muted' }, 'ربح الفرصة أو خسارتها نتيجة مبيعات فقط. الإحالة تصبح ناجحة بتأكيد الدفعة، لا بتغيير حالة الفرصة.'),
+      c.payments ? [h('h2', null, 'المدفوعات'), h('table', null, h('tbody', null, c.payments.length ? c.payments.map(p => h('tr', null, h('td', null, h('a', { class: 'mono', href: `#/payments/${p.id}` }, p.ref)),
+        h('td', null, money(p.amount, p.currency)), h('td', null, badge(p.status)), h('td', { class: 'small' }, p.paid_at))) : h('tr', null, h('td', { class: 'muted' }, 'لا دفعات.'))))] : null,
+      h('h2', null, 'العملاء المحتملون'), h('ul', null, c.leads.map(l => h('li', null, h('a', { class: 'mono', href: `#/leads/${l.id}` }, l.ref_code), ' ', badge(l.status), ' ', T.source[l.source] || l.source, ' · ', fmtDate(l.created_at)))));
+  }
+
+  const EVT_AR = { 'lead.created': 'عميل محتمل جديد', 'referral.registered': 'إحالة جديدة', 'referral.successful': 'إحالة ناجحة', 'affiliate.registered': 'تسجيل مسوق', 'affiliate.approved': 'اعتماد مسوق',
+    'affiliate.reactivated': 'إعادة تفعيل مسوق', 'affiliate.suspended': 'إيقاف مسوق', 'affiliate.rejected': 'رفض مسوق', 'affiliate.closed': 'إغلاق حساب مسوق', 'payment.recorded': 'تسجيل دفعة',
+    'commission.created': 'إنشاء عمولة', 'payout.recorded': 'صرف عمولة', 'landing_page.published': 'نشر صفحة هبوط', 'campaign.activated': 'تفعيل حملة', 'campaign.expired': 'انتهاء حملة' };
+  function webhookDialog(ep, events) {
+    const name = h('input', { required: true, maxlength: 120, value: ep ? ep.name : '' }); const url = h('input', { required: true, type: 'url', class: 'ltr', placeholder: 'https://…', value: ep ? ep.url : '' });
+    const active = h('input', { type: 'checkbox', checked: ep ? ep.active : true }); const rotate = h('input', { type: 'checkbox' });
+    const boxes = events.map(e => ({ e, el: h('input', { type: 'checkbox', checked: ep ? ep.events.includes(e) : false }) }));
+    dialog(ep ? 'تعديل Webhook' : 'Webhook جديد', [h('label', { class: 'f' }, h('span', null, 'الاسم'), name), h('label', { class: 'f' }, h('span', null, 'رابط الاستقبال (https فقط)'), url),
+      h('fieldset', null, h('legend', null, 'الأحداث'), boxes.map(b => h('label', { class: 'check' }, b.el, h('span', null, `${EVT_AR[b.e] || b.e} `, h('span', { class: 'mono small' }, b.e))))),
+      h('label', { class: 'check' }, active, h('span', null, 'مفعّل')), ep ? h('label', { class: 'check' }, rotate, h('span', null, 'توليد مفتاح توقيع جديد')) : null],
+    async () => { const body = { name: name.value, url: url.value, active: active.checked, events: boxes.filter(b => b.el.checked).map(b => b.e), ...(rotate.checked ? { rotate_secret: true } : {}) };
+      const r = ep ? await api('PUT', `/integrations/webhooks/${ep.id}`, body) : await api('POST', '/integrations/webhooks', body);
+      if (r.secret) dialog('مفتاح التوقيع', [h('p', null, 'انسخ المفتاح الآن. لن يظهر مرة أخرى.'), h('div', { class: 'msg ok mono' }, r.secret), h('button', { class: 'btn sm', type: 'button', onclick: () => copy(r.secret) }, 'نسخ')], async () => true, 'تم');
+      route(); return r; });
+  }
+  async function viewIntegrations() {
+    dirtyCheck = null;
+    const list = await api('GET', '/integrations/webhooks');
+    const main = shell('التكاملات', h('button', { class: 'btn primary', type: 'button', onclick: () => webhookDialog(null, list.events) }, '+ Webhook'));
+    const out = h('div');
+    main.append(out, h('div', { class: 'card' }, h('h2', null, 'Webhooks الصادرة'),
+      h('p', { class: 'small muted' }, 'ترسل اللوحة كل حدث مختار إلى رابطك (CRM، Google Sheets عبر Zapier/Make، أنظمة داخلية) بعد حفظ العملية. كل طلب موقّع: X-NX-Signature: t=…,v1=HMAC-SHA256 للنص "t.body" بمفتاحك. الرسائل تحمل المعرّفات فقط بدون بيانات تواصل العميل، ومعرّف الحدث في X-NX-Delivery لمنع التكرار. الفشل يُعاد تلقائيا.'),
+      h('table', null, h('thead', null, h('tr', null, ['الاسم', 'الرابط', 'الأحداث', 'أُرسل / فشل', 'الحالة', ''].map(t => h('th', null, t)))),
+        h('tbody', null, list.items.length ? list.items.map(ep => h('tr', null, h('td', null, ep.name), h('td', { class: 'mono small' }, ep.url), h('td', { class: 'small' }, ep.events.map(e => EVT_AR[e] || e).join('، ')),
+          h('td', null, `${ep.sent} / ${ep.failed}`), h('td', null, badge(ep.active ? 'active' : 'suspended')),
+          h('td', { class: 'row' }, h('button', { class: 'btn sm', type: 'button', onclick: async () => { const r = await act(() => api('POST', `/integrations/webhooks/${ep.id}/test`), null, out);
+              if (r) toast(r.ok ? `وصل (HTTP ${r.response_code})` : `فشل: ${r.error}`, !r.ok); } }, 'اختبار'),
+            h('button', { class: 'btn sm', type: 'button', onclick: () => webhookDialog(ep, list.events) }, 'تعديل'),
+            h('button', { class: 'btn sm', type: 'button', onclick: async () => { const d = await act(() => api('GET', `/integrations/webhooks/${ep.id}/deliveries`), null, out); if (!d) return;
+              dialog(`آخر الإرسالات: ${ep.name}`, h('table', null, h('tbody', null, d.items.length ? d.items.map(x => h('tr', null, h('td', { class: 'mono small' }, x.event_type), h('td', null, badge(x.status === 'sent' ? 'confirmed' : x.status === 'failed' ? 'failed' : 'pending')),
+                h('td', { class: 'small' }, `${x.attempts} محاولة${x.response_code ? ` · HTTP ${x.response_code}` : ''}`), h('td', { class: 'small muted' }, x.last_error || fmtDate(x.sent_at)))) : h('tr', null, h('td', { class: 'muted' }, 'لا إرسالات بعد.')))), async () => true, 'إغلاق'); } }, 'السجل'),
+            h('button', { class: 'btn sm danger', type: 'button', onclick: () => { if (window.confirm('حذف هذا الـ Webhook؟')) act(async () => { const x = await api('DELETE', `/integrations/webhooks/${ep.id}`); route(); return x; }, 'حُذف', out); } }, 'حذف'))))
+          : h('tr', null, h('td', { colspan: 6, class: 'muted' }, 'لا يوجد Webhooks.'))))));
+    if (can('settings.manage')) main.appendChild(await pixelsCard());
+  }
+  const PIXELS = [['ga4', 'Google Analytics 4', 'G-XXXXXXXXXX'], ['gtm', 'Google Tag Manager', 'GTM-XXXXXXX'], ['meta', 'Meta Pixel', '1234567890'], ['tiktok', 'TikTok Pixel', 'CXXXXXXXXXXXX'],
+    ['snapchat', 'Snap Pixel', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'], ['x', 'X (Twitter) Pixel', 'o1234'], ['linkedin', 'LinkedIn Insight Tag', '1234567']];
+  async function pixelsCard() {
+    const px = await api('GET', '/settings/pixels'); const out = h('div');
+    const inputs = PIXELS.map(([k, label, ph]) => [k, h('input', { class: 'ltr', placeholder: ph, value: px[k] || '' }), label]);
+    return h('div', { class: 'card' }, h('h2', null, 'بكسلات التسويق في صفحات الهبوط'),
+      h('p', { class: 'small muted' }, 'تعمل فقط في صفحات /landing المنشورة، وبعد موافقة الزائر على ملفات تعريف الارتباط التسويقية (يظهر له شريط موافقة). عند إرسال نموذج يُرسل حدث Lead لكل بكسل مفعّل. اترك الحقل فارغا لتعطيله.'),
+      out, inputs.map(([, el, label]) => h('label', { class: 'f' }, h('span', null, label), el)),
+      h('button', { class: 'btn primary', type: 'button', onclick: () => act(() => api('PUT', '/settings/pixels', Object.fromEntries(inputs.map(([k, el]) => [k, el.value.trim()]))), 'حُفظت البكسلات', out) }, 'حفظ'));
   }
 
   route();

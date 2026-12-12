@@ -71,7 +71,7 @@ function sameOrigin(req) {
   return true;
 }
 
-const BEACON_TYPES = new Set(['page_view', 'cta_click', 'scroll_depth', 'outbound_click']);
+const BEACON_TYPES = new Set(['page_view', 'cta_click', 'scroll_depth', 'outbound_click', 'form_start']);
 router.post('/t/e', rateLimit({ windowMs: 60e3, max: 90, standardHeaders: true, legacyHeaders: false }), express.json({ limit: '4kb' }), async (req, res, next) => {
   try {
     res.set('Cache-Control', 'no-store');
@@ -83,7 +83,8 @@ router.post('/t/e', rateLimit({ windowMs: 60e3, max: 90, standardHeaders: true, 
     const pageId = Number.isInteger(b.page_id) ? b.page_id : null;
     const data = {};
     if (b.type === 'cta_click') { data.cta = String(b.cta || '').slice(0, 40); data.goal = String(b.goal || '').slice(0, 40); data.action = String(b.action || '').slice(0, 20); }
-    if (b.type === 'scroll_depth') data.depth = Math.min(Math.max(parseInt(b.depth, 10) || 0, 0), 100);
+    if (b.type === 'scroll_depth') { const d = parseInt(b.depth, 10); if (![25, 50, 75, 100].includes(d)) return res.status(400).end(); data.depth = d; }
+    if (b.type === 'form_start') data.form = String(b.form || '').replace(/[^a-z0-9-]/g, '').slice(0, 60);
     const pv = privacy(req);
     const out = await T.record({
       visitorId: pv.visitorId, optedOut: pv.optedOut, query: qs, path: String(b.path || '').slice(0, 300), referrer: b.referrer, ownHost: ownHost(),
@@ -111,7 +112,7 @@ async function landingTouch(req, res, pageId) {
   const c = req.cookies || {};
   const pv = { optedOut: c.nx_track === '0' || req.get('sec-gpc') === '1', visitorId: T.isUuid(c[VID]) ? c[VID] : null };
   const out = await T.record({
-    visitorId: pv.visitorId, optedOut: pv.optedOut, query: req.query, path: req.path, referrer: req.get('referer'), ownHost: ownHost(),
+    visitorId: pv.visitorId, optedOut: pv.optedOut, query: req.query, path: (req.baseUrl || '') + req.path, referrer: req.get('referer'), ownHost: ownHost(),
     pageId, ip: req.ip, ua: req.get('user-agent'), sessionUserId: (c.nx_hub || c.nx_aff) ? await sessionUserId(req) : null,
     navigation: isNavigation(req),
   });

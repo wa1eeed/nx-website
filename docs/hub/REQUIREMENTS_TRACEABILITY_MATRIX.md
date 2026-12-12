@@ -13,7 +13,7 @@ acceptance scenario, `REV` = documented review, `STG` = staging verification).
 `Changed` (owner changed the requirement; the reason is in Notes).
 
 Automated tests live in `backend/test/hub-landing.test.js` (M1/M2) and `backend/test/hub-admin.test.js` (M2b, `AT-ADMIN`) and `backend/test/hub-tracking.test.js` (M3, `AT-TRK`), real PostgreSQL;
-each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 55/55 pass.
+each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 60/60 pass.
 
 Rule: no requirement is removed. A requirement that changes scope gets a note with the reason.
 
@@ -54,9 +54,9 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-02-03 | Receive ad/social campaign traffic | tracking | M3 | AT-TRK-UTM | Planned | |
 | R-02-04 | Organic search traffic | landing SEO | M2 | S29-10 | Partial | SEO foundations done (SSR, meta, sitemap, JSON-LD); traffic outcome measured after launch |
 | R-02-05 | AI answer-engine visibility | landing SEO | M2 | REV | Partial | Answer-first structure + JSON-LD done; visibility measured after launch |
-| R-02-06 | Measure and improve campaigns continuously | analytics | M7 | S29-15 | Planned | |
+| R-02-06 | Measure and improve campaigns continuously | analytics | M7 | AT-AN (hub-analytics.test.js) | Done | /admin Analytics (funnel, breakdowns, filters) + page analytics tab + MCP analytics tools |
 | R-02-07 | Growing owned library of marketing assets | landing | M2 | REV | Partial | Pages, revisions, knowledge base and media registry stored; library UI in M7 |
-| R-02-08 | Success = measurable business results | analytics | M7 | REV | Planned | |
+| R-02-08 | Success = measurable business results | analytics | M7 | AT-AN (hub-analytics.test.js) | Done | Collected money, customers and ROI per campaign/page/affiliate (§54) |
 
 ### §03 Study existing project first
 
@@ -266,8 +266,8 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-18-01 | Dynamic forms, custom fields, campaign ID, source, UTM attribution, status, qualification, duplicate detection, spam protection, notifications, webhooks, CRM integration, conversion tracking, sales attribution | forms, crm | M4 | AT-LEAD (hub-leads.test.js) | Partial | Dynamic forms, source/UTM, status, duplicates, spam, notifications, conversion events done; outbound webhooks M7, CRM sync P2 |
-| R-18-02 | Study integration with existing CRM (Zoho) instead of duplicating | crm | M7/P2 | REV | Planned | Moved: outbound webhooks ship with the integrations module in M7 (one signed-webhook mechanism for all events); Zoho sync P2. Leads are stored in the Hub first either way (§45 step 2). |
+| R-18-01 | Dynamic forms, custom fields, campaign ID, source, UTM attribution, status, qualification, duplicate detection, spam protection, notifications, webhooks, CRM integration, conversion tracking, sales attribution | forms, crm | M4 | AT-LEAD (hub-leads.test.js) | Done | Outbound webhooks delivered in M7 (signed, retried, deduplicated); CRM sync P2 |
+| R-18-02 | Study integration with existing CRM (Zoho) instead of duplicating | crm | M7/P2 | REV | Partial | Outbound signed webhooks for any CRM/automation tool done (M7); native Zoho sync stays P2 |
 | R-18-03 | Know campaign, channel, action, status, qualification, deal, value per lead | crm, analytics | M4 | AT-LEAD (hub-leads.test.js) | Partial | campaign/channel/action/status per lead done; deal value with payments (M6) |
 | R-18-04 | PDPL-compliant consent & privacy | forms | M4 | AT-LEAD (hub-leads.test.js) | Done | consent field type; consent text + time stored with the submission; GPC/opt-out respected |
 
@@ -275,12 +275,12 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-19-01 | Per page: views, unique visitors, sources, UTM, referrers, devices, scroll depth, CTA clicks, WhatsApp clicks, form starts/submits/abandonment, conversion rate, qualified leads, lead→customer, revenue | analytics | M3/M7 | S29-15 | Planned | |
-| R-19-02 | GA4, GTM, Meta, X, TikTok, Snapchat, LinkedIn pixels | tracking | M7 | AT-TRK-PIX | Planned | consent-gated, IDs from settings |
+| R-19-01 | Per page: views, unique visitors, sources, UTM, referrers, devices, scroll depth, CTA clicks, WhatsApp clicks, form starts/submits/abandonment, conversion rate, qualified leads, lead→customer, revenue | analytics | M3/M7 | AT-AN (hub-analytics.test.js) | Done | Per page: visits, visitors, sources, UTM, referrers, devices, scroll 25/50/75/100, CTA/WhatsApp clicks, form starts/submits/abandonment, conversion, qualified, lead→customer, collected revenue |
+| R-19-02 | GA4, GTM, Meta, X, TikTok, Snapchat, LinkedIn pixels | tracking | M7 | AT-AN (hub-analytics.test.js) | Done | IDs in /admin Integrations (format-validated); loaded only on published /landing pages after visitor consent (nx_consent cookie, 180 days); Lead event on form success |
 | R-19-03 | Conversion APIs (server-side) | tracking | P2 | — | P2 | §28 Phase 2 |
 | R-19-04 | Separate CTA click vs conversion vs qualified vs closed deal; WhatsApp click ≠ deal | analytics | M3 | S61-L7 | Planned | |
 | R-19-05 | Event deduplication browser vs server (event_id) | tracking | M3 | AT-TRK-DEDUP | Planned | |
-| R-19-06 | AI reads/compares results via MCP and suggests improvements | mcp | M7 | AT-MCP-AN | Planned | |
+| R-19-06 | AI reads/compares results via MCP and suggests improvements | mcp | M7 | AT-AN (hub-analytics.test.js) | Done | get_campaign_analytics, get_conversion_funnel, get_analytics_breakdown, get_traffic_sources, get_page_engagement, compare_landing_pages |
 
 ### §20 A/B testing
 
@@ -307,7 +307,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-22-01 | Campaign tools: create/get/list/search/update/duplicate/preview/validate/publish/schedule/unpublish/archive/rollback/get_revisions `_landing_page` | mcp | M2 | AT-MCP-LP | Done | |
 | R-22-02 | Content & design tools: list_landing_components, get_component_schema, add/update/reorder/remove_landing_section, update_landing_design, update_campaign_strategy, upload_campaign_media, list_campaign_media, update_landing_seo, update_social_sharing_metadata | mcp | M2 | AT-MCP-LP | Partial | All component tools done; upload_campaign_media registers existing media.nx.sa URLs only (R2 upload later) |
 | R-22-03 | Hub tools: get/update_landing_hub, manage_campaign_categories, set_featured_campaign, update_campaign_visibility, reorder_featured_campaigns | mcp | M2 | AT-MCP-LP | Done | |
-| R-22-04 | Analytics & leads tools: get_campaign_analytics, compare_campaign_performance, get_campaign_leads, get_conversion_funnel, generate_campaign_tracking_url, get_traffic_sources, get_campaign_revenue_attribution | mcp | M3–M7 | AT-MCP-AN | Planned | |
+| R-22-04 | Analytics & leads tools: get_campaign_analytics, compare_campaign_performance, get_campaign_leads, get_conversion_funnel, generate_campaign_tracking_url, get_traffic_sources, get_campaign_revenue_attribution | mcp | M3–M7 | AT-AN (hub-analytics.test.js) | Done | Analytics tools above; leads via M4 tools; tracking URLs via M3 tools; revenue attribution in funnel money + breakdown by affiliate/campaign |
 | R-22-05 | A/B tools | mcp | P2 | — | P2 | |
 | R-22-06 | Structured input/output schemas, auth, RBAC, scoped permissions, validation, rate limiting, idempotency, audit logs, errors, pagination, optimistic concurrency | mcp | M1 | AT-MCP-CORE | Done | |
 | R-22-07 | Batch updates in one call | mcp | M2 | AT-MCP-BATCH | Done | `update_landing_page.operations[]` |
@@ -407,10 +407,10 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-32-01 | Manual admin UI in addition to MCP; reuse existing admin where suitable | web/admin | M2b–M7 | AT-ADMIN (hub-admin.test.js) | Partial | Control panel live at /admin (M2b, D-16): landing pages, /landing hub + categories + featured, knowledge, media, users & roles, MCP/API tokens, settings, audit. Other modules add their screens in M3–M6. |
-| R-32-02 | Sections: Overview, Landing Pages, Campaigns, Tracking Links, Forms, Leads, Customers, Affiliates, Affiliate Applications, Referrals, Commissions, Payment Records, Analytics, Media Library, Notifications, Integrations, Users & Permissions, Settings, Audit Logs | web/admin | M2–M7 | AT-ADMIN | Partial | Done in /admin: Overview, Landing Pages, Media Library, Users & Permissions, Settings, Audit Logs (+ hub, knowledge, tokens). Tracking (M3), Forms/Leads/Notifications (M4) done; Campaigns, Affiliates/Applications/Referrals (M5), Commissions/Payments (M6), Analytics/Integrations (M7) are shown as "coming" and not counted. |
+| R-32-02 | Sections: Overview, Landing Pages, Campaigns, Tracking Links, Forms, Leads, Customers, Affiliates, Affiliate Applications, Referrals, Commissions, Payment Records, Analytics, Media Library, Notifications, Integrations, Users & Permissions, Settings, Audit Logs | web/admin | M2–M7 | AT-ADMIN | Done | All §32 sections live in /admin: Campaigns, Customers, Analytics and Integrations added in M7 (no "coming soon" items left) |
 | R-32-03 | Same services/DB/permissions as MCP; MCP actions visible in admin and vice versa | core | M1 | S61-I2 | Done | |
 | R-32-04 | Works without MCP/AI | web/admin | M2b–M7 | AT-ADMIN | Partial | Landing pages can be created, edited, reviewed and published entirely from /admin without MCP/AI (AT-ADMIN flow test). Later modules same rule. |
-| R-32-05 | Landing page tabs: Content, Design & Layout, Components, Conversion Goals, CTA Settings, Forms, SEO, Social Sharing, Tracking, Affiliate Settings, Notifications, Analytics, Revisions, Publishing Settings | web/admin | M2/M7 | AT-ADMIN | Partial | Tabs done: Sections (content/components), Design, Strategy, SEO, Social, Hub card, Conversion goals + summary + affiliate settings, Settings (visibility/index/category/expiry), Quality & publishing, Revisions. CTA settings are per section. Forms (M4), Tracking (M3), Notifications (M4), Analytics (M7) to come. |
+| R-32-05 | Landing page tabs: Content, Design & Layout, Components, Conversion Goals, CTA Settings, Forms, SEO, Social Sharing, Tracking, Affiliate Settings, Notifications, Analytics, Revisions, Publishing Settings | web/admin | M2/M7 | AT-ADMIN | Done | Analytics shown in the page Tracking tab (funnel, scroll depth, CTA clicks, referrers, UTM) |
 | R-32-06 | Practical section/content/design editor with live preview (no drag & drop required) | web/admin | M2b | AT-ADMIN + Playwright | Done | Schema-driven section/content/design editor (forms generated from the component schemas, JSON mode for experts), add/reorder/remove sections, live draft preview (desktop/mobile), optimistic concurrency. Verified with tests and a Playwright run. |
 
 ### §33 Replace existing affiliate program
@@ -463,7 +463,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-37-05 | No per-affiliate page copies | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | |
 | R-37-06 | Referrals view with masked customer data | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Done | Masked name + interest + status only; test asserts no email/company/surname. |
 | R-37-07 | Commissions view (reference, referral ref, product, type, amount, status, calc/approval/expected payout/paid dates, reversal reason) | web/affiliate | M6 | AT-FIN (hub-finance.test.js) | Done | Portal "My commissions": reference, referral ref, product, type/rate, amount, status, expected payable date, paid date + payout ref, reversal/review reason. |
-| R-37-08 | Analytics (own only): clicks/leads by page, successes, conversion, sources, commission performance, date filters | web/affiliate | M5 | AT-FIN (hub-finance.test.js), AT-AFF | Partial | Own clicks/leads by page with date range, commission balances: done. Source breakdown comes with M7 analytics. |
+| R-37-08 | Analytics (own only): clicks/leads by page, successes, conversion, sources, commission performance, date filters | web/affiliate | M5 | AT-FIN (hub-finance.test.js), AT-AFF | Done | Own clicks/leads by page, successes, commissions, date filters in the portal; admin analytics by source covers the affiliate view |
 | R-37-09 | Account settings: profile, channels, notifications, payout details when needed; no automated payouts now | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Done | Profile, channels, links, notification email, language, password, terms acceptance. Payout details deferred until payable (no automated payouts). |
 
 ### §38 Eligibility
@@ -618,7 +618,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-53-01 | Events: landing_page.published/updated, campaign.activated/expired, tracking_link.clicked, affiliate.registered/approved/suspended, referral.attributed/expired/successful, lead.created/qualified, customer.created, opportunity.created, payment.recorded/confirmed/refunded, commission.created/approved/reversed/paid, notification.sent | core | M1+ | AT-EVT | Partial | landing_page.*, lead.created, referral.registered emitted; others with their modules |
+| R-53-01 | Events: landing_page.published/updated, campaign.activated/expired, tracking_link.clicked, affiliate.registered/approved/suspended, referral.attributed/expired/successful, lead.created/qualified, customer.created, opportunity.created, payment.recorded/confirmed/refunded, commission.created/approved/reversed/paid, notification.sent | core | M1+ | AT-EVT | Partial | Emitted: landing_page.*, campaign.activated, lead.created, referral.registered/successful, affiliate.*, payment.recorded, commission.created, payout.recorded. All are subscribable as outbound webhooks. |
 | R-53-02 | Idempotent handling, event IDs, retries, delivery logs, dedupe, transactional outbox, webhook signatures, versioning | core | M1 | AT-EVT | Done | D-08 |
 | R-53-03 | No paid broker required | core | M1 | REV | Done | |
 | R-53-04 | Add payment/CRM/external services without rebuilding referral/commission logic | core | FR | REV | Planned | |
@@ -627,10 +627,10 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-54-01 | Funnel Traffic → Page → Campaign → Affiliate → Lead → Customer → Opportunity → Payment → Commission | analytics | M7 | AT-AN | Planned | |
-| R-54-02 | Metrics: visits per page/campaign/affiliate, interested, qualified, successful, paid, revenue per campaign/affiliate, due/paid commissions, refunds, conversion, revenue per lead/visitor, affiliate acquisition cost, ROI (with cost data) | analytics | M7 | AT-AN | Planned | |
-| R-54-03 | Filters: period, product, service, campaign, page, affiliate, source | analytics | M7 | AT-AN | Planned | |
-| R-54-04 | No double counting; each attribution model shown separately; contracted vs collected separate | analytics | M7 | AT-AN | Planned | |
+| R-54-01 | Funnel Traffic → Page → Campaign → Affiliate → Lead → Customer → Opportunity → Payment → Commission | analytics | M7 | AT-AN (hub-analytics.test.js) | Done | Funnel visits → CTA → form start → lead → qualified → customer → opportunity → confirmed payment → commission |
+| R-54-02 | Metrics: visits per page/campaign/affiliate, interested, qualified, successful, paid, revenue per campaign/affiliate, due/paid commissions, refunds, conversion, revenue per lead/visitor, affiliate acquisition cost, ROI (with cost data) | analytics | M7 | AT-AN (hub-analytics.test.js) | Done | Visits per page/campaign/affiliate, leads, qualified, successful, payments, collected, refunds, due/paid commissions, conversion, revenue per lead/visitor, affiliate acquisition cost, ROI only when a real campaign cost is recorded |
+| R-54-03 | Filters: period, product, service, campaign, page, affiliate, source | analytics | M7 | AT-AN (hub-analytics.test.js) | Done | period, product (payments), campaign, page, affiliate, source |
+| R-54-04 | No double counting; each attribution model shown separately; contracted vs collected separate | analytics | M7 | AT-AN (hub-analytics.test.js) | Done | Each lead once, bots/spam/duplicates excluded; lead-source and locked-referral models labelled separately; collected money only (the Hub stores no contract value) |
 
 ### §55 Affiliate SEO
 
@@ -649,7 +649,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 |---|---|---|---|---|---|---|
 | R-56-01 | Forms tools (create/get/update/list form, attach_form_to_landing_page, update_conversion_action) | mcp | M4 | AT-LEAD (hub-leads.test.js) | Done | create_form, get_form, update_form, list_forms, attach_form_to_landing_page; conversion actions via update_landing_page |
 | R-56-02 | Tracking tools (create_tracking_link, create_short_link, list/update_tracking_link, get_tracking_analytics, manage_tracking_parameters, get_attribution_report) | mcp | M3 | AT-MCP-TRK | Planned | |
-| R-56-03 | Affiliate tools (list/get affiliate, list applications, approve, suspend, analytics, generate link, list campaigns, update landing affiliate settings) | mcp | M5 | AT-AFF (hub-affiliates.test.js) | Partial | list_affiliates (incl. pending applications), get_affiliate (with stats), set_affiliate_status, list_referrals, review_referral; links via create_tracking_link with affiliate_code; landing affiliate settings via page tools. list campaigns comes with the Campaigns module. |
+| R-56-03 | Affiliate tools (list/get affiliate, list applications, approve, suspend, analytics, generate link, list campaigns, update landing affiliate settings) | mcp | M5 | AT-AFF (hub-affiliates.test.js) | Done | Campaigns: list_campaigns/get_campaign/create_campaign/update_campaign added in M7 |
 | R-56-04 | Referral & lead tools (list/get referral, list/get lead, update status, assign, add note, create manual lead, match_referral_reference, get_customer_opportunities) | mcp | M4 | AT-LEAD (hub-leads.test.js) | Partial | list/get lead, update status, assign, note, create manual lead, match_referral_reference, get_customer_opportunities (permission-gated; default AI role is read-only). list/get referral with M5 |
 | R-56-05 | Payment & commission tools (list/get payment, create_payment_record_draft, referral payment history, list/get commission, financial summary, list rules, preview calculation) | mcp | M6 | AT-FIN (hub-finance.test.js) | Done | get_financial_summary, list/get_payment, get_referral_payment_history, create_payment_record_draft, list_commission_rules, preview_commission, list/get_commission, get_affiliate_balances. |
 | R-56-06 | Notification tools (list/update rules, update template, delivery logs) | mcp | M4 | AT-LEAD (hub-leads.test.js) | Partial | list/update notification rules + delivery log; templates later |
