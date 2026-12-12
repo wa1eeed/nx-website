@@ -100,11 +100,11 @@ test('users: create, roles, status, self-protection, audit', async () => {
   assert.equal((await req('GET', '/api/hub/users', { cookie: editorCookie })).status, 403);
   const c = await req('POST', '/api/hub/users', { cookie: adminCookie, body: { email: 'sales@nx.test', full_name: 'Sales', password: 'short', roles: ['sales_agent'] } });
   assert.equal(c.status, 400);
-  const ok = await req('POST', '/api/hub/users', { cookie: adminCookie, body: { email: 'sales@nx.test', full_name: 'Sales', password: 'sales-pass-123', roles: ['sales_agent'] } });
+  const ok = await req('POST', '/api/hub/users', { cookie: adminCookie, body: { email: 'sales@nx.test', full_name: 'Sales', password: 'Tiger-lily-4821', roles: ['sales_agent'] } });
   assert.equal(ok.status, 200, ok.text);
-  assert.equal((await req('POST', '/api/hub/users', { cookie: adminCookie, body: { email: 'sales@nx.test', full_name: 'X', password: 'sales-pass-123' } })).status, 409);
-  assert.equal((await req('POST', '/api/hub/users', { cookie: adminCookie, body: { email: 'y@test', full_name: 'Y', password: 'sales-pass-123', roles: ['god'] } })).status, 400);
-  const salesCookie = await login('sales@nx.test', 'sales-pass-123');
+  assert.equal((await req('POST', '/api/hub/users', { cookie: adminCookie, body: { email: 'sales@nx.test', full_name: 'X', password: 'Tiger-lily-4821' } })).status, 409);
+  assert.equal((await req('POST', '/api/hub/users', { cookie: adminCookie, body: { email: 'y@test', full_name: 'Y', password: 'Tiger-lily-4821', roles: ['god'] } })).status, 400);
+  const salesCookie = await login('sales@nx.test', 'Tiger-lily-4821');
   const up = await req('PATCH', `/api/hub/users/${ok.json.id}`, { cookie: adminCookie, body: { roles: ['marketing_editor'], status: 'suspended' } });
   assert.equal(up.status, 200, up.text); assert.deepEqual(up.json.roles, ['marketing_editor']);
   assert.equal((await req('GET', '/api/hub/auth/me', { cookie: salesCookie })).status, 401, 'suspending a user ends their sessions');

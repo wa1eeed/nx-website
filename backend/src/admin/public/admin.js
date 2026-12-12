@@ -56,7 +56,7 @@
   const SVGNS = 'http://www.w3.org/2000/svg';
   function icon(name, cls) {
     const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'icon ' + (cls || '')); s.setAttribute('aria-hidden', 'true');
-    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', `/admin/_a/vendor/icons.svg?v=3#${name}`); s.appendChild(u); return s;
+    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', `/admin/_a/vendor/icons.svg?v=4#${name}`); s.appendChild(u); return s;
   }
   // Saudi riyal: the official SAMA symbol (vendor sprite #riyal), never the letters "SAR".
   const sar = () => icon('riyal', 'sar');
@@ -265,7 +265,8 @@
       ['commission-rules', 'قواعد العمولة', 'percentage', 'commissions.read', 'كيف تُحتسب عمولة المسوقين']]],
     ['التتبع والربط', [['tracking', 'التتبع والإسناد', 'route', 'tracking.read', 'مدة الإسناد ومعاملات التتبع'],
       ['integrations', 'التكاملات والبكسلات', 'plug', 'integrations.manage', 'Webhooks وبكسلات الإعلانات']]],
-    ['الفريق', [['users', 'المستخدمون والأدوار', 'shield-lock', 'users.manage', 'الحسابات والصلاحيات']]],
+    ['الفريق والأمان', [['users', 'المستخدمون والأدوار', 'users', 'users.manage', 'الحسابات والصلاحيات'],
+      ['security', 'سياسة الأمان', 'shield-lock', 'settings.manage', 'التحقق بخطوتين، مهلة الجلسة، قفل الحساب']]],
   ];
   const settingsAllowed = () => SETTINGS.flatMap(([, it]) => it).filter(x => can(x[3]));
   const allowed = (p) => !p || (p === '*settings' ? settingsAllowed().length > 0 : can(p));
@@ -295,6 +296,7 @@
     const menu = h('details', { class: 'tb-user' }, h('summary', { 'aria-label': 'الحساب' }, h('span', { class: 'avatar avatar-sm' }, initials(S.me.name || S.me.email)),
       h('span', { class: 'tb-user-t' }, h('b', null, S.me.name || S.me.email), h('small', null, roles)), icon('chevron-down', 'tb-caret')),
       h('div', { class: 'tb-menu' }, h('div', { class: 'tb-menu-h' }, h('b', null, S.me.name || ''), h('small', { class: 'mono' }, S.me.email)),
+        h('a', { href: '#/account' }, icon('shield-lock'), 'حسابي والأمان'),
         settingsAllowed().length ? h('a', { href: '#/settings' }, icon('settings'), 'الإعدادات') : null,
         h('a', { href: '#/notifications' }, icon('bell'), 'الإشعارات'),
         h('button', { type: 'button', onclick: logout }, icon('logout'), 'تسجيل الخروج')));
@@ -359,6 +361,7 @@
     const form = h('form', { class: 'login', onsubmit: async (e) => {
       e.preventDefault();
       const r = await act(() => api('POST', '/auth/login', { email: email.value, password: pw.value }), null, err);
+      if (r && r.mfa_required) return renderMfaStep();
       if (r) { S.me = r.user; route(); }
     } }, h('h1', null, 'تسجيل الدخول'), h('p', { class: 'text-secondary' }, 'لوحة تحكم NX Business Hub'), err,
       h('label', { class: 'f' }, h('span', null, 'البريد الإلكتروني'), email),
@@ -369,9 +372,25 @@
     document.title = 'تسجيل الدخول · لوحة تحكم NX';
     email.focus();
   }
+  function renderMfaStep() {
+    const err = h('div');
+    const code = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', required: true, maxlength: 11, class: 'ltr code-input', placeholder: '123456' });
+    const form = h('form', { class: 'login', onsubmit: async (e) => {
+      e.preventDefault();
+      const r = await act(() => api('POST', '/auth/mfa', { code: code.value.trim() }), null, err);
+      if (r) { S.me = r.user; route(); } else if (err.textContent && /again|مجدد/i.test(err.textContent)) setTimeout(renderLogin, 1500);
+    } }, h('h1', null, 'التحقق بخطوتين'), h('p', { class: 'text-secondary' }, 'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة في جوالك. إذا فقدت جوالك، أدخل أحد رموز الاسترداد.'), err,
+      h('label', { class: 'f' }, h('span', null, 'رمز التحقق'), code),
+      h('button', { class: 'btn primary w-100', type: 'submit' }, icon('shield-lock'), 'تحقق'),
+      h('button', { class: 'btn w-100 mt-2', type: 'button', onclick: renderLogin }, 'رجوع'));
+    clear($app).appendChild(h('div', { class: 'login-wrap' }, h('div', { class: 'login-side' }, h('img', { src: '/assets/images/logo.png', alt: 'NX Solutions' }),
+      h('h2', null, 'مركز أعمال NX'), h('p', null, 'حماية إضافية لحسابك: كلمة المرور وحدها لا تكفي للدخول.')), h('div', { class: 'login-main' }, form)));
+    document.title = 'التحقق بخطوتين · لوحة تحكم NX';
+    code.focus();
+  }
 
   const ROUTES = [
-    [/^#\/?$/, viewOverview], [/^#\/pages$/, viewPages], [/^#\/pages\/(\d+)$/, viewPage], [/^#\/hub$/, viewHub],
+    [/^#\/?$/, viewOverview], [/^#\/account$/, viewAccount], [/^#\/pages$/, viewPages], [/^#\/pages\/(\d+)$/, viewPage], [/^#\/hub$/, viewHub],
     [/^#\/knowledge$/, viewKnowledge], [/^#\/media$/, viewMedia], 
     [/^#\/settings(?:\/([a-z-]+))?$/, viewSettings], [/^#\/audit$/, viewAudit], [/^#\/links$/, viewLinks], [/^#\/links\/(\d+)$/, viewLink], 
     [/^#\/affiliates$/, viewAffiliates], [/^#\/affiliates\/(\d+)$/, viewAffiliate], [/^#\/referrals$/, viewReferrals], [/^#\/affiliate-program$/, viewProgram],
@@ -387,6 +406,7 @@
     }
     S.frame = null;
     let hash = (location.hash || '#/').split('?')[0];
+    if (S.me.mfa && S.me.mfa.enrol_required && hash !== '#/account') { location.replace('#/account'); return; }
     const LEGACY = { '#/users': 'users', '#/tokens': 'tokens', '#/tracking': 'tracking', '#/commission-rules': 'commission-rules', '#/integrations': 'integrations' };
     const tab = hash === '#/settings' && new URLSearchParams(location.hash.split('?')[1] || '').get('tab');
     if (LEGACY[hash] || tab) { location.replace(`#/settings/${LEGACY[hash] || tab}`); return; }
@@ -993,8 +1013,12 @@
     main.appendChild(h('table', null, h('thead', null, h('tr', null, ['المستخدم', 'الأدوار', 'الحالة', 'أُنشئ', ''].map(t => h('th', null, t)))),
       h('tbody', null, list.items.map(u => h('tr', null, h('td', null, u.full_name, h('div', { class: 'mono' }, u.email), u.is_system ? h('span', { class: 'badge' }, 'حساب نظام') : null),
         h('td', null, u.roles.map(r => h('span', { class: 'badge' }, r)).reduce((a, b) => (a.length ? [...a, ' ', b] : [b]), [])),
-        h('td', null, badge(u.status)), h('td', { class: 'small' }, fmtDate(u.created_at)),
-        h('td', null, h('button', { class: 'btn sm', type: 'button', onclick: () => userDialog(u) }, 'تعديل')))))));
+        h('td', null, badge(u.status), ' ', u.mfa_enabled ? h('span', { class: 'badge bg-green-lt', title: 'التحقق بخطوتين مفعّل' }, icon('shield-check'), '2FA') : (u.is_system ? null : h('span', { class: 'badge bg-yellow-lt', title: 'التحقق بخطوتين غير مفعّل' }, 'بدون 2FA')),
+          u.locked_until && new Date(u.locked_until) > new Date() ? h('span', { class: 'badge bg-red-lt' }, icon('lock'), 'مقفل مؤقتاً') : null),
+        h('td', { class: 'small' }, fmtDate(u.created_at)),
+        h('td', null, h('div', { class: 'nx-row' }, h('button', { class: 'btn sm', type: 'button', onclick: () => userDialog(u) }, 'تعديل'),
+          u.locked_until && new Date(u.locked_until) > new Date() ? h('button', { class: 'btn sm', type: 'button', onclick: async () => { if (await act(() => api('POST', `/users/${u.id}/unlock`), 'فُتح الحساب')) viewUsers(); } }, 'فتح القفل') : null,
+          u.mfa_enabled && String(u.id) !== String(S.me.id) ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`إعادة ضبط التحقق بخطوتين لـ ${u.email}؟ سيُطلب منه تفعيله من جديد وتنتهي جلساته.`) && await act(() => api('POST', `/users/${u.id}/reset-2fa`), 'أُعيد الضبط')) viewUsers(); } }, 'إعادة ضبط 2FA') : null)))))));
     main.appendChild(h('h2', null, 'الأدوار وصلاحياتها'));
     main.appendChild(h('table', null, h('tbody', null, roles.items.map(r => h('tr', null, h('td', null, h('strong', null, r.name), h('div', { class: 'mono' }, r.key)), h('td', { class: 'small' }, (r.permissions || []).join('، ')))))));
     function userDialog(u) {
@@ -1005,7 +1029,7 @@
       if (u) status.value = ['active', 'suspended', 'closed'].includes(u.status) ? u.status : 'active';
       const checks = roles.items.map(r => { const cb = h('input', { type: 'checkbox', value: r.key, checked: u ? u.roles.includes(r.key) : false }); return [cb, h('label', { class: 'check' }, cb, h('span', null, `${r.name} (${r.key})`))]; });
       dialog(u ? 'تعديل مستخدم' : 'مستخدم جديد', [h('label', { class: 'f' }, h('span', null, 'الاسم'), name), h('label', { class: 'f' }, h('span', null, 'البريد'), email),
-        h('label', { class: 'f' }, h('span', null, 'كلمة المرور (10 أحرف على الأقل)'), pw), u ? h('label', { class: 'f' }, h('span', null, 'الحالة'), status) : null,
+        h('label', { class: 'f' }, h('span', null, 'كلمة المرور (10 أحرف على الأقل، ليست شائعة)'), pw), u ? h('label', { class: 'f' }, h('span', null, 'الحالة'), status) : null,
         h('fieldset', null, h('legend', null, 'الأدوار'), checks.map(c => c[1]))],
       async () => {
         const rolesSel = checks.filter(c => c[0].checked).map(c => c[0].value);
@@ -1209,9 +1233,92 @@
     if (!key || sec[0] !== key) { location.replace(`#/settings/${sec[0]}`); return; }
     S.frame = sec[0];
     const inline = (fn) => async () => { const m = shell(sec[1]); await fn(m); };
-    const fns = { general: inline(settingsGeneral), claude: inline(settingsClaude), payments: inline(settingsPayments), leads: inline(settingsLeads), notifications: inline(settingsNotifications), email: inline(settingsEmail), storage: inline(settingsStorage),
+    const fns = { general: inline(settingsGeneral), claude: inline(settingsClaude), payments: inline(settingsPayments), leads: inline(settingsLeads), notifications: inline(settingsNotifications), email: inline(settingsEmail), storage: inline(settingsStorage), security: inline(settingsSecurity),
       tokens: viewTokens, users: viewUsers, tracking: viewTracking, 'commission-rules': viewRules, integrations: viewIntegrations };
     await fns[sec[0]]();
+  }
+  async function settingsSecurity(main) {
+    const s = await api('GET', '/settings/security'); const p = s.policy; const out = h('div');
+    const req2 = h('input', { type: 'checkbox', checked: p.require_2fa_admin });
+    const idle = h('input', { type: 'number', min: s.limits.idle_minutes[0], max: s.limits.idle_minutes[1], value: p.idle_minutes, class: 'ltr' });
+    const after = h('input', { type: 'number', min: s.limits.lock_after[0], max: s.limits.lock_after[1], value: p.lock_after, class: 'ltr' });
+    const mins = h('input', { type: 'number', min: s.limits.lock_minutes[0], max: s.limits.lock_minutes[1], value: p.lock_minutes, class: 'ltr' });
+    main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault();
+      if (await act(() => api('PUT', '/settings/security', { require_2fa_admin: req2.checked, idle_minutes: idle.value, lock_after: after.value, lock_minutes: mins.value }), 'حُفظت سياسة الأمان', out)) route(); } },
+      h('h2', null, 'الضوابط'), out,
+      h('label', { class: 'check' }, req2, h('span', null, h('b', null, 'إلزام كل مستخدمي اللوحة بالتحقق بخطوتين'), h('div', { class: 'small text-secondary' }, 'من لم يفعّله يُحوَّل إلى صفحة التفعيل ولا يصل لأي شيء آخر حتى يفعّله. فعّله لحسابك أولاً.'))),
+      h('div', { class: 'nx-grid2' }, fld('مهلة الخمول (بالدقائق)', idle, `تنتهي الجلسة بعد هذه المدة بلا نشاط. الافتراضي ${s.defaults.idle_minutes} (12 ساعة). الحد الأقصى المطلق للجلسة 14 يوماً.`),
+        h('div')),
+      h('div', { class: 'nx-grid2' }, fld('قفل الحساب بعد محاولات فاشلة', after, `الافتراضي ${s.defaults.lock_after}`), fld('مدة القفل الأولى (بالدقائق)', mins, `الافتراضي ${s.defaults.lock_minutes}. تتضاعف مع كل قفل تالٍ حتى 24 ساعة.`)),
+      h('button', { class: 'btn primary', type: 'submit' }, 'حفظ')));
+    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'حمايات تعمل دائماً'),
+      h('ul', { class: 'small mb-0' }, ['كلمات المرور مخزنة بخوارزمية bcrypt بكلفة 12، وتُرفض الكلمات الشائعة أو القصيرة.', 'الجلسة في كوكي محمي من السكربتات ومن الطلبات الخارجية، ويُخزَّن رمزها كبصمة SHA-256 فقط.',
+        'حد لمحاولات الدخول لكل عنوان IP، وقفل مؤقت لكل حساب، وكل محاولة دخول ناجحة أو فاشلة في سجل التدقيق.', 'مفاتيح الدفع والبريد والتخزين ومفتاح Claude مشفّرة بـ AES-256-GCM ولا تُعرض كاملة أبداً.',
+        'سياسة أمان محتوى صارمة، ومنع عرض اللوحة داخل إطارات، وعدم تخزين ردود الـ API في أي ذاكرة مؤقتة.', 'التحقق من مصدر كل طلب تعديل، وفحص ملفات SVG المرفوعة من أي سكربت.'].map(t => h('li', null, ...bidiText(t))))));
+  }
+  /** Wraps Latin runs in <bdi> so mixed Arabic/English sentences keep their order. */
+  const bidiText = (t) => String(t).split(/([A-Za-z][A-Za-z0-9 .\/-]*[A-Za-z0-9])/).map((x, i) => (i % 2 ? h('bdi', null, x) : x));
+  async function viewAccount() {
+    dirtyCheck = null;
+    const d = await api('GET', '/account/security'); const m = d.mfa;
+    const enrol = S.me.mfa && S.me.mfa.enrol_required;
+    const main = shell('حسابي والأمان', null);
+    if (enrol) main.appendChild(h('div', { class: 'msg notice' }, h('b', null, 'مطلوب تفعيل التحقق بخطوتين. '), 'سياسة الأمان تلزم كل مستخدمي اللوحة به. فعّله بالأسفل لتصل إلى بقية اللوحة.'));
+    // two-factor
+    const mfaOut = h('div');
+    const mfaCard = h('div', { class: 'card' }, h('div', { class: 'nx-row' }, h('h2', null, 'التحقق بخطوتين (2FA)'), h('span', { class: 'spacer' }), badge(m.enabled ? 'active' : 'suspended')), mfaOut);
+    if (m.enabled) {
+      const pw = h('input', { type: 'password', autocomplete: 'current-password' }); const code = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, class: 'ltr', placeholder: '123456' });
+      mfaCard.append(h('p', { class: 'small text-secondary' }, `مفعّل منذ ${fmtDate(m.enabled_at)}. رموز الاسترداد المتبقية: ${m.recovery_codes_left} من 10.`),
+        h('div', { class: 'nx-grid2' }, fld('كلمة المرور', pw), fld('رمز من التطبيق', code)),
+        h('div', { class: 'nx-row' },
+          h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/account/2fa/recovery-codes', { password: pw.value, code: code.value }), null, mfaOut); if (r) showCodes(r.recovery_codes); } }, 'رموز استرداد جديدة'),
+          m.required ? null : h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('إيقاف التحقق بخطوتين يضعف حماية حسابك. متأكد؟') && await act(() => api('POST', '/account/2fa/disable', { password: pw.value, code: code.value }), 'أُوقف التحقق بخطوتين', mfaOut)) route(); } }, 'إيقاف')));
+    } else {
+      mfaCard.append(h('p', { class: 'small text-secondary' }, 'يحمي حسابك حتى لو تسرّبت كلمة المرور: يُطلب رمز من تطبيق مصادقة (Google Authenticator، Microsoft Authenticator، 1Password…) عند كل دخول.'),
+        h('button', { class: 'btn primary', type: 'button', onclick: startSetup }, icon('shield-lock'), 'تفعيل التحقق بخطوتين'));
+    }
+    main.appendChild(mfaCard);
+    async function startSetup() {
+      const r = await act(() => api('POST', '/account/2fa/setup'), null, mfaOut); if (!r) return;
+      const code = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, required: true, class: 'ltr code-input', placeholder: '123456' });
+      dialog('تفعيل التحقق بخطوتين', [h('ol', { class: 'steps small' }, h('li', null, 'افتح تطبيق المصادقة في جوالك وامسح الرمز.'), h('li', null, 'أدخل الرمز المكوّن من 6 أرقام الذي يظهر في التطبيق.')),
+        h('div', { class: 'qr-box' }, h('img', { src: r.qr, alt: 'رمز QR لإضافة الحساب إلى تطبيق المصادقة', width: 220, height: 220 })),
+        h('details', { class: 'small' }, h('summary', null, 'لا تستطيع المسح؟ أدخل المفتاح يدوياً'), h('code', { class: 'ltr d-block mt-2 user-select-all' }, r.secret.replace(/(.{4})/g, '$1 ').trim())),
+        fld('رمز التحقق', code)],
+        async () => { const x = await api('POST', '/account/2fa/enable', { code: code.value.trim() }); S.me = (await api('GET', '/auth/me')).user; setTimeout(() => showCodes(x.recovery_codes, true), 50); return x; }, 'تفعيل');
+    }
+    function showCodes(codes, first) {
+      const txt = codes.join('\n');
+      dialog(first ? 'تم التفعيل: احفظ رموز الاسترداد' : 'رموز الاسترداد الجديدة', [h('div', { class: 'msg notice' }, 'كل رمز يُستخدم مرة واحدة للدخول إذا فقدت جوالك. احفظها في مكان آمن الآن: لن تظهر مرة أخرى. الرموز القديمة لم تعد تعمل.'),
+        h('pre', { class: 'codes ltr user-select-all' }, txt), h('button', { class: 'btn', type: 'button', onclick: () => copy(txt) }, icon('copy'), 'نسخ')], async () => { route(); return {}; }, 'حفظتها');
+    }
+    // password
+    const pOut = h('div');
+    const cur = h('input', { type: 'password', autocomplete: 'current-password', required: true });
+    const nw = h('input', { type: 'password', autocomplete: 'new-password', minlength: 10, required: true });
+    const nw2 = h('input', { type: 'password', autocomplete: 'new-password', minlength: 10, required: true });
+    main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault();
+      if (nw.value !== nw2.value) { clear(pOut).appendChild(h('div', { class: 'msg err' }, 'كلمتا المرور غير متطابقتين')); return; }
+      const r = await act(() => api('PUT', '/account/password', { current_password: cur.value, new_password: nw.value }), null, pOut);
+      if (r) { toast(`تغيّرت كلمة المرور${r.other_sessions_ended ? ` وأُنهيت ${r.other_sessions_ended} جلسة أخرى` : ''}`); route(); } } },
+      h('h2', null, 'كلمة المرور'), pOut, fld('كلمة المرور الحالية', cur),
+      h('div', { class: 'nx-grid2' }, fld('الجديدة', nw, '10 أحرف على الأقل، ليست شائعة، ولا تحتوي اسم بريدك'), fld('تأكيد الجديدة', nw2)),
+      h('button', { class: 'btn primary', type: 'submit' }, 'تغيير كلمة المرور')));
+    // sessions
+    const others = d.sessions.filter(x => !x.current).length;
+    main.appendChild(h('div', { class: 'card raw' }, h('div', { class: 'card-header' }, h('h2', { class: 'card-title' }, 'الجلسات النشطة'), h('span', { class: 'spacer' }),
+      others ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (await act(() => api('DELETE', '/account/sessions/others'), 'أُنهيت الجلسات الأخرى')) route(); } }, 'إنهاء كل الجلسات الأخرى') : null),
+      h('table', null, h('thead', null, h('tr', null, ['الجهاز', 'آخر نشاط', 'بدأت', ''].map(t => h('th', null, t)))),
+        h('tbody', null, d.sessions.map(x => h('tr', null, h('td', { class: 'small' }, uaLabel(x.ua), x.current ? h('span', { class: 'badge bg-green-lt ms-1' }, 'هذه الجلسة') : null),
+          h('td', { class: 'small' }, fmtDate(x.last_seen_at)), h('td', { class: 'small' }, fmtDate(x.created_at)),
+          h('td', null, x.current ? null : h('button', { class: 'btn sm', type: 'button', onclick: async () => { if (await act(() => api('DELETE', `/account/sessions/${x.id}`), 'أُنهيت الجلسة')) route(); } }, 'إنهاء'))))))));
+  }
+  function uaLabel(ua) {
+    const u = String(ua || ''); if (!u) return 'غير معروف';
+    const os = /iPhone|iPad/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : /Mac OS X/.test(u) ? 'macOS' : /Windows/.test(u) ? 'Windows' : /Linux/.test(u) ? 'Linux' : '';
+    const br = /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'متصفح';
+    return `${br}${os ? ' · ' + os : ''}`;
   }
   async function settingsEmail(main) {
     const s = await api('GET', '/settings/mail'); const out = h('div');

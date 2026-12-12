@@ -25,7 +25,7 @@ async function admin(method, path, body) {
   return { status: r.status, json: await r.json().catch(() => null) };
 }
 const linkFrom = (m) => /https?:\/\/\S+\/affiliate\/(verify|reset)\?token=[\w-]+/.exec(m.text)[0].replace(/^https?:\/\/[^/]+/, '');
-const REG = { full_name: 'نورة القحطاني', email: 'noura@example.com', phone: '0551112222', password: 'noura-pass-123', account_type: 'individual', country: 'السعودية',
+const REG = { full_name: 'نورة القحطاني', email: 'noura@example.com', phone: '0551112222', password: 'Blue-heron-7731', account_type: 'individual', country: 'السعودية',
   channels: ['social_media', 'community'], social_profiles: ['https://x.com/noura'], accept_terms: true, accept_privacy: true, lang: 'ar' };
 
 test.before(async () => {
@@ -236,8 +236,8 @@ test('Affiliate: password reset, auto-approval setting, terms versions, MCP tool
   const m = sent.filter(x => x.to === REG.email && /reset\?token/.test(x.text)).pop();
   const token = /token=([\w-]+)/.exec(m.text)[1];
   assert.equal((await c.post('/api/aff/reset', { token, password: 'short' })).status, 422);
-  assert.equal((await c.post('/api/aff/reset', { token, password: 'new-noura-pass-1' })).status, 200);
-  assert.equal((await c.post('/api/aff/login', { email: REG.email, password: 'new-noura-pass-1' })).status, 200);
+  assert.equal((await c.post('/api/aff/reset', { token, password: 'Desert-rose-5590' })).status, 200);
+  assert.equal((await c.post('/api/aff/login', { email: REG.email, password: 'Desert-rose-5590' })).status, 200);
 
   await admin('PUT', '/affiliate-program', { approval_mode: 'auto' });
   const c2 = client();

@@ -48,6 +48,11 @@ async function save(actor, x = {}) {
   });
   return get(actor);
 }
+/** SVG is XML that can run script when opened directly: refuse anything active or external. */
+function unsafeSvg(buf) {
+  const x = buf.toString('utf8').toLowerCase();
+  return /<script|<foreignobject|<iframe|<embed|<object|<!entity|<!doctype|\son[a-z]+\s*=|javascript:|data:text\/html|<use[^>]+href\s*=\s*["'](?!#)|@import|<image[^>]+href\s*=\s*["'](?!data:image\/(png|jpe?g|gif|webp);)/.test(x);
+}
 const slugName = (n) => String(n || 'file').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'file';
 
 /** Upload bytes to R2 and register them in the media library. */
@@ -56,6 +61,7 @@ async function upload(actor, buf, { type, filename, alt_ar, alt_en, width, heigh
   const t = TYPES[String(type || '').toLowerCase()]; if (!t) fail('unsupported file type (JPG, PNG, WebP, AVIF, SVG, GIF, MP4, WebM, PDF)');
   if (!buf || !buf.length) fail('empty file'); if (buf.length > MAX_BYTES) fail('file is larger than 25 MB');
   if (t[1] === 'image' && !alt_ar && !alt_en) fail('images need alt text');
+  if (t[0] === 'svg' && unsafeSvg(buf)) fail('this SVG contains scripts, event handlers or external references; export a plain SVG');
   const c = await effective(); if (!ready(c)) fail('storage is not configured: add the R2 keys in /admin → الإعدادات → التخزين والوسائط', 503);
   const d = new Date(); const key = `${c.prefix}/${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${slugName(filename)}-${crypto.randomBytes(4).toString('hex')}.${t[0]}`;
   const aws = new AwsClient({ accessKeyId: c.accessKeyId, secretAccessKey: c.secretAccessKey, service: 's3', region: 'auto' });
@@ -74,4 +80,4 @@ async function test(actor) {
   const r = await aws.fetch(`${base}/${c.bucket}?list-type=2&max-keys=1`, { method: 'GET' });
   return { ok: r.ok, status: r.status };
 }
-module.exports = { get, save, upload, test, TYPES, MAX_BYTES };
+module.exports = { get, save, upload, test, unsafeSvg, TYPES, MAX_BYTES };

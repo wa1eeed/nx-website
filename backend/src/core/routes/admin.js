@@ -28,27 +28,56 @@ const D = require('../../modules/landing/doc');
 const { getSetting, putSetting } = require('../settings');
 const { audit } = require('../audit');
 const { FORMATS } = require('../schema');
+const SEC = require('../security');
 
 const COOKIE = 'nx_hub';
 const router = express.Router();
 const loginLimiter = rateLimit({ windowMs: 15 * 60e3, max: 20, standardHeaders: true, legacyHeaders: false });
 
+const sessionCookie = (res, token, minutes) => res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'strict', secure: config.secureCookies, path: '/', maxAge: minutes * 60e3 });
+// Authentication responses are never cached by browsers or proxies.
+router.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+
 router.post('/auth/login', loginLimiter, asyncH(async (req, res) => {
   const b = req.body || {};
-  const { token, user } = await users.login(String(b.email || ''), String(b.password || ''), req.ip);
-  res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'strict', secure: config.secureCookies, path: '/', maxAge: users.SESSION_DAYS * 864e5 });
+  const { token, user, mfa_required } = await users.login(String(b.email || ''), String(b.password || ''), req.ip, 'admin', req.get('user-agent'));
+  if (mfa_required) { sessionCookie(res, token, 10); return res.json({ ok: true, mfa_required: true }); }
+  sessionCookie(res, token, users.SESSION_DAYS * 1440);
+  const actor = await userActor({ query }, user);
+  res.json({ ok: true, user: { id: user.id, email: user.email, name: user.full_name, roles: actor.roles, permissions: [...actor.permissions] } });
+}));
+// Second factor (TOTP or a recovery code) for a pending session.
+router.post('/auth/mfa', loginLimiter, asyncH(async (req, res) => {
+  const { token, user } = await users.completeMfa(req.cookies && req.cookies[COOKIE], (req.body || {}).code, req.ip, req.get('user-agent'));
+  sessionCookie(res, token, users.SESSION_DAYS * 1440);
   const actor = await userActor({ query }, user);
   res.json({ ok: true, user: { id: user.id, email: user.email, name: user.full_name, roles: actor.roles, permissions: [...actor.permissions] } });
 }));
 
+// While the security policy requires two-factor and the user has not enrolled, only these paths work.
+const ENROL_PATHS = /^\/(auth\/(me|logout)|account(\/.*)?)$/;
 router.use(asyncH(async (req, _res, next) => {
   const u = await users.sessionUser(req.cookies && req.cookies[COOKIE]);
   if (!u) throw new HttpError(401, 'Login required', 'unauthorized');
   req.actor = await userActor({ query }, u, 'admin');
+  req.mfaEnrolRequired = !u.totp_enabled_at && (await SEC.policy()).require_2fa_admin;
+  if (req.mfaEnrolRequired && !ENROL_PATHS.test(req.path)) throw new HttpError(403, 'Two-factor authentication must be turned on for your account first', 'mfa_enrollment_required');
   next();
 }));
 router.post('/auth/logout', asyncH(async (req, res) => { await users.logout(req.cookies[COOKIE]); res.clearCookie(COOKIE, { path: '/' }); res.json({ ok: true }); }));
-router.get('/auth/me', (req, res) => res.json({ ok: true, user: { id: req.actor.userId, email: req.actor.label, roles: req.actor.roles, permissions: [...req.actor.permissions] } }));
+router.get('/auth/me', asyncH(async (req, res) => res.json({ ok: true, user: { id: req.actor.userId, email: req.actor.label, roles: req.actor.roles, permissions: [...req.actor.permissions],
+  mfa: { ...(await users.mfaStatus(req.actor.userId)), enrol_required: !!req.mfaEnrolRequired } } })));
+
+// own account (every signed-in user): password, sessions, two-factor
+const tok = (r) => r.cookies && r.cookies[COOKIE];
+const AS = (fn) => asyncH(async (req, res) => res.json(await fn(req.actor, req)));
+router.get('/account/security', AS(async (a, r) => ({ mfa: await users.mfaStatus(a.userId), sessions: (await users.listSessions(a, tok(r))).items })));
+router.put('/account/password', AS((a, r) => users.changePassword(a, tok(r), r.body || {})));
+router.delete('/account/sessions/:id', AS((a, r) => users.endSession(a, tok(r), r.params.id)));
+router.post('/account/2fa/setup', AS((a) => users.mfaSetup(a)));
+router.post('/account/2fa/enable', AS((a, r) => users.mfaEnable(a, r.body || {})));
+router.post('/account/2fa/disable', AS((a, r) => users.mfaDisable(a, r.body || {})));
+router.post('/account/2fa/recovery-codes', AS((a, r) => users.mfaNewRecoveryCodes(a, r.body || {})));
 
 const A = (fn) => asyncH(async (req, res) => res.json(await fn(req.actor, req)));
 // landing pages
@@ -170,7 +199,7 @@ router.post('/users', A(async (a, r) => {
   const b = r.body || {};
   if (!FORMATS.email(String(b.email || ''))) throw new HttpError(400, 'valid email required', 'bad_request');
   if (!b.full_name) throw new HttpError(400, 'full_name required', 'bad_request');
-  if (String(b.password || '').length < 10) throw new HttpError(400, 'password must be at least 10 characters', 'bad_request');
+  { const pr = SEC.passwordProblem(b.password, b.email); if (pr) throw new HttpError(400, pr, 'weak_password'); }
   if ((await query('SELECT 1 FROM users WHERE lower(email)=lower($1)', [b.email])).rows[0]) throw new HttpError(409, 'a user with this email exists', 'conflict');
   const roles = Array.isArray(b.roles) ? b.roles : [];
   const known = (await query('SELECT key FROM roles WHERE key = ANY($1)', [roles])).rows.map(x => x.key);
@@ -179,6 +208,31 @@ router.post('/users', A(async (a, r) => {
   return { id: u.id, email: u.email };
 }));
 router.patch('/users/:id', A((a, r) => users.updateUser(a, r.params.id, r.body || {})));
+router.post('/users/:id/reset-2fa', A((a, r) => users.resetUserMfa(a, r.params.id)));
+router.post('/users/:id/unlock', A((a, r) => users.unlockUser(a, r.params.id)));
+
+// security policy (Spec §52): two-factor requirement, idle timeout, lockout
+router.get('/settings/security', A(async (a) => { requirePerm(a, 'settings.manage'); return { policy: await SEC.policy(), defaults: SEC.DEFAULT_POLICY, limits: SEC.LIMITS }; }));
+router.put('/settings/security', A(async (a, r) => {
+  requirePerm(a, 'settings.manage');
+  const b = r.body || {}; const next = {};
+  if (b.require_2fa_admin !== undefined) next.require_2fa_admin = !!b.require_2fa_admin;
+  for (const k of Object.keys(SEC.LIMITS)) if (b[k] !== undefined) {
+    const n = parseInt(b[k], 10); const [lo, hi] = SEC.LIMITS[k];
+    if (!Number.isFinite(n) || n < lo || n > hi) throw new HttpError(400, `${k} must be between ${lo} and ${hi}`, 'bad_request');
+    next[k] = n;
+  }
+  if (next.require_2fa_admin && !(await users.mfaStatus(a.userId)).enabled) throw new HttpError(400, 'turn on two-factor for your own account before requiring it for everyone', 'bad_request');
+  const out = await tx(async (db) => {
+    const before = (await getSetting(db, 'security')) || {};
+    const after = { ...before, ...next };
+    await putSetting(db, 'security', after);
+    await audit(db, a, 'settings.security', { entityType: 'setting', entityId: 'security', before, after });
+    return after;
+  });
+  SEC.invalidate();
+  return { policy: await SEC.policy(), saved: out };
+}));
 
 // approved company contact points used by CTAs (Spec §46) + quality threshold
 router.get('/settings/hub', A(async (a) => { requirePerm(a, 'settings.manage');
