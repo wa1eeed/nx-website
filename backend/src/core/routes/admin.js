@@ -1,0 +1,297 @@
+'use strict';
+/* Hub admin REST API (/api/hub). Same services as MCP (Spec §32): anything done
+ * here is visible through MCP and vice versa. Session cookie `nx_hub` (HttpOnly). */
+const express = require('express');
+const rateLimit = require('express-rate-limit');
+const config = require('../../config');
+const { query, pool, tx } = require('../../db/pool');
+const { asyncH, HttpError } = require('../../lib/http');
+const { userActor, requirePerm } = require('../actor');
+const users = require('../users');
+const L = require('../../modules/landing/service');
+const K = require('../../modules/knowledge/service');
+const M = require('../../modules/media/service');
+const TR = require('../../modules/tracking/service');
+const FM = require('../../modules/forms/service');
+const LD = require('../../modules/leads/service');
+const NT = require('../../modules/notifications/service');
+const AF = require('../../modules/affiliates/service');
+const FN = require('../../modules/finance/service');
+const AN = require('../../modules/analytics/service');
+const CP = require('../../modules/campaigns/service');
+const CU = require('../../modules/customers/service');
+const IG = require('../../modules/integrations/service');
+const { REGISTRY, COMPONENTS } = require('../../modules/landing/components/library');
+const D = require('../../modules/landing/doc');
+const { getSetting, putSetting } = require('../settings');
+const { audit } = require('../audit');
+const { FORMATS } = require('../schema');
+
+const COOKIE = 'nx_hub';
+const router = express.Router();
+const loginLimiter = rateLimit({ windowMs: 15 * 60e3, max: 20, standardHeaders: true, legacyHeaders: false });
+
+router.post('/auth/login', loginLimiter, asyncH(async (req, res) => {
+  const b = req.body || {};
+  const { token, user } = await users.login(String(b.email || ''), String(b.password || ''), req.ip);
+  res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'strict', secure: config.secureCookies, path: '/', maxAge: users.SESSION_DAYS * 864e5 });
+  const actor = await userActor({ query }, user);
+  res.json({ ok: true, user: { id: user.id, email: user.email, name: user.full_name, roles: actor.roles, permissions: [...actor.permissions] } });
+}));
+
+router.use(asyncH(async (req, _res, next) => {
+  const u = await users.sessionUser(req.cookies && req.cookies[COOKIE]);
+  if (!u) throw new HttpError(401, 'Login required', 'unauthorized');
+  req.actor = await userActor({ query }, u, 'admin');
+  next();
+}));
+router.post('/auth/logout', asyncH(async (req, res) => { await users.logout(req.cookies[COOKIE]); res.clearCookie(COOKIE, { path: '/' }); res.json({ ok: true }); }));
+router.get('/auth/me', (req, res) => res.json({ ok: true, user: { id: req.actor.userId, email: req.actor.label, roles: req.actor.roles, permissions: [...req.actor.permissions] } }));
+
+const A = (fn) => asyncH(async (req, res) => res.json(await fn(req.actor, req)));
+// landing pages
+router.get('/landing/pages', A((a, r) => L.listPages(a, r.query)));
+router.post('/landing/pages', A((a, r) => L.createPage(a, r.body)));
+router.get('/landing/pages/:ref', A((a, r) => L.getPage(a, r.params.ref)));
+router.patch('/landing/pages/:ref', A((a, r) => L.updatePage(a, r.params.ref, r.body)));
+router.get('/landing/pages/:ref/revisions', A((a, r) => L.listRevisions(a, r.params.ref, r.query)));
+router.get('/landing/pages/:ref/quality', A((a, r) => L.validatePage(a, r.params.ref)));
+router.post('/landing/pages/:ref/quality-review', A((a, r) => L.submitQualityReview(a, r.params.ref, r.body)));
+router.post('/landing/pages/:ref/preview', A((a, r) => L.createPreviewLink(a, r.params.ref, r.body)));
+router.post('/landing/pages/:ref/duplicate', A((a, r) => L.duplicatePage(a, r.params.ref, r.body)));
+router.post('/landing/pages/:ref/publish', A((a, r) => L.publishPage(a, r.params.ref, r.body)));
+router.post('/landing/pages/:ref/unpublish', A((a, r) => L.unpublishPage(a, r.params.ref, r.body)));
+router.post('/landing/pages/:ref/archive', A((a, r) => L.archivePage(a, r.params.ref, r.body)));
+router.post('/landing/pages/:ref/restore', A((a, r) => L.restorePage(a, r.params.ref, r.body)));
+router.post('/landing/pages/:ref/rollback', A((a, r) => L.rollbackPage(a, r.params.ref, r.body)));
+router.post('/landing/pages/:ref/featured', A((a, r) => L.setFeatured(a, r.params.ref, r.body)));
+// hub
+router.get('/landing/hub', A((a) => L.getHub(a)));
+router.put('/landing/hub/:lang', A((a, r) => L.updateHub(a, r.params.lang, r.body)));
+router.post('/landing/categories', A((a, r) => L.manageCategories(a, r.body)));
+router.post('/landing/featured/order', A((a, r) => L.reorderFeatured(a, r.body)));
+// knowledge
+router.get('/knowledge-meta', A((a) => { requirePerm(a, 'knowledge.read'); return { kinds: K.KINDS, data_schemas: K.DATA_SCHEMAS }; }));
+router.get('/knowledge', A((a, r) => K.list(a, r.query)));
+router.post('/knowledge', A((a, r) => K.upsert(a, r.body)));
+router.get('/knowledge/:key', A((a, r) => K.get(a, r.params.key)));
+router.post('/knowledge/:key/status', A((a, r) => K.setStatus(a, r.params.key, (r.body || {}).status)));
+// audit
+router.get('/audit', A(async (a, r) => {
+  requirePerm(a, 'audit.read');
+  const args = []; let w = 'true';
+  if (r.query.entity_type) { args.push(r.query.entity_type); w += ` AND entity_type=$${args.length}`; }
+  if (r.query.entity_id) { args.push(String(r.query.entity_id)); w += ` AND entity_id=$${args.length}`; }
+  return { items: (await pool.query(`SELECT * FROM audit_logs WHERE ${w} ORDER BY id DESC LIMIT 200`, args)).rows };
+}));
+// API tokens (MCP clients)
+router.post('/tokens', A(async (a, r) => {
+  requirePerm(a, 'users.manage');
+  const b = r.body || {};
+  return users.createToken({ userId: b.user_id, name: b.name || 'token', scopes: b.scopes || [], expiresAt: b.expires_at || null }, a);
+}));
+
+router.get('/api-tokens', A((a) => users.listTokens(a)));
+router.post('/tokens/:id/revoke', A((a, r) => users.revokeToken(a, r.params.id)));
+
+// overview (dashboard home)
+router.get('/overview', A(async (a) => {
+  const out = { user: { email: a.label, roles: a.roles } };
+  if (a.permissions.has('landing.read')) {
+    out.pages = (await query(`SELECT status, count(*)::int AS n FROM landing_pages GROUP BY status`)).rows;
+    out.recent_pages = (await query(`SELECT id, slug, internal_name, status, lang, updated_at FROM landing_pages ORDER BY updated_at DESC LIMIT 6`)).rows;
+  }
+  if (a.permissions.has('leads.read')) {
+    out.leads = (await query(`SELECT count(*) FILTER (WHERE status='new')::int AS new, count(*) FILTER (WHERE created_at > now() - interval '7 days' AND status<>'spam')::int AS week,
+      count(*) FILTER (WHERE status='new' AND assigned_to IS NULL)::int AS unassigned FROM hub_leads`)).rows[0];
+    out.recent_leads = (await query(`SELECT id, ref_code, name, source, status, created_at FROM hub_leads WHERE status<>'spam' ORDER BY created_at DESC LIMIT 6`)).rows;
+  }
+  if (a.permissions.has('affiliates.read')) out.affiliates = (await query(`SELECT count(*) FILTER (WHERE status='pending_approval')::int AS pending, count(*) FILTER (WHERE status='active')::int AS active FROM affiliate_profiles`)).rows[0];
+  if (a.permissions.has('payments.read')) out.finance = await FN.financeOverview(a);
+  if (a.permissions.has('knowledge.read')) out.knowledge_pending = (await query(`SELECT count(*)::int AS n FROM knowledge_entries WHERE status='needs_confirmation'`)).rows[0].n;
+  if (a.permissions.has('audit.read')) out.recent_activity = (await query(`SELECT id, at, actor_label, channel, action, entity_type, entity_id FROM audit_logs ORDER BY id DESC LIMIT 10`)).rows;
+  return out;
+}));
+
+// component library + page-level schemas (editor)
+router.get('/landing/components', A((a) => { requirePerm(a, 'landing.read');
+  return { components: COMPONENTS.map(c => ({ type: c.type, category: c.category, variants: c.variants, description: c.description, claims: c.claims || null })),
+    page_types: D.PAGE_TYPES, purposes: D.FUNNEL_PURPOSES, art_directions: D.ART_DIRECTIONS, awareness: D.AWARENESS, frameworks: D.FRAMEWORKS }; }));
+router.get('/landing/components/:type', A((a, r) => { requirePerm(a, 'landing.read');
+  const blocks = { doc: D.DOC, section: D.SECTION, design: D.DESIGN, strategy: D.STRATEGY, seo: D.SEO, social: D.SOCIAL, card: D.CARD };
+  if (blocks[r.params.type]) return { type: r.params.type, schema: blocks[r.params.type] };
+  const c = REGISTRY.get(r.params.type);
+  if (!c) throw new HttpError(404, 'unknown component', 'not_found');
+  return { type: c.type, variants: c.variants, description: c.description, props_schema: c.schema }; }));
+router.post('/landing/pages/:ref/visibility', A((a, r) => L.updateVisibility(a, r.params.ref, r.body || {})));
+
+// media
+router.get('/media', A((a, r) => M.list(a, r.query)));
+router.post('/media', A((a, r) => M.register(a, r.body || {}, 'admin')));
+
+// users & roles
+router.get('/roles', A((a) => users.listRoles(a)));
+router.get('/users', A((a, r) => users.listUsers(a, r.query)));
+router.post('/users', A(async (a, r) => {
+  requirePerm(a, 'users.manage');
+  const b = r.body || {};
+  if (!FORMATS.email(String(b.email || ''))) throw new HttpError(400, 'valid email required', 'bad_request');
+  if (!b.full_name) throw new HttpError(400, 'full_name required', 'bad_request');
+  if (String(b.password || '').length < 10) throw new HttpError(400, 'password must be at least 10 characters', 'bad_request');
+  if ((await query('SELECT 1 FROM users WHERE lower(email)=lower($1)', [b.email])).rows[0]) throw new HttpError(409, 'a user with this email exists', 'conflict');
+  const roles = Array.isArray(b.roles) ? b.roles : [];
+  const known = (await query('SELECT key FROM roles WHERE key = ANY($1)', [roles])).rows.map(x => x.key);
+  if (known.length !== roles.length) throw new HttpError(400, 'unknown role', 'bad_request');
+  const u = await users.createUser({ email: b.email, full_name: b.full_name, password: b.password, roles }, a);
+  return { id: u.id, email: u.email };
+}));
+router.patch('/users/:id', A((a, r) => users.updateUser(a, r.params.id, r.body || {})));
+
+// approved company contact points used by CTAs (Spec §46) + quality threshold
+router.get('/settings/hub', A(async (a) => { requirePerm(a, 'settings.manage');
+  return { hub_contact: await getSetting({ query }, 'hub_contact'), hub_quality: await getSetting({ query }, 'hub_quality') }; }));
+router.put('/settings/hub', A(async (a, r) => {
+  requirePerm(a, 'settings.manage');
+  const c = (r.body || {}).hub_contact || {};
+  const next = { whatsapp: String(c.whatsapp || '').replace(/[^0-9]/g, ''), email: String(c.email || '').trim(), phone: String(c.phone || '').trim() };
+  if (next.whatsapp && !/^[1-9][0-9]{7,14}$/.test(next.whatsapp)) throw new HttpError(400, 'whatsapp must be an international number, digits only (e.g. 9665XXXXXXXX)', 'bad_request');
+  if (next.email && !FORMATS.email(next.email)) throw new HttpError(400, 'invalid email', 'bad_request');
+  if (next.phone && !FORMATS.phone(next.phone)) throw new HttpError(400, 'invalid phone', 'bad_request');
+  return tx(async (db) => {
+    const before = await getSetting(db, 'hub_contact');
+    await putSetting(db, 'hub_contact', next);
+    await audit(db, a, 'settings.hub_contact', { entityType: 'setting', entityId: 'hub_contact', before, after: next });
+    L.bumpCache();
+    return { hub_contact: next };
+  });
+}));
+
+// ad / analytics pixels (M7, §19): IDs only; loaded on landing pages after visitor consent
+const PIXEL_FORMATS = { ga4: /^G-[A-Z0-9]{4,14}$/, gtm: /^GTM-[A-Z0-9]{4,12}$/, meta: /^\d{10,20}$/, tiktok: /^[A-Z0-9]{10,30}$/i,
+  snapchat: /^[a-f0-9-]{20,40}$/i, x: /^[a-z0-9]{4,12}$/i, linkedin: /^\d{4,12}$/ };
+router.get('/settings/pixels', A(async (a) => { requirePerm(a, 'settings.manage'); return getSetting({ query }, 'hub_pixels'); }));
+router.put('/settings/pixels', A(async (a, r) => {
+  requirePerm(a, 'settings.manage');
+  const b = r.body || {}; const next = {};
+  for (const [k, re] of Object.entries(PIXEL_FORMATS)) {
+    const v = String(b[k] || '').trim();
+    if (v && !re.test(v)) throw new HttpError(400, `${k} id format is not valid`, 'bad_request');
+    next[k] = v;
+  }
+  return tx(async (db) => {
+    const before = await getSetting(db, 'hub_pixels');
+    await putSetting(db, 'hub_pixels', next);
+    await audit(db, a, 'settings.pixels', { entityType: 'setting', entityId: 'hub_pixels', before, after: next });
+    L.bumpCache();
+    return next;
+  });
+}));
+
+// tracking & attribution (M3)
+router.get('/tracking/links', A((a, r) => TR.listLinks(a, r.query)));
+router.post('/tracking/links', A((a, r) => TR.createLink(a, r.body || {})));
+router.get('/tracking/links/:ref', A((a, r) => TR.getLink(a, r.params.ref)));
+router.patch('/tracking/links/:ref', A((a, r) => TR.updateLink(a, r.params.ref, r.body || {})));
+router.post('/tracking/build-url', A((a, r) => TR.buildUrl(a, r.body || {})));
+router.get('/tracking/stats', A((a, r) => TR.stats(a, r.query)));
+router.get('/tracking/config', A((a) => TR.getTrackingConfig(a)));
+router.post('/tracking/policy', A((a, r) => TR.setPolicy(a, r.body || {})));
+router.post('/tracking/parameters', A((a, r) => TR.manageParameter(a, r.body || {})));
+router.put('/tracking/settings', A((a, r) => TR.updateTrackingSettings(a, r.body || {})));
+router.get('/tracking/visitors/:id', A((a, r) => TR.visitorTrail(a, r.params.id)));
+
+// forms, leads, notifications (M4)
+router.get('/forms', A((a) => FM.listForms(a)));
+router.post('/forms', A((a, r) => FM.saveForm(a, r.body || {})));
+router.get('/forms/:key', A((a, r) => FM.getForm(a, r.params.key)));
+router.put('/forms/:key', A((a, r) => FM.saveForm(a, { ...(r.body || {}), key: r.params.key })));
+router.post('/forms/:key/archive', A((a, r) => FM.archiveForm(a, r.params.key)));
+router.get('/leads', A((a, r) => LD.listLeads(a, r.query)));
+router.post('/leads', A((a, r) => LD.createLead(a, r.body || {})));
+router.get('/leads/export.csv', asyncH(async (req, res) => {
+  const csv = await LD.exportLeads(req.actor, req.query);
+  res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="leads-${new Date().toISOString().slice(0, 10)}.csv"`, 'Cache-Control': 'no-store' }).send(csv);
+}));
+router.get('/leads/assignees', A((a) => LD.listAssignees(a)));
+router.get('/leads/settings', A((a) => LD.getLeadSettings(a)));
+router.put('/leads/settings', A((a, r) => LD.updateLeadSettings(a, r.body || {})));
+router.get('/leads/stats', A((a, r) => LD.leadStats(a, r.query)));
+router.get('/leads/:ref', A((a, r) => LD.getLead(a, r.params.ref)));
+router.patch('/leads/:ref', A((a, r) => LD.updateLead(a, r.params.ref, r.body || {})));
+router.post('/leads/:ref/notes', A((a, r) => LD.addNote(a, r.params.ref, (r.body || {}).body)));
+router.post('/leads/:ref/convert', A((a, r) => LD.convertLead(a, r.params.ref, r.body || {})));
+router.get('/interaction-refs/:code', A((a, r) => LD.lookupRef(a, r.params.code)));
+router.get('/notifications', A((a, r) => NT.listMine(a, r.query)));
+router.post('/notifications/read', A((a, r) => NT.markRead(a, r.body || {})));
+router.get('/notification-rules', A((a) => NT.listRules(a)));
+router.put('/notification-rules', A((a, r) => NT.saveRule(a, r.body || {})));
+
+// affiliate program (M5)
+router.get('/affiliates', A((a, r) => AF.listAffiliates(a, r.query)));
+router.get('/affiliates/:ref', A((a, r) => AF.getAffiliate(a, r.params.ref)));
+router.post('/affiliates/:ref/status', A((a, r) => AF.setAffiliateStatus(a, r.params.ref, r.body || {})));
+router.post('/affiliates/:ref/code', A((a, r) => AF.changeCode(a, r.params.ref, r.body || {})));
+router.post('/affiliates/:ref/retire-code', A((a, r) => AF.retireCode(a, r.params.ref, r.body || {})));
+router.get('/referrals', A((a, r) => AF.listReferrals(a, r.query)));
+router.post('/referrals/:id/review', A((a, r) => AF.reviewReferral(a, r.params.id, r.body || {})));
+router.get('/affiliate-program', A((a) => AF.getProgram(a)));
+router.put('/affiliate-program', A((a, r) => AF.updateProgram(a, r.body || {})));
+router.post('/affiliate-program/terms', A((a, r) => AF.publishTerms(a, r.body || {})));
+router.get('/affiliate-groups', A((a) => AF.listGroups(a)));
+router.put('/affiliate-groups', A((a, r) => AF.saveGroup(a, r.body || {})));
+router.get('/landing/pages/:id/affiliate-audience', A((a, r) => AF.getPageAudience(a, r.params.id)));
+router.put('/landing/pages/:id/affiliate-audience', A((a, r) => AF.setPageAudience(a, r.params.id, r.body || {})));
+
+// payments & commissions (M6)
+router.get('/finance/overview', A((a) => FN.financeOverview(a)));
+router.get('/finance/settings', A((a) => FN.getFinanceSettings(a)));
+router.put('/finance/settings', A((a, r) => FN.updateFinanceSettings(a, r.body || {})));
+router.get('/payments', A((a, r) => FN.listPayments(a, r.query)));
+router.post('/payments', A((a, r) => FN.createPayment(a, r.body || {})));
+// Payment dialog lookup (needs payments.record, not customers.read).
+router.get('/payments/customer-lookup', A(async (a, r) => { requirePerm(a, 'payments.record');
+  const q = `%${String(r.query.q || '').slice(0, 80)}%`;
+  const { rows } = await query(`SELECT c.id, c.name, c.company_name, (SELECT json_agg(json_build_object('id', o.id, 'title', o.title, 'status', o.status, 'lead_id', o.lead_id) ORDER BY o.id DESC) FROM opportunities o WHERE o.customer_id=c.id) AS opportunities
+    FROM customers c WHERE c.name ILIKE $1 OR c.company_name ILIKE $1 OR c.email ILIKE $1 ORDER BY c.id DESC LIMIT 20`, [q]);
+  return { items: rows.map(c => ({ id: Number(c.id), name: c.name, company_name: c.company_name, opportunities: c.opportunities || [] })) }; }));
+router.get('/payments/:id', A((a, r) => FN.getPayment(a, r.params.id)));
+router.patch('/payments/:id', A((a, r) => FN.updatePayment(a, r.params.id, r.body || {})));
+router.post('/payments/:id/confirm', A((a, r) => FN.confirmPayment(a, r.params.id, r.body || {})));
+router.post('/payments/:id/fail', A((a, r) => FN.failPayment(a, r.params.id, r.body || {})));
+router.post('/payments/:id/refund', A((a, r) => FN.refundPayment(a, r.params.id, r.body || {})));
+router.get('/commission-rules', A((a, r) => FN.listRules(a, r.query)));
+router.post('/commission-rules', A((a, r) => FN.saveRule(a, null, r.body || {})));
+router.patch('/commission-rules/:id', A((a, r) => FN.saveRule(a, r.params.id, r.body || {})));
+router.post('/commission-rules/:id/status', A((a, r) => FN.setRuleStatus(a, r.params.id, (r.body || {}).status)));
+router.get('/commissions', A((a, r) => FN.listCommissions(a, r.query)));
+router.get('/commissions/:id', A((a, r) => FN.getCommission(a, r.params.id)));
+router.post('/commissions/:id/approve', A((a, r) => FN.approveCommission(a, r.params.id, r.body || {})));
+router.post('/commissions/:id/reverse', A((a, r) => FN.reverseCommission(a, r.params.id, r.body || {})));
+router.post('/commissions/:id/adjust', A((a, r) => FN.adjustCommission(a, r.params.id, r.body || {})));
+router.post('/commissions/:id/recalculate', A((a, r) => FN.recalculateCommission(a, r.params.id)));
+router.get('/payouts', A((a, r) => FN.listPayouts(a, r.query)));
+router.post('/payouts', A((a, r) => FN.createPayout(a, r.body || {})));
+router.get('/payouts/:id', A((a, r) => FN.getPayout(a, r.params.id)));
+router.get('/affiliates/:ref/finance', A(async (a, r) => FN.affiliateFinance(a, (await AF.getAffiliate(a, r.params.ref)).id)));
+router.get('/products', A(async (a) => { requirePerm(a, 'payments.read'); return { items: (await query('SELECT id, slug, name_ar, name_en, kind FROM products ORDER BY sort, id')).rows }; }));
+
+// ---- M7: analytics (§52), campaigns (§37), customers (§44), outbound webhooks (§55) ----
+router.get('/analytics/funnel', A((a, r) => AN.funnel(a, r.query)));
+router.get('/analytics/breakdown', A((a, r) => AN.breakdown(a, r.query)));
+router.get('/analytics/page', A((a, r) => AN.pageEngagement(a, r.query)));
+router.get('/campaigns', A((a, r) => CP.listCampaigns(a, r.query)));
+router.post('/campaigns', A((a, r) => CP.saveCampaign(a, null, r.body || {})));
+router.get('/campaigns/:ref', A((a, r) => CP.getCampaign(a, r.params.ref)));
+router.put('/campaigns/:ref', A((a, r) => CP.saveCampaign(a, r.params.ref, r.body || {})));
+router.get('/customers', A((a, r) => CU.listCustomers(a, r.query)));
+router.get('/customers/:id', A((a, r) => CU.getCustomer(a, r.params.id)));
+router.post('/opportunities/:id/status', A((a, r) => CU.setOpportunityStatus(a, r.params.id, (r.body || {}).status)));
+router.get('/integrations/webhooks', A((a) => IG.listEndpoints(a)));
+router.post('/integrations/webhooks', A((a, r) => IG.saveEndpoint(a, null, r.body || {})));
+router.put('/integrations/webhooks/:id', A((a, r) => IG.saveEndpoint(a, r.params.id, r.body || {})));
+router.delete('/integrations/webhooks/:id', A((a, r) => IG.deleteEndpoint(a, r.params.id)));
+router.get('/integrations/webhooks/:id/deliveries', A((a, r) => IG.listDeliveries(a, r.params.id)));
+router.post('/integrations/webhooks/:id/test', A((a, r) => IG.sendTest(a, r.params.id)));
+router.get('/integrations/events', A((a) => { requirePerm(a, 'integrations.manage'); return { items: IG.EVENTS }; }));
+
+module.exports = router;

@@ -1,0 +1,261 @@
+'use strict';
+/* MCP tools for the NX Campaign Engine (Spec §22). Every tool calls the same
+ * module services as the admin API, so permissions, validation, audit and
+ * business rules are identical whichever client is used. */
+const L = require('../modules/landing/service');
+const K = require('../modules/knowledge/service');
+const M = require('../modules/media/service');
+const TR = require('../modules/tracking/service');
+const FM = require('../modules/forms/service');
+const LD = require('../modules/leads/service');
+const NT = require('../modules/notifications/service');
+const AF = require('../modules/affiliates/service');
+const FN = require('../modules/finance/service');
+const AN = require('../modules/analytics/service');
+const CP = require('../modules/campaigns/service');
+const CU = require('../modules/customers/service');
+const { REGISTRY, COMPONENTS } = require('../modules/landing/components/library');
+const { DESIGN, STRATEGY, SEO, SOCIAL, SECTION, PAGE_TYPES, CARD } = require('../modules/landing/doc');
+const { requirePerm } = require('../core/actor');
+const { HttpError } = require('../lib/http');
+const standards = require('./standards');
+
+const REF = { type: ['string', 'integer'], description: 'Landing page id or slug.' };
+const VER = { type: 'integer', description: 'Optimistic concurrency: the page version you read. The call fails with version_conflict if someone changed it since.' };
+const obj = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
+const t = [];
+const tool = (name, permission, description, inputSchema, handler) => t.push({ name, permission, description, inputSchema, handler });
+
+// ---------------- Campaign management ----------------
+tool('create_landing_page', 'landing.write',
+  'Create a landing page as a DRAFT. Read get_landing_standards and get_marketing_knowledge first, and prepare the campaign strategy (Spec §09) before writing. You may pass the whole document (sections, design, strategy, seo, social, card, conversion) in one call. Returns the page with its version.',
+  obj({ slug: { type: 'string', description: 'English URL slug, lowercase-hyphenated, e.g. logistics-management-system.' }, lang: { type: 'string', enum: ['ar', 'en'] },
+    page_type: { type: 'string', enum: PAGE_TYPES }, internal_name: { type: 'string' }, visibility: { type: 'string', enum: ['public', 'unlisted'] },
+    indexable: { type: 'boolean' }, category: { type: 'string', description: 'Category slug (manage_campaign_categories).' }, priority: { type: 'integer' },
+    expires_at: { type: 'string', description: 'ISO date; required for real deadlines/limited offers.' }, translation_of: REF,
+    doc: { type: 'object', description: 'Page document: { summary, sections[], design, strategy, seo, social, card, conversion, affiliate }. See get_component_schema.' },
+    idempotency_key: { type: 'string', description: 'Retry-safe key: the same key returns the first result instead of creating twice.' } },
+  ['slug', 'lang', 'page_type', 'internal_name']),
+  (a, x) => L.createPage(a, x));
+tool('get_landing_page', 'landing.read', 'Full page: settings, status, version, URLs and the working document.', obj({ page: REF }, ['page']), (a, x) => L.getPage(a, x.page));
+tool('list_landing_pages', 'landing.read', 'List pages (summary fields), filterable, paginated with offset/next_offset.',
+  obj({ status: { type: 'string', enum: ['draft', 'scheduled', 'published', 'archived', 'expired'] }, lang: { type: 'string', enum: ['ar', 'en'] },
+    visibility: { type: 'string', enum: ['public', 'unlisted'] }, featured: { type: 'boolean' }, category: { type: 'string' }, page_type: { type: 'string' },
+    limit: { type: 'integer', minimum: 1, maximum: 100 }, offset: { type: 'integer', minimum: 0 } }), (a, x) => L.listPages(a, x));
+tool('search_landing_pages', 'landing.read', 'Full-text search over slugs, names and content. Use it to avoid duplicate pages and keyword cannibalization before creating one.',
+  obj({ q: { type: 'string' }, status: { type: 'string' }, lang: { type: 'string' }, limit: { type: 'integer' }, offset: { type: 'integer' } }, ['q']), (a, x) => L.listPages(a, x));
+tool('update_landing_page', 'landing.write',
+  'Batch-edit a page in ONE call (saves tokens): settings changes plus any number of operations: add_section {section, after|before|position}, update_section {id, props (merged; replace_props:true to replace), variant, purpose, style, new_id}, remove_section {id}, move_section {id, after|before|position}, reorder_sections {order:[ids]}, set {key: summary|design|strategy|seo|social|card|conversion|affiliate, value (merged; replace:true to replace)}. Atomic: all or nothing. Creates a revision.',
+  obj({ page: REF, expected_version: VER, settings: { type: 'object', description: 'slug, internal_name, page_type, visibility, indexable, priority, category, expires_at, expiry_behavior (unlist_and_notice|redirect|archive), expiry_redirect.' },
+    operations: { type: 'array', items: { type: 'object' } }, doc: { type: 'object', description: 'Full replacement of the document (rarely needed).' }, note: { type: 'string' } }, ['page']),
+  (a, x) => L.updatePage(a, x.page, x));
+tool('duplicate_landing_page', 'landing.write', 'Copy a page into a new draft (optionally as the translation in the other language).',
+  obj({ page: REF, slug: { type: 'string' }, internal_name: { type: 'string' }, lang: { type: 'string', enum: ['ar', 'en'] } }, ['page', 'slug']), (a, x) => L.duplicatePage(a, x.page, x));
+tool('preview_landing_page', 'landing.read', 'Create a private, unguessable, noindex preview link of the current working copy (default 7 days).',
+  obj({ page: REF, hours: { type: 'integer', minimum: 1, maximum: 720 } }, ['page']), (a, x) => L.createPreviewLink(a, x.page, x));
+tool('validate_landing_page', 'landing.read', 'Run the Quality Gate: programmatic checks (blocking issues + warnings) and the latest editorial review for this exact version. Returns the full quality report and publishing readiness.',
+  obj({ page: REF }, ['page']), (a, x) => L.validatePage(a, x.page));
+tool('submit_quality_review', 'landing.write',
+  'Submit your editorial 100-point evaluation of the CURRENT version (Spec §25): scores {offer 0-15, hook 0-10, audience 0-10, content 0-15, design 0-10, cta 0-15, trust 0-10, seo 0-10, performance 0-5}, critical_issues[], improvements[], recommended_changes[]. Be strict and honest; target is 85+. Any edit invalidates the review.',
+  obj({ page: REF, scores: { type: 'object' }, critical_issues: { type: 'array', items: { type: 'string' } }, improvements: { type: 'array', items: { type: 'string' } }, recommended_changes: { type: 'array', items: { type: 'string' } } }, ['page', 'scores']),
+  (a, x) => L.submitQualityReview(a, x.page, x));
+tool('publish_landing_page', 'landing.publish', 'Publish now (needs landing.publish). Blocked by any critical quality issue; needs an editorial review of this version; below the 85 target requires override_reason. Returns the live URL.',
+  obj({ page: REF, override_reason: { type: 'string' } }, ['page']), (a, x) => L.publishPage(a, x.page, { override_reason: x.override_reason }));
+tool('schedule_landing_page', 'landing.publish', 'Schedule this version to go live at publish_at (ISO). Same quality gate as publishing.',
+  obj({ page: REF, publish_at: { type: 'string' }, override_reason: { type: 'string' } }, ['page', 'publish_at']), (a, x) => L.publishPage(a, x.page, x));
+tool('unpublish_landing_page', 'landing.publish', 'Take a live page offline (back to draft). History, leads and analytics are kept.', obj({ page: REF, reason: { type: 'string' } }, ['page']), (a, x) => L.unpublishPage(a, x.page, x));
+tool('archive_landing_page', 'landing.publish', 'Archive a page (offline, read-only, answers 410).', obj({ page: REF, reason: { type: 'string' } }, ['page']), (a, x) => L.archivePage(a, x.page, x));
+tool('restore_landing_page', 'landing.publish', 'Restore an archived page to draft.', obj({ page: REF }, ['page']), (a, x) => L.restorePage(a, x.page, x));
+tool('rollback_landing_page', 'landing.write', 'Restore the content of an earlier revision into the working copy (new revision). publish:true also republishes it (needs landing.publish and passes the gate). Leads and analytics are unaffected.',
+  obj({ page: REF, rev_no: { type: 'integer' }, publish: { type: 'boolean' }, override_reason: { type: 'string' } }, ['page', 'rev_no']), (a, x) => L.rollbackPage(a, x.page, x));
+tool('get_landing_page_revisions', 'landing.read', 'Revision history (newest first).', obj({ page: REF, limit: { type: 'integer' } }, ['page']), (a, x) => L.listRevisions(a, x.page, x));
+
+// ---------------- Content & design ----------------
+tool('list_landing_components', 'landing.read', 'The component library: type, category (attention, persuasion, trust, conversion, content), variants and when to use each. Use only what serves the journey.',
+  obj({}), () => ({ components: COMPONENTS.map(c => ({ type: c.type, category: c.category, variants: c.variants, description: c.description, proof_from_knowledge_kind: c.claims || null })) }));
+tool('get_component_schema', 'landing.read', 'JSON schema of a component\'s props, or of a page-level block: section | design | strategy | seo | social | card.',
+  obj({ type: { type: 'string' } }, ['type']), (a, x) => {
+    const blocks = { section: SECTION, design: DESIGN, strategy: STRATEGY, seo: SEO, social: SOCIAL, card: CARD };
+    if (blocks[x.type]) return { type: x.type, schema: blocks[x.type] };
+    const c = REGISTRY.get(x.type);
+    if (!c) throw new HttpError(404, `unknown component ${x.type}`, 'not_found');
+    return { type: c.type, variants: c.variants, description: c.description, props_schema: c.schema };
+  });
+const opTool = (name, desc, schema, build) => tool(name, 'landing.write', desc, obj({ page: REF, expected_version: VER, ...schema.properties }, ['page', ...(schema.required || [])]),
+  (a, x) => L.updatePage(a, x.page, { expected_version: x.expected_version, operations: build(x) }));
+opTool('add_landing_section', 'Add one section ({id, type, variant, purpose, props, style}) after/before a section id or at a position.',
+  { properties: { section: { type: 'object' }, after: { type: 'string' }, before: { type: 'string' }, position: { type: 'integer' } }, required: ['section'] },
+  (x) => [{ op: 'add_section', section: x.section, after: x.after, before: x.before, position: x.position }]);
+opTool('update_landing_section', 'Update one section: props (merged unless replace_props), variant, purpose, style.',
+  { properties: { id: { type: 'string' }, props: { type: 'object' }, replace_props: { type: 'boolean' }, variant: { type: 'string' }, purpose: { type: 'string' }, style: { type: 'object' } }, required: ['id'] },
+  (x) => [{ op: 'update_section', id: x.id, props: x.props, replace_props: x.replace_props, variant: x.variant, purpose: x.purpose, style: x.style }]);
+opTool('reorder_landing_sections', 'Set the full section order.', { properties: { order: { type: 'array', items: { type: 'string' } } }, required: ['order'] }, (x) => [{ op: 'reorder_sections', order: x.order }]);
+opTool('remove_landing_section', 'Remove a section.', { properties: { id: { type: 'string' } }, required: ['id'] }, (x) => [{ op: 'remove_section', id: x.id }]);
+const setTool = (name, key, desc) => opTool(name, desc, { properties: { value: { type: 'object' }, replace: { type: 'boolean' } }, required: ['value'] }, (x) => [{ op: 'set', key, value: x.value, replace: x.replace }]);
+setTool('update_landing_design', 'design', 'Update the design block (art_direction, color_scheme, accent, typography, density, corners, navigation, header_cta, sticky_mobile_cta, animation). Merged unless replace.');
+setTool('update_campaign_strategy', 'strategy', 'Update the campaign strategy (Spec §09 fields).');
+setTool('update_landing_seo', 'seo', 'Update SEO: title, description, keywords, intent, schema_type, breadcrumb_label.');
+setTool('update_social_sharing_metadata', 'social', 'Update Open Graph / X card: og_title, og_description, image (1200x630 on media.nx.sa), image_alt, x_card.');
+tool('upload_campaign_media', 'media.write',
+  'Register a media asset for campaigns. Upload or render the file with the NX Blog connector (render_image / import_media_from_url put it on media.nx.sa), then register its URL here with alt text. Only approved hosts are accepted.',
+  obj({ url: { type: 'string' }, kind: { type: 'string', enum: ['image', 'video', 'document'] }, alt_ar: { type: 'string' }, alt_en: { type: 'string' }, width: { type: 'integer' }, height: { type: 'integer' }, page: REF }, ['url', 'kind']),
+  (a, x) => M.register(a, x, 'mcp'));
+tool('list_campaign_media', 'landing.read', 'List registered campaign media (optionally for one page).', obj({ page: REF, kind: { type: 'string' }, limit: { type: 'integer' } }),
+  (a, x) => M.list(a, x));
+
+// ---------------- Tracking (Spec §39, §40, §56) ----------------
+const PARAMS = { type: 'object', description: 'utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id, click ids, or admin-allowlisted custom parameters. Never personal data; never ref (use affiliate_code).' };
+tool('create_tracking_link', 'tracking.write',
+  'Create a branded short link https://nx.sa/go/<code> (and tracking record) for a landing page or any site path, per campaign / channel / ad / post. Destination must be a path on nx.sa (no external redirects). affiliate_code ties the link to a marketer.',
+  obj({ name: { type: 'string' }, page: REF, destination: { type: 'string', description: 'Site path, e.g. /landing/my-page/. Defaults to the page URL.' }, params: PARAMS,
+    channel: { type: 'string', description: 'Marketing channel, e.g. linkedin, google_ads, whatsapp, email.' }, affiliate_code: { type: 'string' }, expires_at: { type: 'string' }, code: { type: 'string', description: 'Optional custom short code (4-16 letters/digits).' } }, ['name']),
+  (a, x) => TR.createLink(a, x));
+tool('list_tracking_links', 'tracking.read', 'List tracking/short links with click and visit counts (bots and suspicious clicks excluded from human_clicks).',
+  obj({ page: REF, status: { type: 'string', enum: ['active', 'paused', 'archived'] }, q: { type: 'string' }, limit: { type: 'integer' } }), (a, x) => TR.listLinks(a, x));
+tool('update_tracking_link', 'tracking.write', 'Change a link name, destination, params, status (active|paused|archived) or expiry. History is kept; past clicks stay counted.',
+  obj({ link: { type: ['string', 'integer'] }, name: { type: 'string' }, destination: { type: 'string' }, params: PARAMS, status: { type: 'string', enum: ['active', 'paused', 'archived'] }, expires_at: { type: ['string', 'null'] }, channel: { type: 'string' } }, ['link']),
+  (a, x) => TR.updateLink(a, x.link, x));
+tool('build_tracking_url', 'tracking.read', 'Build a full tracking URL (canonical page URL + utm/custom params, optional ?ref=affiliate code) without creating a short link.',
+  obj({ page: REF, destination: { type: 'string' }, params: PARAMS, affiliate_code: { type: 'string' } }), (a, x) => TR.buildUrl(a, x));
+tool('get_tracking_stats', 'tracking.read', 'Visits, unique visitors, events (page views, CTA clicks), top sources and affiliate touch outcomes for a page or link over N days. Real data only.',
+  obj({ page: REF, link: { type: ['string', 'integer'] }, days: { type: 'integer' } }), (a, x) => TR.stats(a, x));
+
+// Spec §56 names (R-56-02): thin aliases over the same tracking services.
+tool('create_short_link', 'tracking.write', 'Same as create_tracking_link: a branded https://nx.sa/go/<code> link for a page or site path, optionally for a marketer (affiliate_code).',
+  obj({ name: { type: 'string' }, page: REF, destination: { type: 'string' }, params: PARAMS, channel: { type: 'string' }, affiliate_code: { type: 'string' }, expires_at: { type: 'string' }, code: { type: 'string' } }, ['name']),
+  (a, x) => TR.createLink(a, x));
+tool('get_tracking_analytics', 'tracking.read', 'Same as get_tracking_stats: visits, visitors, events, sources and affiliate touch outcomes for a page or link over N days.',
+  obj({ page: REF, link: { type: ['string', 'integer'] }, days: { type: 'integer' } }), (a, x) => TR.stats(a, x));
+tool('manage_tracking_parameters', 'tracking.read', 'List the attribution policy, standard parameters and custom parameters (action "list"), or add/deactivate a custom tracking parameter (needs tracking.write). Never personal data.',
+  obj({ action: { type: 'string', enum: ['list', 'upsert', 'deactivate'] }, key: { type: 'string' }, description: { type: 'string' } }, ['action']),
+  (a, x) => (x.action === 'list' ? TR.getTrackingConfig(a) : TR.manageParameter(a, x)));
+tool('get_attribution_report', 'analytics.read', 'Per-marketer attribution for a period: attributed visits and visitors (first valid touch), locked referrals, successful referrals, collected money and commissions (with commissions.read).',
+  obj({ from: { type: 'string', format: 'date' }, to: { type: 'string', format: 'date' }, affiliate: { type: 'integer' } }), (a, x) => AN.breakdown(a, { ...x, by: 'affiliate' }));
+
+// ---------------- Hub ----------------
+tool('get_landing_hub', 'landing.read', 'Hub copy (ar, en), categories and featured campaigns.', obj({}), (a) => L.getHub(a));
+tool('update_landing_hub', 'hub.manage', 'Update the hub copy for one language: eyebrow, title, intro, seo_title, seo_description, og_image, per_page, cta {label, href}.',
+  obj({ lang: { type: 'string', enum: ['ar', 'en'] }, content: { type: 'object' } }, ['lang', 'content']), (a, x) => L.updateHub(a, x.lang, x.content));
+tool('manage_campaign_categories', 'hub.manage', 'List, upsert or delete hub categories.',
+  obj({ action: { type: 'string', enum: ['list', 'upsert', 'delete'] }, slug: { type: 'string' }, name_ar: { type: 'string' }, name_en: { type: 'string' }, description_ar: { type: 'string' }, description_en: { type: 'string' }, sort: { type: 'integer' } }, ['action']),
+  (a, x) => L.manageCategories(a, x));
+tool('set_featured_campaign', 'hub.manage', 'Feature or unfeature a page in the hub.', obj({ page: REF, featured: { type: 'boolean' }, rank: { type: 'integer' } }, ['page']), (a, x) => L.setFeatured(a, x.page, x));
+tool('update_campaign_visibility', 'landing.write', 'Hub visibility (public | unlisted) and search indexing are separate switches. On a live page this needs landing.publish.',
+  obj({ page: REF, visibility: { type: 'string', enum: ['public', 'unlisted'] }, indexable: { type: 'boolean' } }, ['page']), (a, x) => L.updateVisibility(a, x.page, x));
+tool('reorder_featured_campaigns', 'hub.manage', 'Set the order of featured campaigns (ids or slugs, first = top).', obj({ lang: { type: 'string', enum: ['ar', 'en'] }, order: { type: 'array', items: REF } }, ['order']), (a, x) => L.reorderFeatured(a, x));
+
+// ---------------- Knowledge & standards ----------------
+tool('get_marketing_knowledge', 'knowledge.read', 'Approved company knowledge (Spec §23): company profile, products, services, pricing, offers, integrations, industries, personas, claims, testimonials, case studies, statistics, certifications, logos, FAQs, contacts. ONLY status=approved entries are facts; never invent what is missing — mark it as needing confirmation or leave it out.',
+  obj({ kind: { type: 'string', enum: K.KINDS }, status: { type: 'string', enum: ['approved', 'needs_confirmation', 'retired'] }, lang: { type: 'string', enum: ['ar', 'en'] }, q: { type: 'string' }, key: { type: 'string' } }),
+  (a, x) => (x.key ? K.get(a, x.key) : K.list(a, x)));
+tool('propose_knowledge_entry', 'knowledge.write', 'Add or edit a knowledge entry. It is saved as needs_confirmation until a person approves it; it cannot back claims on a page before that.',
+  obj({ key: { type: 'string' }, kind: { type: 'string', enum: K.KINDS }, lang: { type: 'string', enum: ['ar', 'en'] }, title: { type: 'string' }, body: { type: 'string' }, data: { type: 'object' }, source: { type: 'string' } }, ['key', 'kind', 'title']),
+  (a, x) => K.upsert(a, { ...x, approve: false }));
+tool('get_landing_standards', 'landing.read', 'Permanent NX standards (Spec §26). Call with no name for the index; read the relevant ones before creating or editing a page.',
+  obj({ name: { type: 'string' } }), (a, x) => (x.name ? standards.read(x.name) : standards.index()));
+
+// ---------------- Forms & leads (Spec §44, §45, §56) ----------------
+// Lead tools are gated by leads.read / leads.write like the admin API. The default
+// ai_agent role can read leads but not change them; every call is audited.
+const FORM_SCHEMA = obj({ key: { type: 'string', description: 'Lowercase-hyphenated id used by lead_form sections, e.g. demo-request.' }, name: { type: 'string' }, lang: { type: 'string', enum: ['ar', 'en'] },
+  fields: { type: 'array', items: FM.FIELD, description: 'Typed fields. Use keys name, email, phone, company, message, interest to fill the lead record. At least one of email/phone must be required. Ask for the minimum (Spec §12).' },
+  settings: FM.SETTINGS, expected_version: { type: 'integer' } }, ['key', 'name', 'fields']);
+tool('list_forms', 'forms.read', 'List lead forms with their fields and valid-submission counts.', obj({}), (a) => FM.listForms(a));
+tool('get_form', 'forms.read', 'Read one form definition (fields, validation, conditional logic, success message, thank-you path).', obj({ form: { type: 'string' } }, ['form']), (a, x) => FM.getForm(a, x.form));
+tool('create_form', 'forms.write', 'Create a lead form (Dynamic Forms, Spec §45). Field types: text, email, phone, number, select, multi_select, checkbox, radio, textarea, consent. Reference it from a lead_form section with form_key.',
+  FORM_SCHEMA, async (a, x) => { const ex = await FM.listForms(a); if (ex.items.some(f => f.key === x.key)) throw new HttpError(409, `form ${x.key} exists; use update_form`, 'conflict'); return FM.saveForm(a, x); });
+tool('update_form', 'forms.write', 'Replace a form definition (new version; past submissions keep the version they were made with). Live pages using it refresh automatically.',
+  FORM_SCHEMA, async (a, x) => { await FM.getForm(a, x.key); return FM.saveForm(a, x); });
+tool('get_lead_stats', 'analytics.read', 'Aggregate lead numbers (by status, source, page), form submissions vs spam, WhatsApp clicks and referrals registered over N days. No personal data.',
+  obj({ days: { type: 'integer' }, page: REF }), (a, x) => LD.leadStats(a, x));
+opTool('attach_form_to_landing_page', 'Add a lead_form section bound to an existing form (draft change; publishing stays a separate, permissioned step).',
+  { properties: { form_key: { type: 'string' }, heading: { type: 'string' }, text: { type: 'string' }, id: { type: 'string', description: 'Section id, e.g. demo (CTAs with action form point to it).' },
+    variant: { type: 'string', enum: ['inline', 'split', 'multi_step'] }, after: { type: 'string' }, position: { type: 'integer' } }, required: ['form_key', 'heading'] },
+  (x) => [{ op: 'add_section', section: { id: x.id || 'lead-form', type: 'lead_form', variant: x.variant || 'inline', purpose: 'conversion', props: { heading: x.heading, form_key: x.form_key, ...(x.text ? { text: x.text } : {}) } }, after: x.after, position: x.position }]);
+const LEADF = { status: { type: 'string', description: 'new|contacted|qualified|unqualified|converted|lost|spam|open' }, source: { type: 'string' }, page: { type: ['string', 'integer'] }, q: { type: 'string' },
+  assigned: { type: 'string', enum: ['me', 'none'] }, affiliate: { type: 'string', enum: ['yes'] }, from: { type: 'string' }, to: { type: 'string' }, limit: { type: 'integer' }, offset: { type: 'integer' } };
+tool('list_leads', 'leads.read', 'Lead inbox with filters (contains personal data: use only for the task at hand).', obj(LEADF), (a, x) => LD.listLeads(a, x));
+tool('get_lead', 'leads.read', 'One lead with activity timeline, form submissions, referral and opportunities.', obj({ lead: { type: ['string', 'integer'], description: 'Lead id or NX-L reference.' } }, ['lead']), (a, x) => LD.getLead(a, x.lead));
+tool('update_lead_status', 'leads.write', 'Change a lead status (new|contacted|qualified|unqualified|lost|spam) with a reason. The referral follows (qualified/rejected/cancelled) but never becomes successful without a confirmed payment.',
+  obj({ lead: { type: ['string', 'integer'] }, status: { type: 'string' }, reason: { type: 'string' } }, ['lead', 'status']), (a, x) => LD.updateLead(a, x.lead, { status: x.status, reason: x.reason }));
+tool('assign_lead', 'leads.write', 'Assign a lead to a user who can work on leads (null to unassign).', obj({ lead: { type: ['string', 'integer'] }, user_id: { type: ['integer', 'null'] } }, ['lead', 'user_id']), (a, x) => LD.updateLead(a, x.lead, { assigned_to: x.user_id }));
+tool('add_lead_note', 'leads.write', 'Add an internal note to a lead timeline.', obj({ lead: { type: ['string', 'integer'] }, body: { type: 'string' } }, ['lead', 'body']), (a, x) => LD.addNote(a, x.lead, x.body));
+tool('create_manual_lead', 'leads.write', 'Register a lead from a WhatsApp conversation, call or email. Pass the NX-WA reference from the customer message to link page, campaign and affiliate (locks the referral if the click was inside the attribution window).',
+  obj({ source: { type: 'string', enum: ['whatsapp', 'phone', 'email', 'manual'] }, name: { type: 'string' }, phone: { type: 'string' }, email: { type: 'string' }, company: { type: 'string' }, interest: { type: 'string' }, message: { type: 'string' }, ref_code: { type: 'string' } }, ['source']),
+  (a, x) => LD.createLead(a, x));
+tool('match_referral_reference', 'leads.read', 'Look up an interaction reference (NX-WA-…): click time, page, affiliate and whether it is inside the attribution window.', obj({ code: { type: 'string' } }, ['code']), (a, x) => LD.lookupRef(a, x.code));
+tool('get_customer_opportunities', 'customers.read', 'Opportunities of the customer behind a lead.', obj({ lead: { type: ['string', 'integer'] } }, ['lead']), async (a, x) => { requirePerm(a, 'leads.read'); const l = await LD.getLead(a, x.lead); return { customer_id: l.customer_id, opportunities: l.opportunities }; });
+// ---------------- Notifications (Spec §51, §56) ----------------
+tool('list_notification_rules', 'notifications.manage', 'Notification rules (event, channel, roles, extra emails, assignee) and recent email delivery log.', obj({}), (a) => NT.listRules(a));
+tool('update_notification_rule', 'notifications.manage', 'Create or change the rule for one event + channel (in_app|email).',
+  obj({ event_type: { type: 'string', enum: NT.EVENT_TYPES }, channel: { type: 'string', enum: ['in_app', 'email'] }, roles: { type: 'array', items: { type: 'string' } }, emails: { type: 'array', items: { type: 'string' } }, to_assigned: { type: 'boolean' }, active: { type: 'boolean' } }, ['event_type', 'channel']),
+  (a, x) => NT.saveRule(a, x));
+// ---------------- Affiliates & referrals (Spec §35–§38, §56) ----------------
+tool('list_affiliates', 'affiliates.read', 'Affiliates with status, code, referral and click counts. Filter by status or search text.',
+  obj({ status: { type: 'string', enum: AF.STATUSES }, q: { type: 'string' } }), (a, x) => AF.listAffiliates(a, x));
+tool('get_affiliate', 'affiliates.read', 'One affiliate: profile, codes (active/alias/retired), status history, stats, per-page performance and referrals.',
+  obj({ affiliate: { type: ['string', 'integer'], description: 'Profile id or referral code.' } }, ['affiliate']), (a, x) => AF.getAffiliate(a, x.affiliate));
+tool('set_affiliate_status', 'affiliates.manage', 'Approve (active), reject, suspend, reactivate or close an affiliate. Reason required for reject/suspend/close. Approval assigns a code.',
+  obj({ affiliate: { type: ['string', 'integer'] }, status: { type: 'string', enum: AF.STATUSES }, reason: { type: 'string' } }, ['affiliate', 'status']), (a, x) => AF.setAffiliateStatus(a, x.affiliate, x));
+tool('list_referrals', 'referrals.read', 'Referrals with status, affiliate, lead reference, page and policy version.',
+  obj({ status: { type: 'string' }, affiliate: { type: ['string', 'integer'] } }), (a, x) => AF.listReferrals(a, x));
+tool('review_referral', 'referrals.manage', 'Resolve a referral under review or a dispute: interested_lead | qualified | in_progress | rejected | cancelled, with a reason. Successful needs a confirmed payment.',
+  obj({ referral: { type: 'integer' }, status: { type: 'string' }, reason: { type: 'string' } }, ['referral', 'status', 'reason']), (a, x) => AF.reviewReferral(a, x.referral, x));
+// ---------------- Payments & commissions (Spec §47–§50, §56) ----------------
+// Read tools need payments.read / commissions.read. Money-moving tools need finance permissions the
+// default ai_agent role does not have: AI prepares drafts; a human finance user confirms (§56, R-56-07).
+const money = { type: 'string', pattern: '^\\d{1,12}(\\.\\d{1,2})?$', description: 'Decimal amount, e.g. "1150.00" (no floats).' };
+tool('get_financial_summary', 'payments.read', 'Counts of pending/confirmed payments and commissions under review/pending/payable.',
+  obj({}), (a) => FN.financeOverview(a));
+tool('list_payments', 'payments.read', 'Payment records (status pending/confirmed/failed/partially_refunded/refunded/reversed) with customer, opportunity, referral and affiliate. Filter by status, customer, affiliate, referral, opportunity or text.',
+  obj({ status: { type: 'string' }, customer: { type: 'integer' }, affiliate: { type: 'integer' }, referral: { type: 'integer' }, opportunity: { type: 'integer' }, q: { type: 'string' } }), (a, x) => FN.listPayments(a, x));
+tool('get_payment', 'payments.read', 'One payment record with its history, refunds and the commission it produced.',
+  obj({ payment: { type: ['string', 'integer'], description: 'Payment id or PAY- reference.' } }, ['payment']), (a, x) => FN.getPayment(a, x.payment));
+tool('get_referral_payment_history', 'payments.read', 'All payments linked to one referral (installments, refunds) to see why it is or is not successful.',
+  obj({ referral: { type: 'integer' } }, ['referral']), (a, x) => FN.listPayments(a, { referral: x.referral }));
+tool('create_payment_record_draft', 'payments.record', 'Record a payment as PENDING for a human finance user to verify and confirm. Never confirms. Requires customer_id; link opportunity_id so it can be confirmed later. Amounts are decimal strings; eligible_net_amount defaults to amount minus tax.',
+  obj({ customer_id: { type: 'integer' }, opportunity_id: { type: 'integer' }, product_id: { type: 'integer' }, amount: money, tax_amount: money, eligible_net_amount: money, currency: { type: 'string' },
+    method: { type: 'string', enum: FN.METHODS }, paid_at: { type: 'string', format: 'date' }, invoice_ref: { type: 'string' }, external_reference: { type: 'string' }, notes: { type: 'string' } }, ['customer_id', 'amount', 'paid_at']),
+  (a, x) => FN.createPayment(a, x));
+tool('confirm_payment', 'payments.confirm', 'Confirm and verify a pending payment (finance permission required). Runs the success + commission logic once; replays are safe.',
+  obj({ payment: { type: 'integer' }, note: { type: 'string' } }, ['payment']), (a, x) => FN.confirmPayment(a, x.payment, x));
+tool('list_commission_rules', 'commissions.read', 'Commission rules (draft/active/archived) with scope (affiliate, group, page, campaign, product), dates, minimum, holding period and approval mode.',
+  obj({ status: { type: 'string', enum: ['draft', 'active', 'archived'] } }), (a, x) => FN.listRules(a, x));
+tool('preview_commission', 'commissions.read', 'What a payment would earn today for an affiliate (and page/product) under the active rules. Read-only; returns null when no rule applies (never assume a rate).',
+  obj({ affiliate_id: { type: 'integer' }, amount: money, tax_amount: money, eligible_net_amount: money, page_id: { type: 'integer' }, product_id: { type: 'integer' }, paid_at: { type: 'string', format: 'date' }, currency: { type: 'string' } }, ['affiliate_id', 'amount']),
+  (a, x) => FN.previewCommission(a, x));
+tool('list_commissions', 'commissions.read', 'Commissions with status (pending, under_review, approved, payable, paid, reversed), amount, rule, payment and referral references.',
+  obj({ status: { type: 'string' }, affiliate: { type: 'integer' } }), (a, x) => FN.listCommissions(a, x));
+tool('get_commission', 'commissions.read', 'One commission with its frozen rule snapshot and ledger entries.',
+  obj({ commission: { type: ['string', 'integer'] } }, ['commission']), (a, x) => FN.getCommission(a, x.commission));
+tool('get_affiliate_balances', 'commissions.read', 'Ledger balances of one affiliate (pending, approved, payable, paid, reversed) and payable commissions.',
+  obj({ affiliate: { type: 'integer' } }, ['affiliate']), (a, x) => FN.affiliateFinance(a, x.affiliate));
+tool('approve_commission', 'commissions.approve', 'Approve a pending commission (finance permission required). It becomes payable when its holding period ends.',
+  obj({ commission: { type: 'integer' }, note: { type: 'string' } }, ['commission']), (a, x) => FN.approveCommission(a, x.commission, x));
+
+// ---------------- Analytics, campaigns, customers (M7, §22, §52, §54) ----------------
+const FILTERS = { from: { type: 'string', format: 'date', description: 'YYYY-MM-DD, default 30 days before to.' }, to: { type: 'string', format: 'date', description: 'YYYY-MM-DD, default today.' },
+  page: REF, campaign: { type: 'integer' }, affiliate: { type: 'integer' }, product: { type: 'integer' }, source: { type: 'string', description: 'utm_source, referrer host or "direct".' } };
+tool('get_campaign_analytics', 'analytics.read', 'Full funnel for a period and optional filters: traffic, CTA/WhatsApp clicks, form starts and submits, leads, qualified, customers, opportunities, collected money (confirmed minus refunds), commissions, conversion rates and campaign ROI. Bots, spam and duplicates are excluded. Read the notes before drawing conclusions.',
+  obj(FILTERS), (a, x) => AN.funnel(a, x));
+tool('get_conversion_funnel', 'analytics.read', 'Alias of get_campaign_analytics for one page: pass page (id or slug).', obj(FILTERS, ['page']), (a, x) => AN.funnel(a, x));
+tool('get_analytics_breakdown', 'analytics.read', 'Compare pages, sources, devices, affiliates, campaigns or days side by side (visits, visitors, leads, customers, visitor-to-lead rate, collected money).',
+  obj({ ...FILTERS, by: { type: 'string', enum: ['page', 'source', 'device', 'affiliate', 'campaign', 'day'] } }, ['by']), (a, x) => AN.breakdown(a, x));
+tool('get_traffic_sources', 'analytics.read', 'Traffic by source (utm_source, referrer host or direct) with leads and conversion.', obj(FILTERS), (a, x) => AN.breakdown(a, { ...x, by: 'source' }));
+tool('get_page_engagement', 'analytics.read', 'Per-page engagement: scroll depth reached, CTA clicks by button and goal, referrers and UTM combinations. Use it to decide what to improve on a page.',
+  obj({ ...FILTERS }, ['page']), (a, x) => AN.pageEngagement(a, x));
+tool('compare_landing_pages', 'analytics.read', 'Compare two or more pages over the same period (funnel per page).',
+  obj({ pages: { type: 'array', items: { type: ['string', 'integer'] }, minItems: 2, maxItems: 6 }, from: FILTERS.from, to: FILTERS.to }, ['pages']),
+  async (a, x) => ({ items: await Promise.all(x.pages.map(async (p) => ({ page: p, ...(await AN.funnel(a, { from: x.from, to: x.to, page: p })) }))) }));
+tool('list_campaigns', 'campaigns.read', 'Campaigns (objective, status, period, cost, pages).', obj({ status: { type: 'string', enum: CP.STATUSES } }), (a, x) => CP.listCampaigns(a, x));
+tool('get_campaign', 'campaigns.read', 'One campaign with its pages and products.', obj({ campaign: { type: ['string', 'integer'] } }, ['campaign']), (a, x) => CP.getCampaign(a, x.campaign));
+const CAMPAIGN = { name: { type: 'string' }, objective: { type: 'string' }, status: { type: 'string', enum: CP.STATUSES }, starts_at: { type: 'string', format: 'date-time' }, ends_at: { type: 'string', format: 'date-time' },
+  strategy: { type: 'object' }, cost_amount: { type: ['string', 'null'], pattern: '^\\d{1,10}(\\.\\d{1,2})?$', description: 'Real spend only, as a decimal string. Never estimate.' }, currency: { type: 'string' },
+  page_ids: { type: 'array', items: { type: 'integer' } }, product_ids: { type: 'array', items: { type: 'integer' } } };
+tool('create_campaign', 'campaigns.write', 'Create a campaign grouping landing pages and products around one objective and period.', obj({ slug: { type: 'string' }, ...CAMPAIGN }, ['slug', 'name']), (a, x) => CP.saveCampaign(a, null, x));
+tool('update_campaign', 'campaigns.write', 'Update a campaign (status, period, pages, products, cost).', obj({ campaign: { type: ['string', 'integer'] }, ...CAMPAIGN }, ['campaign']),
+  (a, { campaign, ...x }) => CP.saveCampaign(a, campaign, x));
+tool('list_customers', 'customers.read', 'Customers with opportunity counts and the referring affiliate. Contact details require customers.read.', obj({ q: { type: 'string' } }), (a, x) => CU.listCustomers(a, x));
+tool('get_customer', 'customers.read', 'One customer with opportunities, leads and (with payments.read) payments.', obj({ customer: { type: 'integer' } }, ['customer']), (a, x) => CU.getCustomer(a, x.customer));
+
+module.exports = { TOOLS: t };

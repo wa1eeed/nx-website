@@ -1,0 +1,4 @@
+# Rendered by the nginx image at container start (envsubst) into
+# /etc/nginx/snippets/hub-proxy.conf. Set HUB_PROXY_SECRET on the site's
+# Coolify resource to the same value as on the Hub (hex, 32+ chars).
+proxy_set_header X-NX-Proxy-Secret "${HUB_PROXY_SECRET}";

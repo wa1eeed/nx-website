@@ -290,22 +290,6 @@
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://nx.sa/ar/legal/affiliate-terms/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://nx.sa/en/legal/affiliate-terms/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://nx.sa/ar/legal/affiliate-terms/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://nx.sa/en/legal/affiliate-terms/"/>
-    <lastmod>2026-09-12</lastmod>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://nx.sa/en/legal/affiliate-terms/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://nx.sa/en/legal/affiliate-terms/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://nx.sa/ar/legal/affiliate-terms/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://nx.sa/en/legal/affiliate-terms/"/>
-    <lastmod>2026-09-12</lastmod>
-    <priority>0.4</priority>
-  </url>
-  <url>
     <loc>https://nx.sa/en/legal/sla/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://nx.sa/en/legal/sla/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://nx.sa/ar/legal/sla/"/>
@@ -720,5 +704,21 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nx.sa/en/work/nx-health/"/>
     <lastmod>2026-11-27</lastmod>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nx.sa/affiliate/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nx.sa/affiliate/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nx.sa/affiliate/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nx.sa/affiliate/"/>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nx.sa/affiliate/en/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nx.sa/affiliate/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nx.sa/affiliate/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nx.sa/affiliate/"/>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
   </url>
 </urlset>

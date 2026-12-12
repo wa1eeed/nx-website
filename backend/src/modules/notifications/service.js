@@ -1,0 +1,150 @@
+'use strict';
+/* Notifications (Spec §51, §53). Business events arrive through the outbox; rules
+ * (editable in /admin) decide who hears about them and on which channel.
+ *  - in_app: rows in `notifications` for every active user holding a rule role.
+ *  - email:  via services/mailer (Resend). Each (event, rule, recipient) delivery
+ *            is logged once; a failed send throws so the outbox retries it, and
+ *            recipients that already got it are skipped on the retry.
+ * Emails carry no customer personal data: a reference and a link into /admin. */
+const { query, tx } = require('../../db/pool');
+const { on } = require('../../core/events');
+const { requirePerm } = require('../../core/actor');
+const { audit } = require('../../core/audit');
+const { FORMATS } = require('../../core/schema');
+const { HttpError } = require('../../lib/http');
+const mailer = require('../../services/mailer');
+
+const fail = (s, m, c) => { throw new HttpError(s, m, c); };
+const EVENT_TYPES = ['lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created'];
+const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+async function describe(ev) {
+  const p = ev.payload || {};
+  if (ev.type === 'lead.created') {
+    const l = (await query(`SELECT l.ref_code, l.source, l.interest, l.assigned_to, p.slug, (SELECT f.settings FROM form_submissions s JOIN forms f ON f.id=s.form_id WHERE s.lead_id=l.id ORDER BY s.id LIMIT 1) AS form_settings
+      FROM hub_leads l LEFT JOIN landing_pages p ON p.id=l.page_id WHERE l.id=$1`, [p.lead_id])).rows[0];
+    if (!l) return null;
+    const where = l.slug ? ` · /landing/${l.slug}/` : '';
+    return { title: `عميل محتمل جديد ${l.ref_code}`, body: `المصدر: ${l.source}${where}${l.interest ? ` · ${l.interest}` : ''}${p.referral ? ' · عن طريق مسوق' : ''}`,
+      link: `/admin/#/leads/${p.lead_id}`, assigned: l.assigned_to, extraEmails: ((l.form_settings || {}).notify_emails || []) };
+  }
+  if (ev.type === 'referral.registered') {
+    const r = (await query(`SELECT r.status, ap.display_name, l.ref_code FROM referrals r JOIN affiliate_profiles ap ON ap.id=r.profile_id JOIN hub_leads l ON l.id=r.lead_id WHERE r.id=$1`, [p.referral_id])).rows[0];
+    if (!r) return null;
+    return { title: `إحالة جديدة من ${r.display_name}`, body: `العميل المحتمل ${r.ref_code} · الحالة: ${r.status}`, link: `/admin/#/leads/${p.lead_id}`, extraEmails: [] };
+  }
+  if (ev.type === 'affiliate.registered') {
+    const a = (await query(`SELECT display_name, account_type FROM affiliate_profiles WHERE id=$1`, [p.profile_id])).rows[0];
+    if (!a) return null;
+    return { title: `طلب انضمام جديد لبرنامج المسوقين: ${a.display_name}`, body: 'بانتظار تأكيد البريد ثم المراجعة.', link: `/admin/#/affiliates/${p.profile_id}`, extraEmails: [] };
+  }
+  // Finance notices carry references and amounts only, never customer contact details.
+  if (ev.type === 'payment.recorded') {
+    const x = (await query(`SELECT ref, amount, currency, recorded_by FROM payment_records WHERE id=$1`, [p.payment_id])).rows[0];
+    if (!x) return null;
+    return { title: `دفعة جديدة بانتظار التأكيد ${x.ref}`, body: `${x.amount} ${x.currency} · سجّلها ${x.recorded_by}`, link: `/admin/#/payments/${p.payment_id}`, extraEmails: [] };
+  }
+  if (ev.type === 'referral.successful') {
+    const x = (await query(`SELECT ap.display_name, pr.ref FROM referrals r JOIN affiliate_profiles ap ON ap.id=r.profile_id LEFT JOIN payment_records pr ON pr.id=$2 WHERE r.id=$1`, [p.referral_id, p.payment_id])).rows[0];
+    if (!x) return null;
+    return { title: `إحالة ناجحة للمسوق ${x.display_name}`, body: `بعد تأكيد الدفعة ${x.ref || ''}`, link: `/admin/#/payments/${p.payment_id}`, extraEmails: [] };
+  }
+  if (ev.type === 'commission.created') {
+    const x = (await query(`SELECT c.ref, c.amount, c.currency, c.status, ap.display_name FROM commission_records c JOIN affiliate_profiles ap ON ap.id=c.profile_id WHERE c.id=$1`, [p.commission_id])).rows[0];
+    if (!x) return null;
+    return { title: x.amount == null ? `عمولة تحتاج إعداد قاعدة ${x.ref}` : `عمولة جديدة ${x.ref} بانتظار الاعتماد`,
+      body: `${x.display_name}${x.amount == null ? ' · لا توجد قاعدة عمولة معتمدة تنطبق على هذه الدفعة' : ` · ${x.amount} ${x.currency}`}`, link: `/admin/#/commissions/${p.commission_id}`, extraEmails: [] };
+  }
+  return null;
+}
+
+async function recipients(rule, info) {
+  const users = rule.roles.length ? (await query(`SELECT DISTINCT u.id, u.email FROM users u JOIN user_roles ur ON ur.user_id=u.id WHERE u.status='active' AND ur.role_key = ANY($1)`, [rule.roles])).rows : [];
+  if (rule.to_assigned && info.assigned) {
+    const a = (await query(`SELECT id, email FROM users WHERE id=$1 AND status='active'`, [info.assigned])).rows[0];
+    if (a && !users.some(u => Number(u.id) === Number(a.id))) users.push(a);
+  }
+  return users;
+}
+
+async function handle(ev) {
+  const info = await describe(ev);
+  if (!info) return;
+  const rules = (await query(`SELECT * FROM notification_rules WHERE event_type=$1 AND active`, [ev.type])).rows;
+  let failed = null;
+  for (const rule of rules) {
+    const users = await recipients(rule, info);
+    if (rule.channel === 'in_app') {
+      await tx(async (db) => {
+        for (const u of users) {
+          const ins = await db.query(`INSERT INTO notification_deliveries(event_id, rule_id, channel, recipient, status, attempts, sent_at) VALUES ($1,$2,'in_app',$3,'sent',1,now())
+            ON CONFLICT (event_id, rule_id, recipient) DO NOTHING RETURNING id`, [ev.id, rule.id, String(u.id)]);
+          if (ins.rows[0]) await db.query(`INSERT INTO notifications(user_id, type, title, body, link) VALUES ($1,$2,$3,$4,$5)`, [u.id, ev.type, info.title, info.body, info.link]);
+        }
+      });
+      continue;
+    }
+    // email
+    const emails = [...new Set([...users.map(u => u.email), ...rule.emails, ...info.extraEmails].map(e => String(e).toLowerCase()).filter(e => FORMATS.email(e)))];
+    for (const to of emails) {
+      const d = (await query(`INSERT INTO notification_deliveries(event_id, rule_id, channel, recipient) VALUES ($1,$2,'email',$3)
+        ON CONFLICT (event_id, rule_id, recipient) DO UPDATE SET attempts=notification_deliveries.attempts RETURNING *`, [ev.id, rule.id, to])).rows[0];
+      if (d.status === 'sent' || d.status === 'skipped') continue;
+      const url = siteUrl() + info.link;
+      const r = await mailer.send({ to, subject: info.title,
+        text: `${info.title}\n${info.body}\n\n${url}`,
+        html: `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.7;color:#0A1A2F"><h2 style="font-size:18px">${esc(info.title)}</h2><p>${esc(info.body)}</p><p><a href="${esc(url)}">فتح في لوحة التحكم</a></p></div>` });
+      const status = r.ok ? 'sent' : r.skipped ? 'skipped' : 'failed';
+      await query(`UPDATE notification_deliveries SET status=$2, attempts=attempts+1, last_error=$3, sent_at=CASE WHEN $2='sent' THEN now() END WHERE id=$1`,
+        [d.id, status, r.ok ? null : String(r.error || r.status || (r.skipped ? 'mail not configured' : 'failed')).slice(0, 300)]);
+      if (status === 'failed') failed = new Error(`email to ${to} failed`);
+    }
+  }
+  if (failed) throw failed;   // outbox retries; delivered recipients are skipped next time
+}
+for (const t of EVENT_TYPES) on(t, 'notifications', handle);
+
+// ---------- user inbox ----------
+async function listMine(actor, { unread } = {}) {
+  if (!actor.userId) return { items: [], unread: 0 };
+  const { rows } = await query(`SELECT * FROM notifications WHERE user_id=$1 ${unread ? 'AND read_at IS NULL' : ''} ORDER BY created_at DESC LIMIT 50`, [actor.userId]);
+  const n = Number((await query(`SELECT count(*) FROM notifications WHERE user_id=$1 AND read_at IS NULL`, [actor.userId])).rows[0].count);
+  return { items: rows.map(r => ({ id: Number(r.id), type: r.type, title: r.title, body: r.body, link: r.link, read: !!r.read_at, created_at: r.created_at })), unread: n };
+}
+async function markRead(actor, { ids, all } = {}) {
+  if (!actor.userId) return { ok: true };
+  if (all) await query(`UPDATE notifications SET read_at=now() WHERE user_id=$1 AND read_at IS NULL`, [actor.userId]);
+  else if (Array.isArray(ids) && ids.length) await query(`UPDATE notifications SET read_at=now() WHERE user_id=$1 AND id = ANY($2::bigint[]) AND read_at IS NULL`, [actor.userId, ids.map(Number).filter(Number.isInteger)]);
+  return listMine(actor);
+}
+
+// ---------- rules (admin) ----------
+async function listRules(actor) {
+  requirePerm(actor, 'notifications.manage');
+  const rules = (await query(`SELECT * FROM notification_rules ORDER BY event_type, channel`)).rows;
+  const log = (await query(`SELECT d.channel, d.recipient, d.status, d.attempts, d.last_error, d.created_at, e.type FROM notification_deliveries d LEFT JOIN domain_events e ON e.id=d.event_id
+    WHERE d.channel='email' ORDER BY d.id DESC LIMIT 30`)).rows;
+  return { rules: rules.map(r => ({ id: Number(r.id), event_type: r.event_type, channel: r.channel, roles: r.roles, emails: r.emails, to_assigned: r.to_assigned, active: r.active })),
+    event_types: EVENT_TYPES, email: mailer.status(), recent_emails: log };
+}
+async function saveRule(actor, input = {}) {
+  requirePerm(actor, 'notifications.manage');
+  if (!EVENT_TYPES.includes(input.event_type)) fail(400, `event_type must be one of ${EVENT_TYPES.join(', ')}`, 'bad_request');
+  if (!['in_app', 'email'].includes(input.channel)) fail(400, 'channel must be in_app or email', 'bad_request');
+  const roles = Array.isArray(input.roles) ? input.roles.map(String) : [];
+  const known = new Set((await query('SELECT key FROM roles')).rows.map(r => r.key));
+  for (const r of roles) if (!known.has(r)) fail(400, `unknown role ${r}`, 'bad_request');
+  const emails = (Array.isArray(input.emails) ? input.emails : []).map(e => String(e).trim().toLowerCase()).filter(Boolean);
+  for (const e of emails) if (!FORMATS.email(e)) fail(400, `invalid email ${e}`, 'bad_request');
+  if (input.channel === 'in_app' && emails.length) fail(400, 'in-app rules notify users by role, not email addresses', 'bad_request');
+  return tx(async (db) => {
+    const before = (await db.query('SELECT * FROM notification_rules WHERE event_type=$1 AND channel=$2', [input.event_type, input.channel])).rows[0] || null;
+    const { rows } = await db.query(`INSERT INTO notification_rules(event_type, channel, roles, emails, to_assigned, active) VALUES ($1,$2,$3,$4,$5,$6)
+      ON CONFLICT (event_type, channel) DO UPDATE SET roles=$3, emails=$4, to_assigned=$5, active=$6 RETURNING *`,
+    [input.event_type, input.channel, roles, emails, !!input.to_assigned, input.active !== false]);
+    await audit(db, actor, 'notification_rule.save', { entityType: 'notification_rule', entityId: rows[0].id, before, after: rows[0] });
+  }).then(() => listRules(actor));
+}
+
+module.exports = { handle, listMine, markRead, listRules, saveRule, EVENT_TYPES };

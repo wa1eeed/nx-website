@@ -34,6 +34,13 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       ADMIN_NAME: ${ADMIN_NAME:-NX Admin}
+      SITE_URL: ${SITE_URL:-https://nx.sa}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      HUB_PROXY_SECRET: ${HUB_PROXY_SECRET:-}
+      MCP_TOKEN: ${MCP_TOKEN:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_ADMIN: ${MAIL_ADMIN:-hello@nx.sa}
     # Do NOT publish a host port — Coolify/Traefik reaches the app over the
     # internal network on 4000 (via SERVICE_FQDN_APP_4000). Publishing 4000 on
     # the host collides with other apps already using it.

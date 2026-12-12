@@ -1,0 +1,44 @@
+'use strict';
+/* Campaign media registry (Spec §17, §22). Files live on R2 (media.nx.sa); the Hub
+ * stores the approved URL, alt text and size. Shared by MCP and the admin panel. */
+const { query, tx } = require('../../db/pool');
+const { requirePerm } = require('../../core/actor');
+const { audit } = require('../../core/audit');
+const { FORMATS } = require('../../core/schema');
+const { HttpError } = require('../../lib/http');
+const L = require('../landing/service');
+
+const KINDS = ['image', 'video', 'document'];
+function dim(v) {
+  if (v == null || v === '') return null;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n <= 0) throw new HttpError(400, 'width/height must be positive integers', 'bad_request');
+  return n;
+}
+
+async function register(actor, x = {}, source = actor.channel || 'api') {
+  requirePerm(actor, 'media.write');
+  if (!x.url || !FORMATS.media(String(x.url))) throw new HttpError(400, 'url must be on media.nx.sa (or a site /assets/ path)', 'bad_request');
+  if (!KINDS.includes(x.kind)) throw new HttpError(400, `kind must be one of ${KINDS.join(', ')}`, 'bad_request');
+  if (x.kind === 'image' && !x.alt_ar && !x.alt_en) throw new HttpError(400, 'images need alt text', 'bad_request');
+  const w = dim(x.width), h = dim(x.height);
+  return tx(async (db) => {
+    const pageId = x.page ? (await L.pageRow(db, x.page)).id : null;
+    const { rows } = await db.query(`INSERT INTO media_assets(url, kind, alt_ar, alt_en, width, height, page_id, source, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      ON CONFLICT (url) DO UPDATE SET alt_ar=COALESCE($3, media_assets.alt_ar), alt_en=COALESCE($4, media_assets.alt_en), width=COALESCE($5, media_assets.width), height=COALESCE($6, media_assets.height), page_id=COALESCE($7, media_assets.page_id) RETURNING *`,
+      [x.url, x.kind, x.alt_ar || null, x.alt_en || null, w, h, pageId, source, actor.label]);
+    await audit(db, actor, 'media.register', { entityType: 'media_asset', entityId: rows[0].id, after: { url: x.url } });
+    return rows[0];
+  });
+}
+
+async function list(actor, x = {}) {
+  requirePerm(actor, 'landing.read');
+  const args = []; let where = '';
+  if (x.page) { args.push((await L.pageRow({ query }, x.page)).id); where += ` AND page_id=$${args.length}`; }
+  if (x.kind) { args.push(String(x.kind)); where += ` AND kind=$${args.length}`; }
+  const limit = Math.min(Math.max(parseInt(x.limit, 10) || 50, 1), 200);
+  return { items: (await query(`SELECT * FROM media_assets WHERE true ${where} ORDER BY created_at DESC LIMIT ${limit}`, args)).rows };
+}
+
+module.exports = { register, list, KINDS };
