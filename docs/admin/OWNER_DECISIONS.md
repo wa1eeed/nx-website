@@ -83,6 +83,7 @@ Status: **Done** = implemented, tested and merged. **Owner** = an action only th
 | 6.11 | Every MCP permission is documented and explained in the docs and on the MCP settings page in the panel. | [MCP_SERVER.md](MCP_SERVER.md) (scope table), generated [reference/MCP_TOOLS.md](reference/MCP_TOOLS.md), panel الإعدادات → ربط Claude lists every permission, whether Claude has it, and its tools | Done |
 | 6.12 | The `/affiliate` page can be edited, styled and generated through MCP. | Draft → preview → publish tools; per-section text, order, hidden sections, extra component sections, SEO (D-23) | Done |
 | 6.13 | Widen Claude's MCP permissions to everything, except finance: payments and commissions stay read-only. | Migration 013 (D-23). Also kept with people for security: users and API tokens, approving knowledge facts, and secret settings | Done |
+| 6.14 | Fix the MCP link on the settings page: the copied link was wrong. | Link built on `SITE_URL` (`https://nx.sa/mcp/<token>`) from a key pasted in the browser; new keys show a ready link | Done |
 
 ## 7. Owner actions still open
 

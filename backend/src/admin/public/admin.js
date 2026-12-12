@@ -402,7 +402,7 @@
   ];
   async function route() {
     if (!S.me) {
-      try { S.me = (await api('GET', '/auth/me')).user; } catch (_) { return; }
+      try { const me = await api('GET', '/auth/me'); S.me = me.user; S.site = me.site_url; S.mcpUrl = me.mcp_url; } catch (_) { return; }
     }
     S.frame = null;
     let hash = (location.hash || '#/').split('?')[0];
@@ -1063,7 +1063,8 @@
         const r = await api('POST', '/tokens', { user_id: Number(userSel.value), name: name.value, scopes: checks.filter(c => c[0].checked).map(c => c[0].value), expires_at: exp.value ? new Date(exp.value).toISOString() : null });
         await viewTokens();
         const shown = h('input', { type: 'text', class: 'ltr', readonly: true, value: r.token });
-        dialog('انسخ المفتاح الآن', [h('p', null, 'لن يظهر المفتاح مرة أخرى. رابط MCP:'), h('div', { class: 'mono' }, `${location.origin}/mcp`), h('p', null, 'الترويسة: Authorization: Bearer <المفتاح>'), shown], async () => true, 'تم');
+        dialog('انسخ المفتاح الآن', [h('p', null, 'لن يظهر المفتاح مرة أخرى. انسخ أحد الآتي:'), h('p', { class: 'small' }, h('b', null, 'رابط Claude.ai (جاهز بالمفتاح):')), copyRow(`${S.mcpUrl}/${r.token}`),
+          h('p', { class: 'small' }, h('b', null, 'المفتاح وحده:')), shown], async () => true, 'تم');
         shown.select();
         return r;
       });
@@ -1367,18 +1368,29 @@
     main.appendChild(h('div', { class: 'card' }, h('h2', null, 'بوابة الجودة'), h('p', null, `أقل تقييم تحريري مطلوب قبل نشر أي صفحة: ${s.hub_quality.threshold} من 100.`)));
   }
   async function settingsClaude(main) {
-    const origin = location.origin;
+    const mcp = S.mcpUrl || 'https://nx.sa/mcp';
+    // The key is pasted here only to build the link in the browser: it is never sent to the server.
+    const tokIn = h('input', { type: 'password', class: 'ltr', autocomplete: 'off', spellcheck: 'false', placeholder: 'nxh_… أو قيمة MCP_TOKEN' });
+    const urlBox = h('div', { class: 'mono' }); const cmdBox = h('div', { class: 'mono' });
+    const tok = () => tokIn.value.trim();
+    const paint = () => { const t = tok(); urlBox.textContent = t ? `${mcp}/${t.slice(0, 6)}…${t.slice(-4)}` : `${mcp}/YOUR_TOKEN`;
+      cmdBox.textContent = `claude mcp add --transport http nx-hub ${mcp} --header "Authorization: Bearer ${t ? t.slice(0, 6) + '…' + t.slice(-4) : 'YOUR_TOKEN'}"`; };
+    tokIn.addEventListener('input', paint); paint();
+    const copyWith = (build) => () => { const t = tok(); if (!t) { toast('الصق المفتاح أولاً في الحقل أعلاه', true); tokIn.focus(); return; } if (!/^[A-Za-z0-9_-]{16,200}$/.test(t)) { toast('المفتاح غير صالح: انسخه كما هو بدون مسافات', true); return; } copy(build(t)); };
+    const row = (box, build) => h('div', { class: 'copyrow' }, box, h('button', { class: 'btn sm', type: 'button', onclick: copyWith(build) }, icon('copy'), 'نسخ'));
     main.appendChild(h('div', { class: 'card' }, h('h2', null, '١. ربط Claude عبر MCP (الطريقة الأساسية)'),
-      h('p', null, 'يكتب Claude صفحات الهبوط ويعدّلها ويقرأ التحليلات مباشرة من محادثتك، بنفس صلاحيات المستخدم صاحب المفتاح. النشر يبقى بيدك إلا إذا أعطيت المفتاح صلاحية النشر.'),
-      h('h3', null, 'الخطوة الأولى: أنشئ مفتاح وصول'),
-      h('ol', { class: 'steps' }, h('li', null, 'افتح ', h('a', { href: '#/settings/tokens' }, 'مفاتيح الوصول'), ' واضغط «مفتاح جديد».'),
-        h('li', null, 'اختر «MCP agent» (دور وكيل الذكاء الاصطناعي: يدير كل شيء عدا المال والمستخدمين واعتماد المعلومات)، أو مستخدمك إن أردت صلاحياتك كاملة.'), h('li', null, 'انسخ المفتاح فوراً، فهو لا يظهر مرة أخرى.')),
+      h('p', null, 'يكتب Claude صفحات الهبوط وصفحة المسوقين ويعدّلها وينشرها، ويدير المنصة من محادثتك، بصلاحيات المستخدم صاحب المفتاح. المالية للقراءة فقط.'),
+      h('p', { class: 'small' }, 'عنوان خادم MCP: ', h('bdi', { class: 'mono' }, mcp)),
+      h('h3', null, 'الخطوة الأولى: جهّز المفتاح'),
+      h('ol', { class: 'steps' }, h('li', null, 'استخدم قيمة ', h('bdi', { class: 'mono' }, 'MCP_TOKEN'), ' المضبوطة في Coolify، أو أنشئ مفتاحاً من ', h('a', { href: '#/settings/tokens' }, 'مفاتيح الوصول'), ' (يظهر لك الرابط جاهزاً عند الإنشاء).'),
+        h('li', null, 'الصق المفتاح هنا ليُركّب الرابط الكامل. يبقى في متصفحك ولا يُرسل للخادم.')),
+      fld('المفتاح', tokIn),
       h('h3', null, 'الخطوة الثانية: أضفه في Claude'),
-      h('p', { class: 'small' }, h('b', null, 'Claude.ai أو تطبيق Claude: '), 'الإعدادات ← Connectors ← Add custom connector، الاسم: NX Hub، والرابط (ضع المفتاح مكان <المفتاح>):'),
-      copyRow(`${origin}/mcp/<المفتاح>`),
+      h('p', { class: 'small' }, h('b', null, 'Claude.ai أو تطبيق Claude: '), 'الإعدادات ← Connectors ← Add custom connector، الاسم: NX Hub، والرابط:'),
+      row(urlBox, (t) => `${mcp}/${t}`),
       h('p', { class: 'small' }, h('b', null, 'Claude Code: '), 'شغّل هذا الأمر في الطرفية:'),
-      copyRow(`claude mcp add --transport http nx-hub ${origin}/mcp --header "Authorization: Bearer <المفتاح>"`),
-      h('p', { class: 'small muted' }, 'بعد الربط اطلب من Claude مثلاً: «اقرأ معايير NX وأنشئ صفحة هبوط لنظام إدارة الشحن للشركات». سيستخدم أدوات المنصة، ويمكنه النشر بعد اجتياز بوابة الجودة.')));
+      row(cmdBox, (t) => `claude mcp add --transport http nx-hub ${mcp} --header "Authorization: Bearer ${t}"`),
+      h('p', { class: 'small muted' }, 'الرابط فيه المفتاح، فعامله ككلمة مرور ولا تشاركه. بعد الربط اطلب من Claude مثلاً: «اقرأ معايير NX وأنشئ صفحة هبوط لنظام إدارة الشحن للشركات».')));
     await mcpCatalog(main);
     const c = await api('GET', '/settings/claude');
     const out = h('div');

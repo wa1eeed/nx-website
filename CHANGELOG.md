@@ -11,6 +11,12 @@ are named here.
 
 ## [Unreleased]
 
+### Fixed
+- الإعدادات → ربط Claude copied an unusable link (`/mcp/<المفتاح>` with an Arabic placeholder, on
+  the host the panel was opened from). It now builds the full link on the public site address
+  (`SITE_URL`, `https://nx.sa/mcp/<token>`) from a key pasted on the page, kept in the browser
+  only; a new access key's dialog shows its ready link. `/auth/me` returns `site_url` and `mcp_url`.
+
 ## [1.5.0] - 2026-12-12
 
 Claude manages the platform through MCP (owner decision D-23).
