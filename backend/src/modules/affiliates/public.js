@@ -8,6 +8,7 @@
  *   /api/aff/*                               portal API, session cookie nx_aff (scope affiliate)
  * Staff sessions (nx_hub) never open the portal and affiliate sessions never open /admin. */
 const express = require('express');
+const siteShell = require('../../core/site-shell');
 const fs = require('fs');
 const path = require('path');
 const cookieParser = require('cookie-parser');
@@ -48,13 +49,16 @@ const TITLES = { register: ['التقديم على برنامج التسويق �
 function appPage(view, L, extra = '') {
   const [ar, en] = TITLES[view];
   const title = L === 'en' ? en : ar;
+  // The site header/footer; no analytics on these private pages. The other language keeps the view.
+  const site = siteShell.chrome(L, { switchTo: `/affiliate/${view}${L === 'en' ? '' : '?lang=en'}`, analytics: false });
   return `<!doctype html><html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · NX Solutions</title><meta name="robots" content="noindex, nofollow">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/nx.css"><link rel="stylesheet" href="/affiliate/_a/affiliate.css?v=4"><link rel="icon" type="image/png" href="/assets/images/favicon.png"></head>
-<body><div id="aff" data-view="${view}" data-lang="${L}"${extra}><p class="aff-boot">${L === 'en' ? 'Loading…' : 'جار التحميل…'}</p></div>
-<noscript><p class="aff-boot">${L === 'en' ? 'Please enable JavaScript to use the affiliate portal.' : 'فعّل JavaScript لاستخدام بوابة المسوقين.'}</p></noscript>
-<script src="/affiliate/_a/affiliate.js?v=4" defer></script></body></html>`;
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>${site.head}<link rel="stylesheet" href="/affiliate/_a/affiliate.css?v=5"><link rel="icon" type="image/png" href="/assets/images/favicon.png"></head>
+<body class="aff-site">${site.bodyOpen}<div class="aff-wrap"><div id="aff" data-view="${view}" data-lang="${L}"${extra}><p class="aff-boot">${L === 'en' ? 'Loading…' : 'جار التحميل…'}</p></div>
+<noscript><p class="aff-boot">${L === 'en' ? 'Please enable JavaScript to use the affiliate portal.' : 'فعّل JavaScript لاستخدام بوابة المسوقين.'}</p></noscript></div>
+${site.footer}
+${site.script}
+<script src="/affiliate/_a/affiliate.js?v=5" defer></script></body></html>`;
 }
 // '/affiliate/login/' (trailing slash) is a common hand-typed form: redirect, keeping the query.
 router.get(/^\/affiliate\/(register|login|forgot|dashboard|reset)\/$/, (req, res) => {

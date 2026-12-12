@@ -5,8 +5,9 @@
 const { REGISTRY } = require('./components/library');
 const { esc, inline, icon } = require('./html');
 const { ctaHref } = require('./components/shared');
+const siteShell = require('../../core/site-shell');
 
-const ASSET_V = '5';
+const ASSET_V = '6';
 // Configured ad/analytics pixels (§19). Loaded by landing.js only after the visitor accepts
 // the consent banner; never in previews. IDs are validated when saved (settings).
 const PIXEL_KEYS = ['ga4', 'gtm', 'meta', 'tiktok', 'snapchat', 'x', 'linkedin'];
@@ -27,7 +28,7 @@ const hubPath = (lang) => (lang === 'en' ? '/landing/en/' : '/landing/');
 const pagePath = (slug) => `/landing/${slug}/`;
 const jsonld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
-function headTags({ ctx, title, description, canonical, robots, og, alternates = [], ld = [] }) {
+function headTags({ ctx, title, description, canonical, robots, og, alternates = [], ld = [], chromeHead = null }) {
   const L = ctx.lang;
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,8 +50,8 @@ ${og.image ? `<meta property="og:image" content="${esc(og.image)}">\n<meta prope
 ${og.image ? `<meta name="twitter:image" content="${esc(og.image)}">` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/nx.css">
+${chromeHead || `<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/nx.css">`}
 <link rel="stylesheet" href="/landing/_a/landing.css?v=${ASSET_V}">
 <link rel="icon" type="image/png" href="/assets/images/favicon.png">
 ${ld.map(jsonld).join('\n')}`;
@@ -193,6 +194,7 @@ function renderHub({ lang, hub, pages, featured, categories, q, category, sort, 
   const t = I18N[lang];
   const cats = new Map(categories.map(c => [Number(c.id), c]));
   const base = hubPath(lang);
+  const site = siteShell.chrome(lang, { switchTo: hubPath(lang === 'ar' ? 'en' : 'ar'), analytics: !ctx.preview });
   const qs = (over) => {
     const p = new URLSearchParams();
     const v = { q, category, sort, page, ...over };
@@ -216,17 +218,17 @@ ${headTags({ ctx, title: hub.seo_title || hub.title, description: hub.seo_descri
     robots: q ? 'noindex, follow' : 'index, follow, max-image-preview:large',
     og: { title: hub.seo_title || hub.title, description: hub.seo_description || hub.intro, image: hub.og_image || `${ctx.siteUrl}/assets/images/og-cover.png` },
     alternates: filtered ? [] : [{ lang, href: `${ctx.siteUrl}${base}` }, { lang: other, href: `${ctx.siteUrl}${hubPath(other)}` }, { lang: 'x-default', href: `${ctx.siteUrl}/landing/` }],
-    ld: [ld] })}
+    ld: [ld], chromeHead: site.head })}
 </head>
-<body class="lp lp-hub lp-anim">
-${siteHeader(ctx, { navigation: 'minimal', cta: hub.cta, homeHref: `/${lang}/` })}
+<body class="lp lp-hub lp-anim lp-site">
+${site.bodyOpen}
 <main id="main">
 <section class="lp-hub-hero"><div class="wrap">
   ${hub.eyebrow ? `<p class="eyebrow">${esc(hub.eyebrow)}</p>` : ''}
   <h1>${esc(hub.title)}</h1>
   <p class="lp-sub">${inline(hub.intro || '')}</p>
   <form class="lp-search" role="search" action="${base}" method="get"><label class="lp-sr" for="lp-q">${t.search}</label><input id="lp-q" name="q" type="search" value="${esc(q || '')}" placeholder="${t.search}" maxlength="80"><button class="btn btn-primary" type="submit">${t.searchBtn}</button></form>
-  <p class="lp-lang"><a href="${hubPath(other)}" hreflang="${other}">${t.other}</a></p>
+  ${hub.cta && hub.cta.label && hub.cta.href ? `<p class="lp-hub-cta"><a class="btn btn-primary" href="${esc(hub.cta.href)}" data-lp-cta="hub">${esc(hub.cta.label)}</a></p>` : ''}
 </div></section>
 ${featured.length && !filtered ? `<section class="lp-s lp-featured"><div class="wrap"><h2>${t.featured}</h2><div class="lp-cards lp-cards-featured">${featured.map(p => hubCard(p, lang, cats)).join('')}</div></div></section>` : ''}
 <section class="lp-s"><div class="wrap">
@@ -235,7 +237,8 @@ ${featured.length && !filtered ? `<section class="lp-s lp-featured"><div class="
   ${totalPages > 1 ? `<nav class="lp-pager" aria-label="pagination">${page > 1 ? `<a rel="prev" href="${qs({ page: page - 1 })}">${t.prev}</a>` : ''}${Array.from({ length: totalPages }, (_, i) => i + 1).map(n => n === page ? `<span aria-current="page">${n}</span>` : `<a href="${qs({ page: n })}">${n}</a>`).join('')}${page < totalPages ? `<a rel="next" href="${qs({ page: page + 1 })}">${t.next}</a>` : ''}</nav>` : ''}
 </div></section>
 </main>
-${siteFooter({ ...ctx, lang })}
+${site.footer}
+${site.script}
 <script src="/landing/_a/landing.js?v=${ASSET_V}" defer></script>
 </body>
 </html>`;

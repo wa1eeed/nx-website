@@ -64,7 +64,7 @@
     return h('div', { class: 'aff-f', 'data-k': k }, h('label', { for: 'a-' + k }, label), el, help ? h('small', null, help) : null, h('small', { class: 'aff-err', role: 'alert' }));
   }
   function card(title) { var c = h('div', { class: 'aff-card' }); if (title) c.appendChild(h('h1', null, title)); return c; }
-  function page() { clear(root); root.appendChild(brand()); var m = h('main', { class: 'aff-main', id: 'main' }); root.appendChild(m); return m; }
+  function page() { clear(root); if (!document.getElementById('bar')) root.appendChild(brand()); var m = h('main', { class: 'aff-main', id: 'main' }); root.appendChild(m); return m; }
 
   // ---------------- register ----------------
   function viewRegister() {

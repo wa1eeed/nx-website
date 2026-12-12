@@ -24,6 +24,7 @@ function shutdown(sig) {
   try { if (await ensureHubAdminFromEnv()) console.log('[hub-admin] super admin ready'); } catch (e) { console.error('[hub-admin] bootstrap failed:', e.message); }
   try { if (await ensureMcpTokenFromEnv()) console.log('[mcp] MCP_TOKEN identity ready'); } catch (e) { console.error('[mcp] token bootstrap failed:', e.message); }
   events.startWorker(pool);
+  require('./core/site-shell').start(); // site header/footer for /landing and /affiliate
   // scheduled publishing and campaign expiry (Spec §21)
   const tick = () => {
     landing.runLifecycle().then(c => c.length && console.log('[landing] lifecycle:', c.join(', '))).catch(e => console.error('[landing] lifecycle', e.message));

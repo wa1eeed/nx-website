@@ -77,3 +77,16 @@ test('behind the site nginx: nx.sa origin accepted, visitor IP only from a proxy
     assert.notEqual(await ip('spoofed'), hash('198.51.100.7'), 'wrong secret: header ignored');
   } finally { config.proxySecret = null; }
 });
+
+test('/landing and /affiliate wear the main site header and footer', async () => {
+  for (const [path, other] of [['/landing/', '/landing/en/'], ['/landing/en/', '/landing/'], ['/affiliate/', '/affiliate/en/'], ['/affiliate/en/terms/', '/affiliate/terms/'], ['/affiliate/login', '/affiliate/login?lang=en']]) {
+    const html = await (await fetch(base + path)).text();
+    assert.match(html, /<nav class="bar" id="bar">/, `${path}: site nav`);
+    assert.match(html, /<footer>[\s\S]*<\/footer>/, `${path}: site footer`);
+    assert.match(html, /<script src="\/assets\/js\/nx\.js[^"]*" defer><\/script>/, `${path}: site script`);
+    assert.ok(html.includes(`<a class="lang" href="${other}">`), `${path}: language switch to ${other}`);
+    assert.doesNotMatch(html, /onclick=|class="lp-top"/, `${path}: no inline handlers, no old header`);
+  }
+  const login = await (await fetch(base + '/affiliate/login')).text();
+  assert.doesNotMatch(login, /googletagmanager/, 'no analytics on private portal pages');
+});
