@@ -7,7 +7,7 @@ const { esc, inline, icon } = require('./html');
 const { ctaHref } = require('./components/shared');
 const siteShell = require('../../core/site-shell');
 
-const ASSET_V = '6';
+const ASSET_V = '7';
 // Configured ad/analytics pixels (§19). Loaded by landing.js only after the visitor accepts
 // the consent banner; never in previews. IDs are validated when saved (settings).
 const PIXEL_KEYS = ['ga4', 'gtm', 'meta', 'tiktok', 'snapchat', 'x', 'linkedin'];

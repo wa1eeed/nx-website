@@ -56,7 +56,7 @@
   const SVGNS = 'http://www.w3.org/2000/svg';
   function icon(name, cls) {
     const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'icon ' + (cls || '')); s.setAttribute('aria-hidden', 'true');
-    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', `/admin/_a/vendor/icons.svg?v=2#${name}`); s.appendChild(u); return s;
+    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', `/admin/_a/vendor/icons.svg?v=3#${name}`); s.appendChild(u); return s;
   }
   // Saudi riyal: the official SAMA symbol (vendor sprite #riyal), never the letters "SAR".
   const sar = () => icon('riyal', 'sar');
@@ -256,7 +256,9 @@
   const SETTINGS = [
     ['المنصة', [['general', 'عام والتواصل', 'adjustments', 'settings.manage', 'بيانات التواصل المعتمدة وبوابة الجودة'],
       ['notifications', 'الإشعارات', 'bell', 'notifications.manage', 'من يُبلَّغ، وبأي قناة'],
-      ['leads', 'استقبال العملاء المحتملين', 'user-search', 'leads.read', 'الحماية من التكرار والإرسال الآلي']]],
+      ['leads', 'استقبال العملاء المحتملين', 'user-search', 'leads.read', 'الحماية من التكرار والإرسال الآلي'],
+      ['email', 'البريد الإلكتروني', 'mail', 'settings.manage', 'مزوّد الإرسال والمرسل ورسالة اختبار'],
+      ['storage', 'التخزين والوسائط', 'cloud-upload', 'settings.manage', 'رفع الملفات إلى media.nx.sa (R2)']]],
     ['الذكاء الاصطناعي', [['claude', 'ربط Claude', 'sparkles', 'settings.manage', 'MCP وClaude API لإنشاء صفحات الهبوط'],
       ['tokens', 'مفاتيح الوصول', 'key', 'users.manage', 'مفاتيح MCP والـ API وصلاحياتها']]],
     ['المالية', [['payments', 'الدفع الإلكتروني (Tap)', 'credit-card', 'settings.manage', 'المفاتيح، البيئة التجريبية والحقيقية، وقواعد المالية'],
@@ -935,18 +937,50 @@
   // ---------- media ----------
   async function viewMedia() {
     dirtyCheck = null;
-    const list = await api('GET', '/media?limit=200');
-    const main = shell('مكتبة الوسائط', can('media.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: mediaDialog }, icon('plus'), 'تسجيل ملف')] : null);
-    main.appendChild(h('p', { class: 'small muted' }, 'الملفات تُرفع على media.nx.sa (R2) ثم تُسجّل هنا مع النص البديل والمقاسات. الروابط من خارج النطاقات المعتمدة مرفوضة.'));
-    main.appendChild(h('div', { class: 'grid' }, list.items.map(m => h('div', { class: 'card' },
-      m.kind === 'image' ? h('img', { src: m.url, alt: m.alt_ar || m.alt_en || '', style: null, loading: 'lazy', width: 180 }) : h('div', { class: 'badge' }, m.kind),
-      h('div', { class: 'mono small' }, m.url), h('div', { class: 'small' }, m.alt_ar || m.alt_en || ''), m.width ? h('div', { class: 'small muted' }, `${m.width}×${m.height}`) : null))));
-    if (!list.items.length) main.appendChild(h('p', { class: 'muted' }, 'لا توجد ملفات مسجلة.'));
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const kind = qs.get('kind') || '';
+    const list = await api('GET', '/media?limit=200' + (kind ? '&kind=' + kind : ''));
+    const main = shell('مكتبة الوسائط', can('media.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: uploadDialog }, icon('upload'), 'رفع ملف'),
+      h('button', { class: 'btn', type: 'button', onclick: mediaDialog }, icon('link'), 'تسجيل رابط')] : null);
+    main.appendChild(h('div', { class: 'nx-row chips' }, [['', 'الكل'], ['image', 'صور'], ['video', 'فيديو'], ['document', 'مستندات']].map(([k, l]) =>
+      h('a', { class: 'btn sm' + (k === kind ? ' primary' : ''), href: '#/media' + (k ? '?kind=' + k : '') }, l))));
+    const fmtBytes = (b) => (b == null ? '' : b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+    if (!list.items.length) main.appendChild(h('div', { class: 'card' }, h('div', { class: 'empty' }, icon('photo'), h('span', null, 'لا توجد ملفات بعد. ارفع أول صورة لصفحات الهبوط.'))));
+    main.appendChild(h('div', { class: 'media-grid' }, list.items.map(m => h('div', { class: 'card raw media-card' },
+      h('div', { class: 'media-thumb' }, m.kind === 'image' ? h('img', { src: m.url, alt: m.alt_ar || m.alt_en || '', loading: 'lazy' }) : icon(m.kind === 'video' ? 'player-play' : 'file-text')),
+      h('div', { class: 'media-meta' }, h('div', { class: 'media-alt' }, m.alt_ar || m.alt_en || h('span', { class: 'text-secondary' }, 'بدون نص بديل')),
+        h('div', { class: 'small text-secondary' }, [m.width ? `${m.width}×${m.height}` : null, fmtBytes(m.bytes), fmtDate(m.created_at)].filter(Boolean).join(' · ')),
+        h('div', { class: 'nx-row' }, h('button', { class: 'btn sm', type: 'button', onclick: () => copy(m.url) }, icon('copy'), 'نسخ الرابط'),
+          h('a', { class: 'btn sm', href: m.url, target: '_blank', rel: 'noopener' }, icon('external-link'))))))));
+    function uploadDialog() {
+      const file = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/avif,image/svg+xml,image/gif,video/mp4,video/webm,application/pdf', required: true });
+      const altAr = h('input', { type: 'text', maxlength: 200, placeholder: 'وصف ما في الصورة لمن لا يراها' });
+      const altEn = h('input', { type: 'text', class: 'ltr', maxlength: 200, placeholder: 'What the image shows' });
+      const prev = h('div', { class: 'upload-prev' }, icon('photo'), h('span', null, 'اختر ملفاً (حتى 25 MB): JPG، PNG، WebP، AVIF، SVG، MP4، PDF'));
+      const dims = {};
+      file.addEventListener('change', () => {
+        const f = file.files[0]; clear(prev); dims.width = dims.height = null;
+        const info = h('div', { class: 'small text-secondary' });
+        if (!f) return;
+        if (f.type.startsWith('image/')) {
+          const rd = new FileReader(); rd.onload = () => { const img = h('img', { src: rd.result, alt: '' }); img.onload = () => { dims.width = img.naturalWidth; dims.height = img.naturalHeight; info.textContent = `${f.name} · ${img.naturalWidth}×${img.naturalHeight} · ${Math.round(f.size / 1024)} KB`; }; prev.append(img, info); }; rd.readAsDataURL(f);
+        } else prev.append(icon(f.type.startsWith('video') ? 'player-play' : 'file-text'), h('span', null, `${f.name} · ${Math.round(f.size / 1024)} KB`));
+      });
+      dialog('رفع ملف إلى media.nx.sa', [prev, fld('الملف', file, null, true), h('div', { class: 'nx-grid2' }, fld('النص البديل (عربي)', altAr, 'إلزامي للصور: يقرؤه قارئ الشاشة ومحركات البحث'), fld('النص البديل (English)', altEn))],
+        async () => {
+          const f = file.files[0]; if (!f) throw new Error('اختر ملفاً');
+          const q = new URLSearchParams({ filename: f.name, alt_ar: altAr.value, alt_en: altEn.value }); if (dims.width) { q.set('width', dims.width); q.set('height', dims.height); }
+          const r = await fetch('/api/hub/media/upload?' + q, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': f.type || 'application/octet-stream' }, body: f });
+          const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+          if (!r.ok || j.ok === false) throw new ApiError(j, r.status);
+          toast('رُفع الملف'); copy(j.url); viewMedia(); return j;
+        }, 'رفع');
+    }
     function mediaDialog() {
       const st = { kind: 'image' };
       const S4 = { type: 'object', required: ['url', 'kind'], properties: { url: { type: 'string', format: 'media', maxLength: 500 }, kind: { type: 'string', enum: ['image', 'video', 'document'] },
         alt_ar: { type: 'string', maxLength: 200 }, alt_en: { type: 'string', maxLength: 200 }, width: { type: 'integer', minimum: 1 }, height: { type: 'integer', minimum: 1 } } };
-      dialog('تسجيل ملف', field(S4, 'media', () => st, (v) => { Object.keys(st).forEach(k => delete st[k]); Object.assign(st, v || {}); }),
+      dialog('تسجيل ملف موجود على media.nx.sa', field(S4, 'media', () => st, (v) => { Object.keys(st).forEach(k => delete st[k]); Object.assign(st, v || {}); }),
         async () => { const r = await api('POST', '/media', st); toast('سُجّل الملف'); viewMedia(); return r; });
     }
   }
@@ -1175,9 +1209,43 @@
     if (!key || sec[0] !== key) { location.replace(`#/settings/${sec[0]}`); return; }
     S.frame = sec[0];
     const inline = (fn) => async () => { const m = shell(sec[1]); await fn(m); };
-    const fns = { general: inline(settingsGeneral), claude: inline(settingsClaude), payments: inline(settingsPayments), leads: inline(settingsLeads), notifications: inline(settingsNotifications),
+    const fns = { general: inline(settingsGeneral), claude: inline(settingsClaude), payments: inline(settingsPayments), leads: inline(settingsLeads), notifications: inline(settingsNotifications), email: inline(settingsEmail), storage: inline(settingsStorage),
       tokens: viewTokens, users: viewUsers, tracking: viewTracking, 'commission-rules': viewRules, integrations: viewIntegrations };
     await fns[sec[0]]();
+  }
+  async function settingsEmail(main) {
+    const s = await api('GET', '/settings/mail'); const out = h('div');
+    const key = h('input', { type: 'password', class: 'ltr', autocomplete: 'off', placeholder: s.api_key.set ? `محفوظ ••••${s.api_key.last4} (اتركه فارغاً بدون تغيير)` : 're_...' });
+    const from = h('input', { type: 'text', class: 'ltr', value: s.from, placeholder: s.effective_from });
+    const reply = h('input', { type: 'email', class: 'ltr', value: s.reply_to, placeholder: 'hello@nx.sa' });
+    const st = s.status;
+    main.appendChild(h('div', { class: 'card' }, h('div', { class: 'nx-row' }, h('h2', null, 'حالة الإرسال'), h('span', { class: 'spacer' }), badge(st.configured ? 'active' : 'suspended')),
+      h('p', { class: 'small text-secondary' }, st.configured ? `مفعّل ${st.source === 'env' ? '(من متغيرات الخادم)' : '(من هذه الصفحة)'} · أُرسل ${st.sent} · فشل ${st.failed}` : 'غير مفعّل: الإشعارات داخل اللوحة تعمل، ورسائل البريد (تنبيهات العملاء المحتملين، استعادة كلمة المرور للمسوقين) لا تُرسل.'),
+      st.lastError ? h('div', { class: 'msg err small' }, st.lastError.reason) : null));
+    main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault(); if (await act(() => api('PUT', '/settings/mail', { api_key: key.value, from: from.value, reply_to: reply.value }), 'حُفظت', out)) route(); } },
+      h('h2', null, 'مزوّد البريد: Resend'), out,
+      h('ol', { class: 'steps small' }, h('li', null, 'أنشئ حساباً في Resend وأضف النطاق nx.sa وفعّل سجلات DNS التي يطلبها (SPF وDKIM).'), h('li', null, 'أنشئ مفتاح API بصلاحية الإرسال فقط والصقه هنا.'), h('li', null, 'احفظ، ثم اضغط «إرسال رسالة اختبار» لتصل إلى بريدك.')),
+      fld('مفتاح Resend API', key, 'يُحفظ مشفّراً ولا يُعرض كاملاً'),
+      h('div', { class: 'nx-grid2' }, fld('المرسل', from, 'مثال: NX Solutions <no-reply@nx.sa> (من نطاق موثّق في Resend)'), fld('الرد إلى (اختياري)', reply)),
+      h('div', { class: 'nx-row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'),
+        h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/settings/mail/test'), null, out); if (r) toast(r.ok ? `أُرسلت رسالة اختبار إلى ${r.to}` : `فشل الإرسال: ${r.error}`, !r.ok); } }, icon('send'), 'إرسال رسالة اختبار'),
+        s.api_key.set ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('حذف مفتاح Resend؟') && await act(() => api('PUT', '/settings/mail', { clear_key: true }), 'حُذف', out)) route(); } }, 'حذف المفتاح') : null)));
+  }
+  async function settingsStorage(main) {
+    const s = await api('GET', '/settings/storage'); const out = h('div');
+    const f = { account_id: h('input', { type: 'text', class: 'ltr', value: s.account_id, placeholder: '32 حرفاً من لوحة Cloudflare' }), access_key_id: h('input', { type: 'text', class: 'ltr', value: s.access_key_id }),
+      secret_access_key: h('input', { type: 'password', class: 'ltr', autocomplete: 'off', placeholder: s.secret_access_key.set ? `محفوظ ••••${s.secret_access_key.last4}` : '' }),
+      bucket: h('input', { type: 'text', class: 'ltr', value: s.bucket, placeholder: s.effective.bucket }), prefix: h('input', { type: 'text', class: 'ltr', value: s.prefix, placeholder: s.effective.prefix }) };
+    main.appendChild(h('div', { class: 'card' }, h('div', { class: 'nx-row' }, h('h2', null, 'حالة التخزين'), h('span', { class: 'spacer' }), badge(s.effective.ready ? 'active' : 'suspended')),
+      h('p', { class: 'small text-secondary' }, s.effective.ready ? `جاهز للرفع إلى ${s.effective.bucket} ← ${s.effective.public_url}/${s.effective.prefix}/ ${s.effective.source === 'env' ? '(مفاتيح من متغيرات الخادم)' : ''}` : 'غير مضبوط: لا يمكن رفع الملفات من مكتبة الوسائط حتى تضيف مفاتيح R2.')));
+    main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault(); if (await act(() => api('PUT', '/settings/storage', Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value]))), 'حُفظت', out)) route(); } },
+      h('h2', null, 'Cloudflare R2 (media.nx.sa)'), out,
+      h('ol', { class: 'steps small' }, h('li', null, 'في لوحة Cloudflare افتح ', h('bdi', null, 'R2 → Manage API tokens'), ' وأنشئ مفتاحاً بصلاحية ', h('bdi', null, 'Object Read & Write'), ' على حاوية الوسائط فقط.'), h('li', null, 'انسخ القيم الثلاث إلى الحقول أدناه: ', h('bdi', null, 'Account ID'), '، ', h('bdi', null, 'Access Key ID'), '، ', h('bdi', null, 'Secret Access Key'), '.'), h('li', null, 'احفظ ثم اضغط «اختبار الاتصال».')),
+      h('div', { class: 'nx-grid2' }, fld('Account ID', f.account_id), fld('الحاوية (Bucket)', f.bucket, 'الافتراضي nx-media')),
+      h('div', { class: 'nx-grid2' }, fld('Access Key ID', f.access_key_id), fld('Secret Access Key', f.secret_access_key, 'يُحفظ مشفّراً')),
+      fld('مجلد ملفات اللوحة', f.prefix, 'الافتراضي hub، فتكون الروابط media.nx.sa/hub/...'),
+      h('div', { class: 'nx-row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'),
+        h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/settings/storage/test'), null, out); if (r) toast(r.ok ? 'الاتصال بـ R2 يعمل' : `فشل الاتصال (HTTP ${r.status})`, !r.ok); } }, 'اختبار الاتصال'))));
   }
   async function settingsGeneral(main) {
     const s = await api('GET', '/settings/hub');
@@ -1292,7 +1360,7 @@
       const roles = can('users.manage') ? ((await cached('roles', '/roles')).items || []) : ['super_admin', 'marketing_manager', 'marketing_editor', 'sales_agent', 'finance_manager', 'finance_viewer'].map(k => ({ key: k, name: k }));
       const EV = { 'lead.created': 'عميل محتمل جديد', 'referral.registered': 'إحالة جديدة من مسوق' };
       const card = h('div', { class: 'card' }, h('h2', null, 'قواعد الإشعارات'),
-        h('p', { class: 'small muted' }, nr.email.configured ? `البريد مفعّل (المرسل: ${nr.email.from}).` : 'البريد غير مفعّل بعد (RESEND_API_KEY غير مضبوط): الإشعارات داخل اللوحة تعمل، ورسائل البريد تُسجّل كـ «تخطي».'));
+        h('p', { class: 'small muted' }, nr.email.configured ? `البريد مفعّل (المرسل: ${nr.email.from}).` : ['البريد غير مفعّل بعد: الإشعارات داخل اللوحة تعمل، ورسائل البريد تُسجّل كـ «تخطي». ', h('a', { href: '#/settings/email' }, 'فعّل البريد')]));
       for (const ev of nr.event_types) for (const ch of ['in_app', 'email']) {
         const r = nr.rules.find(x => x.event_type === ev && x.channel === ch) || { event_type: ev, channel: ch, roles: [], emails: [], to_assigned: false, active: false };
         const out5 = h('div');

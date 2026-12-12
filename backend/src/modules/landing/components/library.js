@@ -174,7 +174,7 @@ def({
   render: (p, s, ctx) => `<div class="wrap">${head(p)}<div class="lp-pricing">${p.plans.map(pl => {
     const e = ctx.knowledge.get(pl.source); if (!e) return '';
     const d = e.data || {};
-    return `<article class="lp-plan${pl.highlight ? ' is-hi' : ''}"><h3>${esc(d.plan || e.title)}</h3><p class="lp-price"><span class="mono">${esc(d.price)}</span> ${esc(d.currency || '')}${d.period ? ` <small>/ ${esc(d.period)}</small>` : ''}</p>${pointsList(d.features || [])}${button(pl.cta, ctx, pl.highlight ? 'primary' : 'ghost')}${d.note ? `<p class="lp-note">${esc(d.note)}</p>` : ''}</article>`;
+    return `<article class="lp-plan${pl.highlight ? ' is-hi' : ''}"><h3>${esc(d.plan || e.title)}</h3><p class="lp-price"><span class="mono">${esc(d.price)}</span> ${currencyMark(d.currency, ctx.lang)}${d.period ? ` <small>/ ${esc(d.period)}</small>` : ''}</p>${pointsList(d.features || [])}${button(pl.cta, ctx, pl.highlight ? 'primary' : 'ghost')}${d.note ? `<p class="lp-note">${esc(d.note)}</p>` : ''}</article>`;
   }).join('')}</div>${p.note ? `<p class="lp-note">${inline(p.note)}</p>` : ''}</div>`,
 });
 def({
@@ -191,6 +191,8 @@ def({
 });
 // Lead form markup. Works without JS (plain POST); landing.js adds inline submit,
 // conditional fields and multi-step. The server re-validates everything (Spec §45).
+const RIYAL_SVG = '<svg class="lp-sar" viewBox="40 0 1150 1270" role="img" aria-label="%LABEL%"><path fill="currentColor" d="M0,0M750,1119 C730,1163,716,1211,711,1262 C711,1262,1136,1172,1136,1172 C1156,1127,1169,1079,1174,1028 C1174,1028,750,1119,750,1119Z M1136,901 C1136,901,1136,901,1136,901 C1156,857,1169,809,1174,758 C1174,758,843,828,843,828 C843,828,843,693,843,693 C843,693,1136,631,1136,631 C1156,587,1169,538,1174,488 C1174,488,843,558,843,558 C843,558,843,72,843,72 C793,100,748,138,711,183 C711,183,711,586,711,586 C711,586,579,614,579,614 C579,614,579,6,579,6 C528,34,483,72,447,117 C447,117,447,642,447,642 C447,642,151,705,151,705 C131,750,117,798,112,849 C112,849,447,777,447,777 C447,777,447,948,447,948 C447,948,88,1024,88,1024 C68,1068,55,1117,50,1167 C50,1167,425,1088,425,1088 C456,1081,482,1063,499,1038 C499,1038,568,936,568,936 C568,936,568,936,568,936 C575,926,579,913,579,899 C579,899,579,749,579,749 C579,749,711,721,711,721 C711,721,711,992,711,992 C711,992,1136,901,1136,901Z "/></svg>';
+function currencyMark(c, lang) { const v = String(c || '').trim(); return /^(SAR|ر\.?س\.?|ريال|riyal|SR)$/i.test(v) ? RIYAL_SVG.replace('%LABEL%', lang === 'en' ? 'Saudi riyal' : 'ريال سعودي') : esc(v); }
 function formField(f, L) {
   const id = `f-${f.key}`;
   const req = f.required ? ' required' : '';

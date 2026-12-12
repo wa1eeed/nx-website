@@ -299,6 +299,16 @@ router.post('/settings/claude/test', A((a) => AI.testKey(a)));
 router.get('/ai/jobs', A((a) => AI.listJobs(a)));
 router.post('/ai/jobs', A((a, r) => AI.startJob(a, r.body || {})));
 router.get('/ai/jobs/:id', A((a, r) => AI.getJob(a, r.params.id)));
+const MAILSET = require('../mail-settings');
+const STOR = require('../../modules/media/storage');
+router.get('/settings/storage', A((a) => STOR.get(a)));
+router.put('/settings/storage', A((a, r) => STOR.save(a, r.body || {})));
+router.post('/settings/storage/test', A((a) => STOR.test(a)));
+router.post('/media/upload', express.raw({ type: () => true, limit: '26mb' }), A((a, r) => STOR.upload(a, r.body, { type: String(r.headers['content-type'] || '').split(';')[0],
+  filename: r.query.filename, alt_ar: r.query.alt_ar, alt_en: r.query.alt_en, width: r.query.width, height: r.query.height, page: r.query.page })));
+router.get('/settings/mail', A((a) => MAILSET.get(a)));
+router.put('/settings/mail', A((a, r) => MAILSET.save(a, r.body || {})));
+router.post('/settings/mail/test', A((a) => MAILSET.sendTest(a)));
 router.get('/settings/tap', A((a) => TAP.getConfig(a)));
 router.put('/settings/tap', A((a, r) => TAP.saveConfig(a, r.body || {})));
 router.post('/payments/:id/refund', A((a, r) => FN.refundPayment(a, r.params.id, r.body || {})));

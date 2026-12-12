@@ -221,14 +221,14 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-14-02 | Dynamic meta title/description, unique H1, heading hierarchy | landing | M2 | AT-LP-SEO | Done | |
 | R-14-03 | SEO-friendly slugs | landing | M2 | AT-LP-SLUG | Done | |
 | R-14-04 | Canonical URLs | landing | M2 | S29-10 | Done | |
-| R-14-05 | Dynamic XML sitemap updated on publish/remove | landing | M2 | S29-11 | Done | `/landing/sitemap.xml` |
+| R-14-05 | Dynamic XML sitemap updated on publish/remove | landing | M2 | S29-11 | Done | `/landing/sitemap.xml`, also lists /affiliate and its terms (ar/en) |
 | R-14-06 | robots.txt entries | ops | M3 | REV | Done | robots.txt: private Hub paths disallowed, /landing/sitemap.xml added |
 | R-14-07 | Index/noindex controls | landing | M2 | AT-LP-VIS | Done | |
 | R-14-08 | Internal linking, breadcrumbs (+ BreadcrumbList) | landing | M2 | AT-LP-SEO | Done | |
 | R-14-09 | Image alt text (required by schema) | landing | M2 | AT-LP-SCHEMA | Done | |
-| R-14-10 | Open Graph, social metadata | landing | M2 | S29-12 | Done | |
+| R-14-10 | Open Graph, social metadata | landing | M2 | S29-12 | Done | Falls back to the site og-cover image when a page sets none |
 | R-14-11 | JSON-LD: Organization, WebPage, CollectionPage, ItemList, Service, SoftwareApplication, Product, Offer, BreadcrumbList, FAQPage; matching visible content only | landing | M2 | AT-LP-JSONLD | Done | |
-| R-14-12 | hreflang for equivalent language versions | landing | M2 | AT-LP-SEO | Done | translation_group |
+| R-14-12 | hreflang for equivalent language versions | landing | M2 | AT-LP-SEO | Done | translation_group; self + x-default on every page incl. /affiliate and its terms (2026-12-12) |
 | R-14-13 | Redirect management (slug changes keep old URLs) | landing | M2 | AT-LP-REDIR | Done | `landing_redirects` |
 | R-14-14 | Search Console readiness, Core Web Vitals, orphan prevention, duplicate & cannibalization prevention | landing | M2 | AT-LP-SEO + REV | Partial | keyword overlap check in gate; Canonical, sitemap, orphan-free hub listing done; Search Console setup and CWV field data after launch |
 | R-14-15 | SEO content strategy fields (primary/secondary/semantic/long-tail keywords, intents, queries, topics, internal links, overlap, unique value) | landing | M2 | AT-LP-STRAT | Partial | `seo_strategy`; SEO fields stored (primary keyword etc.); cannibalisation check on duplicate primary_keyword planned |
@@ -259,7 +259,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 |---|---|---|---|---|---|---|
 | R-17-01 | CWV targets LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 (p75 field data when available) | landing | M2 | STG | Partial | Small CSS/JS, SSR, explicit image sizes; CWV to be measured on staging |
 | R-17-02 | Responsive images, WebP/AVIF, optimisation, CDN, caching, font optimisation, lazy loading, minimal JS, code splitting, query optimisation | landing | M2 | AT-LP-PERF + STG | Partial | Lazy loading, fetchpriority, width/height, caching done; image transforms (WebP/AVIF resize) not yet |
-| R-17-03 | Reuse current media/storage (R2) | media | M2 | REV | Partial | Media referenced from media.nx.sa (R2); direct upload to R2 not yet (register mode only) |
+| R-17-03 | Reuse current media/storage (R2) | media | M2 | AT-MEDIA (hub-mail-storage.test.js) | Done | Direct upload from /admin → مكتبة الوسائط to the R2 bucket behind media.nx.sa (keys in /admin → الإعدادات → التخزين, secret sealed; R2_* env fallback). Type/size/alt checks, registered in media_assets with bytes |
 | R-17-04 | Works on mobile / slow networks | landing | M2 | STG | Partial | Mobile-first CSS, sticky CTA; staging test on slow network pending |
 
 ### §18 Leads (Part I view)
@@ -305,7 +305,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-22-01 | Campaign tools: create/get/list/search/update/duplicate/preview/validate/publish/schedule/unpublish/archive/rollback/get_revisions `_landing_page` | mcp | M2 | AT-MCP-LP | Done | |
-| R-22-02 | Content & design tools: list_landing_components, get_component_schema, add/update/reorder/remove_landing_section, update_landing_design, update_campaign_strategy, upload_campaign_media, list_campaign_media, update_landing_seo, update_social_sharing_metadata | mcp | M2 | AT-MCP-LP | Partial | All component tools done; upload_campaign_media registers existing media.nx.sa URLs only (R2 upload later) |
+| R-22-02 | Content & design tools: list_landing_components, get_component_schema, add/update/reorder/remove_landing_section, update_landing_design, update_campaign_strategy, upload_campaign_media, list_campaign_media, update_landing_seo, update_social_sharing_metadata | mcp | M2 | AT-MCP-LP | Partial | All component tools done; upload_campaign_media registers existing media.nx.sa URLs (AI clients upload through the blog MCP's R2 tools); humans upload directly from /admin (R-17-03) |
 | R-22-03 | Hub tools: get/update_landing_hub, manage_campaign_categories, set_featured_campaign, update_campaign_visibility, reorder_featured_campaigns | mcp | M2 | AT-MCP-LP | Done | |
 | R-22-04 | Analytics & leads tools: get_campaign_analytics, compare_campaign_performance, get_campaign_leads, get_conversion_funnel, generate_campaign_tracking_url, get_traffic_sources, get_campaign_revenue_attribution | mcp | M3–M7 | AT-AN (hub-analytics.test.js) | Done | Analytics tools above; leads via M4 tools; tracking URLs via M3 tools; revenue attribution in funnel money + breakdown by affiliate/campaign |
 | R-22-05 | A/B tools | mcp | P2 | — | P2 | |
@@ -599,7 +599,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-51-01 | Email + in-app, templates, rules, recipients, delivery logs, retries | notifications | M4 | AT-LEAD (hub-leads.test.js) | Partial | Email (Resend) + in-app, rules, recipients, delivery log, retries via outbox done; editable templates later |
+| R-51-01 | Email + in-app, templates, rules, recipients, delivery logs, retries | notifications | M4 | AT-LEAD (hub-leads.test.js) | Partial | Email (Resend) + in-app, rules, recipients, delivery log, retries via outbox done; Resend key, sender and reply-to managed in /admin → الإعدادات → البريد with a test send (AT-MAIL, hub-mail-storage.test.js); editable templates later |
 | R-51-02 | Recipients by page, campaign, product, service, assignee, event type | notifications | M4 | AT-LEAD (hub-leads.test.js) | Partial | Recipients by role, assignee, per-form extra emails, event type; per page/campaign/product rules later |
 | R-51-03 | Events: affiliate registered/approved/rejected, lead created, referral registered/qualified, payment confirmed, referral successful, commission created/approved/paid/reversed | notifications | M4–M6 | AT-LEAD, AT-AFF, AT-FIN (hub-finance.test.js) | Partial | In-app: lead created, referral registered, affiliate registered, payment recorded, referral successful, commission created. Affiliate emails: approval/status, referral successful, payout. Commission approved/reversed notices not yet. |
 | R-51-04 | Persist core operation first, send independently; email failure never loses data | notifications | M4 | AT-LEAD (hub-leads.test.js) | Done | Outbox after commit; mail failure retried, never loses data |
