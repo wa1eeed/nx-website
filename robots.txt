@@ -1,8 +1,64 @@
+# NX Solutions — crawler policy (Spec §14, §15)
+# Private areas (control panel, affiliate portal, APIs, tracking endpoints, previews)
+# are also sent with X-Robots-Tag: noindex by the Hub.
+
+# Search engines and everyone else
 User-agent: *
 Allow: /
 Disallow: /diag-zoho.html
 Disallow: /ar/blog/_preview/
 Disallow: /en/blog/_preview/
+Disallow: /admin/
+Disallow: /api/
+Disallow: /mcp
+Disallow: /t/
+Disallow: /go/
+Disallow: /landing/_preview/
+Disallow: /landing/_form/
+Disallow: /affiliate/dashboard/
+Disallow: /affiliate/login/
+Disallow: /affiliate/forgot/
+Disallow: /affiliate/reset/
+Disallow: /affiliate/verify
+
+# AI search and retrieval (answers that cite and link to nx.sa): allowed.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /mcp
+Disallow: /t/
+Disallow: /go/
+Disallow: /landing/_preview/
+Disallow: /landing/_form/
+Disallow: /affiliate/dashboard/
+Disallow: /ar/blog/_preview/
+Disallow: /en/blog/_preview/
+
+# AI model training: a separate policy (§15). Public marketing pages are allowed so
+# NX is represented accurately; change this group alone to opt out of training.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /mcp
+Disallow: /t/
+Disallow: /go/
+Disallow: /landing/_preview/
+Disallow: /landing/_form/
+Disallow: /affiliate/dashboard/
+Disallow: /ar/blog/_preview/
+Disallow: /en/blog/_preview/
 
 Sitemap: https://nx.sa/sitemap.xml
 Sitemap: https://nx.sa/ar/blog/sitemap.xml
+Sitemap: https://nx.sa/landing/sitemap.xml

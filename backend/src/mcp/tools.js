@@ -120,6 +120,18 @@ tool('build_tracking_url', 'tracking.read', 'Build a full tracking URL (canonica
 tool('get_tracking_stats', 'tracking.read', 'Visits, unique visitors, events (page views, CTA clicks), top sources and affiliate touch outcomes for a page or link over N days. Real data only.',
   obj({ page: REF, link: { type: ['string', 'integer'] }, days: { type: 'integer' } }), (a, x) => TR.stats(a, x));
 
+// Spec §56 names (R-56-02): thin aliases over the same tracking services.
+tool('create_short_link', 'tracking.write', 'Same as create_tracking_link: a branded https://nx.sa/go/<code> link for a page or site path, optionally for a marketer (affiliate_code).',
+  obj({ name: { type: 'string' }, page: REF, destination: { type: 'string' }, params: PARAMS, channel: { type: 'string' }, affiliate_code: { type: 'string' }, expires_at: { type: 'string' }, code: { type: 'string' } }, ['name']),
+  (a, x) => TR.createLink(a, x));
+tool('get_tracking_analytics', 'tracking.read', 'Same as get_tracking_stats: visits, visitors, events, sources and affiliate touch outcomes for a page or link over N days.',
+  obj({ page: REF, link: { type: ['string', 'integer'] }, days: { type: 'integer' } }), (a, x) => TR.stats(a, x));
+tool('manage_tracking_parameters', 'tracking.read', 'List the attribution policy, standard parameters and custom parameters (action "list"), or add/deactivate a custom tracking parameter (needs tracking.write). Never personal data.',
+  obj({ action: { type: 'string', enum: ['list', 'upsert', 'deactivate'] }, key: { type: 'string' }, description: { type: 'string' } }, ['action']),
+  (a, x) => (x.action === 'list' ? TR.getTrackingConfig(a) : TR.manageParameter(a, x)));
+tool('get_attribution_report', 'analytics.read', 'Per-marketer attribution for a period: attributed visits and visitors (first valid touch), locked referrals, successful referrals, collected money and commissions (with commissions.read).',
+  obj({ from: { type: 'string', format: 'date' }, to: { type: 'string', format: 'date' }, affiliate: { type: 'integer' } }), (a, x) => AN.breakdown(a, { ...x, by: 'affiliate' }));
+
 // ---------------- Hub ----------------
 tool('get_landing_hub', 'landing.read', 'Hub copy (ar, en), categories and featured campaigns.', obj({}), (a) => L.getHub(a));
 tool('update_landing_hub', 'hub.manage', 'Update the hub copy for one language: eyebrow, title, intro, seo_title, seo_description, og_image, per_page, cta {label, href}.',

@@ -13,7 +13,7 @@ acceptance scenario, `REV` = documented review, `STG` = staging verification).
 `Changed` (owner changed the requirement; the reason is in Notes).
 
 Automated tests live in `backend/test/hub-landing.test.js` (M1/M2) and `backend/test/hub-admin.test.js` (M2b, `AT-ADMIN`) and `backend/test/hub-tracking.test.js` (M3, `AT-TRK`), real PostgreSQL;
-each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 63/63 pass.
+each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 66/66 pass.
 
 Rule: no requirement is removed. A requirement that changes scope gets a note with the reason.
 
@@ -24,9 +24,9 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-00-01 | One integrated project, one unified backend (Business Hub) | core | M1 | REV | Partial | D-01; M1 core + M2 landing live in backend/; tracking/leads/affiliate/payments follow in M3-M6 |
-| R-00-02 | Phase 1 modules: Admin Dashboard, Landing Engine, Campaigns, Affiliate Program, Affiliate Portal, Tracking & Attribution, Dynamic Forms, Leads, Basic Customer & Opportunity, Payment Records, Referrals, Commissions, Analytics, Notifications, API & Webhooks, MCP | all | M1–M7 | S29, S61 | Planned | |
-| R-00-03 | Prepare (not build) orders, e-payments, invoices, subscriptions, contracts, quotes, customer portal, communication, support, CMS | core | FR | REV | Planned | |
-| R-00-04 | Keep existing site + blog and all their functions | ops | all | S29-20, S61-I8 | Planned | |
+| R-00-02 | Phase 1 modules: Admin Dashboard, Landing Engine, Campaigns, Affiliate Program, Affiliate Portal, Tracking & Attribution, Dynamic Forms, Leads, Basic Customer & Opportunity, Payment Records, Referrals, Commissions, Analytics, Notifications, API & Webhooks, MCP | all | M1–M7 | S29, S61 | Done | All Phase 1 modules delivered M1–M8 with admin screens, MCP tools and end-to-end tests |
+| R-00-03 | Prepare (not build) orders, e-payments, invoices, subscriptions, contracts, quotes, customer portal, communication, support, CMS | core | FR | REV | Prepared | Seams listed in BUSINESS_MODULES_ROADMAP.md; nothing built (by design) |
+| R-00-04 | Keep existing site + blog and all their functions | ops | all | S29-20, S61-I8 | Done | blog/ untouched; site pages only changed for affiliate links and the Hub form/beacon calls; every internal link checked (hub-acceptance) |
 | R-00-05 | Landing hub at `/landing`, pages at `/landing/{slug}` | landing | M2 | AT-LP-URL | Done | D-02/D-04 host decision |
 | R-00-06 | `landing.nx.sa` and `www.landing.nx.sa` redirect to main path | ops | M3 | S29-08 | Changed | Owner decision 2026-12-11 (D-14): no subdomains at all; everything under nx.sa paths. landing.nx.sa is not created, so no redirect is needed. Re-open if a subdomain is ever added. |
 | R-00-07 | Replace old `/affiliate` program fully, keep the public URL, support register/login/dashboard routes | affiliates | M5/M8 | AT-AFF, AT-SITE (hub-site.test.js) | Partial | M5: native /affiliate pages in the Hub. M8: all site links moved to /affiliate (90 links, /ar and /en), 301 map for old URLs written in DEPLOY_HUB.md (keeps ?ref and UTM), /affiliate added to sitemap.xml. Deleting the old static pages waits for the owner's answer. |
@@ -36,10 +36,10 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-00-11 | Master Implementation Plan + RTM linking each requirement to ID, module, phase, acceptance test, status | docs | M0 | REV | Done | this file |
 | R-00-12 | Document decisions, business rules, data, APIs, MCP, permissions | docs | all | REV | Partial | |
 | R-00-13 | Test on Staging, keep site/blog stable | ops | M9 | STG | Blocked | Staging resource to be created by owner |
-| R-00-14 | Mock data / cosmetic UIs are not delivery | all | all | REV | Planned | |
-| R-00-15 | No AI API for programmable functions | all | all | REV | Planned | D-11 |
-| R-00-16 | No data deletion, production deploy, DNS change, or real money operation without authorisation | ops | all | REV | Planned | |
-| R-00-17 | Final report: features, decisions, DB, migration, admin, affiliate portal, MCP, attribution rules, payment/commission workflow, tests, security, configuration, limitations, future readiness | docs | M9 | REV | Planned | §62 list |
+| R-00-14 | Mock data / cosmetic UIs are not delivery | all | all | REV | Done | Every screen calls real services with DB, permissions and audit; tests run against real PostgreSQL |
+| R-00-15 | No AI API for programmable functions | all | all | REV | Done | No AI provider SDK or key in the Hub; rendering, attribution, commissions and analytics are code |
+| R-00-16 | No data deletion, production deploy, DNS change, or real money operation without authorisation | ops | all | REV | Done | Nothing merged, deployed or deleted without the owner; legacy deletion and cut-over await approval |
+| R-00-17 | Final report: features, decisions, DB, migration, admin, affiliate portal, MCP, attribution rules, payment/commission workflow, tests, security, configuration, limitations, future readiness | docs | M9 | REV | Done | docs/hub/FINAL_REPORT.md |
 | R-00-18 | Spec kept as permanent reference and referenced in CLAUDE.md | docs | M0 | REV | Done | |
 
 ## Part I — Campaign Engine
@@ -51,7 +51,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-01-01 | Output quality at world-class level, not template-like or "AI-looking" | landing | M2 | REV + quality gate | Partial | encoded in standards docs + gate; Component library + standards + quality gate; real quality proven on first pages |
 | R-02-01 | Create marketing pages from natural language via MCP without code changes | mcp, landing | M2 | S29-01 | Done | |
 | R-02-02 | Convert visitors to leads and deals | forms, crm | M4 | AT-LEAD (hub-leads.test.js) | Partial | Forms → leads → customer + opportunity done (M4); deals/payments in M6 |
-| R-02-03 | Receive ad/social campaign traffic | tracking | M3 | AT-TRK-UTM | Planned | |
+| R-02-03 | Receive ad/social campaign traffic | tracking | M3 | AT-TRK-UTM | Done | UTM/click ids/ref on landing and site pages, short links per channel, per-source analytics |
 | R-02-04 | Organic search traffic | landing SEO | M2 | S29-10 | Partial | SEO foundations done (SSR, meta, sitemap, JSON-LD); traffic outcome measured after launch |
 | R-02-05 | AI answer-engine visibility | landing SEO | M2 | REV | Partial | Answer-first structure + JSON-LD done; visibility measured after launch |
 | R-02-06 | Measure and improve campaigns continuously | analytics | M7 | AT-AN (hub-analytics.test.js) | Done | /admin Analytics (funnel, breakdowns, filters) + page analytics tab + MCP analytics tools |
@@ -64,8 +64,8 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 |---|---|---|---|---|---|---|
 | R-03-01 | Audit architecture, stack, DB, blog, MCP, auth, media, storage/CDN, APIs, design system, SEO, analytics, integrations, deployment, docs | docs | M0 | REV | Done | CURRENT_SYSTEM_AUDIT.md |
 | R-03-02 | Reuse existing components/services; do not rebuild what exists | all | all | REV | Partial | |
-| R-03-03 | No new tech/dependencies without engineering reason | all | all | REV | Planned | D-12 |
-| R-03-04 | Keep site, blog and services stable | ops | all | S29-20 | Planned | |
+| R-03-03 | No new tech/dependencies without engineering reason | all | all | REV | Done | No new runtime dependency added after M1 (Express, pg, helmet, rate-limit, cookie-parser); Playwright only for local checks |
+| R-03-04 | Keep site, blog and services stable | ops | all | S29-20 | Done | Hub is a separate service; rollback = remove nginx location (DEPLOY_HUB.md) |
 
 ### §04 URLs & domains
 
@@ -199,7 +199,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-12-01 | Primary conversion goal per page (quote, demo, consultation, WhatsApp, lead, trial, registration, subscription, purchase) | landing | M2 | AT-LP-GATE | Done | required to publish |
 | R-12-02 | CRO practices list (above-fold value + CTA, hierarchy, minimal distraction, low-friction forms, strategic CTAs, mobile-first, trust, objections, offer clarity, next steps, transparent pricing, contextual CTA, sticky mobile CTA, thank-you pages) | landing, docs | M2 | AT-LP-GATE + REV | Done | Low-friction forms: minimal fields, half-width, inline errors, Saudi phone formats |
 | R-12-03 | Specific CTA copy, not generic "Contact us" | gate | M2 | AT-LP-GATE | Done | warning on generic labels |
-| R-12-04 | No assumed conversion rate; measure real data | analytics | M3 | REV | Planned | |
+| R-12-04 | No assumed conversion rate; measure real data | analytics | M3 | REV | Done | Rates computed from stored counts only (analytics service); null when no data |
 
 ### §13 Visual design
 
@@ -222,7 +222,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-14-03 | SEO-friendly slugs | landing | M2 | AT-LP-SLUG | Done | |
 | R-14-04 | Canonical URLs | landing | M2 | S29-10 | Done | |
 | R-14-05 | Dynamic XML sitemap updated on publish/remove | landing | M2 | S29-11 | Done | `/landing/sitemap.xml` |
-| R-14-06 | robots.txt entries | ops | M3 | REV | Planned | site robots.txt change |
+| R-14-06 | robots.txt entries | ops | M3 | REV | Done | robots.txt: private Hub paths disallowed, /landing/sitemap.xml added |
 | R-14-07 | Index/noindex controls | landing | M2 | AT-LP-VIS | Done | |
 | R-14-08 | Internal linking, breadcrumbs (+ BreadcrumbList) | landing | M2 | AT-LP-SEO | Done | |
 | R-14-09 | Image alt text (required by schema) | landing | M2 | AT-LP-SCHEMA | Done | |
@@ -241,7 +241,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-15-01 | Answer-first, entity-based, semantic, clear definitions, question headings, concise answers, facts, original insight, verifiable info, consistent entity, topical authority, structured info, transparent business info, accurate specs, freshness, internal links | landing, docs | M2 | REV | Partial | `summary` field + FAQ; FAQ + answer-first components and standards; content-dependent |
 | R-15-02 | Machine-readable NX ↔ products ↔ services ↔ sectors relations | landing | M2 | AT-LP-JSONLD | Partial | Organization/Service/SoftwareApplication JSON-LD; full entity graph later |
 | R-15-03 | Key info available without JS | landing | M2 | AT-LP-SEO | Done | SSR |
-| R-15-04 | Separate search/retrieval crawler policy from training policy | ops | M3 | REV | Planned | robots.txt groups, current docs to be reviewed at change time |
+| R-15-04 | Separate search/retrieval crawler policy from training policy | ops | M3 | REV | Done | robots.txt has separate groups for AI search/retrieval bots and AI training bots; training group can be changed alone |
 | R-15-05 | No unproven GEO/AEO claims or guarantees | docs | M2 | REV | Partial | Standards forbid such claims; editorial |
 
 ### §16 Social & sharing
@@ -249,7 +249,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-16-01 | Custom OG title/description/image, X card, WhatsApp/LinkedIn/Facebook previews | landing | M2 | S29-12 | Done | |
-| R-16-02 | Campaign tracking URLs + UTM per channel (X, LinkedIn, Instagram, TikTok, Snapchat, WhatsApp, Email, Google Ads, Direct outreach) | tracking | M3 | AT-TRK-URL | Planned | `generate_campaign_tracking_url` |
+| R-16-02 | Campaign tracking URLs + UTM per channel (X, LinkedIn, Instagram, TikTok, Snapchat, WhatsApp, Email, Google Ads, Direct outreach) | tracking | M3 | AT-TRK-URL | Done | URL builder + short links per channel; channel list and UTM pairs in TRACKING_PARAMETER_STANDARDS.md |
 | R-16-03 | AI customises sharing metadata per campaign | mcp | M2 | AT-MCP-LP | Done | |
 | R-16-04 | Keep tracking params on redirects | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Tracking params kept on redirects |
 
@@ -278,15 +278,15 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-19-01 | Per page: views, unique visitors, sources, UTM, referrers, devices, scroll depth, CTA clicks, WhatsApp clicks, form starts/submits/abandonment, conversion rate, qualified leads, lead→customer, revenue | analytics | M3/M7 | AT-AN (hub-analytics.test.js) | Done | Per page: visits, visitors, sources, UTM, referrers, devices, scroll 25/50/75/100, CTA/WhatsApp clicks, form starts/submits/abandonment, conversion, qualified, lead→customer, collected revenue |
 | R-19-02 | GA4, GTM, Meta, X, TikTok, Snapchat, LinkedIn pixels | tracking | M7 | AT-AN (hub-analytics.test.js) | Done | IDs in /admin Integrations (format-validated); loaded only on published /landing pages after visitor consent (nx_consent cookie, 180 days); Lead event on form success |
 | R-19-03 | Conversion APIs (server-side) | tracking | P2 | — | P2 | §28 Phase 2 |
-| R-19-04 | Separate CTA click vs conversion vs qualified vs closed deal; WhatsApp click ≠ deal | analytics | M3 | S61-L7 | Planned | |
-| R-19-05 | Event deduplication browser vs server (event_id) | tracking | M3 | AT-TRK-DEDUP | Planned | |
+| R-19-04 | Separate CTA click vs conversion vs qualified vs closed deal; WhatsApp click ≠ deal | analytics | M3 | S61-L7 | Done | cta_click, whatsapp_click, form_start, form_submit, qualified, customer and successful referral are separate (CONVERSION_ENGINE.md) |
+| R-19-05 | Event deduplication browser vs server (event_id) | tracking | M3 | AT-TRK-DEDUP | Partial | Browser events are deduped per visit/form (form_start once, scroll milestones once); server-side conversion APIs are P2 (R-19-03), so browser/server event_id dedupe ships with them |
 | R-19-06 | AI reads/compares results via MCP and suggests improvements | mcp | M7 | AT-AN (hub-analytics.test.js) | Done | get_campaign_analytics, get_conversion_funnel, get_analytics_breakdown, get_traffic_sources, get_page_engagement, compare_landing_pages |
 
 ### §20 A/B testing
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-20-01 | Architecture supports experiments (control/variants, allocation, goals, duration, stats, history) | landing | M2 | REV | Planned | `variant_key` on events + revisions |
+| R-20-01 | Architecture supports experiments (control/variants, allocation, goals, duration, stats, history) | landing | M2 | REV | Prepared | Revisions + per-page analytics + campaigns grouping pages are the base for variants; no experiment engine in Phase 1 |
 | R-20-02 | Full A/B testing functions | landing | P2 | — | P2 | Spec §20/§28 allow deferral |
 | R-20-03 | MCP `create_ab_test`, `get_ab_test_results`, `list_ab_tests`, `stop_ab_test` | mcp | P2 | — | P2 | Not exposed by the MCP server until built, so no client sees a non-working tool |
 
@@ -354,12 +354,12 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-27-01 | SoC, SSOT, modular, secure/privacy by design, API-first, MCP-compatible, maintainable, extensible, scalable, backward compatible, observable, cost efficient | all | all | REV | Planned | |
+| R-27-01 | SoC, SSOT, modular, secure/privacy by design, API-first, MCP-compatible, maintainable, extensible, scalable, backward compatible, observable, cost efficient | all | all | REV | Done | Modular monolith, services as single source for REST and MCP, outbox, audit (NX_BUSINESS_HUB_ARCHITECTURE.md) |
 | R-27-02 | No unrestricted AI DB access | mcp | M1 | REV | Done | tools call services only |
 | R-27-03 | No untrusted code in pages | landing | M2 | AT-LP-XSS | Done | |
 | R-27-04 | Protect forms, files, media, publishing tools | all | M2–M4 | AT-LEAD (hub-leads.test.js) | Done | Forms: same-origin, rate limit, honeypot, timing, size limits, server validation; files via approved media hosts |
 | R-27-05 | AI not needed to serve pages; AI for content/config/analysis only | landing | M2 | REV | Done | |
-| R-27-06 | No unnecessary AI provider costs or lock-in | all | all | REV | Planned | |
+| R-27-06 | No unnecessary AI provider costs or lock-in | all | all | REV | Done | No AI provider at runtime; MCP is client-agnostic |
 
 ### §28–§30 Roadmap, acceptance, execution
 
@@ -387,9 +387,9 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-29-17 | S29-17 RTL + LTR | landing | M2 | S29-17 | Done | |
 | R-29-18 | S29-18 Permissions + MCP tools safe | mcp | M2 | S29-18 | Done | |
 | R-29-19 | S29-19 Rollback | landing | M2 | S29-19 | Done | |
-| R-29-20 | S29-20 Site + blog unaffected | ops | M3 | S29-20 | Planned | |
+| R-29-20 | S29-20 Site + blog unaffected | ops | M3 | AT-ACC (hub-acceptance.test.js) | Done | blog/ and nginx.conf unchanged vs main; site link check passes |
 | R-29-21 | S29-21 No redeploy needed | landing | M2 | S29-21 | Done | |
-| R-29-22 | Test on staging before production | ops | M9 | STG | Planned | D-14: test on the Hub's private Coolify URL before nginx routes are switched |
+| R-29-22 | Test on staging before production | ops | M9 | STG | Planned | Run on the Hub private Coolify URL before switching nginx (DEPLOY_HUB.md §1); needs the owner's Coolify access |
 | R-30-01 | Final execution steps 1–12 (reuse, gaps, architecture, DB, components, MCP, plan, implement, test, fix, document, report) | all | M0–M9 | REV | Partial | |
 
 ## Part II — Business Hub
@@ -399,7 +399,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-31-01 | Campaign Engine is one module of NX Business Hub | core | M1 | REV | Done | |
-| R-31-02 | Modular architecture ready for: customer mgmt, customer portal, orders, affiliates, campaigns, leads, sales, payments, billing, subscriptions, quotes, contracts, communication, support, notifications, analytics, website CMS, AI/MCP mgmt | core | FR | REV | Planned | module folders + shared identity/customer/payment entities |
+| R-31-02 | Modular architecture ready for: customer mgmt, customer portal, orders, affiliates, campaigns, leads, sales, payments, billing, subscriptions, quotes, contracts, communication, support, notifications, analytics, website CMS, AI/MCP mgmt | core | FR | REV | Prepared | BUSINESS_MODULES_ROADMAP.md |
 | R-31-03 | Modular monolith, no microservices | core | M1 | REV | Done | D-01 |
 
 ### §32 Admin dashboard
@@ -470,7 +470,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-38-01 | All public eligible pages available to affiliates by default | affiliates | M5 | S61-P3 | Planned | |
+| R-38-01 | All public eligible pages available to affiliates by default | affiliates | M5 | S61-P3 | Done | Default page audience is all active marketers; restriction is opt-in per page |
 | R-38-02 | Per page/campaign: enabled, eligible affiliates, groups, commission rule, eligibility period, visibility, assets, custom terms | affiliates | M5 | AT-FIN (hub-finance.test.js), AT-TRK | Done | Per-page audience (all, or chosen groups/affiliates) enforced in attribution and the library; per-page/campaign/group/affiliate commission rules. |
 | R-38-03 | Disable affiliate for a page without unpublishing | affiliates | M5 | AT-TRK (hub-tracking.test.js) | Partial | Per-page affiliate.enabled + eligibility dates enforced by the attribution engine (M3); affiliate library UI in M5 |
 | R-38-04 | Exclude unpublished/expired/archived/unauthorised pages automatically | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Library lists only published, public, unexpired, affiliate-enabled pages inside their window. |
@@ -555,9 +555,9 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-46-01 | Click event, link to page/campaign/affiliate, unique reference code, prefilled message with reference, approved number | forms | M4 | AT-LEAD (hub-leads.test.js) | Done | whatsapp_click event, NX-WA code tied to page/visit/affiliate, prefilled message, approved number |
 | R-46-02 | Manual lead from WhatsApp via reference code in admin | crm | M4 | AT-LEAD (hub-leads.test.js) | Done | /admin manual lead with reference + MCP create_manual_lead |
 | R-46-03 | Click ≠ message sent | analytics | M4 | AT-LEAD (hub-leads.test.js) | Done | Click never creates a lead |
-| R-46-04 | Ready for WhatsApp Business inbound webhooks | webhooks | FR | REV | Planned | |
+| R-46-04 | Ready for WhatsApp Business inbound webhooks | webhooks | FR | REV | Prepared | NX-WA references + /t/wa; inbound WhatsApp webhooks would match by reference |
 | R-46-05 | Same click-vs-confirmed principle for phone/email | forms | M4 | AT-LEAD (hub-leads.test.js) | Partial | Phone/email clicks are events only; manual leads by source phone/email. Reference codes for phone/email later |
-| R-46-06 | Communication Center ready, not built | core | FR | REV | Planned | |
+| R-46-06 | Communication Center ready, not built | core | FR | REV | Prepared | Notification rules model channels; communication center not built |
 
 ### §47–§48 Payments
 
@@ -604,7 +604,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-51-03 | Events: affiliate registered/approved/rejected, lead created, referral registered/qualified, payment confirmed, referral successful, commission created/approved/paid/reversed | notifications | M4–M6 | AT-LEAD, AT-AFF, AT-FIN (hub-finance.test.js) | Partial | In-app: lead created, referral registered, affiliate registered, payment recorded, referral successful, commission created. Affiliate emails: approval/status, referral successful, payout. Commission approved/reversed notices not yet. |
 | R-51-04 | Persist core operation first, send independently; email failure never loses data | notifications | M4 | AT-LEAD (hub-leads.test.js) | Done | Outbox after commit; mail failure retried, never loses data |
 | R-51-05 | Control which notifications reach admin/affiliates/customers | notifications | M4 | AT-LEAD (hub-leads.test.js) | Partial | Admin rules in /admin settings; affiliate/customer channels with M5 |
-| R-51-06 | Ready for WhatsApp, SMS, push | notifications | FR | REV | Planned | channel adapter |
+| R-51-06 | Ready for WhatsApp, SMS, push | notifications | FR | REV | Prepared | Channel is a column on notification_rules |
 
 ### §52 Fraud & security
 
@@ -621,7 +621,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-53-01 | Events: landing_page.published/updated, campaign.activated/expired, tracking_link.clicked, affiliate.registered/approved/suspended, referral.attributed/expired/successful, lead.created/qualified, customer.created, opportunity.created, payment.recorded/confirmed/refunded, commission.created/approved/reversed/paid, notification.sent | core | M1+ | AT-EVT | Partial | Emitted: landing_page.*, campaign.activated, lead.created, referral.registered/successful, affiliate.*, payment.recorded, commission.created, payout.recorded. All are subscribable as outbound webhooks. |
 | R-53-02 | Idempotent handling, event IDs, retries, delivery logs, dedupe, transactional outbox, webhook signatures, versioning | core | M1 | AT-EVT | Done | D-08 |
 | R-53-03 | No paid broker required | core | M1 | REV | Done | |
-| R-53-04 | Add payment/CRM/external services without rebuilding referral/commission logic | core | FR | REV | Planned | |
+| R-53-04 | Add payment/CRM/external services without rebuilding referral/commission logic | core | FR | REV | Prepared | Provider webhooks + trustedSource confirmation + outbound webhooks |
 
 ### §54 Unified analytics
 
@@ -639,7 +639,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-55-01 | Canonical without tracking params | landing | M2 | AT-LP-SEO | Done | |
 | R-55-02 | Referral URLs not in sitemap; no per-affiliate copies | landing | M2 | AT-LP-SEO | Done | |
 | R-55-03 | Keep UTM + affiliate params across redirects | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | /go and slug redirects keep utm, custom params and ref |
-| R-55-04 | Portal and internal data not indexed or reachable by crawlers | web | M5 | AT-AFF-NOINDEX | Planned | |
+| R-55-04 | Portal and internal data not indexed or reachable by crawlers | web | M5 | AT-AFF-NOINDEX | Done | Portal, admin, previews: X-Robots-Tag noindex, no-store; robots.txt disallows them |
 | R-55-05 | Tracking does not hurt content, social metadata, CDN performance | landing | M3 | AT-TRK (hub-tracking.test.js) | Done | HTML identical with/without params; plain requests stay public-cacheable |
 | R-55-06 | No visitor tracking data leaks between visitors via cache | landing | M3 | AT-TRK (hub-tracking.test.js) | Done | Responses that set the visitor cookie are private/no-store; no visitor data in HTML |
 
@@ -648,7 +648,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-56-01 | Forms tools (create/get/update/list form, attach_form_to_landing_page, update_conversion_action) | mcp | M4 | AT-LEAD (hub-leads.test.js) | Done | create_form, get_form, update_form, list_forms, attach_form_to_landing_page; conversion actions via update_landing_page |
-| R-56-02 | Tracking tools (create_tracking_link, create_short_link, list/update_tracking_link, get_tracking_analytics, manage_tracking_parameters, get_attribution_report) | mcp | M3 | AT-MCP-TRK | Planned | |
+| R-56-02 | Tracking tools (create_tracking_link, create_short_link, list/update_tracking_link, get_tracking_analytics, manage_tracking_parameters, get_attribution_report) | mcp | M3 | AT-ACC (hub-acceptance.test.js) | Done | create_tracking_link/create_short_link, list/update_tracking_link, build_tracking_url, get_tracking_stats/get_tracking_analytics, manage_tracking_parameters, get_attribution_report |
 | R-56-03 | Affiliate tools (list/get affiliate, list applications, approve, suspend, analytics, generate link, list campaigns, update landing affiliate settings) | mcp | M5 | AT-AFF (hub-affiliates.test.js) | Done | Campaigns: list_campaigns/get_campaign/create_campaign/update_campaign added in M7 |
 | R-56-04 | Referral & lead tools (list/get referral, list/get lead, update status, assign, add note, create manual lead, match_referral_reference, get_customer_opportunities) | mcp | M4 | AT-LEAD (hub-leads.test.js) | Partial | list/get lead, update status, assign, note, create manual lead, match_referral_reference, get_customer_opportunities (permission-gated; default AI role is read-only). list/get referral with M5 |
 | R-56-05 | Payment & commission tools (list/get payment, create_payment_record_draft, referral payment history, list/get commission, financial summary, list rules, preview calculation) | mcp | M6 | AT-FIN (hub-finance.test.js) | Done | get_financial_summary, list/get_payment, get_referral_payment_history, create_payment_record_draft, list_commission_rules, preview_commission, list/get_commission, get_affiliate_balances. |
@@ -667,23 +667,23 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-58-01 | Customer identity, records, payments, access control designed for future portal; lead → customer account keeps history | crm, core | FR | REV | Planned | `customers.user_id` nullable |
+| R-58-01 | Customer identity, records, payments, access control designed for future portal; lead → customer account keeps history | crm, core | FR | REV | Prepared | FUTURE_CUSTOMER_PORTAL.md |
 
 ### §59 Documentation
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-59-01 | NX_BUSINESS_HUB_ARCHITECTURE, BUSINESS_MODULES_ROADMAP, ADMIN_PORTAL_ARCHITECTURE, AFFILIATE_PROGRAM_ARCHITECTURE, AFFILIATE_PORTAL, AFFILIATE_ATTRIBUTION_RULES, AFFILIATE_COMMISSION_RULES, AFFILIATE_FINANCIAL_LEDGER, TRACKING_ENGINE, TRACKING_PARAMETER_STANDARDS, LEAD_MANAGEMENT, PAYMENT_RECORDS, CONVERSION_ENGINE, NOTIFICATION_ENGINE, DOMAIN_EVENTS, SECURITY_AND_PERMISSIONS, FUTURE_CUSTOMER_PORTAL, DATA_MIGRATION_PLAN, REQUIREMENTS_TRACEABILITY_MATRIX | docs | M1–M8 | REV | Partial | written with each module |
+| R-59-01 | NX_BUSINESS_HUB_ARCHITECTURE, BUSINESS_MODULES_ROADMAP, ADMIN_PORTAL_ARCHITECTURE, AFFILIATE_PROGRAM_ARCHITECTURE, AFFILIATE_PORTAL, AFFILIATE_ATTRIBUTION_RULES, AFFILIATE_COMMISSION_RULES, AFFILIATE_FINANCIAL_LEDGER, TRACKING_ENGINE, TRACKING_PARAMETER_STANDARDS, LEAD_MANAGEMENT, PAYMENT_RECORDS, CONVERSION_ENGINE, NOTIFICATION_ENGINE, DOMAIN_EVENTS, SECURITY_AND_PERMISSIONS, FUTURE_CUSTOMER_PORTAL, DATA_MIGRATION_PLAN, REQUIREMENTS_TRACEABILITY_MATRIX | docs | M1–M8 | REV | Done | All §59 documents in docs/hub/ |
 | R-59-02 | CLAUDE.md + MCP resources/prompts for rules | docs, mcp | M2 | AT-MCP-RES | Partial | CLAUDE.md + MCP resources/prompts for standards done |
-| R-59-03 | Business rules documented: 90-day window, first valid touch, lead lock, success conditions, confirmed payment, commission eligibility, refunds/reversals, duplicates, finance permissions | docs | M3–M6 | REV | Planned | |
-| R-59-04 | Rules enforced in backend code, not only in AI instructions | core | M3–M6 | AT-* | Planned | |
+| R-59-03 | Business rules documented: 90-day window, first valid touch, lead lock, success conditions, confirmed payment, commission eligibility, refunds/reversals, duplicates, finance permissions | docs | M3–M6 | REV | Done | AFFILIATE_ATTRIBUTION_RULES.md, AFFILIATE_COMMISSION_RULES.md, AFFILIATE_FINANCIAL_LEDGER.md, PAYMENT_RECORDS.md |
+| R-59-04 | Rules enforced in backend code, not only in AI instructions | core | M3–M6 | AT-* | Done | Enforced in services and DB triggers; covered by hub-tracking, hub-leads, hub-finance, hub-acceptance |
 
 ### §60 Updated Phase 1 scope
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-60-01 | Admin dashboard, affiliate onboarding, auth & permissions, portal, marketing library, personal links, short links, tracking, 90-day attribution, referral lifecycle, forms, leads, basic customers/opportunities, manual payments, confirmation workflow, success logic, commissions, ledger, manual payouts, email + in-app notifications, basic analytics, API & webhooks, MCP, security & audit, legacy migration, docs | all | M1–M8 | S61 | Planned | |
-| R-60-02 | Future: orders, customer portal, checkout, gateway, automated payouts, CRM, billing, subscriptions, quotes/contracts, WhatsApp Business, communication center, support, CMS, advanced revenue attribution, advanced A/B, AI sales ops | all | FR | REV | Planned | |
+| R-60-01 | Admin dashboard, affiliate onboarding, auth & permissions, portal, marketing library, personal links, short links, tracking, 90-day attribution, referral lifecycle, forms, leads, basic customers/opportunities, manual payments, confirmation workflow, success logic, commissions, ledger, manual payouts, email + in-app notifications, basic analytics, API & webhooks, MCP, security & audit, legacy migration, docs | all | M1–M8 | S61 | Done | All listed Phase 1 features delivered; legacy migration = retirement (D-15) |
+| R-60-02 | Future: orders, customer portal, checkout, gateway, automated payouts, CRM, billing, subscriptions, quotes/contracts, WhatsApp Business, communication center, support, CMS, advanced revenue attribution, advanced A/B, AI sales ops | all | FR | REV | Prepared | BUSINESS_MODULES_ROADMAP.md |
 
 ### §61 End-to-end acceptance tests
 
@@ -691,7 +691,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 |---|---|---|---|
 | S61-R1…R6 | Register, validate, approve, unique code, portal login, no cross-affiliate access | M5 | Pass (hub-affiliates.test.js) |
 | S61-P1…P6 | Create via MCP, publish, auto in library, per-affiliate link, no copies, expired removed | M5 | Pass (hub-affiliates.test.js, hub-landing.test.js) |
-| S61-T1…T10 | Valid link visit, 90-day start, direct return, cross-page persistence, other affiliate during window, first touch wins, expiry without lead, lead locks, payment after day 90 keeps attribution, refusal/cookie deletion handled | M3/M6 | Planned |
-| S61-L1…L8 | Form submit, stored, visible to admin, interested referral visible to affiliate, admin notified, no PII exposure, WhatsApp click ≠ lead, manual WhatsApp link via reference | M4/M5 | Partial (L1–L3, L5–L8 in hub-leads.test.js; L4 affiliate portal view in M5) |
+| S61-T1…T10 | Valid link visit, 90-day start, direct return, cross-page persistence, other affiliate during window, first touch wins, expiry without lead, lead locks, payment after day 90 keeps attribution, refusal/cookie deletion handled | M3/M6 | Pass (hub-tracking.test.js T1–T8, T10; hub-acceptance.test.js T9 payment on day 110) |
+| S61-L1…L8 | Form submit, stored, visible to admin, interested referral visible to affiliate, admin notified, no PII exposure, WhatsApp click ≠ lead, manual WhatsApp link via reference | M4/M5 | Pass (hub-leads.test.js L1–L3, L5–L8; hub-affiliates.test.js L4 portal view with masked customer) |
 | S61-PC1…PC10 | Unconfirmed payment no success, confirm, success, correct commission, rule applied, partials, duplicate payment no double commission, partial/full refund, approval + payout recorded, balances reconcile with ledger | M6 | Pass (hub-finance.test.js) |
-| S61-I1…I10 | MCP allowed functions, MCP changes visible in admin, unauthorised finance blocked, no cross-affiliate access, webhook dedupe, audit logs, backup/migration/rollback, site + blog unaffected, SEO + core links safe, no CDN/cache leaks | M7–M9 | Planned |
+| S61-I1…I10 | MCP allowed functions, MCP changes visible in admin, unauthorised finance blocked, no cross-affiliate access, webhook dedupe, audit logs, backup/migration/rollback, site + blog unaffected, SEO + core links safe, no CDN/cache leaks | M7–M9 | Pass except I7 production run: I1 MCP permissions (hub-landing, hub-finance, hub-analytics), I2/I6 (hub-landing), I3 (hub-finance), I4 (hub-affiliates, hub-finance), I5 webhook dedupe (hub-analytics, hub-finance), I7 migrations idempotent + backup/rollback steps in DEPLOY_HUB.md (to run at cut-over), I8 blog/ and nginx.conf unchanged + I9 every internal site link resolves (hub-acceptance), I10 no-store on visitor responses (hub-tracking) |
