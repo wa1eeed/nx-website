@@ -1,0 +1,513 @@
+'use strict';
+/* NX Affiliate Program (Spec §33–§38, §42, §52).
+ *  - Affiliates are Hub users with the `affiliate` role and an affiliate profile.
+ *    The internal id (profile id) is separate from the public code NX-A####,
+ *    and the code is never a credential (§36).
+ *  - Onboarding: register → verify email → pending_approval → (admin approves, or
+ *    auto-approve when the admin chose it) → active with a code (§35).
+ *  - A changed code keeps resolving as an alias so published links and past
+ *    referrals survive; suspended affiliates stop attributing new visits (§36, §52).
+ *  - The portal shows an affiliate only their own numbers; referred customers are
+ *    masked (§37). Commission figures arrive with the payments module (M6). */
+const crypto = require('crypto');
+const { query, tx } = require('../../db/pool');
+const { requirePerm } = require('../../core/actor');
+const { audit } = require('../../core/audit');
+const { emit } = require('../../core/events');
+const { getSetting, putSetting } = require('../../core/settings');
+const { FORMATS } = require('../../core/schema');
+const { HttpError } = require('../../lib/http');
+const { hashPassword } = require('../../lib/auth');
+const { sha256 } = require('../../core/actor');
+const mailer = require('../../services/mailer');
+
+const fail = (s, m, c, d) => { const e = new HttpError(s, m, c); if (d) e.details = d; throw e; };
+const STATUSES = ['pending_verification', 'pending_approval', 'active', 'suspended', 'rejected', 'closed'];
+const ACCOUNT_TYPES = ['individual', 'company', 'institution'];
+const CHANNELS = ['website', 'blog', 'social_media', 'youtube', 'podcast', 'email', 'whatsapp', 'community', 'consulting', 'events', 'paid_ads', 'other'];
+const DEFAULTS = { approval_mode: 'manual', code_prefix: 'NX-A', allow_account_types: ACCOUNT_TYPES, max_links_per_affiliate: 100 };
+// Allowed admin transitions (§35). Reactivation = suspended/rejected → active.
+const TRANSITIONS = {
+  pending_verification: ['pending_approval', 'rejected', 'closed'],
+  pending_approval: ['active', 'rejected', 'closed'],
+  active: ['suspended', 'closed'],
+  suspended: ['active', 'closed'],
+  rejected: ['active', 'closed'],
+  closed: [],
+};
+const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
+const programSettings = async (db = { query }) => ({ ...DEFAULTS, ...(await getSetting(db, 'hub_affiliate')) });
+const clean = (v, max) => { if (v == null) return null; const s = String(v).replace(/[\u0000-\u001f<>]/g, '').trim(); return s ? s.slice(0, max) : null; };
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const mask = (name) => { const s = String(name || '').trim(); if (!s) return '—'; const parts = s.split(/\s+/); return parts.map(p => [...p][0] + '•••').join(' '); };
+
+function mail(to, lang, title, lines, cta) {
+  const ar = lang !== 'en';
+  const dir = ar ? 'rtl' : 'ltr';
+  return mailer.send({ to, subject: title,
+    text: [title, '', ...lines, cta ? `\n${cta.url}` : ''].join('\n'),
+    html: `<div dir="${dir}" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.8;color:#0A1A2F;max-width:520px"><h2 style="font-size:19px">${esc(title)}</h2>${lines.map(l => `<p>${esc(l)}</p>`).join('')}${cta ? `<p><a href="${esc(cta.url)}" style="display:inline-block;background:#144272;color:#fff;padding:12px 22px;border-radius:9px;text-decoration:none">${esc(cta.label)}</a></p><p style="font-size:12px;color:#6B7888;direction:ltr;text-align:left;word-break:break-all">${esc(cta.url)}</p>` : ''}<p style="font-size:12px;color:#6B7888">NX Solutions · nx.sa</p></div>` });
+}
+
+async function newToken(db, userId, purpose, hours) {
+  const raw = crypto.randomBytes(32).toString('base64url');
+  await db.query(`UPDATE user_tokens SET used_at=now() WHERE user_id=$1 AND purpose=$2 AND used_at IS NULL`, [userId, purpose]);
+  await db.query(`INSERT INTO user_tokens(token_hash, user_id, purpose, expires_at) VALUES ($1,$2,$3, now() + make_interval(hours => $4))`, [sha256(raw), userId, purpose, hours]);
+  return raw;
+}
+async function useToken(db, raw, purpose) {
+  const t = (await db.query(`SELECT * FROM user_tokens WHERE token_hash=$1 AND purpose=$2 FOR UPDATE`, [sha256(String(raw || '')), purpose])).rows[0];
+  if (!t || t.used_at || new Date(t.expires_at) <= new Date()) fail(400, 'This link is invalid or has expired.', 'invalid_token');
+  await db.query(`UPDATE user_tokens SET used_at=now() WHERE token_hash=$1`, [t.token_hash]);
+  return t;
+}
+
+async function currentTerms(db = { query }) {
+  return (await db.query(`SELECT * FROM affiliate_terms WHERE is_current`)).rows[0] || null;
+}
+
+async function newCode(db, prefix) {
+  for (let digits = 4; digits <= 6; digits++) {
+    for (let i = 0; i < 20; i++) {
+      const n = crypto.randomInt(10 ** (digits - 1), 10 ** digits);
+      const code = `${prefix}${n}`;
+      const hit = (await db.query('SELECT 1 FROM affiliate_codes WHERE upper(code)=upper($1)', [code])).rows[0];
+      if (!hit) return code;
+    }
+  }
+  fail(500, 'could not allocate an affiliate code', 'internal');
+}
+
+async function setStatusTx(db, profile, to, reason, actorLabel) {
+  const from = profile.status;
+  await db.query(`UPDATE affiliate_profiles SET status=$2, status_reason=$3, reviewed_by=$4, reviewed_at=now(), updated_at=now() WHERE id=$1`, [profile.id, to, reason, actorLabel]);
+  if (profile.user_id) await db.query(`UPDATE users SET status=$2, updated_at=now() WHERE id=$1`, [profile.user_id, to]);
+  await db.query(`INSERT INTO affiliate_status_history(profile_id, from_status, to_status, reason, actor_label) VALUES ($1,$2,$3,$4,$5)`, [profile.id, from, to, reason, actorLabel]);
+  let code = (await db.query(`SELECT code FROM affiliate_codes WHERE profile_id=$1 AND status='active'`, [profile.id])).rows[0];
+  if (to === 'active' && !code) {
+    const st = await programSettings(db);
+    const c = await newCode(db, st.code_prefix);
+    await db.query(`INSERT INTO affiliate_codes(profile_id, code) VALUES ($1,$2)`, [profile.id, c]);
+    code = { code: c };
+  }
+  // rejected / closed accounts are signed out; suspended ones keep read-only portal access to their history
+  if ((to === 'closed' || to === 'rejected') && profile.user_id) await db.query(`DELETE FROM user_sessions WHERE user_id=$1`, [profile.user_id]);
+  await emit(db, `affiliate.${to === 'active' ? (from === 'suspended' || from === 'rejected' ? 'reactivated' : 'approved') : to}`, {
+    aggregateType: 'affiliate', aggregateId: profile.id, payload: { profile_id: Number(profile.id), from, to, reason } });
+  return code ? code.code : null;
+}
+
+// ---------------- public: registration & account recovery ----------------
+const REG_FIELDS = ['full_name', 'email', 'password', 'phone', 'account_type', 'company_name', 'country', 'channels', 'website', 'social_profiles', 'experience', 'accept_terms', 'accept_privacy', 'lang'];
+async function register(input = {}) {
+  const lang = input.lang === 'en' ? 'en' : 'ar';
+  const en = lang === 'en';
+  const st = await programSettings();
+  const errors = {};
+  const full = clean(input.full_name, 120);
+  const email = String(input.email || '').trim().toLowerCase();
+  const password = String(input.password || '');
+  if (!full || full.length < 3) errors.full_name = en ? 'Enter your full name' : 'أدخل الاسم الكامل';
+  if (!FORMATS.email(email) || email.length > 160) errors.email = en ? 'Enter a valid email' : 'أدخل بريدا إلكترونيا صحيحا';
+  if (password.length < 10 || password.length > 200) errors.password = en ? 'At least 10 characters' : 'عشرة أحرف على الأقل';
+  let phone = String(input.phone || '').replace(/[\s()-]/g, '').replace(/^00/, '+');
+  if (/^05\d{8}$/.test(phone)) phone = '+966' + phone.slice(1);
+  if (!FORMATS.phone(phone)) errors.phone = en ? 'Enter a valid mobile number' : 'أدخل رقم جوال صحيحا';
+  const type = ACCOUNT_TYPES.includes(input.account_type) ? input.account_type : null;
+  if (!type || !st.allow_account_types.includes(type)) errors.account_type = en ? 'Choose an account type' : 'اختر نوع الحساب';
+  const company = clean(input.company_name, 160);
+  if (type && type !== 'individual' && !company) errors.company_name = en ? 'Enter the company name' : 'أدخل اسم الجهة';
+  const channels = (Array.isArray(input.channels) ? input.channels : input.channels ? String(input.channels).split(',') : []).map(String).filter(c => CHANNELS.includes(c));
+  if (!channels.length) errors.channels = en ? 'Choose at least one channel' : 'اختر قناة واحدة على الأقل';
+  const website = clean(input.website, 300);
+  if (website && !FORMATS.https(website)) errors.website = en ? 'Use a full https:// address' : 'استخدم رابطا كاملا يبدأ بـ https://';
+  const social = (Array.isArray(input.social_profiles) ? input.social_profiles : String(input.social_profiles || '').split(/[\s,]+/)).map(s => String(s).trim()).filter(Boolean).slice(0, 6);
+  if (social.some(s => !FORMATS.https(s))) errors.social_profiles = en ? 'Use full https:// links' : 'استخدم روابط كاملة تبدأ بـ https://';
+  const yes = (v) => v === true || ['on', 'true', '1', 'yes'].includes(String(v).toLowerCase());
+  if (!yes(input.accept_terms)) errors.accept_terms = en ? 'Please accept the program terms' : 'يلزم قبول شروط البرنامج';
+  if (!yes(input.accept_privacy)) errors.accept_privacy = en ? 'Please accept the privacy policy' : 'يلزم قبول سياسة الخصوصية';
+  const terms = await currentTerms();
+  if (!terms) fail(503, en ? 'Registration is not open yet.' : 'التسجيل غير متاح حاليا.', 'registration_closed');
+  if (Object.keys(errors).length) fail(422, en ? 'Please check the highlighted fields.' : 'راجع الحقول المحددة.', 'invalid_registration', { fields: errors });
+
+  const existing = (await query(`SELECT u.*, EXISTS (SELECT 1 FROM user_roles r WHERE r.user_id=u.id AND r.role_key='affiliate') AS is_aff FROM users u WHERE lower(email)=$1`, [email])).rows[0];
+  if (existing) {
+    // Same answer whether or not the address exists (no account discovery). An
+    // unverified applicant gets a fresh verification link.
+    if (existing.is_aff && !existing.email_verified_at) {
+      const raw = await tx((db) => newToken(db, existing.id, 'verify_email', 48));
+      await mail(email, lang, en ? 'Confirm your email' : 'تأكيد بريدك الإلكتروني', [en ? 'Confirm your email to continue your NX affiliate application.' : 'أكّد بريدك الإلكتروني لاستكمال طلب الانضمام لبرنامج NX للتسويق بالعمولة.'],
+        { label: en ? 'Confirm email' : 'تأكيد البريد', url: `${siteUrl()}/affiliate/verify?token=${raw}` });
+    }
+    return { ok: true };
+  }
+  const pw = await hashPassword(password);
+  const raw = await tx(async (db) => {
+    const u = (await db.query(`INSERT INTO users(email, full_name, password_hash, phone, lang, status) VALUES ($1,$2,$3,$4,$5,'pending_verification') RETURNING id`, [email, full, pw, phone, lang])).rows[0];
+    await db.query(`INSERT INTO user_roles(user_id, role_key) VALUES ($1,'affiliate')`, [u.id]);
+    const p = (await db.query(`INSERT INTO affiliate_profiles(user_id, display_name, status, account_type, company_name, country, phone, website, channels, social_profiles, experience, lang, terms_version, terms_accepted_at, privacy_accepted_at)
+      VALUES ($1,$2,'pending_verification',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12, now(), now()) RETURNING id`,
+    [u.id, company && type !== 'individual' ? company : full, type, company, clean(input.country, 60) || 'SA', phone, website, channels, social, clean(input.experience, 1000), lang, terms.version])).rows[0];
+    await db.query(`INSERT INTO affiliate_status_history(profile_id, to_status, reason, actor_label) VALUES ($1,'pending_verification','registered','public:register')`, [p.id]);
+    await emit(db, 'affiliate.registered', { aggregateType: 'affiliate', aggregateId: p.id, payload: { profile_id: Number(p.id) } });
+    return newToken(db, u.id, 'verify_email', 48);
+  });
+  await mail(email, lang, en ? 'Confirm your email' : 'تأكيد بريدك الإلكتروني',
+    [en ? `Hi ${full}, thanks for applying to the NX affiliate program. Confirm your email to send your application for review.` : `مرحبا ${full}، شكرا لتقديمك على برنامج NX للتسويق بالعمولة. أكّد بريدك الإلكتروني ليصل طلبك للمراجعة.`],
+    { label: en ? 'Confirm email' : 'تأكيد البريد', url: `${siteUrl()}/affiliate/verify?token=${raw}` });
+  return { ok: true };
+}
+
+async function verifyEmail(raw) {
+  const st = await programSettings();
+  const out = await tx(async (db) => {
+    const t = await useToken(db, raw, 'verify_email');
+    await db.query(`UPDATE users SET email_verified_at=COALESCE(email_verified_at, now()) WHERE id=$1`, [t.user_id]);
+    const p = (await db.query(`SELECT * FROM affiliate_profiles WHERE user_id=$1 FOR UPDATE`, [t.user_id])).rows[0];
+    if (!p) fail(400, 'This link is invalid or has expired.', 'invalid_token');
+    if (p.status !== 'pending_verification') return { status: p.status, lang: p.lang };
+    await setStatusTx(db, p, 'pending_approval', 'email verified', 'public:verify');
+    if (st.approval_mode === 'auto') {
+      const p2 = (await db.query(`SELECT * FROM affiliate_profiles WHERE id=$1`, [p.id])).rows[0];
+      const code = await setStatusTx(db, p2, 'active', 'auto-approved (program setting)', 'system:auto-approve');
+      return { status: 'active', code, lang: p.lang, userId: t.user_id };
+    }
+    return { status: 'pending_approval', lang: p.lang };
+  });
+  return out;
+}
+
+async function requestReset(email, lang = 'ar') {
+  const u = (await query(`SELECT u.* FROM users u JOIN user_roles r ON r.user_id=u.id AND r.role_key='affiliate' WHERE lower(u.email)=lower($1) AND u.status <> 'closed'`, [String(email || '').trim()])).rows[0];
+  if (u) {
+    const raw = await tx((db) => newToken(db, u.id, 'reset_password', 1));
+    const en = (u.lang || lang) === 'en';
+    await mail(u.email, en ? 'en' : 'ar', en ? 'Reset your password' : 'إعادة تعيين كلمة المرور',
+      [en ? 'Use the button below to choose a new password. The link works for one hour. If you did not ask for this, ignore this email.' : 'استخدم الزر أدناه لاختيار كلمة مرور جديدة. الرابط صالح لمدة ساعة. إذا لم تطلب ذلك فتجاهل هذه الرسالة.'],
+      { label: en ? 'Choose a new password' : 'اختيار كلمة مرور جديدة', url: `${siteUrl()}/affiliate/reset?token=${raw}` });
+  }
+  return { ok: true };   // same answer for every address
+}
+async function resetPassword(raw, password) {
+  if (String(password || '').length < 10) fail(422, 'Password must be at least 10 characters.', 'weak_password');
+  const pw = await hashPassword(String(password));
+  await tx(async (db) => {
+    const t = await useToken(db, raw, 'reset_password');
+    await db.query(`UPDATE users SET password_hash=$2, updated_at=now() WHERE id=$1`, [t.user_id, pw]);
+    await db.query(`DELETE FROM user_sessions WHERE user_id=$1`, [t.user_id]);
+  });
+  return { ok: true };
+}
+
+// ---------------- shared stats ----------------
+async function profileStats(profileId, { days = 90 } = {}) {
+  const d = Math.min(Math.max(parseInt(days, 10) || 90, 1), 730);
+  const tp = (await query(`SELECT count(*)::int AS clicks, count(DISTINCT visitor_id)::int AS visitors FROM attribution_touchpoints
+    WHERE profile_id=$1 AND outcome IN ('attributed','repeat','kept_existing') AND at > now() - make_interval(days => $2)`, [profileId, d])).rows[0];
+  const active = (await query(`SELECT count(*)::int AS n FROM affiliate_attributions WHERE profile_id=$1 AND status='active'`, [profileId])).rows[0].n;
+  const ref = (await query(`SELECT count(*) FILTER (WHERE status NOT IN ('rejected','cancelled','reversed'))::int AS leads,
+      count(*) FILTER (WHERE status='successful')::int AS successful, count(*) FILTER (WHERE status IN ('qualified','in_progress','awaiting_payment'))::int AS in_progress
+    FROM referrals WHERE profile_id=$1 AND created_at > now() - make_interval(days => $2)`, [profileId, d])).rows[0];
+  return { days: d, clicks: tp.clicks, unique_visitors: tp.visitors, active_attributions: active, interested_leads: ref.leads, referrals_in_progress: ref.in_progress,
+    successful_referrals: ref.successful, conversion_rate: tp.visitors ? Math.round((ref.leads / tp.visitors) * 1000) / 10 : 0,
+    commissions: null, commissions_note: 'Commissions appear once the payments & commissions module (M6) is live.' };
+}
+async function pageBreakdown(profileId, days = 90) {
+  const { rows } = await query(`SELECT p.id, p.slug, COALESCE(p.published_snapshot->'card'->>'title', p.internal_name) AS title,
+      (SELECT count(*)::int FROM attribution_touchpoints t WHERE t.profile_id=$1 AND t.page_id=p.id AND t.outcome IN ('attributed','repeat','kept_existing') AND t.at > now() - make_interval(days => $2)) AS clicks,
+      (SELECT count(*)::int FROM referrals r JOIN hub_leads l ON l.id=r.lead_id WHERE r.profile_id=$1 AND l.page_id=p.id AND r.status NOT IN ('rejected','cancelled','reversed') AND r.created_at > now() - make_interval(days => $2)) AS leads
+    FROM landing_pages p WHERE p.status IN ('published','expired') ORDER BY p.published_at DESC`, [profileId, days]);
+  return rows.filter(r => r.clicks || r.leads).map(r => ({ page_id: Number(r.id), slug: r.slug, title: r.title, clicks: r.clicks, leads: r.leads }));
+}
+
+// ---------------- admin ----------------
+const presentProfile = (p) => ({
+  id: Number(p.id), user_id: p.user_id && Number(p.user_id), display_name: p.display_name, email: p.email || null, phone: p.phone, status: p.status, status_reason: p.status_reason,
+  code: p.code || null, account_type: p.account_type, company_name: p.company_name, country: p.country, website: p.website, channels: p.channels, social_profiles: p.social_profiles,
+  experience: p.experience, lang: p.lang, terms_version: p.terms_version, terms_accepted_at: p.terms_accepted_at, email_verified: !!p.email_verified_at,
+  reviewed_by: p.reviewed_by, reviewed_at: p.reviewed_at, created_at: p.created_at,
+  ...(p.referrals != null ? { referrals: Number(p.referrals), clicks: Number(p.clicks) } : {}),
+});
+const PROFILE_SELECT = `SELECT p.*, u.email, u.email_verified_at, (SELECT code FROM affiliate_codes c WHERE c.profile_id=p.id AND c.status='active') AS code
+  FROM affiliate_profiles p LEFT JOIN users u ON u.id=p.user_id`;
+async function listAffiliates(actor, f = {}) {
+  requirePerm(actor, 'affiliates.read');
+  const args = []; const where = [];
+  if (f.status && STATUSES.includes(f.status)) { args.push(f.status); where.push(`p.status=$${args.length}`); }
+  if (f.q) { args.push(`%${String(f.q).slice(0, 80)}%`); const i = args.length; where.push(`(p.display_name ILIKE $${i} OR u.email ILIKE $${i} OR p.company_name ILIKE $${i} OR EXISTS (SELECT 1 FROM affiliate_codes c WHERE c.profile_id=p.id AND c.code ILIKE $${i}))`); }
+  const sql = `SELECT p.*, u.email, u.email_verified_at, (SELECT code FROM affiliate_codes c WHERE c.profile_id=p.id AND c.status='active') AS code,
+      (SELECT count(*) FROM referrals r WHERE r.profile_id=p.id) AS referrals,
+      (SELECT count(*) FROM attribution_touchpoints t WHERE t.profile_id=p.id AND t.outcome IN ('attributed','repeat','kept_existing')) AS clicks
+    FROM affiliate_profiles p LEFT JOIN users u ON u.id=p.user_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY p.created_at DESC LIMIT 500`;
+  const items = (await query(sql, args)).rows.map(presentProfile);
+  const counts = (await query(`SELECT status, count(*)::int AS n FROM affiliate_profiles GROUP BY status`)).rows;
+  return { items, counts: Object.fromEntries(counts.map(c => [c.status, c.n])) };
+}
+async function profileRow(db, ref) {
+  const p = (await db.query(`${PROFILE_SELECT} WHERE p.id::text=$1 OR EXISTS (SELECT 1 FROM affiliate_codes c WHERE c.profile_id=p.id AND upper(c.code)=upper($1))`, [String(ref)])).rows[0];
+  if (!p) fail(404, 'affiliate not found', 'not_found');
+  return p;
+}
+async function getAffiliate(actor, ref) {
+  requirePerm(actor, 'affiliates.read');
+  const p = await profileRow({ query }, ref);
+  const codes = (await query(`SELECT code, status, created_at FROM affiliate_codes WHERE profile_id=$1 ORDER BY created_at`, [p.id])).rows;
+  const history = (await query(`SELECT at, from_status, to_status, reason, actor_label FROM affiliate_status_history WHERE profile_id=$1 ORDER BY at, id`, [p.id])).rows;
+  const referrals = (await query(`SELECT r.id, r.status, r.status_reason, r.created_at, r.policy_version, l.ref_code, l.id AS lead_id, l.interest, pg.slug
+    FROM referrals r JOIN hub_leads l ON l.id=r.lead_id LEFT JOIN landing_pages pg ON pg.id=l.page_id WHERE r.profile_id=$1 ORDER BY r.created_at DESC LIMIT 200`, [p.id])).rows;
+  const touches = (await query(`SELECT outcome, count(*)::int AS n FROM attribution_touchpoints WHERE profile_id=$1 GROUP BY outcome`, [p.id])).rows;
+  return { ...presentProfile(p), codes, history, stats: await profileStats(p.id), pages: await pageBreakdown(p.id),
+    touch_outcomes: Object.fromEntries(touches.map(t => [t.outcome, t.n])),
+    referrals: referrals.map(r => ({ id: Number(r.id), status: r.status, status_reason: r.status_reason, created_at: r.created_at, policy_version: r.policy_version, lead_id: Number(r.lead_id), lead_ref: r.ref_code, interest: r.interest, page_slug: r.slug })) };
+}
+async function setAffiliateStatus(actor, ref, { status, reason } = {}) {
+  requirePerm(actor, 'affiliates.manage');
+  if (!STATUSES.includes(status)) fail(400, `status must be one of ${STATUSES.join(', ')}`, 'bad_request');
+  const why = clean(reason, 500);
+  if (['rejected', 'suspended', 'closed'].includes(status) && !why) fail(400, 'a reason is required', 'bad_request');
+  const out = await tx(async (db) => {
+    const p = await profileRow(db, ref);
+    await db.query('SELECT id FROM affiliate_profiles WHERE id=$1 FOR UPDATE', [p.id]);
+    if (!TRANSITIONS[p.status].includes(status)) fail(409, `cannot change ${p.status} → ${status}`, 'conflict');
+    const code = await setStatusTx(db, p, status, why, actor.label);
+    await audit(db, actor, 'affiliate.status', { entityType: 'affiliate', entityId: p.id, before: { status: p.status }, after: { status, reason: why, code } });
+    return { p, code };
+  });
+  const { p, code } = out;
+  if (p.email && ['active', 'rejected', 'suspended'].includes(status)) {
+    const en = p.lang === 'en';
+    const msgs = {
+      active: [en ? 'Your NX affiliate account is active' : 'تم تفعيل حسابك في برنامج NX للتسويق بالعمولة',
+        [en ? `Your referral code is ${code}. Sign in to get your links for every eligible landing page.` : `كود الإحالة الخاص بك هو ${code}. سجّل الدخول لتحصل على روابطك لكل صفحات الهبوط المتاحة للتسويق.`]],
+      rejected: [en ? 'Your NX affiliate application' : 'طلبك في برنامج NX للتسويق بالعمولة', [en ? 'We reviewed your application and cannot approve it at this time.' : 'راجعنا طلبك ولا يمكننا الموافقة عليه حاليا.', why || '']],
+      suspended: [en ? 'Your NX affiliate account is suspended' : 'تم إيقاف حسابك في برنامج NX للتسويق بالعمولة', [en ? 'New visits through your links are not attributed while the account is suspended. Your past referrals are kept.' : 'لا تُنسب الزيارات الجديدة عبر روابطك خلال الإيقاف، وتبقى إحالاتك السابقة محفوظة.', why || '']],
+    }[status];
+    await mail(p.email, p.lang, msgs[0], msgs[1].filter(Boolean), status === 'active' ? { label: en ? 'Open the affiliate portal' : 'دخول بوابة المسوقين', url: `${siteUrl()}/affiliate/login` } : null);
+  }
+  return getAffiliate(actor, p.id);
+}
+async function changeCode(actor, ref, { code } = {}) {
+  requirePerm(actor, 'affiliates.manage');
+  const c = String(code || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]+(-[A-Z0-9]+)*$/.test(c) || c.length < 4 || c.length > 24) fail(400, 'code: 4–24 letters/digits with optional hyphens, e.g. NX-A1048', 'bad_request');
+  const id = await tx(async (db) => {
+    const p = await profileRow(db, ref);
+    if (p.status !== 'active') fail(409, 'only active affiliates have a code', 'conflict');
+    const exists = (await db.query('SELECT profile_id FROM affiliate_codes WHERE upper(code)=$1', [c])).rows[0];
+    if (exists) fail(409, 'this code is already used (codes are never reused)', 'conflict');
+    // the old code stays valid as an alias: published links and past referrals keep working (§36)
+    await db.query(`UPDATE affiliate_codes SET status='alias' WHERE profile_id=$1 AND status='active'`, [p.id]);
+    await db.query(`INSERT INTO affiliate_codes(profile_id, code) VALUES ($1,$2)`, [p.id, c]);
+    await audit(db, actor, 'affiliate.code_change', { entityType: 'affiliate', entityId: p.id, before: { code: p.code }, after: { code: c } });
+    return p.id;
+  });
+  return getAffiliate(actor, id);
+}
+async function retireCode(actor, ref, { code } = {}) {
+  requirePerm(actor, 'affiliates.manage');
+  await tx(async (db) => {
+    const p = await profileRow(db, ref);
+    const r = await db.query(`UPDATE affiliate_codes SET status='retired' WHERE profile_id=$1 AND upper(code)=upper($2) AND status='alias' RETURNING code`, [p.id, String(code || '')]);
+    if (!r.rows[0]) fail(400, 'only an alias (old) code can be retired', 'bad_request');
+    await audit(db, actor, 'affiliate.code_retire', { entityType: 'affiliate', entityId: p.id, after: { code: r.rows[0].code } });
+  });
+  return getAffiliate(actor, ref);
+}
+
+async function listReferrals(actor, f = {}) {
+  requirePerm(actor, 'referrals.read');
+  const args = []; const where = [];
+  if (f.status) { args.push(String(f.status)); where.push(`r.status=$${args.length}`); }
+  if (f.affiliate) { args.push(String(f.affiliate)); where.push(`(r.profile_id::text=$${args.length} OR EXISTS (SELECT 1 FROM affiliate_codes c WHERE c.profile_id=r.profile_id AND upper(c.code)=upper($${args.length})))`); }
+  const { rows } = await query(`SELECT r.*, ap.display_name, l.ref_code, l.interest, l.status AS lead_status, pg.slug
+    FROM referrals r JOIN affiliate_profiles ap ON ap.id=r.profile_id JOIN hub_leads l ON l.id=r.lead_id LEFT JOIN landing_pages pg ON pg.id=l.page_id
+    ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY r.created_at DESC LIMIT 500`, args);
+  return { items: rows.map(r => ({ id: Number(r.id), status: r.status, status_reason: r.status_reason, affiliate_id: Number(r.profile_id), affiliate_name: r.display_name,
+    lead_id: Number(r.lead_id), lead_ref: r.ref_code, lead_status: r.lead_status, interest: r.interest, page_slug: r.slug, policy_version: r.policy_version,
+    locked_at: r.locked_at, opportunity_id: r.opportunity_id && Number(r.opportunity_id), created_at: r.created_at })) };
+}
+// Admin resolves disputes / reviews (§42 admin handling). Never sets successful (needs payment, M6).
+const REVIEW_TARGETS = ['interested_lead', 'qualified', 'in_progress', 'rejected', 'cancelled'];
+async function reviewReferral(actor, id, { status, reason } = {}) {
+  requirePerm(actor, 'referrals.manage');
+  if (!REVIEW_TARGETS.includes(status)) fail(400, `status must be one of ${REVIEW_TARGETS.join(', ')} (successful needs a confirmed payment)`, 'bad_request');
+  const why = clean(reason, 500);
+  if (!why) fail(400, 'a reason is required', 'bad_request');
+  await tx(async (db) => {
+    const r = (await db.query('SELECT * FROM referrals WHERE id=$1 FOR UPDATE', [Number(id)])).rows[0];
+    if (!r) fail(404, 'referral not found', 'not_found');
+    if (['successful', 'reversed', 'awaiting_payment'].includes(r.status)) fail(409, `referral is ${r.status}; change it through payments`, 'conflict');
+    await db.query(`UPDATE referrals SET status=$2, status_reason=$3, updated_at=now() WHERE id=$1`, [r.id, status, why]);
+    await db.query(`INSERT INTO lead_activities(lead_id, actor_label, kind, body, data) VALUES ($1,$2,'referral',$3,$4)`, [r.lead_id, actor.label, `مراجعة الإحالة: ${r.status} ← ${status}`, { referral_id: Number(r.id), reason: why }]);
+    await audit(db, actor, 'referral.review', { entityType: 'referral', entityId: r.id, before: { status: r.status }, after: { status, reason: why } });
+  });
+  return (await listReferrals(actor, {})).items.find(x => x.id === Number(id));
+}
+
+async function getProgram(actor) {
+  requirePerm(actor, 'affiliates.read');
+  const terms = (await query(`SELECT version, is_current, created_by, created_at, lang_ar, lang_en FROM affiliate_terms ORDER BY created_at DESC`)).rows;
+  return { settings: await programSettings(), page: await getSetting({ query }, 'affiliate_page'), terms, channels: CHANNELS };
+}
+async function updateProgram(actor, input = {}) {
+  requirePerm(actor, 'settings.manage');
+  const cur = await programSettings();
+  const next = { ...cur };
+  if (input.approval_mode !== undefined) {
+    if (!['manual', 'auto'].includes(input.approval_mode)) fail(400, 'approval_mode must be manual or auto', 'bad_request');
+    next.approval_mode = input.approval_mode;
+  }
+  if (input.allow_account_types !== undefined) {
+    const t = (input.allow_account_types || []).filter(x => ACCOUNT_TYPES.includes(x));
+    if (!t.length) fail(400, 'at least one account type', 'bad_request');
+    next.allow_account_types = t;
+  }
+  if (input.max_links_per_affiliate !== undefined) {
+    const n = Number(input.max_links_per_affiliate);
+    if (!Number.isInteger(n) || n < 1 || n > 1000) fail(400, 'max_links_per_affiliate must be 1-1000', 'bad_request');
+    next.max_links_per_affiliate = n;
+  }
+  const { PAGE_SCHEMA } = require('./page');
+  const { validate } = require('../../core/schema');
+  await tx(async (db) => {
+    if (input.page !== undefined) {
+      const errs = validate(PAGE_SCHEMA, input.page, '$');
+      if (errs.length) fail(400, 'Invalid page content: ' + errs.slice(0, 5).join('; '), 'bad_request');
+      const before = await getSetting(db, 'affiliate_page');
+      await putSetting(db, 'affiliate_page', input.page);
+      await audit(db, actor, 'affiliate.page_update', { entityType: 'setting', entityId: 'affiliate_page', before, after: input.page });
+    }
+    await putSetting(db, 'hub_affiliate', next);
+    await audit(db, actor, 'settings.hub_affiliate', { entityType: 'setting', entityId: 'hub_affiliate', before: cur, after: next });
+  });
+  require('./page').bump();
+  return getProgram(actor);
+}
+async function publishTerms(actor, { version, lang_ar, lang_en } = {}) {
+  requirePerm(actor, 'settings.manage');
+  const v = String(version || '').trim();
+  if (!/^[0-9A-Za-z.-]{1,20}$/.test(v)) fail(400, 'version: e.g. 2 or 2026-01', 'bad_request');
+  const ar = clean(lang_ar, 20000); const en = clean(lang_en, 20000);
+  if (!ar || ar.length < 50 || !en || en.length < 50) fail(400, 'Arabic and English terms are required', 'bad_request');
+  await tx(async (db) => {
+    if ((await db.query('SELECT 1 FROM affiliate_terms WHERE version=$1', [v])).rows[0]) fail(409, 'this version exists; terms are never edited in place', 'conflict');
+    await db.query(`UPDATE affiliate_terms SET is_current=false WHERE is_current`);
+    await db.query(`INSERT INTO affiliate_terms(version, lang_ar, lang_en, is_current, created_by) VALUES ($1,$2,$3,true,$4)`, [v, ar, en, actor.label]);
+    await audit(db, actor, 'affiliate.terms_publish', { entityType: 'affiliate_terms', entityId: v });
+  });
+  require('./page').bump();
+  return getProgram(actor);
+}
+
+// ---------------- portal (the affiliate's own data only) ----------------
+async function portalProfile(userId) {
+  const p = (await query(`${PROFILE_SELECT} WHERE p.user_id=$1`, [userId])).rows[0];
+  if (!p) fail(403, 'not an affiliate account', 'forbidden');
+  return p;
+}
+async function portalMe(userId) {
+  const p = await portalProfile(userId);
+  const terms = await currentTerms();
+  return { ...presentProfile(p), payout_details_set: false, terms_current: terms ? terms.version : null, needs_terms: !!terms && terms.version !== p.terms_version };
+}
+async function portalOverview(userId, { days } = {}) {
+  const p = await portalProfile(userId);
+  return { code: p.code, status: p.status, stats: await profileStats(p.id, { days }), pages: await pageBreakdown(p.id, Math.min(Math.max(parseInt(days, 10) || 90, 1), 730)) };
+}
+async function portalLibrary(userId) {
+  const p = await portalProfile(userId);
+  const { rows } = await query(`SELECT p.id, p.slug, p.lang, p.expires_at, p.published_snapshot AS doc, p.internal_name, c.name_ar, c.name_en
+    FROM landing_pages p LEFT JOIN landing_categories c ON c.id=p.category_id
+    WHERE p.status='published' AND p.visibility='public' AND (p.expires_at IS NULL OR p.expires_at > now()) ORDER BY p.priority DESC, p.published_at DESC`);
+  const now = Date.now();
+  const stats = new Map((await pageBreakdown(p.id, 90)).map(s => [s.page_id, s]));
+  const items = [];
+  for (const r of rows) {
+    const doc = r.doc || {}; const a = doc.affiliate || {};
+    if (a.enabled === false) continue;
+    if (a.eligible_from && Date.parse(a.eligible_from) > now) continue;
+    if (a.eligible_until && Date.parse(a.eligible_until) < now) continue;
+    const hero = (doc.sections || []).find(s => s.type === 'hero');
+    const card = doc.card || {};
+    const url = `${siteUrl()}/landing/${r.slug}/`;
+    items.push({ page_id: Number(r.id), slug: r.slug, lang: r.lang, title: (hero && hero.props && hero.props.headline) || r.internal_name, cover: card.cover || null, cover_alt: card.cover_alt || '',
+      summary: card.summary || doc.summary || '', category: r.lang === 'en' ? r.name_en : r.name_ar, campaign_type: card.campaign_type_label || null,
+      expires_at: r.expires_at, eligible_until: a.eligible_until || null, marketing_notes: a.marketing_notes || null, terms: a.terms || null,
+      preview_url: url, affiliate_link: p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null,
+      stats: stats.get(Number(r.id)) || { clicks: 0, leads: 0 } });
+  }
+  return { code: p.code, status: p.status, items };
+}
+// Self-service short links (§40): only for pages in the affiliate's own library, always
+// carrying the affiliate's current code. Created through the tracking service so /go,
+// bots, history and stats behave exactly like admin links.
+async function portalLinks(userId) {
+  const p = await portalProfile(userId);
+  const T = require('../tracking/service');
+  const { rows } = await query(`SELECT l.id FROM tracking_links l JOIN affiliate_codes c ON c.id=l.affiliate_code_id
+    WHERE c.profile_id=$1 AND l.status <> 'archived' ORDER BY l.created_at DESC LIMIT 200`, [p.id]);
+  const sys = require('../../core/actor').systemActor(`affiliate:${p.id}`);
+  const items = [];
+  for (const r of rows) { const l = await T.getLink(sys, r.id); delete l.history; delete l.created_by; items.push(l); }
+  return { items };
+}
+async function portalCreateLink(userId, input = {}) {
+  const p = await portalProfile(userId);
+  if (p.status !== 'active' || !p.code) fail(403, 'Your account must be active to create links', 'inactive');
+  const lib = await portalLibrary(userId);
+  const page = lib.items.find(x => x.page_id === Number(input.page_id));
+  if (!page) fail(422, 'This page is not open to affiliates', 'bad_request');
+  const st = await programSettings();
+  const n = Number((await query(`SELECT count(*) FROM tracking_links l JOIN affiliate_codes c ON c.id=l.affiliate_code_id WHERE c.profile_id=$1 AND l.status='active'`, [p.id])).rows[0].count);
+  if (n >= st.max_links_per_affiliate) fail(422, `You can keep up to ${st.max_links_per_affiliate} active links. Pause one first.`, 'limit');
+  const channel = CHANNELS.includes(input.channel) ? input.channel : null;
+  const label = clean(input.name, 120) || `${page.slug}${channel ? ' · ' + channel : ''}`;
+  const params = { utm_source: 'affiliate', utm_medium: channel || 'referral', utm_campaign: page.slug };
+  const T = require('../tracking/service');
+  const l = await T.createLink(require('../../core/actor').systemActor(`affiliate:${p.id}`), { name: label, page: page.page_id, affiliate_code: p.code, params, channel });
+  delete l.created_by; return l;
+}
+async function portalSetLinkStatus(userId, linkId, status) {
+  const p = await portalProfile(userId);
+  if (!['active', 'paused'].includes(status)) fail(400, 'status must be active or paused', 'bad_request');
+  const own = (await query(`SELECT l.id FROM tracking_links l JOIN affiliate_codes c ON c.id=l.affiliate_code_id WHERE l.id=$1 AND c.profile_id=$2`, [Number(linkId) || 0, p.id])).rows[0];
+  if (!own) fail(404, 'link not found', 'not_found');
+  if (status === 'active' && p.status !== 'active') fail(403, 'Your account must be active', 'inactive');
+  const T = require('../tracking/service');
+  const l = await T.updateLink(require('../../core/actor').systemActor(`affiliate:${p.id}`), own.id, { status });
+  delete l.created_by; return l;
+}
+async function portalReferrals(userId) {
+  const p = await portalProfile(userId);
+  const { rows } = await query(`SELECT r.id, r.status, r.created_at, r.updated_at, l.name, l.interest, pg.slug,
+      COALESCE(pg.published_snapshot->'card'->>'title', pg.internal_name) AS page_title
+    FROM referrals r JOIN hub_leads l ON l.id=r.lead_id LEFT JOIN landing_pages pg ON pg.id=l.page_id WHERE r.profile_id=$1 ORDER BY r.created_at DESC LIMIT 500`, [p.id]);
+  // no customer contact details, company or messages (§37): masked name + interest only
+  return { items: rows.map(r => ({ reference: `R-${String(r.id).padStart(5, '0')}`, status: r.status, customer: mask(r.name), interest: r.interest, page_slug: r.slug, page_title: r.page_title, created_at: r.created_at, updated_at: r.updated_at })) };
+}
+async function portalUpdateProfile(userId, input = {}) {
+  const p = await portalProfile(userId);
+  const ch = {};
+  if (input.channels !== undefined) { const c = (input.channels || []).map(String).filter(x => CHANNELS.includes(x)); if (!c.length) fail(422, 'channels', 'bad_request'); ch.channels = c; }
+  if (input.website !== undefined) { const w = clean(input.website, 300); if (w && !FORMATS.https(w)) fail(422, 'website must start with https://', 'bad_request'); ch.website = w; }
+  if (input.social_profiles !== undefined) { const s = (input.social_profiles || []).map(x => String(x).trim()).filter(Boolean).slice(0, 6); if (s.some(x => !FORMATS.https(x))) fail(422, 'links must start with https://', 'bad_request'); ch.social_profiles = s; }
+  if (input.phone !== undefined) { let ph = String(input.phone || '').replace(/[\s()-]/g, '').replace(/^00/, '+'); if (/^05\d{8}$/.test(ph)) ph = '+966' + ph.slice(1); if (!FORMATS.phone(ph)) fail(422, 'phone', 'bad_request'); ch.phone = ph; }
+  if (input.notify_email !== undefined) ch.notify_email = !!input.notify_email;
+  if (input.lang !== undefined) ch.lang = input.lang === 'en' ? 'en' : 'ar';
+  if (input.accept_terms === true) { const t = await currentTerms(); if (t) { ch.terms_version = t.version; ch.terms_accepted_at = new Date(); } }
+  const keys = Object.keys(ch);
+  if (keys.length) await query(`UPDATE affiliate_profiles SET ${keys.map((k, i) => `${k}=$${i + 2}`).join(', ')}, updated_at=now() WHERE id=$1`, [p.id, ...keys.map(k => ch[k])]);
+  return portalMe(userId);
+}
+async function portalChangePassword(userId, { current, password } = {}) {
+  const { verifyPassword } = require('../../lib/auth');
+  const u = (await query('SELECT password_hash FROM users WHERE id=$1', [userId])).rows[0];
+  if (!(await verifyPassword(String(current || ''), u && u.password_hash))) fail(403, 'current password is wrong', 'forbidden');
+  if (String(password || '').length < 10) fail(422, 'Password must be at least 10 characters.', 'weak_password');
+  await query('UPDATE users SET password_hash=$2, updated_at=now() WHERE id=$1', [userId, await hashPassword(String(password))]);
+  return { ok: true };
+}
+
+module.exports = { STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
+  changeCode, retireCode, listReferrals, reviewReferral, getProgram, updateProgram, publishTerms, currentTerms, programSettings,
+  portalMe, portalOverview, portalLibrary, portalLinks, portalCreateLink, portalSetLinkStatus, portalReferrals, portalUpdateProfile, portalChangePassword };

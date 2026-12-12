@@ -18,6 +18,8 @@ app.use(helmet({ contentSecurityPolicy: false })); // JSON API; CSP handled by t
 app.use(require('./modules/leads/public'));
 require('./modules/notifications/service');   // registers outbox handlers (lead.created, referral.registered)
 app.use('/landing', require('./modules/landing/public'));
+// Affiliate program (M5): /affiliate public page, portal and /api/aff.
+app.use(require('./modules/affiliates/public'));
 // Local development only: the site's own /assets (nginx serves them in production).
 if (!config.isProd) app.use('/assets', express.static(require('path').join(__dirname, '..', '..', 'assets')));
 app.use('/mcp', require('./mcp/server').router);

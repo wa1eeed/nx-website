@@ -9,6 +9,7 @@ const TR = require('../modules/tracking/service');
 const FM = require('../modules/forms/service');
 const LD = require('../modules/leads/service');
 const NT = require('../modules/notifications/service');
+const AF = require('../modules/affiliates/service');
 const { REGISTRY, COMPONENTS } = require('../modules/landing/components/library');
 const { DESIGN, STRATEGY, SEO, SOCIAL, SECTION, PAGE_TYPES, CARD } = require('../modules/landing/doc');
 const { requirePerm } = require('../core/actor');
@@ -173,5 +174,16 @@ tool('list_notification_rules', 'notifications.manage', 'Notification rules (eve
 tool('update_notification_rule', 'notifications.manage', 'Create or change the rule for one event + channel (in_app|email).',
   obj({ event_type: { type: 'string', enum: NT.EVENT_TYPES }, channel: { type: 'string', enum: ['in_app', 'email'] }, roles: { type: 'array', items: { type: 'string' } }, emails: { type: 'array', items: { type: 'string' } }, to_assigned: { type: 'boolean' }, active: { type: 'boolean' } }, ['event_type', 'channel']),
   (a, x) => NT.saveRule(a, x));
+// ---------------- Affiliates & referrals (Spec §35–§38, §56) ----------------
+tool('list_affiliates', 'affiliates.read', 'Affiliates with status, code, referral and click counts. Filter by status or search text.',
+  obj({ status: { type: 'string', enum: AF.STATUSES }, q: { type: 'string' } }), (a, x) => AF.listAffiliates(a, x));
+tool('get_affiliate', 'affiliates.read', 'One affiliate: profile, codes (active/alias/retired), status history, stats, per-page performance and referrals.',
+  obj({ affiliate: { type: ['string', 'integer'], description: 'Profile id or referral code.' } }, ['affiliate']), (a, x) => AF.getAffiliate(a, x.affiliate));
+tool('set_affiliate_status', 'affiliates.manage', 'Approve (active), reject, suspend, reactivate or close an affiliate. Reason required for reject/suspend/close. Approval assigns a code.',
+  obj({ affiliate: { type: ['string', 'integer'] }, status: { type: 'string', enum: AF.STATUSES }, reason: { type: 'string' } }, ['affiliate', 'status']), (a, x) => AF.setAffiliateStatus(a, x.affiliate, x));
+tool('list_referrals', 'referrals.read', 'Referrals with status, affiliate, lead reference, page and policy version.',
+  obj({ status: { type: 'string' }, affiliate: { type: ['string', 'integer'] } }), (a, x) => AF.listReferrals(a, x));
+tool('review_referral', 'referrals.manage', 'Resolve a referral under review or a dispute: interested_lead | qualified | in_progress | rejected | cancelled, with a reason. Successful needs a confirmed payment.',
+  obj({ referral: { type: 'integer' }, status: { type: 'string' }, reason: { type: 'string' } }, ['referral', 'status', 'reason']), (a, x) => AF.reviewReferral(a, x.referral, x));
 
 module.exports = { TOOLS: t };

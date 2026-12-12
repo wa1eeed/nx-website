@@ -155,11 +155,12 @@ test('invalid codes, suspended affiliates, bots, cookie stuffing and self-referr
   await stuffer.get('/landing/tracked-page/?ref=NX-A1001', { 'sec-fetch-dest': 'image' });
   assert.equal((await attrs(stuffer.jar.nx_vid)).length, 0, 'hidden image/iframe loads do not attribute');
 
-  const u = await users.createUser({ email: 'self@nx.test', full_name: 'Self', password: 'self-pass-1234', roles: [] });
+  const u = await users.createUser({ email: 'self@nx.test', full_name: 'Self', password: 'self-pass-1234', roles: ['affiliate'] });
+  await pool.query(`UPDATE users SET status='active', email_verified_at=now() WHERE id=$1`, [u.id]);
   await affiliate('NX-SELF1', 'active', u.id);
-  const { token } = await users.login('self@nx.test', 'self-pass-1234');
+  const { token } = await users.login('self@nx.test', 'self-pass-1234', null, 'affiliate');
   const self = browser();
-  self.jar.nx_hub = token;
+  self.jar.nx_aff = token;
   await self.get('/landing/tracked-page/?ref=NX-SELF1');
   const t = await touches(self.jar.nx_vid);
   assert.equal(t[0].outcome, 'invalid'); assert.equal(t[0].reason, 'self-referral');

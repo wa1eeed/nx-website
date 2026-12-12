@@ -211,7 +211,8 @@
     ['صفحات الهبوط', [['#/pages', 'صفحات الهبوط', 'landing.read'], ['#/hub', 'صفحة /landing والتصنيفات', 'landing.read'], ['#/knowledge', 'قاعدة المعرفة', 'knowledge.read'], ['#/media', 'مكتبة الوسائط', 'landing.read']]],
     ['التتبع', [['#/links', 'روابط التتبع والروابط المختصرة', 'tracking.read'], ['#/tracking', 'إعدادات التتبع والإسناد', 'tracking.read']]],
     ['العملاء المحتملون', [['#/leads', 'صندوق العملاء المحتملين', 'leads.read'], ['#/forms', 'النماذج', 'forms.read'], ['#/notifications', 'الإشعارات', null]]],
-    ['قريباً (حسب الخطة)', [['', 'الحملات', 'x'], ['', 'المسوقون بالعمولة (M5)', 'x'], ['', 'المدفوعات والعمولات (M6)', 'x'], ['', 'التحليلات (M7)', 'x']]],
+    ['التسويق بالعمولة', [['#/affiliates', 'المسوقون', 'affiliates.read'], ['#/referrals', 'الإحالات', 'referrals.read'], ['#/affiliate-program', 'إعدادات البرنامج وصفحة /affiliate', 'affiliates.read']]],
+    ['قريباً (حسب الخطة)', [['', 'الحملات', 'x'], ['', 'المدفوعات والعمولات (M6)', 'x'], ['', 'التحليلات (M7)', 'x']]],
     ['الإدارة', [['#/users', 'المستخدمون والأدوار', 'users.manage'], ['#/tokens', 'مفاتيح MCP والـ API', 'users.manage'], ['#/settings', 'الإعدادات', 'settings.manage'], ['#/audit', 'سجل التدقيق', 'audit.read']]],
   ];
   function shell(title, actions, ...content) {
@@ -260,6 +261,7 @@
     [/^#\/?$/, viewOverview], [/^#\/pages$/, viewPages], [/^#\/pages\/(\d+)$/, viewPage], [/^#\/hub$/, viewHub],
     [/^#\/knowledge$/, viewKnowledge], [/^#\/media$/, viewMedia], [/^#\/users$/, viewUsers], [/^#\/tokens$/, viewTokens],
     [/^#\/settings$/, viewSettings], [/^#\/audit$/, viewAudit], [/^#\/links$/, viewLinks], [/^#\/links\/(\d+)$/, viewLink], [/^#\/tracking$/, viewTracking],
+    [/^#\/affiliates$/, viewAffiliates], [/^#\/affiliates\/(\d+)$/, viewAffiliate], [/^#\/referrals$/, viewReferrals], [/^#\/affiliate-program$/, viewProgram],
     [/^#\/leads$/, viewLeads], [/^#\/leads\/(\d+)$/, viewLead], [/^#\/forms$/, viewForms], [/^#\/forms\/([a-z0-9-]+)$/, viewForm], [/^#\/notifications$/, viewNotifications],
   ];
   async function route() {
@@ -288,6 +290,9 @@
       main.appendChild(h('div', { class: 'grid' }, ['published', 'draft', 'scheduled', 'expired', 'archived'].map(s =>
         h('a', { class: 'card', href: `#/pages?status=${s}`, style: null }, h('div', { class: 'muted small' }, T.status[s]), h('div', { class: 'stat' }, by[s] || 0)))));
     }
+    if (o.affiliates) main.appendChild(h('div', { class: 'grid' },
+      h('a', { class: 'card', href: '#/affiliates?status=pending_approval' }, h('div', { class: 'muted small' }, 'طلبات مسوقين بانتظار المراجعة'), h('div', { class: 'stat' }, o.affiliates.pending)),
+      h('a', { class: 'card', href: '#/affiliates?status=active' }, h('div', { class: 'muted small' }, 'مسوقون نشطون'), h('div', { class: 'stat' }, o.affiliates.active))));
     if (o.leads) {
       main.appendChild(h('div', { class: 'grid' },
         h('a', { class: 'card', href: '#/leads?status=new' }, h('div', { class: 'muted small' }, 'عملاء محتملون جدد'), h('div', { class: 'stat' }, o.leads.new)),
@@ -936,6 +941,119 @@
       if (nr.recent_emails.length) card.append(h('h3', null, 'آخر رسائل البريد'), h('table', null, h('tbody', null, nr.recent_emails.map(d => h('tr', null, h('td', { class: 'small' }, fmtDate(d.created_at)), h('td', { class: 'mono' }, d.recipient), h('td', null, d.type), h('td', null, d.status), h('td', { class: 'small muted' }, d.last_error || ''))))));
       main.appendChild(card);
     }
+  }
+
+  // ---------- affiliate program (M5, Spec §33–§38) ----------
+  const CHL = { website: 'موقع إلكتروني', blog: 'مدونة', social_media: 'التواصل الاجتماعي', youtube: 'YouTube', podcast: 'بودكاست', email: 'بريد / نشرات', whatsapp: 'واتساب',
+  community: 'مجتمعات رقمية', consulting: 'استشارات وعلاقات مهنية', events: 'فعاليات', paid_ads: 'إعلانات مدفوعة', other: 'أخرى' };
+const chList = (a) => (a || []).map(c => CHL[c] || c).join('، ');
+const SYS_REASON = { registered: 'تسجيل جديد', 'email verified': 'تأكيد البريد', 'auto-approved (program setting)': 'اعتماد تلقائي (حسب إعداد البرنامج)' };
+const SYS_ACTOR = { 'public:register': 'المسوّق (التسجيل)', 'public:verify': 'المسوّق (رابط التأكيد)', 'system:auto-approve': 'النظام' };
+const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسسة' };
+  async function viewAffiliates() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const list = await api('GET', '/affiliates?' + qs);
+    const main = shell('المسوقون بالعمولة', [h('a', { class: 'btn', href: '/affiliate/', target: '_blank', rel: 'noopener' }, 'فتح صفحة /affiliate')]);
+    main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['pending_approval', 'بانتظار الموافقة'], ['pending_verification', 'بانتظار تأكيد البريد'], ['active', 'نشط'], ['suspended', 'موقوف'], ['rejected', 'مرفوض'], ['closed', 'مغلق']]
+      .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/affiliates' + (v ? '?status=' + v : '') }, l + (v && list.counts[v] != null ? ` (${list.counts[v]})` : '')))));
+    const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو البريد أو الكود', value: qs.get('q') || '' });
+    main.appendChild(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); const n = new URLSearchParams(qs); if (q.value) n.set('q', q.value); else n.delete('q'); location.hash = '#/affiliates?' + n; } }, h('span', { class: 'spacer' }, q), h('button', { class: 'btn', type: 'submit' }, 'بحث')));
+    main.appendChild(h('table', null, h('thead', null, h('tr', null, ['المسوق', 'الكود', 'النوع', 'القنوات', 'النقرات', 'الإحالات', 'الحالة', 'التسجيل'].map(t => h('th', null, t)))),
+      h('tbody', null, list.items.length ? list.items.map(a => h('tr', null, h('td', null, h('a', { href: `#/affiliates/${a.id}` }, a.display_name), h('div', { class: 'small mono' }, a.email || '')),
+        h('td', { class: 'mono' }, a.code || '—'), h('td', null, ACC[a.account_type] || a.account_type), h('td', { class: 'small' }, chList(a.channels)),
+        h('td', null, a.clicks), h('td', null, a.referrals), h('td', null, badge(a.status)), h('td', { class: 'small' }, fmtDate(a.created_at)))) : h('tr', null, h('td', { colspan: 8, class: 'muted' }, 'لا يوجد مسوقون.')))));
+  }
+  async function viewAffiliate(id) {
+    dirtyCheck = null;
+    const a = await api('GET', `/affiliates/${id}`);
+    const out = h('div');
+    const reload = () => viewAffiliate(id);
+    const setStatus = async (status, needReason, label) => {
+      const reason = needReason ? prompt(`سبب ${label} (يُسجّل ويُرسل للمسوق):`) : (prompt(`ملاحظة (اختياري) لـ ${label}:`) || undefined);
+      if (needReason && !reason) return;
+      if (await act(() => api('POST', `/affiliates/${id}/status`, { status, reason }), 'حُدّثت الحالة', out)) reload();
+    };
+    const T2 = { pending_verification: [['pending_approval', 'اعتبار البريد مؤكدا', false], ['rejected', 'رفض', true]], pending_approval: [['active', 'موافقة وتفعيل', false], ['rejected', 'رفض', true]],
+      active: [['suspended', 'إيقاف', true], ['closed', 'إغلاق', true]], suspended: [['active', 'إعادة تفعيل', false], ['closed', 'إغلاق', true]], rejected: [['active', 'موافقة وتفعيل', false], ['closed', 'إغلاق', true]], closed: [] };
+    const main = shell(`${a.display_name}`, can('affiliates.manage') ? (T2[a.status] || []).map(([s, l, r]) => h('button', { class: 'btn' + (s === 'active' ? ' primary' : r ? ' danger' : ''), type: 'button', onclick: () => setStatus(s, r, l) }, l)) : null);
+    main.appendChild(out);
+    main.appendChild(h('div', { class: 'grid2' },
+      h('div', { class: 'card' }, h('h2', null, 'بيانات المسوق'), h('div', null, 'الحالة: ', badge(a.status), a.status_reason ? h('span', { class: 'small muted' }, ` · ${a.status_reason}`) : null),
+        h('div', null, 'البريد: ', h('span', { class: 'mono' }, a.email || '—'), a.email_verified ? ' ✓' : ' (غير مؤكد)'), h('div', null, 'الجوال: ', h('span', { class: 'mono' }, a.phone || '—')),
+        h('div', null, 'النوع: ', ACC[a.account_type] || a.account_type, a.company_name ? ` · ${a.company_name}` : ''), h('div', null, 'الدولة: ', a.country || '—'),
+        h('div', null, 'القنوات: ', chList(a.channels) || '—'), a.website ? h('div', null, 'الموقع: ', h('a', { href: a.website, target: '_blank', rel: 'noopener noreferrer', class: 'mono' }, a.website)) : null,
+        (a.social_profiles || []).length ? h('div', null, 'الحسابات: ', a.social_profiles.map(u => h('a', { href: u, target: '_blank', rel: 'noopener noreferrer', class: 'mono small' }, u + ' '))) : null,
+        a.experience ? h('p', { class: 'pre small' }, a.experience) : null,
+        h('div', { class: 'small muted' }, `الشروط المقبولة: الإصدار ${a.terms_version || '—'} · ${fmtDate(a.terms_accepted_at)}`)),
+      h('div', { class: 'card' }, h('h2', null, 'الكود والأداء'),
+        h('div', null, 'الكود الحالي: ', h('strong', { class: 'mono' }, a.code || '— (يُنشأ عند الموافقة)')),
+        a.codes.length > 1 ? h('div', { class: 'small' }, 'أكواد سابقة: ', a.codes.filter(c => c.status !== 'active').map(c => h('span', null, h('span', { class: 'mono' }, c.code), ` (${c.status === 'alias' ? 'ما زال يعمل' : 'متوقف'}) `,
+          c.status === 'alias' && can('affiliates.manage') ? h('button', { class: 'btn sm', type: 'button', onclick: async () => { if (confirm(`إيقاف الكود القديم ${c.code}؟ الروابط المنشورة به لن تُنسب بعد الآن.`) && await act(() => api('POST', `/affiliates/${id}/retire-code`, { code: c.code }), 'أُوقف', out)) reload(); } }, 'إيقاف') : null))) : null,
+        a.status === 'active' && can('affiliates.manage') ? h('button', { class: 'btn sm', type: 'button', onclick: async () => { const c = prompt('الكود الجديد (يبقى القديم يعمل للروابط المنشورة):', a.code); if (c && c !== a.code && await act(() => api('POST', `/affiliates/${id}/code`, { code: c }), 'تغيّر الكود', out)) reload(); } }, 'تغيير الكود') : null,
+        h('div', { class: 'grid', style: null }, [['النقرات (90 يوما)', a.stats.clicks], ['زوار فريدون', a.stats.unique_visitors], ['ضمن الإسناد الآن', a.stats.active_attributions], ['عملاء مهتمون', a.stats.interested_leads], ['ناجحة', a.stats.successful_referrals], ['التحويل', a.stats.conversion_rate + '%']]
+          .map(([l, v]) => h('div', null, h('div', { class: 'small muted' }, l), h('div', { class: 'stat' }, v)))),
+        Object.keys(a.touch_outcomes).length ? h('div', { class: 'small muted' }, 'نتائج النقرات: ', Object.entries(a.touch_outcomes).map(([k, v]) => `${k}: ${v}`).join(' · ')) : null)));
+    if (a.pages.length) main.append(h('h2', null, 'الأداء حسب الصفحة'), h('table', null, h('tbody', null, a.pages.map(p => h('tr', null, h('td', { class: 'mono' }, `/landing/${p.slug}/`), h('td', null, `${p.clicks} نقرة`), h('td', null, `${p.leads} عميل مهتم`))))));
+    main.append(h('h2', null, 'الإحالات'), referralsTable(a.referrals.map(r => ({ ...r, affiliate_name: a.display_name, affiliate_id: a.id }))));
+    main.append(h('h2', null, 'سجل الحالة'), h('table', null, h('tbody', null, a.history.map(x => h('tr', null, h('td', { class: 'small' }, fmtDate(x.at)), h('td', null, x.from_status ? `${T.status[x.from_status] || x.from_status} ← ` : '', T.status[x.to_status] || x.to_status), h('td', { class: 'small' }, SYS_REASON[x.reason] || x.reason || ''), h('td', { class: SYS_ACTOR[x.actor_label] ? 'small' : 'mono small' }, SYS_ACTOR[x.actor_label] || x.actor_label || ''))))));
+  }
+  function referralsTable(items) {
+    return h('table', null, h('thead', null, h('tr', null, ['الإحالة', 'المسوق', 'العميل المحتمل', 'الصفحة', 'الحالة', 'التاريخ', ''].map(t => h('th', null, t)))),
+      h('tbody', null, items.length ? items.map(r => h('tr', null, h('td', { class: 'mono' }, `R-${String(r.id).padStart(5, '0')}`), h('td', null, h('a', { href: `#/affiliates/${r.affiliate_id}` }, r.affiliate_name)),
+        h('td', null, h('a', { class: 'mono', href: `#/leads/${r.lead_id}` }, r.lead_ref), r.interest ? h('div', { class: 'small muted' }, r.interest) : null), h('td', { class: 'mono small' }, r.page_slug ? `/landing/${r.page_slug}/` : '—'),
+        h('td', null, badge(r.status), r.status_reason ? h('div', { class: 'small muted' }, r.status_reason) : null), h('td', { class: 'small' }, fmtDate(r.created_at)),
+        h('td', null, can('referrals.manage') && !['successful', 'reversed', 'awaiting_payment'].includes(r.status) ? h('button', { class: 'btn sm', type: 'button', onclick: () => reviewDialog(r) }, 'مراجعة') : null))) : h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا توجد إحالات.'))));
+  }
+  function reviewDialog(r) {
+    const st = h('select', null, ['interested_lead', 'qualified', 'in_progress', 'rejected', 'cancelled'].map(s => h('option', { value: s }, T.status[s])));
+    st.value = ['interested_lead', 'qualified', 'in_progress'].includes(r.status) ? r.status : 'qualified';
+    const reason = h('textarea', { required: true, placeholder: 'السبب (يُسجّل في سجل العميل والتدقيق)' });
+    dialog(`مراجعة الإحالة R-${String(r.id).padStart(5, '0')}`, [h('p', { class: 'small muted' }, 'الإحالة لا تصبح ناجحة من هنا: النجاح يتطلب دفعة مؤكدة (وحدة المدفوعات).'),
+      h('label', { class: 'f' }, h('span', null, 'الحالة'), st), h('label', { class: 'f' }, h('span', null, 'السبب'), reason)],
+    async () => { const x = await api('POST', `/referrals/${r.id}/review`, { status: st.value, reason: reason.value }); toast('حُفظت المراجعة'); route(); return x; });
+  }
+  async function viewReferrals() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const list = await api('GET', '/referrals?' + qs);
+    const main = shell('الإحالات');
+    main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['under_review', 'قيد المراجعة'], ['interested_lead', 'عميل مهتم'], ['qualified', 'مؤهل'], ['in_progress', 'قيد التنفيذ'], ['successful', 'ناجحة'], ['rejected', 'مرفوضة']]
+      .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/referrals' + (v ? '?status=' + v : '') }, l))));
+    main.appendChild(h('p', { class: 'small muted' }, 'تُنشأ الإحالة عندما يسجّل العميل اهتمامه خلال مدة الإسناد، وتثبت للمسوق. الإحالات قيد المراجعة تشمل العملاء الحاليين والإحالة الذاتية المحتملة والمسوقين غير النشطين.'));
+    main.appendChild(referralsTable(list.items));
+  }
+  async function viewProgram() {
+    const pr = await api('GET', '/affiliate-program');
+    const out = h('div');
+    const st = clone(pr.settings);
+    const page = clone(pr.page || {});
+    dirtyCheck = null;
+    const main = shell('إعدادات برنامج التسويق بالعمولة', [h('a', { class: 'btn', href: '/affiliate/', target: '_blank', rel: 'noopener' }, 'معاينة /affiliate')]);
+    main.appendChild(out);
+    const mode = h('select', null, h('option', { value: 'manual' }, 'موافقة يدوية (افتراضي)'), h('option', { value: 'auto' }, 'موافقة تلقائية بعد تأكيد البريد')); mode.value = st.approval_mode;
+    const maxLinks = h('input', { type: 'number', min: 1, max: 1000, value: st.max_links_per_affiliate || 100 });
+    const types = Object.entries(ACC).map(([k, l]) => ({ k, el: h('input', { type: 'checkbox', checked: st.allow_account_types.includes(k) }), l }));
+    const LANGS = { type: 'object', properties: {
+      hero_headline: { type: 'string', maxLength: 110, description: 'يترك فارغا لاستخدام النص الافتراضي' }, hero_subheadline: { type: 'string', maxLength: 320, description: '{days} تُستبدل بمدة الإسناد الحالية' },
+      commission_text: { type: 'string', maxLength: 600, description: 'سياسة العمولة المعتمدة كما تظهر للعامة. اتركه فارغا حتى تعتمدها الإدارة (لا أرقام غير معتمدة).' },
+      payout_text: { type: 'string', maxLength: 600, description: 'مواعيد وطريقة الصرف المعتمدة. فارغ حتى الاعتماد.' },
+      extra_faq: { type: 'array', maxItems: 6, items: { type: 'object', required: ['q', 'a'], properties: { q: { type: 'string', maxLength: 200 }, a: { type: 'string', maxLength: 800 } } } } } };
+    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'التسجيل والموافقة'),
+      h('label', { class: 'f' }, h('span', null, 'سياسة الموافقة على الطلبات'), mode),
+      h('label', { class: 'f' }, h('span', null, 'أقصى عدد للروابط المختصرة النشطة لكل مسوّق'), maxLinks),
+      h('div', { class: 'row' }, h('span', null, 'أنواع الحسابات المسموحة:'), types.map(x => h('label', { class: 'check' }, x.el, h('span', null, x.l)))),
+      h('h2', null, 'نصوص صفحة /affiliate'), h('p', { class: 'small muted' }, 'قواعد الإسناد (مدة الأيام، متى تنجح الإحالة، منع الاحتيال) تأتي من إعدادات النظام الفعلية تلقائيا.'),
+      field({ type: 'object', properties: { ar: LANGS, en: LANGS } }, 'page', () => page, (v) => { Object.keys(page).forEach(k => delete page[k]); Object.assign(page, v || {}); }),
+      can('settings.manage') ? h('button', { class: 'btn primary', type: 'button', onclick: () => act(() => api('PUT', '/affiliate-program', { approval_mode: mode.value, max_links_per_affiliate: Number(maxLinks.value), allow_account_types: types.filter(x => x.el.checked).map(x => x.k), page }), 'حُفظت الإعدادات', out) }, 'حفظ') : null));
+    const cur = pr.terms.find(x => x.is_current);
+    const v = h('input', { type: 'text', class: 'ltr', placeholder: 'مثال: 2' }); const ar = h('textarea', { rows: 10 }); const en = h('textarea', { rows: 10, class: 'ltr' });
+    if (cur) { ar.value = cur.lang_ar; en.value = cur.lang_en; }
+    const out2 = h('div');
+    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'شروط البرنامج'), h('p', { class: 'small muted' }, `الإصدار الحالي: ${cur ? cur.version : '—'}. كل تعديل يُنشر كإصدار جديد، والمسوقون الحاليون يُطلب منهم قبوله. الإصدار 1 مبني على قواعد البرنامج المعتمدة في المواصفات فقط، راجعه قانونيا قبل الإطلاق.`), out2,
+      h('label', { class: 'f' }, h('span', null, 'رقم الإصدار الجديد'), v), h('label', { class: 'f' }, h('span', null, 'النص العربي'), ar), h('label', { class: 'f' }, h('span', null, 'English text'), en),
+      can('settings.manage') ? h('button', { class: 'btn', type: 'button', onclick: async () => { if (confirm(`نشر الإصدار ${v.value} من الشروط؟`) && await act(() => api('POST', '/affiliate-program/terms', { version: v.value, lang_ar: ar.value, lang_en: en.value }), 'نُشر الإصدار', out2)) viewProgram(); } }, 'نشر كإصدار جديد') : null,
+      h('table', null, h('tbody', null, pr.terms.map(x => h('tr', null, h('td', null, `v${x.version}`, x.is_current ? [' ', badge('active')] : null), h('td', { class: 'small' }, fmtDate(x.created_at)), h('td', { class: 'mono small' }, x.created_by || '')))))));
   }
 
   // ---------- leads (M4, Spec §44–§46) ----------

@@ -15,6 +15,7 @@ const TR = require('../../modules/tracking/service');
 const FM = require('../../modules/forms/service');
 const LD = require('../../modules/leads/service');
 const NT = require('../../modules/notifications/service');
+const AF = require('../../modules/affiliates/service');
 const { REGISTRY, COMPONENTS } = require('../../modules/landing/components/library');
 const D = require('../../modules/landing/doc');
 const { getSetting, putSetting } = require('../settings');
@@ -100,6 +101,7 @@ router.get('/overview', A(async (a) => {
       count(*) FILTER (WHERE status='new' AND assigned_to IS NULL)::int AS unassigned FROM hub_leads`)).rows[0];
     out.recent_leads = (await query(`SELECT id, ref_code, name, source, status, created_at FROM hub_leads WHERE status<>'spam' ORDER BY created_at DESC LIMIT 6`)).rows;
   }
+  if (a.permissions.has('affiliates.read')) out.affiliates = (await query(`SELECT count(*) FILTER (WHERE status='pending_approval')::int AS pending, count(*) FILTER (WHERE status='active')::int AS active FROM affiliate_profiles`)).rows[0];
   if (a.permissions.has('knowledge.read')) out.knowledge_pending = (await query(`SELECT count(*)::int AS n FROM knowledge_entries WHERE status='needs_confirmation'`)).rows[0].n;
   if (a.permissions.has('audit.read')) out.recent_activity = (await query(`SELECT id, at, actor_label, channel, action, entity_type, entity_id FROM audit_logs ORDER BY id DESC LIMIT 10`)).rows;
   return out;
@@ -196,5 +198,17 @@ router.get('/notifications', A((a, r) => NT.listMine(a, r.query)));
 router.post('/notifications/read', A((a, r) => NT.markRead(a, r.body || {})));
 router.get('/notification-rules', A((a) => NT.listRules(a)));
 router.put('/notification-rules', A((a, r) => NT.saveRule(a, r.body || {})));
+
+// affiliate program (M5)
+router.get('/affiliates', A((a, r) => AF.listAffiliates(a, r.query)));
+router.get('/affiliates/:ref', A((a, r) => AF.getAffiliate(a, r.params.ref)));
+router.post('/affiliates/:ref/status', A((a, r) => AF.setAffiliateStatus(a, r.params.ref, r.body || {})));
+router.post('/affiliates/:ref/code', A((a, r) => AF.changeCode(a, r.params.ref, r.body || {})));
+router.post('/affiliates/:ref/retire-code', A((a, r) => AF.retireCode(a, r.params.ref, r.body || {})));
+router.get('/referrals', A((a, r) => AF.listReferrals(a, r.query)));
+router.post('/referrals/:id/review', A((a, r) => AF.reviewReferral(a, r.params.id, r.body || {})));
+router.get('/affiliate-program', A((a) => AF.getProgram(a)));
+router.put('/affiliate-program', A((a, r) => AF.updateProgram(a, r.body || {})));
+router.post('/affiliate-program/terms', A((a, r) => AF.publishTerms(a, r.body || {})));
 
 module.exports = router;

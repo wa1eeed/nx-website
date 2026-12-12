@@ -25,7 +25,8 @@ async function setVisitorCookie(res, visitorId) {
   res.cookie(VID, visitorId, { httpOnly: true, sameSite: 'lax', secure: config.secureCookies, path: '/', maxAge: st.visitor_cookie_days * 864e5 });
 }
 async function sessionUserId(req) {
-  try { const u = await users.sessionUser(req.cookies.nx_hub); return u ? u.id : null; } catch (_) { return null; }
+  // signed-in staff or affiliate (portal) — used for the self-referral check (§52)
+  try { const u = (await users.sessionUser(req.cookies.nx_hub)) || (await users.sessionUser(req.cookies.nx_aff, 'affiliate')); return u ? u.id : null; } catch (_) { return null; }
 }
 const ownHost = () => { try { return new URL(process.env.SITE_URL || 'https://nx.sa').hostname; } catch (_) { return 'nx.sa'; } };
 // A real top-level navigation (not an <img>/<iframe>/fetch used for cookie stuffing §52).
@@ -111,7 +112,7 @@ async function landingTouch(req, res, pageId) {
   const pv = { optedOut: c.nx_track === '0' || req.get('sec-gpc') === '1', visitorId: T.isUuid(c[VID]) ? c[VID] : null };
   const out = await T.record({
     visitorId: pv.visitorId, optedOut: pv.optedOut, query: req.query, path: req.path, referrer: req.get('referer'), ownHost: ownHost(),
-    pageId, ip: req.ip, ua: req.get('user-agent'), sessionUserId: c.nx_hub ? await (async () => { try { const u = await users.sessionUser(c.nx_hub); return u && u.id; } catch (_) { return null; } })() : null,
+    pageId, ip: req.ip, ua: req.get('user-agent'), sessionUserId: (c.nx_hub || c.nx_aff) ? await sessionUserId(req) : null,
     navigation: isNavigation(req),
   });
   await setVisitorCookie(res, out.visitorId);

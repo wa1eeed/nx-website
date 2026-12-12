@@ -6,7 +6,7 @@ const { REGISTRY } = require('./components/library');
 const { esc, inline, icon } = require('./html');
 const { ctaHref } = require('./components/shared');
 
-const ASSET_V = '2';
+const ASSET_V = '3';
 const I18N = {
   ar: { home: 'الرئيسية', hub: 'حلول وعروض NX', all: 'الكل', byPriority: 'الأبرز', byLatest: 'الأحدث', search: 'ابحث في الحلول', searchBtn: 'بحث', featured: 'حملات مميزة',
     prev: 'السابق', next: 'التالي', page: 'صفحة', noResults: 'لا توجد صفحات مطابقة.', explore: 'اكتشف', expired: 'انتهت هذه الحملة. يمكنك استعراض حلولنا الحالية.',
@@ -246,4 +246,4 @@ ${urls.map(u => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.last
 </urlset>`;
 }
 
-module.exports = { renderPage, renderHub, renderSitemap, pageJsonLd, pagePath, hubPath, I18N, ASSET_V };
+module.exports = { renderPage, renderHub, renderSitemap, pageJsonLd, pagePath, hubPath, I18N, ASSET_V, headTags, siteHeader, siteFooter };

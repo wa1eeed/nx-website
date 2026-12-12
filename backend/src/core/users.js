@@ -60,20 +60,32 @@ async function ensureHubAdminFromEnv() {
   return u.id;
 }
 
-async function login(email, password, ip) {
+// Sessions are scoped: an admin session never opens the affiliate portal and vice versa (Spec §35, §52).
+const AFFILIATE_LOGIN_STATUSES = ['pending_approval', 'active', 'suspended'];
+const PORTAL_ROLES = ['affiliate', 'customer'];
+async function login(email, password, ip, scope = 'admin') {
   const u = (await query('SELECT * FROM users WHERE lower(email)=lower($1)', [email])).rows[0];
   const okPw = await verifyPassword(password, u && u.password_hash);
   if (!u || !okPw || u.is_system) throw new HttpError(401, 'Invalid email or password', 'unauthorized');
-  if (u.status !== 'active') throw new HttpError(403, 'Account is not active', 'inactive');
+  const roles = (await query('SELECT role_key FROM user_roles WHERE user_id=$1', [u.id])).rows.map(r => r.role_key);
+  if (scope === 'admin') {
+    if (!roles.some(r => !PORTAL_ROLES.includes(r))) throw new HttpError(401, 'Invalid email or password', 'unauthorized');
+    if (u.status !== 'active') throw new HttpError(403, 'Account is not active', 'inactive');
+  } else {
+    if (!roles.includes('affiliate')) throw new HttpError(401, 'Invalid email or password', 'unauthorized');
+    if (!u.email_verified_at) throw new HttpError(403, 'Please verify your email first', 'email_unverified');
+    if (!AFFILIATE_LOGIN_STATUSES.includes(u.status)) throw new HttpError(403, 'Account is not active', 'inactive');
+  }
   const token = crypto.randomBytes(32).toString('base64url');
-  await query(`INSERT INTO user_sessions(token_hash, user_id, scope, expires_at, ip_hash) VALUES ($1,$2,'admin', now() + interval '${SESSION_DAYS} days', $3)`,
-    [sha256(token), u.id, ip ? sha256(ip).slice(0, 32) : null]);
+  await query(`INSERT INTO user_sessions(token_hash, user_id, scope, expires_at, ip_hash) VALUES ($1,$2,$3, now() + interval '${SESSION_DAYS} days', $4)`,
+    [sha256(token), u.id, scope, ip ? sha256(ip).slice(0, 32) : null]);
   return { token, user: u };
 }
-async function sessionUser(token) {
+async function sessionUser(token, scope = 'admin') {
   if (!token) return null;
+  const statuses = scope === 'admin' ? ['active'] : AFFILIATE_LOGIN_STATUSES;
   const { rows } = await query(`SELECT u.* FROM user_sessions s JOIN users u ON u.id=s.user_id
-    WHERE s.token_hash=$1 AND s.expires_at > now() AND u.status='active'`, [sha256(token)]);
+    WHERE s.token_hash=$1 AND s.scope=$2 AND s.expires_at > now() AND u.status = ANY($3)`, [sha256(token), scope, statuses]);
   return rows[0] || null;
 }
 const logout = (token) => query('DELETE FROM user_sessions WHERE token_hash=$1', [sha256(token || '')]);

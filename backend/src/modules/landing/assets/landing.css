@@ -161,6 +161,6 @@ html[lang=ar] .lp,html[lang=ar] .lp h1,html[lang=ar] .lp h2,html[lang=ar] .lp h3
 .lp-form-msg:empty{display:none}.lp-form-msg{margin:0;padding:.8rem 1rem;border-radius:calc(var(--lp-r)*.6);background:color-mix(in srgb,var(--lp-acc) 10%,var(--lp-bg))}
 .lp-form-msg.is-bad{background:#FDECEA;color:#8E2B20}
 .lp-form-privacy{font-size:.8rem;color:var(--lp-ink2);margin:0}
-.lp-form.is-done .lp-fields,.lp-form.is-done .btn,.lp-form.is-done .lp-steps{display:none}
-.lp-steps{display:flex;gap:.6rem;align-items:center;font-size:.85rem;color:var(--lp-ink2)}
+.lp-form.is-done .lp-fields,.lp-form.is-done .btn,.lp-form.is-done .lp-fsteps{display:none}
+.lp-fsteps{display:flex;gap:.6rem;align-items:center;font-size:.85rem;color:var(--lp-ink2)}
 .lp-form button[disabled]{opacity:.6;cursor:progress}

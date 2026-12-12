@@ -46,7 +46,7 @@
     var steps = []; for (var i = 0; i < fields.length; i += 3) steps.push(fields.slice(i, i + 3));
     var cur = 0;
     var submit = form.querySelector('button[type=submit]');
-    var bar = document.createElement('div'); bar.className = 'lp-steps';
+    var bar = document.createElement('div'); bar.className = 'lp-fsteps';
     var label = document.createElement('span');
     var next = document.createElement('button'); next.type = 'button'; next.className = 'btn btn-primary';
     next.textContent = document.documentElement.lang === 'en' ? 'Next' : 'التالي';

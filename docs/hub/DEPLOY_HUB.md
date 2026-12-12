@@ -15,7 +15,7 @@ production step below needs the owner's explicit approval (CLAUDE.md hard rules)
 | `/mcp` | Hub MCP server (Claude and other MCP clients) |
 | `/go/{code}` | branded short links (M3) |
 | `/t/e`, `/t/consent` | first-party tracking beacon and tracking opt-out (M3) |
-| `/affiliate` | affiliate public page (moves to the Hub in M5; today it is the static page) |
+| `/affiliate` | affiliate program: public page, terms, register, login, dashboard (built in the Hub, M5; today the static page answers) |
 
 No subdomain is created. The Hub has no public hostname of its own; nginx reaches
 it on the Coolify network (or its private Coolify-generated URL).
@@ -43,7 +43,7 @@ internal address on the Coolify network (for example `http://nx-hub:4000`) or it
 private Coolify URL.
 
 ```nginx
-location ~ ^/(admin|api/hub|landing|mcp|go|t)(/|$) {
+location ~ ^/(admin|api/hub|api/aff|landing|affiliate|mcp|go|t)(/|$) {
     set $nx_hub HUB_UPSTREAM;
     proxy_pass $nx_hub;
     proxy_set_header Host nx.sa;
@@ -56,6 +56,13 @@ location ~ ^/(admin|api/hub|landing|mcp|go|t)(/|$) {
 }
 ```
 
+**`/affiliate` today:** the site nginx rewrites `/affiliate` and `/affiliate/...` to
+`/$lang/affiliate/` (the legacy static pages, lines 66–67 of `nginx.conf`). The
+Hub location above must sit **before** those rewrites, and `affiliate` is removed
+from the two rewrite lists, otherwise the old pages keep answering. The old
+`/ar/affiliate/` and `/en/affiliate/` pages then get a 301 to `/affiliate/` and
+`/affiliate/en/`; deleting them is part of M8 and needs approval.
+
 The Hub sets its own security headers (CSP on `/admin`, `noindex` on admin and
 previews, caching on public pages). Session cookies are `HttpOnly`, `Secure`,
 `SameSite=Strict` on `nx.sa`.
@@ -67,6 +74,8 @@ previews, caching on public pages). Session cookies are `HttpOnly`, `Secure`,
   (or a token created in `/admin/#/tokens`).
 - Set the approved WhatsApp number in `/admin/#/settings` (WhatsApp CTAs cannot
   pass the quality gate without it).
+- Review the affiliate program texts and terms in `/admin/#/affiliate-program`
+  (commission and payout text stay empty until you fill them).
 - Approve knowledge entries (prices, testimonials, statistics) in `/admin/#/knowledge`.
 
 ## Rollback

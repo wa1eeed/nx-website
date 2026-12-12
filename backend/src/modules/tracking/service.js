@@ -98,10 +98,10 @@ async function currentPolicy(db = { query }) {
 }
 async function pageEligible(db, pageId) {
   if (!pageId) return { ok: true };
-  const p = (await db.query('SELECT status, doc FROM landing_pages WHERE id=$1', [pageId])).rows[0];
+  const p = (await db.query('SELECT status, published_snapshot AS doc FROM landing_pages WHERE id=$1', [pageId])).rows[0];
   if (!p) return { ok: true };
   if (p.status !== 'published') return { ok: false, reason: `page is ${p.status}` };
-  const a = (p.doc && p.doc.affiliate) || {};
+  const a = (p.doc && p.doc.affiliate) || {};   // the LIVE (published) settings decide, not the draft
   if (a.enabled === false) return { ok: false, reason: 'affiliate marketing disabled for this page' };
   const now = Date.now();
   if (a.eligible_from && Date.parse(a.eligible_from) > now) return { ok: false, reason: 'campaign eligibility not started' };

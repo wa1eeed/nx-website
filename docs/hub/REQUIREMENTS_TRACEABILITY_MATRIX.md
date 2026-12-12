@@ -13,7 +13,7 @@ acceptance scenario, `REV` = documented review, `STG` = staging verification).
 `Changed` (owner changed the requirement; the reason is in Notes).
 
 Automated tests live in `backend/test/hub-landing.test.js` (M1/M2) and `backend/test/hub-admin.test.js` (M2b, `AT-ADMIN`) and `backend/test/hub-tracking.test.js` (M3, `AT-TRK`), real PostgreSQL;
-each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 41/41 pass.
+each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 47/47 pass.
 
 Rule: no requirement is removed. A requirement that changes scope gets a note with the reason.
 
@@ -29,10 +29,10 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-00-04 | Keep existing site + blog and all their functions | ops | all | S29-20, S61-I8 | Planned | |
 | R-00-05 | Landing hub at `/landing`, pages at `/landing/{slug}` | landing | M2 | AT-LP-URL | Done | D-02/D-04 host decision |
 | R-00-06 | `landing.nx.sa` and `www.landing.nx.sa` redirect to main path | ops | M3 | S29-08 | Changed | Owner decision 2026-12-11 (D-14): no subdomains at all; everything under nx.sa paths. landing.nx.sa is not created, so no redirect is needed. Re-open if a subdomain is ever added. |
-| R-00-07 | Replace old `/affiliate` program fully, keep the public URL, support register/login/dashboard routes | affiliates | M5/M8 | S61-A* | Planned | |
+| R-00-07 | Replace old `/affiliate` program fully, keep the public URL, support register/login/dashboard routes | affiliates | M5/M8 | AT-AFF (hub-affiliates.test.js) | Partial | M5: native /affiliate page, /affiliate/register, /login, /dashboard live in the Hub. Old static /ar/affiliate pages and the nginx switch are retired in M8 with approval. |
 | R-00-08 | Audit + migrate existing accounts, codes, referrals, balances before removing old implementation | migration | M8 | S61-I7 | Changed | Owner 2026-12-11 (D-15): no real legacy partner data exists, so nothing to migrate. M8 confirms the tables are empty/test-only, then retires the old code with approval. |
-| R-00-09 | Public sites, admin, affiliate portal, MCP, APIs share services/data/permissions | core | M1 | AT-CORE-SHARED | Partial | MCP + admin API share services (tested); affiliate portal joins in M5 |
-| R-00-10 | Affiliate code per approved affiliate; all eligible published pages auto-listed with personalised link; 90-day tracking; success only on actual qualifying payment; commission on collected amounts | affiliates | M5/M6 | S61 | Planned | |
+| R-00-09 | Public sites, admin, affiliate portal, MCP, APIs share services/data/permissions | core | M1 | AT-AFF (hub-affiliates.test.js), AT-CORE-SHARED | Done | Admin, MCP and the affiliate portal all call the same affiliates/tracking/leads services and DB. |
+| R-00-10 | Affiliate code per approved affiliate; all eligible published pages auto-listed with personalised link; 90-day tracking; success only on actual qualifying payment; commission on collected amounts | affiliates | M5/M6 | AT-AFF (hub-affiliates.test.js) | Partial | Code per approved affiliate, auto-listed eligible pages with personal links, 90-day tracking: done (M3/M5). Success only on confirmed payment and commission on collected amounts: M6. |
 | R-00-11 | Master Implementation Plan + RTM linking each requirement to ID, module, phase, acceptance test, status | docs | M0 | REV | Done | this file |
 | R-00-12 | Document decisions, business rules, data, APIs, MCP, permissions | docs | all | REV | Partial | |
 | R-00-13 | Test on Staging, keep site/blog stable | ops | M9 | STG | Blocked | Staging resource to be created by owner |
@@ -418,8 +418,8 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-33-01 | Inspect public page, registration, accounts, codes, DB, auth, commission rules, referral records, integrations | docs | M0 | REV | Done | CURRENT_SYSTEM_AUDIT.md §11 |
-| R-33-02 | Replace with native Hub affiliate system | affiliates | M5 | S61-A* | Planned | |
-| R-33-03 | Keep public URL `/affiliate`, redesign page + registration | affiliates | M5 | AT-AFF-PUB | Planned | |
+| R-33-02 | Replace with native Hub affiliate system | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Hub affiliate module (affiliate_profiles, codes, status history, terms, portal). |
+| R-33-03 | Keep public URL `/affiliate`, redesign page + registration | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Public page at /affiliate (ar) and /affiliate/en, plus terms. Goes live when nginx routes /affiliate to the Hub (DEPLOY_HUB.md, needs approval). |
 | R-33-04 | No deletion of history, accounts, referrals, dues without safe migration; keep active codes/links working | migration | M8 | S61-I7 | Planned | |
 | R-33-05 | DB migration + backup + rollback plan before removing old implementation | migration | M8 | S61-I7 | Partial | plan written |
 
@@ -427,53 +427,53 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-34-01 | Explains idea, joining, promoting, links, 90-day tracking, referral counting, success definition, earning/payout conditions, eligible products/services, portal benefits, FAQ, terms, privacy, CTA | affiliates | M5 | AT-AFF-PUB | Planned | |
-| R-34-02 | Same CRO/copy/UX/SEO/AEO/GEO standards | affiliates | M5 | REV | Planned | |
-| R-34-03 | No unapproved rates, dates or financial promises; business info editable from admin | affiliates | M5 | AT-AFF-PUB | Planned | |
+| R-34-01 | Explains idea, joining, promoting, links, 90-day tracking, referral counting, success definition, earning/payout conditions, eligible products/services, portal benefits, FAQ, terms, privacy, CTA | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Sections built from live rules: attribution window from current policy, success definition, live count of open pages, FAQ (FAQPage JSON-LD), terms, privacy, CTAs. |
+| R-34-02 | Same CRO/copy/UX/SEO/AEO/GEO standards | affiliates | M5 | AT-AFF (hub-affiliates.test.js), REV | Done | Rendered with the Landing Engine components (same CSS, SEO head, canonical, hreflang). Mobile checked in Playwright 2026-12-12. |
+| R-34-03 | No unapproved rates, dates or financial promises; business info editable from admin | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Commission and payout text are empty admin fields until the owner fills them; test asserts no % or SAR figures appear by default. |
 
 ### §35 Registration & onboarding
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-35-01 | Individuals, companies, institutions | affiliates | M5 | S61-R1 | Planned | |
-| R-35-02 | Fields: name, email, mobile, account type, company, country, channels, website, social, experience, terms + privacy acceptance | affiliates | M5 | S61-R2 | Planned | |
-| R-35-03 | No mandatory ID/bank data at signup | affiliates | M5 | REV | Planned | |
-| R-35-04 | Email verification, secure auth, password reset, activation, review, approval, suspension, reactivation, terms version tracking | affiliates | M5 | S61-R* | Planned | |
-| R-35-05 | States: pending verification, pending approval, active, suspended, rejected, closed | affiliates | M5 | AT-AFF-STATE | Planned | |
-| R-35-06 | Manual vs auto approval setting; default manual | affiliates | M5 | AT-AFF-APPROVE | Planned | |
-| R-35-07 | Reuse auth; separate admin/affiliate/customer roles | core | M1 | AT-AUTH | Partial | D-09; Hub roles separate admin/AI/affiliate/customer; affiliate auth wiring in M5 |
+| R-35-01 | Individuals, companies, institutions | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | account_type individual/company/institution; allowed types are an admin setting. |
+| R-35-02 | Fields: name, email, mobile, account type, company, country, channels, website, social, experience, terms + privacy acceptance | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | |
+| R-35-03 | No mandatory ID/bank data at signup | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | No ID or bank data at signup; payout details requested only when a commission is payable (M6). |
+| R-35-04 | Email verification, secure auth, password reset, activation, review, approval, suspension, reactivation, terms version tracking | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Email verification and reset tokens (hashed, single use, expiring), approve/reject/suspend/reactivate/close with required reasons, terms version stored on acceptance. |
+| R-35-05 | States: pending verification, pending approval, active, suspended, rejected, closed | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | TRANSITIONS table enforced in service; status history append-only. |
+| R-35-06 | Manual vs auto approval setting; default manual | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | hub_affiliate.approval_mode, default manual, editable in /admin. |
+| R-35-07 | Reuse auth; separate admin/affiliate/customer roles | core | M1 | AT-AFF (hub-affiliates.test.js), AT-TRK | Done | Scoped sessions: admin cookie nx_hub, affiliate cookie nx_aff; an affiliate session never opens /admin and vice versa. |
 
 ### §36 Affiliate identity & code
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-36-01 | Internal immutable affiliate ID + unique public code (e.g. NX-A1048) | affiliates | M5 | S61-R4 | Planned | |
-| R-36-02 | Code works on all pages, not product-bound, no personal data, tamper-proof ownership, short-link friendly, future product/checkout integration | affiliates | M5 | AT-AFF-CODE | Planned | |
-| R-36-03 | Admin code change keeps old codes/links/referrals working (alias) | affiliates | M5 | AT-TRK (hub-tracking.test.js) | Partial | affiliate_codes alias/retired states resolved by tracking; admin code change UI in M5 |
+| R-36-01 | Internal immutable affiliate ID + unique public code (e.g. NX-A1048) | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | profile id internal; public code NX-A + random digits, prefix is an admin setting. |
+| R-36-02 | Code works on all pages, not product-bound, no personal data, tamper-proof ownership, short-link friendly, future product/checkout integration | affiliates | M5 | AT-AFF (hub-affiliates.test.js), AT-TRK | Done | Works on every eligible page, no personal data, never auth. Product/checkout integration hooks come with M6. |
+| R-36-03 | Admin code change keeps old codes/links/referrals working (alias) | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Code change keeps the old code as an alias; retire is explicit. |
 | R-36-04 | Code is never authentication | affiliates | M5 | AT-TRK (hub-tracking.test.js) | Done | Codes only attribute; never used for auth |
 
 ### §37 Affiliate portal
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-37-01 | Responsive, AR/EN, at `/affiliate/dashboard` (+ `/affiliate/register`, `/affiliate/login`) | web/affiliate | M5 | S61-R5 | Planned | |
-| R-37-02 | Overview: code, clicks, unique visitors, active referrals, interested leads, successful referrals, conversion rate, pending/approved/payable/paid/reversed commissions | web/affiliate | M5 | AT-AFF-OV | Planned | |
-| R-37-03 | Marketing library auto-lists eligible published pages with card fields (title, cover, description, product/service, category, commission info if approved, status, expiry, preview, personal link, copy, share, assets, per-page stats) | web/affiliate | M5 | S61-P3 | Planned | |
-| R-37-04 | New MCP-published pages appear automatically; personal links auto-generated (`?ref=CODE`) | affiliates | M5 | S61-P3, S61-P4 | Planned | |
-| R-37-05 | No per-affiliate page copies | affiliates | M5 | S61-P5 | Planned | |
-| R-37-06 | Referrals view with masked customer data | web/affiliate | M5 | S61-L6 | Planned | |
+| R-37-01 | Responsive, AR/EN, at `/affiliate/dashboard` (+ `/affiliate/register`, `/affiliate/login`) | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Done | /affiliate/register, /login, /forgot, /reset, /dashboard (ar/en, mobile checked). |
+| R-37-02 | Overview: code, clicks, unique visitors, active referrals, interested leads, successful referrals, conversion rate, pending/approved/payable/paid/reversed commissions | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Partial | Code, clicks, unique visitors, active in window, interested leads, successful, conversion rate: done. Commission totals return null until M6 (not faked). |
+| R-37-03 | Marketing library auto-lists eligible published pages with card fields (title, cover, description, product/service, category, commission info if approved, status, expiry, preview, personal link, copy, share, assets, per-page stats) | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Partial | Title, cover, summary, category, type, expiry, preview, personal link, copy, share, short links, per-page stats: done. Commission info per page and downloadable assets come with M6 commission rules. |
+| R-37-04 | New MCP-published pages appear automatically; personal links auto-generated (`?ref=CODE`) | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Library reads published snapshots live; no copy step. |
+| R-37-05 | No per-affiliate page copies | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | |
+| R-37-06 | Referrals view with masked customer data | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Done | Masked name + interest + status only; test asserts no email/company/surname. |
 | R-37-07 | Commissions view (reference, referral ref, product, type, amount, status, calc/approval/expected payout/paid dates, reversal reason) | web/affiliate | M6 | AT-AFF-COM | Planned | |
-| R-37-08 | Analytics (own only): clicks/leads by page, successes, conversion, sources, commission performance, date filters | web/affiliate | M5 | AT-AFF-AN | Planned | |
-| R-37-09 | Account settings: profile, channels, notifications, payout details when needed; no automated payouts now | web/affiliate | M5 | AT-AFF-SET | Planned | |
+| R-37-08 | Analytics (own only): clicks/leads by page, successes, conversion, sources, commission performance, date filters | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Partial | Own clicks/leads by page with date range: done. Commission performance with M6; source breakdown with M7 analytics. |
+| R-37-09 | Account settings: profile, channels, notifications, payout details when needed; no automated payouts now | web/affiliate | M5 | AT-AFF (hub-affiliates.test.js) | Done | Profile, channels, links, notification email, language, password, terms acceptance. Payout details deferred until payable (no automated payouts). |
 
 ### §38 Eligibility
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-38-01 | All public eligible pages available to affiliates by default | affiliates | M5 | S61-P3 | Planned | |
-| R-38-02 | Per page/campaign: enabled, eligible affiliates, groups, commission rule, eligibility period, visibility, assets, custom terms | affiliates | M5 | AT-AFF-ELIG | Planned | |
+| R-38-02 | Per page/campaign: enabled, eligible affiliates, groups, commission rule, eligibility period, visibility, assets, custom terms | affiliates | M5 | AT-TRK, AT-AFF (hub-affiliates.test.js) | Partial | Per-page enabled + eligibility dates done (M3/M5). Eligible affiliates/groups and per-page commission rule move to M6 with commission rules, because both are per-page rules on the same screen (tables affiliate_groups/members already exist). |
 | R-38-03 | Disable affiliate for a page without unpublishing | affiliates | M5 | AT-TRK (hub-tracking.test.js) | Partial | Per-page affiliate.enabled + eligibility dates enforced by the attribution engine (M3); affiliate library UI in M5 |
-| R-38-04 | Exclude unpublished/expired/archived/unauthorised pages automatically | affiliates | M5 | S61-P6 | Planned | |
+| R-38-04 | Exclude unpublished/expired/archived/unauthorised pages automatically | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Library lists only published, public, unexpired, affiliate-enabled pages inside their window. |
 | R-38-05 | Disabling never deletes historic referrals/commissions | affiliates | M5 | AT-TRK (hub-tracking.test.js) | Done | Disabling marketing keeps historic attributions (test) |
 | R-38-06 | Separate landing page, campaign, product/service, affiliate program, commission rule (many-to-many) | core | M2 | REV | Partial | Tables campaigns, campaign_pages, campaign_products, landing_page_products; commission rules in M6 |
 
@@ -495,7 +495,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-40-01 | `nx.sa/go/{code}` linked to page/campaign/affiliate/UTM/custom params/destination | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | tracking_links: page, campaign, affiliate code, params, destination |
-| R-40-02 | Affiliates create/copy own short links for allowed pages; admin/MCP for campaigns | tracking | M3/M5 | AT-TRK (hub-tracking.test.js) | Partial | Admin + MCP done; affiliate self-service links come with the portal (M5) |
+| R-40-02 | Affiliates create/copy own short links for allowed pages; admin/MCP for campaigns | tracking | M3/M5 | AT-TRK, AT-AFF (hub-affiliates.test.js) | Done | Affiliates create, copy and pause their own /go links for pages in their library; admin caps active links per affiliate (default 100). |
 | R-40-03 | Unique codes, click tracking, destination mgmt, status, expiry, redirect history, UTM + ref preservation, analytics | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | codes, clicks (human vs filtered), destination edit, active/paused/archived, expiry, history, UTM + ref kept, stats |
 | R-40-04 | Open-redirect prevention (allowlisted hosts only) | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Destinations are nx.sa paths only, re-checked at redirect time |
 | R-40-05 | Destination edits keep historic data | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | tracking_link_history (append-only); clicks keep link_id |
@@ -525,7 +525,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-43-02 | Click/attribution: tracked, active, expired, invalid | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | affiliate_attributions.status tracked|active|expired|invalid + touchpoint outcomes |
 | R-43-03 | Referral: interested lead, under review, qualified, in progress, awaiting payment, successful, rejected, cancelled, reversed | affiliates | M4/M6 | AT-LEAD (hub-leads.test.js) | Partial | All referral statuses in schema; interested_lead/under_review/qualified/in_progress/rejected/cancelled driven by leads; awaiting_payment/successful/reversed in M6 |
 | R-43-04 | Commission: pending, under review, approved, payable, paid, reversed, adjusted | commissions | M6 | AT-COM | Planned | |
-| R-43-05 | Affiliate understands the 8 stages (UI copy) | web/affiliate | M5 | REV | Planned | |
+| R-43-05 | Affiliate understands the 8 stages (UI copy) | web/affiliate | M5 | REV | Done | Portal referral statuses and the public page explain the stages in Arabic and English. |
 | R-43-06 | Successful only after confirmed qualifying payment linked to customer + opportunity + referral | payments | M6 | S61-PC1–3 | Planned | |
 
 ### §44 Leads & customers
@@ -612,7 +612,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 |---|---|---|---|---|---|---|
 | R-52-01 | Self-referral, duplicate lead, duplicate conversion, duplicate commission, invalid codes, suspicious clicks, bot filtering, rate limiting, spam, cookie stuffing, forced redirects, payment verification, refunds, suspicious account review | affiliates, tracking | M3–M6 | AT-TRK (hub-tracking.test.js) | Partial | M3 items + M4: duplicate lead detection, form spam (honeypot/timing/rate limit), existing-customer and self-referral review. Duplicate conversion/commission, payment verification, refunds in M6. |
 | R-52-02 | Classify suspicious clicks; they cannot affect money without verification | tracking | M3 | AT-TRK (hub-tracking.test.js) | Done | Bursts per network+code flagged suspicious; bots filtered; neither can attribute |
-| R-52-03 | Affiliate cannot: see others, see sensitive customer data, change referral status, record payments, approve own commission, edit rules, change balances, steal locked referrals — enforced at API level | core | M5 | S61-R6, S61-I4 | Planned | |
+| R-52-03 | Affiliate cannot: see others, see sensitive customer data, change referral status, record payments, approve own commission, edit rules, change balances, steal locked referrals — enforced at API level | core | M5 | S61-R6, S61-I4, AT-AFF (hub-affiliates.test.js) | Partial | Portal API only reads/writes the signed-in affiliate (other affiliate gets 404, tested), masked customers, no referral status/rule/payment endpoints, locked referrals cannot move. Commission/balance protections land with M6. |
 
 ### §53 Domain events
 
@@ -649,7 +649,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 |---|---|---|---|---|---|---|
 | R-56-01 | Forms tools (create/get/update/list form, attach_form_to_landing_page, update_conversion_action) | mcp | M4 | AT-LEAD (hub-leads.test.js) | Done | create_form, get_form, update_form, list_forms, attach_form_to_landing_page; conversion actions via update_landing_page |
 | R-56-02 | Tracking tools (create_tracking_link, create_short_link, list/update_tracking_link, get_tracking_analytics, manage_tracking_parameters, get_attribution_report) | mcp | M3 | AT-MCP-TRK | Planned | |
-| R-56-03 | Affiliate tools (list/get affiliate, list applications, approve, suspend, analytics, generate link, list campaigns, update landing affiliate settings) | mcp | M5 | AT-MCP-AFF | Planned | |
+| R-56-03 | Affiliate tools (list/get affiliate, list applications, approve, suspend, analytics, generate link, list campaigns, update landing affiliate settings) | mcp | M5 | AT-AFF (hub-affiliates.test.js) | Partial | list_affiliates (incl. pending applications), get_affiliate (with stats), set_affiliate_status, list_referrals, review_referral; links via create_tracking_link with affiliate_code; landing affiliate settings via page tools. list campaigns comes with the Campaigns module. |
 | R-56-04 | Referral & lead tools (list/get referral, list/get lead, update status, assign, add note, create manual lead, match_referral_reference, get_customer_opportunities) | mcp | M4 | AT-LEAD (hub-leads.test.js) | Partial | list/get lead, update status, assign, note, create manual lead, match_referral_reference, get_customer_opportunities (permission-gated; default AI role is read-only). list/get referral with M5 |
 | R-56-05 | Payment & commission tools (list/get payment, create_payment_record_draft, referral payment history, list/get commission, financial summary, list rules, preview calculation) | mcp | M6 | AT-MCP-FIN | Planned | |
 | R-56-06 | Notification tools (list/update rules, update template, delivery logs) | mcp | M4 | AT-LEAD (hub-leads.test.js) | Partial | list/update notification rules + delivery log; templates later |
@@ -689,8 +689,8 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Scenario | MS | Status |
 |---|---|---|---|
-| S61-R1…R6 | Register, validate, approve, unique code, portal login, no cross-affiliate access | M5 | Planned |
-| S61-P1…P6 | Create via MCP, publish, auto in library, per-affiliate link, no copies, expired removed | M5 | Planned |
+| S61-R1…R6 | Register, validate, approve, unique code, portal login, no cross-affiliate access | M5 | Pass (hub-affiliates.test.js) |
+| S61-P1…P6 | Create via MCP, publish, auto in library, per-affiliate link, no copies, expired removed | M5 | Pass (hub-affiliates.test.js, hub-landing.test.js) |
 | S61-T1…T10 | Valid link visit, 90-day start, direct return, cross-page persistence, other affiliate during window, first touch wins, expiry without lead, lead locks, payment after day 90 keeps attribution, refusal/cookie deletion handled | M3/M6 | Planned |
 | S61-L1…L8 | Form submit, stored, visible to admin, interested referral visible to affiliate, admin notified, no PII exposure, WhatsApp click ≠ lead, manual WhatsApp link via reference | M4/M5 | Partial (L1–L3, L5–L8 in hub-leads.test.js; L4 affiliate portal view in M5) |
 | S61-PC1…PC10 | Unconfirmed payment no success, confirm, success, correct commission, rule applied, partials, duplicate payment no double commission, partial/full refund, approval + payout recorded, balances reconcile with ledger | M6 | Planned |

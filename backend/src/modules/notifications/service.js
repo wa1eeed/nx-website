@@ -15,7 +15,7 @@ const { HttpError } = require('../../lib/http');
 const mailer = require('../../services/mailer');
 
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
-const EVENT_TYPES = ['lead.created', 'referral.registered'];
+const EVENT_TYPES = ['lead.created', 'referral.registered', 'affiliate.registered'];
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -33,6 +33,11 @@ async function describe(ev) {
     const r = (await query(`SELECT r.status, ap.display_name, l.ref_code FROM referrals r JOIN affiliate_profiles ap ON ap.id=r.profile_id JOIN hub_leads l ON l.id=r.lead_id WHERE r.id=$1`, [p.referral_id])).rows[0];
     if (!r) return null;
     return { title: `إحالة جديدة من ${r.display_name}`, body: `العميل المحتمل ${r.ref_code} · الحالة: ${r.status}`, link: `/admin/#/leads/${p.lead_id}`, extraEmails: [] };
+  }
+  if (ev.type === 'affiliate.registered') {
+    const a = (await query(`SELECT display_name, account_type FROM affiliate_profiles WHERE id=$1`, [p.profile_id])).rows[0];
+    if (!a) return null;
+    return { title: `طلب انضمام جديد لبرنامج المسوقين: ${a.display_name}`, body: 'بانتظار تأكيد البريد ثم المراجعة.', link: `/admin/#/affiliates/${p.profile_id}`, extraEmails: [] };
   }
   return null;
 }
