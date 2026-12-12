@@ -76,6 +76,13 @@ to NX that its pages do not state.
 - [Contact](https://nx.sa/en/contact/): Start a project with NX.
 - [تواصل معنا](https://nx.sa/ar/contact/): ابدأ مشروعك مع NX.
 
+## Product pages and affiliate program
+
+- [NX product and offer pages (Arabic)](https://nx.sa/landing/): Pages for NX products, services and current offers. Page index for language models: https://nx.sa/landing/llms.txt
+- [NX product and offer pages (English)](https://nx.sa/landing/en/): The English pages in the same index.
+- [NX Affiliate Program](https://nx.sa/affiliate/en/): How individuals and companies refer clients to NX: a personal tracking link, 90-day first-valid-touch attribution, and commission only after a confirmed client payment. Terms: https://nx.sa/affiliate/en/terms/
+- [برنامج NX للتسويق بالعمولة](https://nx.sa/affiliate/): رابط تتبع خاص لكل مسوق، وإسناد أول لمسة صحيحة لمدة 90 يوما، وعمولة بعد دفعة مؤكدة من العميل فقط. الشروط: https://nx.sa/affiliate/terms/
+
 ## Blog
 
 - [NX Blog (Arabic)](https://nx.sa/ar/blog/): Practical articles on digital transformation, fintech, government integration, compliance and customer experience in Saudi Arabia. Article index for language models: https://nx.sa/ar/blog/llms.txt
