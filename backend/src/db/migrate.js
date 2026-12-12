@@ -1,6 +1,6 @@
 'use strict';
 /* Schema migrations (D-06).
- *   1. schema.sql  — legacy NX Partners baseline, idempotent, applied every run.
+ *   1. schema.sql  — shared baseline (settings, products), idempotent, applied every run.
  *   2. migrations/NNN_name.sql — Hub migrations, each applied once, in order, in
  *      its own transaction, recorded in schema_migrations with a checksum.
  * `--drop` (refused in production) wipes the public schema first: dev/test only.

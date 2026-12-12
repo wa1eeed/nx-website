@@ -13,7 +13,7 @@ app.disable('x-powered-by');
 app.use(helmet({ contentSecurityPolicy: false })); // JSON API; CSP handled by the site
 
 // ---- NX Business Hub (D-01): public landing pages and the MCP server are mounted
-// before the legacy JSON middleware; they set their own caching and auth. ----
+// before the JSON middleware; they set their own caching and auth. ----
 // Lead forms and WhatsApp references (M4) — before /landing so POST /landing/_form/:key resolves here.
 app.use(require('./modules/leads/public'));
 require('./modules/notifications/service');   // registers outbox handlers (lead.created, referral.registered, finance events)
@@ -38,16 +38,10 @@ app.use(mw.cors);
 app.use(express.json({ limit: '32kb' }));
 app.use(cookieParser());
 app.use(rateLimit({ windowMs: 60 * 1000, max: 240, standardHeaders: true, legacyHeaders: false }));
-app.use(mw.loadUser);
 app.use(mw.originGuard);
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'nx-business-hub', env: config.env, time: new Date().toISOString() }));
 
-app.use('/api', require('./routes/public'));          // GET /api/program (public terms)
-app.use('/api/auth', require('./routes/auth'));
-app.use('/', require('./routes/track'));                              // /r + /track/conversion
-app.use('/api/partner', mw.requireAuth, require('./routes/partner'));
-app.use('/api/admin', mw.requireAuth, mw.requireAdmin, require('./routes/admin'));
 app.use('/api/hub', require('./core/routes/admin'));                 // Hub admin API (users, landing, knowledge, audit)
 
 app.use((_req, res) => res.status(404).json({ ok: false, error: 'Not found', code: 'not_found' }));

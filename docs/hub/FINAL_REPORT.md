@@ -26,7 +26,7 @@ Tests: **66/66 pass**. They are end-to-end tests against a real PostgreSQL 16, i
 
 ## 3. Database
 
-`backend/src/db/migrations/001–008`: core, landing, tracking, leads, affiliates, payments and commissions, analytics and integrations, site forms. The migrations are idempotent and versioned. The legacy tables (`partners`, `sessions`, `links`, `clicks`, `conversions`, `leads`, `ledger`, `payouts`, `password_resets`) are still present and no longer used. `products` and `settings` are shared with the Hub.
+`backend/src/db/migrations/001–009`: core, landing, tracking, leads, affiliates, payments and commissions, analytics and integrations, site forms, legacy retirement. The migrations are idempotent and versioned. Migration 009 drops the legacy tables (`partners`, `sessions`, `links`, `clicks`, `conversions`, `leads`, `ledger`, `payouts`, `password_resets`), as the owner approved. `products` and `settings` stay, shared with the Hub. The legacy API routes, the old `/ar|en/affiliate` pages and their scripts have been deleted.
 
 ## 4. Documents
 
@@ -44,7 +44,6 @@ Architecture and rules are in `docs/hub/`:
 | Item | Status | Reason |
 |---|---|---|
 | Staging run (R-29-22) | Waiting | Needs the Hub running on its private Coolify URL (owner access) |
-| Deleting legacy tables and old `/ar|en/affiliate` pages | Waiting | Owner decision card. The old pages are already unlinked, and the 301 map is ready. |
 | Server-side conversion APIs, browser/server event dedupe (R-19-03/05) | Phase 2 | §28 puts CAPI in Phase 2 |
 | A/B experiments engine, customer portal, checkout, automated payouts, Zoho sync, WhatsApp Business | Prepared, not built | Phase 2 per spec. The seams are listed in `BUSINESS_MODULES_ROADMAP.md`. |
 | `payment_allocations` (one payment split across several opportunities) | Simplified | One commission per payment. Installments are separate payments. Recorded in the plan. |

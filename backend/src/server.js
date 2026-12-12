@@ -2,7 +2,6 @@
 const app = require('./app');
 const config = require('./config');
 const { pool } = require('./db/pool');
-const { ensureAdminFromEnv } = require('./db/ensure-admin');
 const { ensureMcpTokenFromEnv, ensureHubAdminFromEnv } = require('./core/users');
 const events = require('./core/events');
 const landing = require('./modules/landing/service');
@@ -22,7 +21,6 @@ function shutdown(sig) {
 
 (async () => {
   // optional bootstraps from env — never block boot
-  try { await ensureAdminFromEnv(); } catch (e) { console.error('[admin] bootstrap failed:', e.message); }
   try { if (await ensureHubAdminFromEnv()) console.log('[hub-admin] super admin ready'); } catch (e) { console.error('[hub-admin] bootstrap failed:', e.message); }
   try { if (await ensureMcpTokenFromEnv()) console.log('[mcp] MCP_TOKEN identity ready'); } catch (e) { console.error('[mcp] token bootstrap failed:', e.message); }
   events.startWorker(pool);

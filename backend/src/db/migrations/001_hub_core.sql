@@ -1,5 +1,5 @@
 -- NX Business Hub — core platform (Spec §31, §35, §53, §56, §57 Core/Infrastructure).
--- Legacy NX Partners tables are untouched (D-06): partners map to users later (DATA_MIGRATION_PLAN.md).
+-- The legacy NX Partners tables held no real data (D-15) and are dropped by migration 009.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -14,7 +14,6 @@ CREATE TABLE users (
                      CHECK (status IN ('pending_verification','pending_approval','active','suspended','rejected','closed')),
   is_system          BOOLEAN NOT NULL DEFAULT false,      -- service identities (e.g. the MCP agent)
   email_verified_at  TIMESTAMPTZ,
-  legacy_partner_id  INT UNIQUE REFERENCES partners(id),  -- set by the legacy migration only
   created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at         TIMESTAMPTZ NOT NULL DEFAULT now()
 );

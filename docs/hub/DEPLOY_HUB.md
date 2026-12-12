@@ -61,7 +61,7 @@ location ~ ^/(admin|api/hub|api/aff|landing|affiliate|mcp|go|t)(/|$) {
 Hub location above must sit **before** those rewrites, and `affiliate` is removed
 from the two rewrite lists, otherwise the old pages keep answering. The old
 `/ar/affiliate/` and `/en/affiliate/` pages then get a 301 to `/affiliate/` and
-`/affiliate/en/`; deleting them is part of M8 and needs approval.
+`/affiliate/en/`. The old pages were deleted in M8 (owner approval, 2026-12-12), so these redirects are required at cut-over.
 
 Old affiliate URLs → new routes (M8, add with the Hub location, before the rewrites):
 
@@ -73,6 +73,8 @@ location ~ ^/ar/affiliate/(register|login|forgot|reset)/?$ { return 301 /affilia
 location ~ ^/en/affiliate/(register|login|forgot|reset)/?$ { return 301 /affiliate/$1/?lang=en; }
 location ~ ^/ar/affiliate/?$ { return 301 /affiliate/$is_args$args; }
 location ~ ^/en/affiliate/?$ { return 301 /affiliate/en/$is_args$args; }
+location ~ ^/ar/legal/affiliate-terms/?$ { return 301 /affiliate/terms/; }
+location ~ ^/en/legal/affiliate-terms/?$ { return 301 /affiliate/en/terms/; }
 ```
 
 `$is_args$args` keeps `?ref=` and UTM parameters on the redirect. Site links were
