@@ -90,3 +90,19 @@ test('/landing and /affiliate wear the main site header and footer', async () =>
   const login = await (await fetch(base + '/affiliate/login')).text();
   assert.doesNotMatch(login, /googletagmanager/, 'no analytics on private portal pages');
 });
+
+test('SEO/AEO/GEO: affiliate pages in the sitemap with hreflang, JSON-LD on terms, llms.txt index', async () => {
+  const sm = await (await fetch(base + '/landing/sitemap.xml')).text();
+  for (const u of ['/affiliate/', '/affiliate/en/', '/affiliate/terms/', '/affiliate/en/terms/']) assert.ok(sm.includes(`<loc>https://nx.sa${u}</loc>`), u);
+  const terms = await (await fetch(base + '/affiliate/en/terms/')).text();
+  assert.match(terms, /hreflang="x-default"/);
+  assert.match(terms, /"@type":"BreadcrumbList"/);
+  assert.match(terms, /og:image/);
+  const prog = await (await fetch(base + '/affiliate/')).text();
+  assert.match(prog, /"@type":"FAQPage"/);
+  assert.match(prog, /"@type":"Organization"/);
+  const llms = await fetch(base + '/landing/llms.txt');
+  assert.equal(llms.status, 200);
+  assert.match(llms.headers.get('content-type'), /text\/plain/);
+  assert.match(await llms.text(), /affiliate/);
+});

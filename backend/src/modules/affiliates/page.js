@@ -7,7 +7,7 @@
 const { query } = require('../../db/pool');
 const { getSetting } = require('../../core/settings');
 const { REGISTRY } = require('../landing/components/library');
-const { headTags, ASSET_V } = require('../landing/render');
+const { headTags, ASSET_V, organization } = require('../landing/render');
 const { esc } = require('../landing/html');
 const siteShell = require('../../core/site-shell');
 
@@ -138,6 +138,8 @@ ${site.script}
 </body>
 </html>`;
 }
+const breadcrumb = (L, trail) => ({ '@type': 'BreadcrumbList', itemListElement: [[L === 'en' ? 'Home' : 'الرئيسية', `${siteUrl()}/${L}/`], ...trail]
+  .map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 function renderSections(list, ctx) {
   return list.map(s => `<section id="${esc(s.id)}" class="lp-s lp-s-${s.type} lp-bg-${s.id === 'rules' || s.id === 'faq' ? 'surface' : 'auto'} lp-al-${s.type === 'hero' || s.type === 'cta_banner' ? 'center' : 'auto'} lp-sp-md" data-lp-section="${s.type}">${REGISTRY.get(s.type).render(s.props, s, ctx)}</section>`).join('\n');
@@ -155,9 +157,10 @@ async function renderProgram(L) {
   const description = (ov.hero_subheadline || c.sub).replace('{days}', f.days).slice(0, 300);
   const faq = list.find(s => s.type === 'faq').props.items;
   const html = shell(L, { title: `${c.title} | NX Solutions`, description, canonical,
-    alternates: [{ lang: 'ar', href: `${siteUrl()}/affiliate/` }, { lang: 'en', href: `${siteUrl()}/affiliate/en/` }],
-    ld: [{ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: c.title, description, inLanguage: L, publisher: { '@id': `${siteUrl()}/#organization` } },
+    alternates: [{ lang: 'ar', href: `${siteUrl()}/affiliate/` }, { lang: 'en', href: `${siteUrl()}/affiliate/en/` }, { lang: 'x-default', href: `${siteUrl()}/affiliate/` }],
+    ld: [{ '@context': 'https://schema.org', '@graph': [organization(siteUrl()),
+      { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: c.title, description, inLanguage: L, publisher: { '@id': `${siteUrl()}/#organization` }, about: { '@id': `${siteUrl()}/#organization` } },
+      breadcrumb(L, [[c.title, canonical]]),
       { '@type': 'FAQPage', mainEntity: faq.map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') } })) }] }],
     body: renderSections(list, ctx) });
   cache.set(key, { gen, at: Date.now(), html });
@@ -171,7 +174,16 @@ async function renderTerms(L) {
   const body = `<section class="lp-s lp-sp-md"><div class="wrap lp-narrow"><div class="lp-head"><h1>${esc(c.terms)}</h1>${t ? `<p class="mono">v${esc(t.version)} · ${new Date(t.created_at).toISOString().slice(0, 10)}</p>` : ''}</div>
 <div class="lp-prose">${text.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}</div>
 <p><a class="btn btn-primary" href="/affiliate/register${L === 'en' ? '?lang=en' : ''}">${esc(c.register)}</a></p></div></section>`;
-  return shell(L, { title: `${c.terms} | NX Solutions`, description: c.title, canonical: `${siteUrl()}${L === 'en' ? '/affiliate/en/terms/' : '/affiliate/terms/'}`, body, switchTo: L === 'en' ? '/affiliate/terms/' : '/affiliate/en/terms/' });
+  const canonical = `${siteUrl()}${L === 'en' ? '/affiliate/en/terms/' : '/affiliate/terms/'}`;
+  const description = L === 'en' ? 'Terms of the NX Solutions affiliate program: who can join, how referrals are attributed, when a commission is earned and how it is paid.'
+    : 'شروط برنامج NX Solutions للتسويق بالعمولة: من يمكنه الانضمام، وكيف تُنسب الإحالات، ومتى تُستحق العمولة وكيف تُصرف.';
+  const progUrl = `${siteUrl()}${L === 'en' ? '/affiliate/en/' : '/affiliate/'}`;
+  return shell(L, { title: `${c.terms} | NX Solutions`, description, canonical, body, switchTo: L === 'en' ? '/affiliate/terms/' : '/affiliate/en/terms/',
+    alternates: [{ lang: 'ar', href: `${siteUrl()}/affiliate/terms/` }, { lang: 'en', href: `${siteUrl()}/affiliate/en/terms/` }, { lang: 'x-default', href: `${siteUrl()}/affiliate/terms/` }],
+    ld: [{ '@context': 'https://schema.org', '@graph': [organization(siteUrl()),
+      { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: c.terms, description, inLanguage: L, publisher: { '@id': `${siteUrl()}/#organization` },
+        ...(t ? { dateModified: new Date(t.created_at).toISOString(), version: String(t.version) } : {}) },
+      breadcrumb(L, [[c.title, progUrl], [c.terms, canonical]])] }] });
 }
 
 module.exports = { PAGE_SCHEMA, renderProgram, renderTerms, bump, COPY, shell };

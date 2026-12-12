@@ -168,3 +168,4 @@ html[lang=ar] .lp,html[lang=ar] .lp h1,html[lang=ar] .lp h2,html[lang=ar] .lp h3
 /* Pages inside the main site (the /landing hub, /affiliate): the site's own fixed nav.bar sits on top */
 body.lp-site{padding-top:68px}
 .lp-hub-cta{margin-top:1.2rem}
+.lp-sar{display:inline-block;width:.85em;height:.95em;vertical-align:-.08em;margin-inline-start:.15em}

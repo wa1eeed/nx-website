@@ -17,10 +17,25 @@ const ENDPOINT = 'https://api.resend.com/emails';
 // but it also hides a misconfiguration from the only people who can fix it. So the
 // last outcome is kept here and exposed to admins through GET /api/admin/mail-status.
 const state = { lastOk: null, lastError: null, sent: 0, failed: 0 };
+// Email settings live in /admin → الإعدادات → البريد (settings key `mail`, key sealed at rest).
+// Environment variables stay as a fallback for existing deployments.
+let eff = { at: 0, v: null };
+async function effective() {
+  if (eff.v && Date.now() - eff.at < 30e3) return eff.v;
+  let m = {};
+  try { const { getSetting } = require('../core/settings'); const { query } = require('../db/pool'); m = (await getSetting({ query }, 'mail')) || {}; } catch (_) { m = {}; }
+  const key = m.api_key ? require('../core/secrets').open(m.api_key) : null;
+  eff = { at: Date.now(), v: { apiKey: key || config.resendApiKey, from: m.from || config.mailFrom, replyTo: m.reply_to || config.mailReplyTo,
+    source: key ? 'settings' : (config.resendApiKey ? 'env' : null) } };
+  return eff.v;
+}
+function invalidate() { eff = { at: 0, v: null }; }
 function status() {
+  const e = eff.v || {};
   return {
-    configured: !!config.resendApiKey,
-    from: config.mailFrom,
+    configured: !!(e.apiKey || config.resendApiKey),
+    source: e.source || (config.resendApiKey ? 'env' : null),
+    from: e.from || config.mailFrom,
     replyTo: config.mailReplyTo,
     adminInbox: config.mailAdmin,
     sent: state.sent,
@@ -31,7 +46,8 @@ function status() {
 }
 
 async function send({ to, subject, html, text }) {
-  if (!config.resendApiKey) {
+  const cfg = await effective();
+  if (!cfg.apiKey) {
     console.warn('[mail] RESEND_API_KEY is not set — not sending:', subject, '→', to);
     state.failed++; state.lastError = { at: new Date().toISOString(), reason: 'RESEND_API_KEY is not set' };
     return { ok: false, skipped: true };
@@ -40,16 +56,16 @@ async function send({ to, subject, html, text }) {
     const res = await fetch(ENDPOINT, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${config.resendApiKey}`,
+        'Authorization': `Bearer ${cfg.apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: config.mailFrom,
+        from: cfg.from,
         to: [to],
         subject,
         html,
         text,
-        ...(config.mailReplyTo ? { reply_to: config.mailReplyTo } : {}),
+        ...(cfg.replyTo ? { reply_to: cfg.replyTo } : {}),
       }),
     });
     if (!res.ok) {
@@ -259,4 +275,4 @@ function commissionMail({ lang, partner, clientName, service, amount, portalUrl 
   };
 }
 
-module.exports = { send, status, passwordResetMail, newLeadMail, leadDecisionMail, commissionMail };
+module.exports = { send, status, effective, invalidate, passwordResetMail, newLeadMail, leadDecisionMail, commissionMail };

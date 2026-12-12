@@ -31,7 +31,10 @@ exactly as it does for the blog at `blog.nx.sa`.
    `IP_SALT`, `WEBHOOK_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`) and add:
    - `MCP_TOKEN`: 64 hex characters, for the Claude connector (role `ai_agent`, cannot publish)
    - `HUB_PROXY_SECRET`: 64 hex characters; the **same value** goes on the site resource (step 2)
-   - `RESEND_API_KEY` (optional): transactional email
+   - `RESEND_API_KEY` (optional): transactional email. Preferred: enter it in /admin → الإعدادات →
+     البريد الإلكتروني (sealed in the database, with a test send); the env var is only a fallback.
+   - R2 keys for direct media upload: enter them in /admin → الإعدادات → التخزين والوسائط
+     (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` are an env fallback).
    - `ADMIN_PASSWORD` must be at least 10 characters.
 3. Deploy. On start the container runs the migrations: the nine legacy tables are
    dropped (migration 009) and the Hub tables are created in the same database.

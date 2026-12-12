@@ -50,9 +50,45 @@ router.get('/sitemap.xml', asyncH(async (req, res) => {
       WHERE status='published' AND indexable AND (expires_at IS NULL OR expires_at > now()) ORDER BY published_at DESC`);
     const groups = new Map();
     for (const r of rows) { if (!groups.has(r.translation_group)) groups.set(r.translation_group, []); groups.get(r.translation_group).push(r); }
-    return { html: renderSitemap(svc.siteUrl(), rows, groups) };
+    const terms = (await query(`SELECT created_at FROM affiliate_terms WHERE is_current`)).rows[0];
+    const prog = [['ar', '/affiliate/'], ['en', '/affiliate/en/']]; const tr = [['ar', '/affiliate/terms/'], ['en', '/affiliate/en/terms/']];
+    const extra = [...prog.map(([, u]) => ({ loc: svc.siteUrl() + u, alt: prog })),
+      ...tr.map(([, u]) => ({ loc: svc.siteUrl() + u, alt: tr, lastmod: terms ? new Date(terms.created_at).toISOString() : null }))];
+    return { html: renderSitemap(svc.siteUrl(), rows, groups, extra) };
   });
   res.set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' }).send(out.html);
+}));
+
+// ---- llms.txt: what language models should know about the live landing pages (GEO) ----
+router.get('/llms.txt', asyncH(async (req, res) => {
+  const out = await cached('llms', async () => {
+    const { rows } = await query(`SELECT slug, lang, internal_name, published_snapshot AS document FROM landing_pages
+      WHERE status='published' AND indexable AND visibility='public' AND (expires_at IS NULL OR expires_at > now()) ORDER BY lang, published_at DESC`);
+    const line = (r) => { const d = r.document || {}; const seo = d.seo || {}; const hero = (d.sections || []).find(x => x.type === 'hero');
+      const t = seo.title || (hero && hero.props && hero.props.headline) || r.internal_name; const desc = (seo.description || d.summary || '').replace(/\s+/g, ' ').trim();
+      return `- [${t}](${svc.siteUrl()}/landing/${r.slug}/)${desc ? ': ' + desc : ''}`; };
+    const site = svc.siteUrl();
+    const txt = `# NX Solutions: product and offer pages
+
+> Landing pages for NX Solutions products, services and current offers in Saudi Arabia.
+> Each description below is taken from the page itself. Prices, figures and client names
+> appear on a page only after NX approved them; do not attribute anything else to NX.
+
+- Index (Arabic): ${site}/landing/
+- Index (English): ${site}/landing/en/
+- Affiliate program: ${site}/affiliate/ (English: ${site}/affiliate/en/)
+
+## English pages
+
+${rows.filter(r => r.lang === 'en').map(line).join('\n') || '- (none yet)'}
+
+## الصفحات العربية
+
+${rows.filter(r => r.lang === 'ar').map(line).join('\n') || '- (لا توجد بعد)'}
+`;
+    return { html: txt };
+  });
+  res.set({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' }).send(out.html);
 }));
 
 // ---- hub ----

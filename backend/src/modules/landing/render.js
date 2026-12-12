@@ -7,7 +7,7 @@ const { esc, inline, icon } = require('./html');
 const { ctaHref } = require('./components/shared');
 const siteShell = require('../../core/site-shell');
 
-const ASSET_V = '6';
+const ASSET_V = '7';
 // Configured ad/analytics pixels (§19). Loaded by landing.js only after the visitor accepts
 // the consent banner; never in previews. IDs are validated when saved (settings).
 const PIXEL_KEYS = ['ga4', 'gtm', 'meta', 'tiktok', 'snapchat', 'x', 'linkedin'];
@@ -30,6 +30,8 @@ const jsonld = (o) => `<script type="application/ld+json">${JSON.stringify(o).re
 
 function headTags({ ctx, title, description, canonical, robots, og, alternates = [], ld = [], chromeHead = null }) {
   const L = ctx.lang;
+  // Every public page shares with an image: the page's own, or the site cover.
+  if (!og.image) og = { ...og, image: `${ctx.siteUrl || 'https://nx.sa'}/assets/images/og-cover.png`, imageAlt: og.imageAlt || 'NX Solutions' };
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
@@ -150,7 +152,11 @@ function renderPage(page, doc, ctx) {
   const description = seo.description || doc.summary || '';
   const indexable = !ctx.preview && page.indexable && !ctx.expired;
   const alternates = ctx.preview ? [] : (ctx.translations || []).map(tr => ({ lang: tr.lang, href: `${ctx.siteUrl}${pagePath(tr.slug)}` }));
-  if (alternates.length) alternates.unshift({ lang: L, href: canonical });
+  if (!ctx.preview) {
+    alternates.unshift({ lang: L, href: canonical });
+    const ar = alternates.find(a => a.lang === 'ar');
+    alternates.push({ lang: 'x-default', href: (ar || alternates[0]).href });
+  }
   const design = doc.design || {};
   const banner = ctx.preview ? `<div class="lp-preview-bar">${t.preview}</div>`
     : ctx.expired ? `<div class="lp-expired"><div class="wrap"><p>${t.expired}</p><a class="btn btn-ghost" href="${hubPath(L)}">${t.hub}</a></div></div>` : '';
@@ -244,10 +250,11 @@ ${site.script}
 </html>`;
 }
 
-function renderSitemap(siteUrl, pages, groups) {
+function renderSitemap(siteUrl, pages, groups, extra = []) {
   const urls = [
     { loc: `${siteUrl}/landing/`, alt: [['ar', '/landing/'], ['en', '/landing/en/']] },
     { loc: `${siteUrl}/landing/en/`, alt: [['ar', '/landing/'], ['en', '/landing/en/']] },
+    ...extra,
     ...pages.map(p => ({ loc: `${siteUrl}${pagePath(p.slug)}`, lastmod: new Date(p.updated_at).toISOString(),
       alt: (groups.get(p.translation_group) || []).length > 1 ? groups.get(p.translation_group).map(x => [x.lang, pagePath(x.slug)]) : [] })),
   ];
@@ -257,4 +264,4 @@ ${urls.map(u => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.last
 </urlset>`;
 }
 
-module.exports = { renderPage, renderHub, renderSitemap, pageJsonLd, pagePath, hubPath, I18N, ASSET_V, headTags, siteHeader, siteFooter };
+module.exports = { organization, renderPage, renderHub, renderSitemap, pageJsonLd, pagePath, hubPath, I18N, ASSET_V, headTags, siteHeader, siteFooter };
