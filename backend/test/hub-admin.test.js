@@ -112,7 +112,9 @@ test('users: create, roles, status, self-protection, audit', async () => {
   assert.equal((await req('PATCH', `/api/hub/users/${adminId}`, { cookie: adminCookie, body: { roles: ['marketing_editor'] } })).status, 400);
   const roles = await req('GET', '/api/hub/roles', { cookie: adminCookie });
   const ai = roles.json.items.find(r => r.key === 'ai_agent');
-  assert.ok(!ai.permissions.includes('landing.publish') && !ai.permissions.some(p => /^(payments\.(record|confirm)|commissions\.(manage|approve|pay))$/.test(p)));
+  // D-23: Claude manages everything except money, users/tokens and knowledge approval
+  assert.ok(ai.permissions.includes('landing.publish') && ai.permissions.includes('settings.manage') && ai.permissions.includes('payments.read'));
+  assert.ok(!ai.permissions.some(p => /^(payments\.(record|confirm)|commissions\.(manage|approve|pay)|users\.manage|knowledge\.approve)$/.test(p)));
   const a = (await pool.query(`SELECT * FROM audit_logs WHERE action='user.update' AND entity_id=$1`, [String(ok.json.id)])).rows[0];
   assert.deepEqual(a.before.roles, ['sales_agent']);
 });

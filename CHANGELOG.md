@@ -11,6 +11,29 @@ are named here.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-12
+
+Claude manages the platform through MCP (owner decision D-23).
+
+### Added
+- `/affiliate` page editing through MCP: `get_affiliate_page`, `update_affiliate_page` (draft),
+  `preview_affiliate_page` (private, noindex), `publish_affiliate_page`,
+  `discard_affiliate_page_draft`. Per language: SEO title, description and share image, hero,
+  per-section text, hidden sections, order and extra sections from the component library.
+  The panel shows a pending draft with preview, publish and discard.
+- 32 new MCP tools (123 in total): affiliate program settings, terms versions, codes, groups and
+  page audience; lead conversion, opportunity status, lead settings, form archiving; site
+  contact, pixels, tracking settings and attribution window; webhooks; audit log.
+- Panel page الإعدادات → ربط Claude lists every permission, whether Claude has it and the tools
+  it unlocks (`GET /api/hub/mcp-catalog`).
+
+### Changed
+- Migration `013_ai_agent_scope`: the default MCP identity may publish and manage leads,
+  customers, affiliates, referrals, notifications, integrations, non-secret settings and read
+  the audit log. Finance stays read-only; users, tokens and knowledge approval stay with people.
+- Site contact and pixel settings moved into a shared service (`core/site-settings.js`) used by
+  the panel and MCP.
+
 ### Changed
 - Documentation folder renamed from `docs/hub/` to `docs/admin/` (owner decision D-22); every
   link and the reference generator updated.

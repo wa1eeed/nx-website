@@ -11,8 +11,8 @@ and document them. Every control below is enforced in code and covered by automa
 ## 1. Identity and roles
 
 - **Roles:** `super_admin`, `marketing_manager`, `marketing_editor` (no publishing),
-  `sales_agent`, `finance_manager`, `finance_viewer`, `ai_agent` (the default MCP identity:
-  drafts and analysis, read-only finance, no publishing), `affiliate`, `customer` (reserved).
+  `sales_agent`, `finance_manager`, `finance_viewer`, `ai_agent` (the default MCP identity, D-23:
+  everything except money, users/tokens and knowledge approval; finance read-only), `affiliate`, `customer` (reserved).
 - **Permissions:** dotted keys such as `landing.publish`, `payments.confirm` and
   `commissions.approve`, granted to roles in `role_permissions`.
 - **Where they are checked:** in the module services (`requirePerm`), not in the routes. The

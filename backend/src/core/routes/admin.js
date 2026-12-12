@@ -235,44 +235,12 @@ router.put('/settings/security', A(async (a, r) => {
 }));
 
 // approved company contact points used by CTAs (Spec §46) + quality threshold
-router.get('/settings/hub', A(async (a) => { requirePerm(a, 'settings.manage');
-  return { hub_contact: await getSetting({ query }, 'hub_contact'), hub_quality: await getSetting({ query }, 'hub_quality') }; }));
-router.put('/settings/hub', A(async (a, r) => {
-  requirePerm(a, 'settings.manage');
-  const c = (r.body || {}).hub_contact || {};
-  const next = { whatsapp: String(c.whatsapp || '').replace(/[^0-9]/g, ''), email: String(c.email || '').trim(), phone: String(c.phone || '').trim() };
-  if (next.whatsapp && !/^[1-9][0-9]{7,14}$/.test(next.whatsapp)) throw new HttpError(400, 'whatsapp must be an international number, digits only (e.g. 9665XXXXXXXX)', 'bad_request');
-  if (next.email && !FORMATS.email(next.email)) throw new HttpError(400, 'invalid email', 'bad_request');
-  if (next.phone && !FORMATS.phone(next.phone)) throw new HttpError(400, 'invalid phone', 'bad_request');
-  return tx(async (db) => {
-    const before = await getSetting(db, 'hub_contact');
-    await putSetting(db, 'hub_contact', next);
-    await audit(db, a, 'settings.hub_contact', { entityType: 'setting', entityId: 'hub_contact', before, after: next });
-    L.bumpCache();
-    return { hub_contact: next };
-  });
-}));
-
+const SITESET = require('../site-settings');
+router.get('/settings/hub', A((a) => SITESET.getContact(a)));
+router.put('/settings/hub', A((a, r) => SITESET.updateContact(a, (r.body || {}).hub_contact || {})));
 // ad / analytics pixels (M7, §19): IDs only; loaded on landing pages after visitor consent
-const PIXEL_FORMATS = { ga4: /^G-[A-Z0-9]{4,14}$/, gtm: /^GTM-[A-Z0-9]{4,12}$/, meta: /^\d{10,20}$/, tiktok: /^[A-Z0-9]{10,30}$/i,
-  snapchat: /^[a-f0-9-]{20,40}$/i, x: /^[a-z0-9]{4,12}$/i, linkedin: /^\d{4,12}$/ };
-router.get('/settings/pixels', A(async (a) => { requirePerm(a, 'settings.manage'); return getSetting({ query }, 'hub_pixels'); }));
-router.put('/settings/pixels', A(async (a, r) => {
-  requirePerm(a, 'settings.manage');
-  const b = r.body || {}; const next = {};
-  for (const [k, re] of Object.entries(PIXEL_FORMATS)) {
-    const v = String(b[k] || '').trim();
-    if (v && !re.test(v)) throw new HttpError(400, `${k} id format is not valid`, 'bad_request');
-    next[k] = v;
-  }
-  return tx(async (db) => {
-    const before = await getSetting(db, 'hub_pixels');
-    await putSetting(db, 'hub_pixels', next);
-    await audit(db, a, 'settings.pixels', { entityType: 'setting', entityId: 'hub_pixels', before, after: next });
-    L.bumpCache();
-    return next;
-  });
-}));
+router.get('/settings/pixels', A((a) => SITESET.getPixels(a)));
+router.put('/settings/pixels', A((a, r) => SITESET.updatePixels(a, r.body || {})));
 
 // tracking & attribution (M3)
 router.get('/tracking/links', A((a, r) => TR.listLinks(a, r.query)));
@@ -323,6 +291,20 @@ router.get('/referrals', A((a, r) => AF.listReferrals(a, r.query)));
 router.post('/referrals/:id/review', A((a, r) => AF.reviewReferral(a, r.params.id, r.body || {})));
 router.get('/affiliate-program', A((a) => AF.getProgram(a)));
 router.put('/affiliate-program', A((a, r) => AF.updateProgram(a, r.body || {})));
+// MCP catalogue for the settings page: every permission, whether the default Claude identity
+// (ai_agent) has it, and the MCP tools it unlocks. Generated from code, so it never drifts.
+router.get('/mcp-catalog', A(async (a) => {
+  requirePerm(a, 'settings.manage');
+  const { TOOLS } = require('../../mcp/tools');
+  const perms = (await query('SELECT key, description, is_financial FROM permissions ORDER BY key')).rows;
+  const agent = new Set((await query(`SELECT permission_key FROM role_permissions WHERE role_key='ai_agent'`)).rows.map(r => r.permission_key));
+  return { tool_count: TOOLS.length, items: perms.map(p => ({ ...p, ai_agent: agent.has(p.key),
+    tools: TOOLS.filter(x => x.permission === p.key).map(x => ({ name: x.name, description: x.description.split('. ')[0].slice(0, 200) })) })) };
+}));
+router.get('/affiliate-page', A((a) => AF.getAffiliatePage(a)));
+router.post('/affiliate-page/draft/preview', A((a, r) => AF.previewAffiliatePage(a, r.body || {})));
+router.post('/affiliate-page/draft/publish', A((a) => AF.publishAffiliatePage(a)));
+router.delete('/affiliate-page/draft', A((a) => AF.discardAffiliateDraft(a)));
 router.post('/affiliate-program/terms', A((a, r) => AF.publishTerms(a, r.body || {})));
 router.get('/affiliate-groups', A((a) => AF.listGroups(a)));
 router.put('/affiliate-groups', A((a, r) => AF.saveGroup(a, r.body || {})));

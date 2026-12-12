@@ -117,7 +117,7 @@
     lang: { ar: 'العربية', en: 'English' },
     expiry: { unlist_and_notice: 'إخفاء وإظهار تنبيه انتهاء', redirect: 'تحويل لرابط آخر', archive: 'أرشفة (410)' },
   };
-  const badge = (s) => h('span', { class: 'badge ' + s }, T.status[s] || s);
+  const badge = (s, label) => h('span', { class: 'badge ' + s }, label || T.status[s] || s);
   const LABELS = {
     headline: 'العنوان الرئيسي', subheadline: 'العنوان الفرعي', heading: 'العنوان', subheading: 'العنوان الفرعي', eyebrow: 'نص تمهيدي',
     title: 'العنوان', text: 'النص', body: 'المحتوى', items: 'العناصر', label: 'النص الظاهر', href: 'الرابط / الهدف', action: 'نوع الإجراء',
@@ -1372,13 +1372,14 @@
       h('p', null, 'يكتب Claude صفحات الهبوط ويعدّلها ويقرأ التحليلات مباشرة من محادثتك، بنفس صلاحيات المستخدم صاحب المفتاح. النشر يبقى بيدك إلا إذا أعطيت المفتاح صلاحية النشر.'),
       h('h3', null, 'الخطوة الأولى: أنشئ مفتاح وصول'),
       h('ol', { class: 'steps' }, h('li', null, 'افتح ', h('a', { href: '#/settings/tokens' }, 'مفاتيح الوصول'), ' واضغط «مفتاح جديد».'),
-        h('li', null, 'اختر مستخدماً بدور ai_agent (يكتب المسودات ولا ينشر)، أو مستخدمك إن أردت صلاحياتك كاملة.'), h('li', null, 'انسخ المفتاح فوراً، فهو لا يظهر مرة أخرى.')),
+        h('li', null, 'اختر «MCP agent» (دور وكيل الذكاء الاصطناعي: يدير كل شيء عدا المال والمستخدمين واعتماد المعلومات)، أو مستخدمك إن أردت صلاحياتك كاملة.'), h('li', null, 'انسخ المفتاح فوراً، فهو لا يظهر مرة أخرى.')),
       h('h3', null, 'الخطوة الثانية: أضفه في Claude'),
       h('p', { class: 'small' }, h('b', null, 'Claude.ai أو تطبيق Claude: '), 'الإعدادات ← Connectors ← Add custom connector، الاسم: NX Hub، والرابط (ضع المفتاح مكان <المفتاح>):'),
       copyRow(`${origin}/mcp/<المفتاح>`),
       h('p', { class: 'small' }, h('b', null, 'Claude Code: '), 'شغّل هذا الأمر في الطرفية:'),
       copyRow(`claude mcp add --transport http nx-hub ${origin}/mcp --header "Authorization: Bearer <المفتاح>"`),
-      h('p', { class: 'small muted' }, 'بعد الربط اطلب من Claude مثلاً: «اقرأ معايير NX وأنشئ صفحة هبوط لنظام إدارة الشحن للشركات». سيستخدم أدوات المنصة ويترك الصفحة مسودة لمراجعتك.')));
+      h('p', { class: 'small muted' }, 'بعد الربط اطلب من Claude مثلاً: «اقرأ معايير NX وأنشئ صفحة هبوط لنظام إدارة الشحن للشركات». سيستخدم أدوات المنصة، ويمكنه النشر بعد اجتياز بوابة الجودة.')));
+    await mcpCatalog(main);
     const c = await api('GET', '/settings/claude');
     const out = h('div');
     const en = h('input', { type: 'checkbox', checked: c.enabled });
@@ -1401,6 +1402,31 @@
         c.api_key.set ? h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/settings/claude/test', {}), null, out); if (r) toast(`الاتصال يعمل: ${r.name || r.model}`); } }, 'اختبار الاتصال') : null,
         c.api_key.set ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('حذف مفتاح Claude API وإيقاف الميزة؟') && await act(() => api('PUT', '/settings/claude', { clear_api_key: true, enabled: false }), 'حُذف المفتاح', out)) route(); } }, 'حذف المفتاح') : null),
       c.updated_by ? h('p', { class: 'small muted' }, `آخر تعديل: ${c.updated_by} · ${fmtDate(c.updated_at)}`) : null));
+  }
+  // What Claude can do through MCP: every permission, whether the default identity has it, and its tools.
+  const PERM_AR = { 'landing.read': 'قراءة صفحات الهبوط والمعاينة وفحص الجودة', 'landing.write': 'إنشاء وتعديل مسودات صفحات الهبوط', 'landing.publish': 'نشر وجدولة وإيقاف وأرشفة الصفحات، ونشر صفحة المسوقين',
+    'hub.manage': 'صفحة /landing وتصنيفاتها والحملات المميزة', 'campaigns.read': 'قراءة الحملات', 'campaigns.write': 'إنشاء وتعديل الحملات', 'knowledge.read': 'قراءة معلومات الشركة المعتمدة',
+    'knowledge.write': 'اقتراح معلومات جديدة (تنتظر اعتمادك)', 'knowledge.approve': 'اعتماد المعلومات كحقائق', 'media.write': 'تسجيل الصور والوسائط', 'tracking.read': 'قراءة روابط التتبع والإحصائيات',
+    'tracking.write': 'إنشاء وتعديل روابط التتبع', 'forms.read': 'قراءة النماذج', 'forms.write': 'إنشاء وتعديل وأرشفة النماذج', 'leads.read': 'قراءة العملاء المحتملين', 'leads.write': 'تحديث العملاء المحتملين وتعيينهم وتسجيلهم',
+    'customers.read': 'قراءة العملاء والفرص', 'customers.write': 'تحويل العميل المحتمل لعميل وتحديث الفرص', 'affiliates.read': 'قراءة المسوقين وصفحة البرنامج', 'affiliates.manage': 'قبول وإيقاف المسوقين، الأكواد، المجموعات، جمهور الصفحات',
+    'referrals.read': 'قراءة الإحالات', 'referrals.manage': 'حسم نزاعات الإحالات', 'payments.read': 'قراءة المدفوعات', 'payments.record': 'تسجيل دفعة معلّقة', 'payments.confirm': 'تأكيد واسترداد المدفوعات',
+    'commissions.read': 'قراءة العمولات والأرصدة', 'commissions.manage': 'قواعد العمولة', 'commissions.approve': 'اعتماد وعكس العمولات', 'commissions.pay': 'تسجيل صرف العمولات',
+    'notifications.manage': 'قواعد الإشعارات', 'analytics.read': 'التحليلات والتقارير', 'integrations.manage': 'الـ Webhooks والتكاملات', 'settings.manage': 'الإعدادات غير السرية: التواصل، البكسلات، التتبع، العملاء المحتملين، برنامج المسوقين وصفحته وشروطه',
+    'users.manage': 'المستخدمون والأدوار ومفاتيح الوصول', 'audit.read': 'سجل التدقيق' };
+  async function mcpCatalog(main) {
+    const cat = await api('GET', '/mcp-catalog');
+    const on = cat.items.filter(p => p.ai_agent).length;
+    const rows = cat.items.map(p => h('tr', null,
+      h('td', null, h('div', null, PERM_AR[p.key] || p.description), h('div', { class: 'small muted ltr' }, p.key)),
+      h('td', null, p.ai_agent ? badge('active', 'مسموح') : badge(p.is_financial ? 'suspended' : 'draft', p.is_financial ? 'مالي: لا' : 'لا')),
+      h('td', { class: 'small' }, p.tools.length ? h('details', null, h('summary', null, `${p.tools.length} أداة`), h('ul', { class: 'small' }, p.tools.map(x => h('li', null, h('bdi', { class: 'mono' }, x.name), ' ', h('span', { class: 'muted ltr' }, x.description))))) : h('span', { class: 'muted' }, '—'))));
+    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'صلاحيات Claude عبر MCP'),
+      h('p', null, `فيه ${cat.tool_count} أداة. مفتاح «MCP agent» الافتراضي (MCP_TOKEN) عنده ${on} صلاحية من ${cat.items.length}: يدير المحتوى والنشر وصفحة المسوقين والعملاء والمسوقين والإعدادات غير السرية.`),
+      h('ul', { class: 'small' }, h('li', null, 'المالية للقراءة فقط: لا يسجّل ولا يؤكد مدفوعات، ولا يعتمد أو يصرف عمولات، ولا يغيّر قواعدها.'),
+        h('li', null, 'تبقى عندك: المستخدمون ومفاتيح الوصول، واعتماد معلومات الشركة (حتى لا يعتمد Claude ادعاءات كتبها بنفسه).'),
+        h('li', null, 'لا توجد أداة MCP للمفاتيح السرية (البريد، التخزين، Tap، Claude API، سياسة الأمان).'),
+        h('li', null, 'بوابة الجودة تمنع نشر أي صفحة فيها روابط مكسورة أو ادعاءات غير معتمدة، وكل عملية تُسجَّل في سجل التدقيق.')),
+      h('div', { class: 'table-responsive' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, 'الصلاحية'), h('th', null, 'Claude الافتراضي'), h('th', null, 'الأدوات'))), h('tbody', null, rows)))));
   }
   async function settingsPayments(main) {
     const t = await api('GET', '/settings/tap');
@@ -1581,6 +1607,16 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     dirtyCheck = null;
     const main = shell('إعدادات برنامج التسويق بالعمولة', [h('a', { class: 'btn', href: '/affiliate/', target: '_blank', rel: 'noopener' }, 'معاينة /affiliate')]);
     main.appendChild(out);
+    const ap = await api('GET', '/affiliate-page');
+    if (ap.draft) {
+      const dOut = h('div');
+      main.appendChild(h('div', { class: 'card' }, h('div', { class: 'nx-row' }, h('h2', null, 'مسودة جديدة لصفحة /affiliate'), h('span', { class: 'spacer' }), badge('draft')),
+        h('p', { class: 'small' }, `آخر تعديل: ${ap.draft.updated_by} · ${fmtDate(ap.draft.updated_at)}. المسودة لا تظهر للزوار حتى تنشرها.`), dOut,
+        h('div', { class: 'nx-row' },
+          h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/affiliate-page/draft/preview', {}), null, dOut); if (r) window.open(r.preview_url.ar, '_blank', 'noopener'); } }, 'معاينة المسودة'),
+          can('landing.publish') && can('settings.manage') ? h('button', { class: 'btn primary', type: 'button', onclick: async () => { if (confirm('نشر المسودة واستبدال الصفحة الحالية؟') && await act(() => api('POST', '/affiliate-page/draft/publish'), 'نُشرت الصفحة', dOut)) viewProgram(); } }, 'نشر') : null,
+          can('settings.manage') ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('حذف المسودة؟') && await act(() => api('DELETE', '/affiliate-page/draft'), 'حُذفت المسودة', dOut)) viewProgram(); } }, 'حذف المسودة') : null)));
+    }
     const mode = h('select', null, h('option', { value: 'manual' }, 'موافقة يدوية (افتراضي)'), h('option', { value: 'auto' }, 'موافقة تلقائية بعد تأكيد البريد')); mode.value = st.approval_mode;
     const maxLinks = h('input', { type: 'number', min: 1, max: 1000, value: st.max_links_per_affiliate || 100 });
     const types = Object.entries(ACC).map(([k, l]) => ({ k, el: h('input', { type: 'checkbox', checked: st.allow_account_types.includes(k) }), l }));
@@ -1593,7 +1629,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       h('label', { class: 'f' }, h('span', null, 'سياسة الموافقة على الطلبات'), mode),
       h('label', { class: 'f' }, h('span', null, 'أقصى عدد للروابط المختصرة النشطة لكل مسوّق'), maxLinks),
       h('div', { class: 'row' }, h('span', null, 'أنواع الحسابات المسموحة:'), types.map(x => h('label', { class: 'check' }, x.el, h('span', null, x.l)))),
-      h('h2', null, 'نصوص صفحة /affiliate'), h('p', { class: 'small muted' }, 'قواعد الإسناد (مدة الأيام، متى تنجح الإحالة، منع الاحتيال) تأتي من إعدادات النظام الفعلية تلقائيا.'),
+      h('h2', null, 'نصوص صفحة /affiliate'), h('p', { class: 'small muted' }, 'قواعد الإسناد (مدة الأيام، متى تنجح الإحالة، منع الاحتيال) تأتي من إعدادات النظام الفعلية تلقائيا. التحكم الكامل بالصفحة (نصوص كل قسم، الترتيب، الإخفاء، أقسام إضافية، SEO) متاح عبر Claude من خلال MCP، والحفظ هنا يطبَّق على الصفحة المنشورة مباشرة.'),
       field({ type: 'object', properties: { ar: LANGS, en: LANGS } }, 'page', () => page, (v) => { Object.keys(page).forEach(k => delete page[k]); Object.assign(page, v || {}); }),
       can('settings.manage') ? h('button', { class: 'btn primary', type: 'button', onclick: () => act(() => api('PUT', '/affiliate-program', { approval_mode: mode.value, max_links_per_affiliate: Number(maxLinks.value), allow_account_types: types.filter(x => x.el.checked).map(x => x.k), page }), 'حُفظت الإعدادات', out) }, 'حفظ') : null));
     const cur = pr.terms.find(x => x.is_current);

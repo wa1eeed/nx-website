@@ -29,7 +29,7 @@ exactly as it does for the blog at `blog.nx.sa`.
    then `main`.
 2. Environment: keep the existing variables (`DB_PASSWORD`, `SESSION_SECRET`,
    `IP_SALT`, `WEBHOOK_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`) and add:
-   - `MCP_TOKEN`: 64 hex characters, for the Claude connector (role `ai_agent`, cannot publish)
+   - `MCP_TOKEN`: 64 hex characters, for the Claude connector (role `ai_agent`: manages everything except money, users and knowledge approval)
    - `HUB_PROXY_SECRET`: 64 hex characters; the **same value** goes on the site resource (step 2)
    - `RESEND_API_KEY` (optional): transactional email. Preferred: enter it in /admin → الإعدادات →
      البريد الإلكتروني (sealed in the database, with a test send); the env var is only a fallback.

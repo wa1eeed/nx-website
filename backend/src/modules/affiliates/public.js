@@ -38,6 +38,13 @@ router.get(['/affiliate/', '/affiliate/en/'], async (req, res, next) => {
 router.get(['/affiliate/terms/', '/affiliate/en/terms/'], async (req, res, next) => {
   try { res.set({ ...htmlHeaders, 'Cache-Control': 'public, max-age=60' }).send(await P.renderTerms(req.path.startsWith('/affiliate/en') ? 'en' : 'ar')); } catch (e) { next(e); }
 });
+router.get(/^\/affiliate\/_preview\/([A-Za-z0-9_-]{20,64})\/(en\/)?$/, async (req, res, next) => {
+  try {
+    const content = await A.draftForPreview(req.params[0]);
+    if (!content) return res.status(404).set({ ...htmlHeaders, 'X-Robots-Tag': 'noindex' }).send('Preview link expired or not found.');
+    res.set({ ...htmlHeaders, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }).send(await P.renderProgram(req.params[1] ? 'en' : 'ar', { content, preview: true }));
+  } catch (e) { next(e); }
+});
 router.get('/affiliate/_a/:file', (req, res) => {
   const t = { 'affiliate.js': 'text/javascript; charset=utf-8', 'affiliate.css': 'text/css; charset=utf-8' }[req.params.file];
   if (!t) return res.status(404).end();

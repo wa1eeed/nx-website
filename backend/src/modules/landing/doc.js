@@ -134,4 +134,4 @@ function validateDoc(doc) {
 
 const emptyDoc = () => ({ sections: [], design: { navigation: 'minimal', animation: 'subtle' }, strategy: {}, seo: {}, social: {}, card: {}, conversion: {}, affiliate: { enabled: true } });
 
-module.exports = { DOC, DESIGN, SECTION, STRATEGY, SEO, SOCIAL, CARD, validateDoc, emptyDoc, PAGE_TYPES, FUNNEL_PURPOSES, ART_DIRECTIONS, AWARENESS, FRAMEWORKS };
+module.exports = { checkCtas, DOC, DESIGN, SECTION, STRATEGY, SEO, SOCIAL, CARD, validateDoc, emptyDoc, PAGE_TYPES, FUNNEL_PURPOSES, ART_DIRECTIONS, AWARENESS, FRAMEWORKS };

@@ -1,6 +1,6 @@
 {
   "name": "nx-business-hub",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "NX Business Hub \u2014 landing pages, campaigns, affiliate program, tracking, leads, payments and MCP (Node + PostgreSQL modular monolith). Evolved from the NX Partners backend.",
   "license": "UNLICENSED",
