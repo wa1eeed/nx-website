@@ -58,7 +58,9 @@ function cors(req, res, next) {
 function errorHandler(err, _req, res, _next) {
   const status = err.status || 500;
   if (status >= 500) console.error('[error]', err);
-  res.status(status).json({ ok: false, error: err.message || 'Server error', code: err.code || 'error', ...(err.details && status < 500 ? { details: err.details } : {}) });
+  // Never leak internals (DB errors, stack details) to the browser in production.
+  const message = status >= 500 && config.isProd ? 'Server error' : (err.message || 'Server error');
+  res.status(status).json({ ok: false, error: message, code: err.code || 'error', ...(err.details && status < 500 ? { details: err.details } : {}) });
 }
 
 module.exports = { isSiteHost, siteProxy, originGuard, cors, errorHandler };
