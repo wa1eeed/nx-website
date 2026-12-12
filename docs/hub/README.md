@@ -5,6 +5,12 @@ landing pages (Campaign Engine), tracking and attribution, lead capture, the aff
 program, payments and commissions, analytics, and an MCP server through which Claude writes
 and manages content. It is one Express + PostgreSQL 16 modular monolith in [`backend/`](../../backend).
 
+**Why "Hub":** *NX Business Hub* is the name the binding specification gives to the whole
+platform behind nx.sa. This folder (`docs/hub/`) therefore documents everything that is not the
+static website or the blog: the control panel (`/admin`), the landing pages (`/landing`), the
+affiliate program (`/affiliate`), tracking, leads, payments, commissions and the MCP server. The
+code lives in `backend/`.
+
 | Public path | What |
 |---|---|
 | `nx.sa/admin` | Control panel (all modules, settings, users, audit) |
