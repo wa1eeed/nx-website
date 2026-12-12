@@ -7,8 +7,9 @@
 const { query } = require('../../db/pool');
 const { getSetting } = require('../../core/settings');
 const { REGISTRY } = require('../landing/components/library');
-const { headTags, siteHeader, siteFooter, ASSET_V } = require('../landing/render');
+const { headTags, ASSET_V } = require('../landing/render');
 const { esc } = require('../landing/html');
+const siteShell = require('../../core/site-shell');
 
 const T = (max, min = 1) => ({ type: 'string', minLength: min, maxLength: max });
 const LANG = { type: 'object', properties: {
@@ -115,22 +116,24 @@ function sections(L, c, ov, f) {
   return S;
 }
 
-function shell(L, { title, description, canonical, alternates = [], ld = [], body, robots = 'index, follow' }) {
+function shell(L, { title, description, canonical, alternates = [], ld = [], body, robots = 'index, follow', switchTo = null }) {
   const c = COPY[L];
   const ctx = { lang: L, siteUrl: siteUrl(), contact: {} };
   const other = L === 'en' ? '/affiliate/' : '/affiliate/en/';
+  const site = siteShell.chrome(L, { switchTo: switchTo || other, analytics: !/noindex/.test(robots) });
   return `<!doctype html>
 <html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}">
 <head>
-${headTags({ ctx, title, description, canonical, robots, og: { title, description }, alternates, ld })}
+${headTags({ ctx, title, description, canonical, robots, og: { title, description }, alternates, ld, chromeHead: site.head })}
 </head>
-<body class="lp lp-art-enterprise_corporate lp-scheme-light lp-accent-brand lp-type-standard lp-density-comfortable lp-corners-soft lp-anim" data-lp-lang="${L}">
-${siteHeader(ctx, { navigation: 'minimal', homeHref: `/${L}/`, cta: { label: c.login, href: `/affiliate/login${L === 'en' ? '?lang=en' : ''}` } })}
-<nav class="lp-crumbs wrap" aria-label="breadcrumb"><a href="/${L}/">${L === 'en' ? 'Home' : 'الرئيسية'}</a><span aria-hidden="true">/</span><a href="${L === 'en' ? '/affiliate/en/' : '/affiliate/'}">${esc(c.crumbs)}</a><span aria-hidden="true">/</span><a href="${other}" hreflang="${L === 'en' ? 'ar' : 'en'}">${c.other}</a></nav>
+<body class="lp lp-site lp-art-enterprise_corporate lp-scheme-light lp-accent-brand lp-type-standard lp-density-comfortable lp-corners-soft lp-anim" data-lp-lang="${L}">
+${site.bodyOpen}
+<nav class="lp-crumbs wrap" aria-label="breadcrumb"><a href="/${L}/">${L === 'en' ? 'Home' : 'الرئيسية'}</a><span aria-hidden="true">/</span><a href="${L === 'en' ? '/affiliate/en/' : '/affiliate/'}">${esc(c.crumbs)}</a><span aria-hidden="true">/</span><a href="/affiliate/login${L === 'en' ? '?lang=en' : ''}">${esc(c.login)}</a></nav>
 <main id="main">
 ${body}
 </main>
-${siteFooter(ctx)}
+${site.footer}
+${site.script}
 <script src="/landing/_a/landing.js?v=${ASSET_V}" defer></script>
 </body>
 </html>`;
@@ -168,7 +171,7 @@ async function renderTerms(L) {
   const body = `<section class="lp-s lp-sp-md"><div class="wrap lp-narrow"><div class="lp-head"><h1>${esc(c.terms)}</h1>${t ? `<p class="mono">v${esc(t.version)} · ${new Date(t.created_at).toISOString().slice(0, 10)}</p>` : ''}</div>
 <div class="lp-prose">${text.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}</div>
 <p><a class="btn btn-primary" href="/affiliate/register${L === 'en' ? '?lang=en' : ''}">${esc(c.register)}</a></p></div></section>`;
-  return shell(L, { title: `${c.terms} | NX Solutions`, description: c.title, canonical: `${siteUrl()}${L === 'en' ? '/affiliate/en/terms/' : '/affiliate/terms/'}`, body });
+  return shell(L, { title: `${c.terms} | NX Solutions`, description: c.title, canonical: `${siteUrl()}${L === 'en' ? '/affiliate/en/terms/' : '/affiliate/terms/'}`, body, switchTo: L === 'en' ? '/affiliate/terms/' : '/affiliate/en/terms/' });
 }
 
 module.exports = { PAGE_SCHEMA, renderProgram, renderTerms, bump, COPY, shell };

@@ -34,6 +34,8 @@ app.use(require('./modules/tracking/public').router);
 // Hub control panel UI (D-14, D-16): static, same-origin, strict CSP; data via /api/hub.
 app.use('/admin', require('./admin/static'));
 // Payment provider webhooks (M6, §48): raw body for signature checks, before any JSON parser.
+app.use(require('./modules/finance/tap').router);      // Tap webhook (before the generic provider route)
+app.use(require('./modules/finance/pay-page').router); // /pay/return after the Tap hosted page
 app.use(require('./modules/finance/webhooks').router);
 // Landing documents can be larger than the legacy 32kb JSON limit.
 app.use('/api/hub', express.json({ limit: '1mb' }));

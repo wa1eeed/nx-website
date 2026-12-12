@@ -145,4 +145,4 @@ async function endpoint(req, res) {
 router.all('/', endpoint);
 router.all('/:token', endpoint);
 
-module.exports = { router, handleOne };
+module.exports = { router, handleOne, promptText };

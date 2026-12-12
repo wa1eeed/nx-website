@@ -49,7 +49,8 @@
       // A visit that arrives with a marketer code or campaign parameters is recorded in
       // the NX Business Hub (same origin, first-party). The Hub applies the 90-day
       // first-valid-touch rule; plain visits send nothing.
-      if (/[?&](ref|utm_[a-z]+|gclid|fbclid|ttclid|msclkid|twclid|click_id|sub_id|tracking_id)=/.test(location.search)) {
+      // Hub pages that carry the site header (/landing, /affiliate) send their own beacon (landing.js).
+      if (!document.body.classList.contains('lp') && /[?&](ref|utm_[a-z]+|gclid|fbclid|ttclid|msclkid|twclid|click_id|sub_id|tracking_id)=/.test(location.search)) {
         fetch('/t/e', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ type: 'page_view', path: location.pathname, query: location.search.slice(1), referrer: document.referrer || '' }) }).catch(() => {});
       }

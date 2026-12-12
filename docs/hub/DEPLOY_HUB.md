@@ -42,7 +42,7 @@ exactly as it does for the blog at `blog.nx.sa`.
 
 Already in `nginx.conf` on the branch, so merging PR #2 deploys it:
 
-- `location ~ ^/(admin|landing|affiliate|mcp|go|t|api/hub)(/|$)` proxies to
+- `location ~ ^/(admin|landing|affiliate|mcp|go|t|pay|api/hub)(/|$)` proxies to
   `https://api.nx.sa` (variable + resolver, so the site starts even if the Hub is down;
   `Host api.nx.sa` so its Traefik routes the request).
 - The api.nx.sa Traefik rewrites `X-Forwarded-For`, so nginx sends the visitor IP in
@@ -88,3 +88,9 @@ previews, caching on public pages). Session cookies are `HttpOnly`, `Secure`,
 
 Revert the merge of PR #2 and redeploy the site: the static site and blog are
 unaffected. The Hub database is kept.
+
+## 2026-12-12 update (PR #3)
+
+- The site's nginx now also proxies `/pay` (Tap return page). Redeploy the **site** resource after the merge.
+- Tap and Claude API keys are entered in /admin → الإعدادات, not as env vars. Optional env: `SETTINGS_ENCRYPTION_KEY` (otherwise derived from `SESSION_SECRET`; changing either makes stored keys unreadable, so re-enter them).
+- Migrations 010 (gateway_charges) and 011 (ai_jobs) run automatically on Hub start.
