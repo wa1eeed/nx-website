@@ -12,8 +12,8 @@ acceptance scenario, `REV` = documented review, `STG` = staging verification).
 `P2` (Spec puts it in Phase 2) · `FR` (Spec: prepare only) · `Blocked` (needs owner input/authorisation) ·
 `Changed` (owner changed the requirement; the reason is in Notes).
 
-Automated tests for M1/M2 live in `backend/test/hub-landing.test.js` (14 tests, real PostgreSQL);
-each test name lists the S29 / R- ids it covers. Last run 2026-12-11: 14/14 pass.
+Automated tests live in `backend/test/hub-landing.test.js` (M1/M2) and `backend/test/hub-admin.test.js` (M2b, `AT-ADMIN`), real PostgreSQL;
+each test name lists the S29 / R- ids it covers. Last run 2026-12-12: 23/23 pass.
 
 Rule: no requirement is removed. A requirement that changes scope gets a note with the reason.
 
@@ -406,12 +406,12 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-32-01 | Manual admin UI in addition to MCP; reuse existing admin where suitable | web/admin | M2b–M7 | S61-I2 | Partial | Admin REST API done (/api/hub). Admin UI at nx.sa/admin moved forward to M2b (D-16). |
-| R-32-02 | Sections: Overview, Landing Pages, Campaigns, Tracking Links, Forms, Leads, Customers, Affiliates, Affiliate Applications, Referrals, Commissions, Payment Records, Analytics, Media Library, Notifications, Integrations, Users & Permissions, Settings, Audit Logs | web/admin | M2–M7 | AT-ADMIN | Planned | one row per section in admin test |
+| R-32-01 | Manual admin UI in addition to MCP; reuse existing admin where suitable | web/admin | M2b–M7 | AT-ADMIN (hub-admin.test.js) | Partial | Control panel live at /admin (M2b, D-16): landing pages, /landing hub + categories + featured, knowledge, media, users & roles, MCP/API tokens, settings, audit. Other modules add their screens in M3–M6. |
+| R-32-02 | Sections: Overview, Landing Pages, Campaigns, Tracking Links, Forms, Leads, Customers, Affiliates, Affiliate Applications, Referrals, Commissions, Payment Records, Analytics, Media Library, Notifications, Integrations, Users & Permissions, Settings, Audit Logs | web/admin | M2–M7 | AT-ADMIN | Partial | Done in /admin: Overview, Landing Pages, Media Library, Users & Permissions, Settings, Audit Logs (+ hub, knowledge, tokens). Campaigns/Tracking (M3), Forms/Leads/Customers/Notifications (M4), Affiliates/Applications/Referrals (M5), Commissions/Payments (M6), Analytics/Integrations (M7) are shown as "coming" and not counted. |
 | R-32-03 | Same services/DB/permissions as MCP; MCP actions visible in admin and vice versa | core | M1 | S61-I2 | Done | |
-| R-32-04 | Works without MCP/AI | web/admin | M7 | REV | Planned | |
-| R-32-05 | Landing page tabs: Content, Design & Layout, Components, Conversion Goals, CTA Settings, Forms, SEO, Social Sharing, Tracking, Affiliate Settings, Notifications, Analytics, Revisions, Publishing Settings | web/admin | M2/M7 | AT-ADMIN-LP | Partial | Data + API for all tabs; UI in M7 |
-| R-32-06 | Practical section/content/design editor with live preview (no drag & drop required) | web/admin | M2b | AT-ADMIN-LP | Partial | API supports section editing + preview; UI editor in M2b (D-16) |
+| R-32-04 | Works without MCP/AI | web/admin | M2b–M7 | AT-ADMIN | Partial | Landing pages can be created, edited, reviewed and published entirely from /admin without MCP/AI (AT-ADMIN flow test). Later modules same rule. |
+| R-32-05 | Landing page tabs: Content, Design & Layout, Components, Conversion Goals, CTA Settings, Forms, SEO, Social Sharing, Tracking, Affiliate Settings, Notifications, Analytics, Revisions, Publishing Settings | web/admin | M2/M7 | AT-ADMIN | Partial | Tabs done: Sections (content/components), Design, Strategy, SEO, Social, Hub card, Conversion goals + summary + affiliate settings, Settings (visibility/index/category/expiry), Quality & publishing, Revisions. CTA settings are per section. Forms (M4), Tracking (M3), Notifications (M4), Analytics (M7) to come. |
+| R-32-06 | Practical section/content/design editor with live preview (no drag & drop required) | web/admin | M2b | AT-ADMIN + Playwright | Done | Schema-driven section/content/design editor (forms generated from the component schemas, JSON mode for experts), add/reorder/remove sections, live draft preview (desktop/mobile), optimistic concurrency. Verified with tests and a Playwright run. |
 
 ### §33 Replace existing affiliate program
 

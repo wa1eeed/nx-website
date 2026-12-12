@@ -4,12 +4,18 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const config = require('../../config');
-const { query, pool } = require('../../db/pool');
+const { query, pool, tx } = require('../../db/pool');
 const { asyncH, HttpError } = require('../../lib/http');
 const { userActor, requirePerm } = require('../actor');
 const users = require('../users');
 const L = require('../../modules/landing/service');
 const K = require('../../modules/knowledge/service');
+const M = require('../../modules/media/service');
+const { REGISTRY, COMPONENTS } = require('../../modules/landing/components/library');
+const D = require('../../modules/landing/doc');
+const { getSetting, putSetting } = require('../settings');
+const { audit } = require('../audit');
+const { FORMATS } = require('../schema');
 
 const COOKIE = 'nx_hub';
 const router = express.Router();
@@ -55,6 +61,7 @@ router.put('/landing/hub/:lang', A((a, r) => L.updateHub(a, r.params.lang, r.bod
 router.post('/landing/categories', A((a, r) => L.manageCategories(a, r.body)));
 router.post('/landing/featured/order', A((a, r) => L.reorderFeatured(a, r.body)));
 // knowledge
+router.get('/knowledge-meta', A((a) => { requirePerm(a, 'knowledge.read'); return { kinds: K.KINDS, data_schemas: K.DATA_SCHEMAS }; }));
 router.get('/knowledge', A((a, r) => K.list(a, r.query)));
 router.post('/knowledge', A((a, r) => K.upsert(a, r.body)));
 router.get('/knowledge/:key', A((a, r) => K.get(a, r.params.key)));
@@ -72,6 +79,74 @@ router.post('/tokens', A(async (a, r) => {
   requirePerm(a, 'users.manage');
   const b = r.body || {};
   return users.createToken({ userId: b.user_id, name: b.name || 'token', scopes: b.scopes || [], expiresAt: b.expires_at || null }, a);
+}));
+
+router.get('/api-tokens', A((a) => users.listTokens(a)));
+router.post('/tokens/:id/revoke', A((a, r) => users.revokeToken(a, r.params.id)));
+
+// overview (dashboard home)
+router.get('/overview', A(async (a) => {
+  const out = { user: { email: a.label, roles: a.roles } };
+  if (a.permissions.has('landing.read')) {
+    out.pages = (await query(`SELECT status, count(*)::int AS n FROM landing_pages GROUP BY status`)).rows;
+    out.recent_pages = (await query(`SELECT id, slug, internal_name, status, lang, updated_at FROM landing_pages ORDER BY updated_at DESC LIMIT 6`)).rows;
+  }
+  if (a.permissions.has('knowledge.read')) out.knowledge_pending = (await query(`SELECT count(*)::int AS n FROM knowledge_entries WHERE status='needs_confirmation'`)).rows[0].n;
+  if (a.permissions.has('audit.read')) out.recent_activity = (await query(`SELECT id, at, actor_label, channel, action, entity_type, entity_id FROM audit_logs ORDER BY id DESC LIMIT 10`)).rows;
+  return out;
+}));
+
+// component library + page-level schemas (editor)
+router.get('/landing/components', A((a) => { requirePerm(a, 'landing.read');
+  return { components: COMPONENTS.map(c => ({ type: c.type, category: c.category, variants: c.variants, description: c.description, claims: c.claims || null })),
+    page_types: D.PAGE_TYPES, purposes: D.FUNNEL_PURPOSES, art_directions: D.ART_DIRECTIONS, awareness: D.AWARENESS, frameworks: D.FRAMEWORKS }; }));
+router.get('/landing/components/:type', A((a, r) => { requirePerm(a, 'landing.read');
+  const blocks = { doc: D.DOC, section: D.SECTION, design: D.DESIGN, strategy: D.STRATEGY, seo: D.SEO, social: D.SOCIAL, card: D.CARD };
+  if (blocks[r.params.type]) return { type: r.params.type, schema: blocks[r.params.type] };
+  const c = REGISTRY.get(r.params.type);
+  if (!c) throw new HttpError(404, 'unknown component', 'not_found');
+  return { type: c.type, variants: c.variants, description: c.description, props_schema: c.schema }; }));
+router.post('/landing/pages/:ref/visibility', A((a, r) => L.updateVisibility(a, r.params.ref, r.body || {})));
+
+// media
+router.get('/media', A((a, r) => M.list(a, r.query)));
+router.post('/media', A((a, r) => M.register(a, r.body || {}, 'admin')));
+
+// users & roles
+router.get('/roles', A((a) => users.listRoles(a)));
+router.get('/users', A((a, r) => users.listUsers(a, r.query)));
+router.post('/users', A(async (a, r) => {
+  requirePerm(a, 'users.manage');
+  const b = r.body || {};
+  if (!FORMATS.email(String(b.email || ''))) throw new HttpError(400, 'valid email required', 'bad_request');
+  if (!b.full_name) throw new HttpError(400, 'full_name required', 'bad_request');
+  if (String(b.password || '').length < 10) throw new HttpError(400, 'password must be at least 10 characters', 'bad_request');
+  if ((await query('SELECT 1 FROM users WHERE lower(email)=lower($1)', [b.email])).rows[0]) throw new HttpError(409, 'a user with this email exists', 'conflict');
+  const roles = Array.isArray(b.roles) ? b.roles : [];
+  const known = (await query('SELECT key FROM roles WHERE key = ANY($1)', [roles])).rows.map(x => x.key);
+  if (known.length !== roles.length) throw new HttpError(400, 'unknown role', 'bad_request');
+  const u = await users.createUser({ email: b.email, full_name: b.full_name, password: b.password, roles }, a);
+  return { id: u.id, email: u.email };
+}));
+router.patch('/users/:id', A((a, r) => users.updateUser(a, r.params.id, r.body || {})));
+
+// approved company contact points used by CTAs (Spec §46) + quality threshold
+router.get('/settings/hub', A(async (a) => { requirePerm(a, 'settings.manage');
+  return { hub_contact: await getSetting({ query }, 'hub_contact'), hub_quality: await getSetting({ query }, 'hub_quality') }; }));
+router.put('/settings/hub', A(async (a, r) => {
+  requirePerm(a, 'settings.manage');
+  const c = (r.body || {}).hub_contact || {};
+  const next = { whatsapp: String(c.whatsapp || '').replace(/[^0-9]/g, ''), email: String(c.email || '').trim(), phone: String(c.phone || '').trim() };
+  if (next.whatsapp && !/^[1-9][0-9]{7,14}$/.test(next.whatsapp)) throw new HttpError(400, 'whatsapp must be an international number, digits only (e.g. 9665XXXXXXXX)', 'bad_request');
+  if (next.email && !FORMATS.email(next.email)) throw new HttpError(400, 'invalid email', 'bad_request');
+  if (next.phone && !FORMATS.phone(next.phone)) throw new HttpError(400, 'invalid phone', 'bad_request');
+  return tx(async (db) => {
+    const before = await getSetting(db, 'hub_contact');
+    await putSetting(db, 'hub_contact', next);
+    await audit(db, a, 'settings.hub_contact', { entityType: 'setting', entityId: 'hub_contact', before, after: next });
+    L.bumpCache();
+    return { hub_contact: next };
+  });
 }));
 
 module.exports = router;

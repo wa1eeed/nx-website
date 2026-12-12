@@ -4,12 +4,10 @@
  * business rules are identical whichever client is used. */
 const L = require('../modules/landing/service');
 const K = require('../modules/knowledge/service');
+const M = require('../modules/media/service');
 const { REGISTRY, COMPONENTS } = require('../modules/landing/components/library');
 const { DESIGN, STRATEGY, SEO, SOCIAL, SECTION, PAGE_TYPES, CARD } = require('../modules/landing/doc');
-const { query, tx } = require('../db/pool');
 const { requirePerm } = require('../core/actor');
-const { audit } = require('../core/audit');
-const { FORMATS } = require('../core/schema');
 const { HttpError } = require('../lib/http');
 const standards = require('./standards');
 
@@ -92,27 +90,9 @@ setTool('update_social_sharing_metadata', 'social', 'Update Open Graph / X card:
 tool('upload_campaign_media', 'media.write',
   'Register a media asset for campaigns. Upload or render the file with the NX Blog connector (render_image / import_media_from_url put it on media.nx.sa), then register its URL here with alt text. Only approved hosts are accepted.',
   obj({ url: { type: 'string' }, kind: { type: 'string', enum: ['image', 'video', 'document'] }, alt_ar: { type: 'string' }, alt_en: { type: 'string' }, width: { type: 'integer' }, height: { type: 'integer' }, page: REF }, ['url', 'kind']),
-  async (a, x) => {
-    requirePerm(a, 'media.write');
-    if (!FORMATS.media(x.url)) throw new HttpError(400, 'url must be on media.nx.sa (or a site /assets/ path)', 'bad_request');
-    if (x.kind === 'image' && !x.alt_ar && !x.alt_en) throw new HttpError(400, 'images need alt text', 'bad_request');
-    return tx(async (db) => {
-      const pageId = x.page ? (await L.pageRow(db, x.page)).id : null;
-      const { rows } = await db.query(`INSERT INTO media_assets(url, kind, alt_ar, alt_en, width, height, page_id, source, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,'mcp',$8)
-        ON CONFLICT (url) DO UPDATE SET alt_ar=COALESCE($3, media_assets.alt_ar), alt_en=COALESCE($4, media_assets.alt_en), width=COALESCE($5, media_assets.width), height=COALESCE($6, media_assets.height), page_id=COALESCE($7, media_assets.page_id) RETURNING *`,
-        [x.url, x.kind, x.alt_ar || null, x.alt_en || null, x.width || null, x.height || null, pageId, a.label]);
-      await audit(db, a, 'media.register', { entityType: 'media_asset', entityId: rows[0].id, after: { url: x.url } });
-      return rows[0];
-    });
-  });
+  (a, x) => M.register(a, x, 'mcp'));
 tool('list_campaign_media', 'landing.read', 'List registered campaign media (optionally for one page).', obj({ page: REF, kind: { type: 'string' }, limit: { type: 'integer' } }),
-  async (a, x) => {
-    requirePerm(a, 'landing.read');
-    const args = []; let where = '';
-    if (x.page) { args.push((await L.pageRow({ query }, x.page)).id); where += ` AND page_id=$${args.length}`; }
-    if (x.kind) { args.push(x.kind); where += ` AND kind=$${args.length}`; }
-    return { items: (await query(`SELECT * FROM media_assets WHERE true ${where} ORDER BY created_at DESC LIMIT ${Math.min(+x.limit || 50, 200)}`, args)).rows };
-  });
+  (a, x) => M.list(a, x));
 
 // ---------------- Hub ----------------
 tool('get_landing_hub', 'landing.read', 'Hub copy (ar, en), categories and featured campaigns.', obj({}), (a) => L.getHub(a));

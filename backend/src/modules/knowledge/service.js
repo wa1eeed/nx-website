@@ -78,4 +78,4 @@ async function setStatus(actor, key, status) {
   });
 }
 
-module.exports = { list, get, upsert, setStatus, KINDS };
+module.exports = { list, get, upsert, setStatus, KINDS, DATA_SCHEMAS };

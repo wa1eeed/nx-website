@@ -18,6 +18,10 @@ app.use('/landing', require('./modules/landing/public'));
 // Local development only: the site's own /assets (nginx serves them in production).
 if (!config.isProd) app.use('/assets', express.static(require('path').join(__dirname, '..', '..', 'assets')));
 app.use('/mcp', require('./mcp/server').router);
+// Hub control panel UI (D-14, D-16): static, same-origin, strict CSP; data via /api/hub.
+app.use('/admin', require('./admin/static'));
+// Landing documents can be larger than the legacy 32kb JSON limit.
+app.use('/api/hub', express.json({ limit: '1mb' }));
 
 app.use(mw.cors);
 app.use(express.json({ limit: '32kb' }));

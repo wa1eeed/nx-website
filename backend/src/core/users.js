@@ -48,6 +48,18 @@ async function ensureMcpTokenFromEnv() {
   return u.id;
 }
 
+// ADMIN_EMAIL + ADMIN_PASSWORD → a Hub super_admin for /admin on first deploy (no terminal).
+// Idempotent; while ADMIN_PASSWORD is set it is re-asserted each boot (same rule as the legacy bootstrap).
+async function ensureHubAdminFromEnv() {
+  const email = String(process.env.ADMIN_EMAIL || '').toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD || '';
+  if (!email || !password) return null;
+  if (password.length < 10) { console.warn('[hub-admin] ADMIN_PASSWORD shorter than 10 characters, skipping'); return null; }
+  const u = await createUser({ email, full_name: process.env.ADMIN_NAME || 'NX Admin', password, roles: ['super_admin'] });
+  await query(`UPDATE users SET status='active' WHERE id=$1`, [u.id]);
+  return u.id;
+}
+
 async function login(email, password, ip) {
   const u = (await query('SELECT * FROM users WHERE lower(email)=lower($1)', [email])).rows[0];
   const okPw = await verifyPassword(password, u && u.password_hash);
@@ -66,4 +78,68 @@ async function sessionUser(token) {
 }
 const logout = (token) => query('DELETE FROM user_sessions WHERE token_hash=$1', [sha256(token || '')]);
 
-module.exports = { createUser, createToken, ensureMcpTokenFromEnv, login, sessionUser, logout, SESSION_DAYS };
+// ---- admin management (Spec §35, §52) ----
+const STATUSES = ['pending_verification', 'pending_approval', 'active', 'suspended', 'rejected', 'closed'];
+async function listRoles(actor) {
+  requirePerm(actor, 'users.manage');
+  const { rows } = await query(`SELECT r.key, r.name, r.description, array_remove(array_agg(rp.permission_key ORDER BY rp.permission_key), NULL) AS permissions
+    FROM roles r LEFT JOIN role_permissions rp ON rp.role_key=r.key GROUP BY r.key ORDER BY r.key`);
+  return { items: rows };
+}
+async function listUsers(actor, { q, role, limit = 100 } = {}) {
+  requirePerm(actor, 'users.manage');
+  const args = []; const where = [];
+  if (q) { args.push(`%${String(q).slice(0, 80)}%`); where.push(`(u.email ILIKE $${args.length} OR u.full_name ILIKE $${args.length})`); }
+  if (role) { args.push(String(role)); where.push(`EXISTS (SELECT 1 FROM user_roles x WHERE x.user_id=u.id AND x.role_key=$${args.length})`); }
+  const lim = Math.min(Math.max(parseInt(limit, 10) || 100, 1), 500);
+  const { rows } = await query(`SELECT u.id, u.email, u.full_name, u.phone, u.lang, u.status, u.is_system, u.created_at,
+      COALESCE((SELECT array_agg(role_key ORDER BY role_key) FROM user_roles WHERE user_id=u.id), '{}') AS roles
+    FROM users u ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY u.created_at DESC LIMIT ${lim}`, args);
+  return { items: rows };
+}
+async function updateUser(actor, id, { full_name, status, roles, password } = {}) {
+  requirePerm(actor, 'users.manage');
+  if (status != null && !STATUSES.includes(status)) throw new HttpError(400, `status must be one of ${STATUSES.join(', ')}`, 'bad_request');
+  if (password != null && String(password).length < 10) throw new HttpError(400, 'password must be at least 10 characters', 'bad_request');
+  if (String(id) === String(actor.userId) && ((status && status !== 'active') || (roles && !roles.includes('super_admin') && actor.roles.includes('super_admin'))))
+    throw new HttpError(400, 'you cannot suspend yourself or remove your own super_admin role', 'bad_request');
+  return tx(async (db) => {
+    const before = (await db.query('SELECT id, email, full_name, status FROM users WHERE id=$1 FOR UPDATE', [id])).rows[0];
+    if (!before) throw new HttpError(404, 'user not found', 'not_found');
+    const beforeRoles = (await db.query('SELECT role_key FROM user_roles WHERE user_id=$1 ORDER BY role_key', [id])).rows.map(r => r.role_key);
+    const pw = password != null ? await hashPassword(String(password)) : null;
+    await db.query(`UPDATE users SET full_name=COALESCE($2, full_name), status=COALESCE($3, status), password_hash=COALESCE($4, password_hash), updated_at=now() WHERE id=$1`,
+      [id, full_name || null, status || null, pw]);
+    if (Array.isArray(roles)) {
+      const known = (await db.query('SELECT key FROM roles WHERE key = ANY($1)', [roles])).rows.map(r => r.key);
+      const bad = roles.filter(r => !known.includes(r));
+      if (bad.length) throw new HttpError(400, `unknown roles: ${bad.join(', ')}`, 'bad_request');
+      await db.query('DELETE FROM user_roles WHERE user_id=$1 AND NOT (role_key = ANY($2))', [id, roles]);
+      for (const r of roles) await db.query('INSERT INTO user_roles(user_id, role_key) VALUES ($1,$2) ON CONFLICT DO NOTHING', [id, r]);
+    }
+    if (status && status !== 'active') await db.query('DELETE FROM user_sessions WHERE user_id=$1', [id]);
+    if (pw) await db.query('DELETE FROM user_sessions WHERE user_id=$1 AND user_id<>$2', [id, actor.userId || 0]);
+    const afterRoles = (await db.query('SELECT role_key FROM user_roles WHERE user_id=$1 ORDER BY role_key', [id])).rows.map(r => r.role_key);
+    await audit(db, actor, 'user.update', { entityType: 'user', entityId: id,
+      before: { ...before, roles: beforeRoles }, after: { full_name, status, roles: afterRoles, password_changed: !!pw } });
+    return { id: before.id, roles: afterRoles };
+  });
+}
+async function listTokens(actor) {
+  requirePerm(actor, 'users.manage');
+  const { rows } = await query(`SELECT t.id, t.name, t.scopes, t.rate_per_min, t.last_used_at, t.expires_at, t.revoked_at, t.created_at, u.email AS user_email
+    FROM api_tokens t JOIN users u ON u.id=t.user_id ORDER BY t.created_at DESC LIMIT 200`);
+  return { items: rows };
+}
+async function revokeToken(actor, id) {
+  requirePerm(actor, 'users.manage');
+  return tx(async (db) => {
+    const { rows } = await db.query('UPDATE api_tokens SET revoked_at=now() WHERE id=$1 AND revoked_at IS NULL RETURNING id, name', [id]);
+    if (!rows[0]) throw new HttpError(404, 'token not found or already revoked', 'not_found');
+    await audit(db, actor, 'api_token.revoke', { entityType: 'api_token', entityId: id, after: { name: rows[0].name } });
+    return { ok: true };
+  });
+}
+
+module.exports = { createUser, createToken, ensureMcpTokenFromEnv, ensureHubAdminFromEnv, login, sessionUser, logout, SESSION_DAYS,
+  listRoles, listUsers, updateUser, listTokens, revokeToken, STATUSES };

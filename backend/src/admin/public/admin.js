@@ -1,0 +1,793 @@
+/* NX Business Hub — control panel at /admin (D-14, D-16).
+ * Vanilla JS, no build step (D-12). Every action calls /api/hub, which runs the
+ * same services, permissions, validation and audit as the MCP server. The DOM is
+ * built with createElement/textContent only: no user data is ever parsed as HTML. */
+(() => {
+  'use strict';
+  const $app = document.getElementById('app');
+  const S = { me: null, cache: {} };
+
+  // ---------------- helpers ----------------
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'value') el.value = v;
+      else if (k === 'checked') el.checked = !!v;
+      else el.setAttribute(k, v === true ? '' : String(v));
+    }
+    add(el, kids);
+    return el;
+  }
+  function add(el, kids) {
+    for (const k of kids.flat(Infinity)) {
+      if (k == null || k === false) continue;
+      el.appendChild(k instanceof Node ? k : document.createTextNode(String(k)));
+    }
+    return el;
+  }
+  const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
+  const clone = (v) => JSON.parse(JSON.stringify(v));
+  const fmtDate = (v) => (v ? new Date(v).toLocaleString('ar-SA-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+  const can = (p) => !!(S.me && S.me.permissions.includes(p));
+  const pathOf = (url) => { try { const u = new URL(url, location.origin); return u.pathname + u.search; } catch (_) { return url; } };
+
+  class ApiError extends Error { constructor(j, status) { super(j.error || 'Error'); this.code = j.code; this.details = j.details; this.status = status; } }
+  async function api(method, path, body) {
+    const r = await fetch('/api/hub' + path, {
+      method, credentials: 'same-origin',
+      headers: body !== undefined ? { 'content-type': 'application/json' } : {},
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    let j = {};
+    try { j = await r.json(); } catch (_) { j = { error: `HTTP ${r.status}` }; }
+    if (r.status === 401 && path !== '/auth/login') { S.me = null; renderLogin(); throw new ApiError(j, 401); }
+    if (!r.ok || j.ok === false) throw new ApiError(j, r.status);
+    return j;
+  }
+  let toastTimer;
+  function toast(msg, isErr) {
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    const t = h('div', { class: 'toast' + (isErr ? ' err' : ''), role: isErr ? 'alert' : 'status' }, msg);
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.remove(), isErr ? 9000 : 3500);
+  }
+  function errBox(e) {
+    const details = (e && e.details && (Array.isArray(e.details) ? e.details : e.details.critical_issues)) || [];
+    return h('div', { class: 'msg err', role: 'alert' }, h('strong', null, (e && e.message) || 'خطأ'),
+      details.length ? h('ul', { class: 'issues' }, details.slice(0, 20).map(d => h('li', null, String(d)))) : null);
+  }
+  // Run an action; show its error in `slot` (or a toast) and return its result.
+  async function act(fn, okMsg, slot) {
+    if (slot) clear(slot);
+    try { const r = await fn(); if (okMsg) toast(okMsg); return r; } catch (e) {
+      if (e.status === 401) return null;
+      if (slot) slot.appendChild(errBox(e)); else toast(e.message, true);
+      return null;
+    }
+  }
+  const T = {
+    status: { draft: 'مسودة', scheduled: 'مجدولة', published: 'منشورة', archived: 'مؤرشفة', expired: 'منتهية',
+      approved: 'معتمد', needs_confirmation: 'بانتظار التأكيد', retired: 'متقاعد', active: 'نشط', suspended: 'موقوف',
+      pending_approval: 'بانتظار الموافقة', pending_verification: 'بانتظار التحقق', rejected: 'مرفوض', closed: 'مغلق',
+      ready: 'جاهزة للنشر', blocked: 'محجوبة', needs_editorial_review: 'تحتاج مراجعة تحريرية', below_threshold: 'أقل من الحد المطلوب' },
+    visibility: { public: 'عامة (تظهر في الـ Hub)', unlisted: 'غير مدرجة (بالرابط فقط)' },
+    lang: { ar: 'العربية', en: 'English' },
+    expiry: { unlist_and_notice: 'إخفاء وإظهار تنبيه انتهاء', redirect: 'تحويل لرابط آخر', archive: 'أرشفة (410)' },
+  };
+  const badge = (s) => h('span', { class: 'badge ' + s }, T.status[s] || s);
+  const LABELS = {
+    headline: 'العنوان الرئيسي', subheadline: 'العنوان الفرعي', heading: 'العنوان', subheading: 'العنوان الفرعي', eyebrow: 'نص تمهيدي',
+    title: 'العنوان', text: 'النص', body: 'المحتوى', items: 'العناصر', label: 'النص الظاهر', href: 'الرابط / الهدف', action: 'نوع الإجراء',
+    message: 'الرسالة', goal: 'هدف التحويل', style: 'النمط', image: 'الصورة', src: 'رابط الملف', alt: 'النص البديل', width: 'العرض', height: 'الارتفاع',
+    primary_cta: 'زر الإجراء الرئيسي', secondary_cta: 'زر الإجراء الثانوي', video: 'الفيديو', poster: 'صورة الغلاف', icon: 'أيقونة',
+    q: 'السؤال', a: 'الإجابة', source: 'مفتاح من قاعدة المعرفة', description: 'الوصف', summary: 'الملخص', note: 'ملاحظة', caption: 'تعليق',
+    before: 'قبل', after: 'بعد', steps: 'الخطوات', columns: 'الأعمدة', rows: 'الصفوف', points: 'النقاط', price: 'السعر', features: 'المزايا',
+    art_direction: 'الاتجاه الفني', color_scheme: 'نظام الألوان', accent: 'لون التمييز', typography: 'الخطوط', density: 'الكثافة', corners: 'الزوايا',
+    navigation: 'التنقل', header_cta: 'زر الترويسة', sticky_mobile_cta: 'زر ثابت للجوال', animation: 'الحركة',
+    objective: 'هدف الحملة', icp: 'العميل المثالي', persona: 'الشخصية', industry: 'القطاع', pain_points: 'نقاط الألم', desired_outcomes: 'النتائج المرغوبة',
+    awareness_level: 'مستوى الوعي', funnel_stage: 'مرحلة القمع', objections: 'الاعتراضات', value_proposition: 'القيمة المقدمة', offer: 'العرض',
+    primary_conversion_goal: 'هدف التحويل الأساسي', traffic_source: 'مصدر الزيارات', copy_framework: 'إطار الكتابة', differentiators: 'عوامل التميز',
+    primary_keyword: 'الكلمة المفتاحية الأساسية', secondary_keywords: 'كلمات ثانوية', search_intent: 'نية البحث', breadcrumb_label: 'اسم المسار',
+    og_title: 'عنوان المشاركة', og_description: 'وصف المشاركة', image_alt: 'النص البديل للصورة', x_card: 'بطاقة X',
+    cover: 'صورة الغلاف', cover_alt: 'النص البديل للغلاف', cta_label: 'نص زر البطاقة', campaign_type_label: 'نوع الحملة (ظاهر)',
+    primary_goal: 'الهدف الأساسي', secondary_goal: 'الهدف الثانوي', enabled: 'مفعّل', terms: 'الشروط', marketing_notes: 'ملاحظات للمسوقين',
+    eligible_from: 'مؤهل من', eligible_until: 'مؤهل حتى', quote: 'الاقتباس', author: 'القائل', role: 'المنصب', company: 'الشركة',
+    value: 'القيمة', as_of: 'تاريخ/مصدر الرقم', name: 'الاسم', logo: 'الشعار', client: 'العميل', link: 'الرابط', issuer: 'الجهة المانحة',
+    plan: 'الباقة', currency: 'العملة', period: 'المدة', permission: 'إذن النشر',
+  };
+  const labelOf = (k) => (LABELS[k] ? `${LABELS[k]} (${k})` : k);
+
+  // ---------------- schema-driven form (JSON-schema subset used by the Hub) ----------------
+  // get() returns the current value, set(v) stores it (undefined = remove).
+  function field(schema, key, get, set, required) {
+    schema = schema || {};
+    const type = Array.isArray(schema.type) ? (schema.type.includes('string') ? 'string' : schema.type[0]) : schema.type;
+    const hint = schema.description ? h('small', null, schema.description) : null;
+    const title = labelOf(key) + (required ? ' *' : '');
+    if (schema.enum) {
+      const sel = h('select', { onchange: () => set(sel.value === '' ? undefined : sel.value) },
+        h('option', { value: '' }, '—'), schema.enum.map(v => h('option', { value: v }, String(v))));
+      sel.value = get() == null ? '' : String(get());
+      return h('label', { class: 'f' }, h('span', null, title), sel, hint);
+    }
+    if (type === 'boolean') {
+      const cb = h('input', { type: 'checkbox', checked: !!get(), onchange: () => set(cb.checked) });
+      return h('label', { class: 'check' }, cb, h('span', null, title));
+    }
+    if (type === 'integer' || type === 'number') {
+      const inp = h('input', { type: 'number', value: get() == null ? '' : get(), min: schema.minimum, max: schema.maximum,
+        oninput: () => set(inp.value === '' ? undefined : (type === 'integer' ? parseInt(inp.value, 10) : Number(inp.value))) });
+      return h('label', { class: 'f' }, h('span', null, title), inp, hint);
+    }
+    if (type === 'string' || (!type && !schema.properties && !schema.items)) {
+      if (!type && schema.type === undefined && !schema.maxLength && !schema.format) return jsonField(key, get, set, hint, title);
+      const ltr = ['link', 'https', 'media', 'email', 'phone', 'slug', 'date_time'].includes(schema.format);
+      if (schema.format === 'date_time') {
+        const inp = h('input', { type: 'datetime-local', value: toLocalInput(get()), onchange: () => set(inp.value ? new Date(inp.value).toISOString() : undefined) });
+        return h('label', { class: 'f' }, h('span', null, title), inp, hint);
+      }
+      const long = (schema.maxLength || 0) > 160;
+      const inp = long
+        ? h('textarea', { maxlength: schema.maxLength, oninput: () => set(inp.value === '' ? undefined : inp.value) })
+        : h('input', { type: 'text', class: ltr ? 'ltr' : null, maxlength: schema.maxLength, oninput: () => set(inp.value === '' ? undefined : inp.value) });
+      inp.value = get() == null ? '' : String(get());
+      return h('label', { class: 'f' }, h('span', null, title), inp,
+        schema.maxLength ? h('small', null, `${schema.description ? schema.description + ' · ' : ''}حتى ${schema.maxLength} حرف`) : hint);
+    }
+    if (type === 'object' && schema.properties) {
+      const req = new Set(schema.required || []);
+      const obj = () => { const v = get(); return v && typeof v === 'object' ? v : {}; };
+      const fs = h('fieldset', null, h('legend', null, title));
+      if (schema.description) fs.appendChild(h('small', { class: 'muted' }, schema.description));
+      for (const [k, sub] of Object.entries(schema.properties)) {
+        fs.appendChild(field(sub, k, () => obj()[k], (v) => {
+          const o = { ...obj() };
+          if (v === undefined || (typeof v === 'object' && v && !Array.isArray(v) && !Object.keys(v).length)) delete o[k]; else o[k] = v;
+          set(Object.keys(o).length ? o : undefined);
+        }, req.has(k)));
+      }
+      return fs;
+    }
+    if (type === 'array') {
+      const box = h('fieldset', null, h('legend', null, title + (schema.maxItems ? ` (حتى ${schema.maxItems})` : '')));
+      const list = h('div');
+      const arr = () => (Array.isArray(get()) ? get() : []);
+      const draw = () => {
+        clear(list);
+        arr().forEach((_, i) => {
+          const tools = h('div', { class: 'row' }, h('strong', { class: 'small' }, `#${i + 1}`), h('span', { class: 'spacer' }),
+            h('button', { type: 'button', class: 'btn sm', 'aria-label': 'تحريك لأعلى', onclick: () => move(i, -1) }, '↑'),
+            h('button', { type: 'button', class: 'btn sm', 'aria-label': 'تحريك لأسفل', onclick: () => move(i, 1) }, '↓'),
+            h('button', { type: 'button', class: 'btn sm danger', onclick: () => { const a = arr().slice(); a.splice(i, 1); set(a.length ? a : undefined); draw(); } }, 'حذف'));
+          list.appendChild(h('div', { class: 'arr-item' }, tools, field(schema.items, `${key}[${i + 1}]`, () => arr()[i], (v) => { const a = arr().slice(); a[i] = v; set(a); })));
+        });
+      };
+      const move = (i, d) => { const a = arr().slice(); const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; set(a); draw(); };
+      const itemType = schema.items && (Array.isArray(schema.items.type) ? schema.items.type[0] : schema.items.type);
+      box.append(list, h('button', { type: 'button', class: 'btn sm', onclick: () => {
+        if (schema.maxItems && arr().length >= schema.maxItems) return toast('وصلت للحد الأعلى', true);
+        set([...arr(), itemType === 'object' ? {} : itemType === 'integer' || itemType === 'number' ? 0 : '']); draw();
+      } }, '+ إضافة عنصر'));
+      draw();
+      return box;
+    }
+    return jsonField(key, get, set, hint, title);
+  }
+  function jsonField(key, get, set, hint, title) {
+    const ta = h('textarea', { class: 'code' });
+    ta.value = get() === undefined ? '' : JSON.stringify(get(), null, 2);
+    const err = h('small', { class: 'muted' });
+    ta.addEventListener('input', () => {
+      if (!ta.value.trim()) { set(undefined); err.textContent = ''; return; }
+      try { set(JSON.parse(ta.value)); err.textContent = ''; } catch (_) { err.textContent = 'JSON غير صالح'; }
+    });
+    return h('label', { class: 'f' }, h('span', null, title || key), ta, err, hint);
+  }
+  function toLocalInput(v) {
+    if (!v) return '';
+    const d = new Date(v); if (isNaN(d)) return '';
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  async function cached(key, path) { if (!S.cache[key]) S.cache[key] = await api('GET', path); return S.cache[key]; }
+
+  // ---------------- shell & routing ----------------
+  const NAV = [
+    ['الرئيسية', [['#/', 'نظرة عامة', null]]],
+    ['صفحات الهبوط', [['#/pages', 'صفحات الهبوط', 'landing.read'], ['#/hub', 'صفحة /landing والتصنيفات', 'landing.read'], ['#/knowledge', 'قاعدة المعرفة', 'knowledge.read'], ['#/media', 'مكتبة الوسائط', 'landing.read']]],
+    ['قريباً (حسب الخطة)', [['', 'الحملات وروابط التتبع (M3)', 'x'], ['', 'النماذج والعملاء المحتملون (M4)', 'x'], ['', 'المسوقون بالعمولة (M5)', 'x'], ['', 'المدفوعات والعمولات (M6)', 'x'], ['', 'التحليلات (M7)', 'x']]],
+    ['الإدارة', [['#/users', 'المستخدمون والأدوار', 'users.manage'], ['#/tokens', 'مفاتيح MCP والـ API', 'users.manage'], ['#/settings', 'الإعدادات', 'settings.manage'], ['#/audit', 'سجل التدقيق', 'audit.read']]],
+  ];
+  function shell(title, actions, ...content) {
+    const cur = location.hash.split('?')[0] || '#/';
+    const nav = h('nav', { 'aria-label': 'القائمة' });
+    for (const [group, links] of NAV) {
+      const items = links.filter(([, , p]) => p === 'x' || !p || can(p));
+      if (!items.length) continue;
+      nav.appendChild(h('div', { class: 'group' }, group));
+      for (const [href, label, p] of items) {
+        if (p === 'x') { nav.appendChild(h('a', { class: 'soon', 'aria-disabled': 'true' }, label)); continue; }
+        const on = href === '#/' ? cur === '#/' || cur === '#' : cur.startsWith(href);
+        nav.appendChild(h('a', { href, class: on ? 'on' : null, 'aria-current': on ? 'page' : null }, label));
+      }
+    }
+    const side = h('aside', { class: 'side' },
+      h('div', { class: 'brand' }, h('img', { src: '/assets/images/logo.png', alt: 'NX' }), 'لوحة التحكم'), nav,
+      h('div', { class: 'me' }, S.me.email, h('br'), h('button', { class: 'btn sm', type: 'button', onclick: logout }, 'تسجيل الخروج')));
+    const main = h('main', { class: 'main' }, h('div', { class: 'top' }, h('h1', null, title), h('div', { class: 'row' }, actions || [])), content);
+    clear($app).appendChild(h('div', { class: 'layout' }, side, main));
+    document.title = `${title} · لوحة تحكم NX`;
+    return main;
+  }
+  async function logout() { await act(() => api('POST', '/auth/logout')); S.me = null; S.cache = {}; renderLogin(); }
+
+  function renderLogin() {
+    const err = h('div');
+    const email = h('input', { type: 'email', autocomplete: 'username', required: true, class: 'ltr' });
+    const pw = h('input', { type: 'password', autocomplete: 'current-password', required: true });
+    const form = h('form', { class: 'login', onsubmit: async (e) => {
+      e.preventDefault();
+      const r = await act(() => api('POST', '/auth/login', { email: email.value, password: pw.value }), null, err);
+      if (r) { S.me = r.user; route(); }
+    } }, h('img', { src: '/assets/images/logo.png', alt: 'NX Solutions' }), h('h1', null, 'تسجيل الدخول'), err,
+      h('label', { class: 'f' }, h('span', null, 'البريد الإلكتروني'), email),
+      h('label', { class: 'f' }, h('span', null, 'كلمة المرور'), pw),
+      h('button', { class: 'btn primary', type: 'submit' }, 'دخول'));
+    clear($app).appendChild(form);
+    document.title = 'تسجيل الدخول · لوحة تحكم NX';
+    email.focus();
+  }
+
+  const ROUTES = [
+    [/^#\/?$/, viewOverview], [/^#\/pages$/, viewPages], [/^#\/pages\/(\d+)$/, viewPage], [/^#\/hub$/, viewHub],
+    [/^#\/knowledge$/, viewKnowledge], [/^#\/media$/, viewMedia], [/^#\/users$/, viewUsers], [/^#\/tokens$/, viewTokens],
+    [/^#\/settings$/, viewSettings], [/^#\/audit$/, viewAudit],
+  ];
+  async function route() {
+    if (!S.me) {
+      try { S.me = (await api('GET', '/auth/me')).user; } catch (_) { return; }
+    }
+    const hash = (location.hash || '#/').split('?')[0];
+    for (const [re, fn] of ROUTES) {
+      const m = re.exec(hash);
+      if (m) { try { await fn(...m.slice(1)); } catch (e) { if (e.status !== 401) shell('خطأ', null, errBox(e)); } return; }
+    }
+    location.hash = '#/';
+  }
+  window.addEventListener('hashchange', () => { if (!confirmLeave()) return; route(); });
+  let dirtyCheck = null;
+  function confirmLeave() { return !dirtyCheck || !dirtyCheck() || window.confirm('لديك تعديلات غير محفوظة. المتابعة بدون حفظ؟'); }
+  window.addEventListener('beforeunload', (e) => { if (dirtyCheck && dirtyCheck()) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------------- views ----------------
+  async function viewOverview() {
+    dirtyCheck = null;
+    const o = await api('GET', '/overview');
+    const main = shell('نظرة عامة', can('landing.write') ? [h('a', { class: 'btn primary', href: '#/pages?new=1' }, '+ صفحة هبوط جديدة')] : null);
+    if (o.pages) {
+      const by = Object.fromEntries(o.pages.map(r => [r.status, r.n]));
+      main.appendChild(h('div', { class: 'grid' }, ['published', 'draft', 'scheduled', 'expired', 'archived'].map(s =>
+        h('a', { class: 'card', href: `#/pages?status=${s}`, style: null }, h('div', { class: 'muted small' }, T.status[s]), h('div', { class: 'stat' }, by[s] || 0)))));
+    }
+    if (o.knowledge_pending != null) main.appendChild(h('div', { class: 'card' }, h('strong', null, 'قاعدة المعرفة: '),
+      `${o.knowledge_pending} عنصر بانتظار التأكيد. `, h('a', { href: '#/knowledge' }, 'راجعها'),
+      h('div', { class: 'small muted' }, 'الشهادات والأرقام والأسعار لا تظهر في أي صفحة قبل اعتمادها.')));
+    if (o.recent_pages) {
+      main.appendChild(h('h2', null, 'آخر الصفحات'));
+      main.appendChild(pagesTable(o.recent_pages.map(p => ({ ...p, title: p.internal_name }))));
+    }
+    if (o.recent_activity) {
+      main.appendChild(h('h2', null, 'آخر النشاطات'));
+      main.appendChild(auditTable(o.recent_activity));
+    }
+  }
+
+  function pagesTable(items) {
+    return h('table', null, h('thead', null, h('tr', null, ['الصفحة', 'الرابط', 'اللغة', 'الحالة', 'آخر تعديل'].map(t => h('th', null, t)))),
+      h('tbody', null, items.length ? items.map(p => h('tr', null,
+        h('td', null, h('a', { href: `#/pages/${p.id}` }, p.title || p.internal_name || p.slug), p.page_type ? h('div', { class: 'small muted' }, p.page_type) : null),
+        h('td', { class: 'mono' }, `/landing/${p.slug}/`),
+        h('td', null, T.lang[p.lang] || p.lang),
+        h('td', null, badge(p.status), p.visibility === 'unlisted' ? h('div', { class: 'small muted' }, 'غير مدرجة') : null,
+          p.has_unpublished_changes ? h('div', { class: 'small muted' }, 'تعديلات غير منشورة') : null),
+        h('td', { class: 'small' }, fmtDate(p.updated_at)))) : h('tr', null, h('td', { colspan: 5, class: 'muted' }, 'لا توجد صفحات.'))));
+  }
+
+  async function viewPages() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const meta = await cached('components', '/landing/components');
+    const f = { status: qs.get('status') || '', lang: qs.get('lang') || '', q: qs.get('q') || '' };
+    const list = await api('GET', '/landing/pages?' + new URLSearchParams({ ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)), limit: 100 }));
+    const main = shell('صفحات الهبوط', can('landing.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: () => newPageDialog(meta) }, '+ صفحة جديدة')] : null);
+    const status = h('select', null, h('option', { value: '' }, 'كل الحالات'), Object.keys(T.status).slice(0, 5).map(s => h('option', { value: s }, T.status[s])));
+    const lang = h('select', null, h('option', { value: '' }, 'كل اللغات'), h('option', { value: 'ar' }, 'العربية'), h('option', { value: 'en' }, 'English'));
+    const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو الرابط أو المحتوى', value: f.q });
+    status.value = f.status; lang.value = f.lang;
+    main.appendChild(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); location.hash = '#/pages?' + new URLSearchParams(Object.entries({ status: status.value, lang: lang.value, q: q.value }).filter(([, v]) => v)); } },
+      q, status, lang, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
+    main.appendChild(h('p', { class: 'small muted' }, `${list.total} صفحة`));
+    main.appendChild(pagesTable(list.items));
+    if (qs.get('new') && can('landing.write')) newPageDialog(meta);
+  }
+
+  function dialog(title, body, onOk, okLabel) {
+    const err = h('div');
+    const dlg = h('dialog', null, h('form', { method: 'dialog', onsubmit: async (e) => {
+      e.preventDefault();
+      const r = await act(() => onOk(), null, err);
+      if (r !== null && r !== undefined) dlg.close();
+    } }, h('h2', null, title), err, body, h('div', { class: 'row end' },
+      h('button', { class: 'btn', type: 'button', onclick: () => dlg.close() }, 'إلغاء'), h('button', { class: 'btn primary', type: 'submit' }, okLabel || 'حفظ'))));
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.appendChild(dlg); dlg.showModal();
+    return dlg;
+  }
+  function newPageDialog(meta) {
+    const name = h('input', { type: 'text', required: true, maxlength: 160 });
+    const slug = h('input', { type: 'text', required: true, class: 'ltr', pattern: '[a-z0-9]+(-[a-z0-9]+)*', placeholder: 'logistics-management-system' });
+    const lang = h('select', null, h('option', { value: 'ar' }, 'العربية'), h('option', { value: 'en' }, 'English'));
+    const type = h('select', null, meta.page_types.map(t => h('option', { value: t }, t)));
+    dialog('صفحة هبوط جديدة', [
+      h('label', { class: 'f' }, h('span', null, 'اسم داخلي'), name),
+      h('label', { class: 'f' }, h('span', null, 'الرابط (slug)'), slug, h('small', null, 'بالإنجليزية وبشرطات، يظهر في nx.sa/landing/…')),
+      h('label', { class: 'f' }, h('span', null, 'اللغة'), lang),
+      h('label', { class: 'f' }, h('span', null, 'نوع الصفحة'), type),
+    ], async () => {
+      const p = await api('POST', '/landing/pages', { internal_name: name.value, slug: slug.value, lang: lang.value, page_type: type.value });
+      toast('أُنشئت المسودة');
+      location.hash = `#/pages/${p.id}`;
+      return p;
+    }, 'إنشاء');
+  }
+
+  // ---------- page editor ----------
+  async function viewPage(id) {
+    const [meta, docSchema, hubData] = await Promise.all([cached('components', '/landing/components'), cached('docSchema', '/landing/components/doc'), api('GET', '/landing/hub')]);
+    let page = await api('GET', `/landing/pages/${id}`);
+    let doc = clone(page.doc);
+    let saved = JSON.stringify(doc);
+    const isDirty = () => JSON.stringify(doc) !== saved;
+    dirtyCheck = isDirty;
+    let tab = sessionStorage.getItem('nx_tab') || 'sections';
+    let selected = (doc.sections[0] || {}).id || null;
+    let previewOn = true;
+    const msg = h('div');
+    const body = h('div');
+    const frame = h('iframe', { title: 'معاينة', loading: 'lazy' });
+    const previewBox = h('div', { class: 'preview' });
+
+    const header = () => [
+      badge(page.status), h('span', { class: 'small muted' }, `الإصدار ${page.version}`),
+      page.status === 'published' || page.status === 'expired' ? h('a', { class: 'btn', href: pathOf(page.url), target: '_blank', rel: 'noopener' }, 'فتح الصفحة المنشورة') : null,
+      h('button', { class: 'btn', type: 'button', onclick: () => { previewOn = !previewOn; draw(); } }, previewOn ? 'إخفاء المعاينة' : 'إظهار المعاينة'),
+      can('landing.write') ? h('button', { class: 'btn primary', type: 'button', onclick: save }, 'حفظ') : null,
+    ];
+    const main = shell(page.internal_name, header());
+    const topActions = main.querySelector('.top .row');
+    const editor = h('div', { class: 'editor' }, h('div', null, msg, h('div', { class: 'tabs', role: 'tablist' }), body), previewBox);
+    main.appendChild(editor);
+
+    async function refreshPreview() {
+      if (!previewOn) return;
+      const r = await act(() => api('POST', `/landing/pages/${id}/preview`, { hours: 2 }));
+      if (r) frame.src = pathOf(r.preview_url);
+    }
+    async function save() {
+      const r = await act(() => api('PATCH', `/landing/pages/${id}`, { expected_version: page.version, doc }), 'حُفظت التعديلات', msg);
+      if (r) { page = r; doc = clone(r.doc); saved = JSON.stringify(doc); draw(); refreshPreview(); }
+      return r;
+    }
+    async function saveSettings(settings) {
+      const r = await act(() => api('PATCH', `/landing/pages/${id}`, { expected_version: page.version, settings }), 'حُفظت الإعدادات', msg);
+      if (r) { page = r; if (!isDirty()) { doc = clone(r.doc); saved = JSON.stringify(doc); } draw(); }
+    }
+    const reload = async () => { page = await api('GET', `/landing/pages/${id}`); doc = clone(page.doc); saved = JSON.stringify(doc); draw(); refreshPreview(); };
+
+    const TABS = [['sections', 'الأقسام'], ['design', 'التصميم'], ['strategy', 'الاستراتيجية'], ['seo', 'SEO'], ['social', 'المشاركة'],
+      ['card', 'بطاقة /landing'], ['conversion', 'التحويل والملخص'], ['settings', 'الإعدادات'], ['quality', 'الجودة والنشر'], ['revisions', 'المراجعات']];
+    function draw() {
+      clear(topActions); add(topActions, header());
+      main.querySelector('h1').textContent = page.internal_name;
+      const tabs = editor.querySelector('.tabs'); clear(tabs);
+      for (const [k, label] of TABS) tabs.appendChild(h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === tab), class: k === tab ? 'on' : null, onclick: () => { tab = k; sessionStorage.setItem('nx_tab', k); draw(); } }, label));
+      editor.className = 'editor' + (previewOn ? '' : ' nopreview');
+      clear(previewBox);
+      if (previewOn) {
+        const mob = h('button', { class: 'btn sm', type: 'button', onclick: () => previewBox.classList.toggle('mobile') }, 'جوال / سطح مكتب');
+        add(previewBox, [h('div', { class: 'bar' }, h('strong', null, 'معاينة المسودة'), h('span', { class: 'spacer' }), isDirty() ? h('span', { class: 'small muted' }, 'احفظ لتحديث المعاينة') : null, mob,
+          h('button', { class: 'btn sm', type: 'button', onclick: refreshPreview }, 'تحديث')), frame]);
+      }
+      clear(body);
+      ({ sections: tabSections, settings: tabSettings, quality: tabQuality, revisions: tabRevisions })[tab]
+        ? ({ sections: tabSections, settings: tabSettings, quality: tabQuality, revisions: tabRevisions })[tab]()
+        : tabBlock(tab);
+    }
+
+    function tabBlock(key) {
+      if (key === 'conversion') {
+        body.appendChild(field(docSchema.schema.properties.summary, 'summary', () => doc.summary, (v) => { doc.summary = v; }));
+        body.appendChild(field(docSchema.schema.properties.conversion, 'conversion', () => doc.conversion, (v) => { doc.conversion = v || {}; }));
+        body.appendChild(field(docSchema.schema.properties.affiliate, 'affiliate', () => doc.affiliate, (v) => { doc.affiliate = v || {}; }));
+      } else {
+        body.appendChild(field(docSchema.schema.properties[key], key, () => doc[key], (v) => { doc[key] = v || {}; }));
+      }
+      body.appendChild(h('div', { class: 'row end' }, h('button', { class: 'btn primary', type: 'button', onclick: save }, 'حفظ')));
+    }
+
+    function tabSections() {
+      const secs = doc.sections;
+      const listBox = h('div', { class: 'sections' });
+      const edit = h('div');
+      const comp = (t) => meta.components.find(c => c.type === t) || {};
+      const move = (i, d) => { const j = i + d; if (j < 0 || j >= secs.length) return; [secs[i], secs[j]] = [secs[j], secs[i]]; draw(); };
+      secs.forEach((s, i) => listBox.appendChild(h('div', { class: 'sec' + (s.id === selected ? ' on' : ''), tabindex: 0, role: 'button',
+        onclick: () => { selected = s.id; draw(); }, onkeydown: (e) => { if (e.key === 'Enter') { selected = s.id; draw(); } } },
+        h('span', { class: 't' }, s.type), h('span', { class: 'id' }, `#${s.id}`), s.variant ? h('span', { class: 'badge' }, s.variant) : null, h('span', { class: 'spacer' }),
+        h('button', { class: 'btn sm', type: 'button', 'aria-label': 'لأعلى', onclick: (e) => { e.stopPropagation(); move(i, -1); } }, '↑'),
+        h('button', { class: 'btn sm', type: 'button', 'aria-label': 'لأسفل', onclick: (e) => { e.stopPropagation(); move(i, 1); } }, '↓'),
+        h('button', { class: 'btn sm danger', type: 'button', onclick: (e) => { e.stopPropagation(); if (confirm(`حذف القسم ${s.id}؟`)) { secs.splice(i, 1); if (selected === s.id) selected = (secs[0] || {}).id; draw(); } } }, 'حذف'))));
+      if (!secs.length) listBox.appendChild(h('p', { class: 'muted' }, 'لا توجد أقسام بعد. أضف أول قسم (عادة hero).'));
+      const typeSel = h('select', null, ['attention', 'persuasion', 'trust', 'conversion', 'content'].map(cat =>
+        h('optgroup', { label: cat }, meta.components.filter(c => c.category === cat).map(c => h('option', { value: c.type }, `${c.type}`)))));
+      const typeHint = h('small');
+      const showHint = () => { typeHint.textContent = comp(typeSel.value).description || ''; };
+      typeSel.addEventListener('change', showHint); showHint();
+      const addBox = h('div', { class: 'card' }, h('h3', null, 'إضافة قسم'), h('div', { class: 'row' }, typeSel,
+        h('button', { class: 'btn', type: 'button', onclick: () => {
+          const t = typeSel.value; let n = 1; while (secs.some(s => s.id === `${t.replace(/_/g, '-')}-${n}`)) n++;
+          const s = { id: `${t.replace(/_/g, '-')}-${n}`, type: t, props: {} };
+          const c = comp(t); if (c.variants && c.variants.length) s.variant = c.variants[0];
+          const at = secs.findIndex(x => x.id === selected);
+          secs.splice(at >= 0 ? at + 1 : secs.length, 0, s); selected = s.id; draw();
+        } }, '+ إضافة بعد القسم المحدد')), typeHint);
+      body.append(listBox, addBox, edit);
+      const s = secs.find(x => x.id === selected);
+      if (s) sectionEditor(s, edit, comp(s.type));
+      body.appendChild(h('div', { class: 'row end' }, h('button', { class: 'btn primary', type: 'button', onclick: save }, 'حفظ')));
+    }
+    async function sectionEditor(s, box, c) {
+      const schema = await cached('comp:' + s.type, `/landing/components/${encodeURIComponent(s.type)}`);
+      const sectionSchema = await cached('compSection', '/landing/components/section');
+      const card = h('div', { class: 'card' }, h('h3', null, `تحرير القسم #${s.id} (${s.type})`), c.description ? h('p', { class: 'small muted' }, c.description) : null);
+      const variant = h('select', { onchange: () => { s.variant = variant.value || undefined; } }, h('option', { value: '' }, '—'), (schema.variants || []).map(v => h('option', { value: v }, v)));
+      variant.value = s.variant || '';
+      const purpose = h('select', { onchange: () => { s.purpose = purpose.value || undefined; } }, h('option', { value: '' }, '—'), meta.purposes.map(v => h('option', { value: v }, v)));
+      purpose.value = s.purpose || '';
+      card.append(h('div', { class: 'row' },
+        h('label', { class: 'f' }, h('span', null, 'التصميم (variant)'), variant),
+        h('label', { class: 'f' }, h('span', null, 'وظيفته في رحلة العميل (purpose)'), purpose)));
+      let raw = false;
+      const propsBox = h('div');
+      const drawProps = () => {
+        clear(propsBox);
+        propsBox.appendChild(raw
+          ? jsonField('props', () => s.props, (v) => { s.props = v || {}; }, null, 'المحتوى (JSON)')
+          : field(schema.props_schema, 'props', () => s.props, (v) => { s.props = v || {}; }));
+      };
+      card.append(h('div', { class: 'row end' }, h('button', { class: 'btn sm', type: 'button', onclick: () => { raw = !raw; drawProps(); } }, 'تبديل: نموذج / JSON')), propsBox);
+      if (sectionSchema.schema.properties.style) card.appendChild(field(sectionSchema.schema.properties.style, 'style', () => s.style, (v) => { s.style = v; }));
+      drawProps();
+      box.appendChild(card);
+    }
+
+    function tabSettings() {
+      const st = { internal_name: page.internal_name, slug: page.slug, page_type: page.page_type, visibility: page.visibility, indexable: page.indexable,
+        priority: page.priority, expires_at: page.expires_at, expiry_behavior: page.expiry_behavior };
+      const cats = hubData.categories || [];
+      const curCat = cats.find(c => Number(c.id) === page.category_id);
+      st.category = curCat ? curCat.slug : null;
+      const S2 = {
+        type: 'object', properties: {
+          internal_name: { type: 'string', maxLength: 160, description: 'لا يظهر للزوار.' },
+          slug: { type: 'string', format: 'slug', maxLength: 80, description: 'تغيير الرابط لصفحة منشورة يحفظ تحويلاً 301 من الرابط القديم.' },
+          page_type: { type: 'string', enum: meta.page_types },
+          visibility: { type: 'string', enum: ['public', 'unlisted'], description: 'public تظهر كبطاقة في /landing، unlisted بالرابط فقط.' },
+          indexable: { type: 'boolean' },
+          priority: { type: 'integer', description: 'ترتيب أعلى في /landing.' },
+          category: { type: 'string', enum: cats.map(c => c.slug) },
+          expires_at: { type: 'string', format: 'date_time', description: 'مطلوب لأي عد تنازلي أو عرض محدود.' },
+          expiry_behavior: { type: 'string', enum: Object.keys(T.expiry), description: Object.entries(T.expiry).map(([k, v]) => `${k}: ${v}`).join(' · ') },
+          expiry_redirect: { type: 'string', maxLength: 300, description: 'مسار داخل الموقع عند اختيار redirect.' },
+        },
+      };
+      body.appendChild(h('div', { class: 'card small' }, h('div', null, 'الرابط: ', h('span', { class: 'mono' }, page.url)), h('div', null, 'اللغة: ', T.lang[page.lang])));
+      body.appendChild(field(S2, 'settings', () => st, (v) => { Object.keys(st).forEach(k => delete st[k]); Object.assign(st, v || {}); }));
+      body.appendChild(h('div', { class: 'row end' }, h('button', { class: 'btn primary', type: 'button', onclick: () => {
+        const out = {};
+        for (const k of Object.keys(S2.properties)) {
+          const was = k === 'category' ? (curCat ? curCat.slug : null) : page[k];
+          const now = st[k] === undefined ? null : st[k];
+          if (JSON.stringify(was ?? null) !== JSON.stringify(now)) out[k] = now;
+        }
+        if (!Object.keys(out).length) return toast('لا تغييرات');
+        saveSettings(out);
+      } }, 'حفظ الإعدادات')));
+    }
+
+    async function tabQuality() {
+      const box = h('div'); body.appendChild(box);
+      if (isDirty()) box.appendChild(h('div', { class: 'msg info' }, 'لديك تعديلات غير محفوظة. التقييم والنشر يعملان على آخر نسخة محفوظة.'));
+      const q = await act(() => api('GET', `/landing/pages/${id}/quality`), null, box);
+      if (!q) return;
+      box.appendChild(h('div', { class: 'card' }, h('div', { class: 'row' }, h('strong', null, 'جاهزية النشر: '), badge(q.publishing_readiness),
+        h('span', { class: 'spacer' }), h('span', null, 'التقييم التحريري: ', h('strong', null, q.overall_quality_score == null ? '—' : `${q.overall_quality_score} / 100`), ` (الهدف ${q.threshold})`)),
+        q.critical_issues.length ? [h('h3', null, 'مشاكل تمنع النشر'), h('ul', { class: 'issues' }, q.critical_issues.map(i => h('li', null, i)))] : h('p', { class: 'small' }, `لا مشاكل حرجة. ${q.validation_results.passed_count} فحص ناجح.`),
+        q.improvement_opportunities.length ? [h('h3', null, 'فرص تحسين'), h('ul', { class: 'issues' }, q.improvement_opportunities.map(i => h('li', null, i)))] : null,
+        h('p', { class: 'small muted' }, 'التقييم مؤشر جودة داخلي وليس ضماناً لنسبة التحويل.')));
+
+      if (can('landing.write')) {
+        const scores = {}; const cats = q.category_max;
+        const names = { offer: 'العرض', hook: 'الافتتاحية', audience: 'ملاءمة الجمهور', content: 'المحتوى', design: 'التصميم', cta: 'الدعوة للإجراء', trust: 'الثقة', seo: 'SEO', performance: 'الأداء' };
+        const grid = h('div', { class: 'scores' }, Object.entries(cats).map(([k, max]) => {
+          const inp = h('input', { type: 'number', min: 0, max, required: true, value: q.category_scores ? q.category_scores[k] : '', oninput: () => { scores[k] = parseInt(inp.value, 10); } });
+          if (q.category_scores) scores[k] = q.category_scores[k];
+          return h('label', { class: 'f' }, h('span', null, `${names[k] || k} (من ${max})`), inp);
+        }));
+        const improvements = h('textarea', { placeholder: 'سطر لكل ملاحظة' });
+        const rev = h('div');
+        box.appendChild(h('form', { class: 'card', onsubmit: async (e) => {
+          e.preventDefault();
+          const r = await act(() => api('POST', `/landing/pages/${id}/quality-review`, { scores, improvements: improvements.value.split('\n').map(s => s.trim()).filter(Boolean) }), 'سُجّل التقييم', rev);
+          if (r) draw();
+        } }, h('h3', null, 'التقييم التحريري (من 100)'), h('p', { class: 'small muted' }, 'يُسجَّل باسمك في سجل التدقيق ويرتبط بهذه النسخة من المحتوى فقط.'), rev, grid,
+          h('label', { class: 'f' }, h('span', null, 'ملاحظات التحسين'), improvements), h('button', { class: 'btn', type: 'submit' }, 'تسجيل التقييم')));
+      }
+
+      const out = h('div');
+      const lifecycle = h('div', { class: 'card' }, h('h3', null, 'النشر ودورة الحياة'), out);
+      const after = async (p, m) => { const r = await act(p, m, out); if (r) { await reload(); } };
+      if (can('landing.publish')) {
+        const when = h('input', { type: 'datetime-local' });
+        const reason = h('input', { type: 'text', placeholder: 'سبب النشر رغم أن التقييم أقل من الهدف (يُسجّل)' });
+        if (['draft', 'published', 'scheduled', 'expired'].includes(page.status)) lifecycle.append(
+          h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => after(() => api('POST', `/landing/pages/${id}/publish`, reason.value ? { override_reason: reason.value } : {}), 'نُشرت الصفحة') }, page.status === 'published' ? 'إعادة النشر بالتعديلات' : 'نشر الآن'),
+            when, h('button', { class: 'btn', type: 'button', onclick: () => { if (!when.value) return toast('اختر وقت النشر', true); after(() => api('POST', `/landing/pages/${id}/publish`, { publish_at: new Date(when.value).toISOString(), ...(reason.value ? { override_reason: reason.value } : {}) }), 'جُدولت الصفحة'); } }, 'جدولة')),
+          q.publishing_readiness === 'below_threshold' ? h('label', { class: 'f' }, h('span', null, 'سبب التجاوز'), reason) : null);
+        const row = h('div', { class: 'row' });
+        if (['published', 'scheduled', 'expired'].includes(page.status)) row.appendChild(h('button', { class: 'btn', type: 'button', onclick: () => confirm('إلغاء نشر الصفحة؟ ستختفي من /landing ومن sitemap.') && after(() => api('POST', `/landing/pages/${id}/unpublish`, {}), 'أُلغي النشر') }, 'إلغاء النشر'));
+        if (page.status !== 'archived') row.appendChild(h('button', { class: 'btn danger', type: 'button', onclick: () => confirm('أرشفة الصفحة؟ ستُرجع 410 للزوار.') && after(() => api('POST', `/landing/pages/${id}/archive`, {}), 'أُرشفت') }, 'أرشفة'));
+        else row.appendChild(h('button', { class: 'btn', type: 'button', onclick: () => after(() => api('POST', `/landing/pages/${id}/restore`, {}), 'استُعيدت كمسودة') }, 'استعادة كمسودة'));
+        lifecycle.appendChild(row);
+      } else lifecycle.appendChild(h('p', { class: 'small muted' }, 'النشر يحتاج صلاحية landing.publish.'));
+      if (can('hub.manage')) lifecycle.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => after(() => api('POST', `/landing/pages/${id}/featured`, { featured: !page.featured }), page.featured ? 'أُزيلت من المميزة' : 'أصبحت مميزة') }, page.featured ? 'إزالة من الحملات المميزة' : 'تمييز في /landing')));
+      if (can('landing.write')) {
+        lifecycle.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => {
+          const slug = h('input', { type: 'text', class: 'ltr', required: true, value: `${page.slug}-copy` });
+          const name = h('input', { type: 'text', required: true, value: `${page.internal_name} (نسخة)` });
+          const lang = h('select', null, h('option', { value: page.lang }, `نفس اللغة (${T.lang[page.lang]})`), h('option', { value: page.lang === 'ar' ? 'en' : 'ar' }, 'ترجمة للغة الأخرى'));
+          dialog('تكرار الصفحة', [h('label', { class: 'f' }, h('span', null, 'الرابط الجديد'), slug), h('label', { class: 'f' }, h('span', null, 'الاسم الداخلي'), name), h('label', { class: 'f' }, h('span', null, 'اللغة'), lang)],
+            async () => { const p = await api('POST', `/landing/pages/${id}/duplicate`, { slug: slug.value, internal_name: name.value, lang: lang.value }); location.hash = `#/pages/${p.id}`; return p; }, 'تكرار');
+        } }, 'تكرار / ترجمة')));
+      }
+      box.appendChild(lifecycle);
+    }
+
+    async function tabRevisions() {
+      const r = await act(() => api('GET', `/landing/pages/${id}/revisions?limit=100`), null, body);
+      if (!r) return;
+      const out = h('div'); body.appendChild(out);
+      body.appendChild(h('table', null, h('thead', null, h('tr', null, ['#', 'السبب', 'بواسطة', 'الوقت', 'الأقسام', ''].map(t => h('th', null, t)))),
+        h('tbody', null, r.revisions.map(v => h('tr', null, h('td', null, v.rev_no, v.rev_no === r.published_revision_no ? h('div', null, badge('published')) : null),
+          h('td', null, v.reason, v.note ? h('div', { class: 'small muted' }, v.note) : null), h('td', { class: 'small' }, v.created_by), h('td', { class: 'small' }, fmtDate(v.created_at)), h('td', null, v.sections),
+          h('td', null, can('landing.write') ? h('button', { class: 'btn sm', type: 'button', onclick: async () => {
+            if (!confirm(`استرجاع محتوى المراجعة ${v.rev_no} إلى المسودة؟ (لا يؤثر على العملاء المحتملين أو التحليلات)`)) return;
+            const x = await act(() => api('POST', `/landing/pages/${id}/rollback`, { rev_no: v.rev_no }), 'استُرجع المحتوى. راجعه ثم انشره.', out);
+            if (x) reload();
+          } }, 'استرجاع') : null))))));
+    }
+
+    draw();
+    refreshPreview();
+  }
+
+  // ---------- hub ----------
+  async function viewHub() {
+    dirtyCheck = null;
+    const d = await api('GET', '/landing/hub');
+    const main = shell('صفحة /landing والتصنيفات', [h('a', { class: 'btn', href: '/landing/', target: '_blank', rel: 'noopener' }, 'فتح /landing'), h('a', { class: 'btn', href: '/landing/en/', target: '_blank', rel: 'noopener' }, 'فتح /landing/en')]);
+    const editable = can('hub.manage');
+    const HUB = { type: 'object', properties: {
+      eyebrow: { type: 'string', maxLength: 60 }, title: { type: 'string', maxLength: 110 }, intro: { type: 'string', maxLength: 400 },
+      seo_title: { type: 'string', maxLength: 70 }, seo_description: { type: 'string', maxLength: 170 }, og_image: { type: 'string', format: 'media', maxLength: 500 },
+      per_page: { type: 'integer', minimum: 6, maximum: 48 }, cta: { type: 'object', properties: { label: { type: 'string', maxLength: 40 }, href: { type: 'string', format: 'link', maxLength: 200 } } } } };
+    for (const lang of ['ar', 'en']) {
+      const cur = clone((d.hub.find(x => x.lang === lang) || {}).content || {});
+      const out = h('div');
+      main.appendChild(h('div', { class: 'card' }, h('h2', null, `نصوص صفحة /landing (${T.lang[lang]})`), out,
+        field(HUB, 'hub', () => cur, (v) => { Object.keys(cur).forEach(k => delete cur[k]); Object.assign(cur, v || {}); }),
+        editable ? h('button', { class: 'btn primary', type: 'button', onclick: () => act(() => api('PUT', `/landing/hub/${lang}`, cur), 'حُفظت', out) }, 'حفظ') : null));
+    }
+    // categories
+    const catOut = h('div');
+    const catForm = (c = {}) => {
+      const f = { slug: h('input', { type: 'text', class: 'ltr', required: true, value: c.slug || '', readonly: c.slug ? true : null }),
+        name_ar: h('input', { type: 'text', required: true, value: c.name_ar || '' }), name_en: h('input', { type: 'text', required: true, value: c.name_en || '' }),
+        description_ar: h('input', { type: 'text', value: c.description_ar || '' }), description_en: h('input', { type: 'text', value: c.description_en || '' }),
+        sort: h('input', { type: 'number', value: c.sort || 0 }) };
+      dialog(c.slug ? 'تعديل تصنيف' : 'تصنيف جديد', Object.entries(f).map(([k, el]) => h('label', { class: 'f' }, h('span', null, labelOf(k)), el)),
+        async () => { const r = await api('POST', '/landing/categories', { action: 'upsert', ...Object.fromEntries(Object.entries(f).map(([k, el]) => [k, k === 'sort' ? parseInt(el.value || 0, 10) : el.value])) }); toast('حُفظ التصنيف'); viewHub(); return r; });
+    };
+    main.appendChild(h('h2', null, 'التصنيفات'));
+    main.appendChild(catOut);
+    main.appendChild(h('table', null, h('thead', null, h('tr', null, ['الرابط', 'الاسم', 'Name', 'الترتيب', ''].map(t => h('th', null, t)))),
+      h('tbody', null, d.categories.map(c => h('tr', null, h('td', { class: 'mono' }, c.slug), h('td', null, c.name_ar), h('td', null, c.name_en), h('td', null, c.sort),
+        h('td', null, editable ? [h('button', { class: 'btn sm', type: 'button', onclick: () => catForm(c) }, 'تعديل'), ' ',
+          h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`حذف التصنيف ${c.slug}؟ الصفحات ستصبح بلا تصنيف.`)) { if (await act(() => api('POST', '/landing/categories', { action: 'delete', slug: c.slug }), 'حُذف', catOut)) viewHub(); } } }, 'حذف')] : null))))));
+    if (editable) main.appendChild(h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => catForm() }, '+ تصنيف جديد')));
+    // featured
+    main.appendChild(h('h2', null, 'الحملات المميزة'));
+    for (const lang of ['ar', 'en']) {
+      const items = d.featured.filter(f => f.lang === lang);
+      if (!items.length) { main.appendChild(h('p', { class: 'muted small' }, `${T.lang[lang]}: لا توجد حملات مميزة. ميّز صفحة من تبويب "الجودة والنشر".`)); continue; }
+      const order = items.map(f => f.id);
+      const listEl = h('ol');
+      const drawList = () => { clear(listEl); order.forEach((pid, i) => { const f = items.find(x => x.id === pid); listEl.appendChild(h('li', null, h('a', { href: `#/pages/${f.id}` }, f.slug), ' ', badge(f.status), ' ',
+        editable ? [h('button', { class: 'btn sm', type: 'button', onclick: () => { if (i > 0) { [order[i - 1], order[i]] = [order[i], order[i - 1]]; drawList(); } } }, '↑'),
+          h('button', { class: 'btn sm', type: 'button', onclick: () => { if (i < order.length - 1) { [order[i + 1], order[i]] = [order[i], order[i + 1]]; drawList(); } } }, '↓')] : null)); }); };
+      drawList();
+      main.appendChild(h('div', { class: 'card' }, h('h3', null, T.lang[lang]), listEl,
+        editable ? h('button', { class: 'btn', type: 'button', onclick: () => act(() => api('POST', '/landing/featured/order', { lang, order }), 'حُفظ الترتيب') }, 'حفظ الترتيب') : null));
+    }
+  }
+
+  // ---------- knowledge ----------
+  async function viewKnowledge() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const meta = await cached('kmeta', '/knowledge-meta');
+    const f = { kind: qs.get('kind') || '', status: qs.get('status') || '' };
+    const list = await api('GET', '/knowledge?' + new URLSearchParams(Object.entries(f).filter(([, v]) => v)));
+    const main = shell('قاعدة المعرفة', can('knowledge.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: () => entryDialog() }, '+ عنصر جديد')] : null);
+    main.appendChild(h('p', { class: 'small muted' }, 'المصدر الوحيد للأسعار والشهادات والأرقام وشعارات العملاء ودراسات الحالة. أي عنصر لا يُعرض في الصفحات حتى يُعتمد.'));
+    const kind = h('select', null, h('option', { value: '' }, 'كل الأنواع'), meta.kinds.map(k => h('option', { value: k }, k)));
+    const status = h('select', null, h('option', { value: '' }, 'الحالي'), ['needs_confirmation', 'approved', 'retired'].map(s => h('option', { value: s }, T.status[s])));
+    kind.value = f.kind; status.value = f.status;
+    main.appendChild(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); location.hash = '#/knowledge?' + new URLSearchParams(Object.entries({ kind: kind.value, status: status.value }).filter(([, v]) => v)); } }, kind, status, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
+    const out = h('div'); main.appendChild(out);
+    const items = list.items || list;
+    main.appendChild(h('table', null, h('thead', null, h('tr', null, ['المفتاح', 'النوع', 'العنوان', 'الحالة', ''].map(t => h('th', null, t)))),
+      h('tbody', null, items.map(e => h('tr', null, h('td', { class: 'mono' }, e.key), h('td', null, e.kind), h('td', null, e.title, e.source ? h('div', { class: 'small muted' }, `المصدر: ${e.source}`) : null),
+        h('td', null, badge(e.status), e.approved_by ? h('div', { class: 'small muted' }, e.approved_by) : null),
+        h('td', null, can('knowledge.write') ? h('button', { class: 'btn sm', type: 'button', onclick: () => entryDialog(e) }, 'تعديل') : null, ' ',
+          can('knowledge.approve') && e.status !== 'approved' ? h('button', { class: 'btn sm', type: 'button', onclick: async () => { if (await act(() => api('POST', `/knowledge/${encodeURIComponent(e.key)}/status`, { status: 'approved' }), 'اعتُمد', out)) viewKnowledge(); } }, 'اعتماد') : null, ' ',
+          can('knowledge.approve') && e.status !== 'retired' ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm('إيقاف استخدام هذا العنصر؟ سيختفي من الصفحات.') && await act(() => api('POST', `/knowledge/${encodeURIComponent(e.key)}/status`, { status: 'retired' }), 'أُوقف', out)) viewKnowledge(); } }, 'إيقاف') : null))))));
+
+    function entryDialog(e = {}) {
+      const st = { key: e.key, kind: e.kind || meta.kinds[0], lang: e.lang || undefined, title: e.title, body: e.body || undefined, source: e.source || undefined };
+      let data = clone(e.data || {});
+      const dataBox = h('div');
+      const drawData = () => { clear(dataBox); dataBox.appendChild(meta.data_schemas[st.kind] ? field(meta.data_schemas[st.kind], 'data', () => data, (v) => { data = v || {}; }) : jsonField('data', () => data, (v) => { data = v || {}; }, h('small', null, 'بيانات إضافية اختيارية (JSON).'), 'البيانات')); };
+      const S3 = { type: 'object', required: ['key', 'kind', 'title'], properties: {
+        key: { type: 'string', maxLength: 120, format: 'slug', description: 'مثال: product.nx-logistic أو testimonial.client-name' },
+        kind: { type: 'string', enum: meta.kinds }, lang: { type: 'string', enum: ['ar', 'en'], description: 'اتركه فارغاً إن كان للغتين.' },
+        title: { type: 'string', maxLength: 200 }, body: { type: 'string', maxLength: 4000 }, source: { type: 'string', maxLength: 300, description: 'من أين جاءت المعلومة (عقد، موقع رسمي، موافقة العميل…).' } } };
+      const approve = h('input', { type: 'checkbox' });
+      const form = field(S3, 'entry', () => st, (v) => { const k = st.kind; Object.keys(st).forEach(x => delete st[x]); Object.assign(st, v || {}); if (st.kind !== k) drawData(); });
+      drawData();
+      dialog(e.key ? 'تعديل عنصر' : 'عنصر معرفة جديد', [form, dataBox, can('knowledge.approve') ? h('label', { class: 'check' }, approve, h('span', null, 'اعتماده مباشرة (أتحقق من صحته)')) : h('p', { class: 'small muted' }, 'سيُحفظ بحالة "بانتظار التأكيد".')],
+        async () => { const r = await api('POST', '/knowledge', { ...st, data, approve: approve.checked }); toast('حُفظ'); viewKnowledge(); return r; });
+    }
+  }
+
+  // ---------- media ----------
+  async function viewMedia() {
+    dirtyCheck = null;
+    const list = await api('GET', '/media?limit=200');
+    const main = shell('مكتبة الوسائط', can('media.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: mediaDialog }, '+ تسجيل ملف')] : null);
+    main.appendChild(h('p', { class: 'small muted' }, 'الملفات تُرفع على media.nx.sa (R2) ثم تُسجّل هنا مع النص البديل والمقاسات. الروابط من خارج النطاقات المعتمدة مرفوضة.'));
+    main.appendChild(h('div', { class: 'grid' }, list.items.map(m => h('div', { class: 'card' },
+      m.kind === 'image' ? h('img', { src: m.url, alt: m.alt_ar || m.alt_en || '', style: null, loading: 'lazy', width: 180 }) : h('div', { class: 'badge' }, m.kind),
+      h('div', { class: 'mono small' }, m.url), h('div', { class: 'small' }, m.alt_ar || m.alt_en || ''), m.width ? h('div', { class: 'small muted' }, `${m.width}×${m.height}`) : null))));
+    if (!list.items.length) main.appendChild(h('p', { class: 'muted' }, 'لا توجد ملفات مسجلة.'));
+    function mediaDialog() {
+      const st = { kind: 'image' };
+      const S4 = { type: 'object', required: ['url', 'kind'], properties: { url: { type: 'string', format: 'media', maxLength: 500 }, kind: { type: 'string', enum: ['image', 'video', 'document'] },
+        alt_ar: { type: 'string', maxLength: 200 }, alt_en: { type: 'string', maxLength: 200 }, width: { type: 'integer', minimum: 1 }, height: { type: 'integer', minimum: 1 } } };
+      dialog('تسجيل ملف', field(S4, 'media', () => st, (v) => { Object.keys(st).forEach(k => delete st[k]); Object.assign(st, v || {}); }),
+        async () => { const r = await api('POST', '/media', st); toast('سُجّل الملف'); viewMedia(); return r; });
+    }
+  }
+
+  // ---------- users ----------
+  async function viewUsers() {
+    dirtyCheck = null;
+    const [list, roles] = await Promise.all([api('GET', '/users'), cached('roles', '/roles')]);
+    const main = shell('المستخدمون والأدوار', [h('button', { class: 'btn primary', type: 'button', onclick: () => userDialog() }, '+ مستخدم جديد')]);
+    main.appendChild(h('table', null, h('thead', null, h('tr', null, ['المستخدم', 'الأدوار', 'الحالة', 'أُنشئ', ''].map(t => h('th', null, t)))),
+      h('tbody', null, list.items.map(u => h('tr', null, h('td', null, u.full_name, h('div', { class: 'mono' }, u.email), u.is_system ? h('span', { class: 'badge' }, 'حساب نظام') : null),
+        h('td', null, u.roles.map(r => h('span', { class: 'badge' }, r)).reduce((a, b) => (a.length ? [...a, ' ', b] : [b]), [])),
+        h('td', null, badge(u.status)), h('td', { class: 'small' }, fmtDate(u.created_at)),
+        h('td', null, h('button', { class: 'btn sm', type: 'button', onclick: () => userDialog(u) }, 'تعديل')))))));
+    main.appendChild(h('h2', null, 'الأدوار وصلاحياتها'));
+    main.appendChild(h('table', null, h('tbody', null, roles.items.map(r => h('tr', null, h('td', null, h('strong', null, r.name), h('div', { class: 'mono' }, r.key)), h('td', { class: 'small' }, (r.permissions || []).join('، ')))))));
+    function userDialog(u) {
+      const name = h('input', { type: 'text', required: true, value: u ? u.full_name : '' });
+      const email = h('input', { type: 'email', class: 'ltr', required: !u, value: u ? u.email : '', readonly: u ? true : null });
+      const pw = h('input', { type: 'password', autocomplete: 'new-password', minlength: 10, required: !u, placeholder: u ? 'اتركها فارغة بدون تغيير' : '' });
+      const status = h('select', null, ['active', 'suspended', 'closed'].map(s => h('option', { value: s }, T.status[s])));
+      if (u) status.value = ['active', 'suspended', 'closed'].includes(u.status) ? u.status : 'active';
+      const checks = roles.items.map(r => { const cb = h('input', { type: 'checkbox', value: r.key, checked: u ? u.roles.includes(r.key) : false }); return [cb, h('label', { class: 'check' }, cb, h('span', null, `${r.name} (${r.key})`))]; });
+      dialog(u ? 'تعديل مستخدم' : 'مستخدم جديد', [h('label', { class: 'f' }, h('span', null, 'الاسم'), name), h('label', { class: 'f' }, h('span', null, 'البريد'), email),
+        h('label', { class: 'f' }, h('span', null, 'كلمة المرور (10 أحرف على الأقل)'), pw), u ? h('label', { class: 'f' }, h('span', null, 'الحالة'), status) : null,
+        h('fieldset', null, h('legend', null, 'الأدوار'), checks.map(c => c[1]))],
+      async () => {
+        const rolesSel = checks.filter(c => c[0].checked).map(c => c[0].value);
+        const r = u ? await api('PATCH', `/users/${u.id}`, { full_name: name.value, status: status.value, roles: rolesSel, ...(pw.value ? { password: pw.value } : {}) })
+          : await api('POST', '/users', { full_name: name.value, email: email.value, password: pw.value, roles: rolesSel });
+        toast('حُفظ'); viewUsers(); return r;
+      });
+    }
+  }
+
+  // ---------- tokens ----------
+  async function viewTokens() {
+    dirtyCheck = null;
+    const [list, usersList, roles] = await Promise.all([api('GET', '/api-tokens'), api('GET', '/users'), cached('roles', '/roles')]);
+    const main = shell('مفاتيح MCP والـ API', [h('button', { class: 'btn primary', type: 'button', onclick: tokenDialog }, '+ مفتاح جديد')]);
+    main.appendChild(h('p', { class: 'small muted' }, 'صلاحيات المفتاح = صلاحيات المستخدم المرتبط به مقيّدة بالنطاقات المختارة. وكيل الذكاء الاصطناعي لا يملك النشر أو أي صلاحية مالية إلا إذا أُضيفت صراحة.'));
+    const out = h('div'); main.appendChild(out);
+    main.appendChild(h('table', null, h('thead', null, h('tr', null, ['الاسم', 'المستخدم', 'النطاقات', 'آخر استخدام', 'الحالة', ''].map(t => h('th', null, t)))),
+      h('tbody', null, list.items.map(t => h('tr', null, h('td', null, t.name), h('td', { class: 'mono' }, t.user_email), h('td', { class: 'small' }, t.scopes.length ? t.scopes.join('، ') : 'كل صلاحيات المستخدم'),
+        h('td', { class: 'small' }, fmtDate(t.last_used_at)), h('td', null, t.revoked_at ? badge('retired') : t.expires_at && new Date(t.expires_at) < new Date() ? badge('expired') : badge('active')),
+        h('td', null, !t.revoked_at ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`إلغاء المفتاح ${t.name}؟ أي عميل يستخدمه سيتوقف.`) && await act(() => api('POST', `/tokens/${t.id}/revoke`), 'أُلغي', out)) viewTokens(); } }, 'إلغاء') : null))))));
+    function tokenDialog() {
+      const userSel = h('select', null, usersList.items.filter(u => u.status === 'active').map(u => h('option', { value: u.id }, `${u.full_name} — ${u.email}`)));
+      const name = h('input', { type: 'text', required: true, placeholder: 'Claude — التسويق' });
+      const exp = h('input', { type: 'datetime-local' });
+      const perms = [...new Set(roles.items.flatMap(r => r.permissions || []))].sort();
+      const checks = perms.map(p => { const cb = h('input', { type: 'checkbox', value: p }); return [cb, h('label', { class: 'check' }, cb, h('span', { class: 'mono' }, p))]; });
+      dialog('مفتاح جديد', [h('label', { class: 'f' }, h('span', null, 'المستخدم'), userSel), h('label', { class: 'f' }, h('span', null, 'الاسم'), name), h('label', { class: 'f' }, h('span', null, 'ينتهي في (اختياري)'), exp),
+        h('fieldset', null, h('legend', null, 'النطاقات (فارغ = كل صلاحيات المستخدم)'), checks.map(c => c[1]))],
+      async () => {
+        const r = await api('POST', '/tokens', { user_id: Number(userSel.value), name: name.value, scopes: checks.filter(c => c[0].checked).map(c => c[0].value), expires_at: exp.value ? new Date(exp.value).toISOString() : null });
+        await viewTokens();
+        const shown = h('input', { type: 'text', class: 'ltr', readonly: true, value: r.token });
+        dialog('انسخ المفتاح الآن', [h('p', null, 'لن يظهر المفتاح مرة أخرى. رابط MCP:'), h('div', { class: 'mono' }, `${location.origin}/mcp`), h('p', null, 'الترويسة: Authorization: Bearer <المفتاح>'), shown], async () => true, 'تم');
+        shown.select();
+        return r;
+      });
+    }
+  }
+
+  // ---------- settings ----------
+  async function viewSettings() {
+    dirtyCheck = null;
+    const s = await api('GET', '/settings/hub');
+    const main = shell('الإعدادات');
+    const out = h('div');
+    const c = clone(s.hub_contact);
+    const S5 = { type: 'object', properties: {
+      whatsapp: { type: 'string', maxLength: 16, format: 'phone', description: 'رقم واتساب الأعمال المعتمد بصيغة دولية بدون + (مثال 9665XXXXXXXX). أزرار واتساب لا تُنشر بدونه.' },
+      email: { type: 'string', format: 'email', maxLength: 120 }, phone: { type: 'string', format: 'phone', maxLength: 16 } } };
+    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'بيانات التواصل المعتمدة لأزرار الصفحات'), out,
+      field(S5, 'hub_contact', () => c, (v) => { Object.keys(c).forEach(k => delete c[k]); Object.assign(c, v || {}); }),
+      h('button', { class: 'btn primary', type: 'button', onclick: () => act(() => api('PUT', '/settings/hub', { hub_contact: c }), 'حُفظت', out) }, 'حفظ')));
+    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'بوابة الجودة'), h('p', null, `الحد الأدنى للتقييم التحريري قبل النشر: ${s.hub_quality.threshold} / 100 (المواصفات §25).`)));
+  }
+
+  // ---------- audit ----------
+  function auditTable(items) {
+    return h('table', null, h('thead', null, h('tr', null, ['الوقت', 'المنفذ', 'القناة', 'الإجراء', 'العنصر'].map(t => h('th', null, t)))),
+      h('tbody', null, items.map(a => h('tr', null, h('td', { class: 'small' }, fmtDate(a.at)), h('td', { class: 'mono' }, a.actor_label || '—'), h('td', null, a.channel),
+        h('td', { class: 'mono' }, a.action), h('td', { class: 'small' }, a.entity_type ? `${a.entity_type} #${a.entity_id}` : '—',
+          a.after || a.before ? h('details', null, h('summary', null, 'التفاصيل'), h('pre', { class: 'mono' }, JSON.stringify({ before: a.before, after: a.after, meta: a.meta }, null, 2))) : null)))));
+  }
+  async function viewAudit() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const list = await api('GET', '/audit?' + qs);
+    const main = shell('سجل التدقيق');
+    const type = h('input', { type: 'text', class: 'ltr', placeholder: 'entity_type مثل landing_page', value: qs.get('entity_type') || '' });
+    const eid = h('input', { type: 'text', class: 'ltr', placeholder: 'entity_id', value: qs.get('entity_id') || '' });
+    main.appendChild(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); location.hash = '#/audit?' + new URLSearchParams(Object.entries({ entity_type: type.value, entity_id: eid.value }).filter(([, v]) => v)); } }, type, eid, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
+    main.appendChild(h('p', { class: 'small muted' }, 'السجل للإضافة فقط ولا يمكن تعديله أو حذفه. يظهر آخر 200 حدث.'));
+    main.appendChild(auditTable(list.items));
+  }
+
+  route();
+})();
