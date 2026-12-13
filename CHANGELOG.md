@@ -11,6 +11,15 @@ are named here.
 
 ## [Unreleased]
 
+### Added (owner 6.39, "Our work" phase)
+- **Our work v2**: new design layer `assets/css/work-v2.css` + `assets/js/work-v2.js` (body class
+  `wk2`): cinematic hero, chapter rail, animated method timeline, pointer-lit cards; the work index
+  gets a sector filter and cards that cycle through each project's screenshots.
+- Prepared drafts for `/ar|en/work/` and the 8 case studies (ibp, iwork, nitaq, nqlah, nx-health,
+  nx-logistic, plate-auctions, real-estate-brokerage): cleaner titles and descriptions,
+  BreadcrumbList + CreativeWork / CollectionPage JSON-LD, no external client links, no em dashes,
+  unverified real-estate figures removed.
+
 ### Added (owner 6.41)
 - **Prepared site-page drafts**: full page documents written in the repository under
   `backend/site-content/<lang>/<path>.json` ship with the Hub image (`Dockerfile` copies the folder)

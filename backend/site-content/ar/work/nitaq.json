@@ -1,0 +1,91 @@
+{
+ "head": {
+  "title": "نطاق · Nitaq | أعمال NX Solutions",
+  "description": "سوق خدمات مصمّم لدورة شراء المؤسسات السعودية. تنشر الشركات طلباتها في القانوني، المحاسبي، التصميم، تقنية المعلومات، التسويق وأكثر، ويتقدّم المزوّدون ا",
+  "og_title": "نطاق · Nitaq | أعمال مختارة, NX Solutions",
+  "og_description": "سوق خدمات مصمّم لدورة شراء المؤسسات السعودية. تنشر الشركات طلباتها في القانوني، المحاسبي، التصميم، تقنية المعلومات، التسويق وأكثر، ويتقدّم المزوّدون ا",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "نطاق · Nitaq | أعمال مختارة, NX Solutions",
+  "twitter_description": "سوق خدمات مصمّم لدورة شراء المؤسسات السعودية. تنشر الشركات طلباتها في القانوني، المحاسبي، التصميم، تقنية المعلومات، التسويق وأكثر، ويتقدّم المزوّدون ا",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "أعمالنا",
+      "item": "https://nx.sa/ar/work/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Nitaq",
+      "item": "https://nx.sa/ar/work/nitaq/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "name": "نطاق · Nitaq",
+    "about": "سوق خدمات مصمّم لدورة شراء المؤسسات السعودية. تنشر الشركات طلباتها في القانوني، المحاسبي، التصميم، تقنية المعلومات، التسويق وأكثر، ويتقدّم المزوّدون ا",
+    "url": "https://nx.sa/ar/work/nitaq/",
+    "inLanguage": "ar",
+    "creator": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    }
+   }
+  ]
+ },
+ "body_class": "p-work hv2 sol2 wk2",
+ "nav_active": "/ar/work/",
+ "blocks": [
+  {
+   "id": "phero",
+   "label": "نطاق · Nitaq جد المزوّد المناسب، أَدِر المشروع من الفكرة للتسليم",
+   "html": "<header class=\"phero\"><div class=\"wrap\"><div class=\"crumb rv in\"><a href=\"/ar/\">الرئيسية</a> / <a href=\"/ar/work/\">أعمالنا</a> / نطاق · Nitaq</div><h1 class=\"rv in\">نطاق · Nitaq <span class=\"g\">جد المزوّد المناسب، أَدِر المشروع من الفكرة للتسليم</span></h1><p class=\"rv in\">سوق خدمات مصمّم لدورة شراء المؤسسات السعودية. تنشر الشركات طلباتها في القانوني، المحاسبي، التصميم، تقنية المعلومات، التسويق وأكثر، ويتقدّم المزوّدون المعتمدون بعروض محدّدة النطاق، مع منظومة أتمتة تضبط المعايير والمراحل والجودة من البداية حتى التسليم. الطرفان محميان بالمنصة.</p><div class=\"phero-stats rv in\"><div class=\"s\"><b>+12</b><span>فئة خدمات</span></div><div class=\"s\"><b>تلقائي</b><span>تنفيذ SLA</span></div><div class=\"s\"><b>Escrow</b><span>لكل مرحلة</span></div></div></div></header>"
+  },
+  {
+   "id": "trust",
+   "label": "ربط وامتثال مع الجهات التنظيمية السعودية",
+   "html": "<div class=\"trust\"><div class=\"wrap trust-in\"><span class=\"lbl\">ربط وامتثال مع الجهات التنظيمية السعودية</span><div class=\"reg-logos\"><span class=\"reg\"><img src=\"/assets/images/regulators/sama.png\" alt=\"sama\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/cma.png\" alt=\"cma\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/zatca.png\" alt=\"zatca\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/moc.png\" alt=\"moc\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/rega.png\" alt=\"rega\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/tga.png\" alt=\"tga\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/nafath.png\" alt=\"nafath\" loading=\"lazy\" width=\"320\" height=\"160\"></span></div></div></div>"
+  },
+  {
+   "id": "rail",
+   "label": "ماذا تفعل المنصة",
+   "html": "<section data-chap=\"القدرات\" id=\"ch-rail\" class=\"sec\"><div class=\"wrap\"><div class=\"sec-head rv\"><span class=\"eyebrow\">القدرات</span><h2>ماذا تفعل المنصة</h2></div><div class=\"rail rv\"><div class=\"cell\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M20 6L9 17l-5-5\"/></svg></div><h4>شبكة مزوّدين معتمدين فقط عبر كل القطاعات الكبرى</h4></div><div class=\"cell\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M20 6L9 17l-5-5\"/></svg></div><h4>طلبات RFP منظمة ومقارنة عروض جنباً إلى جنب</h4></div><div class=\"cell\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M20 6L9 17l-5-5\"/></svg></div><h4>تسليم على مراحل مع Escrow يُصرف خطوة بخطوة</h4></div><div class=\"cell\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M20 6L9 17l-5-5\"/></svg></div><h4>تقييم بعد التسليم + درجة ثقة لكل مزوّد</h4></div></div></div></section>"
+  },
+  {
+   "id": "project-row",
+   "label": "شاهدها وهي تعمل",
+   "html": "<section class=\"project-row\" style=\"padding-top:0\"><div class=\"wrap\"><div class=\"project-grid rv\"><div class=\"project-text\"><span class=\"tag\">سوق خدمات · متعدد المزودين · أتمتة سير العمل</span><h2>شاهدها وهي تعمل</h2><div class=\"tagline\">جد المزوّد المناسب، أَدِر المشروع من الفكرة للتسليم</div><p>سوق خدمات مصمّم لدورة شراء المؤسسات السعودية. تنشر الشركات طلباتها في القانوني، المحاسبي، التصميم، تقنية المعلومات، التسويق وأكثر، ويتقدّم المزوّدون المعتمدون بعروض محدّدة النطاق، مع منظومة أتمتة تضبط المعايير والمراحل والجودة من البداية حتى التسليم. الطرفان محميان بالمنصة.</p></div><div class=\"project-visual\"><div class=\"device-laptop device-laptop--large\"><div class=\"screen\"><div class=\"carousel\" data-carousel data-interval=\"2600\"><div class=\"slide active\"><div class=\"placeholder-gradient\"><b>نطاق · Nitaq</b></div><img src=\"/assets/images/projects/nitaq-desktop.png\" alt=\"نطاق · Nitaq\" loading=\"lazy\" data-hide-on-error></div><div class=\"slide\"><div class=\"placeholder-gradient\"><b>نطاق · Nitaq</b></div><img src=\"/assets/images/projects/nitaq-mobile.png\" alt=\"نطاق · Nitaq\" loading=\"lazy\" data-hide-on-error></div></div></div></div></div></div></div></section>"
+  },
+  {
+   "id": "cta",
+   "label": "ترغب بمنصة مثل هذه مبنية لنشاطك التجاري؟",
+   "html": "<section class=\"sec\"><div class=\"wrap rv\"><div class=\"cta\"><h2>ترغب بمنصة مثل هذه<br>مبنية لنشاطك التجاري؟</h2><p>أخبرنا بما تبنيه وسنرسم لك البنية والتكاملات والامتثال المناسب له.</p><div style=\"display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap\"><a href=\"/ar/#contact\" class=\"btn btn-primary\">ابدأ مشروعك <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"/ar/contact/\" class=\"btn btn-ghost\">تواصل معنا</a></div></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "https://desk.zoho.sa/portal/api/feedbackwidget/13864000000213003?orgId=150001325171&displayType=iframe",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/solution-v2.js?v=1",
+  "/assets/js/work-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/solution-v2.css?v=1",
+  "/assets/css/work-v2.css?v=1"
+ ]
+}
