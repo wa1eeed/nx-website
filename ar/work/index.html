@@ -145,17 +145,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </footer>
 
-<script>
-const chips=document.querySelectorAll('.chip'), cases=document.querySelectorAll('.case');
-  chips.forEach(c=>c.addEventListener('click',()=>{
-    chips.forEach(x=>x.classList.remove('on'));c.classList.add('on');
-    const f=c.dataset.f;
-    cases.forEach(ca=>{
-      const show=f==='all'||ca.dataset.cat===f;
-      ca.classList.toggle('hide',!show);
-    });
-  }));
-</script>
+<script src="/assets/js/work-index.js?v=1" defer></script>
 <script src="/assets/js/nx.js?v=141" defer></script>
 <script src="/assets/js/nx-form.js?v=120" defer></script>
 <script src="/assets/js/nx-zoho.js?v=119" defer></script>

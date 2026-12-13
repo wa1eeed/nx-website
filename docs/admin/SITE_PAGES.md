@@ -80,7 +80,7 @@ Importing keeps the page identical; developing it is the next step, done on the 
    `solution-v2.css`, `scripts` + `home-v2.js` + `solution-v2.js`. Sections carry `data-chap`
    labels for the chapter rail, the hero gets the breadcrumb, an "In short" block follows the
    hero, and a sticky CTA block closes the page.
-4. **Pages with inline code**: an inline `<style>` (head) or `<script>` must move into
+4. **Pages with inline code** (all moved by 2026-12-13 except `contact`, which embeds an `<iframe>`, and `commerce/marketplace`, which uses `<template>`): an inline `<style>` (head) or `<script>` must move into
    `/assets/css` or `/assets/js` first; the import then carries the page's own stylesheets
    (`/assets/css/*.css` except `nx.css`) and scripts.
 
