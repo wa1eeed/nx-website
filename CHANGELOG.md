@@ -27,11 +27,13 @@ are named here.
   rendered after `nx.css`. Test in `backend/test/hub-site-pages.test.js`.
 
 ### Changed (owner 6.32)
-- **Home page "Our work" showcase redesigned** (`home-v2.css`, `home-v2.js`, `body.hv2` only): dark stage
-  with a slowly moving grid, full-bleed product screens with a slow zoom, numbered cards, an animated
-  gradient edge on the card in focus (also while the carousel auto-scrolls), a light sweep, pointer tilt and
-  spotlight on desktop, a staggered 3D entrance and Arabic-friendly tags and chips. Same markup, so `nx.js`
-  keeps driving the screen carousel, the auto-scroll and the "quick look" stories. Reduced-motion safe.
+- **Home page "Our work" is now an interactive showcase stage** (`home-v2.css`, `home-v2.js`, `body.hv2` only;
+  new markup applied to the home drafts through MCP). One project at a time on a large tilted browser device with
+  the real product screens rotating, floating feature chips, a big outlined project number, a light sweep and a
+  per-project accent colour that also tints the section glow. A rail of numbered tabs with story-style progress
+  bars auto-advances every 7 seconds, pauses on hover, focus, off-screen and hidden tabs, and stops once the visitor
+  picks a project. Accessible tabs (arrow keys, Home, End; inactive panels are `inert`), pointer tilt on desktop,
+  a scrolling rail on mobile, no autoplay with reduced motion. The "quick look" story buttons keep working.
 
 ### Fixed
 - **MCP calls from clients with a cached (older) tool schema**: Claude keeps the tool list it loaded
