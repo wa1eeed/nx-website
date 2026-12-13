@@ -13,6 +13,8 @@ are named here.
 
 ### Changed
 
+- NX Franchise page v4 (`/ar|en/solutions/commerce/franchise/`): its own head-office branch-network design (`solution-franchise.css`, body `p-sol hv2 fr`): an HQ board where branches light up and send their royalty, a branch invoice cut into three stubs by volume, a contract settings card, the story on a growth rail, branch sales bars and a capabilities grid. NX brand colours (6.44), plain headings (6.45).
+
 - NX Affiliate page v4 (`/ar|en/solutions/commerce/affiliate/`): its own creator-dashboard design (`solution-affiliate.css`, body `p-sol hv2 af`): a marketer dashboard with click bars and a referral link, a sale travelling from the link to a three-way split, an attribution trail, a split donut by volume, the story as day tabs, three party cards and a two-column capabilities list. NX brand colours (6.44), plain headings (6.45).
 
 - NX Payouts page v4 (`/ar|en/solutions/commerce/payouts/`): its own driver-wallet design (`solution-payouts.css`, body `p-sol hv2 py`): a wallet phone with a live order feed and a withdrawal that moves from requested to sent, a payout-channel simulator (same bank, another bank via Sarie, scheduled run), the story as a day timeline with a balance meter, a company payout console filtered by city, before and after, and split bars by volume. NX brand colours (6.44), plain headings (6.45).
