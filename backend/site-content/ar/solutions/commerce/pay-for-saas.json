@@ -1,0 +1,173 @@
+{
+ "head": {
+  "title": "مدفوعات مدمجة داخل نظامك البرمجي SaaS | NX Solutions",
+  "description": "حوّل كل عميل في نظامك إلى تاجر فرعي واقتطع حصتك من كل عملية تلقائيًا، دون بناء بنية مدفوعات. لأنظمة الصالونات والعيادات والمطاعم.",
+  "keywords": "مدفوعات مدمجة للأنظمة السحابية، دمج الدفع في SaaS، تاجر فرعي، عمولة على المدفوعات، بوابة دفع للأنظمة، المدفوعات المدمجة في السعودية",
+  "og_title": "مدفوعات مدمجة داخل نظامك البرمجي SaaS",
+  "og_description": "حوّل كل عميل في نظامك إلى تاجر فرعي واقتطع حصتك من كل عملية تلقائيًا، دون بناء بنية مدفوعات. لأنظمة الصالونات والعيادات والمطاعم.",
+  "og_image": "https://nx.sa/assets/images/og/ar-pay-for-saas.jpg",
+  "twitter_title": "مدفوعات مدمجة داخل نظامك البرمجي SaaS | NX Solutions",
+  "twitter_description": "حوّل كل عميل في نظامك إلى تاجر فرعي واقتطع حصتك من كل عملية تلقائيًا، دون بناء بنية مدفوعات. لأنظمة الصالونات والعيادات والمطاعم.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Pay for SaaS",
+    "description": "حوّل كل عميل في نظامك إلى تاجر فرعي واقتطع حصتك من كل عملية تلقائيًا، دون بناء بنية مدفوعات. لأنظمة الصالونات والعيادات والمطاعم.",
+    "url": "https://nx.sa/ar/solutions/commerce/pay-for-saas/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "الحلول",
+      "item": "https://nx.sa/ar/solutions/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "نظام البيع الذكي",
+      "item": "https://nx.sa/ar/solutions/commerce/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "NX Pay for SaaS",
+      "item": "https://nx.sa/ar/solutions/commerce/pay-for-saas/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "ما هو NX Pay for SaaS؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "بنية تضيف المدفوعات داخل نظامك السحابي، فيصبح كل عميل لديك تاجراً فرعياً يقبل المدفوعات من داخل نظامك، وتأخذ أنت حصة من كل عملية تلقائياً، دون أن تبني بنية مدفوعات من الصفر. المدفوعات تُنفذ عبر مزوّد مرخّص من البنك المركزي السعودي."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "ما معنى «مدفوعات داخل منتجك»؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "أن يصير كل عميل من عملاء نظامك تاجرًا فرعيًا يستقبل مدفوعاته عبر منتجك، فتأخذ أنت حصة من كل عملية تمرّ. بدل أن يذهب عميلك لبوابة دفع منفصلة، يدفع عميله داخل نظامك."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "ما نوع الأنظمة التي تناسبها؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "الأنظمة التي يستقبل عملاؤها مدفوعات يوميًا: أنظمة حجز الصالونات، والعيادات، ونقاط البيع للمطاعم، وإدارة الأندية الرياضية وما شابهها."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "كيف تربح شركتنا من هذا؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "بثلاث طرق: حصة من كل عملية يدفعها عملاء عملائك، واشتراكات تُحصَّل تلقائيًا، وباقات رسوم تختلف بحسب حجم العميل."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل نحتاج ترخيص مدفوعات لأنفسنا؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "لا. المدفوعات تُنفَّذ عبر مزوّد مدفوعات مرخّص من البنك المركزي السعودي، وأنت تبني فوقه."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يحمل اسم شركتنا أم اسم مزوّد الدفع؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "اسم شركتك. تجربة الدفع تحدث داخل منتجك وبهويتك."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sol hv2 cm3 cm-pay-for-saas",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "cm-hero",
+   "label": "أضف المدفوعات داخل منتجك، واربح من كل عملية",
+   "html": "<header class=\"cm-hero cm-h-dark\"><span class=\"cm-bg\" aria-hidden=\"true\"></span><div class=\"wrap cm-hero-in\"><div class=\"cm-hero-t\"><nav class=\"cm-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/solutions/\">الحلول</a><span aria-hidden=\"true\">/</span><a href=\"/ar/solutions/commerce/\">نظام البيع الذكي</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">NX Pay for SaaS</span></nav><div class=\"cm-tags\"><span class=\"cm-kick\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14\"/></svg>NX Pay for SaaS</span><span class=\"cm-eb\">Embedded Payments for Saudi SaaS</span></div><h1>أضف المدفوعات داخل منتجك، <span class=\"x-grad\">واربح من كل عملية</span></h1><p class=\"cm-lede\">إذا كنت تبني نظامًا للصالونات أو العيادات أو المطاعم، فعملاؤك يستقبلون مدفوعات كل يوم. مع NX Pay يتحول كل عميل لديك إلى تاجر فرعي، وتتم العمليات داخل نظامك، وتأخذ حصتك تلقائيًا، دون بناء بنية مدفوعات من الصفر.</p>\n   <div class=\"cm-cta\"><a href=\"#start\" class=\"cm-btn cm-btn-p\">احجز عرضاً توضيحياً<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#story\" class=\"cm-btn cm-btn-g\">شاهد كيف يعمل</a></div><p class=\"cm-fine\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg>المدفوعات تُنفذ عبر مزوّد مدفوعات مرخّص من البنك المركزي السعودي</p></div><div class=\"cm-vis\" aria-hidden=\"true\"><div class=\"cm-v cm-v-card\"><div class=\"cm-gc\"><div class=\"cm-gc-h\"><span>نظام الصالون</span><i></i></div><small>مدفوعات اليوم</small><span class=\"cm-amt\"><b data-cm-n=\"3240\">3,240</b><em>ر.س</em></span><ul class=\"cm-rows cm-rows-g\"><li><span>حجوزات مدفوعة</span><b>14</b></li><li><span>حصة المنصة</span><b>565 ر.س</b></li><li><span>اشتراك الشهر</span><b>مدفوع</b></li><li><span>التسوية القادمة</span><b>غدًا</b></li></ul><div class=\"cm-gc-btn\">عرض التسويات</div></div><div class=\"cm-toast\"><i></i>صالون جديد أصبح تاجرًا فرعيًا</div></div></div></div></header>"
+  },
+  {
+   "id": "cm-sec",
+   "label": "ما هو NX Pay for SaaS؟",
+   "html": "<section class=\"cm-sec cm-ans-s\"><div class=\"wrap\"><div class=\"cm-ans rv\"><span class=\"cm-k\">الإجابة المختصرة</span><h2>ما هو NX Pay for SaaS؟</h2><p>بنية تضيف المدفوعات داخل نظامك السحابي، فيصبح كل عميل لديك تاجراً فرعياً يقبل المدفوعات من داخل نظامك، وتأخذ أنت حصة من كل عملية تلقائياً، دون أن تبني بنية مدفوعات من الصفر. المدفوعات تُنفذ عبر مزوّد مرخّص من البنك المركزي السعودي.</p></div></div></section>"
+  },
+  {
+   "id": "story",
+   "label": "قصة: شركة برمجيات تخدم مئات الصالونات",
+   "html": "<section class=\"cm-sec cm-story cm-st-feed\" id=\"story\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">سيناريو من الواقع</span><h2>قصة: شركة برمجيات تخدم مئات الصالونات</h2><p>شركة سعودية تملك نظام حجوزات للصالونات، وتريد أن تدفع العميلات من داخل النظام بدل الدفع النقدي أو الروابط الخارجية.</p></div><ol class=\"cm-stops rv\" data-cm-story><li class=\"cm-stop\"><span class=\"cm-stop-n\">01</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">الأسبوع 1</span><b>داخل النظام</b><span class=\"cm-stop-t\">تفعيل NX Pay</span><p>تضيف الشركة NX Pay إلى نظامها دون بناء بنية مدفوعات.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">02</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">الأسبوع 2</span><b>KYB</b><span class=\"cm-stop-t\">صالون ينضم</span><p>يسجل صالون الورد بياناته ومستنداته من داخل النظام نفسه.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">03</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">يوم الموعد</span><b>250 ر.س</b><span class=\"cm-stop-t\">دفع العميلة</span><p>تحجز عميلة موعدًا وتدفع مباشرة من صفحة الحجز.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">04</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">لحظة الدفع</span><b>237.5 / 12.5</b><span class=\"cm-stop-t\">توزيع تلقائي</span><p>يذهب المبلغ للصالون، وتقتطع الشركة حصتها 5% تلقائيًا.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">05</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">كل شهر</span><b>99 ر.س</b><span class=\"cm-stop-t\">اشتراك متكرر</span><p>يُجدد اشتراك الصالون في النظام تلقائيًا من البطاقة المحفوظة.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "money",
+   "label": "كل ريال يعرف طريقه لحظة الدفع",
+   "html": "<section class=\"cm-sec cm-money\" id=\"money\"><div class=\"wrap cm-money-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">توزيع الأموال</span><h2>كل ريال يعرف طريقه لحظة الدفع</h2><p>ويتحول نظامك تدريجيًا من برنامج إلى منصة تقنية مدعومة بالمدفوعات.</p></div><div class=\"rv\"><div class=\"cm-board cm-m-stack\" data-cm-money><div class=\"cm-scales\" role=\"group\"><button type=\"button\" class=\"cm-scale\" data-mult=\"1\" aria-pressed=\"true\">عملية واحدة</button><button type=\"button\" class=\"cm-scale\" data-mult=\"100\" aria-pressed=\"false\">100 عملية</button><button type=\"button\" class=\"cm-scale\" data-mult=\"1000\" aria-pressed=\"false\">1,000 عملية</button></div><div class=\"cm-total\"><span>حجز في الصالون</span><b><span data-cm-base=\"250\">250</span> <em>ر.س</em></b></div><div class=\"cm-stackbar\"><i class=\"cm-c0\" style=\"--p:95\">95%</i><i class=\"cm-c1\" style=\"--p:5\">5%</i></div><ul class=\"cm-shares\"><li class=\"cm-sh cm-c0\" style=\"--p:95\"><span class=\"cm-sh-n\"><i></i>الصالون</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"237.5\">237.5</span> <em>ر.س</em></b><small>95%</small></li><li class=\"cm-sh cm-c1\" style=\"--p:5\"><span class=\"cm-sh-n\"><i></i>حصة شركة البرمجيات</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"12.5\">12.5</span> <em>ر.س</em></b><small>5%</small></li></ul></div></div></div></section>"
+  },
+  {
+   "id": "caps",
+   "label": "القدرات التي تشغّل هذا الحل",
+   "html": "<section class=\"cm-sec cm-caps cm-caps-grid\" id=\"caps\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">القدرات</span><h2>القدرات التي تشغّل هذا الحل</h2></div><div class=\"cm-grid\"><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2 20a7 7 0 0 1 14 0\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 20a7 7 0 0 0-2-5\"/></svg><h3>حسابات فرعية للتجار (Sub-Merchants)</h3><p>كل بائع يصبح حسابًا فرعيًا مستقلًا تحت منصتك بدل خلط الجميع في حساب واحد، مع إدارة طرق الدفع والرسوم والتسويات لكل تاجر.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg><h3>تسجيل التجار والتحقق (eKYC / KYB)</h3><p>بدل أن تطلب من البائع فتح حساب لدى بوابة الدفع ثم العودة، تدير منصتك رحلة التسجيل كاملة: رفع المستندات، تتبّع حالة التحقق، وقواعد موافقة قابلة للتخصيص.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v7M12 10 5 17M12 10l7 7M5 17v4M19 17v4\"/></svg><h3>تقسيم المدفوعات (Split Payments)</h3><p>عملية واحدة تُوزَّع تلقائيًا على عدة مستفيدين بمبلغ محدد لكل طرف، دون أن تستلم المنصة المبلغ كاملًا ثم تبدأ حوالات يدوية.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 5 5 19\"/><circle cx=\"7\" cy=\"7\" r=\"2.5\"/><circle cx=\"17\" cy=\"17\" r=\"2.5\"/></svg><h3>عمولة المنصة (Platform Commission)</h3><p>تقتطع منصتك عمولتها من نفس العملية لحظة الدفع، وهي عمولة نشاطك التجاري، مستقلة عن رسوم معالجة الدفع.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3\"/></svg><h3>الاشتراكات المتكررة (Tokenization)</h3><p>حفظ وسيلة الدفع بشكل آمن، ثم التحصيل الشهري أو السنوي تلقائيًا دون إدخال البطاقة في كل مرة.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg><h3>رسوم مرنة وتقاسم الإيرادات</h3><p>خطط تسعير مختلفة حسب التاجر أو الباقة أو القطاع: أساسية، احترافية، ومؤسسية بسعر متفاوض عليه.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3z\"/><path d=\"M3 7V5h13v2M16 13h2\"/></svg><h3>الأرصدة والتسويات</h3><p>تجربة مالية واضحة لكل بائع: المبيعات، المعلّق، الرسوم، المستردات، العمولة، صافي الأرباح والتسويات، مع تقارير قابلة للتنزيل.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 3 10 14M21 3l-7 18-4-7-7-4z\"/></svg><h3>تحويل المستحقات (Payouts)</h3><p>إرسال المستحقات عند الطلب أو بجدول زمني إلى الحسابات البنكية المحلية، بعض التحويلات تصل فوريًا أو شبه فوري حسب البنك والمبلغ وقناة التحويل.</p></article></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x",
+   "label": "لمن هذا الحل؟",
+   "html": "<section class=\"cm-sec cm-who\"><div class=\"wrap cm-who-in\"><div class=\"cm-who-a rv\"><h2>لمن هذا الحل؟</h2><ul class=\"cm-chips\"><li>أنظمة حجز الصالونات</li><li>أنظمة العيادات</li><li>نقاط البيع للمطاعم</li><li>إدارة الأندية الرياضية</li><li>إدارة العقارات</li><li>منصات التعليم</li></ul></div><div class=\"cm-who-b rv\"><h2>كيف تربح منصتك</h2><ul class=\"cm-earn\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>حصة من كل عملية يدفعها عملاء عملائك</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>اشتراكات تُحصَّل تلقائيًا</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>باقات رسوم حسب حجم العميل</li></ul></div></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة عن الحل",
+   "html": "<section class=\"cm-sec cm-faq\" id=\"faq\"><div class=\"wrap cm-faq-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">أسئلة شائعة</span><h2>أسئلة عن الحل</h2></div><div class=\"cm-qs rv\"><details class=\"cm-q\"><summary>ما معنى «مدفوعات داخل منتجك»؟<i aria-hidden=\"true\"></i></summary><p>أن يصير كل عميل من عملاء نظامك تاجرًا فرعيًا يستقبل مدفوعاته عبر منتجك، فتأخذ أنت حصة من كل عملية تمرّ. بدل أن يذهب عميلك لبوابة دفع منفصلة، يدفع عميله داخل نظامك.</p></details><details class=\"cm-q\"><summary>ما نوع الأنظمة التي تناسبها؟<i aria-hidden=\"true\"></i></summary><p>الأنظمة التي يستقبل عملاؤها مدفوعات يوميًا: أنظمة حجز الصالونات، والعيادات، ونقاط البيع للمطاعم، وإدارة الأندية الرياضية وما شابهها.</p></details><details class=\"cm-q\"><summary>كيف تربح شركتنا من هذا؟<i aria-hidden=\"true\"></i></summary><p>بثلاث طرق: حصة من كل عملية يدفعها عملاء عملائك، واشتراكات تُحصَّل تلقائيًا، وباقات رسوم تختلف بحسب حجم العميل.</p></details><details class=\"cm-q\"><summary>هل نحتاج ترخيص مدفوعات لأنفسنا؟<i aria-hidden=\"true\"></i></summary><p>لا. المدفوعات تُنفَّذ عبر مزوّد مدفوعات مرخّص من البنك المركزي السعودي، وأنت تبني فوقه.</p></details><details class=\"cm-q\"><summary>هل يحمل اسم شركتنا أم اسم مزوّد الدفع؟<i aria-hidden=\"true\"></i></summary><p>اسم شركتك. تجربة الدفع تحدث داخل منتجك وبهويتك.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "حوّل نظامك إلى منصة مدفوعات",
+   "html": "<section class=\"x-sec tight x-contact cm-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>حوّل نظامك إلى منصة مدفوعات</h2><p>احجز عرضًا توضيحيًا ونرسم معك نموذج توزيع الأموال لمنصتك.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>عرض توضيحي مجاني</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادة خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x-x",
+   "label": "حلول أخرى في نظام البيع الذكي",
+   "html": "<section class=\"cm-sec cm-rels\"><div class=\"wrap\"><h2 class=\"cm-rel-h\">حلول أخرى في نظام البيع الذكي</h2><div class=\"cm-rel-g\"><a class=\"cm-rel\" href=\"/ar/solutions/commerce/services/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z\"/></svg>NX Services</span><b>منصة خدمات يدفع فيها العميل بثقة، ويُحصَّل المبلغ بعد إنجاز الخدمة</b></a><a class=\"cm-rel\" href=\"/ar/solutions/commerce/booking/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>NX Booking</span><b>بنية حجوزات جاهزة، بسياسات إلغاء تُطبق تلقائيًا</b></a><a class=\"cm-rel\" href=\"/ar/solutions/commerce/payouts/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 3 10 14M21 3l-7 18-4-7-7-4z\"/></svg>NX Payouts</span><b>مستحقات المناديب في حساباتهم، بضغطة زر</b></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/commerce-v3.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/commerce-v3.css?v=1"
+ ]
+}

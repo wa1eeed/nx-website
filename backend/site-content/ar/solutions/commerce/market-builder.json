@@ -1,0 +1,173 @@
+{
+ "head": {
+  "title": "حل تقني جاهز لسوقك متعدد البائعين | NX Market Builder | NX Solutions",
+  "description": "نجهز لك سوقًا متعدد البائعين تحت علامتك، انطلاقًا من منصة وقوالب جاهزة تجمع البائعين وإدارة السوق والعمولات. اكتشف NX Market Builder.",
+  "keywords": "إنشاء سوق إلكتروني متعدد البائعين، منصة سوق جاهزة، متجر متعدد التجار، عمولات البائعين، سوق إلكتروني بعلامتك في السعودية",
+  "og_title": "حل تقني جاهز لسوقك متعدد البائعين",
+  "og_description": "نجهز لك سوقًا متعدد البائعين تحت علامتك، انطلاقًا من منصة وقوالب جاهزة تجمع البائعين وإدارة السوق والعمولات. اكتشف NX Market Builder.",
+  "og_image": "https://nx.sa/assets/images/og/ar-market-builder.jpg",
+  "twitter_title": "حل تقني جاهز لسوقك متعدد البائعين | NX Market Builder | NX Solutions",
+  "twitter_description": "نجهز لك سوقًا متعدد البائعين تحت علامتك، انطلاقًا من منصة وقوالب جاهزة تجمع البائعين وإدارة السوق والعمولات. اكتشف NX Market Builder.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Market Builder",
+    "description": "نجهز لك سوقًا متعدد البائعين تحت علامتك، انطلاقًا من منصة وقوالب جاهزة تجمع البائعين وإدارة السوق والعمولات. اكتشف NX Market Builder.",
+    "url": "https://nx.sa/ar/solutions/commerce/market-builder/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "الحلول",
+      "item": "https://nx.sa/ar/solutions/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "نظام البيع الذكي",
+      "item": "https://nx.sa/ar/solutions/commerce/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "NX Market Builder",
+      "item": "https://nx.sa/ar/solutions/commerce/market-builder/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "ما الفرق بين NX Market Builder و NX Marketplace Engine؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Market Builder حل جاهز نهيئه من منصة وقوالب جاهزة، فيكون الإطلاق تهيئة وإعداداً بهويتك ونطاقك. أما Marketplace Engine فنبنيه حول متطلبات خاصة لا يسعها قالب جاهز، مثل اعتمادات متعددة أو ربط بمخزون قائم."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "ما الفرق بين Market Builder و Marketplace Engine؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Builder يبدأ من منصة وقوالب جاهزة فيكون التنفيذ تهيئة وإعدادًا، و Engine يبدأ من متطلبات شركتك فيخصّص الواجهات وسير العمل. اختر Builder إذا كانت القوالب والقدرات الجاهزة تلائم نشاطك."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "ماذا نحصل عليه بالضبط؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "الأساس التقني الذي يجمع بائعيك في سوق واحد: واجهة بهويتك، ونطاق خاص، وإدارة للبائعين والعمولات والأرصدة."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "من يجهّز المنصّة؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "فريق NX. نراجع ملاءمة الحل لنشاطك أولًا، ثم نحدّد نطاق التجهيز والإطلاق."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "ما الذي يحدّد نطاق التجهيز؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "القدرات المتاحة في المنصة والقوالب. ما تسمح به القوالب الجاهزة هو ما يُجهَّز، وما يتجاوزها ينتقل إلى Marketplace Engine."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل السوق يحمل علامتنا؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، واجهة بهويتك وعلى نطاق خاص بك."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sol hv2 cm3 cm-market-builder",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "cm-hero",
+   "label": "سوق متعدد البائعين تحت علامتك، نجهزه لك بحل تقني جاهز",
+   "html": "<header class=\"cm-hero cm-h-dark\"><span class=\"cm-bg\" aria-hidden=\"true\"></span><div class=\"wrap cm-hero-in\"><div class=\"cm-hero-t\"><nav class=\"cm-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/solutions/\">الحلول</a><span aria-hidden=\"true\">/</span><a href=\"/ar/solutions/commerce/\">نظام البيع الذكي</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">NX Market Builder</span></nav><div class=\"cm-tags\"><span class=\"cm-kick\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>NX Market Builder</span><span class=\"cm-eb\">حل جاهز نهيئه لنشاطك</span></div><h1>سوق متعدد البائعين تحت علامتك، <span class=\"x-grad\">نجهزه لك بحل تقني جاهز</span></h1><p class=\"cm-lede\">نقدم لك الأساس التقني الذي يجمع بائعيك في سوق واحد: واجهة بهويتك، نطاق خاص، وإدارة للبائعين والعمولات والأرصدة. نهيئ الحل من منصة وقوالب جاهزة تناسب احتياجك، لتتولى إدارة نشاطك من مكان واحد.</p>\n   <div class=\"cm-cta\"><a href=\"#start\" class=\"cm-btn cm-btn-p\">احجز عرضاً توضيحياً<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#story\" class=\"cm-btn cm-btn-g\">شاهد كيف يعمل</a></div><p class=\"cm-fine\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg>المدفوعات تُنفذ عبر مزوّد مدفوعات مرخّص من البنك المركزي السعودي</p></div><div class=\"cm-vis\" aria-hidden=\"true\"><div class=\"cm-v cm-v-receipt\"><div class=\"cm-rc\"><div class=\"cm-rc-h\">تصور توضيحي للحل</div><ul class=\"cm-rows cm-rows-dot\"><li><span>الواجهة</span><b>تحت علامتك</b></li><li><span>النطاق</span><b>market.client.com</b></li><li><span>البائعون</span><b>في منصة واحدة</b></li><li><span>التجهيز</span><b>بواسطة NX</b></li></ul><div class=\"cm-rc-t\"><small>منصة متعددة البائعين</small><span class=\"cm-amt\"><b></b><em></em></span></div><div class=\"cm-rc-btn\">إدارة السوق</div></div><div class=\"cm-toast\"><i></i>هوية سوقك</div></div></div></div></header>"
+  },
+  {
+   "id": "cm-sec",
+   "label": "ما الفرق بين NX Market Builder و NX Marketplace Engine؟",
+   "html": "<section class=\"cm-sec cm-ans-s\"><div class=\"wrap\"><div class=\"cm-ans rv\"><span class=\"cm-k\">الإجابة المختصرة</span><h2>ما الفرق بين NX Market Builder و NX Marketplace Engine؟</h2><p>Market Builder حل جاهز نهيئه من منصة وقوالب جاهزة، فيكون الإطلاق تهيئة وإعداداً بهويتك ونطاقك. أما Marketplace Engine فنبنيه حول متطلبات خاصة لا يسعها قالب جاهز، مثل اعتمادات متعددة أو ربط بمخزون قائم.</p></div></div></section>"
+  },
+  {
+   "id": "story",
+   "label": "منصة واحدة تجمع أطراف السوق",
+   "html": "<section class=\"cm-sec cm-story cm-st-rail\" id=\"story\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">ما نقدمه لك</span><h2>منصة واحدة تجمع أطراف السوق</h2><p>مثال توضيحي: منشأة تجمع موردي مستلزمات المطاعم وتحتاج سوقًا بهويتها. نهيئ لها الحل الجاهز لربط تجربة البيع بإدارة البائعين والإيرادات، ضمن القدرات المتاحة.</p></div><ol class=\"cm-stops rv\" data-cm-story><li class=\"cm-stop\"><span class=\"cm-stop-n\">01</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">واجهة السوق</span><b>سوق باسمك</b><span class=\"cm-stop-t\">حضور علامتك</span><p>نجهز واجهة السوق من القوالب المتاحة ونربطها بهويتك ونطاقك.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">02</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">البائعون</span><b>بائعون متعددون</b><span class=\"cm-stop-t\">أطراف السوق</span><p>يوفر الحل تسجيل البائعين ومتابعة بياناتهم وحالة انضمامهم.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">03</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">إدارة السوق</span><b>إدارة موحدة</b><span class=\"cm-stop-t\">فريقك المسؤول</span><p>يجمع الحل متابعة البائعين وقواعد الموافقة ضمن تجربة إدارة واحدة.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">04</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">إيرادات السوق</span><b>عمولات وأرصدة</b><span class=\"cm-stop-t\">رؤية مالية</span><p>تظهر حصة السوق ومستحقات البائعين في التقارير المالية.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">05</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">الدفع والتسوية</span><b>ضمن الحل</b><span class=\"cm-stop-t\">قدرات مساندة</span><p>نراجع ترتيبات تفعيل المدفوعات والتسويات بحسب المزود المتاح.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "money",
+   "label": "تشغيل السوق يشمل وضوح حصتك",
+   "html": "<section class=\"cm-sec cm-money\" id=\"money\"><div class=\"wrap cm-money-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">الإيرادات ضمن الحل</span><h2>تشغيل السوق يشمل وضوح حصتك</h2><p>يدعم الحل متابعة العمولات ومستحقات البائعين ضمن إدارة السوق. التوزيع المعروض مثال حسابي فقط؛ النسب وترتيبات الدفع والتسوية تُحدد بحسب نطاق التجهيز والمزود.</p></div><div class=\"rv\"><div class=\"cm-board cm-m-donut\" data-cm-money><div class=\"cm-scales\" role=\"group\"><button type=\"button\" class=\"cm-scale\" data-mult=\"1\" aria-pressed=\"true\">عملية واحدة</button><button type=\"button\" class=\"cm-scale\" data-mult=\"100\" aria-pressed=\"false\">100 عملية</button><button type=\"button\" class=\"cm-scale\" data-mult=\"1000\" aria-pressed=\"false\">1,000 عملية</button></div><div class=\"cm-donut\" style=\"--g:conic-gradient(var(--a1) 0% 90%, var(--a2) 90% 98%, #F59F00 98% 100%)\"><div><small>مثال على قيمة طلب</small><b><span data-cm-base=\"1000\">1,000</span> <em>ر.س</em></b></div></div><ul class=\"cm-shares\"><li class=\"cm-sh cm-c0\" style=\"--p:90\"><span class=\"cm-sh-n\"><i></i>المورد</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"900\">900</span> <em>ر.س</em></b><small>90%</small></li><li class=\"cm-sh cm-c1\" style=\"--p:8\"><span class=\"cm-sh-n\"><i></i>عمولة صاحب السوق</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"80\">80</span> <em>ر.س</em></b><small>8%</small></li><li class=\"cm-sh cm-c2\" style=\"--p:2\"><span class=\"cm-sh-n\"><i></i>حصة أخرى في المثال</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"20\">20</span> <em>ر.س</em></b><small>2%</small></li></ul></div></div></div></section>"
+  },
+  {
+   "id": "caps",
+   "label": "الأساس التقني لإدارة سوقك",
+   "html": "<section class=\"cm-sec cm-caps cm-caps-acc\" id=\"caps\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">القدرات</span><h2>الأساس التقني لإدارة سوقك</h2></div><div class=\"cm-acc\"><details class=\"cm-ai\" open><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6\"/></svg><span>واجهة بهويتك</span><i aria-hidden=\"true\"></i></summary><p>نهيئ القالب المتاح ليحمل اسم السوق وهويته.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>قوالب جاهزة</span><i aria-hidden=\"true\"></i></summary><p>نقطة انطلاق واضحة لتجهيز السوق، نراجع ملاءمتها لنشاطك قبل التنفيذ.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg><span>نطاق السوق</span><i aria-hidden=\"true\"></i></summary><p>نربط السوق بنطاقك ليصل إليه عملاؤك بعنوان خاص بعلامتك.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg><span>تسجيل البائعين</span><i aria-hidden=\"true\"></i></summary><p>مسار لانضمام البائعين وجمع بياناتهم داخل السوق.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg><span>المراجعة والموافقة</span><i aria-hidden=\"true\"></i></summary><p>متابعة حالة البائع وقواعد الموافقة ضمن القدرات المتاحة.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 5 5 19\"/><circle cx=\"7\" cy=\"7\" r=\"2.5\"/><circle cx=\"17\" cy=\"17\" r=\"2.5\"/></svg><span>إدارة العمولات</span><i aria-hidden=\"true\"></i></summary><p>إعداد حصة السوق وفق نموذج الإيرادات والإعدادات المدعومة.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg><span>التقارير المالية</span><i aria-hidden=\"true\"></i></summary><p>عرض المبيعات والعمولات والأرصدة والمستحقات لفهم أداء السوق.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>المدفوعات والتسويات</span><i aria-hidden=\"true\"></i></summary><p>قدرات مساندة للتشغيل تُحدد ترتيبات تفعيلها مع مزود الخدمة.</p></details></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x",
+   "label": "لمن هذا الحل؟",
+   "html": "<section class=\"cm-sec cm-who\"><div class=\"wrap cm-who-in\"><div class=\"cm-who-a rv\"><h2>لمن هذا الحل؟</h2><ul class=\"cm-chips\"><li>تجمع عدة بائعين تحت علامة واحدة</li><li>تريد منصة يجهزها فريق NX</li><li>تلائمك القوالب والقدرات الجاهزة</li><li>تحتاج إدارة موحدة للسوق</li></ul></div><div class=\"cm-who-b rv\"><h2>كيف تربح منصتك</h2><ul class=\"cm-earn\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نبدأ من منصة وقوالب جاهزة</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>يركز التنفيذ على التهيئة والإعداد</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نطاق التجهيز تحدده القدرات المتاحة</li></ul></div></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة عن الحل",
+   "html": "<section class=\"cm-sec cm-faq\" id=\"faq\"><div class=\"wrap cm-faq-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">أسئلة شائعة</span><h2>أسئلة عن الحل</h2></div><div class=\"cm-qs rv\"><details class=\"cm-q\"><summary>ما الفرق بين Market Builder و Marketplace Engine؟<i aria-hidden=\"true\"></i></summary><p>Builder يبدأ من منصة وقوالب جاهزة فيكون التنفيذ تهيئة وإعدادًا، و Engine يبدأ من متطلبات شركتك فيخصّص الواجهات وسير العمل. اختر Builder إذا كانت القوالب والقدرات الجاهزة تلائم نشاطك.</p></details><details class=\"cm-q\"><summary>ماذا نحصل عليه بالضبط؟<i aria-hidden=\"true\"></i></summary><p>الأساس التقني الذي يجمع بائعيك في سوق واحد: واجهة بهويتك، ونطاق خاص، وإدارة للبائعين والعمولات والأرصدة.</p></details><details class=\"cm-q\"><summary>من يجهّز المنصّة؟<i aria-hidden=\"true\"></i></summary><p>فريق NX. نراجع ملاءمة الحل لنشاطك أولًا، ثم نحدّد نطاق التجهيز والإطلاق.</p></details><details class=\"cm-q\"><summary>ما الذي يحدّد نطاق التجهيز؟<i aria-hidden=\"true\"></i></summary><p>القدرات المتاحة في المنصة والقوالب. ما تسمح به القوالب الجاهزة هو ما يُجهَّز، وما يتجاوزها ينتقل إلى Marketplace Engine.</p></details><details class=\"cm-q\"><summary>هل السوق يحمل علامتنا؟<i aria-hidden=\"true\"></i></summary><p>نعم، واجهة بهويتك وعلى نطاق خاص بك.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "لديك فكرة سوق؟ لدينا أساسها التقني",
+   "html": "<section class=\"x-sec tight x-contact cm-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>لديك فكرة سوق؟ لدينا أساسها التقني</h2><p>نعرض لك الحل ونراجع ملاءمته لنشاطك، ثم نحدد ما نجهزه لك تحت علامتك.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>عرض توضيحي مجاني</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادة خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x-x",
+   "label": "حلول أخرى في نظام البيع الذكي",
+   "html": "<section class=\"cm-sec cm-rels\"><div class=\"wrap\"><h2 class=\"cm-rel-h\">حلول أخرى في نظام البيع الذكي</h2><div class=\"cm-rel-g\"><a class=\"cm-rel\" href=\"/ar/solutions/commerce/marketplace/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>NX Marketplace Engine</span><b>سوق متعدد البائعين، مصمم لطريقة عمل شركتك</b></a><a class=\"cm-rel\" href=\"/ar/solutions/commerce/pay-for-saas/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14\"/></svg>NX Pay for SaaS</span><b>أضف المدفوعات داخل منتجك، واربح من كل عملية</b></a><a class=\"cm-rel\" href=\"/ar/solutions/commerce/services/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z\"/></svg>NX Services</span><b>منصة خدمات يدفع فيها العميل بثقة، ويُحصَّل المبلغ بعد إنجاز الخدمة</b></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/commerce-v3.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/commerce-v3.css?v=1"
+ ]
+}

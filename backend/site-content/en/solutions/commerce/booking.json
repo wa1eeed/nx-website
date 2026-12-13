@@ -1,0 +1,173 @@
+{
+ "head": {
+  "title": "Booking Platform with Automated Cancellation | NX Solutions",
+  "description": "Booking infrastructure for chalets, clinics, pitches and car rental: hold at booking, capture under your policy, refund partially on cancellation.",
+  "keywords": "booking payments infrastructure, automatic cancellation policy, partial refunds, booking deposit, chalet booking platform, venue and clinic booking",
+  "og_title": "Booking Platform with Automated Cancellation",
+  "og_description": "Booking infrastructure for chalets, clinics, pitches and car rental: hold at booking, capture under your policy, refund partially on cancellation.",
+  "og_image": "https://nx.sa/assets/images/og/en-booking.jpg",
+  "twitter_title": "Booking Platform with Automated Cancellation | NX Solutions",
+  "twitter_description": "Booking infrastructure for chalets, clinics, pitches and car rental: hold at booking, capture under your policy, refund partially on cancellation.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Booking",
+    "description": "Booking infrastructure for chalets, clinics, pitches and car rental: hold at booking, capture under your policy, refund partially on cancellation.",
+    "url": "https://nx.sa/en/solutions/commerce/booking/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Solutions",
+      "item": "https://nx.sa/en/solutions/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Smart Commerce",
+      "item": "https://nx.sa/en/solutions/commerce/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "NX Booking",
+      "item": "https://nx.sa/en/solutions/commerce/booking/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "What is NX Booking?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Payment infrastructure for booking platforms: the amount is held at booking, captured by your policy, refunded in full or in part automatically on cancellation, then split between the provider and the platform commission. It suits chalets, clinics, sports venues, salons, car rental and tours."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How is the cancellation policy applied?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Automatically at the moment of cancellation, with no manual review. You write your policy once, how much is refunded and when, and the system works out the refund and carries it out itself."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Which businesses does it suit?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Any business selling time or space: chalets and rest houses, clinics, sports pitches, salons, car rental and tourism experiences."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "When is the booking amount captured?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "It is held at the time of booking and captured according to your own policy. You decide the moment a hold becomes a charge."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How does the platform earn?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "A commission on every booking, subscriptions for providers, and cancellation fees under the published policy."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Can part of the amount be refunded?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. Partial refunds are part of the policy, calculated and carried out automatically on cancellation."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sol hv2 cm3 cm-booking",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "cm-hero",
+   "label": "Booking infrastructure, with cancellation policies that apply themselves",
+   "html": "<header class=\"cm-hero cm-h-light\"><span class=\"cm-bg\" aria-hidden=\"true\"></span><div class=\"wrap cm-hero-in\"><div class=\"cm-hero-t\"><nav class=\"cm-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"/en/solutions/\">Solutions</a><span aria-hidden=\"true\">/</span><a href=\"/en/solutions/commerce/\">Smart Commerce</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">NX Booking</span></nav><div class=\"cm-tags\"><span class=\"cm-kick\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>NX Booking</span><span class=\"cm-eb\">Booking Infrastructure</span></div><h1>Booking infrastructure, with cancellation <span class=\"x-grad\">policies that apply themselves</span></h1><p class=\"cm-lede\">For chalets, clinics, pitches, salons, car rental and tourism experiences. The amount is held at the time of booking, captured according to your policy, and partially refunded on cancellation, with platform commission and the provider’s share distributed automatically.</p>\n   <div class=\"cm-cta\"><a href=\"#start\" class=\"cm-btn cm-btn-p\">Book a demo<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#story\" class=\"cm-btn cm-btn-g\">See how it works</a></div><p class=\"cm-fine\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg>Payments are processed by a payment provider licensed by the Saudi Central Bank</p></div><div class=\"cm-vis\" aria-hidden=\"true\"><div class=\"cm-v cm-v-ticket\"><div class=\"cm-tk\"><div class=\"cm-tk-a\"><span>Chalet booking</span><small>Booking value</small><span class=\"cm-amt\"><b data-cm-n=\"2000\">2,000</b><em>SAR</em></span></div><div class=\"cm-tk-cut\"></div><div class=\"cm-tk-b\"><ul class=\"cm-rows\"><li><span>Duration</span><b>Three nights</b></li><li><span>Payment status</span><b>Held</b></li><li><span>Free cancellation</span><b>Up to 72 hours before</b></li><li><span>Provider</span><b>Al-Nakheel Chalet</b></li></ul><div class=\"cm-tk-code\" aria-hidden=\"true\"></div><div class=\"cm-tk-btn\">Confirm booking</div></div></div><div class=\"cm-toast\"><i></i>Partial refund of 500 SAR</div></div></div></div></header>"
+  },
+  {
+   "id": "cm-sec",
+   "label": "What is NX Booking?",
+   "html": "<section class=\"cm-sec cm-ans-s\"><div class=\"wrap\"><div class=\"cm-ans rv\"><span class=\"cm-k\">The short answer</span><h2>What is NX Booking?</h2><p>Payment infrastructure for booking platforms: the amount is held at booking, captured by your policy, refunded in full or in part automatically on cancellation, then split between the provider and the platform commission. It suits chalets, clinics, sports venues, salons, car rental and tours.</p></div></div></section>"
+  },
+  {
+   "id": "money",
+   "label": "Every riyal knows where it is going, the moment it is paid",
+   "html": "<section class=\"cm-sec cm-money\" id=\"money\"><div class=\"wrap cm-money-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">Money distribution</span><h2>Every riyal knows where it is going, the moment it is paid</h2><p>A hold on a card is only valid for a limited period, so the policy is tuned to the gap between booking and appointment.</p></div><div class=\"rv\"><div class=\"cm-board cm-m-bars\" data-cm-money><div class=\"cm-scales\" role=\"group\"><button type=\"button\" class=\"cm-scale\" data-mult=\"1\" aria-pressed=\"true\">One transaction</button><button type=\"button\" class=\"cm-scale\" data-mult=\"100\" aria-pressed=\"false\">100 transactions</button><button type=\"button\" class=\"cm-scale\" data-mult=\"1000\" aria-pressed=\"false\">1,000 transactions</button></div><div class=\"cm-total\"><span>Amount after refund</span><b><span data-cm-base=\"1500\">1,500</span> <em>SAR</em></b></div><ul class=\"cm-shares\"><li class=\"cm-sh cm-c0\" style=\"--p:90\"><span class=\"cm-sh-n\"><i></i>Chalet owner</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"1350\">1,350</span> <em>SAR</em></b><small>90%</small></li><li class=\"cm-sh cm-c1\" style=\"--p:10\"><span class=\"cm-sh-n\"><i></i>Platform commission</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"150\">150</span> <em>SAR</em></b><small>10%</small></li></ul></div></div></div></section>"
+  },
+  {
+   "id": "story",
+   "label": "Story: a family books a chalet for the weekend",
+   "html": "<section class=\"cm-sec cm-story cm-st-rail\" id=\"story\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">A real-world scenario</span><h2>Story: a family books a chalet for the weekend</h2><p>The Al-Otaibi family books a chalet for three nights at 2,000 riyals through a booking platform.</p></div><ol class=\"cm-stops rv\" data-cm-story><li class=\"cm-stop\"><span class=\"cm-stop-n\">01</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Monday</span><b>2,000 SAR</b><span class=\"cm-stop-t\">Amount held</span><p>The amount is held and the booking shows as confirmed for the family.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">02</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Monday</span><b>72 hours</b><span class=\"cm-stop-t\">Cancellation window</span><p>The free cancellation window closes with no change to the booking.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">03</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Thursday</span><b>Captured</b><span class=\"cm-stop-t\">Arrival day</span><p>The amount is captured according to the policy at the booking date.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">04</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Friday</span><b>500 SAR refunded</b><span class=\"cm-stop-t\">Shortened stay</span><p>The family leaves a night early, so part of the amount is refunded.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">05</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Settlement</span><b>1,350 / 150</b><span class=\"cm-stop-t\">Remainder distributed</span><p>Platform commission is 10%, and the rest goes to the chalet owner.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "caps",
+   "label": "The capabilities that power this solution",
+   "html": "<section class=\"cm-sec cm-caps cm-caps-acc\" id=\"caps\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">Capabilities</span><h2>The capabilities that power this solution</h2></div><div class=\"cm-acc\"><details class=\"cm-ai\" open><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/></svg><span>Authorization and capture</span><i aria-hidden=\"true\"></i></summary><p>Hold the amount on the customer’s card without capturing it, then capture once the service is complete, or release the hold if the order is cancelled.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5\"/></svg><span>Full and partial refunds</span><i aria-hidden=\"true\"></i></summary><p>Return the full amount, or only the part that relates to a cancelled portion of the service, while the remainder stays owed to the people entitled to it.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3\"/></svg><span>Recurring subscriptions (tokenization)</span><i aria-hidden=\"true\"></i></summary><p>Store the payment method securely, then charge monthly or annually on its own without re-entering the card every time.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v7M12 10 5 17M12 10l7 7M5 17v4M19 17v4\"/></svg><span>Split payments</span><i aria-hidden=\"true\"></i></summary><p>A single transaction is divided automatically across several beneficiaries, each with a defined amount, without the platform first receiving the whole sum and then starting manual transfers.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 5 5 19\"/><circle cx=\"7\" cy=\"7\" r=\"2.5\"/><circle cx=\"17\" cy=\"17\" r=\"2.5\"/></svg><span>Platform commission</span><i aria-hidden=\"true\"></i></summary><p>Your platform takes its commission out of the same transaction at the moment of payment. This is your commercial revenue, separate from payment processing fees.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2 20a7 7 0 0 1 14 0\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 20a7 7 0 0 0-2-5\"/></svg><span>Sub-merchant accounts</span><i aria-hidden=\"true\"></i></summary><p>Every seller becomes an independent sub-account under your platform instead of pooling everyone into one account, with payment methods, fees and settlements managed per merchant.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 3 10 14M21 3l-7 18-4-7-7-4z\"/></svg><span>Payouts</span><i aria-hidden=\"true\"></i></summary><p>Send earnings on demand or on a schedule to local bank accounts. Some transfers arrive instantly or near-instantly depending on the bank, the amount and the transfer channel.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg><span>Flexible fees and revenue sharing</span><i aria-hidden=\"true\"></i></summary><p>Different pricing plans by merchant, package or sector: basic, professional and enterprise at a negotiated rate.</p></details></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x",
+   "label": "Who it is for",
+   "html": "<section class=\"cm-sec cm-who\"><div class=\"wrap cm-who-in\"><div class=\"cm-who-a rv\"><h2>Who it is for</h2><ul class=\"cm-chips\"><li>Chalets and rest houses</li><li>Clinics</li><li>Sports pitches</li><li>Salons</li><li>Car rental</li><li>Tourism experiences and coaches</li></ul></div><div class=\"cm-who-b rv\"><h2>How your platform earns</h2><ul class=\"cm-earn\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Commission on every booking</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Subscriptions for providers</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Cancellation fees under your policy</li></ul></div></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "Questions about this solution",
+   "html": "<section class=\"cm-sec cm-faq\" id=\"faq\"><div class=\"wrap cm-faq-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">FAQ</span><h2>Questions about this solution</h2></div><div class=\"cm-qs rv\"><details class=\"cm-q\"><summary>How is the cancellation policy applied?<i aria-hidden=\"true\"></i></summary><p>Automatically at the moment of cancellation, with no manual review. You write your policy once, how much is refunded and when, and the system works out the refund and carries it out itself.</p></details><details class=\"cm-q\"><summary>Which businesses does it suit?<i aria-hidden=\"true\"></i></summary><p>Any business selling time or space: chalets and rest houses, clinics, sports pitches, salons, car rental and tourism experiences.</p></details><details class=\"cm-q\"><summary>When is the booking amount captured?<i aria-hidden=\"true\"></i></summary><p>It is held at the time of booking and captured according to your own policy. You decide the moment a hold becomes a charge.</p></details><details class=\"cm-q\"><summary>How does the platform earn?<i aria-hidden=\"true\"></i></summary><p>A commission on every booking, subscriptions for providers, and cancellation fees under the published policy.</p></details><details class=\"cm-q\"><summary>Can part of the amount be refunded?<i aria-hidden=\"true\"></i></summary><p>Yes. Partial refunds are part of the policy, calculated and carried out automatically on cancellation.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "Your bookings deserve payment infrastructure that understands your policies",
+   "html": "<section class=\"x-sec tight x-contact cm-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>Your bookings deserve payment infrastructure that understands your policies</h2><p>Book a demo and we will map out the money-distribution model for your platform with you.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Free demo</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x-x",
+   "label": "More Smart Commerce solutions",
+   "html": "<section class=\"cm-sec cm-rels\"><div class=\"wrap\"><h2 class=\"cm-rel-h\">More Smart Commerce solutions</h2><div class=\"cm-rel-g\"><a class=\"cm-rel\" href=\"/en/solutions/commerce/payouts/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 3 10 14M21 3l-7 18-4-7-7-4z\"/></svg>NX Payouts</span><b>Driver earnings in their accounts, at the tap of a button</b></a><a class=\"cm-rel\" href=\"/en/solutions/commerce/affiliate/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg>NX Affiliate</span><b>Store, affiliate and platform, every party gets their share the moment a sale happens</b></a><a class=\"cm-rel\" href=\"/en/solutions/commerce/franchise/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6\"/></svg>NX Franchise</span><b>All your branches under one payment umbrella, with royalties arriving automatically</b></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/commerce-v3.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/commerce-v3.css?v=1"
+ ]
+}

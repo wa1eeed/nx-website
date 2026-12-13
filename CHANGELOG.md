@@ -12,6 +12,8 @@ are named here.
 ## [Unreleased]
 
 ### Changed
+- Smart Commerce solution pages v3 (owner 6.42): `pay-for-saas`, `services`, `booking`, `payouts`, `affiliate`, `franchise`, `logistics-pay`, `experts`, `market-builder` (ar/en) rebuilt with their own accent, hero visual, story, money board and capability layouts, a short answer block, keywords and Service, BreadcrumbList and FAQPage JSON-LD. New layer `assets/css/commerce-v3.css` + `assets/js/commerce-v3.js`. `marketplace`: v2 type, em dashes removed, the `<template>` order pool is now a hidden `div` (`nx-commerce.js` v171) so the page imports into the Hub. Prepared drafts in `backend/site-content/<lang>/solutions/commerce/`.
+- Sector booking FAQ now describes NX Booking accurately (the payment layer for bookings).
 - Sector pages v2 (owner 6.42): the 10 sector pages (ar/en) rewritten in plain copy with target keywords, Service, BreadcrumbList and FAQPage JSON-LD and a short answer block for AI search. Each page has its own accent, animated hero visual, hero variant, section layouts and order, and links to its matching case study. Unverified figures on the old pages (response times, conversion uplift, bank and transaction counts, certifications) removed. New layer `assets/css/sector-v2.css` + `assets/js/sector-v2.js` (tabs, journey, screenshot cycle); `assets/js/sector-fintech.js` removed. Prepared Hub drafts in `backend/site-content/<lang>/sectors/`.
 
 ### Fixed

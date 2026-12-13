@@ -1,0 +1,173 @@
+{
+ "head": {
+  "title": "Ready Marketplace Solution | NX Market Builder | NX Solutions",
+  "description": "NX configures a multi-vendor marketplace under your brand using a ready platform and templates, with seller management, commissions and financial reporting.",
+  "keywords": "build a multi-vendor marketplace, ready marketplace platform, multi-seller store, seller commissions, branded marketplace Saudi Arabia",
+  "og_title": "Ready Marketplace Solution",
+  "og_description": "NX configures a multi-vendor marketplace under your brand using a ready platform and templates, with seller management, commissions and financial reporting.",
+  "og_image": "https://nx.sa/assets/images/og/en-market-builder.jpg",
+  "twitter_title": "Ready Marketplace Solution | NX Market Builder | NX Solutions",
+  "twitter_description": "NX configures a multi-vendor marketplace under your brand using a ready platform and templates, with seller management, commissions and financial reporting.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Market Builder",
+    "description": "NX configures a multi-vendor marketplace under your brand using a ready platform and templates, with seller management, commissions and financial reporting.",
+    "url": "https://nx.sa/en/solutions/commerce/market-builder/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Solutions",
+      "item": "https://nx.sa/en/solutions/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Smart Commerce",
+      "item": "https://nx.sa/en/solutions/commerce/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "NX Market Builder",
+      "item": "https://nx.sa/en/solutions/commerce/market-builder/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "How is NX Market Builder different from NX Marketplace Engine?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Market Builder is a ready solution we configure from a platform and templates, so launch is setup in your brand and domain. Marketplace Engine is built around special requirements a template cannot hold, such as multi-step approvals or an existing inventory system."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "What is the difference between Market Builder and Marketplace Engine?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Builder starts from a ready platform and templates, so the work is configuration; Engine starts from your company's requirements and customises the interfaces and workflows. Choose Builder when the ready templates and capabilities already suit your business."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "What exactly do we get?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "The technical foundation that brings your vendors into one marketplace: an interface in your identity, your own domain, and management of vendors, commissions and balances."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Who sets the platform up?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "The NX team. We review whether the solution fits your business first, then define the scope of setup and launch."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "What determines the scope of the setup?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "The capabilities available in the platform and its templates. What the ready templates allow is what gets set up; anything beyond that moves to Marketplace Engine."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Does the marketplace carry our brand?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes, an interface in your identity on a domain of your own."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sol hv2 cm3 cm-market-builder",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "cm-hero",
+   "label": "Your own multi-vendor marketplace, built on a ready solution.",
+   "html": "<header class=\"cm-hero cm-h-dark\"><span class=\"cm-bg\" aria-hidden=\"true\"></span><div class=\"wrap cm-hero-in\"><div class=\"cm-hero-t\"><nav class=\"cm-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"/en/solutions/\">Solutions</a><span aria-hidden=\"true\">/</span><a href=\"/en/solutions/commerce/\">Smart Commerce</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">NX Market Builder</span></nav><div class=\"cm-tags\"><span class=\"cm-kick\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>NX Market Builder</span><span class=\"cm-eb\">A ready solution, configured by NX</span></div><h1>Your own multi-vendor marketplace, <span class=\"x-grad\">built on a ready solution.</span></h1><p class=\"cm-lede\">NX provides the technology to bring your sellers into one marketplace: a branded storefront, your own domain, seller management, commissions and balances. We configure the ready platform and templates around your needs, giving your team one place to manage the business.</p>\n   <div class=\"cm-cta\"><a href=\"#start\" class=\"cm-btn cm-btn-p\">Book a demo<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#story\" class=\"cm-btn cm-btn-g\">See how it works</a></div><p class=\"cm-fine\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg>Payments are processed by a payment provider licensed by the Saudi Central Bank</p></div><div class=\"cm-vis\" aria-hidden=\"true\"><div class=\"cm-v cm-v-receipt\"><div class=\"cm-rc\"><div class=\"cm-rc-h\">Illustrative solution preview</div><ul class=\"cm-rows cm-rows-dot\"><li><span>Storefront</span><b>Your brand</b></li><li><span>Domain</span><b>market.client.com</b></li><li><span>Sellers</span><b>One platform</b></li><li><span>Configured by</span><b>NX</b></li></ul><div class=\"cm-rc-t\"><small>Multi-vendor platform</small><span class=\"cm-amt\"><b></b><em></em></span></div><div class=\"cm-rc-btn\">Marketplace management</div></div><div class=\"cm-toast\"><i></i>Your marketplace brand</div></div></div></div></header>"
+  },
+  {
+   "id": "cm-sec",
+   "label": "How is NX Market Builder different from NX Marketplace Engine?",
+   "html": "<section class=\"cm-sec cm-ans-s\"><div class=\"wrap\"><div class=\"cm-ans rv\"><span class=\"cm-k\">The short answer</span><h2>How is NX Market Builder different from NX Marketplace Engine?</h2><p>Market Builder is a ready solution we configure from a platform and templates, so launch is setup in your brand and domain. Marketplace Engine is built around special requirements a template cannot hold, such as multi-step approvals or an existing inventory system.</p></div></div></section>"
+  },
+  {
+   "id": "story",
+   "label": "One platform connecting your marketplace",
+   "html": "<section class=\"cm-sec cm-story cm-st-rail\" id=\"story\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">What NX delivers</span><h2>One platform connecting your marketplace</h2><p>Illustrative example: a business bringing restaurant suppliers together needs a branded marketplace. NX configures the ready solution to connect its selling experience with seller and revenue management, using the available capabilities.</p></div><ol class=\"cm-stops rv\" data-cm-story><li class=\"cm-stop\"><span class=\"cm-stop-n\">01</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Storefront</span><b>Your own market</b><span class=\"cm-stop-t\">Your brand presence</span><p>We configure an available template with your brand and domain.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">02</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Sellers</span><b>Multiple sellers</b><span class=\"cm-stop-t\">Marketplace participants</span><p>The solution supports seller registration, details and onboarding status.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">03</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Administration</span><b>One place to manage</b><span class=\"cm-stop-t\">Your operating team</span><p>Seller oversight and approval rules come together in one administration experience.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">04</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Revenue</span><b>Commissions and balances</b><span class=\"cm-stop-t\">Financial visibility</span><p>Financial reports show the marketplace share and amounts due to sellers.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">05</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Payment support</span><b>Part of the solution</b><span class=\"cm-stop-t\">Supporting capabilities</span><p>We review payment and settlement activation with the available provider.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "money",
+   "label": "A clear view of your marketplace share",
+   "html": "<section class=\"cm-sec cm-money\" id=\"money\"><div class=\"wrap cm-money-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">Revenue within the solution</span><h2>A clear view of your marketplace share</h2><p>Commission and seller balance tracking support day-to-day marketplace management. The split shown is an arithmetic example; actual rates and payment arrangements depend on the configuration scope and provider.</p></div><div class=\"rv\"><div class=\"cm-board cm-m-donut\" data-cm-money><div class=\"cm-scales\" role=\"group\"><button type=\"button\" class=\"cm-scale\" data-mult=\"1\" aria-pressed=\"true\">One transaction</button><button type=\"button\" class=\"cm-scale\" data-mult=\"100\" aria-pressed=\"false\">100 transactions</button><button type=\"button\" class=\"cm-scale\" data-mult=\"1000\" aria-pressed=\"false\">1,000 transactions</button></div><div class=\"cm-donut\" style=\"--g:conic-gradient(var(--a1) 0% 90%, var(--a2) 90% 98%, #F59F00 98% 100%)\"><div><small>Illustrative order value</small><b><span data-cm-base=\"1000\">1,000</span> <em>SAR</em></b></div></div><ul class=\"cm-shares\"><li class=\"cm-sh cm-c0\" style=\"--p:90\"><span class=\"cm-sh-n\"><i></i>Supplier</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"900\">900</span> <em>SAR</em></b><small>90%</small></li><li class=\"cm-sh cm-c1\" style=\"--p:8\"><span class=\"cm-sh-n\"><i></i>Marketplace owner’s commission</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"80\">80</span> <em>SAR</em></b><small>8%</small></li><li class=\"cm-sh cm-c2\" style=\"--p:2\"><span class=\"cm-sh-n\"><i></i>Other share in this example</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"20\">20</span> <em>SAR</em></b><small>2%</small></li></ul></div></div></div></section>"
+  },
+  {
+   "id": "caps",
+   "label": "The technology behind your marketplace",
+   "html": "<section class=\"cm-sec cm-caps cm-caps-acc\" id=\"caps\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">Capabilities</span><h2>The technology behind your marketplace</h2></div><div class=\"cm-acc\"><details class=\"cm-ai\" open><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6\"/></svg><span>Branded storefront</span><i aria-hidden=\"true\"></i></summary><p>We configure the available template with your marketplace name and identity.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>Ready templates</span><i aria-hidden=\"true\"></i></summary><p>A defined starting point for delivery, assessed for fit before configuration begins.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg><span>Marketplace domain</span><i aria-hidden=\"true\"></i></summary><p>We connect your marketplace to an address under your own brand.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg><span>Seller registration</span><i aria-hidden=\"true\"></i></summary><p>A way for sellers to join and provide their details within the marketplace.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg><span>Review and approval</span><i aria-hidden=\"true\"></i></summary><p>Seller status and approval rules within the available capabilities.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 5 5 19\"/><circle cx=\"7\" cy=\"7\" r=\"2.5\"/><circle cx=\"17\" cy=\"17\" r=\"2.5\"/></svg><span>Commission management</span><i aria-hidden=\"true\"></i></summary><p>Configure the marketplace share using the supported revenue settings.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg><span>Financial reporting</span><i aria-hidden=\"true\"></i></summary><p>Sales, commissions, balances and amounts due give your team financial visibility.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>Payments and settlements</span><i aria-hidden=\"true\"></i></summary><p>Supporting capabilities, with activation arrangements agreed with the service provider.</p></details></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x",
+   "label": "Who it is for",
+   "html": "<section class=\"cm-sec cm-who\"><div class=\"wrap cm-who-in\"><div class=\"cm-who-a rv\"><h2>Who it is for</h2><ul class=\"cm-chips\"><li>You bring sellers together under one brand</li><li>You want NX to configure the platform</li><li>Ready templates and capabilities fit your needs</li><li>You need one place to manage the market</li></ul></div><div class=\"cm-who-b rv\"><h2>How your platform earns</h2><ul class=\"cm-earn\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Starts with a ready platform and templates</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Delivery focuses on configuration and setup</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Available capabilities define the configuration scope</li></ul></div></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "Questions about this solution",
+   "html": "<section class=\"cm-sec cm-faq\" id=\"faq\"><div class=\"wrap cm-faq-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">FAQ</span><h2>Questions about this solution</h2></div><div class=\"cm-qs rv\"><details class=\"cm-q\"><summary>What is the difference between Market Builder and Marketplace Engine?<i aria-hidden=\"true\"></i></summary><p>Builder starts from a ready platform and templates, so the work is configuration; Engine starts from your company's requirements and customises the interfaces and workflows. Choose Builder when the ready templates and capabilities already suit your business.</p></details><details class=\"cm-q\"><summary>What exactly do we get?<i aria-hidden=\"true\"></i></summary><p>The technical foundation that brings your vendors into one marketplace: an interface in your identity, your own domain, and management of vendors, commissions and balances.</p></details><details class=\"cm-q\"><summary>Who sets the platform up?<i aria-hidden=\"true\"></i></summary><p>The NX team. We review whether the solution fits your business first, then define the scope of setup and launch.</p></details><details class=\"cm-q\"><summary>What determines the scope of the setup?<i aria-hidden=\"true\"></i></summary><p>The capabilities available in the platform and its templates. What the ready templates allow is what gets set up; anything beyond that moves to Marketplace Engine.</p></details><details class=\"cm-q\"><summary>Does the marketplace carry our brand?<i aria-hidden=\"true\"></i></summary><p>Yes, an interface in your identity on a domain of your own.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "Your marketplace idea, backed by a ready platform",
+   "html": "<section class=\"x-sec tight x-contact cm-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>Your marketplace idea, backed by a ready platform</h2><p>We will show you the solution, assess its fit and define what NX will configure under your brand.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Free demo</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x-x",
+   "label": "More Smart Commerce solutions",
+   "html": "<section class=\"cm-sec cm-rels\"><div class=\"wrap\"><h2 class=\"cm-rel-h\">More Smart Commerce solutions</h2><div class=\"cm-rel-g\"><a class=\"cm-rel\" href=\"/en/solutions/commerce/marketplace/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>NX Marketplace Engine</span><b>A multi-vendor marketplace, tailored to how you operate.</b></a><a class=\"cm-rel\" href=\"/en/solutions/commerce/pay-for-saas/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14\"/></svg>NX Pay for SaaS</span><b>Add payments inside your product, and earn from every transaction</b></a><a class=\"cm-rel\" href=\"/en/solutions/commerce/services/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z\"/></svg>NX Services</span><b>A service marketplace customers trust, where money is captured after the job is done</b></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/commerce-v3.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/commerce-v3.css?v=1"
+ ]
+}

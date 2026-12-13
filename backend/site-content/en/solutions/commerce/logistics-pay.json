@@ -1,0 +1,173 @@
+{
+ "head": {
+  "title": "Multi-Party Logistics Payment System | NX Solutions",
+  "description": "Embed payments in transport management: hold the shipment value at booking, capture on proof of delivery, and split it across carrier, driver and partner.",
+  "keywords": "logistics payments, pay on proof of delivery, shipment payment split, transport management system TMS, digital freight platform",
+  "og_title": "Multi-Party Logistics Payment System",
+  "og_description": "Embed payments in transport management: hold the shipment value at booking, capture on proof of delivery, and split it across carrier, driver and partner.",
+  "og_image": "https://nx.sa/assets/images/og/en-logistics-pay.jpg",
+  "twitter_title": "Multi-Party Logistics Payment System | NX Solutions",
+  "twitter_description": "Embed payments in transport management: hold the shipment value at booking, capture on proof of delivery, and split it across carrier, driver and partner.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Logistics Pay",
+    "description": "Embed payments in transport management: hold the shipment value at booking, capture on proof of delivery, and split it across carrier, driver and partner.",
+    "url": "https://nx.sa/en/solutions/commerce/logistics-pay/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Solutions",
+      "item": "https://nx.sa/en/solutions/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Smart Commerce",
+      "item": "https://nx.sa/en/solutions/commerce/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "NX Logistics Pay",
+      "item": "https://nx.sa/en/solutions/commerce/logistics-pay/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "How does NX Logistics Pay work?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Payments built into your transport management system: carrier verification, the shipment value held at order, captured after proof of delivery, then split between the carrier, driver, partner and platform, with their payouts sent."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "When is the shipment amount captured?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "After proof of delivery. It is held at the time of the order and is only captured and split once delivery is proven."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Who does the money go to?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "To the carrier, the driver and the partner, each with their share, in the same transaction rather than in a later settlement."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Does the system verify carriers?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes, carrier verification is part of the structure before any money passes through them."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Does it sit inside our transport management system?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes, that is how it is designed: payment built into the transport management system rather than running alongside it."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How does the platform earn?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "A commission on every shipment, subscriptions for carriers and fleets, and fees on added services and express shipping."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sol hv2 cm3 cm-logistics-pay",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "cm-hero",
+   "label": "Shipment value distributed across every party, the moment delivery is proven",
+   "html": "<header class=\"cm-hero cm-h-dark\"><span class=\"cm-bg\" aria-hidden=\"true\"></span><div class=\"wrap cm-hero-in\"><div class=\"cm-hero-t\"><nav class=\"cm-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"/en/solutions/\">Solutions</a><span aria-hidden=\"true\">/</span><a href=\"/en/solutions/commerce/\">Smart Commerce</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">NX Logistics Pay</span></nav><div class=\"cm-tags\"><span class=\"cm-kick\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg>NX Logistics Pay</span><span class=\"cm-eb\">Multi-party Logistics Payments</span></div><h1>Shipment value distributed across every <span class=\"x-grad\">party, the moment delivery is proven</span></h1><p class=\"cm-lede\">Payments embedded inside the transport management system: carrier verification, holding the shipment value at the time of request, capturing it after proof of delivery, then splitting it across carrier, driver, partner and platform and paying each of them out. A far stronger product than a conventional TMS.</p>\n   <div class=\"cm-cta\"><a href=\"#start\" class=\"cm-btn cm-btn-p\">Book a demo<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#story\" class=\"cm-btn cm-btn-g\">See how it works</a></div><p class=\"cm-fine\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg>Payments are processed by a payment provider licensed by the Saudi Central Bank</p></div><div class=\"cm-vis\" aria-hidden=\"true\"><div class=\"cm-v cm-v-ticket\"><div class=\"cm-tk\"><div class=\"cm-tk-a\"><span>Riyadh to Jeddah shipment</span><small>Shipment value</small><span class=\"cm-amt\"><b data-cm-n=\"1000\">1,000</b><em>SAR</em></span></div><div class=\"cm-tk-cut\"></div><div class=\"cm-tk-b\"><ul class=\"cm-rows\"><li><span>Status</span><b>In transit</b></li><li><span>Carrier</span><b>Verified</b></li><li><span>Payment</span><b>Held</b></li><li><span>Proof of delivery</span><b>Awaiting signature</b></li></ul><div class=\"cm-tk-code\" aria-hidden=\"true\"></div><div class=\"cm-tk-btn\">Track shipment</div></div></div><div class=\"cm-toast\"><i></i>Proof of delivery captured</div></div></div></div></header>"
+  },
+  {
+   "id": "cm-sec",
+   "label": "How does NX Logistics Pay work?",
+   "html": "<section class=\"cm-sec cm-ans-s\"><div class=\"wrap\"><div class=\"cm-ans rv\"><span class=\"cm-k\">The short answer</span><h2>How does NX Logistics Pay work?</h2><p>Payments built into your transport management system: carrier verification, the shipment value held at order, captured after proof of delivery, then split between the carrier, driver, partner and platform, with their payouts sent.</p></div></div></section>"
+  },
+  {
+   "id": "story",
+   "label": "Story: a shipment from Riyadh to Jeddah",
+   "html": "<section class=\"cm-sec cm-story cm-st-vline\" id=\"story\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">A real-world scenario</span><h2>Story: a shipment from Riyadh to Jeddah</h2><p>A factory in Riyadh requests transport of a shipment to its customer in Jeddah through a logistics platform.</p></div><ol class=\"cm-stops rv\" data-cm-story><li class=\"cm-stop\"><span class=\"cm-stop-n\">01</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Before the order</span><b>KYB</b><span class=\"cm-stop-t\">Verified carrier</span><p>Carrier and driver are registered and verified in advance.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">02</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Saturday 9 am</span><b>1,000 SAR</b><span class=\"cm-stop-t\">Shipment value held</span><p>The amount is held on the factory’s card when the order is confirmed.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">03</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Sunday 2 pm</span><b>Proof of delivery</b><span class=\"cm-stop-t\">Delivery</span><p>The recipient in Jeddah signs and proof of delivery is uploaded.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">04</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">After delivery</span><b>Four parties</b><span class=\"cm-stop-t\">Capture and split</span><p>650 to the carrier, 200 to the driver, 100 to the partner, 50 to the platform.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">05</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Sunday</span><b>To each party</b><span class=\"cm-stop-t\">Payouts</span><p>Each party withdraws what they are owed to their bank account.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "money",
+   "label": "Every riyal knows where it is going, the moment it is paid",
+   "html": "<section class=\"cm-sec cm-money\" id=\"money\"><div class=\"wrap cm-money-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">Money distribution</span><h2>Every riyal knows where it is going, the moment it is paid</h2><p>The percentages are illustrative, and the split is configured to your operating model.</p></div><div class=\"rv\"><div class=\"cm-board cm-m-stack\" data-cm-money><div class=\"cm-scales\" role=\"group\"><button type=\"button\" class=\"cm-scale\" data-mult=\"1\" aria-pressed=\"true\">One transaction</button><button type=\"button\" class=\"cm-scale\" data-mult=\"100\" aria-pressed=\"false\">100 transactions</button><button type=\"button\" class=\"cm-scale\" data-mult=\"1000\" aria-pressed=\"false\">1,000 transactions</button></div><div class=\"cm-total\"><span>Shipment</span><b><span data-cm-base=\"1000\">1,000</span> <em>SAR</em></b></div><div class=\"cm-stackbar\"><i class=\"cm-c0\" style=\"--p:65\">65%</i><i class=\"cm-c1\" style=\"--p:20\">20%</i><i class=\"cm-c2\" style=\"--p:10\">10%</i><i class=\"cm-c3\" style=\"--p:5\">5%</i></div><ul class=\"cm-shares\"><li class=\"cm-sh cm-c0\" style=\"--p:65\"><span class=\"cm-sh-n\"><i></i>Carrier</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"650\">650</span> <em>SAR</em></b><small>65%</small></li><li class=\"cm-sh cm-c1\" style=\"--p:20\"><span class=\"cm-sh-n\"><i></i>Driver</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"200\">200</span> <em>SAR</em></b><small>20%</small></li><li class=\"cm-sh cm-c2\" style=\"--p:10\"><span class=\"cm-sh-n\"><i></i>Partner</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"100\">100</span> <em>SAR</em></b><small>10%</small></li><li class=\"cm-sh cm-c3\" style=\"--p:5\"><span class=\"cm-sh-n\"><i></i>Platform</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"50\">50</span> <em>SAR</em></b><small>5%</small></li></ul></div></div></div></section>"
+  },
+  {
+   "id": "caps",
+   "label": "The capabilities that power this solution",
+   "html": "<section class=\"cm-sec cm-caps cm-caps-grid\" id=\"caps\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">Capabilities</span><h2>The capabilities that power this solution</h2></div><div class=\"cm-grid\"><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg><h3>Merchant onboarding and verification (eKYC / KYB)</h3><p>Instead of sending each seller off to open an account with the payment gateway and come back, your platform runs the whole onboarding journey: document upload, verification status tracking, and approval rules you can customise.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2 20a7 7 0 0 1 14 0\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 20a7 7 0 0 0-2-5\"/></svg><h3>Sub-merchant accounts</h3><p>Every seller becomes an independent sub-account under your platform instead of pooling everyone into one account, with payment methods, fees and settlements managed per merchant.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/></svg><h3>Authorization and capture</h3><p>Hold the amount on the customer’s card without capturing it, then capture once the service is complete, or release the hold if the order is cancelled.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v7M12 10 5 17M12 10l7 7M5 17v4M19 17v4\"/></svg><h3>Split payments</h3><p>A single transaction is divided automatically across several beneficiaries, each with a defined amount, without the platform first receiving the whole sum and then starting manual transfers.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 5 5 19\"/><circle cx=\"7\" cy=\"7\" r=\"2.5\"/><circle cx=\"17\" cy=\"17\" r=\"2.5\"/></svg><h3>Platform commission</h3><p>Your platform takes its commission out of the same transaction at the moment of payment. This is your commercial revenue, separate from payment processing fees.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 3 10 14M21 3l-7 18-4-7-7-4z\"/></svg><h3>Payouts</h3><p>Send earnings on demand or on a schedule to local bank accounts. Some transfers arrive instantly or near-instantly depending on the bank, the amount and the transfer channel.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3z\"/><path d=\"M3 7V5h13v2M16 13h2\"/></svg><h3>Balances and settlements</h3><p>A clear financial picture for every seller: sales, pending, fees, refunds, commission, net earnings and settlements, with downloadable reports.</p></article><article class=\"cm-cap rv\"><svg class=\"cm-cap-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5\"/></svg><h3>Full and partial refunds</h3><p>Return the full amount, or only the part that relates to a cancelled portion of the service, while the remainder stays owed to the people entitled to it.</p></article></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x",
+   "label": "Who it is for",
+   "html": "<section class=\"cm-sec cm-who\"><div class=\"wrap cm-who-in\"><div class=\"cm-who-a rv\"><h2>Who it is for</h2><ul class=\"cm-chips\"><li>Road freight companies</li><li>Freight brokers</li><li>Digital freight platforms</li><li>Private fleets</li><li>Intercity transport</li><li>Warehouses</li></ul></div><div class=\"cm-who-b rv\"><h2>How your platform earns</h2><ul class=\"cm-earn\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Commission on every shipment</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Subscriptions for carriers and fleets</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Fees for add-on services and express freight</li></ul></div></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "Questions about this solution",
+   "html": "<section class=\"cm-sec cm-faq\" id=\"faq\"><div class=\"wrap cm-faq-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">FAQ</span><h2>Questions about this solution</h2></div><div class=\"cm-qs rv\"><details class=\"cm-q\"><summary>When is the shipment amount captured?<i aria-hidden=\"true\"></i></summary><p>After proof of delivery. It is held at the time of the order and is only captured and split once delivery is proven.</p></details><details class=\"cm-q\"><summary>Who does the money go to?<i aria-hidden=\"true\"></i></summary><p>To the carrier, the driver and the partner, each with their share, in the same transaction rather than in a later settlement.</p></details><details class=\"cm-q\"><summary>Does the system verify carriers?<i aria-hidden=\"true\"></i></summary><p>Yes, carrier verification is part of the structure before any money passes through them.</p></details><details class=\"cm-q\"><summary>Does it sit inside our transport management system?<i aria-hidden=\"true\"></i></summary><p>Yes, that is how it is designed: payment built into the transport management system rather than running alongside it.</p></details><details class=\"cm-q\"><summary>How does the platform earn?<i aria-hidden=\"true\"></i></summary><p>A commission on every shipment, subscriptions for carriers and fleets, and fees on added services and express shipping.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "Turn your transport system into a complete payments platform",
+   "html": "<section class=\"x-sec tight x-contact cm-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>Turn your transport system into a complete payments platform</h2><p>Book a demo and we will map out the money-distribution model for your platform with you.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Free demo</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x-x",
+   "label": "More Smart Commerce solutions",
+   "html": "<section class=\"cm-sec cm-rels\"><div class=\"wrap\"><h2 class=\"cm-rel-h\">More Smart Commerce solutions</h2><div class=\"cm-rel-g\"><a class=\"cm-rel\" href=\"/en/solutions/commerce/experts/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg>NX Experts</span><b>A marketplace for experts and creators, earning from subscriptions and transactions</b></a><a class=\"cm-rel\" href=\"/en/solutions/commerce/market-builder/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>NX Market Builder</span><b>Your own multi-vendor marketplace, built on a ready solution.</b></a><a class=\"cm-rel\" href=\"/en/solutions/commerce/marketplace/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>NX Marketplace Engine</span><b>A multi-vendor marketplace, tailored to how you operate.</b></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/commerce-v3.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/commerce-v3.css?v=1"
+ ]
+}
