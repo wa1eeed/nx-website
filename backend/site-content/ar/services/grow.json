@@ -1,0 +1,235 @@
+{
+ "head": {
+  "title": "تطوير وتحديث الأنظمة والمنصات القائمة | NX Solutions",
+  "description": "منصتك بطيئة أو لا تتحمل النمو أو يصعب تطويرها؟ نراجعها ونطوّرها تدريجياً وهي تعمل: أداء أسرع، واختبارات تلقائية، وأمان أقوى، وتوثيق يملكه فريقك.",
+  "keywords": "تطوير منصة قائمة، تحديث نظام قديم، تحسين أداء المنصة، إعادة هيكلة الكود، الدين التقني، شركة تطوير برمجيات الرياض",
+  "og_title": "تحديث الأنظمة القائمة | NX Solutions",
+  "og_description": "نطوّر منصتك القائمة تدريجياً وهي تعمل، بلا توقف ولا إعادة بناء من الصفر.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "تحديث الأنظمة القائمة | NX Solutions",
+  "twitter_description": "منصتك بطيئة أو لا تتحمل النمو أو يصعب تطويرها؟ نراجعها ونطوّرها تدريجياً وهي تعمل: أداء أسرع، واختبارات تلقائية، وأمان أقوى، وتوثيق يملكه فريقك.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "تحديث الأنظمة القائمة",
+    "alternateName": "NX Upgrade",
+    "serviceType": "تطوير وتحديث الأنظمة البرمجية القائمة",
+    "url": "https://nx.sa/ar/services/grow/",
+    "description": "منصتك بطيئة أو لا تتحمل النمو أو يصعب تطويرها؟ نراجعها ونطوّرها تدريجياً وهي تعمل: أداء أسرع، واختبارات تلقائية، وأمان أقوى، وتوثيق يملكه فريقك.",
+    "inLanguage": "ar",
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "تحديث الأنظمة القائمة",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "التقييم التقني",
+        "description": "نراجع جودة الكود والبنية والأمن ومصادر الأعطال، ونرتب ما يجب إصلاحه حسب المخاطر والأثر."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "الأداء والسرعة",
+        "description": "نعالج الاستعلامات البطيئة والاختناقات، فتستجيب المنصة بسرعة حتى مع زيادة المستخدمين."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "الاستقرار والتحمل",
+        "description": "نجهّز البنية لتتحمل الأحمال العالية، ونضيف مراقبة تنبهك قبل أن يلاحظ عملاؤك أي مشكلة."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "الاختبارات والإصدار",
+        "description": "نضيف اختبارات تلقائية وخط نشر منظم، فتطلق التحديثات بثقة وتتراجع فوراً عند الحاجة."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "الأمان والامتثال",
+        "description": "نعالج الثغرات ونطبق ضوابط الهيئة الوطنية للأمن السيبراني ونظام حماية البيانات الشخصية حيث يلزم."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "التوثيق والتسليم",
+        "description": "نوثق البنية والقرارات وطريقة التشغيل، وندرب فريقك حتى لا يعتمد النظام على شخص واحد."
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "الخدمات",
+      "item": "https://nx.sa/ar/#services"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "تحديث الأنظمة القائمة",
+      "item": "https://nx.sa/ar/services/grow/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "inLanguage": "ar",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "هل ستعيدون كتابة النظام من الصفر؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نادراً. إعادة الكتابة الكاملة مكلفة وعالية المخاطر وغالباً غير ضرورية. نطوّر تدريجياً ونبدأ بالأجزاء الأهم، ونقترح إعادة بناء جزء معين فقط إذا كان ذلك هو الأفضل فعلاً."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل سيتوقف عملنا أثناء التطوير؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "لا. نطوّر والمنصة تعمل، ونطلق كل تعديل بطريقة تسمح بالتراجع فوراً. وإذا كان هناك أي خطر على التشغيل لا ننفذه حتى نتأكد من سلامته."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "جزء كبير من كودنا مولّد بالذكاء الاصطناعي، هل يمكن الاستفادة منه؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "غالباً نعم. التقييم يحدد ما نحتفظ به وما نحسّنه وما يستحق الاستبدال، دون التخلي عن المزايا التي تعمل."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "كم يستغرق المشروع؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "يعتمد على حجم النظام وحالته، ويحدده التقييم بدقة. تحصل على خطة مراحل، وترى التحسن على دفعات طوال المشروع لا في نهايته فقط."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "كيف يؤثر هذا على فريقنا الحالي؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعمل بجانب فريقك لا بدلاً منه، ونترك له الاختبارات والتوثيق وأدلة التشغيل ليكمل تطوير النظام بثقة."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "كم تكلفة تطوير نظام قائم؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "تختلف حسب حجم النظام وما يحتاجه. نبدأ بتقييم نحدد فيه النطاق، ثم نقدّم عرض سعر واضحاً مقسماً على مراحل."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-svc hv2 sv2",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "hero",
+   "label": "منصتك تعمل، ونجعلها أسرع وأقوى دون أن تتوقف.",
+   "html": "<header class=\"x-hero\">\n  <span class=\"x-orb a\"></span><span class=\"x-orb b\"></span>\n  <div class=\"wrap x-hero-grid\">\n    <div class=\"rv in\">\n      <nav class=\"sv-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/#services\">الخدمات</a><span aria-hidden=\"true\">/</span><span>تحديث الأنظمة القائمة</span></nav>\n      <span class=\"x-kicker\"><i></i>خدمة تحديث الأنظمة القائمة</span>\n      <h1>منصتك تعمل،<br><span class=\"x-grad\">ونجعلها أسرع وأقوى</span><br>دون أن تتوقف.</h1>\n      <p class=\"lede\">إذا صارت منصتك بطيئة، أو تتعطل عند الضغط، أو صار كل تعديل فيها مخاطرة، نراجعها ونطوّرها خطوة بخطوة وهي تخدم عملاءك. نحسّن الأداء والأمان، ونضيف الاختبارات والتوثيق، ليمتلك فريقك نظاماً واضحاً يسهل تطويره.</p>\n      <div class=\"x-hero-cta\">\n        <a href=\"#contact\" class=\"x-btn x-btn-primary\">احجز استشارة مجانية <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>\n        <a href=\"#build\" class=\"x-btn x-btn-ghost\">ماذا نحسّن؟</a>\n      </div>\n      <ul class=\"x-proof\"><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>تقييم تقني قبل أي التزام</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>تطوير تدريجي بلا توقف</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul>\n    </div>\n    <div class=\"sv-bp\" aria-hidden=\"true\">\n      <span class=\"x-chip c1\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>بلا توقف<small>التطوير والمنصة تعمل</small></span></span>\n      <span class=\"x-chip c2\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>تراجع فوري<small>لكل تعديل</small></span></span>\n      <span class=\"x-chip c3\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>توثيق كامل<small>يملكه فريقك</small></span></span>\n      <div class=\"sv-win\">\n        <div class=\"sv-bar\"><i></i><i></i><i></i><span class=\"url\">your-platform.sa</span><span class=\"sv-state\"><b class=\"w\">قبل</b><b class=\"l\">بعد</b></span></div>\n        <div class=\"sv-screen\">\n          <div class=\"sv-layer wire\"><span class=\"bx sv-side\" data-l=\"القائمة\"></span><span class=\"bx sv-top\" data-l=\"الشريط العلوي\"></span><div class=\"sv-kpis\"><span class=\"bx\" data-l=\"مؤشر\"></span><span class=\"bx\" data-l=\"مؤشر\"></span><span class=\"bx\" data-l=\"مؤشر\"></span></div><div class=\"sv-main\"><span class=\"bx\" data-l=\"قائمة الإصدارات\"></span><span class=\"bx\" data-l=\"رسم بياني\"></span></div></div>\n          <div class=\"sv-layer live\"><div class=\"sv-side\"><span class=\"lg\"></span><i class=\"on\"></i><i></i><i></i><i></i></div><div class=\"sv-top\"><span>صحة المنصة</span><span class=\"av\"><i></i><i></i><i></i></span></div><div class=\"sv-kpis\"><div class=\"kp\"><small>السرعة</small><svg viewBox=\"0 0 80 22\"><polyline points=\"2,18 14,12 26,15 38,7 50,10 62,4 78,6\"/></svg></div><div class=\"kp\"><small>الاستقرار</small><svg viewBox=\"0 0 80 22\"><polyline points=\"2,16 14,17 26,11 38,13 50,8 62,9 78,3\"/></svg></div><div class=\"kp\"><small>الاختبارات</small><svg viewBox=\"0 0 80 22\"><polyline points=\"2,19 14,15 26,16 38,10 50,12 62,6 78,8\"/></svg></div></div><div class=\"sv-main\"><div class=\"tb\"><span class=\"h\">آخر الإصدارات</span><div class=\"row\"><i></i><span class=\"pill d\">منشور</span></div><div class=\"row\"><i></i><span class=\"pill d\">منشور</span></div><div class=\"row\"><i></i><span class=\"pill p\">قيد الاختبار</span></div><div class=\"row\"><i></i><span class=\"pill n\">مخطط</span></div></div><div class=\"ch\"><span class=\"h\">زمن الاستجابة</span><div class=\"bars\"><i style=\"--h:0.45\"></i><i style=\"--h:0.7\"></i><i style=\"--h:0.55\"></i><i style=\"--h:0.9\"></i><i style=\"--h:0.65\"></i><i style=\"--h:0.8\"></i></div></div></div></div>\n          <span class=\"sv-scan\"></span>\n        </div>\n      </div>\n    </div>\n  </div>\n</header>"
+  },
+  {
+   "id": "trust",
+   "label": "أنظمة جاهزة للربط مع الجهات التنظيمية في المملكة",
+   "html": "<div class=\"x-logos\">\n  <span class=\"lbl\">أنظمة جاهزة للربط مع الجهات التنظيمية في المملكة</span>\n  <div class=\"x-track\"><div class=\"x-marquee\"><span class=\"reg\"><img src=\"/assets/images/regulators/sama.png\" alt=\"البنك المركزي السعودي\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/zatca.png\" alt=\"هيئة الزكاة والضريبة والجمارك\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/nafath.png\" alt=\"نفاذ\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/moc.png\" alt=\"وزارة التجارة\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/cma.png\" alt=\"هيئة السوق المالية\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/tga.png\" alt=\"الهيئة العامة للنقل\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/rega.png\" alt=\"الهيئة العامة للعقار\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/sama.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/zatca.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/nafath.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/moc.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/cma.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/tga.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/rega.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span></div></div>\n</div>"
+  },
+  {
+   "id": "answer",
+   "label": "ما هي خدمة تحديث الأنظمة القائمة؟",
+   "html": "<section class=\"x-sec\" id=\"about\">\n  <div class=\"wrap x-about\">\n    <div class=\"rv\">\n      <span class=\"x-kicker\">باختصار</span>\n      <div class=\"x-head\"><h2>ما هي خدمة تحديث الأنظمة القائمة؟</h2>\n      <p class=\"answer\">خدمة نراجع فيها منصتك أو نظامك الحالي، ونحدد أسباب البطء والأعطال ومخاطر الأمن، ثم نطوّره تدريجياً وهو يعمل حتى يصبح أسرع وأكثر استقراراً وأسهل في التطوير.</p>\n      <p class=\"more\">لا نعيد كتابة كل شيء من الصفر إلا إذا كان ذلك هو الحل الأفضل فعلاً. نبدأ بما يعطيك أكبر أثر، ونطلق كل تحسين بطريقة تسمح بالتراجع فوراً إذا احتجت.</p></div>\n    </div>\n    <div class=\"sv-fit rv\">\n      <h3>هذه الخدمة لك إذا:</h3>\n      <ul><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>صار إطلاق أي تحديث يأخذ أسابيع، وكل تعديل يكسر شيئاً آخر.</span></li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>تتباطأ منصتك أو تتوقف في أوقات الذروة.</span></li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>يعتمد النظام على شخص أو شخصين، ولا يوجد توثيق ولا اختبارات.</span></li></ul>\n      <div class=\"alt\"><span>تبدأ منصة جديدة من الصفر؟</span><a href=\"/ar/services/launch/\">تطوير المنصات والأنظمة <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "build",
+   "label": "ستة جوانب نعالجها، حسب الأولوية والأثر.",
+   "html": "<section class=\"x-sec sv-sys\" id=\"build\">\n  <div class=\"wrap\">\n    <div class=\"x-head center rv\"><span class=\"x-kicker\">ماذا نحسّن</span><h2>ستة جوانب نعالجها،<br>حسب الأولوية والأثر.</h2><p>نبدأ بتقييم يحدد أين المشكلة فعلاً، ثم نعالج ما يعطيك أكبر قيمة أولاً. اختر أي جانب لترى ما نفعله فيه.</p></div>\n    <div class=\"sv-map rv\" data-x-show data-interval=\"6500\">\n      <div class=\"sv-mods\" role=\"tablist\" aria-label=\"جوانب التحديث\">\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t0\" aria-controls=\"sv-m0\" aria-selected=\"true\" tabindex=\"0\" style=\"--acc:#5BC8E8\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><path d=\"M9 9h6M9 13h6M9 17h3\"/></svg></span><span class=\"t\"><b>التقييم التقني</b><small>نعرف أين المشكلة</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t1\" aria-controls=\"sv-m1\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#3E8BD6\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 18l5-5 4 4 7-8M14 4h6v6\"/></svg></span><span class=\"t\"><b>الأداء والسرعة</b><small>تجربة أسرع لعملائك</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t2\" aria-controls=\"sv-m2\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#8B7CF6\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span class=\"t\"><b>الاستقرار والتحمل</b><small>تعمل وقت الذروة</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t3\" aria-controls=\"sv-m3\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#F08A4B\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/></svg></span><span class=\"t\"><b>الاختبارات والإصدار</b><small>تحديثات بلا خوف</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t4\" aria-controls=\"sv-m4\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#22C3A6\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span class=\"t\"><b>الأمان والامتثال</b><small>جاهز لمتطلبات الجهات</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t5\" aria-controls=\"sv-m5\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#D4AF37\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6\"/><path d=\"M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.8 3.5 6\"/></svg></span><span class=\"t\"><b>التوثيق والتسليم</b><small>فريقك يملك النظام</small></span><span class=\"bar\"><i></i></span></button>\n      </div>\n      <div class=\"sv-view\">\n        <div class=\"sv-orbit\" aria-hidden=\"true\"><span class=\"ring\"></span><span class=\"ring r2\"></span><svg class=\"links\" viewBox=\"0 0 100 100\"><line class=\"l0\" x1=\"50\" y1=\"50\" x2=\"50\" y2=\"10\"/><line class=\"l1\" x1=\"50\" y1=\"50\" x2=\"84.64\" y2=\"30\"/><line class=\"l2\" x1=\"50\" y1=\"50\" x2=\"84.64\" y2=\"70\"/><line class=\"l3\" x1=\"50\" y1=\"50\" x2=\"50\" y2=\"90\"/><line class=\"l4\" x1=\"50\" y1=\"50\" x2=\"15.36\" y2=\"70\"/><line class=\"l5\" x1=\"50\" y1=\"50\" x2=\"15.36\" y2=\"30\"/></svg><span class=\"hub\"><b>منصتك</b></span><span class=\"sv-node n0\" style=\"left:50%;top:10%;--acc:#5BC8E8\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><path d=\"M9 9h6M9 13h6M9 17h3\"/></svg></span><span class=\"sv-node n1\" style=\"left:84.64%;top:30%;--acc:#3E8BD6\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 18l5-5 4 4 7-8M14 4h6v6\"/></svg></span><span class=\"sv-node n2\" style=\"left:84.64%;top:70%;--acc:#8B7CF6\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span class=\"sv-node n3\" style=\"left:50%;top:90%;--acc:#F08A4B\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/></svg></span><span class=\"sv-node n4\" style=\"left:15.36%;top:70%;--acc:#22C3A6\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span class=\"sv-node n5\" style=\"left:15.36%;top:30%;--acc:#D4AF37\"><svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6\"/><path d=\"M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.8 3.5 6\"/></svg></span></div>\n        <div class=\"sv-panels\">\n            <div class=\"sv-panel on\" role=\"tabpanel\" id=\"sv-m0\" aria-labelledby=\"sv-t0\" style=\"--acc:#5BC8E8\"><span class=\"tag\">01 · التقييم التقني</span><h3>صورة واضحة عن حالة نظامك</h3><p>نراجع جودة الكود والبنية والأمن ومصادر الأعطال، ونرتب ما يجب إصلاحه حسب المخاطر والأثر.</p><ul><li>مراجعة الكود والبنية</li><li>تحديد مصادر البطء والأعطال</li><li>فحص الأمان والثغرات</li><li>خطة أولويات واضحة</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m1\" aria-labelledby=\"sv-t1\" aria-hidden=\"true\" inert style=\"--acc:#3E8BD6\"><span class=\"tag\">02 · الأداء والسرعة</span><h3>صفحات وعمليات أسرع</h3><p>نعالج الاستعلامات البطيئة والاختناقات، فتستجيب المنصة بسرعة حتى مع زيادة المستخدمين.</p><ul><li>تحسين قواعد البيانات</li><li>التخزين المؤقت</li><li>تحسين الواجهات</li><li>قياس الأداء قبل وبعد</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m2\" aria-labelledby=\"sv-t2\" aria-hidden=\"true\" inert style=\"--acc:#8B7CF6\"><span class=\"tag\">03 · الاستقرار والتحمل</span><h3>منصة تتحمل الضغط</h3><p>نجهّز البنية لتتحمل الأحمال العالية، ونضيف مراقبة تنبهك قبل أن يلاحظ عملاؤك أي مشكلة.</p><ul><li>اختبارات التحمل</li><li>مراقبة وتنبيهات</li><li>نسخ احتياطي واستعادة</li><li>توسع حسب الحاجة</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m3\" aria-labelledby=\"sv-t3\" aria-hidden=\"true\" inert style=\"--acc:#F08A4B\"><span class=\"tag\">04 · الاختبارات والإصدار</span><h3>كل إصدار مختبر قبل النشر</h3><p>نضيف اختبارات تلقائية وخط نشر منظم، فتطلق التحديثات بثقة وتتراجع فوراً عند الحاجة.</p><ul><li>اختبارات تلقائية</li><li>خط نشر منظم</li><li>إطلاق تدريجي للمزايا</li><li>تراجع فوري</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m4\" aria-labelledby=\"sv-t4\" aria-hidden=\"true\" inert style=\"--acc:#22C3A6\"><span class=\"tag\">05 · الأمان والامتثال</span><h3>سد الثغرات قبل أن تُستغل</h3><p>نعالج الثغرات ونطبق ضوابط الهيئة الوطنية للأمن السيبراني ونظام حماية البيانات الشخصية حيث يلزم.</p><ul><li>معالجة الثغرات</li><li>إدارة الصلاحيات</li><li>تشفير البيانات</li><li>سجلات تدقيق</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m5\" aria-labelledby=\"sv-t5\" aria-hidden=\"true\" inert style=\"--acc:#D4AF37\"><span class=\"tag\">06 · التوثيق والتسليم</span><h3>نظام مفهوم وموثق</h3><p>نوثق البنية والقرارات وطريقة التشغيل، وندرب فريقك حتى لا يعتمد النظام على شخص واحد.</p><ul><li>توثيق البنية</li><li>أدلة التشغيل</li><li>تدريب الفريق</li><li>تسليم منظم</li></ul></div>\n        </div>\n      </div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "why",
+   "label": "إعادة البناء من الصفر، أم تطوير وهي تعمل؟",
+   "html": "<section class=\"x-sec tight\" id=\"why\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">لماذا التطوير التدريجي</span><h2>إعادة البناء من الصفر،<br>أم تطوير وهي تعمل؟</h2><p>إعادة كتابة النظام كاملاً تبدو حلاً سريعاً، لكنها مكلفة ومحفوفة بالمخاطر وتوقف التطوير شهوراً. التطوير التدريجي يحسّن النظام دون أن يتوقف عملك.</p></div>\n    <div class=\"x-vs rv\">\n      <div class=\"col bad\"><h3><span>✕</span>إعادة البناء من الصفر</h3><ul><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>توقف تطوير المزايا الجديدة شهوراً</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>مخاطرة عالية عند الانتقال للنظام الجديد</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>تكلفة كبيرة قبل أن ترى أي نتيجة</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>قد تضيع مزايا كانت تعمل</li></ul></div>\n      <div class=\"col good\"><h3><span>✓</span>تطوير تدريجي مع NX Solutions</h3><ul><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>المنصة تعمل وتخدم عملاءك طوال الوقت</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>ترى التحسن من الأسابيع الأولى</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>كل تعديل قابل للتراجع فوراً</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>نحتفظ بما يعمل ونطوّر ما يحتاج</li></ul></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "proc",
+   "label": "من التقييم إلى التسليم، في أربع خطوات.",
+   "html": "<section class=\"x-sec tight\" id=\"process\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">كيف نعمل</span><h2>من التقييم إلى التسليم،<br>في أربع خطوات.</h2></div>\n    <div class=\"x-steps\"><div class=\"x-step rv\"><h3>التقييم</h3><p>نراجع الكود والبنية والأمن ونحدد مصادر المشاكل بدقة.</p><span class=\"sv-get\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>تحصل على: تقرير واضح بحالة النظام وأولويات الإصلاح</span></span></div><div class=\"x-step rv\"><h3>خطة العمل</h3><p>نرتب الإصلاحات حسب المخاطر والأثر، ونتفق على النطاق.</p><span class=\"sv-get\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>تحصل على: خطة مراحل وعرض سعر واضح</span></span></div><div class=\"x-step rv\"><h3>التطوير التدريجي</h3><p>نطوّر ونختبر ونطلق التحسينات على دفعات، دون توقف.</p><span class=\"sv-get\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>تحصل على: تحسينات منشورة تراها وتقيسها</span></span></div><div class=\"x-step rv\"><h3>التسليم والتدريب</h3><p>نسلّم الاختبارات والتوثيق وأدلة التشغيل وندرب فريقك.</p><span class=\"sv-get\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>تحصل على: نظام موثق يستطيع فريقك تطويره</span></span></div></div>\n  </div>\n</section>"
+  },
+  {
+   "id": "after",
+   "label": "بعد التسليم، أنت تختار ما يناسبك.",
+   "html": "<section class=\"x-sec tight\" id=\"after\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">بعد التسليم</span><h2>بعد التسليم،<br>أنت تختار ما يناسبك.</h2></div>\n    <div class=\"sv-after rv-stagger\"><div class=\"sv-opt\"><span class=\"k\">01</span><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6\"/><path d=\"M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.8 3.5 6\"/></svg></span><h3>نستمر معك</h3><p>متابعة وتطوير مستمر بعقد مستوى خدمة واضح، مع مراقبة الأداء والأمان.</p></div><div class=\"sv-opt\"><span class=\"k\">02</span><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><path d=\"M9 9h6M9 13h6M9 17h3\"/></svg></span><h3>يتسلّم فريقك</h3><p>تسليم موثق بالكامل مع أدلة التشغيل والتدريب، ليكمل فريقك بثقة.</p></div></div>\n    <div class=\"sv-gw rv\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M12 3l9 5H3z\"/></svg></span><div><h3>وإذا احتاج نظامك ربطاً حكومياً، نضيفه أثناء التحديث</h3><p>عبر خدمة الربط الحكومي والامتثال نربط نظامك بالجهات التي يتطلبها نشاطك، ونتابع حتى يُعتمد الربط.</p><div class=\"chips\"><span>زاتكا (فاتورة)</span><span>نفاذ</span><span>ساما</span><span>الأمن السيبراني</span><span>حماية البيانات</span></div></div><a class=\"x-btn x-btn-light\" href=\"/ar/services/connect/\">الربط الحكومي والامتثال <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n  </div>\n</section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة شائعة",
+   "html": "<section class=\"x-sec tight\" id=\"faq\">\n  <div class=\"wrap x-faq-grid\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">قبل أن تبدأ</span><h2>أسئلة شائعة</h2><p>إجابات مختصرة لأكثر ما يُسأل عن تطوير الأنظمة القائمة. لم تجد سؤالك؟ اكتبه في النموذج وسنرد عليك.</p><a class=\"x-btn x-btn-light\" href=\"#contact\">احجز استشارة مجانية <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"faq rv\">\n      <div class=\"q\"><div class=\"q-head\"><b>هل ستعيدون كتابة النظام من الصفر؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>نادراً. إعادة الكتابة الكاملة مكلفة وعالية المخاطر وغالباً غير ضرورية. نطوّر تدريجياً ونبدأ بالأجزاء الأهم، ونقترح إعادة بناء جزء معين فقط إذا كان ذلك هو الأفضل فعلاً.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>هل سيتوقف عملنا أثناء التطوير؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>لا. نطوّر والمنصة تعمل، ونطلق كل تعديل بطريقة تسمح بالتراجع فوراً. وإذا كان هناك أي خطر على التشغيل لا ننفذه حتى نتأكد من سلامته.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>جزء كبير من كودنا مولّد بالذكاء الاصطناعي، هل يمكن الاستفادة منه؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>غالباً نعم. التقييم يحدد ما نحتفظ به وما نحسّنه وما يستحق الاستبدال، دون التخلي عن المزايا التي تعمل.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>كم يستغرق المشروع؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>يعتمد على حجم النظام وحالته، ويحدده التقييم بدقة. تحصل على خطة مراحل، وترى التحسن على دفعات طوال المشروع لا في نهايته فقط.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>كيف يؤثر هذا على فريقنا الحالي؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>نعمل بجانب فريقك لا بدلاً منه، ونترك له الاختبارات والتوثيق وأدلة التشغيل ليكمل تطوير النظام بثقة.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>كم تكلفة تطوير نظام قائم؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>تختلف حسب حجم النظام وما يحتاجه. نبدأ بتقييم نحدد فيه النطاق، ثم نقدّم عرض سعر واضحاً مقسماً على مراحل.</p></div></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "contact",
+   "label": "لنبدأ بتقييم نظامك الحالي.",
+   "html": "<section class=\"x-sec tight x-contact\" id=\"contact\">\n  <div class=\"wrap rv\">\n    <div class=\"form-cta\">\n      <div class=\"form-intro\">\n        <h2>لنبدأ بتقييم<br>نظامك الحالي.</h2>\n        <p>أخبرنا عن منصتك وما يزعجك فيها، وسنتواصل معك لنحدد أين المشكلة وأسرع طريق آمن لحلها.</p>\n        <ul class=\"x-proof\"><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>تقييم قبل أي التزام</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>تطوير بلا توقف</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul>\n      </div>\n      <div class=\"form-host\" data-nx-form></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "rel",
+   "label": "خدمات أخرى قد تحتاجها",
+   "html": "<section class=\"x-sec tight\" id=\"related\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">خدمات مكمّلة</span><h2>خدمات أخرى قد تحتاجها</h2></div>\n    <div class=\"sv-rel rv-stagger\"><a class=\"x-card\" href=\"/ar/services/launch/\"><div class=\"top\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg></span><span class=\"stage-tag\">منصة جديدة</span></div><h3>تطوير المنصات والأنظمة</h3><div class=\"sub\">NX Build</div><p>نبني منصتك أو نظام نشاطك من الصفر.</p><span class=\"go\">اعرف أكثر <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"x-card\" href=\"/ar/services/automation360/\"><div class=\"top\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/></svg></span><span class=\"stage-tag\">مهام متكررة</span></div><h3>أتمتة العمليات</h3><div class=\"sub\">NX Automate</div><p>نحوّل المهام اليدوية إلى خطوات آلية بين أنظمتك.</p><span class=\"go\">اعرف أكثر <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"x-card\" href=\"/ar/services/connect/\"><div class=\"top\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 7V3M15 7V3M7 7h10v4a5 5 0 01-10 0zM12 16v5\"/></svg></span><span class=\"stage-tag\">ربط وامتثال</span></div><h3>الربط الحكومي والامتثال</h3><div class=\"sub\">NX Connect</div><p>نربط نظامك مع زاتكا ونفاذ وساما وغيرها.</p><span class=\"go\">اعرف أكثر <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"x-card\" href=\"/ar/services/scale/\"><div class=\"top\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span class=\"stage-tag\">قبل الاستثمار</span></div><h3>الجاهزية للاستثمار والتوسع</h3><div class=\"sub\">NX Scale</div><p>نراجع التقنية ونجهّز وثائقها قبل جولة الاستثمار.</p><span class=\"go\">اعرف أكثر <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a></div>\n  </div>\n</section>"
+  },
+  {
+   "id": "sticky",
+   "label": "Sticky CTA",
+   "html": "<div class=\"x-sticky\" aria-hidden=\"true\"><span>استشارة مجانية بلا التزام</span><a class=\"x-btn x-btn-primary\" href=\"#contact\">احجز الآن</a></div>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/service-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/service-v2.css?v=1"
+ ]
+}

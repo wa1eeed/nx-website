@@ -84,6 +84,15 @@ Importing keeps the page identical; developing it is the next step, done on the 
    `/assets/css` or `/assets/js` first; the import then carries the page's own stylesheets
    (`/assets/css/*.css` except `nx.css`) and scripts.
 
+## Prepared drafts (owner 6.41)
+
+A redesign that replaces most of a page is written in the repository as a full page document
+(`head`, `body_class`, `nav_active`, `blocks`, `scripts`, `styles`) at
+`backend/site-content/<lang>/<path>.json` (`/ar/` is `ar/index.json`). The file ships with the Hub
+image; MCP `load_site_page_draft {path}` validates it and makes it the page's draft (creating the
+page entry if it was never imported), with a revision and an audit entry. Preview and publish as usual.
+Small edits still go through `update_site_page`.
+
 ## Tracking and search verification (owner 6.38)
 
 The ids live in one setting (`hub_pixels`), edited in /admin (Settings, tracking card) or with MCP

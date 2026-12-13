@@ -11,6 +11,14 @@ are named here.
 
 ## [Unreleased]
 
+### Added (owner 6.41)
+- **Prepared site-page drafts**: full page documents written in the repository under
+  `backend/site-content/<lang>/<path>.json` ship with the Hub image (`Dockerfile` copies the folder)
+  and load into a page draft with MCP `load_site_page_draft` (or `POST /api/hub/site/pages/load`),
+  creating the page entry if needed. Audited (`site.page_load`), revisioned, never published by
+  itself. Avoids resending 30-80 KB of HTML through MCP for every redesigned page.
+- First prepared drafts: `services/grow`, `services/scale`, `solutions/plate-market` (ar and en).
+
 ### Changed (owner 6.39, 6.40)
 - **No live links to client platforms** (owner 6.39): the IBP case study no longer links to the
   running platform (hero, facts row, gallery and closing buttons removed; meta description and

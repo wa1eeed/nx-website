@@ -7,6 +7,7 @@ RUN npm install --omit=dev && npm cache clean --force
 
 COPY src ./src
 COPY standards ./standards
+COPY site-content ./site-content
 
 ENV NODE_ENV=production
 ENV PORT=4000

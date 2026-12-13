@@ -120,6 +120,57 @@ async function importPage(actor, { path: p, replace = false, note } = {}) {
   });
 }
 
+// ---- prepared drafts shipped with the Hub image (owner 6.41) ----
+// Full page documents written in the repository (backend/site-content/<lang>/<path>.json, '/ar/'
+// is ar/index.json) are loaded into the draft in one call, instead of resending large HTML
+// through MCP. Nothing goes live until publish_site_page.
+const stable = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x));
+const CONTENT_DIR = path.join(__dirname, '..', '..', '..', 'site-content');
+function contentFile(pth) {
+  const rel = pth === `/${pth.slice(1, 3)}/` ? `${pth.slice(1, 3)}/index.json` : `${pth.slice(1, -1)}.json`;
+  const f = path.join(CONTENT_DIR, rel);
+  if (!f.startsWith(CONTENT_DIR + path.sep)) fail(400, 'bad path', 'bad_request');
+  return { f, rel };
+}
+function listPrepared() {
+  const out = [];
+  const walk = (d, pre) => { if (!fs.existsSync(d)) return; for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    if (e.isDirectory()) walk(path.join(d, e.name), `${pre}${e.name}/`);
+    else if (e.name.endsWith('.json')) out.push(e.name === 'index.json' && pre.split('/').length === 2 ? `/${pre}` : `/${pre}${e.name.slice(0, -5)}/`);
+  } };
+  walk(CONTENT_DIR, '');
+  return out.sort();
+}
+async function loadPrepared(actor, { path: p, note } = {}) {
+  requirePerm(actor, 'site.write');
+  const pth = normPath(p);
+  if (!PATH_RE.test(pth)) fail(400, 'path must look like /ar/ or /en/services/grow/', 'bad_request');
+  const section = (inCatalog(pth) || {}).section || sectionOf(pth);
+  if (!section) fail(400, `unknown site section for ${pth}`, 'bad_request');
+  const { f, rel } = contentFile(pth);
+  if (!fs.existsSync(f)) fail(404, `no prepared draft for ${pth} in this Hub build (site-content/${rel}); prepared: ${listPrepared().join(', ') || 'none'}`, 'not_found');
+  let doc;
+  try { doc = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { fail(422, `site-content/${rel} is not valid JSON`, 'unprocessable'); }
+  if (doc.nav_active === undefined) doc.nav_active = null;
+  const errs = D.validate(doc);
+  if (errs.length) fail(422, 'Invalid prepared page: ' + errs.join('; '), 'unprocessable');
+  const name = (inCatalog(pth) || {}).name || String(doc.head.title).slice(0, 90);
+  return tx(async (db) => {
+    const { rows } = await db.query('SELECT * FROM site_pages WHERE path=$1 FOR UPDATE', [pth]);
+    let page;
+    if (rows[0]) {
+      if (stable(rows[0].doc) === stable(doc)) return { ...present(rows[0], { withDoc: false }), unchanged: true };
+      page = (await db.query('UPDATE site_pages SET doc=$2, version=version+1, updated_at=now(), updated_by=$3 WHERE id=$1 RETURNING *', [rows[0].id, JSON.stringify(doc), actor.label])).rows[0];
+    } else {
+      page = (await db.query('INSERT INTO site_pages(path, lang, section_key, name, doc, updated_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *',
+        [pth, pth.slice(1, 3), section, name, JSON.stringify(doc), actor.label])).rows[0];
+    }
+    await revision(db, page, 'save', doc, actor, note || `loaded from site-content/${rel}`);
+    await audit(db, actor, 'site.page_load', { entityType: 'site_page', entityId: String(page.id), after: { path: pth, version: page.version, source: `site-content/${rel}`, blocks: doc.blocks.length } });
+    return { ...present(page), blocks: doc.blocks.map(b => ({ id: b.id, bytes: Buffer.byteLength(b.html) })), next: 'preview_site_page, then publish_site_page' };
+  });
+}
+
 function where(blocks, o) {
   if (o.after != null) { const i = blocks.findIndex(b => b.id === o.after); if (i < 0) fail(400, `no block ${o.after}`, 'bad_request'); return i + 1; }
   if (o.before != null) { const i = blocks.findIndex(b => b.id === o.before); if (i < 0) fail(400, `no block ${o.before}`, 'bad_request'); return i; }
@@ -297,4 +348,4 @@ async function renderPreview(token) {
 /** Settings that change every rendered page (tracking ids) drop the render cache. */
 function bumpCache() { gen++; cache.clear(); }
 
-module.exports = { bumpCache, listPages, getPage, importPage, updatePage, previewPage, publishPage, discardDraft, listRevisions, restoreRevision, renderLive, renderPreview, normPath, PATH_RE };
+module.exports = { bumpCache, loadPrepared, listPrepared, listPages, getPage, importPage, updatePage, previewPage, publishPage, discardDraft, listRevisions, restoreRevision, renderLive, renderPreview, normPath, PATH_RE };

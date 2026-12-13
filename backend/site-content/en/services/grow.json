@@ -1,0 +1,235 @@
+{
+ "head": {
+  "title": "Software Modernization for Existing Platforms | NX Solutions",
+  "description": "Is your platform slow, failing under load or hard to change? We review it and modernize it step by step while it runs: faster performance, automated tests, stronger security, and documentation your team owns.",
+  "keywords": "software modernization Saudi Arabia, legacy system upgrade, platform performance optimization, technical debt, code refactoring, software company Riyadh",
+  "og_title": "System Modernization | NX Solutions",
+  "og_description": "We modernize your existing platform step by step while it runs, with no downtime and no rewrite from scratch.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "System Modernization | NX Solutions",
+  "twitter_description": "Is your platform slow, failing under load or hard to change? We review it and modernize it step by step while it runs: faster performance, automated tests, stronger security, and documentation your team owns.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "System modernization",
+    "alternateName": "NX Upgrade",
+    "serviceType": "Modernization of existing software systems",
+    "url": "https://nx.sa/en/services/grow/",
+    "description": "Is your platform slow, failing under load or hard to change? We review it and modernize it step by step while it runs: faster performance, automated tests, stronger security, and documentation your team owns.",
+    "inLanguage": "en",
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "System modernization",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Technical assessment",
+        "description": "We review code quality, architecture, security and the sources of failures, and rank what to fix by risk and impact."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Performance",
+        "description": "We fix slow queries and bottlenecks so the platform responds quickly even as users grow."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Stability under load",
+        "description": "We prepare the infrastructure for high load and add monitoring that warns you before customers notice anything."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Tests and releases",
+        "description": "We add automated tests and an orderly release pipeline, so you ship with confidence and roll back instantly when needed."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Security and compliance",
+        "description": "We fix vulnerabilities and apply the NCA controls and the Personal Data Protection Law where required."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Documentation and handover",
+        "description": "We document the architecture, decisions and operations, and train your team so the system no longer depends on one person."
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Services",
+      "item": "https://nx.sa/en/#services"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "System modernization",
+      "item": "https://nx.sa/en/services/grow/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "inLanguage": "en",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Will you rewrite the system from scratch?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Rarely. A full rewrite is costly, high-risk and usually unnecessary. We improve step by step, starting with the parts that matter most, and suggest rebuilding a specific part only when that is genuinely best."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Will our business stop during the work?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "No. We improve the platform while it runs and ship every change so it can be rolled back instantly. If anything puts operations at risk, we do not ship it until we are sure it is safe."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Much of our code was generated by AI. Can it be used?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Usually, yes. The assessment shows what to keep, what to improve and what to replace, without dropping features that work."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How long does a project take?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "It depends on the size and state of the system, which the assessment pins down. You get a phased plan and see improvements in batches throughout, not only at the end."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How does this affect our current team?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "We work alongside your team, not instead of it, and leave tests, documentation and runbooks so they can keep developing the system with confidence."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How much does modernizing a system cost?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "It depends on the size of the system and what it needs. We start with an assessment to define the scope, then give you a clear quote split into phases."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-svc hv2 sv2",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "hero",
+   "label": "Your platform works. We make it faster and stronger without stopping it.",
+   "html": "<header class=\"x-hero\">\n  <span class=\"x-orb a\"></span><span class=\"x-orb b\"></span>\n  <div class=\"wrap x-hero-grid\">\n    <div class=\"rv in\">\n      <nav class=\"sv-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"/en/#services\">Services</a><span aria-hidden=\"true\">/</span><span>System modernization</span></nav>\n      <span class=\"x-kicker\"><i></i>System modernization service</span>\n      <h1>Your platform works.<br><span class=\"x-grad\">We make it faster and stronger</span><br>without stopping it.</h1>\n      <p class=\"lede\">If your platform has become slow, fails under load, or every change feels risky, we review it and improve it step by step while it keeps serving your customers. We improve performance and security and add tests and documentation, so your team owns a clear system that is easy to develop.</p>\n      <div class=\"x-hero-cta\">\n        <a href=\"#contact\" class=\"x-btn x-btn-primary\">Book a free consultation <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>\n        <a href=\"#build\" class=\"x-btn x-btn-ghost\">What we improve</a>\n      </div>\n      <ul class=\"x-proof\"><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>A technical assessment before any commitment</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Step by step, no downtime</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul>\n    </div>\n    <div class=\"sv-bp\" aria-hidden=\"true\">\n      <span class=\"x-chip c1\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>No downtime<small>improved while it runs</small></span></span>\n      <span class=\"x-chip c2\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>Instant rollback<small>for every change</small></span></span>\n      <span class=\"x-chip c3\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>Full documentation<small>owned by your team</small></span></span>\n      <div class=\"sv-win\">\n        <div class=\"sv-bar\"><i></i><i></i><i></i><span class=\"url\">your-platform.sa</span><span class=\"sv-state\"><b class=\"w\">Before</b><b class=\"l\">After</b></span></div>\n        <div class=\"sv-screen\">\n          <div class=\"sv-layer wire\"><span class=\"bx sv-side\" data-l=\"Menu\"></span><span class=\"bx sv-top\" data-l=\"Top bar\"></span><div class=\"sv-kpis\"><span class=\"bx\" data-l=\"KPI\"></span><span class=\"bx\" data-l=\"KPI\"></span><span class=\"bx\" data-l=\"KPI\"></span></div><div class=\"sv-main\"><span class=\"bx\" data-l=\"Release list\"></span><span class=\"bx\" data-l=\"Chart\"></span></div></div>\n          <div class=\"sv-layer live\"><div class=\"sv-side\"><span class=\"lg\"></span><i class=\"on\"></i><i></i><i></i><i></i></div><div class=\"sv-top\"><span>Platform health</span><span class=\"av\"><i></i><i></i><i></i></span></div><div class=\"sv-kpis\"><div class=\"kp\"><small>Speed</small><svg viewBox=\"0 0 80 22\"><polyline points=\"2,18 14,12 26,15 38,7 50,10 62,4 78,6\"/></svg></div><div class=\"kp\"><small>Stability</small><svg viewBox=\"0 0 80 22\"><polyline points=\"2,16 14,17 26,11 38,13 50,8 62,9 78,3\"/></svg></div><div class=\"kp\"><small>Tests</small><svg viewBox=\"0 0 80 22\"><polyline points=\"2,19 14,15 26,16 38,10 50,12 62,6 78,8\"/></svg></div></div><div class=\"sv-main\"><div class=\"tb\"><span class=\"h\">Latest releases</span><div class=\"row\"><i></i><span class=\"pill d\">Released</span></div><div class=\"row\"><i></i><span class=\"pill d\">Released</span></div><div class=\"row\"><i></i><span class=\"pill p\">Testing</span></div><div class=\"row\"><i></i><span class=\"pill n\">Planned</span></div></div><div class=\"ch\"><span class=\"h\">Response time</span><div class=\"bars\"><i style=\"--h:0.45\"></i><i style=\"--h:0.7\"></i><i style=\"--h:0.55\"></i><i style=\"--h:0.9\"></i><i style=\"--h:0.65\"></i><i style=\"--h:0.8\"></i></div></div></div></div>\n          <span class=\"sv-scan\"></span>\n        </div>\n      </div>\n    </div>\n  </div>\n</header>"
+  },
+  {
+   "id": "trust",
+   "label": "Systems ready to integrate with Saudi regulators",
+   "html": "<div class=\"x-logos\">\n  <span class=\"lbl\">Systems ready to integrate with Saudi regulators</span>\n  <div class=\"x-track\"><div class=\"x-marquee\"><span class=\"reg\"><img src=\"/assets/images/regulators/sama.png\" alt=\"Saudi Central Bank\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/zatca.png\" alt=\"ZATCA\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/nafath.png\" alt=\"Nafath\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/moc.png\" alt=\"Ministry of Commerce\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/cma.png\" alt=\"Capital Market Authority\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/tga.png\" alt=\"Transport General Authority\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/rega.png\" alt=\"Real Estate General Authority\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/sama.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/zatca.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/nafath.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/moc.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/cma.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/tga.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/rega.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span></div></div>\n</div>"
+  },
+  {
+   "id": "answer",
+   "label": "What is the system modernization service?",
+   "html": "<section class=\"x-sec\" id=\"about\">\n  <div class=\"wrap x-about\">\n    <div class=\"rv\">\n      <span class=\"x-kicker\">In short</span>\n      <div class=\"x-head\"><h2>What is the system modernization service?</h2>\n      <p class=\"answer\">We review your current platform or system, find the causes of slowness, failures and security risk, then improve it step by step while it runs, until it is faster, more stable and easier to develop.</p>\n      <p class=\"more\">We do not rewrite everything from scratch unless that is genuinely the best option. We start with what gives you the most impact, and ship every improvement in a way that can be rolled back instantly.</p></div>\n    </div>\n    <div class=\"sv-fit rv\">\n      <h3>This service is for you if:</h3>\n      <ul><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>Shipping any update now takes weeks, and every change breaks something else.</span></li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>Your platform slows down or stops at peak times.</span></li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>The system depends on one or two people, with no documentation and no tests.</span></li></ul>\n      <div class=\"alt\"><span>Starting a new platform from scratch?</span><a href=\"/en/services/launch/\">Platform development <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "build",
+   "label": "Six areas we fix, by priority and impact.",
+   "html": "<section class=\"x-sec sv-sys\" id=\"build\">\n  <div class=\"wrap\">\n    <div class=\"x-head center rv\"><span class=\"x-kicker\">What we improve</span><h2>Six areas we fix,<br>by priority and impact.</h2><p>We start with an assessment that shows where the problem really is, then fix what gives you the most value first. Pick any area to see what we do.</p></div>\n    <div class=\"sv-map rv\" data-x-show data-interval=\"6500\">\n      <div class=\"sv-mods\" role=\"tablist\" aria-label=\"Modernization areas\">\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t0\" aria-controls=\"sv-m0\" aria-selected=\"true\" tabindex=\"0\" style=\"--acc:#5BC8E8\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><path d=\"M9 9h6M9 13h6M9 17h3\"/></svg></span><span class=\"t\"><b>Technical assessment</b><small>Know where the problem is</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t1\" aria-controls=\"sv-m1\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#3E8BD6\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 18l5-5 4 4 7-8M14 4h6v6\"/></svg></span><span class=\"t\"><b>Performance</b><small>A faster experience</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t2\" aria-controls=\"sv-m2\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#8B7CF6\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span class=\"t\"><b>Stability under load</b><small>Works at peak times</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t3\" aria-controls=\"sv-m3\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#F08A4B\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/></svg></span><span class=\"t\"><b>Tests and releases</b><small>Updates without fear</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t4\" aria-controls=\"sv-m4\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#22C3A6\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span class=\"t\"><b>Security and compliance</b><small>Ready for regulators</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t5\" aria-controls=\"sv-m5\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#D4AF37\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6\"/><path d=\"M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.8 3.5 6\"/></svg></span><span class=\"t\"><b>Documentation and handover</b><small>Your team owns it</small></span><span class=\"bar\"><i></i></span></button>\n      </div>\n      <div class=\"sv-view\">\n        <div class=\"sv-orbit\" aria-hidden=\"true\"><span class=\"ring\"></span><span class=\"ring r2\"></span><svg class=\"links\" viewBox=\"0 0 100 100\"><line class=\"l0\" x1=\"50\" y1=\"50\" x2=\"50\" y2=\"10\"/><line class=\"l1\" x1=\"50\" y1=\"50\" x2=\"84.64\" y2=\"30\"/><line class=\"l2\" x1=\"50\" y1=\"50\" x2=\"84.64\" y2=\"70\"/><line class=\"l3\" x1=\"50\" y1=\"50\" x2=\"50\" y2=\"90\"/><line class=\"l4\" x1=\"50\" y1=\"50\" x2=\"15.36\" y2=\"70\"/><line class=\"l5\" x1=\"50\" y1=\"50\" x2=\"15.36\" y2=\"30\"/></svg><span class=\"hub\"><b>Your platform</b></span><span class=\"sv-node n0\" style=\"left:50%;top:10%;--acc:#5BC8E8\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><path d=\"M9 9h6M9 13h6M9 17h3\"/></svg></span><span class=\"sv-node n1\" style=\"left:84.64%;top:30%;--acc:#3E8BD6\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 18l5-5 4 4 7-8M14 4h6v6\"/></svg></span><span class=\"sv-node n2\" style=\"left:84.64%;top:70%;--acc:#8B7CF6\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span class=\"sv-node n3\" style=\"left:50%;top:90%;--acc:#F08A4B\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/></svg></span><span class=\"sv-node n4\" style=\"left:15.36%;top:70%;--acc:#22C3A6\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span class=\"sv-node n5\" style=\"left:15.36%;top:30%;--acc:#D4AF37\"><svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6\"/><path d=\"M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.8 3.5 6\"/></svg></span></div>\n        <div class=\"sv-panels\">\n            <div class=\"sv-panel on\" role=\"tabpanel\" id=\"sv-m0\" aria-labelledby=\"sv-t0\" style=\"--acc:#5BC8E8\"><span class=\"tag\">01 · Technical assessment</span><h3>A clear picture of your system</h3><p>We review code quality, architecture, security and the sources of failures, and rank what to fix by risk and impact.</p><ul><li>Code and architecture review</li><li>Sources of slowness and failures</li><li>Security and vulnerability check</li><li>A clear priority plan</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m1\" aria-labelledby=\"sv-t1\" aria-hidden=\"true\" inert style=\"--acc:#3E8BD6\"><span class=\"tag\">02 · Performance</span><h3>Faster pages and operations</h3><p>We fix slow queries and bottlenecks so the platform responds quickly even as users grow.</p><ul><li>Database tuning</li><li>Caching</li><li>Front-end optimization</li><li>Before and after measurement</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m2\" aria-labelledby=\"sv-t2\" aria-hidden=\"true\" inert style=\"--acc:#8B7CF6\"><span class=\"tag\">03 · Stability under load</span><h3>A platform that holds under pressure</h3><p>We prepare the infrastructure for high load and add monitoring that warns you before customers notice anything.</p><ul><li>Load testing</li><li>Monitoring and alerts</li><li>Backup and recovery</li><li>Scaling as needed</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m3\" aria-labelledby=\"sv-t3\" aria-hidden=\"true\" inert style=\"--acc:#F08A4B\"><span class=\"tag\">04 · Tests and releases</span><h3>Every release tested before it ships</h3><p>We add automated tests and an orderly release pipeline, so you ship with confidence and roll back instantly when needed.</p><ul><li>Automated tests</li><li>Orderly release pipeline</li><li>Gradual feature rollout</li><li>Instant rollback</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m4\" aria-labelledby=\"sv-t4\" aria-hidden=\"true\" inert style=\"--acc:#22C3A6\"><span class=\"tag\">05 · Security and compliance</span><h3>Gaps closed before they are exploited</h3><p>We fix vulnerabilities and apply the NCA controls and the Personal Data Protection Law where required.</p><ul><li>Vulnerability fixes</li><li>Access management</li><li>Data encryption</li><li>Audit logs</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m5\" aria-labelledby=\"sv-t5\" aria-hidden=\"true\" inert style=\"--acc:#D4AF37\"><span class=\"tag\">06 · Documentation and handover</span><h3>A system that is understood and documented</h3><p>We document the architecture, decisions and operations, and train your team so the system no longer depends on one person.</p><ul><li>Architecture documentation</li><li>Runbooks</li><li>Team training</li><li>Orderly handover</li></ul></div>\n        </div>\n      </div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "why",
+   "label": "Rebuild from scratch, or improve it while it runs?",
+   "html": "<section class=\"x-sec tight\" id=\"why\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">Why step by step</span><h2>Rebuild from scratch,<br>or improve it while it runs?</h2><p>A full rewrite looks like a quick fix, but it is costly, risky, and freezes development for months. Step-by-step modernization improves the system without stopping your business.</p></div>\n    <div class=\"x-vs rv\">\n      <div class=\"col bad\"><h3><span>✕</span>Rebuild from scratch</h3><ul><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>New features frozen for months</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>High risk when switching to the new system</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>Large cost before you see any result</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>Features that worked may be lost</li></ul></div>\n      <div class=\"col good\"><h3><span>✓</span>Step-by-step with NX Solutions</h3><ul><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Your platform keeps serving customers</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>You see improvement in the first weeks</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Every change can be rolled back instantly</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>We keep what works and improve what needs it</li></ul></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "proc",
+   "label": "From assessment to handover, in four steps.",
+   "html": "<section class=\"x-sec tight\" id=\"process\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">How we work</span><h2>From assessment to handover,<br>in four steps.</h2></div>\n    <div class=\"x-steps\"><div class=\"x-step rv\"><h3>Assess</h3><p>We review the code, architecture and security and pinpoint the sources of problems.</p><span class=\"sv-get\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You get: A clear report on the system and fix priorities</span></span></div><div class=\"x-step rv\"><h3>Plan</h3><p>We rank fixes by risk and impact and agree the scope.</p><span class=\"sv-get\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You get: A phased plan and a clear quote</span></span></div><div class=\"x-step rv\"><h3>Improve step by step</h3><p>We develop, test and ship improvements in batches, with no downtime.</p><span class=\"sv-get\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You get: Shipped improvements you can see and measure</span></span></div><div class=\"x-step rv\"><h3>Hand over and train</h3><p>We hand over tests, documentation and runbooks, and train your team.</p><span class=\"sv-get\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You get: A documented system your team can develop</span></span></div></div>\n  </div>\n</section>"
+  },
+  {
+   "id": "after",
+   "label": "After handover, you choose what suits you.",
+   "html": "<section class=\"x-sec tight\" id=\"after\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">After handover</span><h2>After handover,<br>you choose what suits you.</h2></div>\n    <div class=\"sv-after rv-stagger\"><div class=\"sv-opt\"><span class=\"k\">01</span><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6\"/><path d=\"M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.8 3.5 6\"/></svg></span><h3>We stay with you</h3><p>Ongoing monitoring and development under a clear service-level agreement, watching performance and security.</p></div><div class=\"sv-opt\"><span class=\"k\">02</span><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><path d=\"M9 9h6M9 13h6M9 17h3\"/></svg></span><h3>Your team takes over</h3><p>A fully documented handover with runbooks and training, so your team carries on with confidence.</p></div></div>\n    <div class=\"sv-gw rv\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M12 3l9 5H3z\"/></svg></span><div><h3>And if your system needs government integration, we add it during the upgrade</h3><p>Through our government integration and compliance service we connect your system to the authorities your business requires, and follow through until the integration is approved.</p><div class=\"chips\"><span>ZATCA (Fatoora)</span><span>Nafath</span><span>SAMA</span><span>Cybersecurity</span><span>Data protection</span></div></div><a class=\"x-btn x-btn-light\" href=\"/en/services/connect/\">Government integration and compliance <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n  </div>\n</section>"
+  },
+  {
+   "id": "faq",
+   "label": "Common questions",
+   "html": "<section class=\"x-sec tight\" id=\"faq\">\n  <div class=\"wrap x-faq-grid\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">Before you start</span><h2>Common questions</h2><p>Short answers to what people ask most about modernizing an existing system. Not here? Write it in the form and we will get back to you.</p><a class=\"x-btn x-btn-light\" href=\"#contact\">Book a free consultation <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"faq rv\">\n      <div class=\"q\"><div class=\"q-head\"><b>Will you rewrite the system from scratch?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Rarely. A full rewrite is costly, high-risk and usually unnecessary. We improve step by step, starting with the parts that matter most, and suggest rebuilding a specific part only when that is genuinely best.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>Will our business stop during the work?</b><span class=\"pm\"></span></div><div class=\"a\"><p>No. We improve the platform while it runs and ship every change so it can be rolled back instantly. If anything puts operations at risk, we do not ship it until we are sure it is safe.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>Much of our code was generated by AI. Can it be used?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Usually, yes. The assessment shows what to keep, what to improve and what to replace, without dropping features that work.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>How long does a project take?</b><span class=\"pm\"></span></div><div class=\"a\"><p>It depends on the size and state of the system, which the assessment pins down. You get a phased plan and see improvements in batches throughout, not only at the end.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>How does this affect our current team?</b><span class=\"pm\"></span></div><div class=\"a\"><p>We work alongside your team, not instead of it, and leave tests, documentation and runbooks so they can keep developing the system with confidence.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>How much does modernizing a system cost?</b><span class=\"pm\"></span></div><div class=\"a\"><p>It depends on the size of the system and what it needs. We start with an assessment to define the scope, then give you a clear quote split into phases.</p></div></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "contact",
+   "label": "Start with an assessment of your current system.",
+   "html": "<section class=\"x-sec tight x-contact\" id=\"contact\">\n  <div class=\"wrap rv\">\n    <div class=\"form-cta\">\n      <div class=\"form-intro\">\n        <h2>Start with an assessment<br>of your current system.</h2>\n        <p>Tell us about your platform and what bothers you about it, and we will get back to you to find where the problem is and the fastest safe way to fix it.</p>\n        <ul class=\"x-proof\"><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>An assessment before any commitment</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>No downtime</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul>\n      </div>\n      <div class=\"form-host\" data-nx-form></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "rel",
+   "label": "Other services you may need",
+   "html": "<section class=\"x-sec tight\" id=\"related\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">Related services</span><h2>Other services you may need</h2></div>\n    <div class=\"sv-rel rv-stagger\"><a class=\"x-card\" href=\"/en/services/launch/\"><div class=\"top\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg></span><span class=\"stage-tag\">New platform</span></div><h3>Platform development</h3><div class=\"sub\">NX Build</div><p>We build your platform or business system from scratch.</p><span class=\"go\">Learn more <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"x-card\" href=\"/en/services/automation360/\"><div class=\"top\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/></svg></span><span class=\"stage-tag\">Repetitive work</span></div><h3>Process automation</h3><div class=\"sub\">NX Automate</div><p>We turn manual tasks into automatic steps between your systems.</p><span class=\"go\">Learn more <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"x-card\" href=\"/en/services/connect/\"><div class=\"top\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 7V3M15 7V3M7 7h10v4a5 5 0 01-10 0zM12 16v5\"/></svg></span><span class=\"stage-tag\">Integration</span></div><h3>Government integration and compliance</h3><div class=\"sub\">NX Connect</div><p>We connect your system to ZATCA, Nafath, SAMA and more.</p><span class=\"go\">Learn more <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"x-card\" href=\"/en/services/scale/\"><div class=\"top\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span class=\"stage-tag\">Before investment</span></div><h3>Investment and scale readiness</h3><div class=\"sub\">NX Scale</div><p>We review your technology and prepare its documentation before a round.</p><span class=\"go\">Learn more <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a></div>\n  </div>\n</section>"
+  },
+  {
+   "id": "sticky",
+   "label": "Sticky CTA",
+   "html": "<div class=\"x-sticky\" aria-hidden=\"true\"><span>Free consultation, no commitment</span><a class=\"x-btn x-btn-primary\" href=\"#contact\">Book now</a></div>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/service-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/service-v2.css?v=1"
+ ]
+}
