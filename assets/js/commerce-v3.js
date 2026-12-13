@@ -50,3 +50,24 @@
     }, { threshold: 0.3 }).observe(list);
   });
 })();
+
+/* Hub: capability matrix, hover or focus a capability to read it and light its column. */
+(function () {
+  'use strict';
+  document.querySelectorAll('[data-cm-matrix]').forEach(function (mx) {
+    var caps = [].slice.call(mx.querySelectorAll('.cm-mx-cap'));
+    function pick(i) {
+      caps.forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-i') === i); });
+      mx.querySelectorAll('td[data-i]').forEach(function (td) { td.classList.toggle('on', td.getAttribute('data-i') === i); });
+      mx.querySelectorAll('.cm-mx-d p').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-i') === i); });
+    }
+    caps.forEach(function (c) {
+      var i = c.getAttribute('data-i');
+      c.addEventListener('mouseenter', function () { pick(i); });
+      c.addEventListener('focus', function () { pick(i); });
+      c.addEventListener('click', function () { pick(i); });
+    });
+    mx.querySelectorAll('td[data-i]').forEach(function (td) { td.addEventListener('mouseenter', function () { pick(td.getAttribute('data-i')); }); });
+    if (caps[0]) pick('0');
+  });
+})();
