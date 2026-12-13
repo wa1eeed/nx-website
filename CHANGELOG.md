@@ -17,7 +17,11 @@ are named here.
   as the rest of nx.sa (`core/site-shell.js`). The page's own glass header and footer are removed.
 - **Offer pages have no footer**: published landing pages end with their last section and the partner
   band, like a focused marketing landing page; the minimal header (logo + CTA) stays. Public copy on
-  these pages says offer instead of campaign (partner band, expired notice). Landing asset version 13.
+  these pages says offer instead of campaign (partner band, expired notice). Landing asset version 14.
+- **Site footer and mobile menu** (`assets/css/nx.css` v140): Arabic footer headings and the
+  registration line are no longer letter-spaced (it broke Arabic letter joining); the mobile menu
+  button has no browser border or background. Inside `/affiliate`, the site header and footer keep
+  the site's own colours, fonts and width.
 
 ### Added
 - **Marketer location and mobile at sign-up** (owner 6.26): step 2 of the affiliate wizard asks for

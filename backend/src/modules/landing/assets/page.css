@@ -583,3 +583,14 @@ html[lang=ar] .lpx-hub .lpx-hub-text h1{font-size:clamp(2.1rem,4.1vw,3.5rem)}
 .lpx-hub-end h2{color:#fff;font-size:clamp(1.5rem,2.8vw,2.2rem);margin:.8rem 0 .5rem}
 .lpx-hub-end p:not(.eyebrow){color:#C3CEE0;margin:0}
 .lpx-hub-end .eyebrow{color:#BAE6FD;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16)}
+/* /affiliate inside the main site's header and footer (owner 6.27): the site chrome keeps the site's own tokens and fonts */
+.lpx-sitechrome nav.bar,.lpx-sitechrome .nav-drawer,.lpx-sitechrome>footer{
+  --canvas:#F6F7F9;--surface:#FFFFFF;--ink:#0A1A2F;--ink-2:#3A4A60;--muted:#6B7888;--faint:#9AA6B6;--line:#E7EBF0;--line-2:#EEF1F5;
+  --brand:#144272;--brand-2:#205295;--hi:#2C74B3;--sky:#5BA3DF;
+  --grad:linear-gradient(135deg,#144272 0%,#205295 50%,#2C74B3 100%);
+  --r:14px;--r-lg:22px;--r-sm:10px;--shadow-s:0 1px 2px rgba(10,26,47,.04);--shadow-m:0 4px 24px -8px rgba(10,26,47,.10);--shadow-l:0 30px 60px -24px rgba(20,66,114,.28);
+  --mono:'JetBrains Mono',monospace;--sans:'Plus Jakarta Sans',sans-serif;
+  font-family:var(--sans);font-size:16px;line-height:1.6}
+html[dir=rtl] .lpx-sitechrome nav.bar,html[dir=rtl] .lpx-sitechrome .nav-drawer,html[dir=rtl] .lpx-sitechrome>footer{--sans:'Tajawal','Plus Jakarta Sans',sans-serif;--mono:'Tajawal','JetBrains Mono',monospace}
+.lpx-sitechrome>footer{background:var(--canvas)}
+.lpx-sitechrome nav.bar .wrap,.lpx-sitechrome>footer .wrap{max-width:1140px;padding:0 28px}
