@@ -88,10 +88,10 @@
      },
      {
       "@type": "Question",
-      "name": "ما الفرق بينه وبين حل الحجوزات في صفحة الحلول؟",
+      "name": "ما علاقته بحل NX Booking في صفحة الحلول؟",
       "acceptedAnswer": {
        "@type": "Answer",
-       "text": "هو نفس محرك الحجز. صفحة الحلول تشرح الحل الجاهز، وهذه الصفحة تشرح كيف نضبطه لقطاعات مختلفة."
+       "text": "NX Booking هو بنية الدفع للحجوزات: حجز المبلغ، وسياسات الإلغاء والاسترداد، وتوزيع المبالغ على مقدم الخدمة والمنصة. ويمكن أن يعمل نظام حجوزاتك فوقها."
       }
      }
     ]
@@ -139,7 +139,7 @@
   {
    "id": "faq",
    "label": "أسئلة عن نظام الحجوزات",
-   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"أسئلة شائعة\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">أسئلة شائعة</span><h2>أسئلة عن نظام الحجوزات</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>هل يناسب النظام نشاطي؟<i aria-hidden=\"true\"></i></summary><p>نضبطه على العيادات والصالونات ومراكز التجميل والشاليهات والأنشطة السياحية والنوادي والاستشارات، ولكل منها طريقة حجز مختلفة.</p></details><details class=\"sc-q\"><summary>هل يمكن أخذ عربون عند الحجز؟<i aria-hidden=\"true\"></i></summary><p>نعم، عربون أو دفع كامل بمدى و Apple Pay والبطاقات، مع فاتورة إلكترونية.</p></details><details class=\"sc-q\"><summary>كيف يمنع النظام الحجز المزدوج؟<i aria-hidden=\"true\"></i></summary><p>يُحجز الوقت للعميل لحظة اختياره، فلا يظهر لغيره، ويُحرر إن لم يكتمل الحجز.</p></details><details class=\"sc-q\"><summary>هل يدعم أكثر من فرع؟<i aria-hidden=\"true\"></i></summary><p>نعم، لكل فرع موظفوه وساعات عمله، مع لوحة واحدة للإدارة.</p></details><details class=\"sc-q\"><summary>ما الفرق بينه وبين حل الحجوزات في صفحة الحلول؟<i aria-hidden=\"true\"></i></summary><p>هو نفس محرك الحجز. صفحة الحلول تشرح الحل الجاهز، وهذه الصفحة تشرح كيف نضبطه لقطاعات مختلفة.</p></details></div></div></section>"
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"أسئلة شائعة\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">أسئلة شائعة</span><h2>أسئلة عن نظام الحجوزات</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>هل يناسب النظام نشاطي؟<i aria-hidden=\"true\"></i></summary><p>نضبطه على العيادات والصالونات ومراكز التجميل والشاليهات والأنشطة السياحية والنوادي والاستشارات، ولكل منها طريقة حجز مختلفة.</p></details><details class=\"sc-q\"><summary>هل يمكن أخذ عربون عند الحجز؟<i aria-hidden=\"true\"></i></summary><p>نعم، عربون أو دفع كامل بمدى و Apple Pay والبطاقات، مع فاتورة إلكترونية.</p></details><details class=\"sc-q\"><summary>كيف يمنع النظام الحجز المزدوج؟<i aria-hidden=\"true\"></i></summary><p>يُحجز الوقت للعميل لحظة اختياره، فلا يظهر لغيره، ويُحرر إن لم يكتمل الحجز.</p></details><details class=\"sc-q\"><summary>هل يدعم أكثر من فرع؟<i aria-hidden=\"true\"></i></summary><p>نعم، لكل فرع موظفوه وساعات عمله، مع لوحة واحدة للإدارة.</p></details><details class=\"sc-q\"><summary>ما علاقته بحل NX Booking في صفحة الحلول؟<i aria-hidden=\"true\"></i></summary><p>NX Booking هو بنية الدفع للحجوزات: حجز المبلغ، وسياسات الإلغاء والاسترداد، وتوزيع المبالغ على مقدم الخدمة والمنصة. ويمكن أن يعمل نظام حجوزاتك فوقها.</p></details></div></div></section>"
   },
   {
    "id": "start",

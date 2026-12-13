@@ -1,0 +1,173 @@
+{
+ "head": {
+  "title": "Franchise Payment & Royalty System | NX Solutions",
+  "description": "Every branch is its own sub-account, with royalty and marketing-fund contributions taken from each invoice at payment, and one view for head office.",
+  "keywords": "franchise payment system, franchise royalties, multi-branch payments, marketing fund, restaurant groups, franchise Saudi Arabia",
+  "og_title": "Franchise Payment & Royalty System",
+  "og_description": "Every branch is its own sub-account, with royalty and marketing-fund contributions taken from each invoice at payment, and one view for head office.",
+  "og_image": "https://nx.sa/assets/images/og/en-franchise.jpg",
+  "twitter_title": "Franchise Payment & Royalty System | NX Solutions",
+  "twitter_description": "Every branch is its own sub-account, with royalty and marketing-fund contributions taken from each invoice at payment, and one view for head office.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Franchise",
+    "description": "Every branch is its own sub-account, with royalty and marketing-fund contributions taken from each invoice at payment, and one view for head office.",
+    "url": "https://nx.sa/en/solutions/commerce/franchise/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Solutions",
+      "item": "https://nx.sa/en/solutions/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Smart Commerce",
+      "item": "https://nx.sa/en/solutions/commerce/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "NX Franchise",
+      "item": "https://nx.sa/en/solutions/commerce/franchise/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "What is NX Franchise?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "A system that puts every branch of your brand under one payment umbrella: each branch is its own sub-merchant, and royalties and the marketing fund contribution are taken from each bill at payment, with one view for head office."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How do franchise fees arrive without chasing anyone?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "They are taken out of every invoice the moment it is paid. Each branch is its own sub-account, and the franchise fee and the marketing fund contribution come off automatically before the rest reaches the branch, so no branch is ever chased for them."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Which brands does it suit?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Brands running franchises and multi-brand groups: coffee shops, quick-service restaurants, training centres and salons."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Does each branch have its own account?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes, every branch is an independent sub-account under one payment umbrella for the brand."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How is the marketing fund financed?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Automatically, by a contribution taken from each invoice just like the franchise fee, so it does not depend on collecting from branches monthly."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "What is the value to the brand?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Franchise fees collected instantly without chasing, a marketing fund that finances itself, and monthly franchise fees as recurring subscriptions."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sol hv2 cm3 cm-franchise",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "cm-hero",
+   "label": "All your branches under one payment umbrella, with royalties arriving automatica",
+   "html": "<header class=\"cm-hero cm-h-center\"><span class=\"cm-bg\" aria-hidden=\"true\"></span><div class=\"wrap cm-hero-in\"><div class=\"cm-hero-t\"><nav class=\"cm-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"/en/solutions/\">Solutions</a><span aria-hidden=\"true\">/</span><a href=\"/en/solutions/commerce/\">Smart Commerce</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">NX Franchise</span></nav><div class=\"cm-tags\"><span class=\"cm-kick\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6\"/></svg>NX Franchise</span><span class=\"cm-eb\">Franchise Payment OS</span></div><h1>All your branches under one payment <span class=\"x-grad\">umbrella, with royalties arriving automatically</span></h1><p class=\"cm-lede\">For franchised brands and multi-brand groups. Every branch is an independent sub-account, and the royalty and the marketing-fund contribution are taken from every invoice at the moment of payment, with a single consolidated view for head office.</p>\n   <div class=\"cm-cta\"><a href=\"#start\" class=\"cm-btn cm-btn-p\">Book a demo<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#story\" class=\"cm-btn cm-btn-g\">See how it works</a></div><p class=\"cm-fine\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg>Payments are processed by a payment provider licensed by the Saudi Central Bank</p></div><div class=\"cm-vis\" aria-hidden=\"true\"><div class=\"cm-v cm-v-card\"><div class=\"cm-gc\"><div class=\"cm-gc-h\"><span>Head office dashboard</span><i></i></div><small>Royalties this month</small><span class=\"cm-amt\"><b data-cm-n=\"184500\">184,500</b><em>SAR</em></span><ul class=\"cm-rows cm-rows-g\"><li><span>Active branches</span><b>100</b></li><li><span>Top performer</span><b>Riyadh branch</b></li><li><span>Marketing fund</span><b>73,800 SAR</b></li><li><span>Outstanding claims</span><b>None</b></li></ul><div class=\"cm-gc-btn\">Branch report</div></div><div class=\"cm-toast\"><i></i>5% royalty taken</div></div></div></div></header>"
+  },
+  {
+   "id": "cm-sec",
+   "label": "What is NX Franchise?",
+   "html": "<section class=\"cm-sec cm-ans-s\"><div class=\"wrap\"><div class=\"cm-ans rv\"><span class=\"cm-k\">The short answer</span><h2>What is NX Franchise?</h2><p>A system that puts every branch of your brand under one payment umbrella: each branch is its own sub-merchant, and royalties and the marketing fund contribution are taken from each bill at payment, with one view for head office.</p></div></div></section>"
+  },
+  {
+   "id": "story",
+   "label": "Story: a local café that became 100 branches",
+   "html": "<section class=\"cm-sec cm-story cm-st-rail\" id=\"story\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">A real-world scenario</span><h2>Story: a local café that became 100 branches</h2><p>A Saudi café brand expanded through franchising, and used to collect royalties from its branches by hand every month.</p></div><ol class=\"cm-stops rv\" data-cm-story><li class=\"cm-stop\"><span class=\"cm-stop-n\">01</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Before</span><b>Monthly statements</b><span class=\"cm-stop-t\">Manual collection</span><p>Chasing, delays and numbers that did not match the branches’.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">02</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Go-live</span><b>100 branches</b><span class=\"cm-stop-t\">Every branch a sub-account</span><p>Riyadh, Jeddah, Dammam and the rest, all under one umbrella.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">03</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">An invoice</span><b>100 SAR</b><span class=\"cm-stop-t\">A customer pays</span><p>Coffee and dessert at the Jeddah branch.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">04</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">At payment</span><b>93 / 5 / 2</b><span class=\"cm-stop-t\">Automatic deduction</span><p>93 to the branch, 5 royalty to the brand, 2 to the marketing fund.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">05</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">Month end</span><b>All branches</b><span class=\"cm-stop-t\">One report</span><p>Head office sees sales and royalties for every branch in one place.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "caps",
+   "label": "The capabilities that power this solution",
+   "html": "<section class=\"cm-sec cm-caps cm-caps-acc\" id=\"caps\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">Capabilities</span><h2>The capabilities that power this solution</h2></div><div class=\"cm-acc\"><details class=\"cm-ai\" open><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2 20a7 7 0 0 1 14 0\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 20a7 7 0 0 0-2-5\"/></svg><span>Sub-merchant accounts</span><i aria-hidden=\"true\"></i></summary><p>Every seller becomes an independent sub-account under your platform instead of pooling everyone into one account, with payment methods, fees and settlements managed per merchant.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v7M12 10 5 17M12 10l7 7M5 17v4M19 17v4\"/></svg><span>Split payments</span><i aria-hidden=\"true\"></i></summary><p>A single transaction is divided automatically across several beneficiaries, each with a defined amount, without the platform first receiving the whole sum and then starting manual transfers.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 5 5 19\"/><circle cx=\"7\" cy=\"7\" r=\"2.5\"/><circle cx=\"17\" cy=\"17\" r=\"2.5\"/></svg><span>Platform commission</span><i aria-hidden=\"true\"></i></summary><p>Your platform takes its commission out of the same transaction at the moment of payment. This is your commercial revenue, separate from payment processing fees.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg><span>Flexible fees and revenue sharing</span><i aria-hidden=\"true\"></i></summary><p>Different pricing plans by merchant, package or sector: basic, professional and enterprise at a negotiated rate.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3z\"/><path d=\"M3 7V5h13v2M16 13h2\"/></svg><span>Balances and settlements</span><i aria-hidden=\"true\"></i></summary><p>A clear financial picture for every seller: sales, pending, fees, refunds, commission, net earnings and settlements, with downloadable reports.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 3 10 14M21 3l-7 18-4-7-7-4z\"/></svg><span>Payouts</span><i aria-hidden=\"true\"></i></summary><p>Send earnings on demand or on a schedule to local bank accounts. Some transfers arrive instantly or near-instantly depending on the bank, the amount and the transfer channel.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3\"/></svg><span>Recurring subscriptions (tokenization)</span><i aria-hidden=\"true\"></i></summary><p>Store the payment method securely, then charge monthly or annually on its own without re-entering the card every time.</p></details><details class=\"cm-ai\"><summary><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg><span>Merchant onboarding and verification (eKYC / KYB)</span><i aria-hidden=\"true\"></i></summary><p>Instead of sending each seller off to open an account with the payment gateway and come back, your platform runs the whole onboarding journey: document upload, verification status tracking, and approval rules you can customise.</p></details></div></div></section>"
+  },
+  {
+   "id": "money",
+   "label": "Every riyal knows where it is going, the moment it is paid",
+   "html": "<section class=\"cm-sec cm-money\" id=\"money\"><div class=\"wrap cm-money-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">Money distribution</span><h2>Every riyal knows where it is going, the moment it is paid</h2><p>Royalty and marketing-fund percentages are configured to your franchise agreements.</p></div><div class=\"rv\"><div class=\"cm-board cm-m-flow\" data-cm-money><div class=\"cm-scales\" role=\"group\"><button type=\"button\" class=\"cm-scale\" data-mult=\"1\" aria-pressed=\"true\">One transaction</button><button type=\"button\" class=\"cm-scale\" data-mult=\"100\" aria-pressed=\"false\">100 transactions</button><button type=\"button\" class=\"cm-scale\" data-mult=\"1000\" aria-pressed=\"false\">1,000 transactions</button></div><div class=\"cm-total\"><span>Invoice at a branch</span><b><span data-cm-base=\"100\">100</span> <em>SAR</em></b></div><ul class=\"cm-shares\"><li class=\"cm-sh cm-c0\" style=\"--p:93\"><span class=\"cm-sh-n\"><i></i>Franchisee</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"93\">93</span> <em>SAR</em></b><small>93%</small></li><li class=\"cm-sh cm-c1\" style=\"--p:5\"><span class=\"cm-sh-n\"><i></i>Brand royalty</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"5\">5</span> <em>SAR</em></b><small>5%</small></li><li class=\"cm-sh cm-c2\" style=\"--p:2\"><span class=\"cm-sh-n\"><i></i>Marketing fund</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"2\">2</span> <em>SAR</em></b><small>2%</small></li></ul></div></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x",
+   "label": "Who it is for",
+   "html": "<section class=\"cm-sec cm-who\"><div class=\"wrap cm-who-in\"><div class=\"cm-who-a rv\"><h2>Who it is for</h2><ul class=\"cm-chips\"><li>Cafés</li><li>Quick-service restaurants</li><li>Training centres</li><li>Salons</li><li>Car washes</li><li>Multi-branch clinics</li></ul></div><div class=\"cm-who-b rv\"><h2>How your platform earns</h2><ul class=\"cm-earn\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Royalty collected in real time, with no chasing</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>A marketing fund that finances itself</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Monthly franchise fees on recurring billing</li></ul></div></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "Questions about this solution",
+   "html": "<section class=\"cm-sec cm-faq\" id=\"faq\"><div class=\"wrap cm-faq-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">FAQ</span><h2>Questions about this solution</h2></div><div class=\"cm-qs rv\"><details class=\"cm-q\"><summary>How do franchise fees arrive without chasing anyone?<i aria-hidden=\"true\"></i></summary><p>They are taken out of every invoice the moment it is paid. Each branch is its own sub-account, and the franchise fee and the marketing fund contribution come off automatically before the rest reaches the branch, so no branch is ever chased for them.</p></details><details class=\"cm-q\"><summary>Which brands does it suit?<i aria-hidden=\"true\"></i></summary><p>Brands running franchises and multi-brand groups: coffee shops, quick-service restaurants, training centres and salons.</p></details><details class=\"cm-q\"><summary>Does each branch have its own account?<i aria-hidden=\"true\"></i></summary><p>Yes, every branch is an independent sub-account under one payment umbrella for the brand.</p></details><details class=\"cm-q\"><summary>How is the marketing fund financed?<i aria-hidden=\"true\"></i></summary><p>Automatically, by a contribution taken from each invoice just like the franchise fee, so it does not depend on collecting from branches monthly.</p></details><details class=\"cm-q\"><summary>What is the value to the brand?<i aria-hidden=\"true\"></i></summary><p>Franchise fees collected instantly without chasing, a marketing fund that finances itself, and monthly franchise fees as recurring subscriptions.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "Unify your branch payments today",
+   "html": "<section class=\"x-sec tight x-contact cm-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>Unify your branch payments today</h2><p>Book a demo and we will map out the money-distribution model for your platform with you.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Free demo</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x-x",
+   "label": "More Smart Commerce solutions",
+   "html": "<section class=\"cm-sec cm-rels\"><div class=\"wrap\"><h2 class=\"cm-rel-h\">More Smart Commerce solutions</h2><div class=\"cm-rel-g\"><a class=\"cm-rel\" href=\"/en/solutions/commerce/logistics-pay/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg>NX Logistics Pay</span><b>Shipment value distributed across every party, the moment delivery is proven</b></a><a class=\"cm-rel\" href=\"/en/solutions/commerce/experts/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg>NX Experts</span><b>A marketplace for experts and creators, earning from subscriptions and transactions</b></a><a class=\"cm-rel\" href=\"/en/solutions/commerce/market-builder/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>NX Market Builder</span><b>Your own multi-vendor marketplace, built on a ready solution.</b></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/commerce-v3.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/commerce-v3.css?v=1"
+ ]
+}

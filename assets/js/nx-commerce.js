@@ -393,8 +393,8 @@
     var orders = win.querySelector('.cx-cs-panel[data-k="orders"]');
     var pool = [], queue = [], otimer = null, streamed = false;
     if (orders) {
-      var tpl = orders.querySelector('template.cx-cs-live');
-      if (tpl && tpl.content) pool = [].slice.call(tpl.content.querySelectorAll('tr'));
+      var tpl = orders.querySelector('.cx-cs-live');
+      if (tpl) pool = [].slice.call((tpl.content || tpl).querySelectorAll('tr'));
     }
     function tile(k) { return orders.querySelector('[data-kpi="' + k + '"] b'); }
 

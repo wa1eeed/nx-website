@@ -88,10 +88,10 @@
      },
      {
       "@type": "Question",
-      "name": "How is this different from the booking solution page?",
+      "name": "How does it relate to NX Booking on the solutions page?",
       "acceptedAnswer": {
        "@type": "Answer",
-       "text": "It is the same booking engine. The solution page explains the ready product; this page explains how we set it up for different sectors."
+       "text": "NX Booking is the payment layer for bookings: holding the amount, cancellation and refund rules, and splitting money between the provider and the platform. Your booking system can run on top of it."
       }
      }
     ]
@@ -139,7 +139,7 @@
   {
    "id": "faq",
    "label": "Booking system questions",
-   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"FAQ\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">FAQ</span><h2>Booking system questions</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>Does it fit my business?<i aria-hidden=\"true\"></i></summary><p>We set it up for clinics, salons, beauty centres, chalets, tour activities, gyms and consultancies, each with its own way of booking.</p></details><details class=\"sc-q\"><summary>Can I take a deposit?<i aria-hidden=\"true\"></i></summary><p>Yes, a deposit or full payment with mada, Apple Pay and cards, with an e-invoice.</p></details><details class=\"sc-q\"><summary>How does it prevent double bookings?<i aria-hidden=\"true\"></i></summary><p>The slot is held for the customer the moment they pick it, hidden from others, and released if the booking is not completed.</p></details><details class=\"sc-q\"><summary>Does it support several branches?<i aria-hidden=\"true\"></i></summary><p>Yes. Each branch has its own staff and hours, with one dashboard for management.</p></details><details class=\"sc-q\"><summary>How is this different from the booking solution page?<i aria-hidden=\"true\"></i></summary><p>It is the same booking engine. The solution page explains the ready product; this page explains how we set it up for different sectors.</p></details></div></div></section>"
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"FAQ\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">FAQ</span><h2>Booking system questions</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>Does it fit my business?<i aria-hidden=\"true\"></i></summary><p>We set it up for clinics, salons, beauty centres, chalets, tour activities, gyms and consultancies, each with its own way of booking.</p></details><details class=\"sc-q\"><summary>Can I take a deposit?<i aria-hidden=\"true\"></i></summary><p>Yes, a deposit or full payment with mada, Apple Pay and cards, with an e-invoice.</p></details><details class=\"sc-q\"><summary>How does it prevent double bookings?<i aria-hidden=\"true\"></i></summary><p>The slot is held for the customer the moment they pick it, hidden from others, and released if the booking is not completed.</p></details><details class=\"sc-q\"><summary>Does it support several branches?<i aria-hidden=\"true\"></i></summary><p>Yes. Each branch has its own staff and hours, with one dashboard for management.</p></details><details class=\"sc-q\"><summary>How does it relate to NX Booking on the solutions page?<i aria-hidden=\"true\"></i></summary><p>NX Booking is the payment layer for bookings: holding the amount, cancellation and refund rules, and splitting money between the provider and the platform. Your booking system can run on top of it.</p></details></div></div></section>"
   },
   {
    "id": "start",
