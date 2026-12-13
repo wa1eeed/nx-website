@@ -1,8 +1,13 @@
 # Landing Page Publishing Workflow
-Version: 1.0 (2026-12-11) · Spec §24, §25, §21, §22
+Version: 1.1 (2026-12-13) · Spec §24, §25, §21, §22
 
 The mandatory order of work for any AI client or person creating or changing an NX landing page.
 Skipping a step is not allowed; the backend enforces the critical ones.
+
+## 0. The topic comes from the owner
+Never choose a campaign topic on your own (owner instruction 6.21). Build a page only for a topic the
+owner named, or one from a list agreed with the owner beforehand. Suggestions are welcome, but they
+are proposals until the owner picks one.
 
 ## 1. Understand before writing
 1. Read this file, `MARKETING_PLAYBOOK`, `CAMPAIGN_STRATEGY_STANDARDS`, `COPYWRITING_STANDARDS`,

@@ -37,7 +37,7 @@ const send = (res, { status = 200, html, headers = {} }) => {
 };
 
 router.get('/_a/:file', (req, res) => {
-  const f = { 'landing.css': 'text/css; charset=utf-8', 'landing.js': 'text/javascript; charset=utf-8' }[req.params.file];
+  const f = { 'landing.css': 'text/css; charset=utf-8', 'page.css': 'text/css; charset=utf-8', 'landing.js': 'text/javascript; charset=utf-8' }[req.params.file];
   if (!f) return res.status(404).end();
   res.set({ 'Content-Type': f, 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
   res.send(fs.readFileSync(path.join(ASSETS, req.params.file)));

@@ -48,7 +48,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-01-01 | Output quality at world-class level, not template-like or "AI-looking" | landing | M2 | REV + quality gate | Partial | encoded in standards docs + gate; Component library + standards + quality gate; real quality proven on first pages |
+| R-01-01 | Output quality at world-class level, not template-like or "AI-looking" | landing | M2 | REV + quality gate | Partial | encoded in standards docs + gate; Component library + standards + quality gate; real quality proven on first pages. 2026-12-12: split hero journey visual, balanced grids, campaign cards on /affiliate, bilingual proof fields (hub-components.test.js). 2026-12-13 (owner 6.18): campaign design system page.css, cinematic hero, interactive components (ticker, countdown, flow, tabs, qualifier), autoplay motion video, partner band + affiliate share kit |
 | R-02-01 | Create marketing pages from natural language via MCP without code changes | mcp, landing | M2 | S29-01 | Done | |
 | R-02-02 | Convert visitors to leads and deals | forms, crm | M4 | AT-LEAD (hub-leads.test.js) | Partial | Forms → leads → customer + opportunity done (M4); deals/payments in M6 |
 | R-02-03 | Receive ad/social campaign traffic | tracking | M3 | AT-TRK-UTM | Done | UTM/click ids/ref on landing and site pages, short links per channel, per-source analytics |

@@ -71,6 +71,8 @@ function chrome(lang, { switchTo, active, analytics = true } = {}) {
     bodyOpen: [analytics ? s.gtmBody || '' : '', nav].filter(Boolean).join('\n'),
     footer: s.footer || '',
     script: s.script || '<script src="/assets/js/nx.js" defer></script>',
+    // analytics only, for pages that draw their own chrome (the campaign design system)
+    gtmHead: analytics ? s.gtmHead || '' : '', gtmBody: analytics ? s.gtmBody || '' : '',
   };
 }
 

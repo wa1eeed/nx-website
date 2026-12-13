@@ -1,6 +1,6 @@
 # Affiliate program (Spec §34–§38)
 
-- **Public page:** `/affiliate` (ar) and `/affiliate/en/`. Texts and terms are edited in `/admin` → program settings. Commission figures come only from active rules and are never hard-coded.
+- **Public page:** `/affiliate` (ar) and `/affiliate/en/`. Texts and terms are edited in `/admin` → program settings. Commission figures come only from active rules and are never hard-coded. Since 2026-12-13 (owner 6.20) the page uses the campaign design system (`landing/_a/page.css`) with built-in sections `hero, pulse, how, rules, simulator, promote, portal, fit, commission, faq, start`; the simulator and every `{days}` text read the current attribution policy.
 - **Lifecycle:**
   1. The marketer registers and verifies their email.
   2. The application waits in `pending_approval`. Auto-approval is optional, in settings.

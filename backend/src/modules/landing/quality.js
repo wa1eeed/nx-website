@@ -12,7 +12,7 @@ const { FORMATS } = require('../../core/schema');
 
 const CATEGORIES = { offer: 15, hook: 10, audience: 10, content: 15, design: 10, cta: 15, trust: 10, seo: 10, performance: 5 };
 const GENERIC_CTA = /^(contact( us)?|click here|submit|send|learn more|read more|تواصل معنا|اتصل بنا|اضغط هنا|إرسال|ارسال|اعرف المزيد|المزيد)$/i;
-const URGENCY = /(لفترة محدودة|ينتهي|آخر فرصة|عرض محدود|الأماكن محدودة|limited time|ends (soon|on)|last chance|only \d+ (left|spots)|hurry)/i;
+const URGENCY = /(لفترة محدودة|ينتهي|آخر فرصة|عرض محدود|الأماكن محدودة|limited time|\bends (soon|on)\b|last chance|only \d+ (left|spots)|\bhurry\b)/i;
 
 function collectCtas(doc) {
   const out = [];
@@ -165,4 +165,4 @@ function validateReview(input) {
   return { errs, total };
 }
 
-module.exports = { programmaticChecks, validateReview, CATEGORIES, approvedOnly };
+module.exports = { programmaticChecks, validateReview, CATEGORIES, approvedOnly, URGENCY };

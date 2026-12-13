@@ -10,6 +10,7 @@ const card = { type: 'object', required: ['title', 'text'], properties: { icon: 
 
 const C = [];
 const def = (o) => C.push(o);
+const M = require('./motion');
 
 // ---------- Attention & hook ----------
 def({
@@ -18,24 +19,34 @@ def({
   schema: { type: 'object', required: ['text'], properties: { text: RICH(160), cta: CTA } },
   render: (p, s, ctx) => `<div class="lp-announce lp-announce-${s.variant || 'info'}"><div class="wrap"><p>${inline(p.text)}</p>${p.cta ? S.button(p.cta, ctx, 'ghost') : ''}</div></div>`,
 });
+const heroJourney = (title, steps) => `<figure class="lp-journey" aria-label="${esc(title || '')}">${title ? `<figcaption class="eyebrow">${esc(title)}</figcaption>` : ''}<ol>${steps.map((x, i) => `<li><span class="lp-journey-n mono" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span><strong>${esc(x.title)}</strong>${x.text ? `<small>${esc(x.text)}</small>` : ''}</span></li>`).join('')}</ol></figure>`;
 def({
-  type: 'hero', category: 'attention', variants: ['centered', 'split', 'problem', 'offer', 'video', 'showcase'],
-  description: 'Opening section. Holds the page\'s only H1 (headline), the supporting subheadline, the unique value proposition and the primary CTA above the fold. Variants: centered (message-led), split (text + visual), problem (opens on the pain), offer (offer-led, needs offer props), video (video hero), showcase (large product visual under the text).',
+  type: 'hero', category: 'attention', variants: ['cinematic', 'centered', 'split', 'problem', 'offer', 'video', 'showcase'],
+  description: 'Opening section. Holds the page\'s only H1 (headline), the supporting subheadline, the unique value proposition and the primary CTA above the fold. Variants: centered (message-led), split (text + visual: an image, or visual_steps when there is no real image), problem (opens on the pain), offer (offer-led, needs offer props), video (video hero), showcase (large product visual under the text), cinematic (recommended: dark animated stage, headline with a highlighted phrase, and an animated visual: visual_flow, a looping video or an image). A split or showcase hero with no visual falls back to the centered layout.',
   schema: { type: 'object', required: ['headline', 'subheadline', 'primary_cta'], properties: {
-    eyebrow: T(60), headline: T(110, 8), subheadline: RICH(320),
+    eyebrow: T(60), headline: T(110, 8), highlight: T(60, 2, { description: 'Exact phrase from the headline to emphasise with the accent gradient.' }), subheadline: RICH(320),
     value_points: list(T(90, 2), 4), primary_cta: CTA, secondary_cta: CTA,
     image: IMAGE, video: VIDEO, trust_note: RICH(160),
     problem: T(220, 4, { description: 'Problem statement shown before the headline (variant problem).' }),
     offer: { type: 'object', required: ['badge', 'text'], properties: { badge: T(40), text: RICH(200) } },
+    visual_steps: list({ type: 'object', required: ['title'], properties: { title: T(60, 2), text: T(120, 1) } }, 5, 2),
+    visual_title: T(60, 2, { description: 'Caption above visual_steps.' }),
+    visual_flow: { ...M.FLOW, description: 'Animated integration stage beside the text (variant cinematic or split).' },
   } },
   render: (p, s, ctx) => {
-    const v = s.variant || 'centered';
-    const media = v === 'video' ? video(p.video) : img(p.image, { eager: true, cls: 'lp-hero-img' });
+    let v = s.variant || 'centered';
+    let media = v === 'video' || (v === 'cinematic' && p.video) ? video(p.video, { hero: true }) : img(p.image, { eager: true, cls: 'lp-hero-img' });
+    // Server-built visual (e.g. the /affiliate referral card). Never from page content.
+    if (!media && v === 'cinematic' && ctx.heroMedia) media = ctx.heroMedia;
+    if (!media && (v === 'cinematic' || v === 'split') && p.visual_flow) media = M.stage(p.visual_flow, { compact: true, lang: ctx.lang });
+    // No real image: a split hero can show its journey as a typographic visual (no invented screenshots).
+    if (!media && v === 'split' && p.visual_steps && p.visual_steps.length) media = heroJourney(p.visual_title, p.visual_steps);
+    if (!media && (v === 'split' || v === 'showcase')) v = 'centered';
     const text = `<div class="lp-hero-text">
       ${p.eyebrow ? `<p class="eyebrow">${esc(p.eyebrow)}</p>` : ''}
       ${v === 'problem' && p.problem ? `<p class="lp-hero-problem">${esc(p.problem)}</p>` : ''}
       ${v === 'offer' && p.offer ? `<p class="lp-badge">${esc(p.offer.badge)}</p>` : ''}
-      <h1>${esc(p.headline)}</h1>
+      <h1>${M.headline(p)}</h1>
       <p class="lp-sub">${inline(p.subheadline)}</p>
       ${v === 'offer' && p.offer ? `<p class="lp-offer-line">${inline(p.offer.text)}</p>` : ''}
       ${pointsList(p.value_points)}
@@ -72,7 +83,7 @@ const gridComp = (type, description, variants) => def({
   render: (p, s) => `<div class="wrap">${head(p)}<div class="lp-grid lp-${s.variant || variants[0]}">${p.items.map((i, n) => `<article class="lp-item">${s.variant === 'numbered' ? `<span class="lp-num mono">${String(n + 1).padStart(2, '0')}</span>` : icon(i.icon || 'check')}<h3>${esc(i.title)}</h3><p>${inline(i.text)}</p></article>`).join('')}</div></div>`,
 });
 gridComp('benefits', 'Business benefits (what the customer gains), not features.', ['grid', 'rail', 'numbered']);
-gridComp('features', 'Capabilities, each translated into its business benefit.', ['grid', 'list', 'rail']);
+gridComp('features', 'Capabilities, each translated into its business benefit. Variant bento = asymmetric spotlight cards (first card large).', ['grid', 'bento', 'list', 'rail']);
 gridComp('outcomes', 'Business outcomes. Do not put numbers here unless they come from a verified statistic (use the stats component).', ['cards', 'rail']);
 def({
   type: 'before_after', category: 'persuasion', variants: ['split'],
@@ -117,13 +128,21 @@ def({
 });
 
 // ---------- Trust (content comes from APPROVED knowledge entries) ----------
+// One bilingual entry can carry per-language fields: `label` (default) and `label_en` / `label_ar`.
+// The page language wins when its field exists, so an English page never shows the Arabic label.
+const localized = (d, lang) => {
+  if (!lang) return d;
+  const out = { ...d };
+  for (const k of Object.keys(d)) { const v = d[`${k}_${lang}`]; if (!/_(ar|en)$/.test(k) && typeof v === 'string' && v.trim()) out[k] = v; }
+  return out;
+};
 const sourced = (type, kind, description, variants, renderItem, max = 9) => def({
   type, category: 'trust', variants, description, claims: kind,
   schema: { type: 'object', required: ['items'], properties: { ...headProps, items: list(SOURCED(kind), max) } },
   render: (p, s, ctx) => {
     const items = p.items.map(i => ctx.knowledge.get(i.source)).filter(Boolean);
     if (!items.length) return '';
-    return `<div class="wrap">${head(p)}<div class="lp-grid lp-${type} lp-${s.variant || variants[0]}">${items.map(e => renderItem(e.data || {}, e)).join('')}</div></div>`;
+    return `<div class="wrap">${head(p)}<div class="lp-grid lp-${type} lp-${s.variant || variants[0]}">${items.map(e => renderItem(localized(e.data || {}, ctx.lang), e)).join('')}</div></div>`;
   },
 });
 sourced('testimonials', 'testimonial', 'Verified testimonials only (knowledge kind testimonial).', ['grid', 'single'],
@@ -248,6 +267,8 @@ def({
   schema: { type: 'object', required: ['paragraphs'], properties: { ...headProps, paragraphs: list(RICH(900), 8) } },
   render: (p, s) => `<div class="wrap ${s.variant === 'wide' ? '' : 'lp-narrow'}">${head(p)}<div class="lp-prose">${p.paragraphs.map(t => `<p>${inline(t)}</p>`).join('')}</div></div>`,
 });
+
+M.register(def);
 
 const REGISTRY = new Map(C.map(c => [c.type, c]));
 module.exports = { REGISTRY, COMPONENTS: C };

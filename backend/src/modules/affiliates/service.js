@@ -495,6 +495,16 @@ async function portalOverview(userId, { days } = {}) {
   const p = await portalProfile(userId);
   return { code: p.code, status: p.status, stats: await profileStats(p.id, { days }), pages: await pageBreakdown(p.id, Math.min(Math.max(parseInt(days, 10) || 90, 1), 730)) };
 }
+// The page's ready-made posts with the partner's own link filled in ({link}, or appended).
+function shareKit(kit, link) {
+  if (!kit || !link) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(kit)) {
+    if (typeof v !== 'string' || !v.trim()) continue;
+    out[k] = k === 'email_subject' ? v : (v.includes('{link}') ? v.split('{link}').join(link) : `${v.trimEnd()}\n${link}`);
+  }
+  return Object.keys(out).length ? out : null;
+}
 async function portalLibrary(userId) {
   const p = await portalProfile(userId);
   const { rows } = await query(`SELECT p.id, p.slug, p.lang, p.expires_at, p.published_snapshot AS doc, p.internal_name, c.name_ar, c.name_en
@@ -521,6 +531,8 @@ async function portalLibrary(userId) {
       summary: card.summary || doc.summary || '', category: r.lang === 'en' ? r.name_en : r.name_ar, campaign_type: card.campaign_type_label || null,
       expires_at: r.expires_at, eligible_until: a.eligible_until || null, marketing_notes: a.marketing_notes || null, terms: a.terms || null,
       preview_url: url, affiliate_link: p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null,
+      share_kit: shareKit(a.share_kit, p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null),
+      assets: (a.assets || []).map(x => ({ src: x.src, label: x.label, kind: x.kind || (/\.(mp4|webm)(\?|$)/i.test(x.src) ? 'video' : 'image') })),
       commission: await F.pageCommissionInfo(p.id, Number(r.id), r.lang),
       stats: stats.get(Number(r.id)) || { clicks: 0, leads: 0 } });
   }
@@ -643,7 +655,7 @@ async function portalChangePassword(userId, { current, password } = {}) {
   return { ok: true };
 }
 
-module.exports = { mail, STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
+module.exports = { shareKit, mail, STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
   getAffiliatePage, updateAffiliatePage, previewAffiliatePage, draftForPreview, publishAffiliatePage, discardAffiliateDraft,
   changeCode, retireCode, listReferrals, reviewReferral, getProgram, updateProgram, publishTerms, currentTerms, programSettings,
   portalMe, portalOverview, portalLibrary, portalCommissions, listGroups, saveGroup, getPageAudience, setPageAudience, portalLinks, portalCreateLink, portalSetLinkStatus, portalReferrals, portalUpdateProfile, portalChangePassword };

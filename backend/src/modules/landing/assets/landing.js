@@ -23,6 +23,134 @@
 
   // ---- lead forms (Spec §45): conditional fields, steps, inline submit ----
   var isPreview = location.pathname.indexOf('/_preview/') !== -1;
+
+  // ---- campaign page motion & interaction (page.css, owner 6.18). Content is readable without it. ----
+  var B = document.body;
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MOTION = B.classList.contains('lpx') && B.classList.contains('lp-anim') && !RM;
+  var top = document.querySelector('.lpx .lp-top'), prog = document.querySelector('.lpx-progress');
+  if (B.classList.contains('lpx')) {
+    var tickScroll = function () {
+      var y = window.scrollY, h = document.documentElement;
+      if (top) top.classList.toggle('is-solid', y > 24);
+      if (prog) prog.style.setProperty('--p', Math.min(1, y / Math.max(1, h.scrollHeight - window.innerHeight)).toFixed(4));
+    };
+    window.addEventListener('scroll', tickScroll, { passive: true }); tickScroll();
+  }
+  if (MOTION && 'IntersectionObserver' in window) {
+    B.classList.add('lpx-js');
+    var sel = '.lp-s:not(.lp-s-hero) .lp-head, .lp-item, .lp-steps > li, .lp-obj, .lp-faq-i, .lp-duo > div, .lpx-tabs, .lpx-quiz, .lpx-count > *, .lp-cta, .lp-form-box > *, .lpx-flow-grid > *, .lp-demo, .lpx-partner-in, .lp-table-wrap, .lp-plan, .lp-offer, .lp-wa, .lp-quote';
+    var vh = window.innerHeight;
+    var rio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); rio.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    document.querySelectorAll(sel).forEach(function (el) {
+      if (el.getBoundingClientRect().top < vh) return;            // above the fold: never hidden
+      var sib = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
+      el.style.setProperty('--i', Math.min(sib, 6)); el.classList.add('lpx-rv'); rio.observe(el);
+    });
+    // cursor spotlight on cards
+    document.addEventListener('pointermove', function (ev) {
+      var c = ev.target && ev.target.closest ? ev.target.closest('.lp-item') : null;
+      if (!c) return;
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (ev.clientX - r.left) + 'px'); c.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+    }, { passive: true });
+    // gentle 3D tilt of the hero visual
+    var hm = document.querySelector('.lp-hero-cinematic .lp-hero-media');
+    if (hm && window.matchMedia('(pointer: fine)').matches) {
+      var hs = hm.closest('.lp-s-hero');
+      hs.addEventListener('pointermove', function (ev) {
+        var r = hs.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - 0.5, y = (ev.clientY - r.top) / r.height - 0.5;
+        hm.style.transform = 'rotateY(' + (x * 7).toFixed(2) + 'deg) rotateX(' + (-y * 6).toFixed(2) + 'deg)';
+      });
+      hs.addEventListener('pointerleave', function () { hm.style.transform = ''; });
+      hm.style.transition = 'transform .6s cubic-bezier(.2,.7,.1,1)';
+    }
+  }
+  // muted motion videos play only while visible
+  var vids = document.querySelectorAll('video[data-lpx-autoplay]');
+  if (vids.length && 'IntersectionObserver' in window && !RM) {
+    var vio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var p = e.target.play(); if (p && p.catch) p.catch(function () {}); } else e.target.pause(); }); }, { threshold: 0.25 });
+    vids.forEach(function (v) { v.muted = true; vio.observe(v); });
+  } else vids.forEach(function (v) { v.setAttribute('controls', ''); });
+  // live countdown to a real, sourced date
+  document.querySelectorAll('[data-lpx-count]').forEach(function (box) {
+    var t = Date.parse(box.getAttribute('data-lpx-count')); var cells = box.querySelectorAll('[data-u]');
+    function upd() {
+      var ms = Math.max(0, t - Date.now());
+      var v = [Math.floor(ms / 864e5), Math.floor(ms / 36e5) % 24, Math.floor(ms / 6e4) % 60, Math.floor(ms / 1e3) % 60];
+      cells.forEach(function (c, i) { var n = (v[i] < 10 ? '0' : '') + v[i]; if (c.textContent !== n) { c.textContent = n; if (MOTION) { c.classList.remove('is-tick'); void c.offsetWidth; c.classList.add('is-tick'); } } });
+      if (!ms && box.getAttribute('data-done')) { var cl = box.querySelector('.lpx-count-clock'); if (cl) cl.textContent = box.getAttribute('data-done'); clearInterval(iv); }
+    }
+    var iv = setInterval(upd, 1000); upd();
+  });
+  // accessible tabs with a sliding indicator
+  document.querySelectorAll('[data-lpx-tabs]').forEach(function (w) {
+    w.classList.add('is-js');
+    var tabs = Array.prototype.slice.call(w.querySelectorAll('[role=tab]')), ink = w.querySelector('.lpx-tab-ink');
+    function place(b) { if (!ink) return; ink.style.width = b.offsetWidth + 'px'; ink.style.left = b.offsetLeft + 'px';
+      var l = b.parentNode; if (l.scrollWidth > l.clientWidth && l.scrollTo) l.scrollTo({ left: Math.max(0, b.offsetLeft - 16), behavior: 'smooth' }); }
+    function sel(i, focus) {
+      tabs.forEach(function (b, n) { var on = n === i; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+        var p = document.getElementById(b.getAttribute('aria-controls')); if (p) p.classList.toggle('is-on', on); });
+      place(tabs[i]); if (focus) tabs[i].focus();
+    }
+    tabs.forEach(function (b, i) {
+      b.addEventListener('click', function () { sel(i); });
+      b.addEventListener('keydown', function (e) {
+        var rtl = document.documentElement.dir === 'rtl', k = e.key, d = 0;
+        if (k === 'ArrowRight') d = rtl ? -1 : 1; else if (k === 'ArrowLeft') d = rtl ? 1 : -1; else if (k === 'Home') { sel(0, 1); e.preventDefault(); return; } else if (k === 'End') { sel(tabs.length - 1, 1); e.preventDefault(); return; }
+        if (d) { e.preventDefault(); sel((i + d + tabs.length) % tabs.length, 1); }
+      });
+    });
+    var start = tabs.findIndex ? tabs.findIndex(function (b) { return b.getAttribute('aria-selected') === 'true'; }) : 0;
+    requestAnimationFrame(function () { sel(Math.max(0, start)); });
+    window.addEventListener('resize', function () { var cur = tabs.filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0]; if (cur) place(cur); });
+  });
+  // qualifier quiz: one question at a time, points add up, best matching outcome shown
+  // referral simulator (/affiliate): who gets the referral, from the live window in data-days
+  document.querySelectorAll('[data-lpx-sim]').forEach(function (box) {
+    var days = parseInt(box.getAttribute('data-days'), 10) || 90, max = parseInt(box.getAttribute('data-max'), 10) || 180;
+    var range = box.querySelector('input[type=range]'), out = box.querySelector('output');
+    var res = box.querySelectorAll('[data-state]');
+    function update() {
+      var d = parseInt(range.value, 10) || 1;
+      var other = (box.querySelector('input[name=lpx-sim-other]:checked') || {}).value === '1';
+      var st = other ? 'first' : (d <= days ? 'ok' : 'late');
+      out.textContent = d;
+      box.style.setProperty('--pos', (d / max * 100).toFixed(2) + '%');
+      box.setAttribute('data-state', st);
+      for (var i = 0; i < res.length; i++) res[i].hidden = res[i].getAttribute('data-state') !== st;
+    }
+    range.addEventListener('input', update);
+    box.querySelectorAll('input[name=lpx-sim-other]').forEach(function (r) { r.addEventListener('change', update); });
+    update();
+  });
+  document.querySelectorAll('[data-lpx-quiz]').forEach(function (q) {
+    q.classList.add('is-js');
+    var qs = Array.prototype.slice.call(q.querySelectorAll('.lpx-q')), outs = Array.prototype.slice.call(q.querySelectorAll('.lpx-out')), bar = q.querySelector('.lpx-quiz-bar');
+    var cur = 0;
+    function show() { qs.forEach(function (x, n) { x.classList.toggle('is-on', n === cur); }); if (bar) bar.style.setProperty('--qp', (cur / qs.length * 100) + '%'); }
+    q.addEventListener('change', function (e) {
+      if (!e.target || e.target.type !== 'radio') return;
+      setTimeout(function () {
+        if (cur < qs.length - 1) { cur++; show(); var f = qs[cur].querySelector('input'); if (f) f.focus({ preventScroll: true }); return; }
+        var score = 0; q.querySelectorAll('input[type=radio]:checked').forEach(function (r) { score += parseInt(r.value, 10) || 0; });
+        var hit = outs.filter(function (o) { return score >= parseInt(o.getAttribute('data-min'), 10); })[0] || outs[outs.length - 1];
+        outs.forEach(function (o) { o.hidden = o !== hit; }); q.classList.add('is-done');
+        if (bar) bar.style.setProperty('--qp', '100%');
+        if (window.fetch && !isPreview) { try { fetch('/t/e', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'cta_click', action: 'quiz_result', goal: 'learn_more', cta: (hit.querySelector('h3') || {}).textContent ? hit.querySelector('h3').textContent.slice(0, 40) : 'quiz', page_id: parseInt(B.getAttribute('data-lp-page') || '', 10) || null, path: location.pathname }) }).catch(function () {}); } catch (err) {} }
+        var h = hit.querySelector('h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      }, 260);
+    });
+    q.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('[data-lpx-restart]')) return;
+      q.querySelectorAll('input[type=radio]').forEach(function (r) { r.checked = false; });
+      outs.forEach(function (o) { o.hidden = true; }); q.classList.remove('is-done'); cur = 0; show();
+    });
+    show();
+  });
   var started = Date.now();
   function fieldValue(form, key) {
     var els = form.querySelectorAll('[name="' + key + '"]');
