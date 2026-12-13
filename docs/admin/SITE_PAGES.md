@@ -81,6 +81,8 @@ Importing keeps the page identical; developing it is the next step, done on the 
    `hub-content/services-v3/launch.py`, drafts via `services-v3/build-doc.js <repo> <slug>`. Its
    "assemble your platform" picker is pure CSS (`:has`, CSS counters). `services/automation360` v3:
    `service-automation.css` (body `p-svc hv2 au`, prefix `au-`), builder `services-v3/automation360.py`.
+   `services/connect` v3: `service-connect.css` (body `p-svc hv2 gc`, prefix `gc-`), builder
+   `services-v3/connect.py` (API lines are HTML-escaped into `data-type`).
    Solution pages (owner 6.36) keep their own product mock-ups and add the `sol2` layer:
    `body_class` `p-work hv2 sol2`, `styles` = the page's own stylesheet(s) + `home-v2.css` +
    `solution-v2.css`, `scripts` + `home-v2.js` + `solution-v2.js`. Sections carry `data-chap`
