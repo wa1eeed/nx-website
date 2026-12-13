@@ -11,6 +11,13 @@ are named here.
 
 ## [Unreleased]
 
+### Fixed
+- **Affiliate sign-up, login and portal on nx.sa**: the site nginx did not proxy `/api/aff/*` to the
+  Hub, so every portal API call got the static 404 page and sign-up showed an error. `/api/aff` and
+  the site-page preview links (`/site/_preview/...`) are now proxied with the other Hub paths. New
+  test `backend/test/nginx-routes.test.js` fails if a browser-facing Hub path is missing from
+  `nginx.conf`. Needs a redeploy of the site (nx.sa) only.
+
 ### Added (owner 6.28, D-22)
 - **Site pages in the control panel**: `/admin → صفحات الموقع` lists all 88 pages of the main site
   by section (home, services, solutions, sectors, work, contact, legal). A page is imported once

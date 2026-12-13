@@ -45,7 +45,7 @@ exactly as it does for the blog at `blog.nx.sa`.
 
 Already in `nginx.conf` on the branch, so merging PR #2 deploys it:
 
-- `location ~ ^/(admin|landing|affiliate|mcp|go|t|pay|api/hub)(/|$)` proxies to
+- `location ~ ^/(admin|landing|affiliate|mcp|go|t|pay|api/hub|api/aff|site/_preview)(/|$)` proxies to
   `https://api.nx.sa` (variable + resolver, so the site starts even if the Hub is down;
   `Host api.nx.sa` so its Traefik routes the request).
 - `location ~ ^/(ar|en)/([a-z0-9-]+/)*$` (owner 6.28) asks the Hub first for every page of
