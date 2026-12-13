@@ -46,6 +46,24 @@ function promptText(name, args = {}) {
   return null;
 }
 
+// Stale-client tolerance: an MCP client keeps the tool schema it loaded when the
+// connector was added. When a later release adds an array/object argument, such a client does not
+// know its type and sends it as a JSON string. Parse it back when the schema says array/object and
+// the property does not also accept a string, so a cached schema never blocks a valid call.
+function coerceArgs(schema, args) {
+  const out = { ...args };
+  for (const [k, v] of Object.entries(out)) {
+    const p = (schema.properties || {})[k];
+    if (!p || !p.type || typeof v !== 'string') continue;
+    const types = [].concat(p.type);
+    if (types.includes('string') || !(types.includes('array') || types.includes('object'))) continue;
+    const t = v.trim();
+    if (!/^[[{]/.test(t) && t !== 'null') continue;
+    try { out[k] = JSON.parse(t); } catch { /* leave it; checkArgs reports the type error */ }
+  }
+  return out;
+}
+
 function checkArgs(schema, args) {
   const errs = [];
   for (const r of schema.required || []) if (args[r] === undefined || args[r] === null || args[r] === '') errs.push(`${r} is required`);
@@ -89,7 +107,7 @@ async function handleOne(msg, actor) {
         const tl = TOOLS.find(x => x.name === params.name);
         if (!tl) return fail(id, -32602, `Unknown tool: ${params.name}`);
         if (!rateOk(actor)) return ok(id, { isError: true, content: [{ type: 'text', text: 'Error: rate limit exceeded, retry in a minute.' }] });
-        const args = params.arguments || {};
+        const args = coerceArgs(tl.inputSchema, params.arguments || {});
         const errs = checkArgs(tl.inputSchema, args);
         if (errs.length) return ok(id, { isError: true, content: [{ type: 'text', text: `Error: ${errs.join('; ')}` }] });
         try {
@@ -148,4 +166,4 @@ async function endpoint(req, res) {
 router.all('/', endpoint);
 router.all('/:token', endpoint);
 
-module.exports = { router, handleOne, promptText };
+module.exports = { router, handleOne, promptText, coerceArgs };
