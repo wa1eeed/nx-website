@@ -14,6 +14,7 @@
  *   body_class, nav_active,           // body class (page styles) and the nav link to mark
  *   blocks: [{ id, label, html }],    // the page content, in order
  *   scripts: [src],                   // extra scripts after nx.js (allow-listed)
+ *   styles: [href],                   // extra stylesheets after nx.css: /assets/css/*.css only (page redesigns)
  * } */
 const { esc } = require('../landing/html');
 
@@ -22,6 +23,7 @@ const FORBIDDEN_TAGS = new Set(['script', 'style', 'iframe', 'frame', 'frameset'
   'noscript', 'template', 'portal', 'xml', 'math', 'title', 'head', 'body', 'html']);
 const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'poster', 'xlink:href', 'background', 'cite', 'data', 'srcset', 'ping']);
 const SCRIPT_OK = [/^\/assets\/js\/[a-z0-9-]+\.js(\?v=[\w.-]{1,20})?$/, /^https:\/\/desk\.zoho\.sa\/portal\/api\/feedbackwidget\/\d+\?orgId=\d+&displayType=iframe$/];
+const STYLE_OK = /^\/assets\/css\/[a-z0-9-]+\.css(\?v=[\w.-]{1,20})?$/;
 const LIMITS = { blocks: 60, blockBytes: 120000, label: 80 };
 const HEAD_FIELDS = { title: [10, 120], description: [50, 320], keywords: [0, 400], og_title: [0, 160], og_description: [0, 320], og_image: [0, 400],
   twitter_title: [0, 160], twitter_description: [0, 320], robots: [0, 60] };
@@ -148,7 +150,9 @@ function validate(doc) {
   }
   if (doc.scripts != null && (!Array.isArray(doc.scripts) || doc.scripts.length > 6)) errs.push('scripts: up to 6');
   for (const s of Array.isArray(doc.scripts) ? doc.scripts : []) if (typeof s !== 'string' || !SCRIPT_OK.some(re => re.test(s))) errs.push(`script not allowed: ${String(s).slice(0, 80)} (only /assets/js/*.js and the Zoho Desk widget)`);
-  for (const k of Object.keys(doc)) if (!['head', 'body_class', 'nav_active', 'blocks', 'scripts'].includes(k)) errs.push(`${k} is not a known field`);
+  if (doc.styles != null && (!Array.isArray(doc.styles) || doc.styles.length > 4)) errs.push('styles: up to 4');
+  for (const s of Array.isArray(doc.styles) ? doc.styles : []) if (typeof s !== 'string' || !STYLE_OK.test(s) || /\/nx\.css/.test(s)) errs.push(`stylesheet not allowed: ${String(s).slice(0, 80)} (only /assets/css/*.css besides nx.css)`);
+  for (const k of Object.keys(doc)) if (!['head', 'body_class', 'nav_active', 'blocks', 'scripts', 'styles'].includes(k)) errs.push(`${k} is not a known field`);
   return errs.slice(0, 20);
 }
 
@@ -189,6 +193,7 @@ ${tags}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 ${site.head}
+${(doc.styles || []).map(s => `<link rel="stylesheet" href="${esc(s)}">`).join('\n')}
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon.png?v=119">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png?v=119">
 <link rel="manifest" href="/site.webmanifest">
@@ -205,4 +210,4 @@ ${(doc.scripts || []).map(s => `<script src="${esc(s)}" defer></script>`).join('
 </html>`;
 }
 
-module.exports = { fromStatic, validate, checkHtml, splitTop, render, LIMITS, SCRIPT_OK };
+module.exports = { fromStatic, validate, checkHtml, splitTop, render, LIMITS, SCRIPT_OK, STYLE_OK };

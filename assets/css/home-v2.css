@@ -1,0 +1,268 @@
+/* =================================================================
+   NX home page, v2 design (owner 2026-12-13, phase 2)
+   Loaded only by the Hub-managed home page (site page doc.styles) and
+   scoped to body.hv2, so the static pages and nx.css stay untouched.
+   Works with nx.js: .rv reveal, .band count-up, .faq accordion, .nxv tabs,
+   #work carousel + stories. Extra behaviour lives in /assets/js/home-v2.js.
+   ================================================================= */
+
+body.hv2{
+  --x-night:#050E1A;--x-night-2:#0A1A2F;--x-ink:#0A1A2F;
+  --x-glow:#3E8BD6;--x-cyan:#5BC8E8;--x-teal:#136B7E;--x-gold:#C9A447;
+  --x-line-d:rgba(255,255,255,.09);--x-text-d:rgba(234,243,255,.74);
+  --x-grad:linear-gradient(120deg,#5BC8E8 0%,#3E8BD6 45%,#8FB8FF 100%);
+  --x-r:20px;--x-ease:cubic-bezier(.2,.7,.2,1);
+  background:var(--canvas);
+}
+html[dir="rtl"] body.hv2{--x-font:'Tajawal',var(--sans)}
+body.hv2 .x-sec{padding:clamp(64px,8vw,104px) 0;position:relative}
+body.hv2 .x-sec.tight{padding-top:0}
+body.hv2 .x-head{max-width:760px;margin-bottom:clamp(36px,5vw,56px)}
+body.hv2 .x-head.center{margin-inline:auto;text-align:center}
+body.hv2 .x-head h2{font-size:clamp(1.9rem,4vw,3rem);line-height:1.15;letter-spacing:-.02em;font-weight:800;margin:.9rem 0 1rem;color:var(--x-ink)}
+html[dir="rtl"] body.hv2 .x-head h2{letter-spacing:0;line-height:1.3}
+body.hv2 .x-head p{font-size:1.08rem;color:var(--ink-2);line-height:1.75}
+body.hv2 .x-kicker{display:inline-flex;align-items:center;gap:.55rem;font-size:.78rem;font-weight:700;color:var(--hi);background:rgba(44,116,179,.08);border:1px solid rgba(44,116,179,.18);padding:.38rem .8rem;border-radius:999px}
+body.hv2 .x-kicker i{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:xPulse 2s infinite}
+@keyframes xPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+body.hv2 .x-grad{background:var(--x-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* buttons */
+body.hv2 .x-btn{display:inline-flex;align-items:center;gap:.6rem;font-weight:700;font-size:1rem;padding:1rem 1.6rem;border-radius:14px;border:1px solid transparent;transition:transform .3s var(--x-ease),box-shadow .3s,background .3s,border-color .3s;white-space:nowrap;position:relative;isolation:isolate}
+body.hv2 .x-btn svg{width:18px;height:18px;transition:transform .3s var(--x-ease)}
+html[dir="rtl"] body.hv2 .x-btn svg{transform:scaleX(-1)}
+body.hv2 .x-btn-primary{color:#fff;background:linear-gradient(135deg,#2C74B3,#144272);box-shadow:0 10px 30px -10px rgba(62,139,214,.75),inset 0 1px 0 rgba(255,255,255,.18)}
+body.hv2 .x-btn-primary::after{content:"";position:absolute;inset:-2px;border-radius:16px;background:var(--x-grad);z-index:-1;opacity:0;filter:blur(14px);transition:opacity .35s}
+body.hv2 .x-btn-primary:hover{transform:translateY(-2px)}
+body.hv2 .x-btn-primary:hover::after{opacity:.65}
+body.hv2 .x-btn-primary:hover svg{transform:translateX(4px)}
+html[dir="rtl"] body.hv2 .x-btn-primary:hover svg{transform:scaleX(-1) translateX(4px)}
+body.hv2 .x-btn-ghost{color:#EAF3FF;border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.04);backdrop-filter:blur(8px)}
+body.hv2 .x-btn-ghost:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
+body.hv2 .x-btn-light{color:var(--x-ink);background:#fff;border-color:var(--line)}
+body.hv2 .x-btn-light:hover{border-color:var(--hi);color:var(--hi);transform:translateY(-2px)}
+
+/* ---------------- HERO ---------------- */
+body.hv2 .x-hero{position:relative;overflow:hidden;background:radial-gradient(1200px 600px at 85% -10%,rgba(62,139,214,.35),transparent 60%),radial-gradient(900px 500px at 0% 110%,rgba(19,107,126,.35),transparent 60%),var(--x-night);color:#fff;padding:clamp(130px,15vw,170px) 0 clamp(70px,8vw,110px)}
+html[dir="rtl"] body.hv2 .x-hero{background:radial-gradient(1200px 600px at 15% -10%,rgba(62,139,214,.35),transparent 60%),radial-gradient(900px 500px at 100% 110%,rgba(19,107,126,.35),transparent 60%),var(--x-night)}
+body.hv2 .x-hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--x-line-d) 1px,transparent 1px),linear-gradient(90deg,var(--x-line-d) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 80% 70% at 50% 40%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 40%,#000 30%,transparent 75%);animation:xGrid 22s linear infinite}
+@keyframes xGrid{to{background-position:64px 64px,64px 64px}}
+body.hv2 .x-orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;animation:xFloat 14s ease-in-out infinite}
+body.hv2 .x-orb.a{width:420px;height:420px;background:#2C74B3;top:-120px;inset-inline-end:-80px}
+body.hv2 .x-orb.b{width:320px;height:320px;background:#136B7E;bottom:-140px;inset-inline-start:10%;animation-delay:-6s}
+@keyframes xFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(30px,24px,0)}}
+body.hv2 .x-hero-grid{position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(32px,5vw,72px);align-items:center}
+body.hv2 .x-hero .x-kicker{color:#CFE6FF;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+body.hv2 .x-hero h1{font-size:clamp(2.4rem,5.6vw,4.4rem);line-height:1.06;letter-spacing:-.035em;font-weight:800;margin:1.2rem 0 1.3rem}
+html[dir="rtl"] body.hv2 .x-hero h1{letter-spacing:0;line-height:1.22}
+body.hv2 .x-hero .lede{font-size:clamp(1.02rem,1.4vw,1.18rem);line-height:1.8;color:var(--x-text-d);max-width:600px}
+body.hv2 .x-hero-cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+body.hv2 .x-proof{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:2rem;padding:0;list-style:none}
+body.hv2 .x-proof li{display:flex;align-items:center;gap:.5rem;font-size:.9rem;color:#CFE0F5}
+body.hv2 .x-proof svg{width:18px;height:18px;flex:none;stroke:#5BC8E8;fill:none;stroke-width:2.2}
+/* stage: the interactive platform card from nx.css (.nxv), on glass, with orbiting gateways */
+body.hv2 .x-stage{position:relative;perspective:1400px}
+body.hv2 .x-stage .nxv{max-width:470px;transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform .5s var(--x-ease);transform-style:preserve-3d}
+body.hv2 .x-stage .nxv-card{box-shadow:0 40px 90px -30px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08)}
+body.hv2 .x-chip{position:absolute;z-index:3;display:flex;align-items:center;gap:.5rem;padding:.55rem .8rem;border-radius:12px;background:rgba(10,26,47,.78);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);color:#EAF3FF;font-size:.8rem;font-weight:700;box-shadow:0 18px 40px -18px rgba(0,0,0,.7);animation:xBob 6s ease-in-out infinite}
+body.hv2 .x-chip b{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:rgba(34,197,94,.16);color:#4ade80}
+body.hv2 .x-chip b svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:3}
+body.hv2 .x-chip small{display:block;font-weight:500;font-size:.68rem;color:#9FB6D2}
+body.hv2 .x-chip.c1{top:-18px;inset-inline-start:-14px}
+body.hv2 .x-chip.c2{top:42%;inset-inline-end:-26px;animation-delay:-2s}
+body.hv2 .x-chip.c3{bottom:-22px;inset-inline-start:12%;animation-delay:-4s}
+@keyframes xBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* ---------------- REGULATORS MARQUEE ---------------- */
+body.hv2 .x-logos{background:#fff;border-bottom:1px solid var(--line);padding:26px 0;overflow:hidden}
+body.hv2 .x-logos .lbl{display:block;text-align:center;font-size:.86rem;font-weight:600;color:var(--muted);margin-bottom:16px}
+body.hv2 .x-marquee{display:flex;width:max-content;gap:18px;animation:xMarq 38s linear infinite}
+html[dir="rtl"] body.hv2 .x-marquee{animation-name:xMarqR}
+body.hv2 .x-logos:hover .x-marquee{animation-play-state:paused}
+body.hv2 .x-marquee .reg{flex:none;width:150px;height:72px;display:grid;place-items:center;border:1px solid var(--line-2);border-radius:14px;background:var(--canvas);padding:10px 16px}
+body.hv2 .x-marquee .reg img{max-width:100%;max-height:48px;object-fit:contain;filter:grayscale(1);opacity:.75;transition:.3s}
+body.hv2 .x-marquee .reg:hover img{filter:none;opacity:1}
+@keyframes xMarq{to{transform:translateX(-50%)}}
+@keyframes xMarqR{to{transform:translateX(50%)}}
+body.hv2 .x-logos .x-track{mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+
+/* ---------------- ANSWER-FIRST ABOUT ---------------- */
+body.hv2 .x-about{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(28px,5vw,64px);align-items:start}
+body.hv2 .x-about .answer{font-size:clamp(1.15rem,1.8vw,1.42rem);line-height:1.75;color:var(--x-ink);font-weight:600;margin:1rem 0}
+body.hv2 .x-about .more{color:var(--ink-2);font-size:1.02rem;line-height:1.85}
+body.hv2 .x-facts{display:grid;gap:14px}
+body.hv2 .x-fact{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow-s);transition:.3s var(--x-ease)}
+body.hv2 .x-fact:hover{transform:translateY(-3px);box-shadow:var(--shadow-m);border-color:rgba(44,116,179,.35)}
+body.hv2 .x-fact .ic{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(44,116,179,.12),rgba(19,107,126,.12));color:var(--brand)}
+body.hv2 .x-fact .ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+body.hv2 .x-fact b{display:block;font-size:1.02rem;color:var(--x-ink)}
+body.hv2 .x-fact span{font-size:.88rem;color:var(--muted)}
+
+/* ---------------- PATH CHOOSER (where are you now?) ---------------- */
+body.hv2 .x-path{background:var(--x-night-2);border-radius:28px;padding:clamp(28px,4vw,48px);color:#fff;position:relative;overflow:hidden}
+body.hv2 .x-path::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(62,139,214,.35),transparent 65%);top:-260px;inset-inline-end:-160px}
+body.hv2 .x-path h2{color:#fff}
+body.hv2 .x-path .x-head p{color:var(--x-text-d)}
+body.hv2 .x-path-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;position:relative}
+body.hv2 .x-path-tab{font:inherit;cursor:pointer;display:flex;align-items:center;gap:.6rem;padding:.85rem 1.2rem;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#DCE9F8;font-weight:700;font-size:.98rem;transition:.25s}
+body.hv2 .x-path-tab .n{font-family:var(--mono);font-size:.72rem;opacity:.6}
+body.hv2 .x-path-tab:hover{border-color:rgba(255,255,255,.32)}
+body.hv2 .x-path-tab[aria-selected="true"]{background:#fff;color:var(--x-ink);border-color:#fff;box-shadow:0 12px 30px -12px rgba(91,200,232,.6)}
+body.hv2 .x-path-panel{position:relative;display:grid;grid-template-columns:1fr auto;gap:20px 32px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:clamp(20px,3vw,32px);animation:xIn .45s var(--x-ease)}
+body.hv2 .x-path-panel[hidden]{display:none}
+@keyframes xIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.hv2 .x-path-panel h3{font-size:1.4rem;margin-bottom:.4rem}
+body.hv2 .x-path-panel h3 small{font-family:var(--mono);font-size:.78rem;color:#8FC9F0;margin-inline-start:.5rem;font-weight:500}
+body.hv2 .x-path-panel p{color:var(--x-text-d);line-height:1.8;max-width:640px}
+body.hv2 .x-path-panel ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+body.hv2 .x-path-panel li{font-size:.82rem;padding:.35rem .7rem;border-radius:999px;background:rgba(91,200,232,.1);border:1px solid rgba(91,200,232,.25);color:#BFE6F5}
+body.hv2 .x-path-go{display:flex;flex-direction:column;gap:10px}
+
+/* ---------------- SERVICES BENTO ---------------- */
+body.hv2 .x-bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+body.hv2 .x-card{--mx:50%;--my:50%;position:relative;grid-column:span 2;display:flex;flex-direction:column;min-height:280px;padding:28px;border-radius:var(--x-r);background:#fff;border:1px solid var(--line);overflow:hidden;transition:transform .4s var(--x-ease),box-shadow .4s,border-color .4s;isolation:isolate}
+body.hv2 .x-card::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(62,139,214,.12),transparent 45%);opacity:0;transition:opacity .4s}
+body.hv2 .x-card:hover{transform:translateY(-4px);box-shadow:0 30px 60px -30px rgba(20,66,114,.35);border-color:rgba(44,116,179,.35)}
+body.hv2 .x-card:hover::before{opacity:1}
+body.hv2 .x-card.wide{grid-column:span 3}
+body.hv2 .x-card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+body.hv2 .x-card .ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#EAF2FB,#E3F1F4);color:var(--brand);transition:.4s var(--x-ease)}
+body.hv2 .x-card:hover .ic{transform:rotate(-6deg) scale(1.06);background:var(--grad);color:#fff}
+body.hv2 .x-card .ic svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+body.hv2 .x-card .stage-tag{font-size:.76rem;font-weight:700;color:var(--x-teal);background:rgba(19,107,126,.08);padding:.3rem .65rem;border-radius:999px}
+body.hv2 .x-card h3{font-size:1.35rem;font-weight:800;color:var(--x-ink);margin-bottom:.25rem}
+body.hv2 .x-card .sub{font-family:var(--mono);font-size:.76rem;letter-spacing:.08em;color:var(--hi);margin-bottom:.9rem}
+body.hv2 .x-card p{color:var(--ink-2);line-height:1.75;font-size:.97rem;flex:1}
+body.hv2 .x-card .go{margin-top:1.2rem;display:inline-flex;align-items:center;gap:.45rem;font-weight:700;color:var(--brand);font-size:.92rem}
+body.hv2 .x-card .go svg{width:16px;height:16px;transition:transform .3s var(--x-ease)}
+html[dir="rtl"] body.hv2 .x-card .go svg{transform:scaleX(-1)}
+body.hv2 .x-card:hover .go svg{transform:translateX(5px)}
+html[dir="rtl"] body.hv2 .x-card:hover .go svg{transform:scaleX(-1) translateX(5px)}
+body.hv2 .x-card.dark{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px 24px;background:linear-gradient(120deg,#0A1A2F,#144272);border-color:transparent;color:#fff}
+body.hv2 .x-card.dark .top{margin:0}
+body.hv2 .x-card.dark h3{margin:0}
+body.hv2 .x-card.dark .go{margin:0}
+body.hv2 .x-card.dark h3{color:#fff}
+body.hv2 .x-card.dark p{color:var(--x-text-d)}
+body.hv2 .x-card.dark .go{color:#8FD3F0}
+body.hv2 .x-card.dark .ic{background:rgba(255,255,255,.1);color:#fff}
+body.hv2 .x-card.dark::before{background:radial-gradient(420px circle at var(--mx) var(--my),rgba(91,200,232,.22),transparent 45%)}
+
+/* ---------------- WHY (comparison) ---------------- */
+body.hv2 .x-vs{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+body.hv2 .x-vs .col{border-radius:var(--x-r);padding:30px;border:1px solid var(--line);background:#fff}
+body.hv2 .x-vs .col.good{background:linear-gradient(160deg,#0A1A2F,#123a63);color:#fff;border-color:transparent;box-shadow:0 40px 80px -40px rgba(20,66,114,.6);position:relative;overflow:hidden}
+body.hv2 .x-vs .col.good::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(91,200,232,.28),transparent 65%);top:-120px;inset-inline-end:-100px}
+body.hv2 .x-vs h3{display:flex;align-items:center;gap:.6rem;font-size:1.15rem;margin-bottom:1.2rem}
+body.hv2 .x-vs h3 span{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;font-size:.95rem}
+body.hv2 .x-vs .bad h3 span{background:#FDECEC;color:#D04848}
+body.hv2 .x-vs .good h3 span{background:rgba(74,222,128,.15);color:#4ade80}
+body.hv2 .x-vs ul{list-style:none;display:grid;gap:14px}
+body.hv2 .x-vs li{display:flex;gap:.75rem;align-items:flex-start;line-height:1.6}
+body.hv2 .x-vs .bad li{color:var(--muted)}
+body.hv2 .x-vs .good li{color:#DDE9F7}
+body.hv2 .x-vs li svg{flex:none;width:20px;height:20px;margin-top:3px;fill:none;stroke-width:2.4}
+body.hv2 .x-vs .bad li svg{stroke:#D04848}
+body.hv2 .x-vs .good li svg{stroke:#4ade80}
+
+/* ---------------- SECTORS ---------------- */
+body.hv2 .x-sectors{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+body.hv2 .x-sx{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:18px;background:#fff;border:1px solid var(--line);transition:.35s var(--x-ease);min-height:168px}
+body.hv2 .x-sx:hover{transform:translateY(-4px);border-color:rgba(44,116,179,.4);box-shadow:0 24px 50px -28px rgba(20,66,114,.4)}
+body.hv2 .x-sx .si{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--canvas);color:var(--brand);transition:.35s}
+body.hv2 .x-sx:hover .si{background:var(--grad);color:#fff}
+body.hv2 .x-sx .si svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8}
+body.hv2 .x-sx b{font-size:.98rem;color:var(--x-ink);line-height:1.4}
+body.hv2 .x-sx span{font-size:.8rem;color:var(--muted);line-height:1.55}
+
+/* ---------------- WORK (reuses #work from nx.css) ---------------- */
+body.hv2 #work.sec{padding-top:clamp(72px,9vw,120px)}
+body.hv2 #work .sec-head h2{font-size:clamp(1.9rem,4vw,3rem);letter-spacing:-.02em}
+html[dir="rtl"] body.hv2 #work .sec-head h2{letter-spacing:0}
+
+/* ---------------- OFFERS ---------------- */
+body.hv2 .x-offers{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
+body.hv2 .x-offer{position:relative;display:flex;flex-direction:column;padding:28px;border-radius:var(--x-r);background:#fff;border:1px solid var(--line);transition:.35s var(--x-ease);overflow:hidden}
+body.hv2 .x-offer:hover{transform:translateY(-4px);box-shadow:0 30px 60px -32px rgba(20,66,114,.45)}
+body.hv2 .x-offer .tag{align-self:flex-start;font-size:.75rem;font-weight:700;padding:.3rem .7rem;border-radius:999px;background:rgba(201,164,71,.14);color:#8a6a17;margin-bottom:1rem}
+body.hv2 .x-offer h3{font-size:1.3rem;color:var(--x-ink);margin-bottom:.4rem}
+body.hv2 .x-offer p{color:var(--ink-2);line-height:1.75;flex:1}
+body.hv2 .x-offer .go{margin-top:1.2rem;font-weight:700;color:var(--brand);display:inline-flex;gap:.4rem;align-items:center}
+body.hv2 .x-offer .go svg{width:16px;height:16px}
+html[dir="rtl"] body.hv2 .x-offer .go svg{transform:scaleX(-1)}
+body.hv2 .x-offer.feature{background:linear-gradient(150deg,#0B3B47 0%,#136B7E 100%);color:#fff;border-color:transparent}
+body.hv2 .x-offer.feature h3{color:#fff}
+body.hv2 .x-offer.feature p{color:rgba(226,247,250,.8)}
+body.hv2 .x-offer.feature .tag{background:rgba(255,255,255,.14);color:#DDF6FA}
+body.hv2 .x-offer.feature .go{color:#9BE3F2}
+body.hv2 .x-offer.aff{background:linear-gradient(150deg,#0A1A2F,#1a3a66);color:#fff;border-color:transparent}
+body.hv2 .x-offer.aff h3{color:#fff}
+body.hv2 .x-offer.aff p{color:var(--x-text-d)}
+body.hv2 .x-offer.aff .tag{background:rgba(91,200,232,.14);color:#BFE6F5}
+body.hv2 .x-offer.aff .go{color:#8FD3F0}
+
+/* ---------------- STATS (uses .band for nx.js count-up) ---------------- */
+body.hv2 .x-stats .band{background:radial-gradient(700px 300px at 20% 0%,rgba(91,200,232,.25),transparent 60%),linear-gradient(135deg,#0A1A2F,#144272);border-radius:28px}
+
+/* ---------------- PROCESS TIMELINE ---------------- */
+body.hv2 .x-steps{--p:0;position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+body.hv2 .x-steps::before{content:"";position:absolute;top:27px;inset-inline:28px;height:2px;background:var(--line)}
+body.hv2 .x-steps::after{content:"";position:absolute;top:27px;inset-inline-start:28px;height:2px;width:calc((100% - 56px) * var(--p));background:var(--x-grad);transition:width .2s linear}
+body.hv2 .x-step{position:relative;padding-top:74px}
+body.hv2 .x-step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;top:0;inset-inline-start:0;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-family:var(--mono);font-weight:600;background:#fff;border:1px solid var(--line);color:var(--brand);box-shadow:var(--shadow-m);z-index:1}
+body.hv2 .x-step.on::before{background:var(--grad);color:#fff;border-color:transparent}
+body.hv2 .x-step h3{font-size:1.15rem;color:var(--x-ink);margin-bottom:.5rem}
+body.hv2 .x-step p{color:var(--ink-2);line-height:1.75;font-size:.95rem}
+
+/* ---------------- FAQ + CONTACT (reuse nx.css markup) ---------------- */
+body.hv2 .x-faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(28px,5vw,64px);align-items:start}
+body.hv2 .x-faq-grid .x-head{position:sticky;top:100px}
+body.hv2 .x-faq-grid .faq{margin:0}
+body.hv2 .x-contact .form-cta{background:radial-gradient(800px 400px at 0% 0%,rgba(62,139,214,.3),transparent 60%),var(--x-night-2);border-radius:28px;color:#fff;border:0}
+body.hv2 .x-contact .form-intro h2{color:#fff}
+body.hv2 .x-contact .form-intro p{color:var(--x-text-d)}
+body.hv2 .x-contact .form-intro .hint{color:#BFE6F5}
+body.hv2 .x-contact .x-proof li{color:#CFE0F5}
+
+/* ---------------- STICKY MOBILE CTA ---------------- */
+body.hv2 .x-sticky{position:fixed;inset-inline:12px;bottom:12px;z-index:60;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 16px;border-radius:16px;background:rgba(10,26,47,.92);backdrop-filter:blur(10px);color:#fff;box-shadow:0 20px 50px -20px rgba(0,0,0,.6);transform:translateY(140%);transition:transform .4s var(--x-ease)}
+html[dir="rtl"] body.hv2 .x-sticky{padding:10px 16px 10px 10px}
+body.hv2 .x-sticky.show{transform:none}
+body.hv2 .x-sticky span{font-size:.86rem;font-weight:600}
+body.hv2 .x-sticky .x-btn{padding:.7rem 1rem;font-size:.9rem}
+
+/* ---------------- RESPONSIVE ---------------- */
+@media (max-width:1024px){
+  body.hv2 .x-hero-grid,body.hv2 .x-about,body.hv2 .x-faq-grid{grid-template-columns:1fr}
+  body.hv2 .x-faq-grid .x-head{position:static}
+  body.hv2 .x-stage{max-width:520px;margin-inline:auto;width:100%}
+  body.hv2 .x-sectors{grid-template-columns:repeat(3,1fr)}
+  body.hv2 .x-card,body.hv2 .x-card.wide{grid-column:span 3}
+  body.hv2 .x-offers{grid-template-columns:1fr 1fr}
+  body.hv2 .x-offer.feature{grid-column:1/-1}
+}
+@media (max-width:720px){
+  body.hv2 .x-card.dark{grid-template-columns:1fr}
+  body.hv2 .x-hero{padding-top:110px}
+  body.hv2 .x-chip.c2{inset-inline-end:-6px}
+  body.hv2 .x-chip.c1{inset-inline-start:-4px}
+  body.hv2 .x-bento{grid-template-columns:1fr}
+  body.hv2 .x-card,body.hv2 .x-card.wide{grid-column:auto;min-height:0}
+  body.hv2 .x-vs,body.hv2 .x-offers{grid-template-columns:1fr}
+  body.hv2 .x-sectors{grid-template-columns:1fr 1fr}
+  body.hv2 .x-steps{grid-template-columns:1fr;gap:26px}
+  body.hv2 .x-steps::before,body.hv2 .x-steps::after{display:none}
+  body.hv2 .x-step{padding-top:0;padding-inline-start:74px;min-height:56px}
+  body.hv2 .x-path-panel{grid-template-columns:1fr}
+  body.hv2 .x-path-tab{flex:1 1 100%}
+  body.hv2 .x-sticky{display:flex}
+  body.hv2 .x-hero-cta .x-btn{flex:1 1 100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  body.hv2 *,body.hv2 *::before,body.hv2 *::after{animation:none!important;transition:none!important}
+}
+
+/* stats band on the v2 page: lighter numbers for contrast on the deep gradient */
+body.hv2 .x-stats .band .m b{background:linear-gradient(120deg,#fff 0%,#BFE6F5 60%,#8FC9F0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+body.hv2 .x-stats .band .m span{color:rgba(234,243,255,.78);font-size:.9rem}
+html[dir="rtl"] body.hv2 .x-hero h1{font-size:clamp(2.2rem,4.6vw,3.7rem)}

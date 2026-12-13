@@ -269,7 +269,7 @@ const SPAGE = { type: ['string', 'integer'], description: 'Site page id or path,
 const BLOCK_OPS = 'operations: update_block {id, html?, label?, new_id?}, replace_text {id, find, replace, all?} (exact text inside one block: the cheapest edit), add_block {block:{id,label,html}, after|before|position}, remove_block {id}, move_block {id, after|before|position}, reorder_blocks {order:[ids]}';
 tool('list_site_pages', 'site.read', 'Every page of the main site (home, services, solutions, sectors, work, contact, legal), grouped by section, with its status: not_imported (still the static file), draft, published, changed (draft differs from live).',
   obj({ section: { type: 'string', enum: ['home', 'services', 'solutions', 'sectors', 'work', 'contact', 'legal'] }, lang: { type: 'string', enum: ['ar', 'en'] } }), (a, x) => SP.listPages(a, x));
-tool('get_site_page', 'site.read', 'A site page with its draft document: head (title, description, og, twitter, jsonld), body_class, nav_active, blocks [{id, label, html}] in order, and scripts. Read it before editing.',
+tool('get_site_page', 'site.read', 'A site page with its draft document: head (title, description, og, twitter, jsonld), body_class, nav_active, blocks [{id, label, html}] in order, scripts and styles. Read it before editing.',
   obj({ page: SPAGE }, ['page']), (a, x) => SP.getPage(a, x.page));
 tool('import_site_page', 'site.write', 'Bring a static page of the site under the Hub as a DRAFT: its head becomes fields and its content becomes blocks of the site\'s own markup, so the design stays identical. replace:true re-imports over an existing draft.',
   obj({ path: { type: 'string', description: 'e.g. /ar/ or /en/solutions/commerce/' }, replace: { type: 'boolean' }, note: { type: 'string' } }, ['path']), (a, x) => SP.importPage(a, x));
@@ -277,6 +277,7 @@ tool('update_site_page', 'site.write', `Edit a site page DRAFT in one atomic cal
   obj({ page: SPAGE, expected_version: { type: 'integer' }, name: { type: 'string' },
     head: { type: 'object', description: 'title, description, keywords, og_title, og_description, og_image, twitter_title, twitter_description, robots, jsonld (list of schema.org objects).' },
     body_class: { type: 'string' }, nav_active: { type: ['string', 'null'] }, scripts: { type: 'array', items: { type: 'string' }, description: 'Extra scripts after nx.js: /assets/js/*.js only (and the Zoho Desk widget).' },
+    styles: { type: ['array', 'null'], items: { type: 'string' }, description: 'Extra stylesheets after nx.css for a page redesign: /assets/css/*.css only (shipped with the site). Empty list or null removes them.' },
     operations: { type: 'array', items: { type: 'object' } }, note: { type: 'string' } }, ['page']),
   (a, x) => SP.updatePage(a, x.page, x));
 tool('preview_site_page', 'site.read', 'Private, noindex preview link of the current draft (default 7 days), next to the live URL for comparison.',
