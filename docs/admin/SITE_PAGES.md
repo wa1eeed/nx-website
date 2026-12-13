@@ -70,11 +70,17 @@ Importing keeps the page identical; developing it is the next step, done on the 
    `styles`, `scripts` and `body_class`; blocks use the new classes. Reused blocks (work carousel,
    FAQ, form, `.nxv` card) keep their `nx.js` behaviour. The static page and `nx.css` stay as they
    are until the owner approves publishing.
+3. **Section templates** (owner 6.35): a section shares one design layer on top of the home's.
+   Service pages use `body_class` `p-svc hv2 sv2`, `styles` `home-v2.css` + `service-v2.css`
+   and `scripts` `home-v2.js` + `service-v2.js`, with the same block set (hero, trust, answer,
+   build, why, proc, after, faq, contact, rel, sticky). The first page of a section is the
+   showcase; the rest follow once the owner approves it.
 
 ## Roadmap
 
 1. Home page (`/ar/`, `/en/`): imported, content pass done, v2 design in review.
-2. Section by section: services, solutions, sectors, work, contact, legal (move inline scripts to
+2. Section by section (owner 6.35: services, then solutions, then sectors; one showcase page
+   first): services started with "Platform development" (`/services/launch/`). Then work, contact, legal (move inline scripts to
    `/assets/js/` where needed).
 3. Shared header and footer as editable site settings.
 4. A visual builder on top of the same blocks.

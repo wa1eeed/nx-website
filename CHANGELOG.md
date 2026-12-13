@@ -11,6 +11,18 @@ are named here.
 
 ## [Unreleased]
 
+### Added (owner 6.35)
+- **Service page v2 design** for the inner pages (services first, then solutions and sectors):
+  `assets/css/service-v2.css` and `assets/js/service-v2.js`, scoped to `body.sv2` and loaded on top of
+  `home-v2.css`/`home-v2.js` (the page body is `p-svc hv2 sv2`, so it shares the home's type system,
+  buttons, FAQ, form and sticky CTA). New pieces: breadcrumb, a "blueprint to live" hero window (a scan
+  line reveals the working product over its wireframe; labels only, no numbers), an answer-first block
+  with a "this service is for you if" check, a six-part system explorer (accessible tabs with progress
+  bars and an orbit map that lights the active part, driven by `[data-x-show]`), process steps with
+  "you get", after-launch options and a government-integration strip, and related services. Respects
+  `prefers-reduced-motion`; the hero loop pauses off screen. First page: "Platform development"
+  (`/ar/services/launch/`, `/en/services/launch/`) applied to Hub drafts through MCP; not published.
+
 ### Added (owner 6.29, 6.30)
 - **Home page v2 design** (phase 2 of the home page work): `assets/css/home-v2.css` and
   `assets/js/home-v2.js`, scoped to `body.hv2`, so the static pages and `nx.css` are untouched.
