@@ -1,0 +1,181 @@
+{
+ "head": {
+  "title": "تطوير المنصات والأنظمة في السعودية: موقع ولوحة إدارة وتطبيق | NX Solutions",
+  "description": "نبني منصتك من الصفر: موقع بالعربية والإنجليزية، ولوحة إدارة، وتجربة عملاء على الجوال والويب، وأتمتة وتقارير، في نظام واحد. عرض سعر ثابت على مراحل، والكود والبيانات ملكك، ومتوافقة مع متطلبات الجهات السعودية.",
+  "keywords": "تطوير منصات, تطوير أنظمة, برمجة منصة إلكترونية, تطوير لوحة تحكم, تطوير تطبيقات جوال, شركة برمجة في الرياض, بناء نظام مخصص, تطوير موقع وتطبيق, برمجة نظام إدارة, تطوير منصة SaaS",
+  "og_title": "تطوير المنصات والأنظمة في السعودية: موقع ولوحة إدارة وتطبيق | NX Solutions",
+  "og_description": "نبني منصتك من الصفر: موقع بالعربية والإنجليزية، ولوحة إدارة، وتجربة عملاء على الجوال والويب، وأتمتة وتقارير، في نظام واحد. عرض سعر ثابت على مراحل، والكود والبيانات ملكك، ومتوافقة مع متطلبات الجهات السعودية.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "تطوير المنصات والأنظمة في السعودية: موقع ولوحة إدارة وتطبيق | NX Solutions",
+  "twitter_description": "نبني منصتك من الصفر: موقع بالعربية والإنجليزية، ولوحة إدارة، وتجربة عملاء على الجوال والويب، وأتمتة وتقارير، في نظام واحد. عرض سعر ثابت على مراحل، والكود والبيانات ملكك، ومتوافقة مع متطلبات الجهات السعودية.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "تطوير المنصات والأنظمة في السعودية: موقع ولوحة إدارة وتطبيق",
+    "serviceType": "تطوير المنصات والأنظمة",
+    "description": "نبني منصتك من الصفر: موقع بالعربية والإنجليزية، ولوحة إدارة، وتجربة عملاء على الجوال والويب، وأتمتة وتقارير، في نظام واحد. عرض سعر ثابت على مراحل، والكود والبيانات ملكك، ومتوافقة مع متطلبات الجهات السعودية.",
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "url": "https://nx.sa/ar/services/launch/",
+    "inLanguage": "ar"
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "الخدمات",
+      "item": "https://nx.sa/ar/#services"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "تطوير المنصات والأنظمة",
+      "item": "https://nx.sa/ar/services/launch/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "ما الذي تشمله خدمة تطوير المنصات والأنظمة؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "تشمل ما يحتاجه نشاطك ليعمل رقمياً: موقع إلكتروني، ولوحة إدارة، وتجربة عملاء على الجوال والويب، وأتمتة للمهام المتكررة، وتقارير. نبنيها مترابطة في نظام واحد، ونحدد معك في الاستشارة ما يُبنى أولاً."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "كم يستغرق بناء المنصة؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "النسخة الأولى من المنصة تُطلق عادةً خلال 60 إلى 90 يوماً، والمشاريع الأكبر تُنفّذ على مراحل واضحة. تحصل على جدول زمني بمعالم قبل أن نبدأ."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "كم تكلفة بناء منصة أو نظام؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "تختلف حسب حجم المشروع وما يشمله. في الاستشارة المجانية نحدد المتطلبات، ثم نقدّم لك عرض سعر ثابتاً مقسماً على مراحل، دون تكاليف مفاجئة."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل تبنون نظاماً جاهزاً أم مخصصاً لنشاطي؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نبني حسب نشاطك. نفهم طريقة عملك أولاً، ثم نصمم المنصة والأتمتة لتناسبها، بدل أن تغيّر طريقة عملك لتناسب أداة جاهزة."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل أملك الكود والبيانات؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، بالكامل. نسلّمك الكود والوثائق والبيانات، دون أي التزام يربطك بنا."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل المنصة متوافقة مع متطلبات الجهات السعودية؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. نبني حماية البيانات وفق ضوابط الهيئة الوطنية للأمن السيبراني ونظام حماية البيانات الشخصية من البداية. والربط مع زاتكا ونفاذ وساما نضيفه عبر خدمة الربط الحكومي والامتثال متى احتاجه نشاطك."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "عندي نظام قائم، هل هذه الخدمة مناسبة لي؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "إذا كان عندك نظام يعمل وتريد تحسينه أو إضافة مزايا إليه، فخدمة تحديث الأنظمة القائمة هي الأنسب. وإن لم تكن متأكداً، أخبرنا عن وضعك ونقترح عليك الأنسب."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-svc hv2 lc",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "top",
+   "label": "نحوّل فكرتك إلى منصة تعمل وتنمو مع نشاطك.",
+   "html": "<section class=\"lc-hero\" id=\"top\" data-hero><div class=\"lc-w lc-ht\">\n<div><div class=\"lc-crumb\"><a href=\"/ar/\">الرئيسية</a> / <a href=\"/ar/#services\">الخدمات</a> / تطوير المنصات والأنظمة</div>\n <span class=\"lc-k\">خدمة تطوير المنصات والأنظمة</span>\n <h1>نحوّل فكرتك إلى <mark>منصة تعمل</mark> وتنمو مع نشاطك.</h1>\n <p class=\"lead\">نبني موقعك، ولوحة إدارة نشاطك، وتجربة عملائك على الجوال والويب، ونربطها كلها في نظام واحد مصمم على طريقة عملك. الكود والبيانات ملكك بالكامل، والأمن ومتطلبات الجهات السعودية مراعاة من أول يوم.</p>\n <div class=\"lc-cta\"><a class=\"lc-btn p\" href=\"#start\">احجز استشارة مجانية<svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a class=\"lc-btn o\" href=\"#assemble\">ماذا نبني لك؟</a></div>\n <ul class=\"lc-pr\"><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>عرض سعر ثابت مقسّم على مراحل</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>الكود والبيانات ملكك</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div>\n<div class=\"lc-bw\" data-cycle data-ms=\"2600,2600,5200\" aria-label=\"محاكاة: من المخطط إلى منصة تعمل\">\n <div class=\"lc-mode\"><button type=\"button\" data-go=\"0\">مخطط</button><button type=\"button\" data-go=\"1\">تصميم</button><button type=\"button\" data-go=\"2\">يعمل</button></div>\n <div class=\"lc-br\"><div class=\"bar\"><i></i><i></i><i></i><span>your-platform.sa</span></div>\n <div class=\"app\"><nav><span class=\"on\">لوحة التحكم</span><span class=\"\">الطلبات</span><span class=\"\">العملاء</span><span class=\"\">المبيعات</span></nav>\n <div class=\"mn\"><div class=\"kp\"><div><small>طلبات اليوم</small><b>128</b></div><div><small>عملاء جدد</small><b>34</b></div><div><small>المبيعات</small><b>42K</b></div></div>\n <div class=\"tb\"><h6>آخر الطلبات</h6><div class=\"r\"><code>#2041</code><span class=\"s n\">جديد</span></div><div class=\"r\"><code>#2040</code><span class=\"s p\">قيد التنفيذ</span></div><div class=\"r\"><code>#2039</code><span class=\"s d\">مكتمل</span></div><div class=\"r\"><code>#2038</code><span class=\"s n\">جديد</span></div></div>\n <div class=\"ch\"><h6>الأداء الأسبوعي</h6><div class=\"bs\"><i style=\"--h:40%\"></i><i style=\"--h:55%\"></i><i style=\"--h:48%\"></i><i style=\"--h:70%\"></i><i style=\"--h:62%\"></i><i style=\"--h:80%\"></i><i style=\"--h:74%\"></i></div></div></div></div>\n <span data-st></span><span data-st></span><span data-st></span></div>\n <div class=\"lc-tags\"><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18\"/></svg>عربي وإنجليزي من أول نسخة</span><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.8\"/><path d=\"M17 14.5c2.4.2 4 1.6 4.6 4.5\"/></svg>لوحة إدارة لكل فريقك</span><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 2v5M15 2v5M6 7h12v4a6 6 0 01-12 0zM12 17v5\"/></svg>جاهز للربط: زاتكا ونفاذ وساما</span></div>\n <span class=\"lc-demo\">عرض توضيحي</span></div></div></section>"
+  },
+  {
+   "id": "answer",
+   "label": "ما هي خدمة تطوير المنصات والأنظمة؟",
+   "html": "<section class=\"lc-ans\" id=\"answer\"><div class=\"lc-w\"><div><span class=\"lc-k\">باختصار</span><h2>ما هي خدمة تطوير المنصات والأنظمة؟</h2>\n<p>خدمة نبني فيها منصة رقمية أو نظام تشغيل مخصصاً لنشاطك من الصفر، ونسلّمه جاهزاً للعمل: موقع، ولوحة إدارة، وتجربة عملاء، وأتمتة، وتقارير، مترابطة في نظام واحد.</p>\n<p>تناسب الشركات الناشئة التي تبدأ مشروعها الرقمي، والمنشآت التي تدير عملها بجداول وأدوات متفرقة وتريد نظاماً واحداً. نبدأ بالأهم لتبدأ التشغيل مبكراً، ثم نضيف على نفس الأساس دون إعادة بناء.</p></div>\n<div class=\"lc-fit\"><h3>هذه الخدمة لك إذا:</h3><ul><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg><span>عندك فكرة أو نموذج عمل واضح، وتحتاج منصة تعمل فعلاً لا عرضاً تجريبياً.</span></li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg><span>تدير نشاطك اليوم بجداول ورسائل وأدوات لا يتكلم بعضها مع بعض.</span></li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg><span>تحتاج نظاماً يراعي متطلبات الجهات السعودية من البداية، وتريد أن تملكه بالكامل.</span></li></ul>\n<a href=\"/ar/services/grow/\">عندك نظام قائم وتريد تطويره؟ تحديث الأنظمة القائمة<svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></div></section>"
+  },
+  {
+   "id": "assemble",
+   "label": "منظومة واحدة مترابطة، لا أدوات متفرقة.",
+   "html": "<section class=\"lc-s\" id=\"assemble\"><div class=\"lc-w\">\n<div class=\"lc-hd\"><span class=\"lc-k\">ماذا نبني لك</span><h2 class=\"lc-h\">منظومة واحدة مترابطة، لا أدوات متفرقة.</h2>\n<p class=\"lc-p\">ستة أجزاء نبنيها معاً ونربطها ببعضها، فتنتقل البيانات بينها تلقائياً. اختر الأجزاء التي يحتاجها نشاطك، وشاهد منصتك تتشكّل.</p></div>\n<div class=\"lc-asm\"><div class=\"lc-pks\"><label class=\"pk\"><input type=\"checkbox\" checked><span class=\"bx\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18\"/></svg><span><b>الموقع الإلكتروني</b><small>واجهة نشاطك أمام العملاء</small></span></label><label class=\"pk\"><input type=\"checkbox\" checked><span class=\"bx\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9h18M7 13h5M7 16h8\"/></svg><span><b>لوحة الإدارة</b><small>مكان واحد لإدارة يومك</small></span></label><label class=\"pk\"><input type=\"checkbox\"><span class=\"bx\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"3\"/><path d=\"M11 18h2\"/></svg><span><b>تجربة العملاء</b><small>على الجوال والويب</small></span></label><label class=\"pk\"><input type=\"checkbox\"><span class=\"bx\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"15\" y=\"15\" width=\"6\" height=\"6\" rx=\"1.5\"/><path d=\"M6 9v4a2 2 0 002 2h7\"/></svg><span><b>الأتمتة والربط</b><small>أدواتك تتكلم مع بعضها</small></span></label><label class=\"pk\"><input type=\"checkbox\"><span class=\"bx\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 3v18h18\"/><path d=\"M7 15l4-5 3 3 5-7\"/></svg><span><b>التقارير واللوحات</b><small>قرارات مبنية على بيانات</small></span></label><label class=\"pk\"><input type=\"checkbox\" checked><span class=\"bx\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg><span><b>الأمن والأساس التقني</b><small>متين من أول يوم</small></span></label></div>\n<div class=\"lc-map\"><svg class=\"ln\" viewBox=\"0 0 400 300\" preserveAspectRatio=\"none\"><line class=\"l1\" x1=\"200\" y1=\"150\" x2=\"70\" y2=\"50\"/><line class=\"l2\" x1=\"200\" y1=\"150\" x2=\"330\" y2=\"50\"/><line class=\"l3\" x1=\"200\" y1=\"150\" x2=\"40\" y2=\"150\"/><line class=\"l4\" x1=\"200\" y1=\"150\" x2=\"360\" y2=\"150\"/><line class=\"l5\" x1=\"200\" y1=\"150\" x2=\"70\" y2=\"250\"/><line class=\"l6\" x1=\"200\" y1=\"150\" x2=\"330\" y2=\"250\"/></svg><span class=\"nd n1\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18\"/></svg><b>الموقع الإلكتروني</b></span><span class=\"nd n2\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9h18M7 13h5M7 16h8\"/></svg><b>لوحة الإدارة</b></span><span class=\"nd n3\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"3\"/><path d=\"M11 18h2\"/></svg><b>تجربة العملاء</b></span><span class=\"nd n4\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"15\" y=\"15\" width=\"6\" height=\"6\" rx=\"1.5\"/><path d=\"M6 9v4a2 2 0 002 2h7\"/></svg><b>الأتمتة والربط</b></span><span class=\"nd n5\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 3v18h18\"/><path d=\"M7 15l4-5 3 3 5-7\"/></svg><b>التقارير واللوحات</b></span><span class=\"nd n6\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg><b>الأمن والأساس التقني</b></span><span class=\"hub\"><b>منصتك</b><small class=\"cnt\"></small></span></div>\n<div class=\"lc-dts\"><div class=\"dt d1\"><em>01 · الموقع الإلكتروني</em><h3>موقع رسمي سريع بالعربية والإنجليزية</h3><p>يعرّف بنشاطك ويقنع زائرك، ويعمل على الجوال كما يعمل على الحاسوب، ومهيأ لمحركات البحث من يوم الإطلاق.</p><ul><li>تصميم بهوية علامتك التجارية</li><li>صفحات الخدمات والمنتجات</li><li>نماذج طلب وتواصل تصل مباشرة إلى نظامك</li><li>تهيئة لمحركات البحث وسرعة تحميل عالية</li></ul></div><div class=\"dt d2\"><em>02 · لوحة الإدارة</em><h3>لوحة تحكم تدير منها كل شيء</h3><p>الطلبات والعملاء والمخزون والموظفون في مكان واحد، بدل الجداول والملفات المتفرقة، مع صلاحيات لكل دور في فريقك.</p><ul><li>إدارة الطلبات والحجوزات</li><li>ملف لكل عميل وسجل تعاملاته</li><li>المخزون والمنتجات</li><li>صلاحيات حسب دور كل موظف</li></ul></div><div class=\"dt d3\"><em>03 · تجربة العملاء</em><h3>رحلة واضحة من أول زيارة حتى الفاتورة</h3><p>يسجّل عميلك ويطلب ويدفع ويتابع طلبه بسهولة، بالعربية والإنجليزية، على الجوال والويب.</p><ul><li>تسجيل دخول وحساب للعميل</li><li>طلب أو حجز بخطوات قليلة</li><li>إشعارات بحالة الطلب</li><li>تطبيق جوال عند الحاجة</li></ul></div><div class=\"dt d4\"><em>04 · الأتمتة والربط</em><h3>المهام المتكررة تتم تلقائياً</h3><p>المهمة التي يكررها فريقك كل يوم تصبح خطوة آلية، وأدواتك مثل نظام العملاء والتسويق والدفع تعمل معاً.</p><ul><li>إشعارات ورسائل تلقائية</li><li>ربط مع بوابات الدفع</li><li>ربط مع نظام إدارة العملاء والتسويق</li><li>سير عمل للموافقات</li></ul></div><div class=\"dt d5\"><em>05 · التقارير واللوحات</em><h3>مؤشرات أداء لحظية</h3><p>ترى أداء نشاطك ومبيعاتك لحظة بلحظة، فتعرف أين ينمو نشاطك وأين يتعثر، وتقرر ببيانات لا بتخمين.</p><ul><li>لوحة مؤشرات للإدارة</li><li>تقارير المبيعات والطلبات</li><li>تصدير البيانات</li><li>تقارير حسب الفرع أو الفريق</li></ul></div><div class=\"dt d6\"><em>06 · الأمن والأساس التقني</em><h3>أساس آمن يتوسع معك</h3><p>بنية نظيفة وموثقة، مع حماية للبيانات وفق ضوابط الهيئة الوطنية للأمن السيبراني ونظام حماية البيانات الشخصية، وتتوسع دون إعادة بناء.</p><ul><li>تشفير وحماية للبيانات</li><li>نسخ احتياطي ومراقبة</li><li>كود ووثائق تسلّم لك بالكامل</li><li>جاهز للربط الحكومي لاحقاً</li></ul></div><p class=\"none\">اختر جزءاً واحداً على الأقل لترى ما يشمله.</p></div></div></div></section>"
+  },
+  {
+   "id": "why",
+   "label": "أداة جاهزة، أم نظام مبني لنشاطك؟",
+   "html": "<section class=\"lc-s lc-bl\" id=\"why\"><div class=\"lc-w\">\n<div class=\"lc-hd\"><span class=\"lc-k\">لماذا نبني لك</span><h2 class=\"lc-h\">أداة جاهزة، أم نظام مبني لنشاطك؟</h2>\n<p class=\"lc-p\">الأدوات الجاهزة مناسبة للبداية، لكنها تفرض طريقتها مع نمو نشاطك. حين نبني لك، يأتي النظام على طريقة عملك أنت.</p></div>\n<div class=\"lc-sc\" data-inview><div class=\"hd\"><span></span><b class=\"x\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5\"/></svg>الأدوات الجاهزة المتفرقة</b><b class=\"y\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>منصة مبنية مع NX Solutions</b></div>\n<div class=\"rw\" style=\"--k:0\"><span class=\"c\">طريقة العمل</span><span class=\"x\"><i>✕</i>تغيّر طريقة عملك لتناسب الأداة</span><span class=\"y\"><i>✓</i>مصممة على طريقة عملك وعملائك</span></div><div class=\"rw\" style=\"--k:1\"><span class=\"c\">البيانات</span><span class=\"x\"><i>✕</i>بياناتك موزعة بين أكثر من أداة</span><span class=\"y\"><i>✓</i>كل البيانات في نظام واحد مترابط</span></div><div class=\"rw\" style=\"--k:2\"><span class=\"c\">الملكية</span><span class=\"x\"><i>✕</i>اشتراكات متعددة لأدوات لا تتكلم مع بعضها</span><span class=\"y\"><i>✓</i>الكود والبيانات ملكك بالكامل</span></div><div class=\"rw\" style=\"--k:3\"><span class=\"c\">النمو</span><span class=\"x\"><i>✕</i>صعب أن تضيف ما يميز نشاطك</span><span class=\"y\"><i>✓</i>تضيف عليها لاحقاً دون إعادة بناء</span></div></div></div></section>"
+  },
+  {
+   "id": "process",
+   "label": "من أول جلسة إلى الإطلاق، في أربع خطوات.",
+   "html": "<section class=\"lc-s\" id=\"process\"><div class=\"lc-w\">\n<div class=\"lc-hd\"><span class=\"lc-k\">كيف نعمل</span><h2 class=\"lc-h\">من أول جلسة إلى الإطلاق، في أربع خطوات.</h2></div>\n<div class=\"lc-tl\" data-inview><div class=\"rail\"><i></i></div><div class=\"ms\" style=\"--k:0\"><code>v0.1</code><b>نفهم نشاطك</b><p>نتعرّف على طريقة عملك وعملائك، ونحدد ما يجب أن يُبنى أولاً.</p><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/></svg><em>تحصل على:</em> نطاق عمل واضح وعرض سعر ثابت مقسّم على مراحل</span></div><div class=\"ms\" style=\"--k:1\"><code>v0.3</code><b>نصمم التجربة والبنية</b><p>نرسم رحلة المستخدم وشاشات النظام، ونختار البنية التقنية المناسبة لحجمك.</p><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/></svg><em>تحصل على:</em> تصاميم الشاشات وخطة التنفيذ بمعالم واضحة</span></div><div class=\"ms\" style=\"--k:2\"><code>v0.8</code><b>نبني ونختبر على مراحل</b><p>نسلّم على دفعات تراها وتجربها بنفسك، بدل انتظار المشروع كاملاً.</p><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/></svg><em>تحصل على:</em> نسخة تجريبية تتابع عليها التقدم</span></div><div class=\"ms\" style=\"--k:3\"><code>v1.0</code><b>نطلق ونسلّم</b><p>نطلق المنصة وندرّب فريقك عليها، ونسلّمك الكود والوثائق.</p><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/></svg><em>تحصل على:</em> منصة تعمل، والكود والوثائق كاملة</span></div></div></div></section>"
+  },
+  {
+   "id": "after",
+   "label": "بعد الإطلاق، أنت تختار ما يناسبك.",
+   "html": "<section class=\"lc-s lc-af\" id=\"after\" style=\"padding-top:0\"><div class=\"lc-w\">\n<div class=\"lc-hd\"><span class=\"lc-k\">بعد الإطلاق</span><h2 class=\"lc-h\">بعد الإطلاق، أنت تختار ما يناسبك.</h2></div>\n<div class=\"lc-fk\"><svg viewBox=\"0 0 600 80\" preserveAspectRatio=\"none\"><path d=\"M300 0 V30 Q300 50 150 50 Q120 50 120 80 M300 30 Q300 50 450 50 Q480 50 480 80\"/></svg>\n<div class=\"op\"><code>01</code><h3>نستمر معك</h3><p>دعم ومتابعة وتطوير مستمر بعقد مستوى خدمة واضح، فتضيف مزايا جديدة كلما احتجت.</p></div>\n<div class=\"op\"><code>02</code><h3>نسلّم لفريقك</h3><p>تسليم موثّق بالكامل: الكود، والوثائق، وطريقة التشغيل، ليديره فريقك بثقة.</p></div></div>\n<a class=\"lc-gov\" href=\"/ar/services/connect/\"><span><b>ومتى احتجت الربط الحكومي، نضيفه على نفس المنصة</b><small>عبر خدمة الربط الحكومي والامتثال نربط منصتك مع الجهات التي يتطلبها نشاطك، ونتابع حتى يُعتمد الربط.</small></span>\n<span class=\"ch\"><em>زاتكا (فاتورة)</em><em>نفاذ</em><em>ساما</em><em>الأمن السيبراني</em><em>حماية البيانات</em></span><svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة شائعة",
+   "html": "<section class=\"lc-s lc-gr\" id=\"faq\"><div class=\"lc-w lc-fq\"><div><span class=\"lc-k\">قبل أن تبدأ</span><h2 class=\"lc-h\">أسئلة شائعة</h2>\n<p class=\"lc-p\">إجابات مختصرة لأكثر ما يُسأل عن بناء المنصات. لم تجد سؤالك؟ اكتبه في النموذج وسنرد عليك.</p>\n<a class=\"lc-btn p\" href=\"#start\" style=\"margin-top:24px\">احجز استشارة مجانية<svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n<div><details><summary>ما الذي تشمله خدمة تطوير المنصات والأنظمة؟</summary><p>تشمل ما يحتاجه نشاطك ليعمل رقمياً: موقع إلكتروني، ولوحة إدارة، وتجربة عملاء على الجوال والويب، وأتمتة للمهام المتكررة، وتقارير. نبنيها مترابطة في نظام واحد، ونحدد معك في الاستشارة ما يُبنى أولاً.</p></details><details><summary>كم يستغرق بناء المنصة؟</summary><p>النسخة الأولى من المنصة تُطلق عادةً خلال 60 إلى 90 يوماً، والمشاريع الأكبر تُنفّذ على مراحل واضحة. تحصل على جدول زمني بمعالم قبل أن نبدأ.</p></details><details><summary>كم تكلفة بناء منصة أو نظام؟</summary><p>تختلف حسب حجم المشروع وما يشمله. في الاستشارة المجانية نحدد المتطلبات، ثم نقدّم لك عرض سعر ثابتاً مقسماً على مراحل، دون تكاليف مفاجئة.</p></details><details><summary>هل تبنون نظاماً جاهزاً أم مخصصاً لنشاطي؟</summary><p>نبني حسب نشاطك. نفهم طريقة عملك أولاً، ثم نصمم المنصة والأتمتة لتناسبها، بدل أن تغيّر طريقة عملك لتناسب أداة جاهزة.</p></details><details><summary>هل أملك الكود والبيانات؟</summary><p>نعم، بالكامل. نسلّمك الكود والوثائق والبيانات، دون أي التزام يربطك بنا.</p></details><details><summary>هل المنصة متوافقة مع متطلبات الجهات السعودية؟</summary><p>نعم. نبني حماية البيانات وفق ضوابط الهيئة الوطنية للأمن السيبراني ونظام حماية البيانات الشخصية من البداية. والربط مع زاتكا ونفاذ وساما نضيفه عبر خدمة <a href=\"/ar/services/connect/\">الربط الحكومي والامتثال</a> متى احتاجه نشاطك.</p></details><details><summary>عندي نظام قائم، هل هذه الخدمة مناسبة لي؟</summary><p>إذا كان عندك نظام يعمل وتريد تحسينه أو إضافة مزايا إليه، فخدمة <a href=\"/ar/services/grow/\">تحديث الأنظمة القائمة</a> هي الأنسب. وإن لم تكن متأكداً، أخبرنا عن وضعك ونقترح عليك الأنسب.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "لنبدأ منصتك باستشارة مجانية.",
+   "html": "<section class=\"lc-s lc-start x-contact\" id=\"start\"><div class=\"lc-w\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>لنبدأ منصتك باستشارة مجانية.</h2>\n<p>أخبرنا عن نشاطك وما تريد بناءه، وسنتواصل معك لنحدد الخطوة الأولى بوضوح.</p>\n<ul class=\"x-proof\"><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>عرض سعر ثابت مقسّم على مراحل</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>الكود والبيانات ملكك بالكامل</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "related",
+   "label": "خدمات قد تحتاجها تحديث الأنظمة القائمة نراجع نظامك الحالي ون",
+   "html": "<section class=\"lc-s\" id=\"related\" style=\"padding-top:0\"><div class=\"lc-w\"><span class=\"lc-k\">خدمات قد تحتاجها</span>\n<div class=\"lc-rl\"><a href=\"/ar/services/grow/\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4\"/><path d=\"M21 13v2a3 3 0 01-3 3H3\"/></svg><b>تحديث الأنظمة القائمة</b><small>نراجع نظامك الحالي ونطوّره دون إيقاف عملك.</small></a><a href=\"/ar/services/automation360/\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"15\" y=\"15\" width=\"6\" height=\"6\" rx=\"1.5\"/><path d=\"M6 9v4a2 2 0 002 2h7\"/></svg><b>أتمتة العمليات</b><small>المهام المتكررة تتم تلقائياً بين أدواتك.</small></a><a href=\"/ar/services/connect/\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 2v5M15 2v5M6 7h12v4a6 6 0 01-12 0zM12 17v5\"/></svg><b>الربط الحكومي والامتثال</b><small>زاتكا ونفاذ وساما، حتى يُعتمد الربط.</small></a><a href=\"/ar/services/scale/\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 17l6-6 4 4 8-8\"/><path d=\"M15 7h6v6\"/></svg><b>الجاهزية للاستثمار والتوسع</b><small>نجهّز منصتك للتوسع وفحص المستثمرين.</small></a></div></div></section>"
+  },
+  {
+   "id": "sim-stick",
+   "label": "منصتك، ملكك بالكامل استشارة مجانية",
+   "html": "<div class=\"sim-stick\"><span>منصتك، ملكك بالكامل</span><a class=\"lc-btn y\" href=\"#start\">استشارة مجانية</a></div>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/nx-sim.js?v=2"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/service-launch.css?v=1"
+ ]
+}

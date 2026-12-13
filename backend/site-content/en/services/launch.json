@@ -1,0 +1,181 @@
+{
+ "head": {
+  "title": "Platform & System Development in Saudi Arabia: Website, Admin Panel, App | NX Solutions",
+  "description": "We build your platform from scratch: an Arabic and English website, an admin panel, a mobile and web customer experience, automation and reports, as one system. A fixed quote in milestones, you own the code and data, and Saudi requirements covered.",
+  "keywords": "platform development Saudi Arabia, custom system development, web platform development, admin panel development, mobile app development Riyadh, software company Riyadh, custom software development, build a SaaS platform, business system development, website and app development",
+  "og_title": "Platform & System Development in Saudi Arabia: Website, Admin Panel, App | NX Solutions",
+  "og_description": "We build your platform from scratch: an Arabic and English website, an admin panel, a mobile and web customer experience, automation and reports, as one system. A fixed quote in milestones, you own the code and data, and Saudi requirements covered.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "Platform & System Development in Saudi Arabia: Website, Admin Panel, App | NX Solutions",
+  "twitter_description": "We build your platform from scratch: an Arabic and English website, an admin panel, a mobile and web customer experience, automation and reports, as one system. A fixed quote in milestones, you own the code and data, and Saudi requirements covered.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "Platform & System Development in Saudi Arabia: Website, Admin Panel, App",
+    "serviceType": "Platform development",
+    "description": "We build your platform from scratch: an Arabic and English website, an admin panel, a mobile and web customer experience, automation and reports, as one system. A fixed quote in milestones, you own the code and data, and Saudi requirements covered.",
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "url": "https://nx.sa/en/services/launch/",
+    "inLanguage": "en"
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Services",
+      "item": "https://nx.sa/en/#services"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Platform development",
+      "item": "https://nx.sa/en/services/launch/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "What does the platform development service include?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Everything your business needs to run digitally: a website, an admin panel, a customer experience on mobile and web, automation for repetitive tasks, and reports. We build them as one connected system, and agree with you in the consultation what to build first."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How long does it take to build the platform?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "A first version usually launches within 60 to 90 days, and larger projects run in clear phases. You get a timeline with milestones before we start."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How much does a platform or system cost?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "It depends on the size of the project and what it includes. In the free consultation we define the requirements, then give you a fixed quote split into milestones, with no surprise costs."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Do you build an off-the-shelf system or one for my business?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "We build for your business. We learn how you work first, then design the platform and automation around it, instead of making you change how you work to fit a ready-made tool."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Do I own the code and data?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes, fully. We hand over the code, documentation and data, with no lock-in."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Does the platform meet Saudi regulatory requirements?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. We build data protection in line with the NCA controls and the Personal Data Protection Law from the start. Integration with ZATCA, Nafath and SAMA is added through our government integration and compliance service when your business needs it."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "I already have a system. Is this service right for me?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "If you have a working system you want to improve or extend, our system modernization service is the better fit. If you are not sure, tell us where you are and we will suggest the right path."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-svc hv2 lc",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "top",
+   "label": "We turn your idea into a working platform that grows with you.",
+   "html": "<section class=\"lc-hero\" id=\"top\" data-hero><div class=\"lc-w lc-ht\">\n<div><div class=\"lc-crumb\"><a href=\"/en/\">Home</a> / <a href=\"/en/#services\">Services</a> / Platform development</div>\n <span class=\"lc-k\">Platform development service</span>\n <h1>We turn your idea into <mark>a working platform</mark> that grows with you.</h1>\n <p class=\"lead\">We build your website, the admin panel you run your business from, and your customer experience on mobile and web, and connect them into one system designed around how you work. You fully own the code and data, and security and Saudi regulatory requirements are covered from day one.</p>\n <div class=\"lc-cta\"><a class=\"lc-btn p\" href=\"#start\">Book a free consultation<svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a class=\"lc-btn o\" href=\"#assemble\">What we build</a></div>\n <ul class=\"lc-pr\"><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Fixed quote, split into milestones</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>You own the code and data</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div>\n<div class=\"lc-bw\" data-cycle data-ms=\"2600,2600,5200\" aria-label=\"Simulation: from blueprint to a live platform\">\n <div class=\"lc-mode\"><button type=\"button\" data-go=\"0\">Blueprint</button><button type=\"button\" data-go=\"1\">Design</button><button type=\"button\" data-go=\"2\">Live</button></div>\n <div class=\"lc-br\"><div class=\"bar\"><i></i><i></i><i></i><span>your-platform.sa</span></div>\n <div class=\"app\"><nav><span class=\"on\">Dashboard</span><span class=\"\">Orders</span><span class=\"\">Customers</span><span class=\"\">Sales</span></nav>\n <div class=\"mn\"><div class=\"kp\"><div><small>Orders today</small><b>128</b></div><div><small>New customers</small><b>34</b></div><div><small>Sales</small><b>42K</b></div></div>\n <div class=\"tb\"><h6>Latest orders</h6><div class=\"r\"><code>#2041</code><span class=\"s n\">New</span></div><div class=\"r\"><code>#2040</code><span class=\"s p\">In progress</span></div><div class=\"r\"><code>#2039</code><span class=\"s d\">Done</span></div><div class=\"r\"><code>#2038</code><span class=\"s n\">New</span></div></div>\n <div class=\"ch\"><h6>Weekly performance</h6><div class=\"bs\"><i style=\"--h:40%\"></i><i style=\"--h:55%\"></i><i style=\"--h:48%\"></i><i style=\"--h:70%\"></i><i style=\"--h:62%\"></i><i style=\"--h:80%\"></i><i style=\"--h:74%\"></i></div></div></div></div>\n <span data-st></span><span data-st></span><span data-st></span></div>\n <div class=\"lc-tags\"><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18\"/></svg>Arabic and English from the first version</span><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.8\"/><path d=\"M17 14.5c2.4.2 4 1.6 4.6 4.5\"/></svg>Admin panel for your whole team</span><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 2v5M15 2v5M6 7h12v4a6 6 0 01-12 0zM12 17v5\"/></svg>Integration ready: ZATCA, Nafath, SAMA</span></div>\n <span class=\"lc-demo\">Illustrative demo</span></div></div></section>"
+  },
+  {
+   "id": "answer",
+   "label": "What is the platform development service?",
+   "html": "<section class=\"lc-ans\" id=\"answer\"><div class=\"lc-w\"><div><span class=\"lc-k\">In short</span><h2>What is the platform development service?</h2>\n<p>We build a digital platform or operating system tailored to your business from scratch, and hand it over ready to run: website, admin panel, customer experience, automation and reports, connected as one system.</p>\n<p>It suits startups beginning their digital product, and businesses running on scattered spreadsheets and tools that want one system. We start with what matters most so you can go live early, then add to the same foundation without a rebuild.</p></div>\n<div class=\"lc-fit\"><h3>This service is for you if:</h3><ul><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You have a clear idea or business model and need a platform that actually runs, not a demo.</span></li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You run your business on spreadsheets, messages and tools that do not talk to each other.</span></li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You need a system that meets Saudi requirements from the start, and you want to own it outright.</span></li></ul>\n<a href=\"/en/services/grow/\">Already have a system you want to improve? System modernization<svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></div></section>"
+  },
+  {
+   "id": "assemble",
+   "label": "One connected system, not a pile of tools.",
+   "html": "<section class=\"lc-s\" id=\"assemble\"><div class=\"lc-w\">\n<div class=\"lc-hd\"><span class=\"lc-k\">What we build</span><h2 class=\"lc-h\">One connected system, not a pile of tools.</h2>\n<p class=\"lc-p\">Six parts we build together and connect, so data moves between them automatically. Pick the parts your business needs and watch your platform take shape.</p></div>\n<div class=\"lc-asm\"><div class=\"lc-pks\"><label class=\"pk\"><input type=\"checkbox\" checked><span class=\"bx\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18\"/></svg><span><b>Website</b><small>Your business, in front of customers</small></span></label><label class=\"pk\"><input type=\"checkbox\" checked><span class=\"bx\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9h18M7 13h5M7 16h8\"/></svg><span><b>Admin panel</b><small>One place to run your day</small></span></label><label class=\"pk\"><input type=\"checkbox\"><span class=\"bx\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"3\"/><path d=\"M11 18h2\"/></svg><span><b>Customer experience</b><small>On mobile and web</small></span></label><label class=\"pk\"><input type=\"checkbox\"><span class=\"bx\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"15\" y=\"15\" width=\"6\" height=\"6\" rx=\"1.5\"/><path d=\"M6 9v4a2 2 0 002 2h7\"/></svg><span><b>Automation and integration</b><small>Your tools working together</small></span></label><label class=\"pk\"><input type=\"checkbox\"><span class=\"bx\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 3v18h18\"/><path d=\"M7 15l4-5 3 3 5-7\"/></svg><span><b>Reports and dashboards</b><small>Decisions based on data</small></span></label><label class=\"pk\"><input type=\"checkbox\" checked><span class=\"bx\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg><span><b>Security and foundation</b><small>Solid from day one</small></span></label></div>\n<div class=\"lc-map\"><svg class=\"ln\" viewBox=\"0 0 400 300\" preserveAspectRatio=\"none\"><line class=\"l1\" x1=\"200\" y1=\"150\" x2=\"70\" y2=\"50\"/><line class=\"l2\" x1=\"200\" y1=\"150\" x2=\"330\" y2=\"50\"/><line class=\"l3\" x1=\"200\" y1=\"150\" x2=\"40\" y2=\"150\"/><line class=\"l4\" x1=\"200\" y1=\"150\" x2=\"360\" y2=\"150\"/><line class=\"l5\" x1=\"200\" y1=\"150\" x2=\"70\" y2=\"250\"/><line class=\"l6\" x1=\"200\" y1=\"150\" x2=\"330\" y2=\"250\"/></svg><span class=\"nd n1\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18\"/></svg><b>Website</b></span><span class=\"nd n2\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9h18M7 13h5M7 16h8\"/></svg><b>Admin panel</b></span><span class=\"nd n3\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"3\"/><path d=\"M11 18h2\"/></svg><b>Customer experience</b></span><span class=\"nd n4\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"15\" y=\"15\" width=\"6\" height=\"6\" rx=\"1.5\"/><path d=\"M6 9v4a2 2 0 002 2h7\"/></svg><b>Automation and integration</b></span><span class=\"nd n5\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 3v18h18\"/><path d=\"M7 15l4-5 3 3 5-7\"/></svg><b>Reports and dashboards</b></span><span class=\"nd n6\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg><b>Security and foundation</b></span><span class=\"hub\"><b>Your platform</b><small class=\"cnt\"></small></span></div>\n<div class=\"lc-dts\"><div class=\"dt d1\"><em>01 · Website</em><h3>A fast official website in Arabic and English</h3><p>It introduces your business and convinces visitors, works on mobile as well as desktop, and is search-ready from launch day.</p><ul><li>Design in your brand identity</li><li>Service and product pages</li><li>Request and contact forms that land in your system</li><li>Search optimization and fast loading</li></ul></div><div class=\"dt d2\"><em>02 · Admin panel</em><h3>A control panel for everything</h3><p>Orders, customers, inventory and staff in one place instead of scattered spreadsheets and files, with permissions for every role on your team.</p><ul><li>Order and booking management</li><li>A profile and history for every customer</li><li>Inventory and products</li><li>Role-based permissions</li></ul></div><div class=\"dt d3\"><em>03 · Customer experience</em><h3>A clear journey from first visit to invoice</h3><p>Your customers sign up, order, pay and track their order easily, in Arabic and English, on mobile and web.</p><ul><li>Customer accounts and sign-in</li><li>Ordering or booking in a few steps</li><li>Order status notifications</li><li>A mobile app when you need one</li></ul></div><div class=\"dt d4\"><em>04 · Automation and integration</em><h3>Repetitive work runs on its own</h3><p>The task your team repeats every day becomes an automatic step, and tools like your CRM, marketing and payments work together.</p><ul><li>Automatic notifications and messages</li><li>Payment gateway integration</li><li>CRM and marketing integration</li><li>Approval workflows</li></ul></div><div class=\"dt d5\"><em>05 · Reports and dashboards</em><h3>Live performance indicators</h3><p>See how your business and sales are doing as it happens, know where you are growing and where you are stuck, and decide with data, not guesswork.</p><ul><li>Management dashboard</li><li>Sales and order reports</li><li>Data export</li><li>Reports by branch or team</li></ul></div><div class=\"dt d6\"><em>06 · Security and foundation</em><h3>A secure foundation that scales with you</h3><p>A clean, documented architecture with data protection aligned to the NCA controls and the Personal Data Protection Law, that scales without a rebuild.</p><ul><li>Encryption and data protection</li><li>Backups and monitoring</li><li>Code and documentation handed over to you</li><li>Ready for government integration later</li></ul></div><p class=\"none\">Pick at least one part to see what it includes.</p></div></div></div></section>"
+  },
+  {
+   "id": "why",
+   "label": "An off-the-shelf tool, or a system built for you?",
+   "html": "<section class=\"lc-s lc-bl\" id=\"why\"><div class=\"lc-w\">\n<div class=\"lc-hd\"><span class=\"lc-k\">Why build it</span><h2 class=\"lc-h\">An off-the-shelf tool, or a system built for you?</h2>\n<p class=\"lc-p\">Off-the-shelf tools are fine to start with, but they impose their way of working as you grow. When we build for you, the system follows how you work.</p></div>\n<div class=\"lc-sc\" data-inview><div class=\"hd\"><span></span><b class=\"x\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5\"/></svg>Scattered off-the-shelf tools</b><b class=\"y\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>A platform built with NX Solutions</b></div>\n<div class=\"rw\" style=\"--k:0\"><span class=\"c\">How you work</span><span class=\"x\"><i>✕</i>You change how you work to fit the tool</span><span class=\"y\"><i>✓</i>Designed around how you and your customers work</span></div><div class=\"rw\" style=\"--k:1\"><span class=\"c\">Your data</span><span class=\"x\"><i>✕</i>Your data is spread across several tools</span><span class=\"y\"><i>✓</i>All your data in one connected system</span></div><div class=\"rw\" style=\"--k:2\"><span class=\"c\">Ownership</span><span class=\"x\"><i>✕</i>Several subscriptions for tools that do not talk to each other</span><span class=\"y\"><i>✓</i>You fully own the code and data</span></div><div class=\"rw\" style=\"--k:3\"><span class=\"c\">Growth</span><span class=\"x\"><i>✕</i>Hard to add what makes your business different</span><span class=\"y\"><i>✓</i>Add to it later without a rebuild</span></div></div></div></section>"
+  },
+  {
+   "id": "process",
+   "label": "From the first session to launch, in four steps.",
+   "html": "<section class=\"lc-s\" id=\"process\"><div class=\"lc-w\">\n<div class=\"lc-hd\"><span class=\"lc-k\">How we work</span><h2 class=\"lc-h\">From the first session to launch, in four steps.</h2></div>\n<div class=\"lc-tl\" data-inview><div class=\"rail\"><i></i></div><div class=\"ms\" style=\"--k:0\"><code>v0.1</code><b>Understand your business</b><p>We learn how you and your customers work, and agree what to build first.</p><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/></svg><em>You get:</em> A clear scope and a fixed quote split into milestones</span></div><div class=\"ms\" style=\"--k:1\"><code>v0.3</code><b>Design the experience and architecture</b><p>We map the user journey and the screens, and choose the right architecture for your size.</p><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/></svg><em>You get:</em> Screen designs and a delivery plan with milestones</span></div><div class=\"ms\" style=\"--k:2\"><code>v0.8</code><b>Build and test in stages</b><p>We deliver in batches you can see and try yourself, instead of waiting for the whole project.</p><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/></svg><em>You get:</em> A staging version where you follow progress</span></div><div class=\"ms\" style=\"--k:3\"><code>v1.0</code><b>Launch and hand over</b><p>We launch the platform, train your team, and hand over the code and documentation.</p><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/></svg><em>You get:</em> A live platform, with full code and documentation</span></div></div></div></section>"
+  },
+  {
+   "id": "after",
+   "label": "After launch, you choose what suits you.",
+   "html": "<section class=\"lc-s lc-af\" id=\"after\" style=\"padding-top:0\"><div class=\"lc-w\">\n<div class=\"lc-hd\"><span class=\"lc-k\">After launch</span><h2 class=\"lc-h\">After launch, you choose what suits you.</h2></div>\n<div class=\"lc-fk\"><svg viewBox=\"0 0 600 80\" preserveAspectRatio=\"none\"><path d=\"M300 0 V30 Q300 50 150 50 Q120 50 120 80 M300 30 Q300 50 450 50 Q480 50 480 80\"/></svg>\n<div class=\"op\"><code>01</code><h3>We stay with you</h3><p>Ongoing support, monitoring and development under a clear service-level agreement, adding new features whenever you need them.</p></div>\n<div class=\"op\"><code>02</code><h3>We hand over to your team</h3><p>A fully documented hand-off: the code, the documentation and how to run it, so your own team can take over with confidence.</p></div></div>\n<a class=\"lc-gov\" href=\"/en/services/connect/\"><span><b>And when you need government integration, we add it to the same platform</b><small>Through our government integration and compliance service we connect your platform to the authorities your business requires, and follow through until the integration is approved.</small></span>\n<span class=\"ch\"><em>ZATCA (Fatoora)</em><em>Nafath</em><em>SAMA</em><em>Cybersecurity</em><em>Data protection</em></span><svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "Common questions",
+   "html": "<section class=\"lc-s lc-gr\" id=\"faq\"><div class=\"lc-w lc-fq\"><div><span class=\"lc-k\">Before you start</span><h2 class=\"lc-h\">Common questions</h2>\n<p class=\"lc-p\">Short answers to what people ask most about building a platform. Not here? Write it in the form and we will get back to you.</p>\n<a class=\"lc-btn p\" href=\"#start\" style=\"margin-top:24px\">Book a free consultation<svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n<div><details><summary>What does the platform development service include?</summary><p>Everything your business needs to run digitally: a website, an admin panel, a customer experience on mobile and web, automation for repetitive tasks, and reports. We build them as one connected system, and agree with you in the consultation what to build first.</p></details><details><summary>How long does it take to build the platform?</summary><p>A first version usually launches within 60 to 90 days, and larger projects run in clear phases. You get a timeline with milestones before we start.</p></details><details><summary>How much does a platform or system cost?</summary><p>It depends on the size of the project and what it includes. In the free consultation we define the requirements, then give you a fixed quote split into milestones, with no surprise costs.</p></details><details><summary>Do you build an off-the-shelf system or one for my business?</summary><p>We build for your business. We learn how you work first, then design the platform and automation around it, instead of making you change how you work to fit a ready-made tool.</p></details><details><summary>Do I own the code and data?</summary><p>Yes, fully. We hand over the code, documentation and data, with no lock-in.</p></details><details><summary>Does the platform meet Saudi regulatory requirements?</summary><p>Yes. We build data protection in line with the NCA controls and the Personal Data Protection Law from the start. Integration with ZATCA, Nafath and SAMA is added through our <a href=\"/en/services/connect/\">government integration and compliance</a> service when your business needs it.</p></details><details><summary>I already have a system. Is this service right for me?</summary><p>If you have a working system you want to improve or extend, our <a href=\"/en/services/grow/\">system modernization</a> service is the better fit. If you are not sure, tell us where you are and we will suggest the right path.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "Start your platform with a free consultation.",
+   "html": "<section class=\"lc-s lc-start x-contact\" id=\"start\"><div class=\"lc-w\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>Start your platform with a free consultation.</h2>\n<p>Tell us about your business and what you want to build, and we will get back to you to agree the first step.</p>\n<ul class=\"x-proof\"><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Fixed quote, split into milestones</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>You fully own the code and data</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "related",
+   "label": "Other services you may need System modernization We review a",
+   "html": "<section class=\"lc-s\" id=\"related\" style=\"padding-top:0\"><div class=\"lc-w\"><span class=\"lc-k\">Other services you may need</span>\n<div class=\"lc-rl\"><a href=\"/en/services/grow/\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4\"/><path d=\"M21 13v2a3 3 0 01-3 3H3\"/></svg><b>System modernization</b><small>We review and improve your current system without stopping your work.</small></a><a href=\"/en/services/automation360/\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"15\" y=\"15\" width=\"6\" height=\"6\" rx=\"1.5\"/><path d=\"M6 9v4a2 2 0 002 2h7\"/></svg><b>Process automation</b><small>Repetitive tasks run automatically across your tools.</small></a><a href=\"/en/services/connect/\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 2v5M15 2v5M6 7h12v4a6 6 0 01-12 0zM12 17v5\"/></svg><b>Government integration and compliance</b><small>ZATCA, Nafath and SAMA, until the integration is approved.</small></a><a href=\"/en/services/scale/\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 17l6-6 4 4 8-8\"/><path d=\"M15 7h6v6\"/></svg><b>Investment and scale readiness</b><small>We prepare your platform for growth and investor due diligence.</small></a></div></div></section>"
+  },
+  {
+   "id": "sim-stick",
+   "label": "Your platform, fully yours Free consultation",
+   "html": "<div class=\"sim-stick\"><span>Your platform, fully yours</span><a class=\"lc-btn y\" href=\"#start\">Free consultation</a></div>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/nx-sim.js?v=2"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/service-launch.css?v=1"
+ ]
+}
