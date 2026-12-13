@@ -198,9 +198,9 @@ test('a prepared page document shipped with the Hub loads into the draft in one 
   const r = await call('load_site_page_draft', { path: '/ar/services/grow/' });
   assert.equal(r.isError, false, JSON.stringify(r.data));
   assert.equal(r.data.status, 'draft');
-  assert.ok(r.data.blocks.some(b => b.id === 'build'));
+  assert.ok(r.data.blocks.some(b => b.id === 'areas'));
   const page = (await call('get_site_page', { page: '/ar/services/grow/' })).data;
-  assert.equal(page.doc.body_class, 'p-svc hv2 sv2');
+  assert.equal(page.doc.body_class, 'p-svc hv2 mo');
   assert.equal((await get('/ar/services/grow/')).status, 404, 'nothing goes live before publish');
   const again = await call('load_site_page_draft', { path: '/ar/services/grow/' });
   assert.equal(again.data.unchanged, true);

@@ -83,6 +83,7 @@ Importing keeps the page identical; developing it is the next step, done on the 
    `service-automation.css` (body `p-svc hv2 au`, prefix `au-`), builder `services-v3/automation360.py`.
    `services/connect` v3: `service-connect.css` (body `p-svc hv2 gc`, prefix `gc-`), builder
    `services-v3/connect.py` (API lines are HTML-escaped into `data-type`).
+   `services/grow` v3: `service-grow.css` (body `p-svc hv2 mo`, prefix `mo-`), builder `services-v3/grow.py`.
    Solution pages (owner 6.36) keep their own product mock-ups and add the `sol2` layer:
    `body_class` `p-work hv2 sol2`, `styles` = the page's own stylesheet(s) + `home-v2.css` +
    `solution-v2.css`, `scripts` + `home-v2.js` + `solution-v2.js`. Sections carry `data-chap`
