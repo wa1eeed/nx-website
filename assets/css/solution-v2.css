@@ -1,0 +1,137 @@
+/* =================================================================
+   NX solution pages, v2 layer (owner 6.36, 2026-12-13)
+   Loaded only by Hub-managed solution pages (site page doc.styles),
+   on top of home-v2.css (body.hv2: type system, x-* components) and
+   the page's own stylesheet (e.g. plate-market-ar.css, scoped .pm).
+   Scoped to body.sol2, so the static pages stay untouched.
+   Behaviour: /assets/js/solution-v2.js (chapter rail, reading
+   progress, scroll reveal, pointer glow).
+   ================================================================= */
+
+/* type: the landing/offer pages' system (Alexandria + IBM Plex Sans Arabic / Sora + Inter) */
+body.sol2{--pm-fd:var(--fd);--pm-fb:var(--fb)}
+body.sol2 .pm{font-family:var(--fb)}
+html[dir="rtl"] body.sol2 .pm :is(h1,h2){font-weight:700}
+
+/* ---------- breadcrumb inside the hero ---------- */
+body.sol2 .sol-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:1.4rem;font-size:.84rem;color:rgba(234,243,255,.6)}
+body.sol2 .sol-crumb a{color:rgba(234,243,255,.78);text-decoration:none}
+body.sol2 .sol-crumb a:hover{color:#fff}
+body.sol2 .sol-crumb [aria-current]{color:#fff}
+body.sol2 .sol-kicker{display:inline-flex;align-items:center;gap:.55rem;font-family:var(--fd);font-size:.8rem;font-weight:600;letter-spacing:.04em;color:#E9D49A;
+  background:rgba(201,164,71,.12);border:1px solid rgba(201,164,71,.35);padding:.38rem .8rem;border-radius:999px;margin-bottom:1.2rem}
+body.sol2 .sol-kicker i{width:7px;height:7px;border-radius:50%;background:#E25B5B;box-shadow:0 0 0 0 rgba(226,91,91,.6);animation:solPing 1.8s infinite}
+@keyframes solPing{0%{box-shadow:0 0 0 0 rgba(226,91,91,.55)}80%,100%{box-shadow:0 0 0 9px rgba(226,91,91,0)}}
+
+/* ---------- cinematic hero ---------- */
+body.sol2 .pm .pm-hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;padding:104px 0 150px;
+  background:radial-gradient(1100px 620px at 88% -12%,rgba(62,139,214,.38),transparent 62%),
+             radial-gradient(820px 520px at -6% 112%,rgba(201,164,71,.22),transparent 60%),
+             linear-gradient(180deg,#050E1A 0%,#0A1A2F 100%)}
+body.sol2 .pm .pm-hero::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 40%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 70% 70% at 50% 40%,#000 30%,transparent 75%)}
+body.sol2 .pm .pm-hero::after{content:"";position:absolute;inset-inline:0;bottom:0;height:140px;z-index:-1;background:linear-gradient(180deg,transparent,rgba(246,247,249,.06))}
+body.sol2 .pm .pm-hero h1{color:#fff;letter-spacing:-.02em}
+html[dir="rtl"] body.sol2 .pm .pm-hero h1{letter-spacing:0}
+body.sol2 .pm .pm-h1-b{background:linear-gradient(110deg,#F3DC9B 0%,#C9A447 40%,#5BC8E8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.sol2 .pm .pm-hero .pm-lede{color:rgba(234,243,255,.78)}
+body.sol2 .pm .pm-hero .pm-note{color:rgba(234,243,255,.55)}
+body.sol2 .pm .pm-hero .pm-btn{background:linear-gradient(135deg,#F3DC9B,#C9A447);border-color:transparent;color:#0A1A2F;box-shadow:0 14px 34px -14px rgba(201,164,71,.7)}
+body.sol2 .pm .pm-hero .pm-btn.pm-ghost{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.28);color:#fff;box-shadow:none}
+body.sol2 .pm .pm-hero .pm-btn.pm-ghost:hover{background:rgba(255,255,255,.1)}
+body.sol2 .pm .pm-hero .pm-facts{border-top-color:rgba(255,255,255,.12)}
+body.sol2 .pm .pm-hero .pm-facts div{border-inline-end-color:rgba(255,255,255,.12)}
+body.sol2 .pm .pm-hero .pm-facts b{color:#fff}
+body.sol2 .pm .pm-hero .pm-facts span{color:rgba(234,243,255,.6)}
+/* the live auction: plate under a spotlight, glass bid bar */
+body.sol2 .pm .pm-hl::before{content:"";position:absolute;inset:-18% -10% auto;height:120%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(243,220,155,.28),rgba(91,200,232,.1) 55%,transparent 75%);filter:blur(8px);animation:solGlow 6s ease-in-out infinite alternate}
+@keyframes solGlow{from{opacity:.65;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
+body.sol2 .pm .pm-hl{transform:perspective(1200px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--x-ease);transform-style:preserve-3d}
+body.sol2 .pm .pm-hl .pm-plate-stage{background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(226,233,242,.92));border-color:rgba(255,255,255,.5)}
+body.sol2 .pm .pm-hl-bar{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+body.sol2 .pm .pm-hl-bid span,body.sol2 .pm .pm-hl-bid em{color:rgba(234,243,255,.6)}
+body.sol2 .pm .pm-hl-bid b{color:#fff}
+body.sol2 .pm .pm-hl-cd{background:rgba(255,255,255,.08)}
+body.sol2 .pm .pm-hl-cd .pm-t{color:#fff}
+body.sol2 .pm .pm-hl-cd svg{stroke:rgba(234,243,255,.7)}
+body.sol2 .pm .pm-hl-cd.pm-hot{background:rgba(226,91,91,.18)}
+body.sol2 .pm .pm-hl-cd.pm-hot .pm-t{color:#FF9C9C}
+body.sol2 .pm .pm-hl-live{background:rgba(226,91,91,.14);border-color:rgba(226,91,91,.4);color:#FF9C9C}
+body.sol2 .pm .pm-hl-btn{background:linear-gradient(135deg,#F3DC9B,#C9A447);color:#0A1A2F}
+body.sol2 .pm .pm-hl-btn:hover{background:linear-gradient(135deg,#FFE9AE,#D7B356)}
+
+/* the screens rail rises over the hero's lower edge */
+body.sol2 .pm .pm-showcase{position:relative;z-index:2;margin-top:-118px;background:linear-gradient(180deg,transparent 0,transparent 118px,var(--paper) 118px)}
+
+body.sol2 .pm .pm-showcase .pm-cap-h span.pm-cap-t{color:rgba(234,243,255,.82)}
+body.sol2 .pm .pm-showcase .pm-cap-h .pm-cap-n{color:rgba(234,243,255,.5)}
+
+/* ---------- "in short" answer block (answer engines) ---------- */
+body.sol2 .pm .sol-answer{padding:30px 0 70px;border:0}
+body.sol2 .pm .sol-answer-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:stretch}
+body.sol2 .pm .sol-answer .k{display:inline-block;font-family:var(--fd);font-size:.78rem;font-weight:700;letter-spacing:.06em;color:var(--blue);margin-bottom:.7rem;text-transform:uppercase}
+body.sol2 .pm .sol-answer h2{font-size:clamp(24px,2.8vw,32px);font-weight:700;margin-bottom:14px}
+body.sol2 .pm .sol-answer .a{font-size:18.5px;line-height:1.8;color:var(--ink)}
+body.sol2 .pm .sol-answer .a + p{margin-top:12px;color:var(--ink-70)}
+body.sol2 .pm .sol-fit{background:linear-gradient(160deg,#0A1A2F,#123257);color:#fff;border-radius:22px;padding:26px 26px 22px;box-shadow:0 30px 60px -36px rgba(10,26,47,.8)}
+body.sol2 .pm .sol-fit h3{font-size:17px;color:#F3DC9B;margin-bottom:12px}
+body.sol2 .pm .sol-fit ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+body.sol2 .pm .sol-fit li{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.65;color:rgba(234,243,255,.88)}
+body.sol2 .pm .sol-fit li svg{flex:none;width:20px;height:20px;margin-top:3px;fill:none;stroke:#5BC8E8;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:860px){body.sol2 .pm .sol-answer-grid{grid-template-columns:1fr}}
+
+/* ---------- sections: calmer rhythm, gradient bands, lifted cards ---------- */
+body.sol2 .pm section{border-top:0}
+body.sol2 .pm section:nth-of-type(even):not(.pm-hero):not(.pm-showcase){background:linear-gradient(180deg,#fff,var(--paper))}
+body.sol2 .pm .pm-sec-head .pm-band{flex-basis:6px;background:linear-gradient(180deg,#5BC8E8,#144272)}
+body.sol2 .pm .pm-sec-head.pm-gold .pm-band{background:linear-gradient(180deg,#F3DC9B,#B7902E)}
+body.sol2 .pm .pm-sec-head.pm-green .pm-band{background:linear-gradient(180deg,#5FD3A6,#0B7A55)}
+body.sol2 .pm .pm-sec-head.pm-sky .pm-band{background:linear-gradient(180deg,#8FC9F0,#2C74B3)}
+body.sol2 .pm .pm-card{position:relative;transition:transform .35s var(--x-ease),box-shadow .35s var(--x-ease),border-color .35s}
+body.sol2 .pm .pm-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(62,139,214,.1),transparent 45%)}
+body.sol2 .pm .pm-card:hover{transform:translateY(-4px);box-shadow:0 26px 50px -32px rgba(10,26,47,.45)}
+body.sol2 .pm .pm-card:hover::after{opacity:1}
+
+/* scroll reveal (solution-v2.js adds .sol-r, then .in) */
+body.sol2 .sol-r{opacity:0;transform:translateY(26px);transition:opacity .8s var(--x-ease),transform .8s var(--x-ease);transition-delay:var(--d,0s)}
+body.sol2 .sol-r.in{opacity:1;transform:none}
+
+/* final call to action: dark, like the hero */
+body.sol2 .pm .pm-final{background:radial-gradient(700px 360px at 85% 0%,rgba(62,139,214,.35),transparent 60%),linear-gradient(160deg,#050E1A,#0A1A2F);color:#fff;border:0}
+body.sol2 .pm .pm-final h2{color:#fff}
+body.sol2 .pm .pm-final p{color:rgba(234,243,255,.76)}
+body.sol2 .pm .pm-final .pm-btn{background:linear-gradient(135deg,#F3DC9B,#C9A447);border-color:transparent;color:#0A1A2F}
+body.sol2 .pm .pm-final .pm-btn.pm-ghost{background:transparent;border-color:rgba(255,255,255,.3);color:#fff}
+
+/* ---------- reading progress + chapter rail (built by solution-v2.js from section[data-chap]) ---------- */
+body.sol2 .sol-progress{position:fixed;inset-inline:0;top:0;height:3px;z-index:90;pointer-events:none;background:transparent}
+body.sol2 .sol-progress i{display:block;height:100%;width:100%;transform-origin:var(--o,left);transform:scaleX(var(--p,0));background:linear-gradient(90deg,#5BC8E8,#3E8BD6,#C9A447)}
+html[dir="rtl"] body.sol2 .sol-progress i{--o:right}
+body.sol2 .sol-chap{position:fixed;inset-inline-end:18px;top:50%;transform:translateY(-50%);z-index:55;display:none;flex-direction:column;gap:4px;
+  padding:10px 8px;border-radius:16px;background:rgba(255,255,255,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(10,26,47,.08);
+  box-shadow:0 20px 40px -28px rgba(10,26,47,.5);opacity:0;pointer-events:none;transition:opacity .4s}
+body.sol2 .sol-chap.show{opacity:1;pointer-events:auto}
+body.sol2 .sol-chap a{display:flex;align-items:center;gap:10px;justify-content:flex-end;text-decoration:none;color:#3A4A60;font-size:12.5px;font-weight:600;padding:4px 6px;border-radius:9px}
+body.sol2 .sol-chap a span{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .35s var(--x-ease),opacity .25s}
+body.sol2 .sol-chap:hover a span,body.sol2 .sol-chap:focus-within a span{max-width:160px;opacity:1}
+body.sol2 .sol-chap a i{flex:none;width:8px;height:8px;border-radius:50%;background:#C3CDD9;transition:transform .3s,background .3s}
+body.sol2 .sol-chap a.on{color:#0A1A2F}
+body.sol2 .sol-chap a.on i{background:#3E8BD6;transform:scale(1.5);box-shadow:0 0 0 4px rgba(62,139,214,.18)}
+body.sol2 .sol-chap a:hover{background:rgba(62,139,214,.08)}
+@media(min-width:1280px){body.sol2 .sol-chap{display:flex}}
+
+/* hv2 sticky call to action sits above the page's own floating widgets */
+body.sol2 .x-sticky{z-index:70}
+
+@media(max-width:860px){
+  body.sol2 .pm .pm-hero{padding:92px 0 130px}
+  body.sol2 .pm .pm-showcase{margin-top:-100px;background:linear-gradient(180deg,transparent 0,transparent 100px,var(--paper) 100px)}
+}
+@media (prefers-reduced-motion:reduce){
+  body.sol2 .sol-r{opacity:1;transform:none;transition:none}
+  body.sol2 .pm .pm-hl::before,body.sol2 .sol-kicker i{animation:none}
+  body.sol2 .pm .pm-hl{transform:none}
+}

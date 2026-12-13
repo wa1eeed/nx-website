@@ -111,15 +111,21 @@ function fromStatic(html) {
     .filter(s => !/^\/assets\/js\/nx\.js(\?|$)/.test(s));
   const inline = [...content.matchAll(/<script(?![^>]*\bsrc=)[^>]*>/gi)].length + [...body[2].slice(footStart).matchAll(/<script(?![^>]*\bsrc=)[^>]*>/gi)].length;
   const jsonld = [...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(x => JSON.parse(x[1]));
+  // the page's own stylesheets (not nx.css, which the site chrome loads) come along; inline <style> must move to a file first
+  const styles = [...head.matchAll(/<link\s+rel="stylesheet"\s+href="(\/assets\/css\/[^"]+)"[^>]*>/g)].map(x => decode(x[1]))
+    .filter(s => !/^\/assets\/css\/nx\.css(\?|$)/.test(s));
+  const inlineStyles = [...head.matchAll(/<style[\s>]/gi)].length;
   const doc = {
     head: { title: decode((/<title>([\s\S]*?)<\/title>/.exec(head) || [])[1] || '').trim(), description: meta(head, 'description'), keywords: meta(head, 'keywords'),
       og_title: meta(head, 'og:title', 'property'), og_description: meta(head, 'og:description', 'property'), og_image: meta(head, 'og:image', 'property'),
       twitter_title: meta(head, 'twitter:title'), twitter_description: meta(head, 'twitter:description'), robots: meta(head, 'robots'), jsonld },
     body_class: bodyClass, nav_active: null, blocks, scripts,
   };
+  if (styles.length) doc.styles = styles;
   for (const k of Object.keys(doc.head)) if (doc.head[k] === '') delete doc.head[k];
   const errs = validate(doc);
   if (inline) errs.unshift(`${inline} inline script(s) in the page: move them into /assets/js first`);
+  if (inlineStyles) errs.unshift(`${inlineStyles} inline <style> block(s) in the page head: move them into /assets/css first`);
   if (errs.length) { const e = new Error('the page cannot be imported as is: ' + errs.join('; ')); e.problems = errs; throw e; }
   return doc;
 }
@@ -148,7 +154,7 @@ function validate(doc) {
     for (const e of checkHtml(b.html)) errs.push(`blocks.${b.id}: ${e}`);
     for (const k of Object.keys(b)) if (!['id', 'label', 'html'].includes(k)) errs.push(`blocks.${b.id}.${k} is not a known field`);
   }
-  if (doc.scripts != null && (!Array.isArray(doc.scripts) || doc.scripts.length > 6)) errs.push('scripts: up to 6');
+  if (doc.scripts != null && (!Array.isArray(doc.scripts) || doc.scripts.length > 8)) errs.push('scripts: up to 8');
   for (const s of Array.isArray(doc.scripts) ? doc.scripts : []) if (typeof s !== 'string' || !SCRIPT_OK.some(re => re.test(s))) errs.push(`script not allowed: ${String(s).slice(0, 80)} (only /assets/js/*.js and the Zoho Desk widget)`);
   if (doc.styles != null && (!Array.isArray(doc.styles) || doc.styles.length > 4)) errs.push('styles: up to 4');
   for (const s of Array.isArray(doc.styles) ? doc.styles : []) if (typeof s !== 'string' || !STYLE_OK.test(s) || /\/nx\.css/.test(s)) errs.push(`stylesheet not allowed: ${String(s).slice(0, 80)} (only /assets/css/*.css besides nx.css)`);

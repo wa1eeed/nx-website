@@ -11,6 +11,27 @@ are named here.
 
 ## [Unreleased]
 
+### Added (owner 6.36)
+- **Solution page v2 layer and first solution page** ("Premium plate auctions",
+  `/ar/solutions/plate-market/`, `/en/solutions/plate-market/`): `assets/css/solution-v2.css` and
+  `assets/js/solution-v2.js`, scoped to `body.sol2` on top of `home-v2.css`/`home-v2.js` (body
+  `p-work hv2 sol2`). Cinematic dark hero with the live auction under a spotlight and a glass bid bar,
+  breadcrumb and live kicker in the hero, the screens rail rising over the hero edge, an answer-first
+  "In short" block with a "fits you if" card, a chapter rail built from `section[data-chap]`, a reading
+  progress bar, scroll reveal, pointer glow on cards, a dark final call to action and a mobile sticky
+  CTA. The page keeps its own interactive product mock-ups. Copy: plain Arabic instead of dialect, no
+  em dashes (also in the page's UI strings), the unverified "market worth billions" line removed, FAQ
+  JSON-LD rebuilt from the visible FAQ. Respects `prefers-reduced-motion`.
+- The plate-market page's inline `<style>` and `<script>` moved to `assets/css/plate-market-{ar,en}.css`
+  and `assets/js/plate-market-{ar,en}.js` (the static page loads them; same rendering). Fonts in those
+  files read `--pm-fd`/`--pm-fb`, so the v2 layer can switch them to the landing type system.
+
+### Changed (owner 6.36)
+- **Import carries the page's own stylesheets**: `fromStatic` now keeps every `/assets/css/*.css` link of
+  the static page except `nx.css` in `doc.styles`, and refuses a page with an inline `<style>` in its
+  head ("move them into /assets/css first") instead of silently dropping its styling. Site page
+  documents may now list up to 8 scripts (was 6).
+
 ### Added (owner 6.35)
 - **Service page v2 design** for the inner pages (services first, then solutions and sectors):
   `assets/css/service-v2.css` and `assets/js/service-v2.js`, scoped to `body.sv2` and loaded on top of
