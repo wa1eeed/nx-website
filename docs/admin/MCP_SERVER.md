@@ -146,3 +146,13 @@ Adding or changing a tool means: the service function first (with its permission
 audit), then the tool in `tools.js`, then a test in `backend/test/`, then `npm run docs` to
 refresh [reference/MCP_TOOLS.md](reference/MCP_TOOLS.md), then a CHANGELOG entry. The
 `docs-sync` test fails if the reference is stale.
+
+### Clients with an older tool schema
+
+Claude caches a connector's tool list, so after a release adds an argument the client may not know
+its type yet. For an argument whose schema type is `array` or `object` (and not also `string`), the
+server accepts the value sent as a JSON string and parses it before validation
+(`coerceArgs` in `backend/src/mcp/server.js`). Nothing else is relaxed: unknown arguments are still
+rejected, the parsed value is still type-checked, and services validate it as usual. To see a new
+argument in the tool list itself, remove and re-add the connector in Claude.
+

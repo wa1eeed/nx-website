@@ -27,6 +27,12 @@ are named here.
   rendered after `nx.css`. Test in `backend/test/hub-site-pages.test.js`.
 
 ### Fixed
+- **MCP calls from clients with a cached (older) tool schema**: Claude keeps the tool list it loaded
+  when the connector was added, so an argument added in a later release (for example
+  `update_site_page.styles`) arrived as a JSON string and was rejected with "must be array or null".
+  The server now parses a string argument back into an array or object before validation, but only
+  when that property's schema expects an array or object and does not also accept a string. The
+  parsed value still goes through the normal checks. Test: `backend/test/mcp-coerce-args.test.js`.
 - **Affiliate sign-up, login and portal on nx.sa**: the site nginx did not proxy `/api/aff/*` to the
   Hub, so every portal API call got the static 404 page and sign-up showed an error. `/api/aff` and
   the site-page preview links (`/site/_preview/...`) are now proxied with the other Hub paths. New
