@@ -22,6 +22,15 @@ are named here.
   requests, with a request number shown to the visitor. New design layer `assets/css/contact-v2.css`
   (body `cv2`), ContactPage + Organization contactPoint, BreadcrumbList and FAQPage JSON-LD.
   Prepared drafts `backend/site-content/<lang>/contact.json`.
+- **Legal pages v2** (`/ar|en/legal/{privacy,terms,refunds,sla}/`): same legal text in a new reading
+  layout (`assets/css/legal-v2.css`, `assets/js/legal-v2.js`, body `lg2` + a per-page accent): hero
+  art per document, "in short" summary, sticky contents rail with the current section and reading
+  progress, print styles, related documents, WebPage + BreadcrumbList JSON-LD, no em dashes. The SLA
+  page shows the 99.9% target and response times by priority as a visual; the privacy page's cookies
+  section now lists the cookies the site really sets (`nx_consent`, `nx_track`, `nx_vid`, consent-mode
+  Google tags, ad pixels only after consent) and has controls to change the cookie choice or stop visit
+  tracking (`POST /t/consent`). Prepared drafts `backend/site-content/<lang>/legal/<page>.json`.
+- v2 pages keep each desktop nav label on one line (`nx.css`).
 - /admin Site requests: the service column falls back to the contact topic and names the source form.
 
 ### Added (owner 6.39, "Our work" phase)

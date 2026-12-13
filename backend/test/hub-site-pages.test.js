@@ -192,7 +192,7 @@ test('tracking ids from /admin reach published site pages under consent; verific
 });
 
 test('a prepared page document shipped with the Hub loads into the draft in one call (owner 6.41)', async () => {
-  const miss = await call('load_site_page_draft', { path: '/ar/legal/terms/' });
+  const miss = await call('load_site_page_draft', { path: '/ar/sectors/no-such-page/' });
   assert.equal(miss.isError, true);
   assert.match(JSON.stringify(miss.data), /services\/grow/, 'the error lists the prepared pages');
   const r = await call('load_site_page_draft', { path: '/ar/services/grow/' });
