@@ -288,6 +288,7 @@ router.get('/leads/assignees', A((a) => LD.listAssignees(a)));
 router.get('/leads/settings', A((a) => LD.getLeadSettings(a)));
 router.put('/leads/settings', A((a, r) => LD.updateLeadSettings(a, r.body || {})));
 router.get('/leads/stats', A((a, r) => LD.leadStats(a, r.query)));
+router.get('/leads/site-requests/stats', A((a, r) => LD.siteRequestStats(a, r.query)));
 router.get('/leads/:ref', A((a, r) => LD.getLead(a, r.params.ref)));
 router.patch('/leads/:ref', A((a, r) => LD.updateLead(a, r.params.ref, r.body || {})));
 router.post('/leads/:ref/notes', A((a, r) => LD.addNote(a, r.params.ref, (r.body || {}).body)));

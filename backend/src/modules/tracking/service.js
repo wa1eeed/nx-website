@@ -185,6 +185,14 @@ async function record(input) {
     if (code && input.navigation !== false) {
       const suspicious = await suspiciousBurst(db, ipH, code, st.suspicious_clicks_per_hour);
       affiliate = await affiliateTouch(db, { visitorId, visitId: visit.id, code, linkId: input.linkId, pageId: input.pageId, bot, suspicious, optedOut: input.optedOut, sessionUserId: input.sessionUserId, ipH });
+    } else if (input.typedCode) {
+      // A code the customer typed on a site form (owner 6.34). Same checks and first-valid-touch rule as a
+      // link; the caller opens the resulting referral UNDER REVIEW, never as an automatic one.
+      const typed = normCode(input.typedCode);
+      if (typed) {
+        const suspicious = await suspiciousBurst(db, ipH, typed, st.suspicious_clicks_per_hour);
+        affiliate = { ...(await affiliateTouch(db, { visitorId, visitId: visit.id, code: typed, pageId: input.pageId, bot, suspicious, optedOut: input.optedOut, sessionUserId: input.sessionUserId, ipH })), typed: true, code: typed };
+      }
     }
     if (input.eventType) {
       await db.query(`INSERT INTO tracking_events(type, visitor_id, visit_id, page_id, link_id, path, data, is_bot, suspicious, ip_hash) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
@@ -192,6 +200,15 @@ async function record(input) {
     }
     return { visitorId, visitId: Number(visit.id), affiliate, bot };
   });
+}
+
+/** Public check for a code typed on a site form: true only for an active code of an active marketer. Reveals nothing else. */
+async function codeIsValid(code) {
+  const c = normCode(code);
+  if (!c || !/^[A-Z0-9_-]{2,40}$/.test(c)) return false;
+  const r = (await query(`SELECT 1 FROM affiliate_codes c JOIN affiliate_profiles p ON p.id=c.profile_id
+    WHERE upper(c.code)=$1 AND c.status <> 'retired' AND p.status='active'`, [c])).rows[0];
+  return !!r;
 }
 
 /** Expire attributions whose window ended (lifecycle job). Locked ones stay with their opportunity. */
@@ -406,7 +423,7 @@ async function visitorTrail(actor, visitorId) {
 }
 
 module.exports = {
-  UTM, CLICK_IDS, parseParams, hasTracking, isBot, ipHash, isUuid, record, expireAttributions, activeAttribution, currentPolicy,
+  UTM, CLICK_IDS, parseParams, hasTracking, isBot, ipHash, isUuid, record, codeIsValid, expireAttributions, activeAttribution, currentPolicy,
   createLink, getLink, listLinks, updateLink, buildUrl, stats, getTrackingConfig, setPolicy, manageParameter, updateTrackingSettings,
   visitorTrail, checkDestination, trackingSettings,
 };

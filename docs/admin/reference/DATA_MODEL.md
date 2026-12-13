@@ -485,6 +485,8 @@
 | `created_by` | text | yes |  |  |
 | `created_at` | timestamp with time zone | no | `now()` |  |
 | `updated_at` | timestamp with time zone | no | `now()` |  |
+| `entered_code` | text | yes |  |  |
+| `entered_code_result` | text | yes |  |  |
 
 ## idempotency_keys
 

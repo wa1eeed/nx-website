@@ -2702,3 +2702,16 @@ html[dir="rtl"] .nxv-go svg{transform:scaleX(-1)}
 /* Arabic text must not be letter-spaced (it breaks letter joining); the mobile menu button has no browser chrome */
 html[dir="rtl"] .fc b,html[dir="rtl"] .copy .mono{letter-spacing:0}
 .burger{border:0;background:none;-webkit-appearance:none;appearance:none;border-radius:10px}
+
+/* request form v2 (owner 6.34): referral code field with a live check, and the request number on success */
+.nxf-code input{font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.nxf-code input::placeholder{text-transform:none;letter-spacing:0}
+html[dir="rtl"] .nxf-code input{text-align:right}
+.nxf-code-msg{font-size:.78rem;color:var(--muted);margin-top:.4rem;line-height:1.5;min-height:1.2em}
+.nxf-code-msg.ok{color:#15803d}
+.nxf-code-msg.ok::before{content:"✓ ";font-weight:700}
+.nxf-code-msg.bad{color:#b45309}
+.nxf-ref{display:inline-flex;align-items:center;gap:.6rem;margin-top:.6rem;padding:.55rem .9rem;border-radius:10px;background:var(--line-2);border:1px dashed var(--line);font-size:.85rem;color:var(--ink-2)}
+.nxf-ref b{font-family:var(--mono);font-size:.95rem;color:var(--ink);letter-spacing:.04em}
+.nxf-options-svc{grid-template-columns:1fr 1fr}
+@media (max-width:560px){.nxf-options-svc{grid-template-columns:1fr}}

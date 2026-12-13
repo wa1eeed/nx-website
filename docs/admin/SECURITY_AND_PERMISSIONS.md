@@ -63,7 +63,7 @@ and document them. Every control below is enforced in code and covered by automa
 | Caching | `Cache-Control: no-store` on every `/api/hub` and `/api/aff` response. |
 | Input limits | JSON bodies 32 KB (1 MB for page documents), uploads 25 MB, schema checks on every document and MCP argument. |
 | Errors | In production a 5xx answers `Server error` only; details go to the server log. |
-| Rate limits | 240 requests per minute per IP on the API, 120 per minute on `/go`, 90 per minute on the tracking beacon, per-form limits on lead capture, and per-token limits on MCP. |
+| Rate limits | 240 requests per minute per IP on the API, 120 per minute on `/go`, 90 per minute on the tracking beacon, per-form limits on lead capture, and per-token limits on MCP.. The referral code check on site forms (`GET /landing/_form/_code`) is limited to 30 per minute per IP and answers only `{ valid }` (no marketer name or status). |
 | Visitor IP | Taken from `X-NX-Client-IP` only when the request carries the shared `HUB_PROXY_SECRET` (constant-time compare), so a client cannot spoof its address. |
 
 ## 5. Secrets and keys

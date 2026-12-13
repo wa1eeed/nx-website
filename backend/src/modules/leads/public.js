@@ -1,6 +1,7 @@
 'use strict';
 /* Public conversion endpoints (Spec §45, §46):
  *   POST /landing/_form/:key   lead form submission (fetch JSON, or a plain HTML form without JS)
+ *   GET  /landing/_form/_code  is a typed referral code valid? ({ valid })
  *   POST /t/wa                 WhatsApp click → reference code + wa.me URL (a click, not a lead)
  * Both are same-origin only and rate limited; the visitor cookie is kept. */
 const express = require('express');
@@ -9,6 +10,7 @@ const rateLimit = require('express-rate-limit');
 const { isSiteHost } = require('../../middleware');
 const TP = require('../tracking/public');
 const svc = require('./service');
+const T = require('../tracking/service');
 
 const router = express.Router();
 router.use(['/landing/_form', '/t/wa'], cookieParser());
@@ -25,6 +27,13 @@ function page(lang, title, body, back) {
 <body style="padding:4rem 1.5rem;max-width:40rem;margin:auto"><h1 style="font-size:1.5rem">${esc(title)}</h1>${body}<p style="margin-top:2rem"><a class="btn btn-primary" href="${esc(back || '/landing/')}">${ar ? 'العودة' : 'Back'}</a></p></body></html>`;
 }
 
+// Live check for the referral code field on site forms (owner 6.34). Answers only valid true/false:
+// no marketer name or status leaks, and it is rate limited like the form itself.
+router.get('/landing/_form/_code', limiter(30), async (req, res, next) => {
+  res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+  try { return res.json({ valid: await T.codeIsValid(String(req.query.c || '').slice(0, 40)) }); } catch (e) { return next(e); }
+});
+
 router.post('/landing/_form/:key', limiter(20), express.json({ limit: '16kb' }), express.urlencoded({ extended: false, limit: '16kb' }), async (req, res, next) => {
   res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
   if (!TP.sameOrigin(req)) return res.status(403).json({ ok: false, error: 'Forbidden', code: 'forbidden' });
@@ -40,7 +49,7 @@ router.post('/landing/_form/:key', limiter(20), express.json({ limit: '16kb' }),
       pageId: /^\d+$/.test(String(b._page || '')) ? Number(b._page) : null, path: back ? back.split('?')[0] : null, query, referrer: null, ownHost: TP.ownHost(),
     });
     await TP.setVisitorCookie(res, out.visitorId);
-    if (wantsJson(req)) return res.json({ ok: true, message: out.message, redirect: out.redirect });
+    if (wantsJson(req)) return res.json({ ok: true, message: out.message, redirect: out.redirect, ref: out.ref || null });
     if (out.redirect) return res.redirect(303, out.redirect);
     return res.send(page(lang, lang === 'en' ? 'Thank you' : 'شكرا لك', `<p>${esc(out.message)}</p>`, back));
   } catch (e) {

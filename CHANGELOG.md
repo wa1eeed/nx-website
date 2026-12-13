@@ -26,6 +26,39 @@ are named here.
   only, never `nx.css`), set with `update_site_page` (`styles`, empty list or null removes them) and
   rendered after `nx.css`. Test in `backend/test/hub-site-pages.test.js`.
 
+### Changed (owner 6.32)
+- **Home page "Our work" is now an interactive showcase stage** (`home-v2.css`, `home-v2.js`, `body.hv2` only;
+  new markup applied to the home drafts through MCP). One project at a time on a large tilted browser device with
+  the real product screens rotating, floating feature chips, a big outlined project number, a light sweep and a
+  per-project accent colour that also tints the section glow. A rail of numbered tabs with story-style progress
+  bars auto-advances every 7 seconds, pauses on hover, focus, off-screen and hidden tabs, and stops once the visitor
+  picks a project. Accessible tabs (arrow keys, Home, End; inactive panels are `inert`), pointer tilt on desktop,
+  a scrolling rail on mobile, no autoplay with reduced motion. The "quick look" story buttons keep working.
+
+### Added (owner 6.33)
+- **Company film on the home page.** A 48-second cinematic intro covering the services, real product screens and the Saudi regulators the platforms work with. It is rendered from an HTML motion scene, one per language (`hub-content/company-film/`), and stored on media.nx.sa.
+  - New `film` block styles in `home-v2.css`: an animated gradient frame and a glow.
+  - `[data-x-film]` in `home-v2.js`: the film autoplays muted while on screen, never with reduced motion, and a button pauses and resumes it.
+
+### Added (owner 6.34)
+- **Site request form v2 and "طلبات الموقع" in `/admin`.**
+  - The "start a project" wizard (`assets/js/nx-form.js`) uses the new service names.
+  - It adds an optional **referral code** field. The field is prefilled from the partner link and checked live (`GET /landing/_form/_code`, answers only `{ valid }`).
+  - Answers are sent as structured fields: role, sector, stage, service and best time.
+  - The customer sees the request number (`NX-L-…`) on success.
+  - The Hub is the system of record. Zoho still gets a copy.
+  - A typed code goes through the same checks as a link and opens the referral **under review**. It never overrides another marketer's first valid touch. The code and its outcome are kept on the lead.
+  - Migration `016_site_requests.sql`:
+    - `hub_leads.entered_code` and `hub_leads.entered_code_result`.
+    - The new `site-request` form fields.
+  - New admin page `#/requests`:
+    - Headline numbers (`GET /api/hub/leads/site-requests/stats`).
+    - Filters by status, code, marketer and service.
+    - Answers, code outcome and marketer per row.
+  - `GET /api/hub/leads` takes `form`, `code` and `service` filters.
+  - `nx.css` is now v141 and `nx-form.js` v120 on every page.
+  - Tests in `hub-site.test.js`.
+
 ### Fixed
 - **MCP calls from clients with a cached (older) tool schema**: Claude keeps the tool list it loaded
   when the connector was added, so an argument added in a later release (for example
