@@ -12,7 +12,7 @@ body.cv2 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round
 .cv-orb.a{width:340px;height:340px;background:#3E8BD6;top:-80px;inset-inline-end:8%}
 .cv-orb.b{width:260px;height:260px;background:#136B7E;bottom:-60px;inset-inline-start:4%;animation-delay:-6s}
 @keyframes cvFloat{to{transform:translate3d(30px,24px,0) scale(1.08)}}
-.cv-hero-in{position:relative;display:grid;grid-template-columns:1fr minmax(0,560px);gap:clamp(32px,5vw,72px);align-items:start}
+.cv-hero-in{width:100%;position:relative;display:grid;grid-template-columns:1fr minmax(0,560px);gap:clamp(32px,5vw,72px);align-items:start}
 .cv-crumb{display:flex;gap:.5rem;font-size:.84rem;color:rgba(234,243,255,.6);margin-bottom:1.6rem}
 .cv-crumb a{color:rgba(234,243,255,.8)}
 .cv-crumb a:hover{color:#fff}

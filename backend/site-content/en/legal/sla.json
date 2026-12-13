@@ -1,0 +1,75 @@
+{
+ "head": {
+  "title": "Service Level Agreement | NX Solutions",
+  "description": "NX Solutions service level agreement: a 99.9% availability target, response times by priority, planned maintenance and service credits.",
+  "keywords": "service level agreement, SLA, availability, technical support, response time",
+  "og_title": "Service Level Agreement",
+  "og_description": "NX Solutions service level agreement: a 99.9% availability target, response times by priority, planned maintenance and service credits.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "Service Level Agreement | NX Solutions",
+  "twitter_description": "NX Solutions service level agreement: a 99.9% availability target, response times by priority, planned maintenance and service credits.",
+  "robots": "index,follow",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Service Level Agreement",
+    "description": "NX Solutions service level agreement: a 99.9% availability target, response times by priority, planned maintenance and service credits.",
+    "url": "https://nx.sa/en/legal/sla/",
+    "inLanguage": "en",
+    "dateModified": "2026-06-16",
+    "publisher": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Service Level Agreement",
+      "item": "https://nx.sa/en/legal/sla/"
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-legal hv2 lg2 lg-page-sla",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "lg-hero",
+   "label": "Service Level Agreement",
+   "html": "<header class=\"lg-hero lg-h-sla\">\n  <span class=\"lg-grid-bg\" aria-hidden=\"true\"></span>\n  <div class=\"wrap lg-hero-in\">\n    <div class=\"lg-hero-t\">\n      <nav class=\"lg-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">Service Level Agreement</span></nav>\n      <span class=\"lg-kicker\">Policies and compliance</span>\n      <h1>Service Level Agreement</h1>\n      <p class=\"lg-lede\">This Service Level Agreement (SLA) describes the availability, support and response targets NX Solutions applies to platforms it operates or manages. Specific commitments for a given engagement are confirmed in the signed contract, which prevails where it differs from this page.</p>\n      <div class=\"lg-meta\"><span><b>Last updated:</b> <time datetime=\"2026-06-16\">16 June 2026</time></span><span>2 min read</span><button type=\"button\" class=\"lg-print\" data-lg-print>Print</button></div>\n    </div>\n    <div class=\"lg-art\" aria-hidden=\"true\"><span class=\"lg-ring r1\"></span><span class=\"lg-ring r2\"></span><span class=\"lg-ring r3\"></span><svg class=\"lg-art-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 15a8 8 0 1 1 16 0\"/><path d=\"m12 15 4-5\"/><circle cx=\"12\" cy=\"15\" r=\"1.4\"/></svg></div>\n  </div>\n</header>"
+  },
+  {
+   "id": "lg-body",
+   "label": "1 Scope",
+   "html": "<section class=\"lg-body\">\n  <div class=\"wrap lg-grid\">\n    <aside class=\"lg-rail\"><div class=\"lg-rail-in\"><p class=\"lg-rail-h\">Contents</p><ol class=\"lg-toc\"><li><a href=\"#scope\"><span>1</span>Scope</a></li><li><a href=\"#defs\"><span>2</span>Definitions</a></li><li><a href=\"#availability\"><span>3</span>Availability target</a></li><li><a href=\"#support\"><span>4</span>Support &amp; response targets</a></li><li><a href=\"#maintenance\"><span>5</span>Planned maintenance</a></li><li><a href=\"#exclusions\"><span>6</span>Excluded events</a></li><li><a href=\"#credits\"><span>7</span>Service credits</a></li><li><a href=\"#contact\"><span>8</span>Reporting &amp; contact</a></li></ol><div class=\"lg-prog\" aria-hidden=\"true\"><i data-lg-prog></i></div></div></aside>\n    <article class=\"lg-doc\">\n      <div class=\"lg-sum\"><p class=\"lg-sum-h\">In short</p><ul><li>A 99.9% monthly availability target for covered production services.</li><li>The fastest response is one hour, around the clock, for critical incidents.</li><li>It applies to platforms under a managed services or support contract.</li><li>Service credits are the only remedy for missing the availability target.</li></ul><p class=\"lg-sum-n\">This summary is for convenience; the full text below is what applies.</p></div>\n      <div class=\"lg-sla\"><div class=\"lg-gauge\" role=\"img\" aria-label=\"99.9%\"><svg viewBox=\"0 0 120 70\" aria-hidden=\"true\"><path class=\"lg-g0\" d=\"M10 62a50 50 0 0 1 100 0\"/><path class=\"lg-g1\" d=\"M10 62a50 50 0 0 1 100 0\"/></svg><b>99.9%</b><span>Monthly availability target</span></div><div class=\"lg-pri\"><p>First response by priority</p><ul><li class=\"lg-p lg-p1\"><span class=\"lg-pk\">P1</span><b>Critical</b><strong>1 hour</strong><em>Around the clock</em></li><li class=\"lg-p lg-p2\"><span class=\"lg-pk\">P2</span><b>High</b><strong>4 business hours</strong><em>Major degradation</em></li><li class=\"lg-p lg-p3\"><span class=\"lg-pk\">P3</span><b>Normal</b><strong>1 business day</strong><em>Minor issue or question</em></li><li class=\"lg-p lg-p4\"><span class=\"lg-pk\">P4</span><b>Low</b><strong>3 business days</strong><em>Improvement or request</em></li></ul></div></div>\n      <section class=\"lg-s\" id=\"scope\"><h2><span class=\"lg-n\">1</span>Scope</h2><p>This SLA applies to production platforms covered by an active managed-services or support agreement with NX Solutions. It does not apply to free trials, pre-production environments, or one-off project deliverables without a support contract.</p></section><section class=\"lg-s\" id=\"defs\"><h2><span class=\"lg-n\">2</span>Definitions</h2><ul>\n        <li><strong>Availability</strong>, the percentage of time the production service is reachable and operational in a calendar month, excluding Excluded Events.</li>\n        <li><strong>Incident</strong>, an unplanned interruption or degradation of the service.</li>\n        <li><strong>Response time</strong>, the time from a valid ticket being logged to our first qualified human response.</li>\n      </ul></section><section class=\"lg-s\" id=\"availability\"><h2><span class=\"lg-n\">3</span>Availability target</h2><p>NX Solutions targets <strong>99.9% monthly availability</strong> for covered production services, measured at the application edge. Architecture is designed for resilience, automatic scaling and edge caching to sustain peak load.</p></section><section class=\"lg-s\" id=\"support\"><h2><span class=\"lg-n\">4</span>Support &amp; response targets</h2><ul>\n        <li><strong>P1, Critical</strong> (service down / major impact): response within <strong>1 hour</strong>, 24/7.</li>\n        <li><strong>P2, High</strong> (significant degradation): response within <strong>4 business hours</strong>.</li>\n        <li><strong>P3, Normal</strong> (minor issue / question): response within <strong>1 business day</strong>.</li>\n        <li><strong>P4, Low</strong> (enhancement / request): response within <strong>3 business days</strong>.</li>\n      </ul>\n      <p>Business hours are Sunday to Thursday, 9:00, 18:00 AST. Response targets refer to first response, not final resolution; resolution times vary with complexity.</p></section><section class=\"lg-s\" id=\"maintenance\"><h2><span class=\"lg-n\">5</span>Planned maintenance</h2><p>Routine maintenance is scheduled during low-traffic windows with reasonable advance notice. Planned maintenance within announced windows does not count against availability.</p></section><section class=\"lg-s\" id=\"exclusions\"><h2><span class=\"lg-n\">6</span>Excluded events</h2><p>Availability targets exclude downtime caused by: factors outside our reasonable control (force majeure, internet or upstream provider failures); customer-side changes, misuse or third-party integrations; suspension for non-payment or security reasons; and announced maintenance.</p></section><section class=\"lg-s\" id=\"credits\"><h2><span class=\"lg-n\">7</span>Service credits</h2><p>Where a covered service falls below the availability target in a month, the customer may be eligible for service credits as defined in the signed agreement. Service credits are the sole and exclusive remedy for missed availability targets.</p></section><section class=\"lg-s\" id=\"contact\"><h2><span class=\"lg-n\">8</span>Reporting &amp; contact</h2><p>Report incidents and request status via <a href=\"mailto:hello@nx.sa\">hello@nx.sa</a> or your designated support channel. We review service performance with clients on a regular cadence.</p></section>\n    </article>\n  </div>\n</section>"
+  },
+  {
+   "id": "lg-more-s",
+   "label": "Related documents",
+   "html": "<section class=\"lg-more-s\">\n  <div class=\"wrap\">\n    <h2 class=\"lg-more-h\">Related documents</h2>\n    <div class=\"lg-more\"><a class=\"lg-m\" href=\"/en/legal/privacy/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/><path d=\"m9 12 2 2 4-4\"/></svg><b>Privacy Policy</b><span>What data we collect, why, how we protect it, and your rights.</span></a><a class=\"lg-m\" href=\"/en/legal/terms/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5M10 12h6M10 16h6\"/></svg><b>Terms of Use</b><span>The rules that govern your use of nx.sa.</span></a><a class=\"lg-m\" href=\"/en/legal/refunds/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6M9 16h3\"/></svg><b>Refund Policy</b><span>When amounts fall due, and what we do instead of refunds.</span></a><a class=\"lg-m\" href=\"/affiliate/en/terms/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5M10 12h6M10 16h6\"/></svg><b>Affiliate Program Terms</b><span>The rules for marketers who join the program.</span></a></div>\n    <div class=\"lg-ask\"><div><b>A question about this document?</b><p>Write to us and we will explain what you need.</p></div><a href=\"/en/contact/\">Contact us</a></div>\n  </div>\n</section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/legal-v2.js?v=1",
+  "https://desk.zoho.sa/portal/api/feedbackwidget/13864000000213003?orgId=150001325171&displayType=iframe",
+  "/assets/js/nx-zoho.js?v=119"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/legal-v2.css?v=1"
+ ]
+}

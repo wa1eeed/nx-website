@@ -57,7 +57,9 @@ footer .logo-img{height:52px}
 .nav-links a{font-size:.88rem;font-weight:700;color:var(--ink-2);transition:.2s}
 .nav-links a:hover{color:var(--ink)}
 .nav-links a.active{color:var(--ink);font-weight:800}
-.nav-links a .ni{display:none}  /* nav-item icon: drawer only, hidden on desktop */
+.nav-links a .ni{display:none}
+/* v2 pages use wider display type: keep each nav label on one line */
+@media(min-width:861px){body.hv2 .nav-links{gap:1.4rem}body.hv2 .nav-links a{white-space:nowrap}}  /* nav-item icon: drawer only, hidden on desktop */
 .nav-cta{display:flex;align-items:center;gap:.9rem}
 .lang{font-family:'Tajawal','Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:700;color:var(--brand);background:#EEF4FB;border:1px solid #D5E4F4;border-radius:8px;padding:.45rem .8rem;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:.4rem;letter-spacing:0}
 .lang::before{content:"";width:15px;height:15px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20'/%3E%3C/svg%3E") center/contain no-repeat}

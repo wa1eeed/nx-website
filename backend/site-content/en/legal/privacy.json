@@ -1,0 +1,75 @@
+{
+ "head": {
+  "title": "Privacy Policy | NX Solutions",
+  "description": "NX Solutions privacy policy: the data we collect on nx.sa, why we use it, cookies, retention, and your rights under the Saudi Personal Data Protection Law (PDPL).",
+  "keywords": "privacy policy, personal data protection, PDPL, cookies, NX Solutions",
+  "og_title": "Privacy Policy",
+  "og_description": "NX Solutions privacy policy: the data we collect on nx.sa, why we use it, cookies, retention, and your rights under the Saudi Personal Data Protection Law (PDPL).",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "Privacy Policy | NX Solutions",
+  "twitter_description": "NX Solutions privacy policy: the data we collect on nx.sa, why we use it, cookies, retention, and your rights under the Saudi Personal Data Protection Law (PDPL).",
+  "robots": "index,follow",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Privacy Policy",
+    "description": "NX Solutions privacy policy: the data we collect on nx.sa, why we use it, cookies, retention, and your rights under the Saudi Personal Data Protection Law (PDPL).",
+    "url": "https://nx.sa/en/legal/privacy/",
+    "inLanguage": "en",
+    "dateModified": "2026-12-13",
+    "publisher": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Privacy Policy",
+      "item": "https://nx.sa/en/legal/privacy/"
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-legal hv2 lg2 lg-page-privacy",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "lg-hero",
+   "label": "Privacy Policy",
+   "html": "<header class=\"lg-hero lg-h-privacy\">\n  <span class=\"lg-grid-bg\" aria-hidden=\"true\"></span>\n  <div class=\"wrap lg-hero-in\">\n    <div class=\"lg-hero-t\">\n      <nav class=\"lg-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">Privacy Policy</span></nav>\n      <span class=\"lg-kicker\">Policies and compliance</span>\n      <h1>Privacy Policy</h1>\n      <p class=\"lg-lede\">This policy explains how NX Solutions collects, uses, shares and protects personal data when you visit nx.sa or engage our services. We follow the Saudi Personal Data Protection Law (PDPL) and align with international standards such as the EU GDPR.</p>\n      <div class=\"lg-meta\"><span><b>Last updated:</b> <time datetime=\"2026-12-13\">13 December 2026</time></span><span>4 min read</span><button type=\"button\" class=\"lg-print\" data-lg-print>Print</button></div>\n    </div>\n    <div class=\"lg-art\" aria-hidden=\"true\"><span class=\"lg-ring r1\"></span><span class=\"lg-ring r2\"></span><span class=\"lg-ring r3\"></span><svg class=\"lg-art-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/><path d=\"m9 12 2 2 4-4\"/></svg></div>\n  </div>\n</header>"
+  },
+  {
+   "id": "lg-body",
+   "label": "1 Who we are",
+   "html": "<section class=\"lg-body\">\n  <div class=\"wrap lg-grid\">\n    <aside class=\"lg-rail\"><div class=\"lg-rail-in\"><p class=\"lg-rail-h\">Contents</p><ol class=\"lg-toc\"><li><a href=\"#who\"><span>1</span>Who we are</a></li><li><a href=\"#data\"><span>2</span>Data we collect</a></li><li><a href=\"#use\"><span>3</span>How we use your data &amp; legal basis</a></li><li><a href=\"#cookies\"><span>4</span>Cookies &amp; analytics</a></li><li><a href=\"#share\"><span>5</span>How we share data</a></li><li><a href=\"#transfers\"><span>6</span>International transfers</a></li><li><a href=\"#retention\"><span>7</span>Data retention</a></li><li><a href=\"#rights\"><span>8</span>Your rights</a></li><li><a href=\"#security\"><span>9</span>Security</a></li><li><a href=\"#contact\"><span>10</span>Contact</a></li></ol><div class=\"lg-prog\" aria-hidden=\"true\"><i data-lg-prog></i></div></div></aside>\n    <article class=\"lg-doc\">\n      <div class=\"lg-sum\"><p class=\"lg-sum-h\">In short</p><ul><li>We collect what you send us in forms, and technical data about your visit.</li><li>We use your data to reply, deliver our services, and run and secure the site.</li><li>We never sell your personal data.</li><li>You can access, correct and request deletion of your data, and withdraw consent.</li></ul><p class=\"lg-sum-n\">This summary is for convenience; the full text below is what applies.</p></div>\n      <div class=\"lg-ctl\" data-lg-privacy><div><b>Control your cookies</b><p>Change your consent for analytics and ads, or turn off our visit cookie.</p></div><div class=\"lg-ctl-a\"><button type=\"button\" data-lg-consent>Change cookie choice</button><button type=\"button\" data-lg-optout>Stop tracking my visits</button></div><p class=\"lg-ctl-msg\" data-lg-msg role=\"status\" hidden data-done-optout=\"We stopped tracking your visits on this browser.\" data-done-consent=\"Your choice was cleared, and the cookie banner will show again.\"></p></div>\n      <section class=\"lg-s\" id=\"who\"><h2><span class=\"lg-n\">1</span>Who we are</h2><p><strong>NX Solutions</strong> (\"NX\", \"we\", \"us\") is a licensed Saudi limited liability company (CR 7053481185), Riyadh, Kingdom of Saudi Arabia. For the purposes of the PDPL we act as the <strong>data controller</strong> for personal data processed through this website, and as a <strong>processor</strong> for data we handle on behalf of clients under a separate agreement.</p></section><section class=\"lg-s\" id=\"data\"><h2><span class=\"lg-n\">2</span>Data we collect</h2><ul>\n        <li><strong>Information you provide:</strong> name, email, phone, company, role, sector, and any details you submit through our \"Start a project\" form, contact form, or chat.</li>\n        <li><strong>Technical data:</strong> IP address, device and browser type, pages viewed, referrer, and approximate location, collected automatically.</li>\n        <li><strong>Interaction data:</strong> heatmaps, session recordings and chat transcripts gathered by our analytics and support tools to improve the site and respond to enquiries.</li>\n      </ul>\n      <p>We do not intentionally collect sensitive personal data through the website. Please do not submit such data in free-text fields.</p></section><section class=\"lg-s\" id=\"use\"><h2><span class=\"lg-n\">3</span>How we use your data &amp; legal basis</h2><ul>\n        <li>To respond to enquiries and provide proposals and services (<strong>performance of a contract / steps prior to a contract</strong>).</li>\n        <li>To operate, secure and improve the website (<strong>legitimate interests</strong>).</li>\n        <li>To send service communications you request (<strong>consent</strong>, withdrawable at any time).</li>\n        <li>To comply with legal, tax and regulatory obligations (<strong>legal obligation</strong>).</li>\n      </ul></section><section class=\"lg-s\" id=\"cookies\"><h2><span class=\"lg-n\">4</span>Cookies &amp; analytics</h2><p>We use cookies and similar technologies as follows:</p>\n      <ul>\n        <li><strong>Essential:</strong> <code>nx_consent</code> keeps your choice from the cookie banner for 180 days, and <code>nx_track</code> keeps your request to stop visit tracking if you make it.</li>\n        <li><strong>Our visit cookie:</strong> <code>nx_vid</code> is a random identifier (180 days by default) that links your request to the visit it came from, and credits referrals in our affiliate program to the right marketer. It is not shared with any advertiser.</li>\n        <li><strong>Analytics:</strong> Google tools (Google Analytics and Google Tag Manager) run in consent mode and store nothing before you accept.</li>\n        <li><strong>Advertising:</strong> ad platform pixels (such as Meta, TikTok, Snapchat, X and LinkedIn) load only after you accept, and a Global Privacy Control signal from your browser counts as a decline.</li>\n        <li><strong>Zoho tools:</strong> <strong>Zoho SalesIQ</strong> (live chat) and <strong>Zoho PageSense</strong> (usage analytics) may set their own cookies.</li>\n      </ul>\n      <p>You can change your choice or stop visit tracking with the controls on this page, or in your browser settings. Disabling some cookies may affect parts of the site.</p></section><section class=\"lg-s\" id=\"share\"><h2><span class=\"lg-n\">5</span>How we share data</h2><p>We share personal data only with: (a) trusted service providers who process it on our behalf under appropriate safeguards (e.g. Zoho for CRM, support and analytics); (b) professional advisers; and (c) authorities where required by law. <strong>We never sell your personal data.</strong></p></section><section class=\"lg-s\" id=\"transfers\"><h2><span class=\"lg-n\">6</span>International transfers</h2><p>Some providers may process data outside the Kingdom of Saudi Arabia. Where they do, we rely on transfer mechanisms and safeguards required by the PDPL and its regulations to ensure an adequate level of protection.</p></section><section class=\"lg-s\" id=\"retention\"><h2><span class=\"lg-n\">7</span>Data retention</h2><p>We keep personal data only as long as necessary for the purposes above, to meet legal and accounting obligations, or to resolve disputes. When no longer needed, data is securely deleted or anonymised.</p></section><section class=\"lg-s\" id=\"rights\"><h2><span class=\"lg-n\">8</span>Your rights</h2><p>Subject to the PDPL, you have the right to: be informed about processing; access your data; request correction; request deletion; and withdraw consent. To exercise any right, contact us using the details below. You also have the right to lodge a complaint with the competent Saudi authority (SDAIA).</p></section><section class=\"lg-s\" id=\"security\"><h2><span class=\"lg-n\">9</span>Security</h2><p>We apply administrative, technical and physical safeguards appropriate to the risk, including encryption in transit, access controls and least-privilege principles. No method of transmission over the internet is fully secure, and we cannot guarantee absolute security.</p>\n\n      <h3>Children</h3>\n      <p>The website is intended for businesses and is not directed at children under 18. We do not knowingly collect their data.</p>\n\n      <h3>Changes to this policy</h3>\n      <p>We may update this policy from time to time. The \"last updated\" date reflects the latest revision; material changes will be highlighted on this page.</p></section><section class=\"lg-s\" id=\"contact\"><h2><span class=\"lg-n\">10</span>Contact</h2><p>For privacy enquiries or to exercise your rights, email <a href=\"mailto:hello@nx.sa\">hello@nx.sa</a>, NX Solutions, Riyadh, Kingdom of Saudi Arabia.</p></section>\n    </article>\n  </div>\n</section>"
+  },
+  {
+   "id": "lg-more-s",
+   "label": "Related documents",
+   "html": "<section class=\"lg-more-s\">\n  <div class=\"wrap\">\n    <h2 class=\"lg-more-h\">Related documents</h2>\n    <div class=\"lg-more\"><a class=\"lg-m\" href=\"/en/legal/terms/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5M10 12h6M10 16h6\"/></svg><b>Terms of Use</b><span>The rules that govern your use of nx.sa.</span></a><a class=\"lg-m\" href=\"/en/legal/refunds/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6M9 16h3\"/></svg><b>Refund Policy</b><span>When amounts fall due, and what we do instead of refunds.</span></a><a class=\"lg-m\" href=\"/en/legal/sla/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 15a8 8 0 1 1 16 0\"/><path d=\"m12 15 4-5\"/><circle cx=\"12\" cy=\"15\" r=\"1.4\"/></svg><b>Service Level Agreement</b><span>Availability, support and response targets for production platforms.</span></a><a class=\"lg-m\" href=\"/affiliate/en/terms/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5M10 12h6M10 16h6\"/></svg><b>Affiliate Program Terms</b><span>The rules for marketers who join the program.</span></a></div>\n    <div class=\"lg-ask\"><div><b>A question about this document?</b><p>Write to us and we will explain what you need.</p></div><a href=\"/en/contact/\">Contact us</a></div>\n  </div>\n</section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/legal-v2.js?v=1",
+  "https://desk.zoho.sa/portal/api/feedbackwidget/13864000000213003?orgId=150001325171&displayType=iframe",
+  "/assets/js/nx-zoho.js?v=119"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/legal-v2.css?v=1"
+ ]
+}
