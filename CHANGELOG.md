@@ -15,7 +15,7 @@ are named here.
 - **Site footer redesigned** on every static page and in the Hub and blog shells (the Hub borrows it from
   the live contact page): dark band with a project call to action, contact details, columns with the
   new service names and key solutions, compliance frameworks, legal links bar and back-to-top.
-  Styles in `nx.css` (`.nxf`, cache key `v=142`); the plain `<footer>` tag is kept for the shell parser.
+  Styles in `nx.css` (`.sft`, cache key `v=142`); the plain `<footer>` tag is kept for the shell parser.
 
 ### Added (owner 6.39, "Our work" phase)
 - **Our work v2**: new design layer `assets/css/work-v2.css` + `assets/js/work-v2.js` (body class
