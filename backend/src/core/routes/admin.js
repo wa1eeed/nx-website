@@ -23,6 +23,7 @@ const AN = require('../../modules/analytics/service');
 const CP = require('../../modules/campaigns/service');
 const CU = require('../../modules/customers/service');
 const IG = require('../../modules/integrations/service');
+const SP = require('../../modules/site/service');
 const { REGISTRY, COMPONENTS } = require('../../modules/landing/components/library');
 const D = require('../../modules/landing/doc');
 const { getSetting, putSetting } = require('../settings');
@@ -259,6 +260,17 @@ router.post('/tracking/policy', A((a, r) => TR.setPolicy(a, r.body || {})));
 router.post('/tracking/parameters', A((a, r) => TR.manageParameter(a, r.body || {})));
 router.put('/tracking/settings', A((a, r) => TR.updateTrackingSettings(a, r.body || {})));
 router.get('/tracking/visitors/:id', A((a, r) => TR.visitorTrail(a, r.params.id)));
+
+// main site pages (owner 6.28)
+router.get('/site/pages', A((a, r) => SP.listPages(a, r.query)));
+router.post('/site/pages/import', A((a, r) => SP.importPage(a, r.body || {})));
+router.get('/site/pages/:id', A((a, r) => SP.getPage(a, r.params.id)));
+router.put('/site/pages/:id', A((a, r) => SP.updatePage(a, r.params.id, r.body || {})));
+router.post('/site/pages/:id/preview', A((a, r) => SP.previewPage(a, r.params.id, r.body || {})));
+router.post('/site/pages/:id/publish', A((a, r) => SP.publishPage(a, r.params.id, r.body || {})));
+router.post('/site/pages/:id/discard', A((a, r) => SP.discardDraft(a, r.params.id)));
+router.get('/site/pages/:id/revisions', A((a, r) => SP.listRevisions(a, r.params.id, r.query)));
+router.post('/site/pages/:id/restore', A((a, r) => SP.restoreRevision(a, r.params.id, r.body || {})));
 
 // forms, leads, notifications (M4)
 router.get('/forms', A((a) => FM.listForms(a)));

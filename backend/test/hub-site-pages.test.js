@@ -1,0 +1,138 @@
+'use strict';
+/* Owner 6.28 (D-22): the main site's own pages under /admin and MCP. The home page is imported
+ * from the static file with the same markup, edited as a draft, previewed, published, restored. */
+const H = require('./helpers');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+
+let pool, server, base, aiToken, editorCookie;
+async function mcp(method, params = {}) {
+  const r = await fetch(`${base}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${aiToken}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  return r.json();
+}
+async function call(name, args = {}) {
+  const res = (await mcp('tools/call', { name, arguments: args })).result;
+  return { isError: !!res.isError, data: res.structuredContent || (() => { try { return JSON.parse(res.content[0].text); } catch (_) { return res.content[0].text; } })() };
+}
+const get = (p) => fetch(base + p).then(async r => ({ status: r.status, text: await r.text(), headers: r.headers }));
+async function editor(method, p, body) {
+  const r = await fetch(base + '/api/hub' + p, { method, headers: { 'content-type': 'application/json', cookie: editorCookie }, body: body ? JSON.stringify(body) : undefined });
+  return { status: r.status, json: await r.json().catch(() => null) };
+}
+
+test.before(async () => {
+  await H.createDb();
+  const { migrate } = require('../src/db/migrate');
+  ({ pool } = require('../src/db/pool'));
+  await migrate(pool, { log: () => {} });
+  server = require('../src/app').listen(0);
+  base = `http://127.0.0.1:${server.address().port}`;
+  const users = require('../src/core/users');
+  const ai = await users.createUser({ email: 'ai@nx.test', full_name: 'AI', roles: ['ai_agent'], is_system: true });
+  aiToken = (await users.createToken({ userId: ai.id, name: 'claude' })).token;
+  await users.createUser({ email: 'editor@nx.test', full_name: 'Editor', password: 'Maple-grove-6612', roles: ['marketing_editor'] });
+  const r = await fetch(`${base}/api/hub/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'editor@nx.test', password: 'Maple-grove-6612' }) });
+  editorCookie = r.headers.get('set-cookie').split(';')[0];
+});
+test.after(async () => { server.close(); await pool.end(); await H.dropDb(); });
+
+test('the site map lists every static page by section; nothing is served by the Hub before publishing', async () => {
+  const l = await call('list_site_pages');
+  assert.equal(l.isError, false);
+  assert.deepEqual(l.data.sections.map(s => s.key), ['home', 'services', 'solutions', 'sectors', 'work', 'contact', 'legal']);
+  assert.ok(l.data.pages.length >= 80);
+  assert.equal(l.data.pages.find(p => p.path === '/ar/').status, 'not_imported');
+  assert.equal((await get('/ar/')).status, 404, 'unpublished paths fall through (nginx keeps the static file)');
+});
+
+test('the home page imports with its own markup: same sections, head fields, scripts, no inline handlers', async () => {
+  const r = await call('import_site_page', { path: '/ar/' });
+  assert.equal(r.isError, false, JSON.stringify(r.data));
+  const ids = r.data.doc.blocks.map(b => b.id);
+  assert.deepEqual(ids, ['hero', 'trust', 'services', 'why', 'sectors', 'work', 'band', 'proc', 'faq', 'contact']);
+  assert.equal(r.data.doc.body_class, 'p-home');
+  assert.match(r.data.doc.head.title, /NX Solutions/);
+  assert.ok(r.data.doc.head.jsonld.length >= 2);
+  assert.deepEqual(r.data.doc.scripts.map(s => s.split('?')[0]), ['/assets/js/nx-form.js', '/assets/js/nx-zoho.js']);
+  const html = r.data.doc.blocks.map(b => b.html).join('');
+  assert.doesNotMatch(html, /\son[a-z]+=/i);
+  assert.match(html, /data-hide-on-error/);
+  // every section of the static page is kept, word for word apart from the handler
+  const st = fs.readFileSync(path.join(__dirname, '..', '..', 'ar', 'index.html'), 'utf8');
+  for (const b of r.data.doc.blocks) assert.ok(st.replace(/\sonerror="this\.style\.display='none'"/g, ' data-hide-on-error').includes(b.html), `block ${b.id} identical`);
+  assert.equal((await call('import_site_page', { path: '/ar/' })).isError, true, 'second import needs replace:true');
+});
+
+test('drafts are validated: no scripts, handlers, frames or script URLs; edits are atomic', async () => {
+  const bad = [
+    [{ op: 'update_block', id: 'band', html: '<section><script>alert(1)</script></section>' }, /<script> is not allowed/],
+    [{ op: 'update_block', id: 'band', html: '<section><img src="x" onerror="alert(1)"></section>' }, /inline handler/],
+    [{ op: 'update_block', id: 'band', html: '<section><a href="javascript:alert(1)">x</a></section>' }, /unsafe URL/],
+    [{ op: 'update_block', id: 'band', html: '<section><a href="&#106;avascript:alert(1)">x</a></section>' }, /unsafe URL/],
+    [{ op: 'update_block', id: 'band', html: '<section><iframe src="https://e.example"></iframe></section>' }, /<iframe> is not allowed/],
+    [{ op: 'update_block', id: 'band', html: '<section><div></section>' }, /does not close|unclosed/],
+    [{ op: 'add_block', block: { id: 'x', label: 'x', html: '<div style="background:url(javascript:alert(1))"></div>' } }, /unsafe style/],
+  ];
+  for (const [op, re] of bad) {
+    const r = await call('update_site_page', { page: '/ar/', operations: [op] });
+    assert.equal(r.isError, true, JSON.stringify(op)); assert.match(JSON.stringify(r.data), re);
+  }
+  const s = await call('update_site_page', { page: '/ar/', scripts: ['https://evil.example/x.js'] });
+  assert.equal(s.isError, true);
+  const v = (await call('get_site_page', { page: '/ar/' })).data.version;
+  const ok = await call('update_site_page', { page: '/ar/', expected_version: v, head: { title: 'NX Solutions، الشريك التقني للتحول الرقمي (تجربة)' },
+    operations: [{ op: 'replace_text', id: 'faq', find: 'أسئلة تهمّك', replace: 'أسئلة يطرحها عملاؤنا' }, { op: 'move_block', id: 'band', after: 'hero' }] });
+  assert.equal(ok.isError, false, JSON.stringify(ok.data));
+  assert.equal(ok.data.version, v + 1);
+  assert.deepEqual(ok.data.doc.blocks.map(b => b.id).slice(0, 3), ['hero', 'band', 'trust']);
+  assert.match(ok.data.doc.blocks.find(b => b.id === 'faq').html, /أسئلة يطرحها عملاؤنا/);
+  const stale = await call('update_site_page', { page: '/ar/', expected_version: v, head: { keywords: 'x' } });
+  assert.equal(stale.isError, true); assert.match(JSON.stringify(stale.data), /version_conflict/);
+});
+
+test('preview is private; publishing serves the page from the Hub with the site chrome; restore and discard work', async () => {
+  const pv = await call('preview_site_page', { page: '/ar/' });
+  const html = (await get(new URL(pv.data.preview_url).pathname)).text;
+  assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+  assert.match(html, /أسئلة يطرحها عملاؤنا/);
+  assert.equal((await get('/site/_preview/not-a-token')).status, 404);
+  // a marketing editor may edit but not publish
+  const id = (await call('get_site_page', { page: '/ar/' })).data.id;
+  assert.equal((await editor('POST', `/site/pages/${id}/publish`, {})).status, 403);
+  assert.equal((await editor('GET', `/site/pages/${id}`)).status, 200);
+  const pub = await call('publish_site_page', { page: '/ar/', note: 'test' });
+  assert.equal(pub.isError, false, JSON.stringify(pub.data));
+  assert.equal(pub.data.status, 'published');
+  const live = await get('/ar/');
+  assert.equal(live.status, 200);
+  assert.equal(live.headers.get('x-nx-site-page'), 'hub');
+  assert.match(live.text, /<nav class="bar" id="bar">/);
+  assert.match(live.text, /<footer>/);
+  assert.match(live.text, /<link rel="canonical" href="https:\/\/nx\.sa\/ar\/">/);
+  assert.match(live.text, /hreflang="en" href="https:\/\/nx\.sa\/en\/"/);
+  assert.match(live.text, /<body class="p-home">/);
+  assert.match(live.text, /href="#services"/, 'home anchors stay in-page');
+  assert.doesNotMatch(live.text, /onclick=|onerror=/);
+  assert.match(live.text, /application\/ld\+json/);
+  // restore the imported version into the draft, then discard back to the live one
+  const revs = (await call('list_site_page_revisions', { page: '/ar/' })).data.revisions;
+  assert.deepEqual(revs.map(r => r.kind).slice(0, 3), ['publish', 'save', 'import']);
+  const imp = revs.find(r => r.kind === 'import');
+  const rs = await call('restore_site_page_revision', { page: '/ar/', revision_id: imp.id });
+  assert.equal(rs.isError, false); assert.equal(rs.data.status, 'changed');
+  assert.match((await get('/ar/')).text, /أسئلة يطرحها عملاؤنا/, 'live page unchanged until publish');
+  const dd = await call('discard_site_page_draft', { page: '/ar/' });
+  assert.equal(dd.data.status, 'published');
+  await assert.rejects(pool.query('DELETE FROM site_page_revisions'), /append-only/);
+  const audit = (await pool.query(`SELECT action FROM audit_logs WHERE action LIKE 'site.%' ORDER BY id`)).rows.map(r => r.action);
+  for (const a of ['site.page_import', 'site.page_update', 'site.page_publish', 'site.page_restore', 'site.page_discard_draft']) assert.ok(audit.includes(a), a);
+});
+
+test('the English home page imports too', async () => {
+  const r = await call('import_site_page', { path: '/en/' });
+  assert.equal(r.isError, false, JSON.stringify(r.data));
+  assert.equal(r.data.doc.blocks.length, 10);
+  assert.equal(r.data.lang, 'en');
+});

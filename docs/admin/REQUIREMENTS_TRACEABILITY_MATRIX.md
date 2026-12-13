@@ -41,6 +41,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-00-16 | No data deletion, production deploy, DNS change, or real money operation without authorisation | ops | all | REV | Done | Nothing merged, deployed or deleted without the owner; legacy deletion and cut-over await approval |
 | R-00-17 | Final report: features, decisions, DB, migration, admin, affiliate portal, MCP, attribution rules, payment/commission workflow, tests, security, configuration, limitations, future readiness | docs | M9 | REV | Done | docs/admin/FINAL_REPORT.md |
 | R-00-18 | Spec kept as permanent reference and referenced in CLAUDE.md | docs | M0 | REV | Done | |
+| R-00-19 | D-22: the main site's own pages under `/admin` and MCP, step by step (owner 6.28) | site | D-22 | AT-SITE-PAGES (hub-site-pages.test.js) | Partial | Home page (ar, en) importable, editable, previewable, publishable; other sections follow. Blocks are validated site markup rather than landing components (Spec §06 "no unrestricted HTML") to keep the existing design identical: scripts, handlers, frames and script URLs are refused (SITE_PAGES.md). |
 
 ## Part I — Campaign Engine
 

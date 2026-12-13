@@ -308,3 +308,4 @@ dialog .nx-grid2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin
 .qr-box img{width:220px;height:220px;image-rendering:pixelated}
 pre.codes{direction:ltr;text-align:left;font-size:1.05rem;line-height:1.9;letter-spacing:.06em;background:var(--tblr-bg-surface-secondary);padding:12px 16px;border-radius:8px;columns:2}
 .code-input{font-size:1.4rem;letter-spacing:.35em;text-align:center}
+.kpi.active{border-color:var(--nx-brand,#205295);box-shadow:0 0 0 2px rgba(32,82,149,.15)}

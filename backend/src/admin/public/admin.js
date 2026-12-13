@@ -111,7 +111,7 @@
       interested_lead: 'عميل مهتم', under_review: 'قيد المراجعة', in_progress: 'قيد التنفيذ', awaiting_payment: 'بانتظار الدفع', successful: 'ناجحة',
       cancelled: 'ملغاة', reversed: 'معكوسة', open: 'مفتوحة', won: 'رابحة',
       pending: 'معلّقة', confirmed: 'مؤكدة', failed: 'فاشلة', partially_refunded: 'مستردة جزئيا', refunded: 'مستردة', payable: 'مستحقة الصرف', paid: 'مدفوعة', adjusted: 'معدّلة',
-      verified: 'موثّقة', unverified: 'غير موثّقة' },
+      verified: 'موثّقة', unverified: 'غير موثّقة', not_imported: 'صفحة ثابتة (غير مستوردة)', changed: 'فيها تعديلات غير منشورة' },
     source: { form: 'نموذج', whatsapp: 'واتساب', phone: 'اتصال', email: 'بريد', manual: 'يدوي' },
     visibility: { public: 'عامة (تظهر في الـ Hub)', unlisted: 'غير مدرجة (بالرابط فقط)' },
     lang: { ar: 'العربية', en: 'English' },
@@ -244,7 +244,7 @@
   // Sidebar: sections in the order the business works (content → marketing → sales → partners → money).
   const NAV = [
     [null, [['#/', 'نظرة عامة', 'layout-dashboard', null]]],
-    ['المحتوى', [['#/pages', 'صفحات الهبوط', 'file-text', 'landing.read'], ['#/hub', 'واجهة الصفحات والتصنيفات', 'layout-grid', 'landing.read'],
+    ['المحتوى', [['#/site', 'صفحات الموقع', 'world', 'site.read'], ['#/pages', 'صفحات الهبوط', 'file-text', 'landing.read'], ['#/hub', 'واجهة الصفحات والتصنيفات', 'layout-grid', 'landing.read'],
       ['#/knowledge', 'قاعدة المعرفة', 'book', 'knowledge.read'], ['#/media', 'مكتبة الوسائط', 'photo', 'landing.read']]],
     ['التسويق', [['#/links', 'روابط التتبع', 'link', 'tracking.read'], ['#/campaigns', 'الحملات', 'speakerphone', 'campaigns.read'], ['#/analytics', 'التحليلات', 'chart-bar', 'analytics.read']]],
     ['المبيعات', [['#/leads', 'العملاء المحتملون', 'user-search', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
@@ -390,7 +390,7 @@
   }
 
   const ROUTES = [
-    [/^#\/?$/, viewOverview], [/^#\/account$/, viewAccount], [/^#\/pages$/, viewPages], [/^#\/pages\/(\d+)$/, viewPage], [/^#\/hub$/, viewHub],
+    [/^#\/?$/, viewOverview], [/^#\/account$/, viewAccount], [/^#\/pages$/, viewPages], [/^#\/pages\/(\d+)$/, viewPage], [/^#\/hub$/, viewHub], [/^#\/site$/, viewSite], [/^#\/site\/(\d+)$/, viewSitePage],
     [/^#\/knowledge$/, viewKnowledge], [/^#\/media$/, viewMedia], 
     [/^#\/settings(?:\/([a-z-]+))?$/, viewSettings], [/^#\/audit$/, viewAudit], [/^#\/links$/, viewLinks], [/^#\/links\/(\d+)$/, viewLink], 
     [/^#\/affiliates$/, viewAffiliates], [/^#\/affiliates\/(\d+)$/, viewAffiliate], [/^#\/referrals$/, viewReferrals], [/^#\/affiliate-program$/, viewProgram],
@@ -1437,7 +1437,7 @@
       c.updated_by ? h('p', { class: 'small muted' }, `آخر تعديل: ${c.updated_by} · ${fmtDate(c.updated_at)}`) : null));
   }
   // What Claude can do through MCP: every permission, whether the default identity has it, and its tools.
-  const PERM_AR = { 'landing.read': 'قراءة صفحات الهبوط والمعاينة وفحص الجودة', 'landing.write': 'إنشاء وتعديل مسودات صفحات الهبوط', 'landing.publish': 'نشر وجدولة وإيقاف وأرشفة الصفحات، ونشر صفحة المسوقين',
+  const PERM_AR = { 'site.read': 'قراءة صفحات الموقع ومسوداتها وسجل نسخها', 'site.write': 'استيراد صفحات الموقع وتعديل مسوداتها', 'site.publish': 'نشر صفحات الموقع', 'landing.read': 'قراءة صفحات الهبوط والمعاينة وفحص الجودة', 'landing.write': 'إنشاء وتعديل مسودات صفحات الهبوط', 'landing.publish': 'نشر وجدولة وإيقاف وأرشفة الصفحات، ونشر صفحة المسوقين',
     'hub.manage': 'صفحة /landing وتصنيفاتها والحملات المميزة', 'campaigns.read': 'قراءة الحملات', 'campaigns.write': 'إنشاء وتعديل الحملات', 'knowledge.read': 'قراءة معلومات الشركة المعتمدة',
     'knowledge.write': 'اقتراح معلومات جديدة (تنتظر اعتمادك)', 'knowledge.approve': 'اعتماد المعلومات كحقائق', 'media.write': 'تسجيل الصور والوسائط', 'tracking.read': 'قراءة روابط التتبع والإحصائيات',
     'tracking.write': 'إنشاء وتعديل روابط التتبع', 'forms.read': 'قراءة النماذج', 'forms.write': 'إنشاء وتعديل وأرشفة النماذج', 'leads.read': 'قراءة العملاء المحتملين', 'leads.write': 'تحديث العملاء المحتملين وتعيينهم وتسجيلهم',
@@ -1802,6 +1802,92 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   }
 
   // ---------- forms (M4, Spec §45) ----------
+  // ---------- main site pages (owner 6.28, D-22) ----------
+  // Every page of nx.sa by section. A page is imported once (its content becomes blocks of the
+  // site's own markup), edited as a draft (here or through MCP), previewed privately and published.
+  async function viewSite() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const sec = qs.get('section') || '';
+    const d = await api('GET', '/site/pages');
+    const main = shell('صفحات الموقع', null);
+    main.appendChild(h('p', { class: 'small muted' }, 'كل صفحات nx.sa مقسّمة حسب أقسام الموقع. الصفحة تُستورد مرة واحدة فتصبح أقساماً قابلة للتعديل بنفس تصميم الموقع، وتُعدَّل كمسودة من هنا أو عبر MCP، ثم تُعاين وتُنشر. تبقى الصفحة الثابتة الحالية هي المعروضة للزوار حتى يُوجَّه مسارها إلى المنصة.'));
+    const SIC = { home: 'home', services: 'layout-grid', solutions: 'bolt', sectors: 'building-store', work: 'award', contact: 'mail', legal: 'shield-check' };
+    main.appendChild(h('div', { class: 'kpi-grid' }, d.sections.map(x => kpi({ title: x.name, ic: SIC[x.key] || 'file-text', value: num(x.pages), href: sec === x.key ? '#/site' : `#/site?section=${x.key}`,
+      tone: sec === x.key ? 'active' : '', rows: [['مستوردة', num(x.imported)], ['منشورة', num(x.published)]] }))));
+    const rows = d.pages.filter(p => !sec || p.section === sec);
+    const name = Object.fromEntries(d.sections.map(x => [x.key, x.name]));
+    const importBtn = (p) => h('button', { class: 'btn sm', type: 'button', onclick: async (e) => {
+      e.target.disabled = true;
+      const r = await act(() => api('POST', '/site/pages/import', { path: p.path }), 'استُوردت الصفحة كمسودة');
+      if (r) location.hash = `#/site/${r.id}`; else e.target.disabled = false;
+    } }, 'استيراد');
+    main.appendChild(h('table', null, h('thead', null, h('tr', null, ['الصفحة', 'المسار', 'القسم', 'اللغة', 'الحالة', 'آخر تعديل', ''].map(t => h('th', null, t)))),
+      h('tbody', null, rows.map(p => h('tr', null,
+        h('td', null, p.id ? h('a', { href: `#/site/${p.id}` }, p.name) : p.name),
+        h('td', { class: 'mono ltr' }, h('a', { href: p.url, target: '_blank', rel: 'noopener' }, p.path)),
+        h('td', null, name[p.section] || p.section), h('td', null, T.lang[p.lang] || p.lang), h('td', null, badge(p.status)),
+        h('td', { class: 'small' }, p.updated_at ? fmtDate(p.updated_at) : '—'),
+        h('td', null, p.id ? h('a', { class: 'btn sm', href: `#/site/${p.id}` }, 'فتح') : (can('site.write') ? importBtn(p) : null)))))));
+  }
+  async function viewSitePage(id) {
+    const p = await api('GET', `/site/pages/${id}`);
+    const out = h('div');
+    const doc = p.doc;
+    const state = { head: clone(doc.head), blocks: {} };
+    const initial = JSON.stringify(state.head);
+    dirtyCheck = () => JSON.stringify(state.head) !== initial || Object.keys(state.blocks).length > 0;
+    const reload = () => { dirtyCheck = null; viewSitePage(id); };
+    const preview = async () => { const r = await act(() => api('POST', `/site/pages/${id}/preview`, {}), null, out); if (r) window.open(r.preview_url, '_blank', 'noopener'); };
+    const main = shell(`صفحة الموقع: ${p.name}`, [
+      h('button', { class: 'btn', type: 'button', onclick: preview }, icon('eye'), 'معاينة المسودة'),
+      h('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener' }, icon('external-link'), 'الصفحة الحالية'),
+      can('site.publish') && p.status !== 'published' ? h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+        if (dirtyCheck && dirtyCheck()) { toast('احفظ التعديلات أولاً', true); return; }
+        if (confirm('نشر المسودة كنسخة حية لهذه الصفحة؟') && await act(() => api('POST', `/site/pages/${id}/publish`, {}), 'نُشرت الصفحة', out)) reload();
+      } }, 'نشر') : null]);
+    main.append(out, h('p', { class: 'small muted' }, h('span', { class: 'ltr mono' }, p.path), ' · ', badge(p.status), ` · الإصدار ${p.version}`,
+      p.live_version ? ` · المنشور ${p.live_version} (${fmtDate(p.published_at)})` : '', ` · آخر تعديل ${fmtDate(p.updated_at)} ${p.updated_by ? '· ' + p.updated_by : ''}`));
+    if (p.status === 'changed' && can('site.write')) main.appendChild(h('p', { class: 'msg info' }, 'في المسودة تعديلات لم تُنشر بعد. ',
+      h('button', { class: 'btn sm', type: 'button', onclick: async () => { if (confirm('التراجع عن كل تعديلات المسودة والعودة للنسخة المنشورة؟') && await act(() => api('POST', `/site/pages/${id}/discard`), 'أُعيدت المسودة للنسخة المنشورة', out)) reload(); } }, 'تجاهل التعديلات')));
+    // head (SEO and sharing)
+    const HEAD = [['title', 'عنوان الصفحة (title)'], ['description', 'الوصف (meta description)', true], ['keywords', 'الكلمات المفتاحية'], ['og_title', 'عنوان المشاركة'],
+      ['og_description', 'وصف المشاركة', true], ['og_image', 'صورة المشاركة (رابط https)'], ['twitter_title', 'عنوان X'], ['twitter_description', 'وصف X', true]];
+    const headCard = h('div', { class: 'card' }, h('h2', null, 'العنوان والوصف ومحركات البحث'), HEAD.map(([k, label, long]) => {
+      const inp = h(long ? 'textarea' : 'input', { type: 'text', rows: 2, value: state.head[k] || '', oninput: () => { if (inp.value) state.head[k] = inp.value; else delete state.head[k]; } });
+      if (long) inp.value = state.head[k] || '';
+      return h('label', { class: 'f' }, h('span', null, label), inp);
+    }), h('p', { class: 'small muted' }, `بيانات منظّمة (JSON-LD): ${(state.head.jsonld || []).map(o => o['@type']).join('، ') || 'لا يوجد'}`),
+    can('site.write') ? h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+      const head = { ...state.head }; for (const k of HEAD.map(x => x[0])) if (!(k in head)) head[k] = null;
+      if (await act(() => api('PUT', `/site/pages/${id}`, { expected_version: p.version, head }), 'حُفظت المسودة', out)) reload();
+    } }, 'حفظ') : null);
+    main.appendChild(headCard);
+    // blocks
+    const blocksCard = h('div', { class: 'card' }, h('h2', null, `أقسام الصفحة (${doc.blocks.length})`),
+      h('p', { class: 'small muted' }, 'كل قسم مكتوب بتصميم الموقع نفسه (nx.css). التعديل هنا للفريق التقني، والأسهل أن تطلب التعديل من Claude عبر MCP. لا تُقبل السكربتات ولا الأحداث المضمّنة (onclick) ولا الإطارات.'),
+      doc.blocks.map((b, i) => {
+        const ta = h('textarea', { class: 'ltr mono', rows: 14, oninput: () => { state.blocks[b.id] = ta.value; } }); ta.value = b.html;
+        const body = h('div', { class: 'd-none' }, ta, can('site.write') ? h('div', { class: 'row' },
+          h('button', { class: 'btn primary sm', type: 'button', onclick: async () => {
+            if (await act(() => api('PUT', `/site/pages/${id}`, { expected_version: p.version, operations: [{ op: 'update_block', id: b.id, html: ta.value }] }), 'حُفظ القسم', out)) reload();
+          } }, 'حفظ القسم'),
+          i > 0 ? h('button', { class: 'btn sm', type: 'button', onclick: async () => { if (await act(() => api('PUT', `/site/pages/${id}`, { expected_version: p.version, operations: [{ op: 'move_block', id: b.id, before: doc.blocks[i - 1].id }] }), 'نُقل القسم', out)) reload(); } }, 'لأعلى') : null,
+          i < doc.blocks.length - 1 ? h('button', { class: 'btn sm', type: 'button', onclick: async () => { if (await act(() => api('PUT', `/site/pages/${id}`, { expected_version: p.version, operations: [{ op: 'move_block', id: b.id, after: doc.blocks[i + 1].id }] }), 'نُقل القسم', out)) reload(); } }, 'لأسفل') : null,
+          h('button', { class: 'btn danger sm', type: 'button', onclick: async () => { if (confirm(`حذف القسم «${b.label}» من المسودة؟`) && await act(() => api('PUT', `/site/pages/${id}`, { expected_version: p.version, operations: [{ op: 'remove_block', id: b.id }] }), 'حُذف القسم من المسودة', out)) reload(); } }, 'حذف')) : null);
+        return h('div', { class: 'row rule' }, h('span', { class: 'badge' }, String(i + 1)), h('b', null, b.label), h('span', { class: 'small muted mono ltr' }, b.id),
+          h('span', { class: 'spacer' }), h('button', { class: 'btn sm', type: 'button', onclick: () => body.classList.toggle('d-none') }, 'عرض الكود'), body);
+      }));
+    main.appendChild(blocksCard);
+    // revisions
+    const revs = await api('GET', `/site/pages/${id}/revisions`);
+    const KIND = { import: 'استيراد', save: 'حفظ', publish: 'نشر', restore: 'استعادة' };
+    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'سجل النسخ'), h('table', null, h('thead', null, h('tr', null, ['الإصدار', 'النوع', 'بواسطة', 'ملاحظة', 'التاريخ', ''].map(t => h('th', null, t)))),
+      h('tbody', null, revs.revisions.map(r => h('tr', null, h('td', null, String(r.version)), h('td', null, KIND[r.kind] || r.kind), h('td', { class: 'small' }, r.actor || '—'), h('td', { class: 'small' }, r.note || ''),
+        h('td', { class: 'small' }, fmtDate(r.created_at)),
+        h('td', null, can('site.write') && r.version !== p.version ? h('button', { class: 'btn sm', type: 'button', onclick: async () => { if (confirm(`استعادة الإصدار ${r.version} إلى المسودة؟`) && await act(() => api('POST', `/site/pages/${id}/restore`, { revision_id: r.id }), 'استُعيد الإصدار إلى المسودة', out)) reload(); } }, 'استعادة') : null)))))));
+  }
+
   async function viewForms() {
     dirtyCheck = null;
     const list = await api('GET', '/forms');

@@ -17,6 +17,7 @@ const CU = require('../modules/customers/service');
 const IG = require('../modules/integrations/service');
 const SITESET = require('../core/site-settings');
 const AFPAGE = require('../modules/affiliates/page');
+const SP = require('../modules/site/service');
 const { REGISTRY, COMPONENTS } = require('../modules/landing/components/library');
 const { DESIGN, STRATEGY, SEO, SOCIAL, SECTION, PAGE_TYPES, CARD } = require('../modules/landing/doc');
 const { requirePerm } = require('../core/actor');
@@ -263,6 +264,32 @@ tool('get_customer', 'customers.read', 'One customer with opportunities, leads a
 
 // ---------------- Affiliate page & program (owner decision D-23) ----------------
 // /affiliate is edited as a draft, previewed on a private link and published, like a landing page.
+// ---------------- Main site pages (owner 6.28, D-22) ----------------
+const SPAGE = { type: ['string', 'integer'], description: 'Site page id or path, e.g. /ar/ or /en/services/grow/.' };
+const BLOCK_OPS = 'operations: update_block {id, html?, label?, new_id?}, replace_text {id, find, replace, all?} (exact text inside one block: the cheapest edit), add_block {block:{id,label,html}, after|before|position}, remove_block {id}, move_block {id, after|before|position}, reorder_blocks {order:[ids]}';
+tool('list_site_pages', 'site.read', 'Every page of the main site (home, services, solutions, sectors, work, contact, legal), grouped by section, with its status: not_imported (still the static file), draft, published, changed (draft differs from live).',
+  obj({ section: { type: 'string', enum: ['home', 'services', 'solutions', 'sectors', 'work', 'contact', 'legal'] }, lang: { type: 'string', enum: ['ar', 'en'] } }), (a, x) => SP.listPages(a, x));
+tool('get_site_page', 'site.read', 'A site page with its draft document: head (title, description, og, twitter, jsonld), body_class, nav_active, blocks [{id, label, html}] in order, and scripts. Read it before editing.',
+  obj({ page: SPAGE }, ['page']), (a, x) => SP.getPage(a, x.page));
+tool('import_site_page', 'site.write', 'Bring a static page of the site under the Hub as a DRAFT: its head becomes fields and its content becomes blocks of the site\'s own markup, so the design stays identical. replace:true re-imports over an existing draft.',
+  obj({ path: { type: 'string', description: 'e.g. /ar/ or /en/solutions/commerce/' }, replace: { type: 'boolean' }, note: { type: 'string' } }, ['path']), (a, x) => SP.importPage(a, x));
+tool('update_site_page', 'site.write', `Edit a site page DRAFT in one atomic call. head is merged (null removes a field); ${BLOCK_OPS}. Blocks are the site's own HTML with its classes (nx.css): keep the existing structure and classes, no scripts, inline handlers (onclick...), iframes or style tags; images that should hide when missing use data-hide-on-error. Never invent numbers, clients or claims. Creates a revision.`,
+  obj({ page: SPAGE, expected_version: { type: 'integer' }, name: { type: 'string' },
+    head: { type: 'object', description: 'title, description, keywords, og_title, og_description, og_image, twitter_title, twitter_description, robots, jsonld (list of schema.org objects).' },
+    body_class: { type: 'string' }, nav_active: { type: ['string', 'null'] }, scripts: { type: 'array', items: { type: 'string' }, description: 'Extra scripts after nx.js: /assets/js/*.js only (and the Zoho Desk widget).' },
+    operations: { type: 'array', items: { type: 'object' } }, note: { type: 'string' } }, ['page']),
+  (a, x) => SP.updatePage(a, x.page, x));
+tool('preview_site_page', 'site.read', 'Private, noindex preview link of the current draft (default 7 days), next to the live URL for comparison.',
+  obj({ page: SPAGE, hours: { type: 'integer', minimum: 1, maximum: 720 } }, ['page']), (a, x) => SP.previewPage(a, x.page, x));
+tool('publish_site_page', 'site.publish', 'Publish the draft: it becomes the live version of the page. Only when the owner asked for it. Visitors get it once the path is routed to the Hub in nginx; until then the static file stays live.',
+  obj({ page: SPAGE, note: { type: 'string' } }, ['page']), (a, x) => SP.publishPage(a, x.page, x));
+tool('list_site_page_revisions', 'site.read', 'Saved versions of a site page (import, save, publish, restore), newest first.',
+  obj({ page: SPAGE, limit: { type: 'integer', minimum: 1, maximum: 200 } }, ['page']), (a, x) => SP.listRevisions(a, x.page, x));
+tool('restore_site_page_revision', 'site.write', 'Copy an earlier revision back into the draft (then publish_site_page to put it live).',
+  obj({ page: SPAGE, revision_id: { type: 'integer' }, note: { type: 'string' } }, ['page', 'revision_id']), (a, x) => SP.restoreRevision(a, x.page, x));
+tool('discard_site_page_draft', 'site.write', 'Throw away draft changes: the draft goes back to the live version.',
+  obj({ page: SPAGE }, ['page']), (a, x) => SP.discardDraft(a, x.page));
+
 tool('get_affiliate_page', 'affiliates.read', 'The /affiliate page: live content, the current draft (if any), the default text of every built-in section, section ids and the section types you may add. Read it before editing.',
   obj({}), (a) => AF.getAffiliatePage(a));
 tool('update_affiliate_page', 'settings.manage', `Edit the /affiliate page DRAFT in one call (Arabic "ar" and/or English "en"). Per language you may set: seo_title, seo_description, og_image, hero_headline, hero_subheadline ({days} = attribution window), commission_text and payout_text (approved wording only, never invented rates), extra_faq, sections (text overrides per built-in section: ${AFPAGE.BUILTIN.join(', ')}), hidden (built-in sections to hide), order (section ids in display order) and custom_sections (extra sections from the landing component library: ${AFPAGE.CUSTOM_TYPES.join(', ')}). Keys you pass replace the stored ones, keys you omit are kept, null removes a key. Referral rule cards come from live configuration and cannot be rewritten. Then preview_affiliate_page and publish_affiliate_page.`,

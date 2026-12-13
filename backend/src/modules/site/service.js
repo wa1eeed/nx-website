@@ -1,0 +1,290 @@
+'use strict';
+/* Site pages (owner 6.28, roadmap D-22): the main site's own pages under /admin and MCP.
+ * Import a static page → edit its draft → private preview → publish. Every saved version is kept
+ * (site_page_revisions, append-only); restore copies an old version back into the draft.
+ * Permissions: site.read, site.write (import, edit, restore into the draft), site.publish. */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { query, tx } = require('../../db/pool');
+const { requirePerm, sha256 } = require('../../core/actor');
+const { audit } = require('../../core/audit');
+const { HttpError } = require('../../lib/http');
+const siteShell = require('../../core/site-shell');
+const D = require('./doc');
+const { CATALOG, SECTIONS, sectionOf } = require('./catalog');
+
+const fail = (status, msg, code) => { throw new HttpError(status, msg, code); };
+const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
+const PATH_RE = /^\/(ar|en)\/([a-z0-9-]+\/)*$/;
+const clone = (o) => JSON.parse(JSON.stringify(o));
+let gen = 1;
+const cache = new Map();
+
+function normPath(p) {
+  let s = String(p || '').trim();
+  try { if (/^https?:/.test(s)) s = new URL(s).pathname; } catch (_) { /* keep */ }
+  if (!s.startsWith('/')) s = '/' + s;
+  if (!s.endsWith('/')) s += '/';
+  return s.toLowerCase();
+}
+const otherLang = (p) => p.replace(/^\/(ar|en)\//, (_, l) => `/${l === 'ar' ? 'en' : 'ar'}/`);
+const inCatalog = (p) => CATALOG.find(c => c.path === p);
+
+function statusOf(r) {
+  if (!r) return 'not_imported';
+  if (r.live_version == null) return 'draft';
+  return r.version > r.live_version ? 'changed' : 'published';
+}
+function present(r, { withDoc = false } = {}) {
+  const out = { id: Number(r.id), path: r.path, lang: r.lang, section: r.section_key, name: r.name, status: statusOf(r),
+    version: r.version, live_version: r.live_version, published_at: r.published_at, published_by: r.published_by,
+    updated_at: r.updated_at, updated_by: r.updated_by, url: `${siteUrl()}${r.path}` };
+  if (withDoc) {
+    out.doc = r.doc;
+    out.blocks = (r.doc.blocks || []).map(b => ({ id: b.id, label: b.label, bytes: Buffer.byteLength(b.html) }));
+  }
+  return out;
+}
+async function findPage(db, ref, { lock = false } = {}) {
+  const byId = /^\d+$/.test(String(ref));
+  const { rows } = await db.query(`SELECT * FROM site_pages WHERE ${byId ? 'id=$1' : 'path=$1'}${lock ? ' FOR UPDATE' : ''}`, [byId ? Number(ref) : normPath(ref)]);
+  if (!rows[0]) fail(404, `no imported site page ${ref}; list_site_pages shows every page and import_site_page brings one in`, 'not_found');
+  return rows[0];
+}
+async function revision(db, page, kind, doc, actor, note) {
+  await db.query('INSERT INTO site_page_revisions(page_id, version, kind, doc, note, actor) VALUES ($1,$2,$3,$4,$5,$6)',
+    [page.id, page.version, kind, JSON.stringify(doc), note || null, actor.label || actor.id || null]);
+}
+
+/** Every page of the site by section, imported or not. */
+async function listPages(actor, { section, lang } = {}) {
+  requirePerm(actor, 'site.read');
+  const { rows } = await query('SELECT id, path, lang, section_key, name, version, live_version, published_at, published_by, updated_at, updated_by FROM site_pages');
+  const byPath = new Map(rows.map(r => [r.path, r]));
+  const sections = (await query('SELECT * FROM site_sections ORDER BY position')).rows;
+  const extra = rows.filter(r => !inCatalog(r.path)).map(r => ({ path: r.path, section: r.section_key, name: r.name }));
+  const all = [...CATALOG, ...extra].filter(c => (!section || c.section === section) && (!lang || c.path.startsWith(`/${lang}/`)));
+  const pages = all.map(c => { const r = byPath.get(c.path); return r ? present(r) : { path: c.path, lang: c.path.slice(1, 3), section: c.section, name: c.name, status: 'not_imported', url: `${siteUrl()}${c.path}` }; });
+  const count = (k, s) => pages.filter(p => p.section === k && (!s || p.status === s)).length;
+  return {
+    sections: sections.filter(s => !section || s.key === section).map(s => ({ key: s.key, name: s.name_ar, name_en: s.name_en,
+      pages: count(s.key), imported: count(s.key) - count(s.key, 'not_imported'), published: count(s.key, 'published') + count(s.key, 'changed') })),
+    pages,
+    note: 'A page is served by the Hub only once published AND its path is routed to the Hub in nginx (docs/admin/SITE_PAGES.md). Until then the static page stays live.',
+  };
+}
+
+async function getPage(actor, ref) {
+  requirePerm(actor, 'site.read');
+  const r = await findPage({ query }, ref);
+  const out = present(r, { withDoc: true });
+  out.has_draft_changes = statusOf(r) === 'changed';
+  out.translation = inCatalog(otherLang(r.path)) ? otherLang(r.path) : null;
+  return out;
+}
+
+async function staticHtml(p) {
+  const local = path.join(__dirname, '..', '..', '..', '..', p, 'index.html');
+  if (fs.existsSync(local)) return fs.readFileSync(local, 'utf8');
+  const res = await fetch(`${siteUrl()}${p}`, { signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'NX-Hub/1.0 (site import)', accept: 'text/html' } });
+  if (!res.ok) fail(502, `could not read ${p} from the live site (HTTP ${res.status})`, 'upstream');
+  return res.text();
+}
+
+/** Bring a static page of the site under the Hub as a draft (replace: re-import over the draft). */
+async function importPage(actor, { path: p, replace = false, note } = {}) {
+  requirePerm(actor, 'site.write');
+  const pth = normPath(p);
+  if (!PATH_RE.test(pth)) fail(400, 'path must look like /ar/ or /en/services/grow/', 'bad_request');
+  const section = (inCatalog(pth) || {}).section || sectionOf(pth);
+  if (!section) fail(400, `unknown site section for ${pth}; sections: ${SECTIONS.join(', ')}`, 'bad_request');
+  let doc;
+  try { doc = D.fromStatic(await staticHtml(pth)); } catch (e) { if (e instanceof HttpError) throw e; fail(422, e.message, 'unprocessable'); }
+  if (!doc.nav_active) doc.nav_active = null;
+  const name = (inCatalog(pth) || {}).name || doc.head.title.slice(0, 90);
+  return tx(async (db) => {
+    const { rows } = await db.query('SELECT * FROM site_pages WHERE path=$1 FOR UPDATE', [pth]);
+    let page;
+    if (rows[0]) {
+      if (!replace) fail(409, `${pth} is already imported (id ${rows[0].id}); pass replace:true to re-import the static page over the draft`, 'conflict');
+      page = (await db.query('UPDATE site_pages SET doc=$2, version=version+1, updated_at=now(), updated_by=$3 WHERE id=$1 RETURNING *', [rows[0].id, JSON.stringify(doc), actor.label])).rows[0];
+    } else {
+      page = (await db.query('INSERT INTO site_pages(path, lang, section_key, name, doc, updated_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *',
+        [pth, pth.slice(1, 3), section, name, JSON.stringify(doc), actor.label])).rows[0];
+    }
+    await revision(db, page, 'import', doc, actor, note || 'imported from the static site');
+    await audit(db, actor, 'site.page_import', { entityType: 'site_page', entityId: String(page.id), after: { path: pth, version: page.version, blocks: doc.blocks.length } });
+    return { ...present(page, { withDoc: true }), next: 'preview_site_page to compare it with the live page, update_site_page to edit, publish_site_page when approved' };
+  });
+}
+
+function where(blocks, o) {
+  if (o.after != null) { const i = blocks.findIndex(b => b.id === o.after); if (i < 0) fail(400, `no block ${o.after}`, 'bad_request'); return i + 1; }
+  if (o.before != null) { const i = blocks.findIndex(b => b.id === o.before); if (i < 0) fail(400, `no block ${o.before}`, 'bad_request'); return i; }
+  if (o.position != null) return Math.max(0, Math.min(blocks.length, Number(o.position)));
+  return blocks.length;
+}
+function applyOps(doc, ops) {
+  const blocks = doc.blocks;
+  const at = (id) => { const i = blocks.findIndex(b => b.id === id); if (i < 0) fail(400, `no block ${id}`, 'bad_request'); return i; };
+  for (const [n, o] of (ops || []).entries()) {
+    if (!o || typeof o !== 'object') fail(400, `operations[${n}] must be an object`, 'bad_request');
+    switch (o.op) {
+      case 'update_block': {
+        const b = blocks[at(o.id)];
+        if (o.html != null) b.html = String(o.html).trim();
+        if (o.label != null) b.label = String(o.label);
+        if (o.new_id != null) b.id = String(o.new_id);
+        break;
+      }
+      case 'replace_text': {
+        // exact text replacement inside one block (cheap edits without resending the whole block)
+        const b = blocks[at(o.id)];
+        const find = String(o.find || ''); if (!find) fail(400, `operations[${n}].find is required`, 'bad_request');
+        const hits = b.html.split(find).length - 1;
+        if (hits === 0) fail(400, `operations[${n}]: "${find.slice(0, 60)}" not found in block ${o.id}`, 'bad_request');
+        if (hits > 1 && !o.all) fail(400, `operations[${n}]: "${find.slice(0, 60)}" occurs ${hits} times in block ${o.id}; pass all:true or a longer text`, 'bad_request');
+        b.html = b.html.split(find).join(String(o.replace ?? ''));
+        break;
+      }
+      case 'add_block': {
+        const b = o.block || {};
+        blocks.splice(where(blocks, o), 0, { id: String(b.id || ''), label: String(b.label || ''), html: String(b.html || '').trim() });
+        break;
+      }
+      case 'remove_block': blocks.splice(at(o.id), 1); break;
+      case 'move_block': { const [b] = blocks.splice(at(o.id), 1); blocks.splice(where(blocks, o), 0, b); break; }
+      case 'reorder_blocks': {
+        const order = Array.isArray(o.order) ? o.order : [];
+        if (order.length !== blocks.length || new Set(order).size !== order.length || order.some(id => !blocks.some(b => b.id === id))) fail(400, 'reorder_blocks.order must list every block id once', 'bad_request');
+        doc.blocks = order.map(id => blocks.find(b => b.id === id));
+        return applyOps(doc, ops.slice(n + 1));
+      }
+      default: fail(400, `operations[${n}].op must be update_block, replace_text, add_block, remove_block, move_block or reorder_blocks`, 'bad_request');
+    }
+  }
+  return doc;
+}
+
+/** Edit the draft in one atomic call. */
+async function updatePage(actor, ref, { expected_version, name, head, body_class, nav_active, scripts, operations, note } = {}) {
+  requirePerm(actor, 'site.write');
+  return tx(async (db) => {
+    const r = await findPage(db, ref, { lock: true });
+    if (expected_version != null && Number(expected_version) !== r.version) fail(409, `version_conflict: the page is at version ${r.version}`, 'version_conflict');
+    let doc = clone(r.doc);
+    if (head && typeof head === 'object') {
+      doc.head = { ...doc.head };
+      for (const [k, v] of Object.entries(head)) { if (v === null) delete doc.head[k]; else doc.head[k] = v; }
+    }
+    if (body_class !== undefined) doc.body_class = body_class;
+    if (nav_active !== undefined) doc.nav_active = nav_active;
+    if (scripts !== undefined) doc.scripts = scripts;
+    if (operations) doc = applyOps(doc, operations);
+    const errs = D.validate(doc);
+    if (errs.length) fail(400, 'Invalid page: ' + errs.join('; '), 'bad_request');
+    const newName = name != null ? String(name).trim().slice(0, 120) || r.name : r.name;
+    if (JSON.stringify(doc) === JSON.stringify(r.doc) && newName === r.name) return { ...present(r), unchanged: true };
+    const page = (await db.query('UPDATE site_pages SET doc=$2, name=$3, version=version+1, updated_at=now(), updated_by=$4 WHERE id=$1 RETURNING *',
+      [r.id, JSON.stringify(doc), newName, actor.label])).rows[0];
+    await revision(db, page, 'save', doc, actor, note);
+    await audit(db, actor, 'site.page_update', { entityType: 'site_page', entityId: String(page.id), after: { version: page.version, operations: (operations || []).map(o => `${o.op}:${o.id || (o.block && o.block.id) || ''}`), head: head ? Object.keys(head) : undefined, note } });
+    return present(page, { withDoc: true });
+  });
+}
+
+async function previewPage(actor, ref, { hours = 168 } = {}) {
+  requirePerm(actor, 'site.read');
+  return tx(async (db) => {
+    const r = await findPage(db, ref);
+    const token = crypto.randomBytes(24).toString('base64url');
+    const exp = new Date(Date.now() + Math.min(Math.max(Number(hours) || 168, 1), 720) * 3600e3);
+    await db.query('DELETE FROM site_page_previews WHERE expires_at < now()');
+    await db.query('INSERT INTO site_page_previews(token_hash, page_id, expires_at, created_by) VALUES ($1,$2,$3,$4)', [sha256(token), r.id, exp, actor.label]);
+    await audit(db, actor, 'site.page_preview_link', { entityType: 'site_page', entityId: String(r.id), after: { expires_at: exp.toISOString() } });
+    return { preview_url: `${siteUrl()}/site/_preview/${token}`, live_url: `${siteUrl()}${r.path}`, version: r.version, expires_at: exp.toISOString(), note: 'Private and noindex; always shows the current draft.' };
+  });
+}
+
+async function publishPage(actor, ref, { note } = {}) {
+  requirePerm(actor, 'site.publish');
+  const out = await tx(async (db) => {
+    const r = await findPage(db, ref, { lock: true });
+    const errs = D.validate(r.doc);
+    if (errs.length) fail(400, 'Invalid page: ' + errs.join('; '), 'bad_request');
+    if (r.live_version === r.version) return { ...present(r), unchanged: true };
+    const page = (await db.query('UPDATE site_pages SET live_doc=doc, live_version=version, published_at=now(), published_by=$2 WHERE id=$1 RETURNING *', [r.id, actor.label])).rows[0];
+    await revision(db, page, 'publish', page.doc, actor, note);
+    await audit(db, actor, 'site.page_publish', { entityType: 'site_page', entityId: String(page.id), before: { live_version: r.live_version }, after: { live_version: page.live_version, note } });
+    return present(page);
+  });
+  gen++; cache.clear();
+  return out;
+}
+
+async function discardDraft(actor, ref) {
+  requirePerm(actor, 'site.write');
+  return tx(async (db) => {
+    const r = await findPage(db, ref, { lock: true });
+    if (r.live_version == null) fail(409, 'the page was never published; there is no live version to go back to (re-import it with replace:true instead)', 'conflict');
+    if (r.version === r.live_version) return { ...present(r), unchanged: true };
+    const page = (await db.query('UPDATE site_pages SET doc=live_doc, version=version+1, updated_at=now(), updated_by=$2 WHERE id=$1 RETURNING *', [r.id, actor.label])).rows[0];
+    await db.query('UPDATE site_pages SET live_version=version WHERE id=$1', [r.id]);
+    page.live_version = page.version;
+    await revision(db, page, 'restore', page.doc, actor, 'draft discarded: back to the live version');
+    await audit(db, actor, 'site.page_discard_draft', { entityType: 'site_page', entityId: String(page.id), after: { version: page.version } });
+    return present(page);
+  });
+}
+
+async function listRevisions(actor, ref, { limit = 30 } = {}) {
+  requirePerm(actor, 'site.read');
+  const r = await findPage({ query }, ref);
+  const { rows } = await query('SELECT id, version, kind, note, actor, created_at FROM site_page_revisions WHERE page_id=$1 ORDER BY id DESC LIMIT $2',
+    [r.id, Math.min(Math.max(Number(limit) || 30, 1), 200)]);
+  return { page: present(r), revisions: rows.map(x => ({ ...x, id: Number(x.id) })) };
+}
+
+/** Copy an old revision into the draft (publish it to put it live). */
+async function restoreRevision(actor, ref, { revision_id, note } = {}) {
+  requirePerm(actor, 'site.write');
+  return tx(async (db) => {
+    const r = await findPage(db, ref, { lock: true });
+    const rev = (await db.query('SELECT * FROM site_page_revisions WHERE id=$1 AND page_id=$2', [Number(revision_id), r.id])).rows[0];
+    if (!rev) fail(404, `no revision ${revision_id} for this page`, 'not_found');
+    const page = (await db.query('UPDATE site_pages SET doc=$2, version=version+1, updated_at=now(), updated_by=$3 WHERE id=$1 RETURNING *', [r.id, JSON.stringify(rev.doc), actor.label])).rows[0];
+    await revision(db, page, 'restore', rev.doc, actor, note || `restored from revision ${rev.id} (version ${rev.version})`);
+    await audit(db, actor, 'site.page_restore', { entityType: 'site_page', entityId: String(page.id), after: { from_revision: Number(rev.id), version: page.version } });
+    return { ...present(page, { withDoc: true }), next: 'publish_site_page to put the restored version live' };
+  });
+}
+
+// ---- public rendering ----
+function renderDoc(r, doc, { preview = false } = {}) {
+  const L = r.lang;
+  const other = otherLang(r.path);
+  const hasOther = !!inCatalog(other);
+  const alternates = hasOther ? [{ lang: L, href: `${siteUrl()}${r.path}` }, { lang: L === 'ar' ? 'en' : 'ar', href: `${siteUrl()}${other}` },
+    { lang: 'x-default', href: `${siteUrl()}${L === 'en' ? r.path : other}` }] : [];
+  const site = { ...siteShell.chrome(L, { switchTo: hasOther ? other : `/${L === 'ar' ? 'en' : 'ar'}/`, active: doc.nav_active || undefined, analytics: !preview }) };
+  // on the home page itself, the nav's home anchors stay in-page (#services), as on the static page
+  if (r.path === `/${L}/`) site.bodyOpen = site.bodyOpen.split(`href="/${L}/#`).join('href="#');
+  return D.render(doc, { lang: L, canonical: `${siteUrl()}${r.path}`, alternates, site, preview });
+}
+/** The published page at this path, or null (then the static site answers). */
+async function renderLive(p) {
+  const hit = cache.get(p);
+  if (hit && hit.gen === gen && Date.now() - hit.at < 60e3) return hit.html;
+  const { rows } = await query('SELECT * FROM site_pages WHERE path=$1 AND live_doc IS NOT NULL', [p]);
+  const html = rows[0] ? renderDoc(rows[0], rows[0].live_doc) : null;
+  cache.set(p, { gen, at: Date.now(), html });
+  return html;
+}
+async function renderPreview(token) {
+  const { rows } = await query(`SELECT p.* FROM site_page_previews v JOIN site_pages p ON p.id = v.page_id
+     WHERE v.token_hash=$1 AND v.expires_at > now()`, [sha256(String(token || ''))]);
+  return rows[0] ? renderDoc(rows[0], rows[0].doc, { preview: true }) : null;
+}
+
+module.exports = { listPages, getPage, importPage, updatePage, previewPage, publishPage, discardDraft, listRevisions, restoreRevision, renderLive, renderPreview, normPath, PATH_RE };

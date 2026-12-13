@@ -1,0 +1,66 @@
+# Site pages (owner 6.28, roadmap D-22)
+
+The main site's own pages (home, services, solutions, sectors, work, contact, legal) are brought
+under the control panel one by one, so they can be edited from `/admin → صفحات الموقع` and through
+MCP, without a code change or a deploy. Landing (offer) pages stay in their own module
+([CONVERSION_ENGINE.md](CONVERSION_ENGINE.md)).
+
+Code: `backend/src/modules/site/` (`catalog.js`, `doc.js`, `service.js`, `public.js`).
+Tables: `site_sections`, `site_pages`, `site_page_revisions` (append-only), `site_page_previews`
+(migration `015_site_pages.sql`).
+
+## Lifecycle
+
+| Step | What happens |
+|---|---|
+| Catalog | `catalog.js` lists every static page (88 today) with its section. `/admin` and `list_site_pages` show them all with a status: `not_imported` (still the static file), `draft`, `published`, `changed` (the draft differs from live). |
+| Import | `import_site_page {path}` reads the static page (the repository file in development, the live page in production) and turns it into a document: the head becomes fields, the content between the site header and footer becomes **blocks** of the site's own markup, one per top-level section (`hero`, `trust`, `services`, `why`, `sectors`, `work`, `band`, `proc`, `faq`, `contact` for the home page). Nothing is rewritten, so the design stays identical. |
+| Edit | `update_site_page` (or the page screen in `/admin`): head fields (title, description, keywords, Open Graph, X, JSON-LD), `body_class`, `nav_active`, scripts, and block operations `update_block`, `replace_text` (exact text inside one block: the cheapest edit), `add_block`, `remove_block`, `move_block`, `reorder_blocks`. Atomic, optimistic concurrency with `expected_version`, a revision per save. |
+| Preview | `preview_site_page` gives a private, noindex link to the current draft (`/site/_preview/<token>`, 1 to 720 hours, token stored as a hash). |
+| Publish | `publish_site_page` (permission `site.publish`) copies the draft to the live version. |
+| Serve | nginx asks the Hub first for every `/ar/...` and `/en/...` page. The Hub answers only for a **published** page; anything else returns 404 and nginx serves the static file as before. If the Hub is slow (2 s connect) or down, nginx serves the static file too. |
+| History | `list_site_page_revisions`, `restore_site_page_revision` (copies an old version into the draft; publish to put it live), `discard_site_page_draft` (back to the live version). Revisions cannot be changed or deleted. |
+
+## Rendering
+
+The Hub renders the page with the site chrome from `core/site-shell.js` (the same navigation and
+footer as every other page, refreshed from the live site), the head from the document fields,
+`nx.css`, `nx.js` and the page's allow-listed scripts. On a language home page the navigation's
+home anchors stay in-page (`#services`), as on the static page. Canonical, `hreflang` (with
+`x-default` on the English page) and JSON-LD are kept. Published pages are cached in memory for
+60 seconds and the cache is cleared on publish.
+
+## Markup rules (checked on every save)
+
+Blocks are the site's own HTML, so they are **checked, not trusted** (`doc.js → checkHtml`):
+
+- refused tags: `script`, `style`, `iframe`, `frame`, `object`, `embed`, `applet`, `base`, `meta`,
+  `link`, `noscript`, `template`, `portal`, `math`, document tags;
+- refused attributes: every inline handler (`on*`), `srcdoc`, `formaction`;
+- refused URLs: `javascript:`, `vbscript:`, `file:` and `data:` (except base64 raster images), also
+  when entity-encoded;
+- refused styles: `expression()`, `javascript:`, `behavior`, `-moz-binding`, `@import`;
+- tags must be balanced (a block cannot swallow the footer); up to 60 blocks of 120 KB.
+
+Scripts are limited to `/assets/js/*.js` and the Zoho Desk widget. The site's one inline handler
+pattern (`onerror="this.style.display='none'"` on images) is converted on import to
+`data-hide-on-error`, handled by `nx.js`.
+
+Some static pages cannot be imported yet, and the import says why: pages with an inline `<script>`
+(solutions, commerce, grow, scale, work index, fintech) need it moved to `/assets/js/` first; the
+contact pages embed an iframe; a few work pages have unbalanced markup. They are handled as each
+section is migrated.
+
+## Permissions
+
+`site.read`, `site.write` (import, edit, restore into the draft, discard), `site.publish`.
+Granted to `super_admin`, `marketing_manager` (all three), `marketing_editor` (read, write) and the
+MCP identity `ai_agent` (all three, D-23). Every action is audited (`site.page_*`).
+
+## Roadmap
+
+1. Home page (`/ar/`, `/en/`): this release.
+2. Section by section: services, solutions, sectors, work, contact, legal (move inline scripts to
+   `/assets/js/` where needed).
+3. Shared header and footer as editable site settings.
+4. A visual builder on top of the same blocks.
