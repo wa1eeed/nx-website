@@ -76,6 +76,10 @@ Importing keeps the page identical; developing it is the next step, done on the 
    and `scripts` `home-v2.js` + `service-v2.js`, with the same block set (hero, trust, answer,
    build, why, proc, after, faq, contact, rel, sticky). The first page of a section is the
    showcase; the rest follow once the owner approves it.
+   Superseded for services by owner 6.43: each service gets its own v3 layer. `services/launch` v3:
+   `service-launch.css` (body `p-svc hv2 lc`, prefix `lc-`, behaviour `nx-sim.js`), builder
+   `hub-content/services-v3/launch.py`, drafts via `services-v3/build-doc.js <repo> <slug>`. Its
+   "assemble your platform" picker is pure CSS (`:has`, CSS counters).
    Solution pages (owner 6.36) keep their own product mock-ups and add the `sol2` layer:
    `body_class` `p-work hv2 sol2`, `styles` = the page's own stylesheet(s) + `home-v2.css` +
    `solution-v2.css`, `scripts` + `home-v2.js` + `solution-v2.js`. Sections carry `data-chap`
