@@ -786,6 +786,7 @@
   }
 
   function showSuccess(form) {
+    try { document.dispatchEvent(new CustomEvent('nx:lead')); } catch (e) {}
     $('[data-track]', form).hidden = true;
     $('.nxf-progress', form).hidden = true;
     $('.nxf-success', form).hidden = false;

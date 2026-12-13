@@ -82,7 +82,7 @@ permission check and an audit record on every change.
 | الدفع الإلكتروني (Tap) | `tap`, `hub_finance` | Test and live keys (sealed), active mode, finance rules (four-eyes, VAT) | `settings.manage` |
 | قواعد العمولة | table `commission_rules` | Commission rules; no rate is ever seeded | `commissions.read` |
 | التتبع والإسناد | `hub_tracking` | Attribution window (90 days by spec), tracking parameters | `tracking.read` |
-| التكاملات والبكسلات | `hub_pixels`, table `webhook_endpoints` | Ad pixels (loaded only after consent), outbound webhooks | `integrations.manage` |
+| التكاملات والبكسلات | `hub_pixels`, table `webhook_endpoints` | Ad and analytics ids (GA4/GTM under Consent Mode, ad pixels only after consent) for /landing and published site pages; `google_verification` / `bing_verification` search ownership tokens (meta tags on site pages); outbound webhooks | `integrations.manage` |
 | المستخدمون والأدوار | tables `users`, `user_roles` | Accounts, roles, unlock, two-factor reset | `users.manage` |
 | سياسة الأمان | `security` | Require two-factor, idle timeout, lockout threshold and duration | `settings.manage` |
 | برنامج التسويق بالعمولة | `hub_affiliate`, `affiliate_page` | Program rules, auto-approval, terms versions, public page content | `settings.manage` |

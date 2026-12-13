@@ -127,8 +127,8 @@
 | `archive_form` | `forms.write` | `form` | Archive a form. Pages that use it keep their past submissions; attach another form to keep capturing leads. |
 | `get_site_contact` | `settings.manage` | none | Public contact details used by landing pages and CTAs: WhatsApp number, email, phone. |
 | `update_site_contact` | `settings.manage` | none | Set the public WhatsApp number (international digits, e.g. 9665XXXXXXXX), email and phone used by landing pages. Send all three; an empty value clears it. |
-| `get_tracking_pixels` | `settings.manage` | none | Ad and analytics pixel ids loaded on landing pages after visitor consent (GA4, GTM, Meta, TikTok, Snapchat, X, LinkedIn). |
-| `update_tracking_pixels` | `settings.manage` | none | Set pixel ids (ids only, never scripts). Send every id you want to keep; an empty value removes it. |
+| `get_tracking_pixels` | `settings.manage` | none | Tracking ids for published site pages and landing pages: GA4/GTM (Google Consent Mode, denied until the visitor accepts), ad pixels loaded only after consent (Meta, TikTok, Snapchat, X, LinkedIn), and search ownership tokens google_verification / bing_verification (rendered as meta tags on site pages). |
+| `update_tracking_pixels` | `settings.manage` | none | Set tracking ids and search verification tokens (ids only, never scripts; for verification send only the meta content value). Send every id you want to keep; an empty value removes it. |
 | `update_tracking_settings` | `settings.manage` | none | Tracking settings: session_minutes (5-240), suspicious_clicks_per_hour (3-1000), visitor_cookie_days (30-395). |
 | `set_attribution_window` | `settings.manage` | `window_days` | Publish a new attribution policy version with a new window in days (first valid touch). Existing referrals keep the policy they were created under. |
 | `get_visitor_trail` | `referrals.read` | `visitor` | Evidence for one visitor (visits, touches, events) to resolve an attribution dispute. |

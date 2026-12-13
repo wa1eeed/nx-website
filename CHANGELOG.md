@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+### Added (owner 6.38)
+- **Site-wide tracking and search verification, managed from /admin**: the tracking card in
+  /admin (and MCP `update_tracking_pixels`) now also takes `google_verification` (Search Console)
+  and `bing_verification` (Bing Webmaster Tools); a pasted `<meta>` tag keeps only its content.
+  Published Hub site pages render them as `<meta>` tags.
+- Published Hub site pages load the configured GA4 / GTM / Meta / TikTok / Snapchat / X / LinkedIn
+  ids through the new `assets/js/nx-consent.js` (+ `assets/css/nx-consent.css`): Google tags run
+  under Google Consent Mode v2 with storage denied until the visitor accepts; ad pixels load only
+  after consent; Global Privacy Control counts as a decline; same `nx_consent` cookie as /landing.
+  The site's existing GTM container is kept under the consent layer, so no tag runs twice. With no
+  ids set, pages render exactly as before. Previews never track.
+- `nx-form.js` fires a `nx:lead` event on success, sent as a Lead / `generate_lead` event.
+
 ### Changed (owner 6.37)
 - **Service pages v2 rollout**: the remaining services (`grow`, `automation360`, `connect`, `scale`,
   ar and en) get the same design and copy approach as `launch` (body `p-svc hv2 sv2`), applied as Hub

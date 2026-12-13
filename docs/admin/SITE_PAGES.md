@@ -84,6 +84,22 @@ Importing keeps the page identical; developing it is the next step, done on the 
    `/assets/css` or `/assets/js` first; the import then carries the page's own stylesheets
    (`/assets/css/*.css` except `nx.css`) and scripts.
 
+## Tracking and search verification (owner 6.38)
+
+The ids live in one setting (`hub_pixels`), edited in /admin (Settings, tracking card) or with MCP
+`update_tracking_pixels`. On a **published** site page the Hub renders:
+
+- `<meta name="google-site-verification">` / `<meta name="msvalidate.01">` when the Search Console
+  or Bing token is set (paste the token or the whole meta tag; only the content is kept);
+- `data-nx-px` on `<body>` plus `/assets/js/nx-consent.js` when any analytics or ad id is set. The
+  script sets Google Consent Mode v2 defaults to denied, starts GTM/GA4 at once (cookieless until
+  consent), shows the consent banner, loads ad pixels only after "Accept", treats Global Privacy
+  Control as a decline, and maps the request form's `nx:lead` event to Lead / `generate_lead`.
+  The site's own GTM container from the shell moves under this layer instead of loading twice.
+
+With no ids set, pages render with the shell's GTM snippet as before. Previews never carry any of it.
+Any element with `data-nx-consent` reopens the banner (for a footer "Cookie settings" link).
+
 ## Roadmap
 
 1. Home page (`/ar/`, `/en/`): imported, content pass done, v2 design in review.

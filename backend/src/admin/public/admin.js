@@ -2433,12 +2433,13 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     if (can('settings.manage')) main.appendChild(await pixelsCard());
   }
   const PIXELS = [['ga4', 'Google Analytics 4', 'G-XXXXXXXXXX'], ['gtm', 'Google Tag Manager', 'GTM-XXXXXXX'], ['meta', 'Meta Pixel', '1234567890'], ['tiktok', 'TikTok Pixel', 'CXXXXXXXXXXXX'],
-    ['snapchat', 'Snap Pixel', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'], ['x', 'X (Twitter) Pixel', 'o1234'], ['linkedin', 'LinkedIn Insight Tag', '1234567']];
+    ['snapchat', 'Snap Pixel', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'], ['x', 'X (Twitter) Pixel', 'o1234'], ['linkedin', 'LinkedIn Insight Tag', '1234567'],
+    ['google_verification', 'Google Search Console (رمز التحقق من وسم meta)', 'abc123...'], ['bing_verification', 'Bing Webmaster Tools (رمز msvalidate.01)', '32 حرفاً ورقماً']];
   async function pixelsCard() {
     const px = await api('GET', '/settings/pixels'); const out = h('div');
     const inputs = PIXELS.map(([k, label, ph]) => [k, h('input', { class: 'ltr', placeholder: ph, value: px[k] || '' }), label]);
-    return h('div', { class: 'card' }, h('h2', null, 'بكسلات التسويق في صفحات الهبوط'),
-      h('p', { class: 'small muted' }, 'تعمل فقط في صفحات /landing المنشورة، وبعد موافقة الزائر على ملفات تعريف الارتباط التسويقية (يظهر له شريط موافقة). عند إرسال نموذج يُرسل حدث Lead لكل بكسل مفعّل. اترك الحقل فارغا لتعطيله.'),
+    return h('div', { class: 'card' }, h('h2', null, 'التتبّع والتحقق من محركات البحث'),
+      h('p', { class: 'small muted' }, 'تعمل في صفحات الموقع المنشورة من اللوحة وصفحات /landing. أدوات Google (GA4 وTag Manager) تعمل بوضع الموافقة: لا ملفات ارتباط قبل موافقة الزائر. بكسلات الإعلانات لا تُحمَّل إلا بعد موافقته. عند إرسال نموذج يُرسل حدث Lead لكل أداة مفعّلة. رموز التحقق تُضاف وسم meta في صفحات الموقع، والصق الرمز فقط (قيمة content). اترك الحقل فارغاً لتعطيله.'),
       out, inputs.map(([, el, label]) => h('label', { class: 'f' }, h('span', null, label), el)),
       h('button', { class: 'btn primary', type: 'button', onclick: () => act(() => api('PUT', '/settings/pixels', Object.fromEntries(inputs.map(([k, el]) => [k, el.value.trim()]))), 'حُفظت البكسلات', out) }, 'حفظ'));
   }

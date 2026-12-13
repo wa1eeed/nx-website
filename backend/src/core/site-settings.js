@@ -9,7 +9,7 @@ const { getSetting, putSetting } = require('./settings');
 const { FORMATS } = require('./schema');
 const { HttpError } = require('../lib/http');
 
-const bump = () => require('../modules/landing/service').bumpCache();
+const bump = () => { require('../modules/landing/service').bumpCache(); require('../modules/site/service').bumpCache(); };
 
 async function getContact(actor) {
   requirePerm(actor, 'settings.manage');
@@ -32,7 +32,9 @@ async function updateContact(actor, c = {}) {
 }
 
 const PIXEL_FORMATS = { ga4: /^G-[A-Z0-9]{4,14}$/, gtm: /^GTM-[A-Z0-9]{4,12}$/, meta: /^\d{10,20}$/, tiktok: /^[A-Z0-9]{10,30}$/i,
-  snapchat: /^[a-f0-9-]{20,40}$/i, x: /^[a-z0-9]{4,12}$/i, linkedin: /^\d{4,12}$/ };
+  snapchat: /^[a-f0-9-]{20,40}$/i, x: /^[a-z0-9]{4,12}$/i, linkedin: /^\d{4,12}$/,
+  // search engine ownership tokens (owner 6.38): rendered as <meta> on published site pages
+  google_verification: /^[A-Za-z0-9_-]{20,80}$/, bing_verification: /^[A-Fa-f0-9]{32}$/ };
 async function getPixels(actor) {
   requirePerm(actor, 'settings.manage');
   return (await getSetting({ query }, 'hub_pixels')) || {};
@@ -41,7 +43,9 @@ async function updatePixels(actor, b = {}) {
   requirePerm(actor, 'settings.manage');
   const next = {};
   for (const [k, re] of Object.entries(PIXEL_FORMATS)) {
-    const v = String(b[k] || '').trim();
+    let v = String(b[k] || '').trim();
+    // a pasted verification <meta> tag: keep only its content value
+    const m = /content\s*=\s*["']([^"']+)["']/i.exec(v); if (m && /verification$/.test(k)) v = m[1].trim();
     if (v && !re.test(v)) throw new HttpError(400, `${k} id format is not valid`, 'bad_request');
     next[k] = v;
   }

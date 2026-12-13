@@ -335,8 +335,8 @@ tool('archive_form', 'forms.write', 'Archive a form. Pages that use it keep thei
 tool('get_site_contact', 'settings.manage', 'Public contact details used by landing pages and CTAs: WhatsApp number, email, phone.', obj({}), (a) => SITESET.getContact(a));
 tool('update_site_contact', 'settings.manage', 'Set the public WhatsApp number (international digits, e.g. 9665XXXXXXXX), email and phone used by landing pages. Send all three; an empty value clears it.',
   obj({ whatsapp: { type: 'string' }, email: { type: 'string' }, phone: { type: 'string' } }), (a, x) => SITESET.updateContact(a, x));
-tool('get_tracking_pixels', 'settings.manage', 'Ad and analytics pixel ids loaded on landing pages after visitor consent (GA4, GTM, Meta, TikTok, Snapchat, X, LinkedIn).', obj({}), (a) => SITESET.getPixels(a));
-tool('update_tracking_pixels', 'settings.manage', 'Set pixel ids (ids only, never scripts). Send every id you want to keep; an empty value removes it.',
+tool('get_tracking_pixels', 'settings.manage', 'Tracking ids for published site pages and landing pages: GA4/GTM (Google Consent Mode, denied until the visitor accepts), ad pixels loaded only after consent (Meta, TikTok, Snapchat, X, LinkedIn), and search ownership tokens google_verification / bing_verification (rendered as meta tags on site pages).', obj({}), (a) => SITESET.getPixels(a));
+tool('update_tracking_pixels', 'settings.manage', 'Set tracking ids and search verification tokens (ids only, never scripts; for verification send only the meta content value). Send every id you want to keep; an empty value removes it.',
   obj(Object.fromEntries(Object.keys(SITESET.PIXEL_FORMATS).map(k => [k, { type: 'string' }]))), (a, x) => SITESET.updatePixels(a, x));
 tool('update_tracking_settings', 'settings.manage', 'Tracking settings: session_minutes (5-240), suspicious_clicks_per_hour (3-1000), visitor_cookie_days (30-395).',
   obj({ session_minutes: { type: 'integer' }, suspicious_clicks_per_hour: { type: 'integer' }, visitor_cookie_days: { type: 'integer' } }), (a, x) => TR.updateTrackingSettings(a, x));
