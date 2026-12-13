@@ -45,7 +45,9 @@ function fromPage(lang) {
   let nav = pick(html, /<nav class="bar"[\s\S]*?<\/nav>/);
   nav = nav
     .replace(/\s+class="active"/g, '')
-    .replace(/(<span class="lang" onclick="location\.href=')[^']*(')/, '$1__LANG_SWITCH__$2');
+    .replace(/(<span class="lang" onclick="location\.href=')[^']*(')/, '$1__LANG_SWITCH__$2')
+    // the Hub-served contact page renders the switch as a link (CSP-safe)
+    .replace(/(<a class="lang" href=")[^"]*(")/, '$1__LANG_SWITCH__$2');
 
   return {
     gtmHead: pick(head, /<!-- Google Tag Manager -->[\s\S]*?<!-- End Google Tag Manager -->/),
