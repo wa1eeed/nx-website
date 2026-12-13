@@ -11,6 +11,9 @@ are named here.
 
 ## [Unreleased]
 
+### Fixed
+- Hub site chrome (`core/site-shell.js`) no longer fetches the header and footer from the live `/{lang}/contact/` page. Once that page was published from the Hub, the fetch fed the Hub its own cached old footer, so Hub-served pages kept the pre-v2 footer without matching CSS. The chrome now always comes from `core/shell/{lang}.html` in the image.
+
 ### Changed (owner 6.42, footer v2)
 - **Site footer redesigned** on every static page and in the Hub and blog shells (the Hub borrows it from
   the live contact page): dark band with a project call to action, contact details, columns with the
