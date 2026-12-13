@@ -1,0 +1,173 @@
+{
+ "head": {
+  "title": "أتمتة العمليات وربط الأنظمة في السعودية: فوترة زاتكا وموافقات وتقارير | NX Solutions",
+  "description": "نحوّل العمل اليدوي المتكرر إلى مسارات آلية: فوترة إلكترونية متوافقة مع زاتكا، ومسارات موافقات، وتقارير مجدولة، وربط المحاسبة وERP وCRM، وتحقق عبر نفاذ، وإشعارات واتساب. نبدأ بالعملية التي تستهلك وقتك أكثر.",
+  "keywords": "أتمتة العمليات, أتمتة الأعمال, ربط الأنظمة, ربط فاتورة زاتكا, أتمتة الفوترة الإلكترونية, مسارات الموافقات, ربط ERP والمحاسبة, ربط نفاذ, أتمتة إشعارات واتساب, تكامل الأنظمة في السعودية",
+  "og_title": "أتمتة العمليات وربط الأنظمة في السعودية: فوترة زاتكا وموافقات وتقارير | NX Solutions",
+  "og_description": "نحوّل العمل اليدوي المتكرر إلى مسارات آلية: فوترة إلكترونية متوافقة مع زاتكا، ومسارات موافقات، وتقارير مجدولة، وربط المحاسبة وERP وCRM، وتحقق عبر نفاذ، وإشعارات واتساب. نبدأ بالعملية التي تستهلك وقتك أكثر.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "أتمتة العمليات وربط الأنظمة في السعودية: فوترة زاتكا وموافقات وتقارير | NX Solutions",
+  "twitter_description": "نحوّل العمل اليدوي المتكرر إلى مسارات آلية: فوترة إلكترونية متوافقة مع زاتكا، ومسارات موافقات، وتقارير مجدولة، وربط المحاسبة وERP وCRM، وتحقق عبر نفاذ، وإشعارات واتساب. نبدأ بالعملية التي تستهلك وقتك أكثر.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "أتمتة العمليات وربط الأنظمة في السعودية: فوترة زاتكا وموافقات وتقارير",
+    "serviceType": "أتمتة العمليات",
+    "description": "نحوّل العمل اليدوي المتكرر إلى مسارات آلية: فوترة إلكترونية متوافقة مع زاتكا، ومسارات موافقات، وتقارير مجدولة، وربط المحاسبة وERP وCRM، وتحقق عبر نفاذ، وإشعارات واتساب. نبدأ بالعملية التي تستهلك وقتك أكثر.",
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "url": "https://nx.sa/ar/services/automation360/",
+    "inLanguage": "ar"
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "الخدمات",
+      "item": "https://nx.sa/ar/#services"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "أتمتة العمليات",
+      "item": "https://nx.sa/ar/services/automation360/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "نستخدم أنظمة مختلفة، هل يمكن ربطها كلها؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، وهذا هو الوضع المعتاد. نربط أنظمة المحاسبة وERP وCRM وبوابات الدفع والجهات الحكومية، وحيث لا توجد واجهة ربط جاهزة نبني جسراً موثوقاً بدل أن نطلب منك استبدال النظام."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل الفوترة الإلكترونية متوافقة مع زاتكا فعلاً؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. ننفذ متطلبات المرحلة الثانية كاملة، من الختم التشفيري إلى الاعتماد والإبلاغ، فتصدر الفواتير متوافقة دون تدخل يدوي."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "ماذا يحدث إذا تعطل أحد الأنظمة المربوطة؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "تُبنى الأتمتة بإعادة محاولة وطوابير انتظار، فلا تضيع البيانات عند انقطاع نظام مؤقتاً، وتستأنف تلقائياً عند عودته."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "متى نرى الأثر؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نبدأ بالعملية الأكثر استهلاكاً للوقت، فتلمس الأثر في الأسابيع الأولى، ثم نوسّع الأتمتة من هناك."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل نحتاج تغيير أنظمتنا الحالية؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "غالباً لا. نبني الأتمتة حول ما تستخدمه اليوم، ونقترح التغيير فقط إذا كان نظام معين يمنعها فعلاً."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "كم تكلفة الأتمتة؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "تختلف حسب عدد العمليات والأنظمة المربوطة. نحدد النطاق في الاستشارة المجانية، ثم نقدّم لك عرض سعر واضحاً مقسماً على مراحل."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-svc hv2 au",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "top",
+   "label": "المهام المتكررة تتم تلقائياً ، وفريقك يتفرغ لما يهم.",
+   "html": "<section class=\"au-hero\" id=\"top\" data-hero><div class=\"au-w au-ht\">\n<div><div class=\"au-crumb\"><a href=\"/ar/\">الرئيسية</a> / <a href=\"/ar/#services\">الخدمات</a> / أتمتة العمليات</div>\n <span class=\"au-k\">خدمة أتمتة العمليات</span>\n <h1>المهام المتكررة <span>تتم تلقائياً</span>، وفريقك يتفرغ لما يهم.</h1>\n <p class=\"lead\">الموافقات اليدوية، والنسخ بين الأنظمة، وجداول الإكسل التي تمسك العمل ببعضه، كلها تستهلك وقت فريقك. نحوّلها إلى خطوات آلية، ونربط أنظمتك ببعضها لتنتقل البيانات مرة واحدة وتبقى متسقة في كل مكان.</p>\n <div class=\"au-cta\"><a class=\"au-btn p\" href=\"#start\">احجز استشارة مجانية<svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a class=\"au-btn o\" href=\"#engines\">ماذا نؤتمت؟</a></div>\n <ul class=\"au-pr\"><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نبدأ بأكثر عملية تستهلك وقتك</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نربط ما تستخدمه اليوم</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div>\n<div class=\"au-cv\" data-cycle data-ms=\"4200,6200\" aria-label=\"محاكاة: من عمل يدوي إلى مسار آلي\">\n <div class=\"au-sw\"><button type=\"button\" data-go=\"0\">يدوي</button><button type=\"button\" data-go=\"1\">آلي</button></div>\n <div class=\"au-man\" data-st><div class=\"tm\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg><b>وقت ضائع اليوم</b><span>3:40</span></div><div class=\"nt\" style=\"--r:-3deg\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4-6 8-6s7 2 8 6\"/></svg>انسخ الفاتورة إلى المحاسبة</div><div class=\"nt\" style=\"--r:2deg\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4-6 8-6s7 2 8 6\"/></svg>ذكّر المدير بالموافقة على الواتساب</div><div class=\"nt\" style=\"--r:-2deg\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4-6 8-6s7 2 8 6\"/></svg>حدّث جدول المخزون</div><div class=\"nt\" style=\"--r:3deg\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4-6 8-6s7 2 8 6\"/></svg>أرسل رسالة للعميل يدوياً</div><div class=\"nt\" style=\"--r:-1deg\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4-6 8-6s7 2 8 6\"/></svg>اجمع تقرير آخر الشهر</div></div>\n <div class=\"au-aut\" data-st><div class=\"au-fl fh\" data-seq=\".nd\" data-gap=\"550\" data-lead=\"250\"><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.7 12.4a2 2 0 002 1.6h8.6a2 2 0 002-1.6L22 7H6\"/></svg><b>طلب جديد</b><small>المشغّل</small></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 2h12v20l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 7h6M9 11h6M9 15h4\"/></svg><b>فاتورة زاتكا</b><small>تصدر تلقائياً</small></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.8\"/><path d=\"M17 14.5c2.4.2 4 1.6 4.6 4.5\"/></svg><b>موافقة المدير</b><small>من الجوال</small></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M22 2L11 13M22 2l-7 20-4-9-9-4z\"/></svg><b>إشعار العميل</b><small>واتساب</small></div></div><div class=\"lg\"><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>يعمل دائماً بلا تدخل يدوي</span><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>سجل كامل لكل خطوة</span></div></div>\n <span class=\"au-demo\">عرض توضيحي</span></div></div></section>"
+  },
+  {
+   "id": "answer",
+   "label": "ما هي خدمة أتمتة العمليات؟",
+   "html": "<section class=\"au-ans\" id=\"answer\"><div class=\"au-w\"><div><span class=\"au-k\">باختصار</span><h2>ما هي خدمة أتمتة العمليات؟</h2>\n<p>خدمة نحوّل فيها العمليات اليدوية المتكررة في منشأتك إلى مسارات آلية، ونربط أنظمتك الداخلية والخارجية ببعضها، مثل المحاسبة والمخزون وإدارة العملاء وزاتكا ونفاذ.</p>\n<p>نبدأ بالعملية التي تستهلك أكبر وقت عندك، وغالباً تكون الفوترة أو الموافقات، فتلمس الأثر سريعاً، ثم نوسّع الأتمتة خطوة بخطوة.</p></div>\n<div class=\"au-fit\"><h3>هذه الخدمة لك إذا:</h3><div class=\"it\"><span class=\"pt\"></span>فريقك ينسخ البيانات يدوياً بين أكثر من نظام.</div><div class=\"it\"><span class=\"pt\"></span>الموافقات تتم عبر الواتساب والبريد، ولا تعرف أين توقف الطلب.</div><div class=\"it\"><span class=\"pt\"></span>تريد فوترة إلكترونية متوافقة مع زاتكا تصدر دون تدخل يدوي.</div>\n<a href=\"/ar/services/launch/\">تحتاج نظاماً جديداً بالكامل؟ تطوير المنصات والأنظمة<svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></div></section>"
+  },
+  {
+   "id": "engines",
+   "label": "ستة محركات أتمتة تستبدل العمل اليدوي.",
+   "html": "<section class=\"au-s\" id=\"engines\"><div class=\"au-w\">\n<div class=\"au-hd\"><span class=\"au-k\">ماذا نؤتمت</span><h2 class=\"au-h\">ستة محركات أتمتة تستبدل العمل اليدوي.</h2>\n<p class=\"au-p\">كل محرك يستبدل عملاً متكرراً ومعرضاً للخطأ. اختر أي محرك وشاهد مساره يعمل.</p></div>\n<div class=\"au-eg\" data-tabs data-auto=\"6000\"><div class=\"au-pal\"><h6>عملياتك</h6><button type=\"button\" data-tab><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 2h12v20l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 7h6M9 11h6M9 15h4\"/></svg><span><b>الفوترة الإلكترونية</b><small>متوافقة مع زاتكا</small></span></button><button type=\"button\" data-tab><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg><span><b>مسارات الموافقات</b><small>بدل المتابعة بالواتساب</small></span></button><button type=\"button\" data-tab><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 3v18h18\"/><path d=\"M7 15l4-5 3 3 5-7\"/></svg><span><b>التقارير</b><small>بدل جداول آخر الشهر</small></span></button><button type=\"button\" data-tab><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 2v5M15 2v5M6 7h12v4a6 6 0 01-12 0zM12 17v5\"/></svg><span><b>ربط الأنظمة</b><small>ERP والمحاسبة وCRM</small></span></button><button type=\"button\" data-tab><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"12\" r=\"2.5\"/><path d=\"M14 10h4M14 14h3\"/></svg><span><b>التحقق والاستقبال</b><small>عبر نفاذ</small></span></button><button type=\"button\" data-tab><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M22 2L11 13M22 2l-7 20-4-9-9-4z\"/></svg><span><b>الإشعارات</b><small>رسائل في وقتها</small></span></button></div><div class=\"au-board\"><div class=\"au-ep\" data-pane><em>01 · الفوترة الإلكترونية</em><h3>فواتير تصدر وتُعتمد تلقائياً</h3><p>إصدار الفواتير الإلكترونية وإرسالها لمنصة فاتورة تلقائياً وفق متطلبات المرحلة الثانية، دون إدخال يدوي.</p><div class=\"au-fl \" data-seq=\".nd\" data-gap=\"550\" data-lead=\"250\"><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1.5 1.5\"/><path d=\"M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1.5-1.5\"/></svg><b>ربط مع منصة فاتورة</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 018 0v4\"/></svg><b>ختم تشفيري ورمز QR</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/></svg><b>إشعارات الدائن والمدين</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg><b>متابعة حالة كل فاتورة</b></div></div><span class=\"au-demo\">عرض توضيحي</span></div><div class=\"au-ep\" data-pane><em>02 · مسارات الموافقات</em><h3>موافقات واضحة من البداية للنهاية</h3><p>مسارات موافقة متعددة الخطوات مع توجيه وتصعيد تلقائي وسجل كامل لكل قرار.</p><div class=\"au-fl \" data-seq=\".nd\" data-gap=\"550\" data-lead=\"250\"><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"15\" y=\"15\" width=\"6\" height=\"6\" rx=\"1.5\"/><path d=\"M6 9v4a2 2 0 002 2h7\"/></svg><b>توجيه حسب القواعد</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg><b>تصعيد عند التأخير</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg><b>سجل تدقيق كامل</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"3\"/><path d=\"M11 18h2\"/></svg><b>موافقة من الجوال</b></div></div><span class=\"au-demo\">عرض توضيحي</span></div><div class=\"au-ep\" data-pane><em>03 · التقارير</em><h3>تقارير جاهزة في وقتها</h3><p>تقارير مالية وتشغيلية وتنظيمية تُجهّز تلقائياً من بيانات محدثة، بدل تجميعها يدوياً.</p><div class=\"au-fl \" data-seq=\".nd\" data-gap=\"550\" data-lead=\"250\"><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><b>تقارير مجدولة</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4\"/><path d=\"M21 13v2a3 3 0 01-3 3H3\"/></svg><b>بيانات محدثة</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/></svg><b>تصدير بصيغ متعددة</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M22 2L11 13M22 2l-7 20-4-9-9-4z\"/></svg><b>إرسال تلقائي للمعنيين</b></div></div><span class=\"au-demo\">عرض توضيحي</span></div><div class=\"au-ep\" data-pane><em>04 · ربط الأنظمة</em><h3>البيانات تُدخل مرة واحدة</h3><p>نربط أنظمة المحاسبة والمخزون وإدارة العملاء والموارد البشرية، فتنتقل البيانات بينها دون نسخ يدوي.</p><div class=\"au-fl \" data-seq=\".nd\" data-gap=\"550\" data-lead=\"250\"><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 8l-5 4 5 4M16 8l5 4-5 4M14 4l-4 16\"/></svg><b>ربط عبر API</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1.5 1.5\"/><path d=\"M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1.5-1.5\"/></svg><b>جسور ربط عند غياب API</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 7h13l-3-3M17 17H4l3 3\"/></svg><b>مزامنة البيانات</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4\"/><path d=\"M21 13v2a3 3 0 01-3 3H3\"/></svg><b>معالجة الأخطاء وإعادة المحاولة</b></div></div><span class=\"au-demo\">عرض توضيحي</span></div><div class=\"au-ep\" data-pane><em>05 · التحقق والاستقبال</em><h3>استقبال آلي للعملاء والموظفين</h3><p>تحقق من الهوية عبر نفاذ، ومسارات وثائق منظمة لاستقبال العملاء والموظفين الجدد.</p><div class=\"au-fl \" data-seq=\".nd\" data-gap=\"550\" data-lead=\"250\"><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"12\" r=\"2.5\"/><path d=\"M14 10h4M14 14h3\"/></svg><b>تحقق الهوية عبر نفاذ</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/></svg><b>جمع الوثائق</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg><b>مسار موافقة</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg><b>سجل موافقات</b></div></div><span class=\"au-demo\">عرض توضيحي</span></div><div class=\"au-ep\" data-pane><em>06 · الإشعارات</em><h3>محرك واحد لكل الرسائل</h3><p>رسائل نصية وبريد وواتساب تُرسل تلقائياً عند كل حدث، بدل الاعتماد على تذكّر الأشخاص.</p><div class=\"au-fl \" data-seq=\".nd\" data-gap=\"550\" data-lead=\"250\"><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"3\"/><path d=\"M11 18h2\"/></svg><b>رسائل نصية</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M22 2L11 13M22 2l-7 20-4-9-9-4z\"/></svg><b>بريد إلكتروني</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.8\"/><path d=\"M17 14.5c2.4.2 4 1.6 4.6 4.5\"/></svg><b>واتساب</b></div><i class=\"wr\"><em></em></i><div class=\"nd\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5\"/></svg><b>قوالب حسب الحدث</b></div></div><span class=\"au-demo\">عرض توضيحي</span></div></div></div></div></section>"
+  },
+  {
+   "id": "why",
+   "label": "عمل يدوي متكرر، أم مسارات تعمل وحدها؟",
+   "html": "<section class=\"au-s au-dk\" id=\"why\"><div class=\"au-w au-why\">\n<div><span class=\"au-k\">لماذا الأتمتة</span><h2 class=\"au-h\">عمل يدوي متكرر، أم مسارات تعمل وحدها؟</h2>\n<p class=\"au-p\">كل خطوة يدوية تستهلك وقتاً وتفتح باباً للخطأ. الأتمتة تجعل العمل يتم بالطريقة نفسها في كل مرة، وتترك أثراً واضحاً لكل خطوة.</p>\n<div class=\"au-lgd\"><span class=\"m\">العمل اليدوي</span><span class=\"a\">أتمتة مع NX Solutions</span></div></div>\n<div data-inview><div class=\"au-bd\" data-seq=\".rw\" data-gap=\"900\" data-lead=\"600\"><div class=\"rw\"><span class=\"m\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4-6 8-6s7 2 8 6\"/></svg>نسخ ولصق بين الأنظمة</span><i class=\"ar\"><svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></i><span class=\"a\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/></svg>البيانات تُدخل مرة واحدة</span></div><div class=\"rw\"><span class=\"m\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4-6 8-6s7 2 8 6\"/></svg>موافقات تضيع في الرسائل</span><i class=\"ar\"><svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></i><span class=\"a\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/></svg>كل طلب يعرف طريقه ومن يوافق عليه</span></div><div class=\"rw\"><span class=\"m\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4-6 8-6s7 2 8 6\"/></svg>أخطاء إدخال تتكرر</span><i class=\"ar\"><svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></i><span class=\"a\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/></svg>تعمل على مدار الساعة</span></div><div class=\"rw\"><span class=\"m\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4-6 8-6s7 2 8 6\"/></svg>تقارير تُجمع آخر الشهر</span><i class=\"ar\"><svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></i><span class=\"a\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/></svg>سجل كامل لكل خطوة</span></div></div></div></div></section>"
+  },
+  {
+   "id": "process",
+   "label": "من رسم العملية إلى تشغيلها، في أربع خطوات.",
+   "html": "<section class=\"au-s\" id=\"process\"><div class=\"au-w\">\n<div class=\"au-hd\"><span class=\"au-k\">كيف نعمل</span><h2 class=\"au-h\">من رسم العملية إلى تشغيلها، في أربع خطوات.</h2></div>\n<div data-inview><div class=\"au-pp\" data-seq=\".st\" data-gap=\"500\" data-lead=\"200\"><div class=\"st\"><div class=\"hd\"><code>01</code><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/></svg></div><b>نرسم عملياتك</b><p>نتتبع أين يضيع الوقت في الإدخال اليدوي والنسخ والمتابعة.</p><span><em>تحصل على:</em> خريطة للعمليات وأولويات الأتمتة</span></div><div class=\"st\"><div class=\"hd\"><code>02</code><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"15\" y=\"15\" width=\"6\" height=\"6\" rx=\"1.5\"/><path d=\"M6 9v4a2 2 0 002 2h7\"/></svg></div><b>نصمم المسارات</b><p>نحدد القواعد والموافقات والأنظمة التي ستُربط.</p><span><em>تحصل على:</em> تصميم واضح للمسارات وعرض سعر</span></div><div class=\"st\"><div class=\"hd\"><code>03</code><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 2v5M15 2v5M6 7h12v4a6 6 0 01-12 0zM12 17v5\"/></svg></div><b>نبني ونربط</b><p>نبني الأتمتة ونربط الأنظمة ونختبرها على بيانات حقيقية.</p><span><em>تحصل على:</em> مسارات تعمل في بيئة اختبار</span></div><div class=\"st\"><div class=\"hd\"><code>04</code><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></div><b>نشغّل ونتابع</b><p>نطلق الأتمتة ونراقبها، ونوسّعها لعمليات أخرى.</p><span><em>تحصل على:</em> أتمتة تعمل مع مراقبة وتنبيهات</span></div></div></div></div></section>"
+  },
+  {
+   "id": "after",
+   "label": "بعد التشغيل، أنت تختار ما يناسبك.",
+   "html": "<section class=\"au-s\" id=\"after\" style=\"padding-top:0\"><div class=\"au-w\">\n<div class=\"au-hd\"><span class=\"au-k\">بعد التشغيل</span><h2 class=\"au-h\">بعد التشغيل، أنت تختار ما يناسبك.</h2></div>\n<div class=\"au-af\"><div><code>01</code><h3>نستمر معك</h3><p>مراقبة المسارات وتطويرها وإضافة عمليات جديدة بعقد مستوى خدمة واضح.</p></div>\n<div><code>02</code><h3>يتسلّم فريقك</h3><p>توثيق كامل للمسارات والقواعد، ليعدّلها فريقك بنفسه عند الحاجة.</p></div>\n<a href=\"/ar/services/connect/\" class=\"gv\"><b>وللربط الحكومي الكامل، لدينا خدمة مخصصة</b><small>إذا احتاج نشاطك ربطاً أوسع مع ساما أو الجهات التنظيمية الأخرى، تتولاه خدمة الربط الحكومي والامتثال حتى الاعتماد.</small><span><em>زاتكا (فاتورة)</em><em>نفاذ</em><em>ساما</em><em>الأمن السيبراني</em><em>حماية البيانات</em></span></a></div></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة شائعة",
+   "html": "<section class=\"au-s au-gr\" id=\"faq\"><div class=\"au-w au-fq\"><div><span class=\"au-k\">قبل أن تبدأ</span><h2 class=\"au-h\">أسئلة شائعة</h2>\n<p class=\"au-p\">إجابات مختصرة لأكثر ما يُسأل عن أتمتة العمليات. لم تجد سؤالك؟ اكتبه في النموذج وسنرد عليك.</p></div>\n<div><details><summary>نستخدم أنظمة مختلفة، هل يمكن ربطها كلها؟</summary><p>نعم، وهذا هو الوضع المعتاد. نربط أنظمة المحاسبة وERP وCRM وبوابات الدفع والجهات الحكومية، وحيث لا توجد واجهة ربط جاهزة نبني جسراً موثوقاً بدل أن نطلب منك استبدال النظام.</p></details><details><summary>هل الفوترة الإلكترونية متوافقة مع زاتكا فعلاً؟</summary><p>نعم. ننفذ متطلبات المرحلة الثانية كاملة، من الختم التشفيري إلى الاعتماد والإبلاغ، فتصدر الفواتير متوافقة دون تدخل يدوي.</p></details><details><summary>ماذا يحدث إذا تعطل أحد الأنظمة المربوطة؟</summary><p>تُبنى الأتمتة بإعادة محاولة وطوابير انتظار، فلا تضيع البيانات عند انقطاع نظام مؤقتاً، وتستأنف تلقائياً عند عودته.</p></details><details><summary>متى نرى الأثر؟</summary><p>نبدأ بالعملية الأكثر استهلاكاً للوقت، فتلمس الأثر في الأسابيع الأولى، ثم نوسّع الأتمتة من هناك.</p></details><details><summary>هل نحتاج تغيير أنظمتنا الحالية؟</summary><p>غالباً لا. نبني الأتمتة حول ما تستخدمه اليوم، ونقترح التغيير فقط إذا كان نظام معين يمنعها فعلاً.</p></details><details><summary>كم تكلفة الأتمتة؟</summary><p>تختلف حسب عدد العمليات والأنظمة المربوطة. نحدد النطاق في الاستشارة المجانية، ثم نقدّم لك عرض سعر واضحاً مقسماً على مراحل.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "أرنا العملية التي تستهلك أكثر وقت فريقك.",
+   "html": "<section class=\"au-s au-start x-contact\" id=\"start\"><div class=\"au-w\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>أرنا العملية التي تستهلك أكثر وقت فريقك.</h2>\n<p>أخبرنا عنها، وسنتواصل معك لنرسم كيف نؤتمتها وكم توفر على فريقك.</p>\n<ul class=\"x-proof\"><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>الأثر الأكبر أولاً</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نربط ما تستخدمه اليوم</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "related",
+   "label": "خدمات قد تحتاجها تطوير المنصات والأنظمة نبني منصتك أو نظام أ",
+   "html": "<section class=\"au-s\" id=\"related\" style=\"padding-top:0\"><div class=\"au-w\"><span class=\"au-k\">خدمات قد تحتاجها</span>\n<div class=\"au-rl\"><a href=\"/ar/services/launch/\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5\"/></svg><b>تطوير المنصات والأنظمة</b><small>نبني منصتك أو نظام أعمالك من الصفر.</small></a><a href=\"/ar/services/grow/\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4\"/><path d=\"M21 13v2a3 3 0 01-3 3H3\"/></svg><b>تحديث الأنظمة القائمة</b><small>نراجع نظامك الحالي ونحسّن أداءه وأمنه.</small></a><a href=\"/ar/services/connect/\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 2v5M15 2v5M6 7h12v4a6 6 0 01-12 0zM12 17v5\"/></svg><b>الربط الحكومي والامتثال</b><small>نربط نظامك مع زاتكا ونفاذ وساما وغيرها.</small></a><a href=\"/ar/services/scale/\"><span class=\"pt\"></span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 17l6-6 4 4 8-8\"/><path d=\"M15 7h6v6\"/></svg><b>الجاهزية للاستثمار والتوسع</b><small>نراجع تقنيتك ونجهّز توثيقها قبل جولة الاستثمار.</small></a></div></div></section>"
+  },
+  {
+   "id": "sim-stick",
+   "label": "استشارة مجانية، دون التزام احجز الآن",
+   "html": "<div class=\"sim-stick\"><span>استشارة مجانية، دون التزام</span><a class=\"au-btn p\" href=\"#start\">احجز الآن</a></div>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/nx-sim.js?v=2"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/service-automation.css?v=1"
+ ]
+}
