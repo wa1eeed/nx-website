@@ -1,10 +1,11 @@
 'use strict';
 /* The site's own header (nav.bar), footer, fonts, CSS and nx.js for Hub pages that
- * belong to the main site (/landing hub, /affiliate). Same approach as the blog
- * (blog/src/shell.js): borrowed from the live contact pages ({SITE_URL}/{lang}/contact/)
- * and refreshed every few minutes, so a change to the site's navigation shows up here
- * with nothing to copy. src/core/shell/{lang}.html is the bundled fallback; in
- * development the repository's own /ar and /en pages are used. */
+ * belong to the main site (/landing hub, /affiliate, published site pages).
+ * Source: src/core/shell/{lang}.html, shipped in the Hub image (in development the
+ * repository's own /ar and /en contact pages). It is NOT fetched from the live site any
+ * more: once /{lang}/contact/ became a Hub-published page, fetching it fed the Hub its
+ * own cached chrome back, so an old footer could never be replaced (2026-12-13).
+ * The footer builder (hub-content/footer-v2) updates the shell files with the pages. */
 const fs = require('fs');
 const path = require('path');
 
@@ -50,11 +51,8 @@ async function refresh() {
     } catch (e) { console.warn(`[site-shell] could not refresh ${lang}: ${e.message}`); }
   }
 }
-function start() {
-  if (timer || process.env.NODE_ENV !== 'production') return;
-  refresh();
-  timer = setInterval(refresh, REFRESH_MS); timer.unref();
-}
+// Live refresh is off: see the note at the top. refresh() stays for manual use/tests only.
+function start() {}
 
 const fallback = {};
 /**

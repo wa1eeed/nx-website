@@ -24,7 +24,8 @@ Tables: `site_sections`, `site_pages`, `site_page_revisions` (append-only), `sit
 ## Rendering
 
 The Hub renders the page with the site chrome from `core/site-shell.js` (the same navigation and
-footer as every other page, refreshed from the live site), the head from the document fields,
+footer as every other page, taken from `core/shell/{lang}.html` in the Hub image, never fetched
+from the live site, which would feed the Hub its own cached chrome back), the head from the document fields,
 `nx.css`, `nx.js` and the page's allow-listed scripts. On a language home page the navigation's
 home anchors stay in-page (`#services`), as on the static page. Canonical, `hreflang` (with
 `x-default` on the English page) and JSON-LD are kept. Published pages are cached in memory for
