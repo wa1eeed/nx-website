@@ -1,5 +1,5 @@
 # Landing Page Publishing Workflow
-Version: 1.1 (2026-12-13) · Spec §24, §25, §21, §22
+Version: 1.2 (2026-12-13) · Spec §24, §25, §21, §22
 
 The mandatory order of work for any AI client or person creating or changing an NX landing page.
 Skipping a step is not allowed; the backend enforces the critical ones.
@@ -24,6 +24,12 @@ direction (`design.art_direction` + `strategy.art_direction_notes`) and a sectio
 section has a funnel `purpose`. The page is built from this strategy, not from a template.
 
 ## 3. Build the draft
+- **URL (owner 6.22):** the campaign key is 2 to 5 English keywords from the campaign title or primary
+  keyword, lowercase with hyphens, no years or filler words (`zatca-fatoora-integration`). The Arabic
+  page uses the key, the English page `<key>-en`. Omit `slug` and the backend derives it; for a
+  translation pass `translation_of` and the pair is set for you. The key is the campaign's name in
+  tracking (`utm_campaign`) and in partner links, so keep it stable after publishing.
+- Every published public page appears on `/landing` automatically; drafts never do.
 - `create_landing_page` with the complete document in ONE call (draft). Use `idempotency_key`.
 - Edits: `update_landing_page` with `operations[]` and `expected_version`, batching changes.
 - Every image: real product or approved asset, registered with `upload_campaign_media`, with alt text.

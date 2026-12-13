@@ -9,6 +9,10 @@
 
 Rules:
 
+- **Campaign key (owner 6.22).** Every landing campaign has one key, its Arabic slug (the English page
+  is `<key>-en`). It is the `utm_campaign` of affiliate links and the default `utm_campaign` of
+  tracking links created for a page, so both languages of a campaign report as one campaign.
+
 - Use lowercase values with hyphens: `utm_source=linkedin`, `utm_medium=paid-social`, `utm_campaign=shipping-launch-2026`.
 - Suggested `utm_source` / `utm_medium` pairs by channel:
 

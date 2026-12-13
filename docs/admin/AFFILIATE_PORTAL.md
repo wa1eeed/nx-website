@@ -2,6 +2,7 @@
 
 - **Routes:** `/affiliate/register/`, `/login/`, `/forgot/`, `/reset`, `/verify`, `/dashboard/`. Add `?lang=en` for English.
 - **Security:** API under `/api/aff/*`, session cookie `nx_aff`, kept separate from the admin session. Pages are `noindex`, `no-store` and framed by nobody.
+- **Sign-up and onboarding (owner 6.24):** `/affiliate/register` is a three-step wizard (account; how you market; review and accept). After sending, an onboarding screen shows the four milestones (received, confirm email, team review, go live), a button to open the applicant's mailbox and a resend button (`POST /api/aff/resend`). The confirmation link signs the applicant in and opens `/affiliate/dashboard?welcome=1`; the dashboard shows the onboarding panel while the application is pending, and the code plus "copy your first link" once active. Account pages use the campaign design system (`page.css`); the dashboard keeps the site header and footer.
 - **Isolation:** a marketer only ever reads their own rows. The scope comes from the session's profile id, never from a request parameter.
 
 ## Tabs

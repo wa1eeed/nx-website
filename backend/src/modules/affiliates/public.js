@@ -52,20 +52,32 @@ router.get('/affiliate/_a/:file', (req, res) => {
 });
 
 const TITLES = { register: ['التقديم على برنامج التسويق بالعمولة', 'Apply to the affiliate program'], login: ['دخول المسوقين', 'Affiliate sign in'],
-  forgot: ['استعادة كلمة المرور', 'Forgot password'], reset: ['كلمة مرور جديدة', 'New password'], dashboard: ['لوحة المسوق', 'Affiliate dashboard'] };
+  forgot: ['استعادة كلمة المرور', 'Forgot password'], reset: ['كلمة مرور جديدة', 'New password'], dashboard: ['لوحة المسوق', 'Affiliate dashboard'],
+  verify: ['تأكيد البريد الإلكتروني', 'Email confirmation'] };
+const { LPX_FONTS, ASSET_V } = require('../landing/render');
+const AUTH_V = '8';
+// Account pages (register, sign in, recovery) use the campaign design system in a split layout
+// (owner 6.24); the dashboard keeps the site header and footer.
 function appPage(view, L, extra = '') {
   const [ar, en] = TITLES[view];
   const title = L === 'en' ? en : ar;
+  const head = `<!doctype html><html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} · NX Solutions</title><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#050B18">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`;
+  const root = `<div id="aff" data-view="${view}" data-lang="${L}"${extra}><p class="aff-boot">${L === 'en' ? 'Loading…' : 'جار التحميل…'}</p></div>
+<noscript><p class="aff-boot">${L === 'en' ? 'Please enable JavaScript to use the affiliate portal.' : 'فعّل JavaScript لاستخدام بوابة المسوقين.'}</p></noscript>`;
+  if (view !== 'dashboard') {
+    return `${head}${LPX_FONTS}<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}"><link rel="stylesheet" href="/affiliate/_a/affiliate.css?v=${AUTH_V}"><link rel="icon" type="image/png" href="/assets/images/favicon.png"></head>
+<body class="lpx lp-anim lpx-auth">${root}
+<script src="/affiliate/_a/affiliate.js?v=${AUTH_V}" defer></script></body></html>`;
+  }
   // The site header/footer; no analytics on these private pages. The other language keeps the view.
   const site = siteShell.chrome(L, { switchTo: `/affiliate/${view}${L === 'en' ? '' : '?lang=en'}`, analytics: false });
-  return `<!doctype html><html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · NX Solutions</title><meta name="robots" content="noindex, nofollow">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>${site.head}<link rel="stylesheet" href="/affiliate/_a/affiliate.css?v=7"><link rel="icon" type="image/png" href="/assets/images/favicon.png"></head>
-<body class="aff-site">${site.bodyOpen}<div class="aff-wrap"><div id="aff" data-view="${view}" data-lang="${L}"${extra}><p class="aff-boot">${L === 'en' ? 'Loading…' : 'جار التحميل…'}</p></div>
-<noscript><p class="aff-boot">${L === 'en' ? 'Please enable JavaScript to use the affiliate portal.' : 'فعّل JavaScript لاستخدام بوابة المسوقين.'}</p></noscript></div>
+  return `${head}${site.head}<link rel="stylesheet" href="/affiliate/_a/affiliate.css?v=${AUTH_V}"><link rel="icon" type="image/png" href="/assets/images/favicon.png"></head>
+<body class="aff-site">${site.bodyOpen}<div class="aff-wrap">${root}</div>
 ${site.footer}
 ${site.script}
-<script src="/affiliate/_a/affiliate.js?v=7" defer></script></body></html>`;
+<script src="/affiliate/_a/affiliate.js?v=${AUTH_V}" defer></script></body></html>`;
 }
 // '/affiliate/login/' (trailing slash) is a common hand-typed form: redirect, keeping the query.
 router.get(/^\/affiliate\/(register|login|forgot|dashboard|reset)\/$/, (req, res) => {
@@ -78,16 +90,20 @@ for (const view of ['register', 'login', 'forgot', 'dashboard']) {
 router.get('/affiliate/reset', (req, res) => res.set(appHeaders).send(appPage('reset', langOf(req), ` data-token="${esc(String(req.query.token || '').slice(0, 100))}"`)));
 router.get('/affiliate/verify', async (req, res) => {
   res.set(appHeaders);
-  let L = langOf(req); let msg; let ok = false;
+  let L = langOf(req);
   try {
     const r = await A.verifyEmail(String(req.query.token || ''));
-    L = r.lang || L; ok = true;
-    msg = r.status === 'active'
-      ? (L === 'en' ? `Your email is confirmed and your account is active. Your referral code is ${r.code}.` : `تم تأكيد بريدك وتفعيل حسابك. كود الإحالة الخاص بك: ${r.code}`)
-      : (L === 'en' ? 'Your email is confirmed. Your application is now with our team for review; we will email you the decision.' : 'تم تأكيد بريدك، وطلبك الآن لدى فريقنا للمراجعة. سنرسل لك القرار بالبريد.');
-  } catch (e) { msg = L === 'en' ? 'This link is invalid or has expired.' : 'هذا الرابط غير صالح أو منتهي.'; }
-  res.status(ok ? 200 : 400).send(P.shell(L, { title: 'NX', description: '', canonical: null, robots: 'noindex, nofollow',
-    body: `<section class="lp-s lp-sp-md"><div class="wrap lp-narrow"><h1>${esc(msg)}</h1><p><a class="btn btn-primary" href="/affiliate/login${L === 'en' ? '?lang=en' : ''}">${L === 'en' ? 'Sign in' : 'تسجيل الدخول'}</a></p></div></section>` }));
+    L = r.lang || L;
+    // owner 6.24: the confirmation link signs the applicant in and opens the dashboard
+    const token = r.userId ? await A.signInFromVerify(r.userId, req.ip, req.get('user-agent')) : null;
+    if (token) {
+      res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: config.secureCookies, path: '/', maxAge: users.SESSION_DAYS * 864e5 });
+      return res.redirect(303, `/affiliate/dashboard?welcome=1${L === 'en' ? '&lang=en' : ''}`);
+    }
+    return res.redirect(303, `/affiliate/login${L === 'en' ? '?lang=en' : ''}`);
+  } catch (e) {
+    res.status(400).send(appPage('verify', L, ' data-state="invalid"'));
+  }
 });
 
 // ---------------- API ----------------
@@ -104,10 +120,15 @@ api.post('/login', authLimiter, J(async (req, res) => {
   res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'strict', secure: config.secureCookies, path: '/', maxAge: users.SESSION_DAYS * 864e5 });
   return { ok: true, lang: user.lang };
 }));
+api.post('/resend', authLimiter, J((req) => A.resendVerification((req.body || {}).email, (req.body || {}).lang)));
 api.post('/forgot', authLimiter, J((req) => A.requestReset((req.body || {}).email, (req.body || {}).lang)));
 api.post('/reset', authLimiter, J((req) => A.resetPassword((req.body || {}).token, (req.body || {}).password)));
 api.get('/terms', J(async () => { const t = await A.currentTerms(); return t ? { version: t.version, ar: t.lang_ar, en: t.lang_en } : null; }));
-api.get('/options', J(async () => { const st = await A.programSettings(); return { channels: A.CHANNELS, account_types: st.allow_account_types }; }));
+api.get('/options', J(async () => {
+  const st = await A.programSettings();
+  const pol = (await require('../../db/pool').query('SELECT window_days FROM attribution_policies WHERE is_current')).rows[0];
+  return { channels: A.CHANNELS, account_types: st.allow_account_types, attribution_days: pol ? Number(pol.window_days) : null };
+}));
 
 api.use(async (req, res, next) => {
   try {

@@ -6,7 +6,7 @@
 
 | Tool | Permission | Required arguments | Description |
 |---|---|---|---|
-| `create_landing_page` | `landing.write` | `slug`, `lang`, `page_type`, `internal_name` | Create a landing page as a DRAFT. Read get_landing_standards and get_marketing_knowledge first, and prepare the campaign strategy (Spec §09) before writing. You may pass the whole document (sections, design, strategy, seo, social, card, conversion) in one call. Returns the page with its version. |
+| `create_landing_page` | `landing.write` | `lang`, `page_type`, `internal_name` | Create a landing page as a DRAFT. Read get_landing_standards and get_marketing_knowledge first, and prepare the campaign strategy (Spec §09) before writing. You may pass the whole document (sections, design, strategy, seo, social, card, conversion) in one call. Returns the page with its version. |
 | `get_landing_page` | `landing.read` | `page` | Full page: settings, status, version, URLs and the working document. |
 | `list_landing_pages` | `landing.read` | none | List pages (summary fields), filterable, paginated with offset/next_offset. |
 | `search_landing_pages` | `landing.read` | `q` | Full-text search over slugs, names and content. Use it to avoid duplicate pages and keyword cannibalization before creating one. |
@@ -44,7 +44,7 @@
 | `manage_tracking_parameters` | `tracking.read` | `action` | List the attribution policy, standard parameters and custom parameters (action "list"), or add/deactivate a custom tracking parameter (needs tracking.write). Never personal data. |
 | `get_attribution_report` | `analytics.read` | none | Per-marketer attribution for a period: attributed visits and visitors (first valid touch), locked referrals, successful referrals, collected money and commissions (with commissions.read). |
 | `get_landing_hub` | `landing.read` | none | Hub copy (ar, en), categories and featured campaigns. |
-| `update_landing_hub` | `hub.manage` | `lang`, `content` | Update the hub copy for one language: eyebrow, title, intro, seo_title, seo_description, og_image, per_page, cta {label, href}. |
+| `update_landing_hub` | `hub.manage` | `lang`, `content` | Update the hub copy for one language: eyebrow, title, highlight (a phrase inside title shown in the accent gradient), intro, seo_title, seo_description, og_image, per_page, cta {label, href}. |
 | `manage_campaign_categories` | `hub.manage` | `action` | List, upsert or delete hub categories. |
 | `set_featured_campaign` | `hub.manage` | `page` | Feature or unfeature a page in the hub. |
 | `update_campaign_visibility` | `landing.write` | `page` | Hub visibility (public \| unlisted) and search indexing are separate switches. On a live page this needs landing.publish. |

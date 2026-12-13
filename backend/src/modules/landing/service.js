@@ -18,6 +18,7 @@ const RESERVED = new Set(['en', 'ar', '_preview', '_a', 'page', 'category', 'sit
 const SETTINGS_FIELDS = ['slug', 'internal_name', 'page_type', 'visibility', 'indexable', 'priority', 'category', 'expires_at', 'expiry_behavior', 'expiry_redirect', 'lang'];
 const LIVE_FIELDS = new Set(['slug', 'visibility', 'indexable', 'expires_at', 'expiry_behavior', 'expiry_redirect']);
 
+const SLUG = require('./slug');
 const fail = (status, msg, code) => { throw new HttpError(status, msg, code); };
 const siteUrl = () => (process.env.SITE_URL || config.publicOrigin || 'https://nx.sa').replace(/\/$/, '');
 
@@ -73,7 +74,7 @@ function present(p, { full = true } = {}) {
     category_id: p.category_id == null ? null : Number(p.category_id), translation_group: p.translation_group, version: p.version,
     publish_at: p.publish_at, published_at: p.published_at, expires_at: p.expires_at, expiry_behavior: p.expiry_behavior,
     has_unpublished_changes: p.published_snapshot ? hash(p.published_snapshot) !== hash(p.doc) : p.status !== 'draft' ? false : null,
-    published_revision_no: p.published_revision_no, updated_at: p.updated_at, ...urls(p),
+    published_revision_no: p.published_revision_no, updated_at: p.updated_at, campaign_key: SLUG.campaignKey(p), ...urls(p),
   };
   if (full) out.doc = p.doc;
   else out.title = (p.doc.seo && p.doc.seo.title) || p.internal_name;
@@ -120,8 +121,15 @@ async function withIdempotency(actor, op, key, fn) {
 async function createPage(actor, input = {}) {
   requirePerm(actor, 'landing.write');
   return withIdempotency(actor, 'create_landing_page', input.idempotency_key, () => tx(async (db) => {
-    const slug = checkSlug(input.slug);
     if (!['ar', 'en'].includes(input.lang)) fail(400, 'lang must be "ar" or "en"', 'bad_request');
+    // Campaign URL rule (owner 6.22): a translation takes the pair slug (<key> / <key>-en); otherwise the
+    // slug comes from the input, or from the English primary keyword / internal name.
+    const source = input.translation_of ? await pageRow(db, input.translation_of) : null;
+    let wanted = input.slug;
+    if (!wanted && source) wanted = SLUG.pairSlug(source, input.lang);
+    if (!wanted) wanted = SLUG.slugify(((input.doc || {}).seo || {}).primary_keyword) || SLUG.slugify(input.internal_name);
+    if (!wanted) fail(400, 'slug is required: 2 to 5 English keywords from the campaign title, e.g. zatca-fatoora-integration', 'bad_request');
+    const slug = checkSlug(wanted);
     if (!PAGE_TYPES.includes(input.page_type)) fail(400, `page_type must be one of ${PAGE_TYPES.join(', ')}`, 'bad_request');
     if (!input.internal_name) fail(400, 'internal_name is required', 'bad_request');
     const taken = await db.query('SELECT 1 FROM landing_pages WHERE slug=$1 UNION SELECT 1 FROM landing_redirects WHERE from_slug=$1', [slug]);
@@ -129,8 +137,8 @@ async function createPage(actor, input = {}) {
     const doc = { ...emptyDoc(), ...(input.doc || {}) };
     checkDoc(doc);
     let group = null;
-    if (input.translation_of) {
-      const src = await pageRow(db, input.translation_of);
+    if (source) {
+      const src = source;
       if (src.lang === input.lang) fail(400, 'a translation must be in the other language', 'bad_request');
       group = src.translation_group;
     }
@@ -242,6 +250,7 @@ async function renderContext(db, page, doc, extra = {}) {
 
 async function qualityReport(db, page, doc = page.doc) {
   const ctx = await renderContext(db, page, doc);
+  ctx.slugPeers = (await db.query(`SELECT slug, lang FROM landing_pages WHERE translation_group=$1 AND id<>$2 AND status<>'archived'`, [page.translation_group, page.id])).rows;
   ctx.publishedSlugs = new Set((await db.query(`SELECT slug FROM landing_pages WHERE status='published'`)).rows.map(r => r.slug));
   ctx.otherKeywords = new Map((await db.query(
     `SELECT lower(trim(doc->'seo'->>'primary_keyword')) AS k, slug FROM landing_pages
@@ -398,7 +407,7 @@ async function getHub(actor) {
   const featured = (await query(`SELECT id, slug, lang, featured_rank, status FROM landing_pages WHERE featured ORDER BY lang, featured_rank NULLS LAST, id`)).rows;
   return { hub, categories, featured, urls: { ar: `${siteUrl()}/landing/`, en: `${siteUrl()}/landing/en/` } };
 }
-const HUB_FIELDS = { eyebrow: 60, title: 110, intro: 400, seo_title: 70, seo_description: 170, og_image: 500, per_page: null, cta: null };
+const HUB_FIELDS = { eyebrow: 60, title: 110, highlight: 60, intro: 400, seo_title: 70, seo_description: 170, og_image: 500, per_page: null, cta: null };
 async function updateHub(actor, lang, content = {}) {
   requirePerm(actor, 'hub.manage');
   if (!['ar', 'en'].includes(lang)) fail(400, 'lang must be ar or en', 'bad_request');

@@ -101,11 +101,25 @@ test('S61 Affiliate: register → verify email → pending approval → admin ap
   const early = await c.post('/api/aff/login', { email: REG.email, password: REG.password });
   assert.equal(early.json.code, 'email_unverified');
 
+  // resend: same answer for unknown addresses, a fresh link for the unverified applicant
+  const before = sent.length;
+  assert.equal((await c.post('/api/aff/resend', { email: 'nobody@example.com' })).status, 200);
+  assert.equal(sent.length, before, 'no mail for unknown addresses');
+  assert.equal((await c.post('/api/aff/resend', { email: REG.email, lang: 'ar' })).status, 200);
+  assert.equal(sent.length, before + 1);
+
+  // owner 6.24: the confirmation link signs the applicant in and opens the dashboard
   const mail = sent.filter(m => m.to === REG.email).pop();
-  const v = await c.get(linkFrom(mail));
-  assert.equal(v.status, 200);
-  assert.match(v.text, /للمراجعة/);
-  assert.equal((await c.get(linkFrom(mail))).status, 400, 'one-time link');
+  const fresh = client();
+  const v = await fresh.get(linkFrom(mail));
+  assert.equal(v.status, 303);
+  assert.equal(v.headers.get('location'), '/affiliate/dashboard?welcome=1');
+  assert.ok(fresh.jar.nx_aff, 'session cookie set by the confirmation link');
+  assert.equal((await fresh.get('/api/aff/me')).json.status, 'pending_approval', 'dashboard opens without a separate sign-in');
+  const again = await c.get(linkFrom(mail));
+  assert.equal(again.status, 400, 'one-time link');
+  assert.match(again.text, /data-view="verify"/);
+  assert.equal((await pool.query(`SELECT count(*)::int AS n FROM audit_logs WHERE action='auth.login' AND meta->>'via'='email_verification_link'`)).rows[0].n, 1, 'sign-in by link is audited');
   const login = await c.post('/api/aff/login', { email: REG.email, password: REG.password });
   assert.equal(login.status, 200);
   const me = await c.get('/api/aff/me');
@@ -243,7 +257,8 @@ test('Affiliate: password reset, auto-approval setting, terms versions, MCP tool
   const c2 = client();
   await c2.post('/api/aff/register', { ...REG, email: 'co@example.com', account_type: 'company', company_name: 'وكالة تسويق' });
   const v = await c2.get(linkFrom(sent.filter(x => x.to === 'co@example.com').pop()));
-  assert.match(v.text, /NX-A\d{4,6}/, 'auto-approved with a code');
+  assert.equal(v.status, 303, 'auto-approved applicant goes straight to the dashboard');
+  assert.match((await c2.get('/api/aff/me')).json.code || '', /^NX-A\d{4,6}$/, 'auto-approved with a code');
   const prof = (await admin('GET', '/affiliates?q=co@example.com')).json.items[0];
   assert.equal(prof.display_name, 'وكالة تسويق');
   assert.equal(prof.status, 'active');

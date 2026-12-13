@@ -307,3 +307,29 @@ test('domain events: outbox, idempotent handlers, dedupe and retries (R-53-02)',
   const published = (await pool.query(`SELECT count(*)::int AS n FROM domain_events WHERE type='landing_page.published'`)).rows[0].n;
   assert.ok(published >= 3);
 });
+
+// ---- campaign URL rule (owner 6.22) ----
+test('Campaign URLs: key from the title or keyword, -en pair for translations, key is the utm_campaign', async () => {
+  const S = require('../src/modules/landing/slug');
+  assert.equal(S.slugify('The Best ZATCA Fatoora Integration Page for 2026 now'), 'zatca-fatoora-integration-2026');
+  assert.equal(S.slugify('نظام الفوترة'), '', 'Arabic-only text gives no key');
+  assert.equal(S.campaignKey({ lang: 'en', slug: 'zatca-fatoora-integration-en' }), 'zatca-fatoora-integration');
+  assert.equal(S.campaignKey({ lang: 'ar', slug: 'zatca-fatoora-integration' }), 'zatca-fatoora-integration');
+  assert.equal(S.pairSlug({ lang: 'ar', slug: 'shipping-system' }, 'en'), 'shipping-system-en');
+  assert.ok(S.slugWarnings({ lang: 'ar', slug: 'page' }).length, 'one-word key warned');
+  assert.ok(S.slugWarnings({ lang: 'ar', slug: 'zatca-offer-2026' }).some(w => /years/.test(w)));
+  assert.deepEqual(S.slugWarnings({ lang: 'ar', slug: 'zatca-fatoora-integration' }), []);
+  assert.ok(S.slugWarnings({ lang: 'en', slug: 'zatca-e-invoicing' }, [{ lang: 'ar', slug: 'zatca-fatoora-integration' }]).some(w => /zatca-fatoora-integration-en/.test(w)));
+
+  // no slug given: the key comes from the English primary keyword, then the internal name
+  const a = await call(aiToken, 'create_landing_page', { lang: 'ar', page_type: 'saas', internal_name: 'Fleet tracking for shipping companies', doc: page1() });
+  assert.equal(a.isError, false, JSON.stringify(a.data));
+  assert.equal(a.data.slug, 'fleet-tracking-shipping-companies');
+  assert.equal(a.data.campaign_key, 'fleet-tracking-shipping-companies');
+  const e = await call(aiToken, 'create_landing_page', { lang: 'en', page_type: 'saas', internal_name: 'Fleet tracking EN', translation_of: a.data.id, doc: page1({ seo: { ...page1().seo, primary_keyword: 'fleet tracking' } }) });
+  assert.equal(e.isError, false, JSON.stringify(e.data));
+  assert.equal(e.data.slug, 'fleet-tracking-shipping-companies-en', 'translation gets the -en pair');
+  assert.equal(e.data.campaign_key, 'fleet-tracking-shipping-companies', 'both languages share one campaign key');
+  const none = await call(aiToken, 'create_landing_page', { lang: 'ar', page_type: 'saas', internal_name: 'صفحة', doc: page1({ seo: { ...page1().seo, primary_keyword: 'كلمة' } }) });
+  assert.equal(none.isError, true, 'no Latin words anywhere: the author must write the key');
+});

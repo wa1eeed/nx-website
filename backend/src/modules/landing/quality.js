@@ -121,6 +121,7 @@ function programmaticChecks(page, doc, ctx) {
     check('cannibalization', !other, `Primary keyword already targeted by /landing/${other}/ (keyword cannibalization).`, 'warning');
     check('orphan', page.visibility === 'public', 'Indexable but unlisted: not linked from the hub (orphan risk). Link it internally or set noindex.', 'warning');
   }
+  require('./slug').slugWarnings(page, ctx.slugPeers || []).forEach((w, i) => check(`slug:${i}`, false, w, 'warning'));
   check('summary', !!doc.summary, 'Add an answer-first summary (AEO).', 'warning');
   check('faq', sections.some(s => s.type === 'faq'), 'No FAQ section: consider one for objections and answer engines.', 'warning');
   check('social_image', !!((doc.social && doc.social.image) || (doc.card && doc.card.cover)), 'No social share image (social.image or card.cover).', 'warning');

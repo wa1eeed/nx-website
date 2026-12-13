@@ -32,13 +32,13 @@ const tool = (name, permission, description, inputSchema, handler) => t.push({ n
 // ---------------- Campaign management ----------------
 tool('create_landing_page', 'landing.write',
   'Create a landing page as a DRAFT. Read get_landing_standards and get_marketing_knowledge first, and prepare the campaign strategy (Spec §09) before writing. You may pass the whole document (sections, design, strategy, seo, social, card, conversion) in one call. Returns the page with its version.',
-  obj({ slug: { type: 'string', description: 'English URL slug, lowercase-hyphenated, e.g. logistics-management-system.' }, lang: { type: 'string', enum: ['ar', 'en'] },
+  obj({ slug: { type: 'string', description: 'Campaign URL key: 2 to 5 English keywords from the campaign title, lowercase-hyphenated, no years or filler words (e.g. zatca-fatoora-integration). An English translation takes <key>-en; omit slug with translation_of and it is set for you. The key is the campaign name in tracking (utm_campaign).' }, lang: { type: 'string', enum: ['ar', 'en'] },
     page_type: { type: 'string', enum: PAGE_TYPES }, internal_name: { type: 'string' }, visibility: { type: 'string', enum: ['public', 'unlisted'] },
     indexable: { type: 'boolean' }, category: { type: 'string', description: 'Category slug (manage_campaign_categories).' }, priority: { type: 'integer' },
     expires_at: { type: 'string', description: 'ISO date; required for real deadlines/limited offers.' }, translation_of: REF,
     doc: { type: 'object', description: 'Page document: { summary, sections[], design, strategy, seo, social, card, conversion, affiliate }. See get_component_schema.' },
     idempotency_key: { type: 'string', description: 'Retry-safe key: the same key returns the first result instead of creating twice.' } },
-  ['slug', 'lang', 'page_type', 'internal_name']),
+  ['lang', 'page_type', 'internal_name']),
   (a, x) => L.createPage(a, x));
 tool('get_landing_page', 'landing.read', 'Full page: settings, status, version, URLs and the working document.', obj({ page: REF }, ['page']), (a, x) => L.getPage(a, x.page));
 tool('list_landing_pages', 'landing.read', 'List pages (summary fields), filterable, paginated with offset/next_offset.',
@@ -137,7 +137,7 @@ tool('get_attribution_report', 'analytics.read', 'Per-marketer attribution for a
 
 // ---------------- Hub ----------------
 tool('get_landing_hub', 'landing.read', 'Hub copy (ar, en), categories and featured campaigns.', obj({}), (a) => L.getHub(a));
-tool('update_landing_hub', 'hub.manage', 'Update the hub copy for one language: eyebrow, title, intro, seo_title, seo_description, og_image, per_page, cta {label, href}.',
+tool('update_landing_hub', 'hub.manage', 'Update the hub copy for one language: eyebrow, title, highlight (a phrase inside title shown in the accent gradient), intro, seo_title, seo_description, og_image, per_page, cta {label, href}.',
   obj({ lang: { type: 'string', enum: ['ar', 'en'] }, content: { type: 'object' } }, ['lang', 'content']), (a, x) => L.updateHub(a, x.lang, x.content));
 tool('manage_campaign_categories', 'hub.manage', 'List, upsert or delete hub categories.',
   obj({ action: { type: 'string', enum: ['list', 'upsert', 'delete'] }, slug: { type: 'string' }, name_ar: { type: 'string' }, name_en: { type: 'string' }, description_ar: { type: 'string' }, description_en: { type: 'string' }, sort: { type: 'integer' } }, ['action']),

@@ -381,4 +381,4 @@ async function createConnectorKey(actor, { name, revoke_others = false } = {}) {
 
 module.exports = { connectorKeys, createConnectorKey, createUser, createToken, ensureMcpTokenFromEnv, ensureHubAdminFromEnv, login, completeMfa, sessionUser, logout, SESSION_DAYS,
   changePassword, listSessions, endSession, mfaStatus, mfaSetup, mfaEnable, mfaDisable, mfaNewRecoveryCodes, resetUserMfa, unlockUser,
-  listRoles, listUsers, updateUser, listTokens, revokeToken, STATUSES };
+  listRoles, listUsers, updateUser, listTokens, revokeToken, STATUSES, newSession, AFFILIATE_LOGIN_STATUSES };
