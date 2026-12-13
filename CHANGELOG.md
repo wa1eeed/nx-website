@@ -13,6 +13,8 @@ are named here.
 
 ### Changed
 
+- NX Experts page v4 (`/ar|en/solutions/commerce/experts/`): its own expert-profile design (`solution-experts.css`, body `p-sol hv2 xp`): an expert profile whose time slots get booked and paid, the platform's two income streams (subscription and commission) by volume, the story as a row of app screens, the expert's dashboard with sessions, balance and plan tabs, and capabilities. NX brand colours (6.44), plain headings (6.45).
+
 - NX Logistics Pay page v4 (`/ar|en/solutions/commerce/logistics-pay/`): its own route-and-waybill design (`solution-logistics-pay.css`, body `p-sol hv2 lp`): a Riyadh to Jeddah route with a moving truck and a waybill whose payment state follows the trip, a proof-of-delivery gate simulator, a four-way waterfall by volume, the story as a shipment tracking timeline and a TMS comparison table. NX brand colours (6.44), plain headings (6.45).
 
 - NX Franchise page v4 (`/ar|en/solutions/commerce/franchise/`): its own head-office branch-network design (`solution-franchise.css`, body `p-sol hv2 fr`): an HQ board where branches light up and send their royalty, a branch invoice cut into three stubs by volume, a contract settings card, the story on a growth rail, branch sales bars and a capabilities grid. NX brand colours (6.44), plain headings (6.45).
