@@ -11,6 +11,15 @@ are named here.
 
 ## [Unreleased]
 
+### Changed (owner 6.37)
+- **Service pages v2 rollout**: the remaining services (`grow`, `automation360`, `connect`, `scale`,
+  ar and en) get the same design and copy approach as `launch` (body `p-svc hv2 sv2`), applied as Hub
+  drafts through MCP. Plain copy, new service names (NX Upgrade, NX Automate, NX Connect, NX Scale),
+  answer-first block, interactive capability map, FAQPage JSON-LD. Unverified figures from the static
+  pages (ROI, percentages, "certified" badges, guarantees) were left out.
+- The inline scripts of the static `grow` and `scale` pages moved to `assets/js/svc-grow.js` and
+  `assets/js/svc-scale.js`, so both pages can be imported into the Hub.
+
 ### Added (owner 6.36)
 - **Solution page v2 layer and first solution page** ("Premium plate auctions",
   `/ar/solutions/plate-market/`, `/en/solutions/plate-market/`): `assets/css/solution-v2.css` and

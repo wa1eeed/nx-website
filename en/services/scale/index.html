@@ -355,29 +355,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </footer>
 
-<script>
-const stack=document.getElementById('stack');
-  const stage=stack.closest('.stage');
-  let raf;
-  stage.addEventListener('mousemove',e=>{
-    const r=stage.getBoundingClientRect();
-    const x=(e.clientX-r.left)/r.width-.5;
-    const y=(e.clientY-r.top)/r.height-.5;
-    cancelAnimationFrame(raf);
-    raf=requestAnimationFrame(()=>{
-      stack.style.transform=`rotateY(${x*16}deg) rotateX(${-y*14}deg)`;
-    });
-  });
-  stage.addEventListener('mouseleave',()=>{stack.style.transform='rotateY(0) rotateX(0)';});
-
-  let t=0;
-  (function float(){
-    if(!stage.matches(':hover')){t+=.012;stack.style.transform=`rotateY(${Math.sin(t)*6}deg) rotateX(${Math.cos(t*.8)*3}deg)`;}
-    requestAnimationFrame(float);
-  })();
-</script>
 <script src="/assets/js/nx.js?v=141" defer></script>
 <script src="/assets/js/nx-form.js?v=120" defer></script>
 <script src="/assets/js/nx-zoho.js?v=119" defer></script>
+<script src="/assets/js/svc-scale.js?v=1" defer></script>
 </body>
 </html>
