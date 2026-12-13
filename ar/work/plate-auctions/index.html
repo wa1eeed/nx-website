@@ -39,89 +39,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="twitter:title" content="سوق تداول اللوحات — منصّة مزادات لوحات المركبات | NX Solutions">
 <meta name="twitter:description" content="دراسة حالة: سوق لتداول لوحات المركبات المميّزة بثلاث طرق بيع — مزاد وسعر مباشر وسوم — مع عربون من المحفظة، وسعر احتياطي سرّي، وتمديد تلقائي، ومال محفوظ حتى نقل الملكية عبر أبشر.">
 <meta name="twitter:image" content="https://nx.sa/assets/images/og-cover.png">
-<style>
-/* ══ دراسة حالة: سوق تداول اللوحات — عرض المميزات بلقطات فعلية ══ */
-.pa{--pa-g:#0E7C4A;--pa-g2:#13A862;--pa-ink:#0A1A2F;--pa-sand:#F7F3EA;
-  --pa-ease:cubic-bezier(.22,1,.36,1)}
-
-/* ── ثلاث طرق للبيع: كل طريقة ببانر المنصّة الفعلي ── */
-.pa-ways{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:1.9rem}
-.pa-way{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;
-  display:flex;flex-direction:column;transition:transform .35s var(--pa-ease),box-shadow .35s var(--pa-ease)}
-.pa-way:hover{transform:translateY(-5px);box-shadow:0 26px 48px -28px rgba(10,26,47,.4)}
-.pa-way img{display:block;inline-size:100%;block-size:auto}
-.pa-way-b{padding:18px 20px 20px}
-.pa-way h4{font-size:1.06rem;font-weight:800;margin-bottom:.45rem;color:var(--pa-ink)}
-.pa-way p{font-size:.9rem;line-height:1.75;color:var(--muted);margin:0}
-.pa-way .tag{display:inline-flex;align-items:center;gap:.35rem;font-size:.7rem;font-weight:800;
-  padding:.24rem .6rem;border-radius:7px;background:#E7F5EE;color:var(--pa-g);margin-bottom:.6rem}
-
-/* ── صفوف المميزات: شرح + لقطة فعلية ── */
-.pa-row{display:grid;grid-template-columns:.9fr 1.25fr;gap:40px;align-items:center;margin-top:3.2rem}
-.pa-row.flip>.pa-txt{order:2}
-.pa-txt h3{font-size:1.42rem;font-weight:800;line-height:1.4;margin-bottom:.7rem;color:var(--pa-ink)}
-.pa-txt p{font-size:.97rem;line-height:1.85;color:var(--muted);margin:0 0 1rem}
-.pa-marks{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:0}
-.pa-marks li{font-size:.76rem;font-weight:700;color:var(--pa-g);background:#EAF6F0;
-  border:1px solid #CFE8DC;border-radius:8px;padding:.33rem .66rem}
-
-/* إطار متصفّح حول كل لقطة */
-.pa-fr{border-radius:14px;overflow:hidden;background:#fff;border:1px solid #DDE4EC;
-  box-shadow:0 30px 60px -30px rgba(10,26,47,.45);transition:transform .4s var(--pa-ease)}
-.pa-row:hover .pa-fr{transform:translateY(-4px)}
-.pa-fr-bar{display:flex;align-items:center;gap:.4rem;padding:.5rem .75rem;background:#F2F5F9;
-  border-bottom:1px solid #E2E8F0}
-.pa-fr-bar i{inline-size:8px;block-size:8px;border-radius:50%;background:#CBD5E1;flex:none}
-.pa-fr-bar .lb{font-size:.72rem;font-weight:700;color:#5B6B7F}
-.pa-fr-bar .ur{margin-inline-start:auto;font-family:var(--mono,monospace);font-size:.68rem;
-  color:#8B9AAC;direction:ltr}
-.pa-fr img{display:block;inline-size:100%;block-size:auto}
-
-/* ── شريط القصص ── */
-.pa-stories{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:1.9rem}
-.pa-st{position:relative;border-radius:20px;overflow:hidden;background:#111;
-  box-shadow:0 22px 44px -26px rgba(10,26,47,.5);transition:transform .4s var(--pa-ease)}
-.pa-st::before{content:"";position:absolute;inset-block-start:9px;inset-inline:9px;block-size:2.5px;
-  border-radius:2px;background:rgba(255,255,255,.35);z-index:2}
-.pa-st::after{content:"";position:absolute;inset-block-start:9px;inset-inline-start:9px;block-size:2.5px;
-  inline-size:34%;border-radius:2px;background:#fff;z-index:3}
-.pa-st img{display:block;inline-size:100%;block-size:auto}
-.pa-st:hover{transform:translateY(-6px) scale(1.02)}
-.pa-st b{position:absolute;inset-block-end:0;inset-inline:0;padding:28px 12px 12px;
-  font-size:.76rem;font-weight:700;color:#fff;line-height:1.5;
-  background:linear-gradient(180deg,transparent,rgba(8,18,14,.86))}
-
-/* ── لوحة حيّة داكنة ── */
-.pa-live{background:linear-gradient(162deg,#07261A,#0C3F2A 55%,#082D1F);border-radius:22px;
-  padding:34px;color:#DCEFE4;position:relative;overflow:hidden}
-.pa-live::before{content:"";position:absolute;inset-block-start:-40%;inset-inline-end:-10%;
-  inline-size:60%;block-size:160%;border-radius:50%;
-  background:radial-gradient(circle,rgba(19,168,98,.26),transparent 62%)}
-.pa-live-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:34px;align-items:center;position:relative}
-.pa-live h3{font-size:1.5rem;font-weight:800;color:#fff;line-height:1.45;margin-bottom:.7rem}
-.pa-live p{font-size:.95rem;line-height:1.85;color:#A8CBB9;margin:0 0 1.1rem}
-.pa-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.pa-kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;
-  padding:12px 14px}
-.pa-kpi b{display:block;font-size:1.15rem;font-weight:800;color:#fff;line-height:1.3}
-.pa-kpi span{display:block;font-size:.72rem;color:#8FBBA4;margin-top:.15rem}
-
-@media(max-width:980px){
-  .pa-ways{grid-template-columns:1fr}
-  .pa-row,.pa-live-grid{grid-template-columns:1fr;gap:24px}
-  .pa-row.flip>.pa-txt{order:0}
-  .pa-stories{grid-template-columns:repeat(3,1fr)}
-  .pa-live{padding:24px}
-}
-@media(max-width:620px){
-  .pa-stories{grid-template-columns:repeat(2,1fr)}
-  .pa-kpis{grid-template-columns:1fr}
-}
-@media(prefers-reduced-motion:reduce){
-  .pa-way,.pa-fr,.pa-st{transition:none}
-  .pa-way:hover,.pa-row:hover .pa-fr,.pa-st:hover{transform:none}
-}
-</style>
+<link rel="stylesheet" href="/assets/css/work-plate-auctions.css?v=1">
 </head>
 <body class="p-work">
 <!-- Google Tag Manager (noscript) -->
@@ -165,7 +83,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <div class="rv in">
         <div class="deck sdeck" data-deck="3400">
-          <div class="deck-stage"><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">واجهة السوق</span><span class="u">mazad.payone.one</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-hero.png?v=119" alt="واجهة السوق" loading="lazy" decoding="async"></div></div><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">صفحة المزاد</span><span class="u">mazad.payone.one</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-bid.png?v=119" alt="صفحة المزاد" loading="lazy" decoding="async"></div></div><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">تصفية اللوحات</span><span class="u">mazad.payone.one</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-browse.png?v=119" alt="تصفية اللوحات" loading="lazy" decoding="async"></div></div></div><div class="deck-fx" style="--fx:#13A862"><div class="dfx-note" style="--i:0"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l7-7M9 9l6 6M13 5l6 6-3 3-6-6z"/></svg></span><div class="dfx-tx"><b>مزايدة جديدة</b><span>لوحة ح د ا ٣٣٢٢</span></div><em>الآن</em></div><div class="dfx-note" style="--i:1"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span><div class="dfx-tx"><b>العربون محجوز</b><span>من المحفظة</span></div><em>الآن</em></div><span class="dfx-live"><i></i>مزادات جارية</span></div>
+          <div class="deck-stage"><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">واجهة السوق</span><span class="u">سوق اللوحات</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-hero.png?v=119" alt="واجهة السوق" loading="lazy" decoding="async"></div></div><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">صفحة المزاد</span><span class="u">سوق اللوحات</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-bid.png?v=119" alt="صفحة المزاد" loading="lazy" decoding="async"></div></div><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">تصفية اللوحات</span><span class="u">سوق اللوحات</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-browse.png?v=119" alt="تصفية اللوحات" loading="lazy" decoding="async"></div></div></div><div class="deck-fx" style="--fx:#13A862"><div class="dfx-note" style="--i:0"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l7-7M9 9l6 6M13 5l6 6-3 3-6-6z"/></svg></span><div class="dfx-tx"><b>مزايدة جديدة</b><span>لوحة ح د ا ٣٣٢٢</span></div><em>الآن</em></div><div class="dfx-note" style="--i:1"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span><div class="dfx-tx"><b>العربون محجوز</b><span>من المحفظة</span></div><em>الآن</em></div><span class="dfx-live"><i></i>مزادات جارية</span></div>
           <div class="deck-prog"><i></i></div>
           <div class="deck-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 7l5 5-5 5M5 12h14" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>اسحب يمين ويسار لتصفّح الشاشات</div>
         </div>
@@ -233,19 +151,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <div class="pa-kpi"><b>سرّي</b><span>السعر الاحتياطي لا يراه أحد</span></div>
           </div>
         </div>
-        <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">صفحة المزاد</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-bid.png?v=119" alt="صفحة المزاد والعدّاد" loading="lazy" decoding="async"></div>
+        <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">صفحة المزاد</span><span class="ur">سوق اللوحات</span></div><img src="/assets/images/projects/plate-bid.png?v=119" alt="صفحة المزاد والعدّاد" loading="lazy" decoding="async"></div>
       </div>
     </div>
   </div>
 </section><section class="sec pa" id="screens" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head rv"><span class="eyebrow">من داخل المنصّة</span><h2>كل ميزة ومعها لقطة حقيقية منها.</h2><p>اللقطات التالية من المنصّة وهي تعمل — لا رسوم توضيحية.</p></div>
-    <div class="pa-row rv"><div class="pa-txt"><h3>دوّر على اللوحة اللي تبيها</h3><p>فلترة بطريقة البيع ونوع اللوحة وعدد الحروف وعدد الأرقام، وترتيب بالأحدث أو الأقرب انتهاءً أو الأعلى سعرًا أو الأكثر مزايدات — وبحث بالحروف أو الأرقام مباشرة. والتصفّح مفتوح بلا تسجيل؛ الحساب مطلوب للتداول فقط.</p><ul class="pa-marks"><li>فلاتر مركّبة</li><li>ترتيب متعدّد</li><li>بحث بالحروف والأرقام</li><li>تصفّح بلا تسجيل</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">السوق</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-browse.png?v=119" alt="تصفية اللوحات في السوق" loading="lazy" decoding="async"></div></div>
-    <div class="pa-row rv flip"><div class="pa-txt"><h3>العربون يخلّي المزايد جاد</h3><p>أول ما يزايد أحد، يُحجز العربون من محفظته — يعني ما يزايد عليك إلا واحد قادر يدفع فعلًا. وإذا طلع من المنافسة رجع له كامل، وإذا فاز يُخصم من سعر اللوحة.</p><ul class="pa-marks"><li>يُحجز من المحفظة</li><li>يعود فورًا</li><li>يُخصم عند الفوز</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">ضمان الجدّية</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-deposit.png?v=119" alt="العربون وضمان الجدّية" loading="lazy" decoding="async"></div></div>
-    <div class="pa-row rv"><div class="pa-txt"><h3>تعرف الشروط كلها قبل ما تزايد</h3><p>السعر الافتتاحي، والحدّ الأدنى للزيادة، ومدّة التمديد التلقائي، والعربون المطلوب، ومهلة سداد الفائز، وعمولة المنصّة محسوبة على السعر الحالي — كلها معروضة في جدول واحد على صفحة اللوحة.</p><ul class="pa-marks"><li>حدّ أدنى للزيادة</li><li>تمديد تلقائي</li><li>عمولة محسوبة</li><li>رقم إعلان وتاريخ نشر</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">شروط المزاد</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-specs.png?v=119" alt="جدول شروط المزاد" loading="lazy" decoding="async"></div></div>
-    <div class="pa-row rv flip"><div class="pa-txt"><h3>المال أمانة حتى تنتقل اللوحة</h3><p>يسدّد المشتري عبر المنصّة فيبقى المبلغ محفوظًا لا يصل البائع. ينقل البائع الملكية عبر أبشر ويرفع إثباتها، وتتحقّق الإدارة ثم يُحوَّل المبلغ. وللمشتري أن يفتح تذكرة اعتراض في أي وقت قبل التحويل فيتوقّف حتى تفصل الإدارة.</p><ul class="pa-marks"><li>سداد داخل المنصّة</li><li>نقل عبر أبشر</li><li>تحقّق قبل التحويل</li><li>تذكرة اعتراض</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">الضمان</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-trust.png?v=119" alt="حفظ المال حتى نقل الملكية" loading="lazy" decoding="async"></div></div>
-    <div class="pa-row rv"><div class="pa-txt"><h3>القواعد مكتوبة وواضحة للكل</h3><p>المزايدة وقبول العرض التزام بيعي، ولا يزايد أحد على إعلانه، ووقت الانتهاء واحد للجميع لا يتأثر بساعة الجهاز، والمزايدة الملغاة تبقى في الكشف مكتوبًا عليها أنها ملغاة.</p><ul class="pa-marks"><li>التزام بيعي</li><li>توقيت موحّد</li><li>لا مزايدة على نفسك</li><li>الملغاة تبقى ظاهرة</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">قواعد التداول</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-rules.png?v=119" alt="قواعد التداول المعلنة" loading="lazy" decoding="async"></div></div>
-    <div class="pa-row rv flip"><div class="pa-txt"><h3>كل سؤال وجوابه في صفحة المزاد</h3><p>وش هو السعر الاحتياطي وليش ما تشوفه، ومتى يُحجز العربون ومتى يرجع، وكيف تُحسب العمولة، وكيف تنقل اللوحة في أبشر — كلها مكتوبة في نفس الصفحة، فما يحتاج المزايد يطلع يسأل أحد.</p><ul class="pa-marks"><li>أسئلة قبل المزايدة</li><li>شرح العربون والعمولة</li><li>خطوات أبشر</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">أسئلة المزاد</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-faq.png?v=119" alt="الأسئلة الشائعة على صفحة المزاد" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv"><div class="pa-txt"><h3>دوّر على اللوحة اللي تبيها</h3><p>فلترة بطريقة البيع ونوع اللوحة وعدد الحروف وعدد الأرقام، وترتيب بالأحدث أو الأقرب انتهاءً أو الأعلى سعرًا أو الأكثر مزايدات — وبحث بالحروف أو الأرقام مباشرة. والتصفّح مفتوح بلا تسجيل؛ الحساب مطلوب للتداول فقط.</p><ul class="pa-marks"><li>فلاتر مركّبة</li><li>ترتيب متعدّد</li><li>بحث بالحروف والأرقام</li><li>تصفّح بلا تسجيل</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">السوق</span><span class="ur">سوق اللوحات</span></div><img src="/assets/images/projects/plate-browse.png?v=119" alt="تصفية اللوحات في السوق" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv flip"><div class="pa-txt"><h3>العربون يخلّي المزايد جاد</h3><p>أول ما يزايد أحد، يُحجز العربون من محفظته — يعني ما يزايد عليك إلا واحد قادر يدفع فعلًا. وإذا طلع من المنافسة رجع له كامل، وإذا فاز يُخصم من سعر اللوحة.</p><ul class="pa-marks"><li>يُحجز من المحفظة</li><li>يعود فورًا</li><li>يُخصم عند الفوز</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">ضمان الجدّية</span><span class="ur">سوق اللوحات</span></div><img src="/assets/images/projects/plate-deposit.png?v=119" alt="العربون وضمان الجدّية" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv"><div class="pa-txt"><h3>تعرف الشروط كلها قبل ما تزايد</h3><p>السعر الافتتاحي، والحدّ الأدنى للزيادة، ومدّة التمديد التلقائي، والعربون المطلوب، ومهلة سداد الفائز، وعمولة المنصّة محسوبة على السعر الحالي — كلها معروضة في جدول واحد على صفحة اللوحة.</p><ul class="pa-marks"><li>حدّ أدنى للزيادة</li><li>تمديد تلقائي</li><li>عمولة محسوبة</li><li>رقم إعلان وتاريخ نشر</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">شروط المزاد</span><span class="ur">سوق اللوحات</span></div><img src="/assets/images/projects/plate-specs.png?v=119" alt="جدول شروط المزاد" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv flip"><div class="pa-txt"><h3>المال أمانة حتى تنتقل اللوحة</h3><p>يسدّد المشتري عبر المنصّة فيبقى المبلغ محفوظًا لا يصل البائع. ينقل البائع الملكية عبر أبشر ويرفع إثباتها، وتتحقّق الإدارة ثم يُحوَّل المبلغ. وللمشتري أن يفتح تذكرة اعتراض في أي وقت قبل التحويل فيتوقّف حتى تفصل الإدارة.</p><ul class="pa-marks"><li>سداد داخل المنصّة</li><li>نقل عبر أبشر</li><li>تحقّق قبل التحويل</li><li>تذكرة اعتراض</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">الضمان</span><span class="ur">سوق اللوحات</span></div><img src="/assets/images/projects/plate-trust.png?v=119" alt="حفظ المال حتى نقل الملكية" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv"><div class="pa-txt"><h3>القواعد مكتوبة وواضحة للكل</h3><p>المزايدة وقبول العرض التزام بيعي، ولا يزايد أحد على إعلانه، ووقت الانتهاء واحد للجميع لا يتأثر بساعة الجهاز، والمزايدة الملغاة تبقى في الكشف مكتوبًا عليها أنها ملغاة.</p><ul class="pa-marks"><li>التزام بيعي</li><li>توقيت موحّد</li><li>لا مزايدة على نفسك</li><li>الملغاة تبقى ظاهرة</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">قواعد التداول</span><span class="ur">سوق اللوحات</span></div><img src="/assets/images/projects/plate-rules.png?v=119" alt="قواعد التداول المعلنة" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv flip"><div class="pa-txt"><h3>كل سؤال وجوابه في صفحة المزاد</h3><p>وش هو السعر الاحتياطي وليش ما تشوفه، ومتى يُحجز العربون ومتى يرجع، وكيف تُحسب العمولة، وكيف تنقل اللوحة في أبشر — كلها مكتوبة في نفس الصفحة، فما يحتاج المزايد يطلع يسأل أحد.</p><ul class="pa-marks"><li>أسئلة قبل المزايدة</li><li>شرح العربون والعمولة</li><li>خطوات أبشر</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">أسئلة المزاد</span><span class="ur">سوق اللوحات</span></div><img src="/assets/images/projects/plate-faq.png?v=119" alt="الأسئلة الشائعة على صفحة المزاد" loading="lazy" decoding="async"></div></div>
   </div>
 </section><section class="sec pa" style="padding-top:0">
   <div class="wrap">
@@ -263,7 +181,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p>دوائر القصص فوق السوق مباشرة تحت عنوان «جديد اليوم» — نفس الشكل اللي يعرفه الناس من تطبيقات التواصل، لكن مستخدم هنا عشان يفهّم الزائر سوقًا ما جرّبه من قبل.</p>
         <ul class="pa-marks"><li>خمس قصص</li><li>عرض بملء الشاشة</li><li>على رأس السوق</li></ul>
       </div>
-      <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">قصص السوق</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-stories.png?v=119" alt="شريط قصص السوق" loading="lazy" decoding="async"></div>
+      <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">قصص السوق</span><span class="ur">سوق اللوحات</span></div><img src="/assets/images/projects/plate-stories.png?v=119" alt="شريط قصص السوق" loading="lazy" decoding="async"></div>
     </div>
   </div>
 </section><section class="sec">
@@ -292,7 +210,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p>يوصلك تنبيه أول ما أحد يزايد عليك، أو يقرب مزاد تتابعه على الانتهاء. تزايد بلمسة، وتتكلّم مع الطرف الثاني داخل التطبيق نفسه.</p>
         <ul class="pa-marks"><li>تنبيه عند التجاوز</li><li>مزايدة بلمسة</li><li>محادثة الطرفين</li><li>iOS · Android</li></ul>
       </div>
-      <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">التطبيق</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-app.png?v=119" alt="تطبيق سوق تداول اللوحات" loading="lazy" decoding="async"></div>
+      <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">التطبيق</span><span class="ur">سوق اللوحات</span></div><img src="/assets/images/projects/plate-app.png?v=119" alt="تطبيق سوق تداول اللوحات" loading="lazy" decoding="async"></div>
     </div>
   </div>
 </section><section class="sec" style="padding-top:0">

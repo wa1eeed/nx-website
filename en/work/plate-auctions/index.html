@@ -39,89 +39,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="twitter:title" content="Plate Trading Marketplace — vehicle plate auctions | NX Solutions">
 <meta name="twitter:description" content="Case study: a marketplace for distinctive vehicle plates with three ways to sell — auction, fixed price and sealed offers — with wallet-held deposits, a secret reserve, auto-extension, and funds held until ownership transfers through Absher.">
 <meta name="twitter:image" content="https://nx.sa/assets/images/og-cover.png">
-<style>
-/* ══ دراسة حالة: سوق تداول اللوحات — عرض المميزات بلقطات فعلية ══ */
-.pa{--pa-g:#0E7C4A;--pa-g2:#13A862;--pa-ink:#0A1A2F;--pa-sand:#F7F3EA;
-  --pa-ease:cubic-bezier(.22,1,.36,1)}
-
-/* ── ثلاث طرق للبيع: كل طريقة ببانر المنصّة الفعلي ── */
-.pa-ways{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:1.9rem}
-.pa-way{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;
-  display:flex;flex-direction:column;transition:transform .35s var(--pa-ease),box-shadow .35s var(--pa-ease)}
-.pa-way:hover{transform:translateY(-5px);box-shadow:0 26px 48px -28px rgba(10,26,47,.4)}
-.pa-way img{display:block;inline-size:100%;block-size:auto}
-.pa-way-b{padding:18px 20px 20px}
-.pa-way h4{font-size:1.06rem;font-weight:800;margin-bottom:.45rem;color:var(--pa-ink)}
-.pa-way p{font-size:.9rem;line-height:1.75;color:var(--muted);margin:0}
-.pa-way .tag{display:inline-flex;align-items:center;gap:.35rem;font-size:.7rem;font-weight:800;
-  padding:.24rem .6rem;border-radius:7px;background:#E7F5EE;color:var(--pa-g);margin-bottom:.6rem}
-
-/* ── صفوف المميزات: شرح + لقطة فعلية ── */
-.pa-row{display:grid;grid-template-columns:.9fr 1.25fr;gap:40px;align-items:center;margin-top:3.2rem}
-.pa-row.flip>.pa-txt{order:2}
-.pa-txt h3{font-size:1.42rem;font-weight:800;line-height:1.4;margin-bottom:.7rem;color:var(--pa-ink)}
-.pa-txt p{font-size:.97rem;line-height:1.85;color:var(--muted);margin:0 0 1rem}
-.pa-marks{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:0}
-.pa-marks li{font-size:.76rem;font-weight:700;color:var(--pa-g);background:#EAF6F0;
-  border:1px solid #CFE8DC;border-radius:8px;padding:.33rem .66rem}
-
-/* إطار متصفّح حول كل لقطة */
-.pa-fr{border-radius:14px;overflow:hidden;background:#fff;border:1px solid #DDE4EC;
-  box-shadow:0 30px 60px -30px rgba(10,26,47,.45);transition:transform .4s var(--pa-ease)}
-.pa-row:hover .pa-fr{transform:translateY(-4px)}
-.pa-fr-bar{display:flex;align-items:center;gap:.4rem;padding:.5rem .75rem;background:#F2F5F9;
-  border-bottom:1px solid #E2E8F0}
-.pa-fr-bar i{inline-size:8px;block-size:8px;border-radius:50%;background:#CBD5E1;flex:none}
-.pa-fr-bar .lb{font-size:.72rem;font-weight:700;color:#5B6B7F}
-.pa-fr-bar .ur{margin-inline-start:auto;font-family:var(--mono,monospace);font-size:.68rem;
-  color:#8B9AAC;direction:ltr}
-.pa-fr img{display:block;inline-size:100%;block-size:auto}
-
-/* ── شريط القصص ── */
-.pa-stories{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:1.9rem}
-.pa-st{position:relative;border-radius:20px;overflow:hidden;background:#111;
-  box-shadow:0 22px 44px -26px rgba(10,26,47,.5);transition:transform .4s var(--pa-ease)}
-.pa-st::before{content:"";position:absolute;inset-block-start:9px;inset-inline:9px;block-size:2.5px;
-  border-radius:2px;background:rgba(255,255,255,.35);z-index:2}
-.pa-st::after{content:"";position:absolute;inset-block-start:9px;inset-inline-start:9px;block-size:2.5px;
-  inline-size:34%;border-radius:2px;background:#fff;z-index:3}
-.pa-st img{display:block;inline-size:100%;block-size:auto}
-.pa-st:hover{transform:translateY(-6px) scale(1.02)}
-.pa-st b{position:absolute;inset-block-end:0;inset-inline:0;padding:28px 12px 12px;
-  font-size:.76rem;font-weight:700;color:#fff;line-height:1.5;
-  background:linear-gradient(180deg,transparent,rgba(8,18,14,.86))}
-
-/* ── لوحة حيّة داكنة ── */
-.pa-live{background:linear-gradient(162deg,#07261A,#0C3F2A 55%,#082D1F);border-radius:22px;
-  padding:34px;color:#DCEFE4;position:relative;overflow:hidden}
-.pa-live::before{content:"";position:absolute;inset-block-start:-40%;inset-inline-end:-10%;
-  inline-size:60%;block-size:160%;border-radius:50%;
-  background:radial-gradient(circle,rgba(19,168,98,.26),transparent 62%)}
-.pa-live-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:34px;align-items:center;position:relative}
-.pa-live h3{font-size:1.5rem;font-weight:800;color:#fff;line-height:1.45;margin-bottom:.7rem}
-.pa-live p{font-size:.95rem;line-height:1.85;color:#A8CBB9;margin:0 0 1.1rem}
-.pa-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.pa-kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;
-  padding:12px 14px}
-.pa-kpi b{display:block;font-size:1.15rem;font-weight:800;color:#fff;line-height:1.3}
-.pa-kpi span{display:block;font-size:.72rem;color:#8FBBA4;margin-top:.15rem}
-
-@media(max-width:980px){
-  .pa-ways{grid-template-columns:1fr}
-  .pa-row,.pa-live-grid{grid-template-columns:1fr;gap:24px}
-  .pa-row.flip>.pa-txt{order:0}
-  .pa-stories{grid-template-columns:repeat(3,1fr)}
-  .pa-live{padding:24px}
-}
-@media(max-width:620px){
-  .pa-stories{grid-template-columns:repeat(2,1fr)}
-  .pa-kpis{grid-template-columns:1fr}
-}
-@media(prefers-reduced-motion:reduce){
-  .pa-way,.pa-fr,.pa-st{transition:none}
-  .pa-way:hover,.pa-row:hover .pa-fr,.pa-st:hover{transform:none}
-}
-</style>
+<link rel="stylesheet" href="/assets/css/work-plate-auctions.css?v=1">
 </head>
 <body class="p-work">
 <!-- Google Tag Manager (noscript) -->
@@ -165,7 +83,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <div class="rv in">
         <div class="deck sdeck" data-deck="3400">
-          <div class="deck-stage"><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">The marketplace</span><span class="u">mazad.payone.one</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-hero.png?v=119" alt="The marketplace" loading="lazy" decoding="async"></div></div><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">Auction page</span><span class="u">mazad.payone.one</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-bid.png?v=119" alt="Auction page" loading="lazy" decoding="async"></div></div><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">Browse and filter</span><span class="u">mazad.payone.one</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-browse.png?v=119" alt="Browse and filter" loading="lazy" decoding="async"></div></div></div><div class="deck-fx" style="--fx:#13A862"><div class="dfx-note" style="--i:0"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l7-7M9 9l6 6M13 5l6 6-3 3-6-6z"/></svg></span><div class="dfx-tx"><b>New bid</b><span>Plate JDA 3322</span></div><em>now</em></div><div class="dfx-note" style="--i:1"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span><div class="dfx-tx"><b>Deposit held</b><span>from the wallet</span></div><em>now</em></div><span class="dfx-live"><i></i>auctions live</span></div>
+          <div class="deck-stage"><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">The marketplace</span><span class="u">Plate market</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-hero.png?v=119" alt="The marketplace" loading="lazy" decoding="async"></div></div><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">Auction page</span><span class="u">Plate market</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-bid.png?v=119" alt="Auction page" loading="lazy" decoding="async"></div></div><div class="deck-card"><div class="sd-bar"><i></i><i></i><i></i><span class="lv">Browse and filter</span><span class="u">Plate market</span></div><div class="sd-shot"><img src="/assets/images/projects/plate-browse.png?v=119" alt="Browse and filter" loading="lazy" decoding="async"></div></div></div><div class="deck-fx" style="--fx:#13A862"><div class="dfx-note" style="--i:0"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l7-7M9 9l6 6M13 5l6 6-3 3-6-6z"/></svg></span><div class="dfx-tx"><b>New bid</b><span>Plate JDA 3322</span></div><em>now</em></div><div class="dfx-note" style="--i:1"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span><div class="dfx-tx"><b>Deposit held</b><span>from the wallet</span></div><em>now</em></div><span class="dfx-live"><i></i>auctions live</span></div>
           <div class="deck-prog"><i></i></div>
           <div class="deck-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 7l5 5-5 5M5 12h14" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Swipe to browse the screens</div>
         </div>
@@ -233,19 +151,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <div class="pa-kpi"><b>Secret</b><span>the reserve price, seen by nobody</span></div>
           </div>
         </div>
-        <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Auction page</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-bid.png?v=119" alt="Auction page and countdown" loading="lazy" decoding="async"></div>
+        <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Auction page</span><span class="ur">Plate market</span></div><img src="/assets/images/projects/plate-bid.png?v=119" alt="Auction page and countdown" loading="lazy" decoding="async"></div>
       </div>
     </div>
   </div>
 </section><section class="sec pa" id="screens" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head rv"><span class="eyebrow">Inside the platform</span><h2>Every feature, with a real screen of it.</h2><p>The screens below are the running platform, not illustrations.</p></div>
-    <div class="pa-row rv"><div class="pa-txt"><h3>Find the plate you are after</h3><p>Filter by sale method, plate type, letter count and digit count, and sort by newest, ending soonest, highest price or most bids — with direct search by letters or numbers. Browsing is open without an account; registration is only needed to trade.</p><ul class="pa-marks"><li>Combined filters</li><li>Multiple sorts</li><li>Letter and digit search</li><li>Browse without signing up</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Market</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-browse.png?v=119" alt="Filtering plates in the market" loading="lazy" decoding="async"></div></div>
-    <div class="pa-row rv flip"><div class="pa-txt"><h3>The deposit keeps bidders serious</h3><p>On the first bid, the deposit is held from the bidder's wallet, so only someone who can actually pay bids against you. It returns in full the moment they are outbid, and counts toward the price if they win.</p><ul class="pa-marks"><li>Held from the wallet</li><li>Returned instantly</li><li>Applied on winning</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Deposit guarantee</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-deposit.png?v=119" alt="The deposit guarantee" loading="lazy" decoding="async"></div></div>
-    <div class="pa-row rv"><div class="pa-txt"><h3>You see every term before you bid</h3><p>Opening price, minimum increment, auto-extension window, required deposit, the winner's payment deadline, and the platform fee calculated on the current price — all laid out in one table on the plate's own page.</p><ul class="pa-marks"><li>Minimum increment</li><li>Auto-extension</li><li>Calculated fee</li><li>Listing number and date</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Auction terms</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-specs.png?v=119" alt="The auction terms table" loading="lazy" decoding="async"></div></div>
-    <div class="pa-row rv flip"><div class="pa-txt"><h3>The money is held until the plate moves</h3><p>The buyer pays through the platform and the money stays there, out of the seller's reach. The seller transfers ownership through Absher and uploads the proof, the platform verifies it, and only then is the money released. The buyer can open a dispute at any point before release, which freezes it until the platform rules.</p><ul class="pa-marks"><li>Paid through the platform</li><li>Transfer via Absher</li><li>Verified before release</li><li>Dispute ticket</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Escrow</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-trust.png?v=119" alt="Funds held until ownership transfers" loading="lazy" decoding="async"></div></div>
-    <div class="pa-row rv"><div class="pa-txt"><h3>The rules are written down for everyone</h3><p>A bid or an accepted offer is a binding commitment, nobody bids on their own listing, the closing time is the same for everyone regardless of device clocks, and a cancelled bid stays in the ledger marked as cancelled.</p><ul class="pa-marks"><li>Binding commitment</li><li>One shared clock</li><li>No self-bidding</li><li>Cancelled bids stay visible</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Trading rules</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-rules.png?v=119" alt="The published trading rules" loading="lazy" decoding="async"></div></div>
-    <div class="pa-row rv flip"><div class="pa-txt"><h3>Every question answered on the auction page</h3><p>On the auction page itself: what the reserve price is and why it stays hidden, when the deposit is taken and when it returns, how the fee is calculated, and how to transfer the plate in Absher — so a bidder never leaves the page to ask.</p><ul class="pa-marks"><li>Pre-bid questions</li><li>Deposit and fee explained</li><li>Absher steps</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Auction FAQ</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-faq.png?v=119" alt="FAQ on the auction page" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv"><div class="pa-txt"><h3>Find the plate you are after</h3><p>Filter by sale method, plate type, letter count and digit count, and sort by newest, ending soonest, highest price or most bids — with direct search by letters or numbers. Browsing is open without an account; registration is only needed to trade.</p><ul class="pa-marks"><li>Combined filters</li><li>Multiple sorts</li><li>Letter and digit search</li><li>Browse without signing up</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Market</span><span class="ur">Plate market</span></div><img src="/assets/images/projects/plate-browse.png?v=119" alt="Filtering plates in the market" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv flip"><div class="pa-txt"><h3>The deposit keeps bidders serious</h3><p>On the first bid, the deposit is held from the bidder's wallet, so only someone who can actually pay bids against you. It returns in full the moment they are outbid, and counts toward the price if they win.</p><ul class="pa-marks"><li>Held from the wallet</li><li>Returned instantly</li><li>Applied on winning</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Deposit guarantee</span><span class="ur">Plate market</span></div><img src="/assets/images/projects/plate-deposit.png?v=119" alt="The deposit guarantee" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv"><div class="pa-txt"><h3>You see every term before you bid</h3><p>Opening price, minimum increment, auto-extension window, required deposit, the winner's payment deadline, and the platform fee calculated on the current price — all laid out in one table on the plate's own page.</p><ul class="pa-marks"><li>Minimum increment</li><li>Auto-extension</li><li>Calculated fee</li><li>Listing number and date</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Auction terms</span><span class="ur">Plate market</span></div><img src="/assets/images/projects/plate-specs.png?v=119" alt="The auction terms table" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv flip"><div class="pa-txt"><h3>The money is held until the plate moves</h3><p>The buyer pays through the platform and the money stays there, out of the seller's reach. The seller transfers ownership through Absher and uploads the proof, the platform verifies it, and only then is the money released. The buyer can open a dispute at any point before release, which freezes it until the platform rules.</p><ul class="pa-marks"><li>Paid through the platform</li><li>Transfer via Absher</li><li>Verified before release</li><li>Dispute ticket</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Escrow</span><span class="ur">Plate market</span></div><img src="/assets/images/projects/plate-trust.png?v=119" alt="Funds held until ownership transfers" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv"><div class="pa-txt"><h3>The rules are written down for everyone</h3><p>A bid or an accepted offer is a binding commitment, nobody bids on their own listing, the closing time is the same for everyone regardless of device clocks, and a cancelled bid stays in the ledger marked as cancelled.</p><ul class="pa-marks"><li>Binding commitment</li><li>One shared clock</li><li>No self-bidding</li><li>Cancelled bids stay visible</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Trading rules</span><span class="ur">Plate market</span></div><img src="/assets/images/projects/plate-rules.png?v=119" alt="The published trading rules" loading="lazy" decoding="async"></div></div>
+    <div class="pa-row rv flip"><div class="pa-txt"><h3>Every question answered on the auction page</h3><p>On the auction page itself: what the reserve price is and why it stays hidden, when the deposit is taken and when it returns, how the fee is calculated, and how to transfer the plate in Absher — so a bidder never leaves the page to ask.</p><ul class="pa-marks"><li>Pre-bid questions</li><li>Deposit and fee explained</li><li>Absher steps</li></ul></div><div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Auction FAQ</span><span class="ur">Plate market</span></div><img src="/assets/images/projects/plate-faq.png?v=119" alt="FAQ on the auction page" loading="lazy" decoding="async"></div></div>
   </div>
 </section><section class="sec pa" style="padding-top:0">
   <div class="wrap">
@@ -263,7 +181,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p>Story circles sit above the market under “new today” — the same visual language visitors already know from social apps, used here to teach the rules of a market they have not traded in before.</p>
         <ul class="pa-marks"><li>Five stories</li><li>Full-screen viewer</li><li>Above the market</li></ul>
       </div>
-      <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Market stories</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-stories.png?v=119" alt="The market stories strip" loading="lazy" decoding="async"></div>
+      <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">Market stories</span><span class="ur">Plate market</span></div><img src="/assets/images/projects/plate-stories.png?v=119" alt="The market stories strip" loading="lazy" decoding="async"></div>
     </div>
   </div>
 </section><section class="sec">
@@ -292,7 +210,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p>You get an alert the moment someone outbids you, or an auction you follow is about to close. Bid with one tap, and message the other side inside the app.</p>
         <ul class="pa-marks"><li>Outbid alerts</li><li>One-tap bidding</li><li>In-deal chat</li><li>iOS · Android</li></ul>
       </div>
-      <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">The app</span><span class="ur">mazad.payone.one</span></div><img src="/assets/images/projects/plate-app.png?v=119" alt="The marketplace app" loading="lazy" decoding="async"></div>
+      <div class="pa-fr"><div class="pa-fr-bar"><i></i><i></i><i></i><span class="lb">The app</span><span class="ur">Plate market</span></div><img src="/assets/images/projects/plate-app.png?v=119" alt="The marketplace app" loading="lazy" decoding="async"></div>
     </div>
   </div>
 </section><section class="sec" style="padding-top:0">

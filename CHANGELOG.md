@@ -11,6 +11,23 @@ are named here.
 
 ## [Unreleased]
 
+### Changed (owner 6.39, 6.40)
+- **No live links to client platforms** (owner 6.39): the IBP case study no longer links to the
+  running platform (hero, facts row, gallery and closing buttons removed; meta description and
+  browser-bar labels no longer name its address); the plate auctions case study and the plate
+  market solution page (static + Hub draft) drop their "see a live example" link and address labels.
+- **IBP integrations** (owner 6.40): "Active / نشط" badges on Nafath, Wathiq, Yaqeen, ZATCA, National
+  Address and PEP screening now read "Integration supported / ربط مدعوم"; the section text says the
+  platform is ready to connect; screenshot badges read "Platform view / واجهة المنصة" instead of "Live".
+- Inline code moved to files so every remaining page can be imported into the Hub:
+  `assets/css/solutions-commerce.css` + `assets/js/solutions-commerce.js` (solutions index and the
+  11 commerce pages, ar/en, identical code), `assets/css/delivery.css` + `assets/js/delivery.js`,
+  `assets/js/sector-fintech.js`, `assets/js/work-index.js`, `assets/css/work-plate-auctions.css`.
+  Scripts are wrapped in an IIFE and loaded with `defer`; page height and behaviour checked against
+  the previous version at 1440 and 390 px.
+- `sectors/fintech`: two unbalanced `</div>` fixed (same rendering). Four English case studies get
+  meta descriptions under 170 characters (were over 320).
+
 ### Added (owner 6.38)
 - **Site-wide tracking and search verification, managed from /admin**: the tracking card in
   /admin (and MCP `update_tracking_pixels`) now also takes `google_verification` (Search Console)
