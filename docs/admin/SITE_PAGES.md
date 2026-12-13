@@ -93,6 +93,9 @@ image; MCP `load_site_page_draft {path}` validates it and makes it the page's dr
 page entry if it was never imported), with a revision and an audit entry. Preview and publish as usual.
 Small edits still go through `update_site_page`.
 
+Prepared so far: `services/grow`, `services/scale`, `solutions/plate-market`, `work` (index) and
+the 8 `work/<slug>` case studies (layer `work-v2`, body class `p-work hv2 sol2 wk2`), ar and en.
+
 ## Tracking and search verification (owner 6.38)
 
 The ids live in one setting (`hub_pixels`), edited in /admin (Settings, tracking card) or with MCP

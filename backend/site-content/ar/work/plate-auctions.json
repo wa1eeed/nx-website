@@ -1,0 +1,127 @@
+{
+ "head": {
+  "title": "سوق تداول اللوحات، منصّة مزادات لوحات المركبات | أعمال NX Solutions",
+  "description": "دراسة حالة: سوق لتداول لوحات المركبات المميّزة بثلاث طرق بيع، مزاد وسعر مباشر وسوم، مع عربون من المحفظة، وسعر احتياطي سرّي، وتمديد تلقائي، ومال محفوظ حتى نقل الملكية عبر أبشر.",
+  "og_title": "سوق تداول اللوحات، منصّة مزادات لوحات المركبات | NX Solutions",
+  "og_description": "دراسة حالة: سوق لتداول لوحات المركبات المميّزة بثلاث طرق بيع، مزاد وسعر مباشر وسوم، مع عربون من المحفظة، وسعر احتياطي سرّي، وتمديد تلقائي، ومال محفوظ حتى نقل الملكية عبر أبشر.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "سوق تداول اللوحات، منصّة مزادات لوحات المركبات | NX Solutions",
+  "twitter_description": "دراسة حالة: سوق لتداول لوحات المركبات المميّزة بثلاث طرق بيع، مزاد وسعر مباشر وسوم، مع عربون من المحفظة، وسعر احتياطي سرّي، وتمديد تلقائي، ومال محفوظ حتى نقل الملكية عبر أبشر.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "أعمالنا",
+      "item": "https://nx.sa/ar/work/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "سوق اللوحات",
+      "item": "https://nx.sa/ar/work/plate-auctions/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "name": "سوق تداول اللوحات، منصّة مزادات لوحات المركبات",
+    "about": "دراسة حالة: سوق لتداول لوحات المركبات المميّزة بثلاث طرق بيع، مزاد وسعر مباشر وسوم، مع عربون من المحفظة، وسعر احتياطي سرّي، وتمديد تلقائي، ومال محفوظ حتى نقل الملكية عبر أبشر.",
+    "url": "https://nx.sa/ar/work/plate-auctions/",
+    "inLanguage": "ar",
+    "creator": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    }
+   }
+  ]
+ },
+ "body_class": "p-work hv2 sol2 wk2",
+ "nav_active": "/ar/work/",
+ "blocks": [
+  {
+   "id": "phero",
+   "label": "سوق تداول اللوحات منصّة مزادات وبيع للوحات المركبات المميّزة، بعربون ومحفظة، وف",
+   "html": "<header class=\"phero\">\n  <div class=\"wrap\">\n    <div class=\"crumb rv in\"><a href=\"/ar/\">الرئيسية</a> / <a href=\"/ar/work/\">أعمالنا</a> / سوق تداول اللوحات</div>\n    <div class=\"phero-grid\">\n      <div class=\"rv in\">\n        <h1>سوق تداول اللوحات <span class=\"g\">منصّة مزادات وبيع للوحات المركبات المميّزة، بعربون ومحفظة، وفلوسك محفوظة حتى تنتقل الملكية</span></h1>\n        <p class=\"lede\">ثلاث طرق للبيع في منصّة واحدة: مزاد، أو بيع بسعر مباشر، أو استقبال سوم. مع سعر احتياطي ما يشوفه أحد، وعربون يُحجز من محفظة المزايد، وتمديد تلقائي يمنع القنص في آخر ثانية، وفلوس تبقى محفوظة عند المنصّة حتى تنتقل اللوحة عبر أبشر وتتأكّد الإدارة.</p>\n        <div class=\"hero-actions\" style=\"margin-top:1.6rem\">\n          <a href=\"/ar/#contact\" class=\"btn btn-primary\">ابدأ مشروعاً مماثلاً <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>\n        </div>\n      </div>\n      <div class=\"rv in\">\n        <div class=\"deck sdeck\" data-deck=\"3400\">\n          <div class=\"deck-stage\"><div class=\"deck-card\"><div class=\"sd-bar\"><i></i><i></i><i></i><span class=\"lv\">واجهة السوق</span><span class=\"u\">سوق اللوحات</span></div><div class=\"sd-shot\"><img src=\"/assets/images/projects/plate-hero.png?v=119\" alt=\"واجهة السوق\" loading=\"lazy\" decoding=\"async\"></div></div><div class=\"deck-card\"><div class=\"sd-bar\"><i></i><i></i><i></i><span class=\"lv\">صفحة المزاد</span><span class=\"u\">سوق اللوحات</span></div><div class=\"sd-shot\"><img src=\"/assets/images/projects/plate-bid.png?v=119\" alt=\"صفحة المزاد\" loading=\"lazy\" decoding=\"async\"></div></div><div class=\"deck-card\"><div class=\"sd-bar\"><i></i><i></i><i></i><span class=\"lv\">تصفية اللوحات</span><span class=\"u\">سوق اللوحات</span></div><div class=\"sd-shot\"><img src=\"/assets/images/projects/plate-browse.png?v=119\" alt=\"تصفية اللوحات\" loading=\"lazy\" decoding=\"async\"></div></div></div><div class=\"deck-fx\" style=\"--fx:#13A862\"><div class=\"dfx-note\" style=\"--i:0\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 20l7-7M9 9l6 6M13 5l6 6-3 3-6-6z\"/></svg></span><div class=\"dfx-tx\"><b>مزايدة جديدة</b><span>لوحة ح د ا ٣٣٢٢</span></div><em>الآن</em></div><div class=\"dfx-note\" style=\"--i:1\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"10\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 10V7a4 4 0 018 0v3\"/></svg></span><div class=\"dfx-tx\"><b>العربون محجوز</b><span>من المحفظة</span></div><em>الآن</em></div><span class=\"dfx-live\"><i></i>مزادات جارية</span></div>\n          <div class=\"deck-prog\"><i></i></div>\n          <div class=\"deck-hint\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"><path d=\"M14 7l5 5-5 5M5 12h14\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>اسحب يمين ويسار لتصفّح الشاشات</div>\n        </div>\n      </div>\n    </div>\n    <div class=\"phero-stats rv in\">\n      <div class=\"s\"><b>ثلاث طرق للبيع</b><span>مزاد · سعر مباشر · سوم</span></div>\n      <div class=\"s\"><b>عربون ومحفظة</b><span>يُحجز مع أول مزايدة ويعود فورًا</span></div>\n      <div class=\"s\"><b>نقل عبر أبشر</b><span>وفلوسك محفوظة حتى يكتمل</span></div>\n    </div>\n  </div>\n</header>"
+  },
+  {
+   "id": "factbar",
+   "label": "الدور تصميم وتطوير القطاع أسواق ومزادات النوع سوق تداول بمزا",
+   "html": "<section class=\"sec\" style=\"padding-bottom:0\">\n  <div class=\"wrap\">\n    <div class=\"factbar rv\">\n      <div class=\"f\"><div class=\"k\">الدور</div><b>تصميم وتطوير</b></div>\n      <div class=\"f\"><div class=\"k\">القطاع</div><b>أسواق ومزادات</b></div>\n      <div class=\"f\"><div class=\"k\">النوع</div><b>سوق تداول بمزادات وضمان</b></div>\n      <div class=\"f\"><div class=\"k\">المنصّة</div><b>ويب · تطبيق iOS و Android</b></div>\n      <div class=\"f\"><div class=\"k\">اللغات</div><b>عربي بالكامل</b></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "mth",
+   "label": "كيف تُباع اللوحات المميّزة اليوم؟",
+   "html": "<section data-chap=\"الواقع اليوم\" id=\"ch-mth\" class=\"sec\">\n  <div class=\"wrap\">\n    <div class=\"sec-head rv\"><span class=\"eyebrow\">الواقع اليوم</span><h2>كيف تُباع اللوحات المميّزة اليوم؟</h2><p>إعلان في مجموعة واتساب أو حساب في منصّة تواصل، وتفاوض في الخاص، وتحويل بنكي على ثقة، بلا عقد ولا ضمان ولا أثر.</p></div>\n    <div class=\"mth rv\">\n      <div class=\"mstep\"><div class=\"mn\">01</div><h5>إعلان في مجموعة خاصة</h5></div>\n      <div class=\"mstep\"><div class=\"mn\">02</div><h5>تفاوض بلا سعر معلن</h5></div>\n      <div class=\"mstep\"><div class=\"mn\">03</div><h5>مزايدات لا يمكن إثباتها</h5></div>\n      <div class=\"mstep\"><div class=\"mn\">04</div><h5>تحويل بنكي على ثقة</h5></div>\n      <div class=\"mstep\"><div class=\"mn\">05</div><h5>لا ضمان حتى نقل الملكية</h5></div>\n    </div>\n    <div class=\"rv\" style=\"background:#fff4f2;border:1px solid #f6d9d2;border-radius:14px;padding:16px 20px;margin-top:18px;color:#a23b28;font-size:.95rem;font-weight:600\">النتيجة: بائع ما يثق بالمشتري، ومشترٍ يخاف يدفع أول، وسعر ما يعكس قيمة اللوحة.</div>\n  </div>\n</section>"
+  },
+  {
+   "id": "pa",
+   "label": "البائع يختار كيف يبيع لوحته.",
+   "html": "<section data-chap=\"ثلاث طرق للبيع\" id=\"ch-pa\" class=\"sec pa\" style=\"padding-top:0\">\n  <div class=\"wrap\">\n    <div class=\"sec-head rv\"><span class=\"eyebrow\">ثلاث طرق للبيع</span><h2>البائع يختار كيف يبيع لوحته.</h2><p>نفس الحساب يبيع ويشتري، ولكل لوحة إعلان مستقل بطريقة البيع التي تناسبها.</p></div>\n    <div class=\"pa-ways rv-stagger\">\n      <div class=\"pa-way\" style=\"--i:0\"><img src=\"/assets/images/projects/plate-banner-auction.jpg?v=119\" alt=\"مزاد مباشر\" loading=\"lazy\" decoding=\"async\">\n        <div class=\"pa-way-b\"><span class=\"tag\">مزاد</span>\n          <h4>زايد حتى ينتهي الوقت</h4>\n          <p>عدّاد ظاهر للجميع بتوقيت واحد، وأي مزايدة في الدقائق الأخيرة تمدّد المزاد تلقائيًا، فلا تُقنص اللوحة في ثوانيها الأخيرة، ويكسبها صاحب أعلى سعر لا أسرع اتصال.</p></div>\n      </div>\n      <div class=\"pa-way\" style=\"--i:1\"><img src=\"/assets/images/projects/plate-banner-fixed.jpg?v=119\" alt=\"بيع بسعر مباشر\" loading=\"lazy\" decoding=\"async\">\n        <div class=\"pa-way-b\"><span class=\"tag\">سعر مباشر</span>\n          <h4>اشترِ بضغطة واحدة</h4>\n          <p>البائع يحدّد سعره، والمشتري يشتري فورًا بلا انتظار مزاد. تُحجز اللوحة له ويسدّد خلال ٤٨ ساعة، والمبلغ أمانة حتى تنتقل الملكية.</p></div>\n      </div>\n      <div class=\"pa-way\" style=\"--i:2\"><img src=\"/assets/images/projects/plate-banner-offers.jpg?v=119\" alt=\"استقبال سوم\" loading=\"lazy\" decoding=\"async\">\n        <div class=\"pa-way-b\"><span class=\"tag\">سوم</span>\n          <h4>قدّم سعرك ويقرّر البائع</h4>\n          <p>كل مشترٍ يرى سومه وحده ولا يرى سوم غيره، ولكل لوحة سوم حيّ واحد لكل مشترٍ. البائع يقارن العروض ويختار.</p></div>\n      </div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "pa-x",
+   "label": "كل شي في المزاد واضح قدّامك.",
+   "html": "<section class=\"sec pa\" style=\"padding-top:0\">\n  <div class=\"wrap\">\n    <div class=\"pa-live rv\">\n      <div class=\"pa-live-grid\">\n        <div>\n          <h3>كل شي في المزاد واضح قدّامك.</h3>\n          <p>صفحة المزاد تعرض السعر الحالي والعدّاد ونسبة ما مضى من المدّة، والعربون المطلوب، وكشف المزايدات بوقتها ومبلغها، وحتى المزايدة الملغاة تبقى ظاهرة ومكتوب عليها أنها ملغاة.</p>\n          <div class=\"pa-kpis\">\n            <div class=\"pa-kpi\"><b>٥ دقائق</b><span>تمديد تلقائي عند مزايدة متأخّرة</span></div>\n            <div class=\"pa-kpi\"><b>٤٨ ساعة</b><span>مهلة سداد الفائز</span></div>\n            <div class=\"pa-kpi\"><b>سرّي</b><span>السعر الاحتياطي لا يراه أحد</span></div>\n          </div>\n        </div>\n        <div class=\"pa-fr\"><div class=\"pa-fr-bar\"><i></i><i></i><i></i><span class=\"lb\">صفحة المزاد</span><span class=\"ur\">سوق اللوحات</span></div><img src=\"/assets/images/projects/plate-bid.png?v=119\" alt=\"صفحة المزاد والعدّاد\" loading=\"lazy\" decoding=\"async\"></div>\n      </div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "screens",
+   "label": "كل ميزة ومعها لقطة حقيقية منها.",
+   "html": "<section data-chap=\"من داخل المنصّة\" class=\"sec pa\" id=\"screens\" style=\"padding-top:0\">\n  <div class=\"wrap\">\n    <div class=\"sec-head rv\"><span class=\"eyebrow\">من داخل المنصّة</span><h2>كل ميزة ومعها لقطة حقيقية منها.</h2><p>اللقطات التالية من المنصّة وهي تعمل، لا رسوم توضيحية.</p></div>\n    <div class=\"pa-row rv\"><div class=\"pa-txt\"><h3>دوّر على اللوحة اللي تبيها</h3><p>فلترة بطريقة البيع ونوع اللوحة وعدد الحروف وعدد الأرقام، وترتيب بالأحدث أو الأقرب انتهاءً أو الأعلى سعرًا أو الأكثر مزايدات، وبحث بالحروف أو الأرقام مباشرة. والتصفّح مفتوح بلا تسجيل؛ الحساب مطلوب للتداول فقط.</p><ul class=\"pa-marks\"><li>فلاتر مركّبة</li><li>ترتيب متعدّد</li><li>بحث بالحروف والأرقام</li><li>تصفّح بلا تسجيل</li></ul></div><div class=\"pa-fr\"><div class=\"pa-fr-bar\"><i></i><i></i><i></i><span class=\"lb\">السوق</span><span class=\"ur\">سوق اللوحات</span></div><img src=\"/assets/images/projects/plate-browse.png?v=119\" alt=\"تصفية اللوحات في السوق\" loading=\"lazy\" decoding=\"async\"></div></div>\n    <div class=\"pa-row rv flip\"><div class=\"pa-txt\"><h3>العربون يخلّي المزايد جاد</h3><p>أول ما يزايد أحد، يُحجز العربون من محفظته، يعني ما يزايد عليك إلا واحد قادر يدفع فعلًا. وإذا طلع من المنافسة رجع له كامل، وإذا فاز يُخصم من سعر اللوحة.</p><ul class=\"pa-marks\"><li>يُحجز من المحفظة</li><li>يعود فورًا</li><li>يُخصم عند الفوز</li></ul></div><div class=\"pa-fr\"><div class=\"pa-fr-bar\"><i></i><i></i><i></i><span class=\"lb\">ضمان الجدّية</span><span class=\"ur\">سوق اللوحات</span></div><img src=\"/assets/images/projects/plate-deposit.png?v=119\" alt=\"العربون وضمان الجدّية\" loading=\"lazy\" decoding=\"async\"></div></div>\n    <div class=\"pa-row rv\"><div class=\"pa-txt\"><h3>تعرف الشروط كلها قبل ما تزايد</h3><p>السعر الافتتاحي، والحدّ الأدنى للزيادة، ومدّة التمديد التلقائي، والعربون المطلوب، ومهلة سداد الفائز، وعمولة المنصّة محسوبة على السعر الحالي، كلها معروضة في جدول واحد على صفحة اللوحة.</p><ul class=\"pa-marks\"><li>حدّ أدنى للزيادة</li><li>تمديد تلقائي</li><li>عمولة محسوبة</li><li>رقم إعلان وتاريخ نشر</li></ul></div><div class=\"pa-fr\"><div class=\"pa-fr-bar\"><i></i><i></i><i></i><span class=\"lb\">شروط المزاد</span><span class=\"ur\">سوق اللوحات</span></div><img src=\"/assets/images/projects/plate-specs.png?v=119\" alt=\"جدول شروط المزاد\" loading=\"lazy\" decoding=\"async\"></div></div>\n    <div class=\"pa-row rv flip\"><div class=\"pa-txt\"><h3>المال أمانة حتى تنتقل اللوحة</h3><p>يسدّد المشتري عبر المنصّة فيبقى المبلغ محفوظًا لا يصل البائع. ينقل البائع الملكية عبر أبشر ويرفع إثباتها، وتتحقّق الإدارة ثم يُحوَّل المبلغ. وللمشتري أن يفتح تذكرة اعتراض في أي وقت قبل التحويل فيتوقّف حتى تفصل الإدارة.</p><ul class=\"pa-marks\"><li>سداد داخل المنصّة</li><li>نقل عبر أبشر</li><li>تحقّق قبل التحويل</li><li>تذكرة اعتراض</li></ul></div><div class=\"pa-fr\"><div class=\"pa-fr-bar\"><i></i><i></i><i></i><span class=\"lb\">الضمان</span><span class=\"ur\">سوق اللوحات</span></div><img src=\"/assets/images/projects/plate-trust.png?v=119\" alt=\"حفظ المال حتى نقل الملكية\" loading=\"lazy\" decoding=\"async\"></div></div>\n    <div class=\"pa-row rv\"><div class=\"pa-txt\"><h3>القواعد مكتوبة وواضحة للكل</h3><p>المزايدة وقبول العرض التزام بيعي، ولا يزايد أحد على إعلانه، ووقت الانتهاء واحد للجميع لا يتأثر بساعة الجهاز، والمزايدة الملغاة تبقى في الكشف مكتوبًا عليها أنها ملغاة.</p><ul class=\"pa-marks\"><li>التزام بيعي</li><li>توقيت موحّد</li><li>لا مزايدة على نفسك</li><li>الملغاة تبقى ظاهرة</li></ul></div><div class=\"pa-fr\"><div class=\"pa-fr-bar\"><i></i><i></i><i></i><span class=\"lb\">قواعد التداول</span><span class=\"ur\">سوق اللوحات</span></div><img src=\"/assets/images/projects/plate-rules.png?v=119\" alt=\"قواعد التداول المعلنة\" loading=\"lazy\" decoding=\"async\"></div></div>\n    <div class=\"pa-row rv flip\"><div class=\"pa-txt\"><h3>كل سؤال وجوابه في صفحة المزاد</h3><p>وش هو السعر الاحتياطي وليش ما تشوفه، ومتى يُحجز العربون ومتى يرجع، وكيف تُحسب العمولة، وكيف تنقل اللوحة في أبشر، كلها مكتوبة في نفس الصفحة، فما يحتاج المزايد يطلع يسأل أحد.</p><ul class=\"pa-marks\"><li>أسئلة قبل المزايدة</li><li>شرح العربون والعمولة</li><li>خطوات أبشر</li></ul></div><div class=\"pa-fr\"><div class=\"pa-fr-bar\"><i></i><i></i><i></i><span class=\"lb\">أسئلة المزاد</span><span class=\"ur\">سوق اللوحات</span></div><img src=\"/assets/images/projects/plate-faq.png?v=119\" alt=\"الأسئلة الشائعة على صفحة المزاد\" loading=\"lazy\" decoding=\"async\"></div></div>\n  </div>\n</section>"
+  },
+  {
+   "id": "pa-x-x",
+   "label": "Story Mode، مقاطع وإعلانات بعدد لا محدود.",
+   "html": "<section data-chap=\"ميزة القصص\" id=\"ch-pa-x-x\" class=\"sec pa\" style=\"padding-top:0\">\n  <div class=\"wrap\">\n    <div class=\"sec-head rv\"><span class=\"eyebrow\">ميزة القصص</span><h2>Story Mode، مقاطع وإعلانات بعدد لا محدود.</h2><p>قصص على طريقة سناب شات: تنشر مقاطع وإعلانات بعدد غير محدود، تفتح بملء الشاشة فوق السوق، تشرح طرق البيع والعربون والضمان، أو تسوّق للوحة أو مزاد معيّن.</p></div>\n    <div class=\"pa-stories rv-stagger\">\n      <div class=\"pa-st\" style=\"--i:0\"><img src=\"/assets/images/projects/plate-story-1.jpg?v=119\" alt=\"سوق تداول اللوحات\" loading=\"lazy\" decoding=\"async\"><b>سوق تداول اللوحات</b></div>\n      <div class=\"pa-st\" style=\"--i:1\"><img src=\"/assets/images/projects/plate-story-2.jpg?v=119\" alt=\"بيع بمزاد أو بسعر ثابت\" loading=\"lazy\" decoding=\"async\"><b>بمزاد أو بسعر ثابت</b></div>\n      <div class=\"pa-st\" style=\"--i:2\"><img src=\"/assets/images/projects/plate-story-3.jpg?v=119\" alt=\"زايد بثقة وشفافية\" loading=\"lazy\" decoding=\"async\"><b>زايد بثقة وشفافية</b></div>\n      <div class=\"pa-st\" style=\"--i:3\"><img src=\"/assets/images/projects/plate-story-4.jpg?v=119\" alt=\"مزايدات موثّقة\" loading=\"lazy\" decoding=\"async\"><b>العربون يضمن الجدّية</b></div>\n      <div class=\"pa-st\" style=\"--i:4\"><img src=\"/assets/images/projects/plate-story-5.jpg?v=119\" alt=\"إجراءات بيع آمنة\" loading=\"lazy\" decoding=\"async\"><b>فلوسك أمانة حتى التسليم</b></div>\n    </div>\n    <div class=\"pa-row rv\" style=\"margin-top:2.6rem\">\n      <div class=\"pa-txt\">\n        <h3>شكلها في الصفحة الرئيسية</h3>\n        <p>دوائر القصص فوق السوق مباشرة تحت عنوان «جديد اليوم»، نفس الشكل اللي يعرفه الناس من تطبيقات التواصل، لكن مستخدم هنا عشان يفهّم الزائر سوقًا ما جرّبه من قبل.</p>\n        <ul class=\"pa-marks\"><li>خمس قصص</li><li>عرض بملء الشاشة</li><li>على رأس السوق</li></ul>\n      </div>\n      <div class=\"pa-fr\"><div class=\"pa-fr-bar\"><i></i><i></i><i></i><span class=\"lb\">قصص السوق</span><span class=\"ur\">سوق اللوحات</span></div><img src=\"/assets/images/projects/plate-stories.png?v=119\" alt=\"شريط قصص السوق\" loading=\"lazy\" decoding=\"async\"></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "mth-x",
+   "label": "من إضافة اللوحة حتى وصول المبلغ.",
+   "html": "<section data-chap=\"رحلة اللوحة\" id=\"ch-mth-x\" class=\"sec\">\n  <div class=\"wrap\">\n    <div class=\"sec-head rv\"><span class=\"eyebrow\">رحلة اللوحة</span><h2>من إضافة اللوحة حتى وصول المبلغ.</h2><p>سبع خطوات، كل واحدة لها حالة ظاهرة للطرفين.</p></div>\n    <div class=\"mth rv\">\n      <div class=\"mstep\"><div class=\"mn\">01</div><h5>أضف اللوحة كمسودّة</h5></div>\n      <div class=\"mstep\"><div class=\"mn\">02</div><h5>اختر طريقة البيع</h5></div>\n      <div class=\"mstep\"><div class=\"mn\">03</div><h5>انشرها ويبدأ العدّاد</h5></div>\n      <div class=\"mstep\"><div class=\"mn\">04</div><h5>مزايدة بعربون محجوز</h5></div>\n      <div class=\"mstep\"><div class=\"mn\">05</div><h5>سداد الفائز خلال ٤٨ ساعة</h5></div>\n      <div class=\"mstep\"><div class=\"mn\">06</div><h5>نقل الملكية عبر أبشر</h5></div>\n      <div class=\"mstep\"><div class=\"mn\">07</div><h5>تحقّق ثم تحويل للمحفظة</h5></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "deli",
+   "label": "اثنتا عشرة وحدة في منصّة واحدة.",
+   "html": "<section data-chap=\"وحدات المنصّة\" id=\"ch-deli\" class=\"sec\" style=\"padding-top:0\">\n  <div class=\"wrap\">\n    <div class=\"sec-head rv\"><span class=\"eyebrow\">وحدات المنصّة</span><h2>اثنتا عشرة وحدة في منصّة واحدة.</h2><p>من نشر اللوحة حتى وصول المبلغ، كله في مكان واحد.</p></div>\n    <div class=\"deli rv\"><div class=\"dcard\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4.3-4.3\"/></svg></div><h4>السوق والبحث</h4><p>بحث بالحروف والأرقام وفلاتر مركّبة.</p></div><div class=\"dcard\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M14 4l6 6-3 3-6-6zM11 7l6 6-6 6-3-3zM3 21h8\"/></svg></div><h4>المزادات</h4><p>عدّاد موحّد وتمديد تلقائي وكشف مزايدات.</p></div><div class=\"dcard\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 12V5a2 2 0 012-2h7l9 9-9 9z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.3\"/></svg></div><h4>البيع بسعر مباشر</h4><p>شراء فوري وحجز اللوحة ومهلة سداد.</p></div><div class=\"dcard\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3.5 6.5L12 13l8.5-6.5\"/></svg></div><h4>السوم</h4><p>عروض مغلقة لا يرى المشتري غير سومه.</p></div><div class=\"dcard\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 7a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z\"/><path d=\"M16 11h5v4h-5a2 2 0 010-4z\"/></svg></div><h4>المحفظة</h4><p>رصيد وعرابين محجوزة ومستحقات البيع.</p></div><div class=\"dcard\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"10\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 10V7a4 4 0 018 0v3\"/></svg></div><h4>العربون</h4><p>حجز وإعادة تلقائية مرتبطة بالمزايدة.</p></div><div class=\"dcard\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></div><h4>الضمان والسداد</h4><p>مال محفوظ لا يُفرج عنه إلا بقرار الإدارة.</p></div><div class=\"dcard\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 8h12M12 4l4 4-4 4M20 16H8M12 12l-4 4 4 4\"/></svg></div><h4>نقل الملكية</h4><p>رفع إثبات النقل عبر أبشر والتحقّق منه.</p></div><div class=\"dcard\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z\"/><path d=\"M4 4l16 16\"/></svg></div><h4>السعر الاحتياطي</h4><p>سرّي، وتظهر حالته فقط: تحقّق أو لا.</p></div><div class=\"dcard\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M21 12a8 8 0 01-11.4 7.2L4 21l1.8-5.6A8 8 0 1121 12z\"/></svg></div><h4>التذاكر والاعتراضات</h4><p>اعتراض يوقف التحويل حتى الفصل.</p></div><div class=\"dcard\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\"><rect x=\"7\" y=\"3\" width=\"10\" height=\"18\" rx=\"2.5\"/><path d=\"M10.5 9.5l4 2.5-4 2.5z\"/></svg></div><h4>Story Mode</h4><p>مقاطع وإعلانات بلا حدّ، بملء الشاشة.</p></div><div class=\"dcard\"><div class=\"ic\"><svg viewBox=\"0 0 24 24\"><rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18.5h2\"/><circle cx=\"17.5\" cy=\"6\" r=\"2.6\"/></svg></div><h4>التطبيق والتنبيهات</h4><p>تنبيه عند تجاوزك أو قرب انتهاء مزاد.</p></div></div>\n  </div>\n</section>"
+  },
+  {
+   "id": "pa-x-x-x",
+   "label": "تطبيق الهواتف الذكية، iOS و Android",
+   "html": "<section class=\"sec pa\" style=\"padding-top:0\">\n  <div class=\"wrap\">\n    <div class=\"pa-row rv flip\">\n      <div class=\"pa-txt\">\n        <h3>تطبيق الهواتف الذكية، iOS و Android</h3>\n        <p>يوصلك تنبيه أول ما أحد يزايد عليك، أو يقرب مزاد تتابعه على الانتهاء. تزايد بلمسة، وتتكلّم مع الطرف الثاني داخل التطبيق نفسه.</p>\n        <ul class=\"pa-marks\"><li>تنبيه عند التجاوز</li><li>مزايدة بلمسة</li><li>محادثة الطرفين</li><li>iOS · Android</li></ul>\n      </div>\n      <div class=\"pa-fr\"><div class=\"pa-fr-bar\"><i></i><i></i><i></i><span class=\"lb\">التطبيق</span><span class=\"ur\">سوق اللوحات</span></div><img src=\"/assets/images/projects/plate-app.png?v=119\" alt=\"تطبيق سوق تداول اللوحات\" loading=\"lazy\" decoding=\"async\"></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "cta",
+   "label": "تبي سوق مزادات باسمك بعربون وضمان ومحفظة؟",
+   "html": "<section class=\"sec\" style=\"padding-top:0\">\n  <div class=\"wrap rv\">\n    <div class=\"cta\">\n      <h2>تبي سوق مزادات باسمك<br>بعربون وضمان ومحفظة؟</h2>\n      <p>نبنيها لك من الصفر، لوحات أو أصول أو معدّات أو أي شي يُباع ويُشترى، بالقواعد اللي تناسب سوقك.</p>\n      <div style=\"display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap\">\n        <a href=\"/ar/#contact\" class=\"btn btn-primary\">ابدأ مشروعك مع NX <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>\n        <a href=\"/ar/solutions/plate-market/\" class=\"btn btn-ghost\">استعرض المنصّة كمنتج</a>\n      </div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "relband",
+   "label": "منتجات أخرى نبنيها ونشغّلها",
+   "html": "<section data-chap=\"أعمال أخرى\" id=\"ch-relband\" class=\"sec relband\" style=\"padding-top:0\">\n  <div class=\"wrap\">\n    <div class=\"sec-head rv\" style=\"margin-bottom:32px\"><span class=\"eyebrow\">أعمال أخرى</span><h2 style=\"font-size:1.6rem\">منتجات أخرى نبنيها ونشغّلها</h2></div>\n    <div class=\"rel rv\">\n      <a href=\"/ar/work/nqlah/\"><span class=\"rel-ava\"><img src=\"/assets/images/projects/nqlah-desktop.png?v=119\" alt=\"\" loading=\"lazy\" decoding=\"async\"></span><span class=\"rn\">↗</span><b>Nqlah · نقلة</b><span>منصة سوق لوجستية بتتبّع مباشر وضمان.</span></a>\n      <a href=\"/ar/work/nx-logistic/\"><span class=\"rel-ava\"><img src=\"/assets/images/projects/lam-dashboard-ar.png?v=119\" alt=\"\" loading=\"lazy\" decoding=\"async\"></span><span class=\"rn\">↗</span><b>NX Logistic</b><span>منصّة إدارة أساطيل وأصول وعمليات.</span></a>\n      <a href=\"/ar/work/ibp/\"><span class=\"rel-ava\"><img src=\"/assets/images/projects/ibp-dashboard-ar.png?v=119\" alt=\"\" loading=\"lazy\" decoding=\"async\"></span><span class=\"rn\">↗</span><b>IBP · تأمين</b><span>منصة متكاملة لإدارة شركات وساطة التأمين.</span></a>\n      <a href=\"/ar/work/\"><span class=\"rel-ava all\"><svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg></span><span class=\"rn\">←</span><b>كل الأعمال</b><span>تصفّح جميع منتجاتنا.</span></a>\n    </div>\n  </div>\n</section>"
+  }
+ ],
+ "scripts": [
+  "https://desk.zoho.sa/portal/api/feedbackwidget/13864000000213003?orgId=150001325171&displayType=iframe",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/solution-v2.js?v=1",
+  "/assets/js/work-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/work-plate-auctions.css?v=1",
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/solution-v2.css?v=1",
+  "/assets/css/work-v2.css?v=1"
+ ]
+}

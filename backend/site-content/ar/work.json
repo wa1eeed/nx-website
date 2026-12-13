@@ -1,0 +1,133 @@
+{
+ "head": {
+  "title": "أعمالنا: منصات وأنظمة بنيناها في السعودية | NX Solutions",
+  "description": "منصات وأنظمة بنتها NX Solutions لقطاعات سعودية: التأمين، والرعاية الصحية، واللوجستيات، والأسواق والمزادات، والذكاء الاصطناعي. شاهد ما تحتويه كل منصة وكيف بُنيت.",
+  "keywords": "أعمال NX Solutions، دراسات حالة تطوير منصات، شركة برمجة سعودية، تطوير أنظمة في الرياض، منصات سعودية",
+  "og_title": "أعمالنا: منصات وأنظمة بنيناها في السعودية",
+  "og_description": "منصات وأنظمة بنتها NX Solutions لقطاعات سعودية: التأمين، والرعاية الصحية، واللوجستيات، والأسواق والمزادات، والذكاء الاصطناعي. شاهد ما تحتويه كل منصة وكيف بُنيت.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "أعمالنا: منصات وأنظمة بنيناها في السعودية | NX Solutions",
+  "twitter_description": "منصات وأنظمة بنتها NX Solutions لقطاعات سعودية: التأمين، والرعاية الصحية، واللوجستيات، والأسواق والمزادات، والذكاء الاصطناعي. شاهد ما تحتويه كل منصة وكيف بُنيت.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "أعمالنا: منصات وأنظمة بنيناها في السعودية",
+    "description": "منصات وأنظمة بنتها NX Solutions لقطاعات سعودية: التأمين، والرعاية الصحية، واللوجستيات، والأسواق والمزادات، والذكاء الاصطناعي. شاهد ما تحتويه كل منصة وكيف بُنيت.",
+    "url": "https://nx.sa/ar/work/",
+    "inLanguage": "ar",
+    "mainEntity": {
+     "@type": "ItemList",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "سوق تداول اللوحات",
+       "url": "https://nx.sa/ar/work/plate-auctions/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "IBP Insure",
+       "url": "https://nx.sa/ar/work/ibp/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "NX Health",
+       "url": "https://nx.sa/ar/work/nx-health/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "NX Logistic",
+       "url": "https://nx.sa/ar/work/nx-logistic/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 5,
+       "name": "Nqlah",
+       "url": "https://nx.sa/ar/work/nqlah/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 6,
+       "name": "Nitaq",
+       "url": "https://nx.sa/ar/work/nitaq/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 7,
+       "name": "iWork",
+       "url": "https://nx.sa/ar/work/iwork/"
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "أعمالنا",
+      "item": "https://nx.sa/ar/work/"
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-work hv2 sol2 wk2",
+ "nav_active": "/ar/work/",
+ "blocks": [
+  {
+   "id": "hero",
+   "label": "منصات حقيقية،  بنيناها وتعمل اليوم .",
+   "html": "<header class=\"x-hero wv-hero\">\n  <span class=\"x-orb a\"></span><span class=\"x-orb b\"></span>\n  <div class=\"wrap\">\n    <div class=\"rv in\">\n      <nav class=\"sv-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><span>أعمالنا</span></nav>\n      <span class=\"x-kicker\"><i></i>أعمالنا</span>\n      <h1>منصات حقيقية،<br><span class=\"x-grad\">بنيناها وتعمل اليوم</span>.</h1>\n      <p class=\"lede\">أنظمة بنيناها لقطاعات سعودية دقيقة المتطلبات: من وساطة التأمين والرعاية الصحية إلى اللوجستيات والأسواق والذكاء الاصطناعي. اختر مشروعاً لترى ما يحتويه وكيف بُني.</p>\n      <div class=\"x-hero-cta\"><a href=\"#contact\" class=\"x-btn x-btn-primary\">ابدأ مشروعك <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#projects\" class=\"x-btn x-btn-ghost\">تصفح المشاريع</a></div>\n      <ul class=\"x-proof\"><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>تصميم وتطوير كامل</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>ربط مع الجهات السعودية</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>عربي أولاً</li></ul>\n    </div>\n  </div>\n</header>"
+  },
+  {
+   "id": "answer",
+   "label": "ماذا ستجد في كل دراسة حالة؟",
+   "html": "<section class=\"x-sec tight\" id=\"about\">\n  <div class=\"wrap\"><div class=\"x-head rv\"><span class=\"x-kicker\">باختصار</span><h2>ماذا ستجد في كل دراسة حالة؟</h2><p class=\"answer\">في كل مشروع نعرض المشكلة التي كان يواجهها النشاط، وما بنيناه لحلها، ودورة العمل داخل المنصة، والجهات التي ترتبط بها، مع لقطات حقيقية من الشاشات.</p></div></div>\n</section>"
+  },
+  {
+   "id": "projects",
+   "label": "المشاريع",
+   "html": "<section class=\"x-sec tight\" id=\"projects\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">المشاريع</span><h2>اختر مشروعاً<br>لترى تفاصيله.</h2></div>\n    <div class=\"wv-filter rv\" data-wv-filter role=\"group\" aria-label=\"تصفية حسب القطاع\"><button type=\"button\" data-f=\"all\" aria-pressed=\"true\">الكل</button><button type=\"button\" data-f=\"fin\" aria-pressed=\"false\">تأمين</button><button type=\"button\" data-f=\"health\" aria-pressed=\"false\">رعاية صحية</button><button type=\"button\" data-f=\"logi\" aria-pressed=\"false\">لوجستيات ونقل</button><button type=\"button\" data-f=\"market\" aria-pressed=\"false\">أسواق ومزادات</button><button type=\"button\" data-f=\"ai\" aria-pressed=\"false\">ذكاء اصطناعي</button></div>\n    <div class=\"wv-grid rv-stagger\">\n      <a class=\"wv-card\" href=\"/ar/work/plate-auctions/\" data-cat=\"market\"><div class=\"wv-shot\"><img src=\"/assets/images/projects/plate-hero.png?v=119\" alt=\"سوق تداول اللوحات\" loading=\"lazy\" class=\"on\"><img src=\"/assets/images/projects/plate-bid.png?v=119\" alt=\"سوق تداول اللوحات\" loading=\"lazy\"><img src=\"/assets/images/projects/plate-browse.png?v=119\" alt=\"سوق تداول اللوحات\" loading=\"lazy\"><img src=\"/assets/images/projects/plate-specs.png?v=119\" alt=\"سوق تداول اللوحات\" loading=\"lazy\"><span class=\"wv-sector\">أسواق ومزادات</span><span class=\"wv-num\" aria-hidden=\"true\">01</span></div><div class=\"wv-b\"><h3>سوق تداول اللوحات</h3><p>سوق لتداول لوحات المركبات المميّزة بثلاث طرق بيع، مزاد وسعر مباشر وسوم، مع عربون من المحفظة ومال محفوظ حتى نقل الملكية عبر أبشر.</p><div class=\"wv-tags\"><span>مزادات</span><span>Escrow</span><span>محفظة</span><span>أبشر</span></div><span class=\"wv-go\">شاهد دراسة الحالة <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></div></a>\n      <a class=\"wv-card\" href=\"/ar/work/ibp/\" data-cat=\"fin\"><div class=\"wv-shot\"><img src=\"/assets/images/projects/ibp-clients-ar.png?v=119\" alt=\"IBP Insure\" loading=\"lazy\" class=\"on\"><img src=\"/assets/images/projects/ibp-clients-ar.png?v=119\" alt=\"IBP Insure\" loading=\"lazy\"><img src=\"/assets/images/projects/ibp-clients-ar.png?v=119\" alt=\"IBP Insure\" loading=\"lazy\"><span class=\"wv-sector\">تأمين</span><span class=\"wv-num\" aria-hidden=\"true\">02</span></div><div class=\"wv-b\"><h3>IBP Insure</h3><p>منصّة متكاملة لوسطاء التأمين: العملاء والوثائق والعمولات والتحقّق والتجديدات والمطالبات، مربوطة بامتثال هيئة التأمين.</p><div class=\"wv-tags\"><span>هيئة التأمين</span><span>KYC</span><span>Commissions</span><span>Claims</span></div><span class=\"wv-go\">شاهد دراسة الحالة <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></div></a>\n      <a class=\"wv-card\" href=\"/ar/work/nx-health/\" data-cat=\"health\"><div class=\"wv-shot\"><img src=\"/assets/images/projects/health-command-ar.png?v=119\" alt=\"NX Health\" loading=\"lazy\" class=\"on\"><img src=\"/assets/images/projects/health-dashboard-ar.png?v=119\" alt=\"NX Health\" loading=\"lazy\"><img src=\"/assets/images/projects/health-patient-ar.png?v=119\" alt=\"NX Health\" loading=\"lazy\"><img src=\"/assets/images/projects/health-telemed-ar.png?v=119\" alt=\"NX Health\" loading=\"lazy\"><span class=\"wv-sector\">رعاية صحية</span><span class=\"wv-num\" aria-hidden=\"true\">03</span></div><div class=\"wv-b\"><h3>NX Health</h3><p>نظام إدارة مستشفيات وعيادات متكامل: مواعيد، ملف طبي، طب اتصالي، صيدلية ومختبر، وتطبيق مريض.</p><div class=\"wv-tags\"><span>HIS/EMR</span><span>Telemedicine</span><span>NPHIES</span></div><span class=\"wv-go\">شاهد دراسة الحالة <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></div></a>\n      <a class=\"wv-card\" href=\"/ar/work/nx-logistic/\" data-cat=\"logi\"><div class=\"wv-shot\"><img src=\"/assets/images/projects/lam-dashboard-ar.png?v=119\" alt=\"NX Logistic\" loading=\"lazy\" class=\"on\"><img src=\"/assets/images/projects/lam-tracking-ar.png?v=119\" alt=\"NX Logistic\" loading=\"lazy\"><img src=\"/assets/images/projects/lam-orgchart-ar.png?v=119\" alt=\"NX Logistic\" loading=\"lazy\"><img src=\"/assets/images/projects/lam-billing-ar.png?v=119\" alt=\"NX Logistic\" loading=\"lazy\"><span class=\"wv-sector\">أساطيل ونقل</span><span class=\"wv-num\" aria-hidden=\"true\">04</span></div><div class=\"wv-b\"><h3>NX Logistic</h3><p>منصّة إدارة أصول وعمليات شركات النقل: سجل أصول، تتبّع GPS، صيانة وعقود تشغيل، ودورة حياة كاملة.</p><div class=\"wv-tags\"><span>Fleet Ops</span><span>GPS</span><span>TGA</span></div><span class=\"wv-go\">شاهد دراسة الحالة <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></div></a>\n      <a class=\"wv-card\" href=\"/ar/work/nqlah/\" data-cat=\"logi market\"><div class=\"wv-shot\"><img src=\"/assets/images/projects/nqlah-fleet-ar.png?v=119\" alt=\"Nqlah\" loading=\"lazy\" class=\"on\"><img src=\"/assets/images/projects/nqlah-tracking-ar.png?v=119\" alt=\"Nqlah\" loading=\"lazy\"><img src=\"/assets/images/projects/nqlah-escrow-ar.png?v=119\" alt=\"Nqlah\" loading=\"lazy\"><img src=\"/assets/images/projects/nqlah-wallet-ar.png?v=119\" alt=\"Nqlah\" loading=\"lazy\"><span class=\"wv-sector\">لوجستيات</span><span class=\"wv-num\" aria-hidden=\"true\">05</span></div><div class=\"wv-b\"><h3>Nqlah</h3><p>منصّة لوجستيات ذكية بتتبّع GPS مباشر وإدارة أسطول وضمان مدمج يُسوّى عند التسليم.</p><div class=\"wv-tags\"><span>TGA</span><span>Escrow</span><span>GPS</span><span>Fleet</span></div><span class=\"wv-go\">شاهد دراسة الحالة <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></div></a>\n      <a class=\"wv-card\" href=\"/ar/work/nitaq/\" data-cat=\"market\"><div class=\"wv-shot\"><span class=\"wv-ph\" aria-hidden=\"true\">Nitaq</span><span class=\"wv-sector\">سوق</span><span class=\"wv-num\" aria-hidden=\"true\">06</span></div><div class=\"wv-b\"><h3>Nitaq</h3><p>سوق خدمات يربط المزوّدين بالعملاء، بتسجيل موثّق وفوترة زاتكا وتسويات آلية.</p><div class=\"wv-tags\"><span>ZATCA</span><span>KYC</span><span>Payouts</span></div><span class=\"wv-go\">شاهد دراسة الحالة <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></div></a>\n      <a class=\"wv-card\" href=\"/ar/work/iwork/\" data-cat=\"ai\"><div class=\"wv-shot\"><img src=\"/assets/images/projects/iwork-overview-ar.png?v=119\" alt=\"iWork\" loading=\"lazy\" class=\"on\"><img src=\"/assets/images/projects/iwork-agent-ar.png?v=119\" alt=\"iWork\" loading=\"lazy\"><img src=\"/assets/images/projects/iwork-landing-ar.png?v=119\" alt=\"iWork\" loading=\"lazy\"><img src=\"/assets/images/projects/iwork-platform-ar.png?v=119\" alt=\"iWork\" loading=\"lazy\"><span class=\"wv-sector\">ذكاء اصطناعي</span><span class=\"wv-num\" aria-hidden=\"true\">07</span></div><div class=\"wv-b\"><h3>iWork</h3><p>موقع وCRM وفريق موظفين بالذكاء الاصطناعي لكل قسم، بأدوات وذاكرة وحوكمة، عبر واتساب وتيليجرام وموقعك.</p><div class=\"wv-tags\"><span>AI Agents</span><span>CRM</span><span>Omnichannel</span></div><span class=\"wv-go\">شاهد دراسة الحالة <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></div></a>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "common",
+   "label": "ما يجمع أعمالنا",
+   "html": "<section class=\"x-sec tight\" id=\"common\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">ما يجمع أعمالنا</span><h2>أربعة أشياء<br>في كل منصة نبنيها.</h2></div>\n    <div class=\"x-steps\"><div class=\"x-step rv\"><h3>مبنية لسير عملك</h3><p>لا قوالب جاهزة. نصمم كل منصة حول طريقة عمل النشاط والأدوار والصلاحيات فيه.</p></div><div class=\"x-step rv\"><h3>جاهزة للربط الحكومي</h3><p>نجهّز الربط مع الجهات التي يتطلبها القطاع، مثل زاتكا ونفاذ وغيرها، حسب حاجة كل مشروع.</p></div><div class=\"x-step rv\"><h3>عربية أولاً</h3><p>واجهات عربية كاملة من اليوم الأول، مع دعم الإنجليزية حيث يلزم.</p></div><div class=\"x-step rv\"><h3>تملكها أنت</h3><p>تسليم موثق للكود والبنية، أو تشغيل مستمر معنا، حسب ما يناسبك.</p></div></div>\n  </div>\n</section>"
+  },
+  {
+   "id": "contact",
+   "label": "عندك فكرة منصة مثل هذه؟",
+   "html": "<section class=\"x-sec tight x-contact\" id=\"contact\">\n  <div class=\"wrap rv\">\n    <div class=\"form-cta\">\n      <div class=\"form-intro\"><h2>عندك فكرة منصة<br>مثل هذه؟</h2><p>أخبرنا عن نشاطك وما تريد بناءه، وسنتواصل معك لنحدد الخطوة التالية.</p><ul class=\"x-proof\"><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>استشارة مجانية</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div>\n      <div class=\"form-host\" data-nx-form></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "sticky",
+   "label": "Sticky CTA",
+   "html": "<div class=\"x-sticky\" aria-hidden=\"true\"><span>عندك فكرة منصة؟</span><a class=\"x-btn x-btn-primary\" href=\"#contact\">ابدأ مشروعك</a></div>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/solution-v2.js?v=1",
+  "/assets/js/work-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/solution-v2.css?v=1",
+  "/assets/css/work-v2.css?v=1"
+ ]
+}
