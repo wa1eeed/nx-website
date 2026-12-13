@@ -1,0 +1,152 @@
+{
+ "head": {
+  "title": "Fintech App and Open Banking Development in Saudi Arabia | NX Solutions",
+  "description": "We build financial apps and systems in Saudi Arabia: wallets, lending platforms, collection and settlement, IBAN verification, with open banking and payments through SAMA-licensed partners.",
+  "keywords": "fintech app development, fintech company Saudi Arabia, open banking, e-wallet development, lending platform, IBAN verification, payment gateway integration",
+  "og_title": "Fintech App and Open Banking Development in Saudi Arabia",
+  "og_description": "We build financial apps and systems in Saudi Arabia: wallets, lending platforms, collection and settlement, IBAN verification, with open banking and payments through SAMA-licensed partners.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "Fintech App and Open Banking Development in Saudi Arabia | NX Solutions",
+  "twitter_description": "We build financial apps and systems in Saudi Arabia: wallets, lending platforms, collection and settlement, IBAN verification, with open banking and payments through SAMA-licensed partners.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "Fintech App and Open Banking Development in Saudi Arabia",
+    "serviceType": "Fintech",
+    "description": "We build financial apps and systems in Saudi Arabia: wallets, lending platforms, collection and settlement, IBAN verification, with open banking and payments through SAMA-licensed partners.",
+    "url": "https://nx.sa/en/sectors/fintech/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Sectors",
+      "item": "https://nx.sa/en/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Fintech",
+      "item": "https://nx.sa/en/sectors/fintech/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Is NX Solutions licensed by SAMA?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "No. We are a technology company that builds and integrates the product. Regulated activity such as account access and account payments runs through partners licensed by the Saudi Central Bank."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Do you connect us to every bank?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "We connect you to the banks available through the open banking ecosystem and our licensed partners, and share the current list in the discovery session."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Do you build mobile apps?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes, for iPhone and Android, with a web operations dashboard."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Can we start with a proof of concept?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. We start with a limited scope on a sandbox to prove the use case, then complete the product."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-fintech",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "Financial products ready to launch in Saudi Arabia",
+   "html": "<header class=\"sc-hero sc-h-split\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"/en/#sectors\">Sectors</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">Fintech</span></nav><span class=\"sc-kicker\"><i></i>Fintech</span><h1>Financial products <span class=\"x-grad\">ready to launch in Saudi Arabia</span></h1><p class=\"sc-lede\">We design and build your financial app or system end to end: wallets, lending, collection and settlement, identity and account checks. Open banking and payments run through partners licensed by the central bank, so you get the capability without carrying the licence.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">Book a discovery session<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">See what we build</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Regulated activity via licensed partners</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Open banking and payments built in</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>A full product, not just APIs</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-fin\"><div class=\"vf-phone\"><div class=\"vf-h\"><b>Link your bank account</b><em>With your consent only</em></div>\n  <div class=\"vf-acc vf-a1\"><span class=\"vf-lg\"></span><b>Bank one</b><code>SA•• •••• 1224</code><i class=\"vf-ok\">Linked</i></div>\n  <div class=\"vf-acc vf-a2\"><span class=\"vf-lg\"></span><b>Bank two</b><code>SA•• •••• 3618</code><i class=\"vf-ld\"><s></s>Linking</i></div>\n  <div class=\"vf-tr\"><span>Instant account transfer</span><i></i></div></div><div class=\"vf-toast\">IBAN ownership verified</div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "What does NX Solutions build for fintech companies?",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">The short answer</span><h2>What does NX Solutions build for fintech companies?</h2><p>We build the whole financial product: the app, the operations dashboard, the decision engine and reports, connected to open banking to read account data with customer consent, pay from the account and verify IBAN ownership. Regulated activity runs through partners licensed by the Saudi Central Bank (SAMA); we are the technology side that builds, integrates and operates.</p></div></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "What we build for you",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"What we build\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">What we build</span><h2>What we build for you</h2><p>Complete financial products, or the piece your current product is missing.</p></div><div class=\"sc-b sc-b-bento\"><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3z\"/><path d=\"M3 7V5h13v2M16 13h2\"/></svg><h3>Wallets and accounts</h3><p>A branded wallet, transfers, transaction history and biometric sign-in.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg><h3>Lending platforms</h3><p>Applications, affordability from account data, approval and repayment.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/></svg><h3>Collection and settlement</h3><p>Invoices and payment links, recurring payments, automatic matching and settlement.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><h3>Verification and identity</h3><p>IBAN ownership and identity checks for people and businesses, to cut fraud.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg><h3>Open banking</h3><p>Accounts, balances and transactions, and payments from the account, with customer consent.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><h3>Operations dashboard</h3><p>Customers, transactions, limits, alerts and reports, with permissions per team.</p></article></div></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "What delays a financial product launch",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-dark\" id=\"challenges\" data-chap=\"The challenges\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">The challenges</span><h2>What delays a financial product launch</h2><p>Three obstacles we see in almost every project.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>Complex bank connections</h3><p>Every bank works differently, and connecting to each one takes team time and adds maintenance.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>Licensing and compliance</h3><p>Financial activity is regulated, and going direct means a licence, capital and ongoing supervision.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>APIs without a product</h3><p>An API alone is not a product: the experience, decision engine and dashboard are still on you.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "How we launch your financial product",
+   "html": "<section class=\"sc-sec sc-j sc-j-v\" id=\"how\" data-chap=\"How it works\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">How it works</span><h2>How we launch your financial product</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>Discovery</h3><p>Use case, customers, the regulated activity involved and the right licensed partner.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>Design</h3><p>The experience, consent screens, and data and payment flows.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>Build and integrate</h3><p>The app and dashboard, connected to the licensed infrastructure in a sandbox.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>Test and launch</h3><p>Functional and security testing, activation requirements, then a phased launch and ongoing operation.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "Connected to the financial ecosystem",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">Integrations and compliance</span><h2>Connected to the financial ecosystem</h2><p>Regulated activity through licensed partners, and every integration tested before launch.</p></div><ul class=\"sc-int-l\"><li>SAMA</li><li>Open banking</li><li>mada and Apple Pay</li><li>SADAD</li><li>Nafath</li><li>ZATCA e-invoicing</li><li>Payment gateways</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "Fintech questions",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"FAQ\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">FAQ</span><h2>Fintech questions</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>Is NX Solutions licensed by SAMA?<i aria-hidden=\"true\"></i></summary><p>No. We are a technology company that builds and integrates the product. Regulated activity such as account access and account payments runs through partners licensed by the Saudi Central Bank.</p></details><details class=\"sc-q\"><summary>Do you connect us to every bank?<i aria-hidden=\"true\"></i></summary><p>We connect you to the banks available through the open banking ecosystem and our licensed partners, and share the current list in the discovery session.</p></details><details class=\"sc-q\"><summary>Do you build mobile apps?<i aria-hidden=\"true\"></i></summary><p>Yes, for iPhone and Android, with a web operations dashboard.</p></details><details class=\"sc-q\"><summary>Can we start with a proof of concept?<i aria-hidden=\"true\"></i></summary><p>Yes. We start with a limited scope on a sandbox to prove the use case, then complete the product.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "Have a financial product to launch?",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>Have a financial product to launch?</h2><p>Tell us your idea and the customers you target, and we will map the path and the right partner with you.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Free consultation</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "Other sectors",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">Other sectors</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/en/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>Healthtech</span></a><a class=\"sc-o\" href=\"/en/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>Insurtech</span></a><a class=\"sc-o\" href=\"/en/sectors/logistics/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><span>Logistics</span></a><a class=\"sc-o\" href=\"/en/sectors/on-demand/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><span>On-demand</span></a><a class=\"sc-o\" href=\"/en/sectors/ecommerce/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>E-commerce</span></a><a class=\"sc-o\" href=\"/en/sectors/proptech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><span>Proptech</span></a><a class=\"sc-o\" href=\"/en/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>Bookings</span></a><a class=\"sc-o\" href=\"/en/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>Business systems</span></a><a class=\"sc-o\" href=\"/en/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>Blockchain</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}

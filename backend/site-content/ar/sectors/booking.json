@@ -1,0 +1,165 @@
+{
+ "head": {
+  "title": "نظام حجوزات ومواعيد للعيادات والصالونات والشاليهات في السعودية | NX Solutions",
+  "description": "نظام حجوزات ومواعيد إلكتروني للعيادات والصالونات والشاليهات والأنشطة والنوادي في السعودية: حجز أونلاين، وعربون، وتذكيرات، ومنع الحجز المزدوج، وفوترة زاتكا.",
+  "keywords": "نظام حجوزات، نظام مواعيد إلكتروني، حجز مواعيد العيادات، نظام حجز صالون، حجز شاليهات أونلاين، تطبيق حجوزات في السعودية",
+  "og_title": "نظام حجوزات ومواعيد للعيادات والصالونات والشاليهات في السعودية",
+  "og_description": "نظام حجوزات ومواعيد إلكتروني للعيادات والصالونات والشاليهات والأنشطة والنوادي في السعودية: حجز أونلاين، وعربون، وتذكيرات، ومنع الحجز المزدوج، وفوترة زاتكا.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "نظام حجوزات ومواعيد للعيادات والصالونات والشاليهات في السعودية | NX Solutions",
+  "twitter_description": "نظام حجوزات ومواعيد إلكتروني للعيادات والصالونات والشاليهات والأنشطة والنوادي في السعودية: حجز أونلاين، وعربون، وتذكيرات، ومنع الحجز المزدوج، وفوترة زاتكا.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "نظام حجوزات ومواعيد للعيادات والصالونات والشاليهات في السعودية",
+    "serviceType": "الحجوزات والمواعيد",
+    "description": "نظام حجوزات ومواعيد إلكتروني للعيادات والصالونات والشاليهات والأنشطة والنوادي في السعودية: حجز أونلاين، وعربون، وتذكيرات، ومنع الحجز المزدوج، وفوترة زاتكا.",
+    "url": "https://nx.sa/ar/sectors/booking/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "القطاعات",
+      "item": "https://nx.sa/ar/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "الحجوزات والمواعيد",
+      "item": "https://nx.sa/ar/sectors/booking/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "هل يناسب النظام نشاطي؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نضبطه على العيادات والصالونات ومراكز التجميل والشاليهات والأنشطة السياحية والنوادي والاستشارات، ولكل منها طريقة حجز مختلفة."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يمكن أخذ عربون عند الحجز؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، عربون أو دفع كامل بمدى و Apple Pay والبطاقات، مع فاتورة إلكترونية."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "كيف يمنع النظام الحجز المزدوج؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "يُحجز الوقت للعميل لحظة اختياره، فلا يظهر لغيره، ويُحرر إن لم يكتمل الحجز."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يدعم أكثر من فرع؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، لكل فرع موظفوه وساعات عمله، مع لوحة واحدة للإدارة."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "ما الفرق بينه وبين حل الحجوزات في صفحة الحلول؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "هو نفس محرك الحجز. صفحة الحلول تشرح الحل الجاهز، وهذه الصفحة تشرح كيف نضبطه لقطاعات مختلفة."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-booking",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "حجوزات ومواعيد بلا اتصالات ولا تعارض",
+   "html": "<header class=\"sc-hero sc-h-center\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/#sectors\">القطاعات</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">الحجوزات والمواعيد</span></nav><span class=\"sc-kicker\"><i></i>الحجوزات والمواعيد</span><h1>حجوزات ومواعيد <span class=\"x-grad\">بلا اتصالات ولا تعارض</span></h1><p class=\"sc-lede\">يحجز عميلك من الموقع أو التطبيق في أي وقت، ويدفع العربون، ويصله تذكير قبل الموعد. وفريقك يرى جدولاً واحداً لكل الفروع والموظفين، دون حجز مزدوج.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">ابدأ نظام حجوزاتك<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">شاهد ما نبنيه</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>حجز أونلاين على مدار الساعة</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>عربون ودفع إلكتروني</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>تذكيرات تقلل الغياب</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-book\"><div class=\"vb-card\"><div class=\"vb-h\"><b>مواعيد الأحد</b><span><i class=\"vb-o\"></i>متاح<i class=\"vb-x\"></i>محجوز</span></div><div class=\"vb-g\"><span class=\"vb-s\">09:00</span><span class=\"vb-s b\">09:30</span><span class=\"vb-s\">10:00</span><span class=\"vb-s pick\">10:30</span><span class=\"vb-s b\">11:00</span><span class=\"vb-s\">11:30</span><span class=\"vb-s\">12:00</span><span class=\"vb-s b\">12:30</span><span class=\"vb-s\">16:00</span></div>\n  <div class=\"vb-ok\"><b>تم الحجز 10:30</b><em>دفع العربون</em></div></div><div class=\"vb-toast\">أُرسل تذكير قبل الموعد بيوم</div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "ما نظام الحجوزات الذي تقدمه NX Solutions؟",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">الإجابة المختصرة</span><h2>ما نظام الحجوزات الذي تقدمه NX Solutions؟</h2><p>نظام حجوزات ومواعيد نضبطه على نشاطك، سواء كان عيادة أو صالوناً أو شاليهاً أو نشاطاً سياحياً أو نادياً. يشمل الحجز أونلاين، والعربون، وسياسات الإلغاء، والتذكيرات، وجدولاً موحداً للفروع والموظفين، وفوترة زاتكا.</p></div></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "ما الذي يشمله النظام؟",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"ما نبنيه\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">ما نبنيه</span><h2>ما الذي يشمله النظام؟</h2><p>محرك حجز واحد نضبطه على طريقة عملك.</p></div><div class=\"sc-b sc-b-bento\"><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><h3>حجز أونلاين</h3><p>صفحة حجز وتطبيق يختار منهما العميل الخدمة والموظف والوقت المتاح فقط.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3z\"/><path d=\"M3 7V5h13v2M16 13h2\"/></svg><h3>عربون ودفع</h3><p>عربون أو دفع كامل بمدى و Apple Pay، مع فاتورة إلكترونية.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg><h3>سياسات الإلغاء</h3><p>مهلة إلغاء ورسوم تأخير واسترداد تُطبق تلقائياً كما تحددها.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 2 20h20z\"/><path d=\"M12 10v4M12 17h.01\"/></svg><h3>تذكيرات تلقائية</h3><p>رسائل تأكيد وتذكير قبل الموعد تقلل حالات الغياب.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2 20a7 7 0 0 1 14 0\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 20a7 7 0 0 0-2-5\"/></svg><h3>فروع وموظفون</h3><p>جدول لكل موظف وفرع، وساعات عمل وإجازات، بلا تعارض.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg><h3>تقارير الإشغال</h3><p>الحجوزات والإيرادات والغياب لكل خدمة وفرع.</p></article></div></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "من اختيار الموعد إلى الحضور",
+   "html": "<section class=\"sc-sec sc-j sc-j-h\" id=\"how\" data-chap=\"كيف تعمل\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">كيف تعمل</span><h2>من اختيار الموعد إلى الحضور</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>يختار الموعد</h3><p>يرى العميل الأوقات المتاحة فعلاً فقط.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>يدفع العربون</h3><p>يثبت الحجز بدفع إلكتروني سريع.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>يصله التذكير</h3><p>تأكيد فوري وتذكير قبل الموعد.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>يحضر</h3><p>يسجل الفريق الحضور، وتُغلق الفاتورة.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "ما الذي يرهق أصحاب الحجوزات؟",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-dark\" id=\"challenges\" data-chap=\"التحديات\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">التحديات</span><h2>ما الذي يرهق أصحاب الحجوزات؟</h2><p>مشاكل يومية تضيع الوقت والدخل.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>الحجز بالهاتف والواتساب</h3><p>الموظف ينشغل بالرد طوال اليوم، والحجوزات تضيع بين المحادثات.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>حجز مزدوج</h3><p>موعد واحد لعميلين يعني إحراجاً أمام الاثنين.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>غياب بلا تعويض</h3><p>العميل يغيب دون إلغاء، ويضيع الموعد على غيره.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">04</span><div><h3>جداول متفرقة</h3><p>كل فرع وموظف له جدوله، ولا أحد يرى الصورة كاملة.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "work",
+   "label": "NX Health: مواعيد العيادات في منظومة صحية",
+   "html": "<section class=\"sc-sec sc-proof-s\" id=\"work\" data-chap=\"من أعمالنا\"><div class=\"wrap sc-pf rv\">\n    <div class=\"sc-pf-t\"><span class=\"sc-eb\">من أعمالنا</span><h2>NX Health: مواعيد العيادات في منظومة صحية</h2><p>ضمن منظومة NX Health بنينا حجز المواعيد للمرضى، وجداول الأطباء، والتذكيرات، وربطها بالملف الطبي والفوترة.</p><a class=\"sc-btn sc-btn-p\" href=\"/ar/work/nx-health/\">اقرأ دراسة الحالة<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"sc-pf-v\"><div class=\"sc-browser\"><span class=\"sc-dots\"><i></i><i></i><i></i></span><div class=\"sc-shots\" data-sc-shots><img src=\"/assets/images/projects/health-appointments-ar.png\" alt=\"إدارة المواعيد في NX Health\" loading=\"lazy\" width=\"1440\" height=\"900\" class=on><img src=\"/assets/images/projects/health-dashboard-ar.png\" alt=\"لوحة التحكم في NX Health\" loading=\"lazy\" width=\"1440\" height=\"900\"></div></div></div></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "مربوط بأدواتك اليومية",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">التكاملات والامتثال</span><h2>مربوط بأدواتك اليومية</h2><p>نربط النظام بالدفع والفوترة والرسائل، ونختبر كل تكامل قبل الإطلاق.</p></div><ul class=\"sc-int-l\"><li>مدى و Apple Pay</li><li>بوابات الدفع</li><li>زاتكا للفوترة</li><li>الرسائل النصية</li><li>واتساب للأعمال</li><li>تقويم Google</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة عن نظام الحجوزات",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"أسئلة شائعة\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">أسئلة شائعة</span><h2>أسئلة عن نظام الحجوزات</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>هل يناسب النظام نشاطي؟<i aria-hidden=\"true\"></i></summary><p>نضبطه على العيادات والصالونات ومراكز التجميل والشاليهات والأنشطة السياحية والنوادي والاستشارات، ولكل منها طريقة حجز مختلفة.</p></details><details class=\"sc-q\"><summary>هل يمكن أخذ عربون عند الحجز؟<i aria-hidden=\"true\"></i></summary><p>نعم، عربون أو دفع كامل بمدى و Apple Pay والبطاقات، مع فاتورة إلكترونية.</p></details><details class=\"sc-q\"><summary>كيف يمنع النظام الحجز المزدوج؟<i aria-hidden=\"true\"></i></summary><p>يُحجز الوقت للعميل لحظة اختياره، فلا يظهر لغيره، ويُحرر إن لم يكتمل الحجز.</p></details><details class=\"sc-q\"><summary>هل يدعم أكثر من فرع؟<i aria-hidden=\"true\"></i></summary><p>نعم، لكل فرع موظفوه وساعات عمله، مع لوحة واحدة للإدارة.</p></details><details class=\"sc-q\"><summary>ما الفرق بينه وبين حل الحجوزات في صفحة الحلول؟<i aria-hidden=\"true\"></i></summary><p>هو نفس محرك الحجز. صفحة الحلول تشرح الحل الجاهز، وهذه الصفحة تشرح كيف نضبطه لقطاعات مختلفة.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "جاهز لتوقف الحجز بالهاتف؟",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>جاهز لتوقف الحجز بالهاتف؟</h2><p>أخبرنا عن نشاطك وعدد فروعك، ونجهز لك النظام المناسب.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>استشارة مجانية</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "قطاعات أخرى",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">قطاعات أخرى</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/ar/sectors/fintech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>التقنية المالية</span></a><a class=\"sc-o\" href=\"/ar/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>التقنية الصحية</span></a><a class=\"sc-o\" href=\"/ar/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>تقنية التأمين</span></a><a class=\"sc-o\" href=\"/ar/sectors/logistics/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><span>اللوجستيات</span></a><a class=\"sc-o\" href=\"/ar/sectors/on-demand/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><span>منصات الطلب</span></a><a class=\"sc-o\" href=\"/ar/sectors/ecommerce/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>التجارة الإلكترونية</span></a><a class=\"sc-o\" href=\"/ar/sectors/proptech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><span>التقنية العقارية</span></a><a class=\"sc-o\" href=\"/ar/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>أنظمة تشغيل الأعمال</span></a><a class=\"sc-o\" href=\"/ar/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>البلوكتشين</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}

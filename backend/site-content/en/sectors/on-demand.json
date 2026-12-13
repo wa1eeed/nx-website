@@ -1,0 +1,157 @@
+{
+ "head": {
+  "title": "On-Demand App and Platform Development in Saudi Arabia | NX Solutions",
+  "description": "We build on-demand platforms for services, delivery and transport in Saudi Arabia: customer app, provider app and operations dashboard, with automatic dispatch, live tracking, payments and wallets.",
+  "keywords": "on-demand app development, service booking platform, delivery app, provider app, order dispatch, app development company Saudi Arabia",
+  "og_title": "On-Demand App and Platform Development in Saudi Arabia",
+  "og_description": "We build on-demand platforms for services, delivery and transport in Saudi Arabia: customer app, provider app and operations dashboard, with automatic dispatch, live tracking, payments and wallets.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "On-Demand App and Platform Development in Saudi Arabia | NX Solutions",
+  "twitter_description": "We build on-demand platforms for services, delivery and transport in Saudi Arabia: customer app, provider app and operations dashboard, with automatic dispatch, live tracking, payments and wallets.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "On-Demand App and Platform Development in Saudi Arabia",
+    "serviceType": "On-demand",
+    "description": "We build on-demand platforms for services, delivery and transport in Saudi Arabia: customer app, provider app and operations dashboard, with automatic dispatch, live tracking, payments and wallets.",
+    "url": "https://nx.sa/en/sectors/on-demand/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Sectors",
+      "item": "https://nx.sa/en/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "On-demand",
+      "item": "https://nx.sa/en/sectors/on-demand/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Do you build for iPhone and Android?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. We build the customer and provider apps for both, plus a web operations dashboard."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Can we start in one city?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes, and we usually advise it. The platform is built to add cities and zones without a rebuild."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How is a job assigned to a provider?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "We set dispatch rules that fit your business, such as distance, availability, rating and skill, and you can change them from the dashboard."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Does it support a wallet and commissions?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. Customer wallet, a platform commission on each order, and regular provider payouts."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-on-demand",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "On-demand platforms that reach the nearest provider",
+   "html": "<header class=\"sc-hero sc-h-band\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"/en/#sectors\">Sectors</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">On-demand</span></nav><span class=\"sc-kicker\"><i></i>On-demand platforms</span><h1>On-demand platforms <span class=\"x-grad\">that reach the nearest provider</span></h1><p class=\"sc-lede\">We build the customer app, the provider app and the operations dashboard as one platform. The customer requests a service, the order goes to the right provider automatically, and everyone follows it through to payment and rating.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">Discuss your platform<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">See what we build</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Customer and provider apps</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Automatic dispatch, live tracking</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Payments and wallet</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-od\"><div class=\"vo-radar\"><i></i><i></i><i></i><span class=\"vo-me\"></span><span class=\"vo-p vo-p1\"></span><span class=\"vo-p vo-p2\"></span><span class=\"vo-p vo-p3\"></span></div>\n  <div class=\"vo-card\"><em>New request</em><b>AC maintenance</b><small>Riyadh, Al Malqa</small><div class=\"vo-st\"><span class=\"vo-s1\">Finding the nearest provider</span><span class=\"vo-s2\">Assigned</span></div></div>\n  <div class=\"vo-toast\"><span class=\"vo-av\"></span><div><b>Technician nearby</b><em>On the way</em></div></div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "What does NX Solutions build for on-demand businesses?",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">The short answer</span><h2>What does NX Solutions build for on-demand businesses?</h2><p>We build complete on-demand platforms: a customer app to request and follow a service, a provider app to receive and complete jobs, and an operations dashboard for providers, pricing, zones and payments, with automatic dispatch, live tracking, a wallet and ratings.</p></div></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "From tap to rating",
+   "html": "<section class=\"sc-sec sc-j sc-j-v\" id=\"how\" data-chap=\"How it works\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">How it works</span><h2>From tap to rating</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>The customer requests</h3><p>They pick the service, place and time, and see the price before confirming.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>The job is dispatched</h3><p>It goes to the best available provider by distance, rating and skill.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>They follow the arrival</h3><p>The customer sees the provider on the map with an expected arrival time and can message them.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>They pay and rate</h3><p>Payment by card or wallet, then a rating, and the provider payout is settled.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "Where on-demand platforms struggle",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-dark\" id=\"challenges\" data-chap=\"The challenges\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">The challenges</span><h2>Where on-demand platforms struggle</h2><p>An on-demand platform is a two-sided market. A weak side loses you the other one.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>Slow or manual dispatch</h3><p>Every minute of waiting makes a cancellation more likely.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>Unrealistic arrival times</h3><p>An optimistic promise creates more complaints than a delay shown upfront.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>Providers nobody checks</h3><p>Expired documents and low ratings go unnoticed until a customer complains.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">04</span><div><h3>Painful settlements</h3><p>Commissions, provider payouts and refunds done by hand take up the whole team.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "What we build for you",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"What we build\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">What we build</span><h2>What we build for you</h2><p>The whole platform, or the part your current one is missing.</p></div><div class=\"sc-b sc-b-list\"><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"2.5\" width=\"12\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18h2\"/></svg><h3>Customer app</h3><p>Request, price before confirming, tracking, payment, rating and order history.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg><h3>Provider app</h3><p>Incoming jobs, navigation, status updates, earnings and payouts.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><h3>Dispatch engine</h3><p>Rules by distance, availability, rating and skill, with reassignment when a job is declined.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/></svg><h3>Tracking and zones</h3><p>Live tracking on the map, service zones and zone pricing.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3z\"/><path d=\"M3 7V5h13v2M16 13h2\"/></svg><h3>Payments and wallet</h3><p>Card payments, customer wallet, platform commission and provider settlements.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><h3>Operations dashboard</h3><p>Providers and their documents, offers, complaints and daily reports.</p></article></div></div></section>"
+  },
+  {
+   "id": "work",
+   "label": "Nqlah: a complete transport and delivery platform",
+   "html": "<section class=\"sc-sec sc-proof-s\" id=\"work\" data-chap=\"From our work\"><div class=\"wrap sc-pf rv\">\n    <div class=\"sc-pf-t\"><span class=\"sc-eb\">From our work</span><h2>Nqlah: a complete transport and delivery platform</h2><p>We built the customer and driver apps and the fleet dashboard for Nqlah, with trip tracking, a wallet, escrow and promotions.</p><a class=\"sc-btn sc-btn-p\" href=\"/en/work/nqlah/\">Read the case study<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"sc-pf-v\"><div class=\"sc-browser\"><span class=\"sc-dots\"><i></i><i></i><i></i></span><div class=\"sc-shots\" data-sc-shots><img src=\"/assets/images/projects/nqlah-tracking-en.png\" alt=\"Trip tracking on the map in Nqlah\" loading=\"lazy\" width=\"1440\" height=\"900\" class=on><img src=\"/assets/images/projects/nqlah-fleet-en.png\" alt=\"Fleet management in Nqlah\" loading=\"lazy\" width=\"1440\" height=\"900\"><img src=\"/assets/images/projects/nqlah-wallet-en.png\" alt=\"The Nqlah wallet\" loading=\"lazy\" width=\"1440\" height=\"900\"></div></div></div></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "Connected to what the platform needs",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">Integrations and compliance</span><h2>Connected to what the platform needs</h2><p>We pick the integrations for your type of service, connect them and test them before launch.</p></div><ul class=\"sc-int-l\"><li>Payment gateways</li><li>mada and Apple Pay</li><li>Maps and routing</li><li>Nafath identity checks</li><li>SMS</li><li>ZATCA e-invoicing</li><li>Push notifications</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "On-demand platform questions",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"FAQ\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">FAQ</span><h2>On-demand platform questions</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>Do you build for iPhone and Android?<i aria-hidden=\"true\"></i></summary><p>Yes. We build the customer and provider apps for both, plus a web operations dashboard.</p></details><details class=\"sc-q\"><summary>Can we start in one city?<i aria-hidden=\"true\"></i></summary><p>Yes, and we usually advise it. The platform is built to add cities and zones without a rebuild.</p></details><details class=\"sc-q\"><summary>How is a job assigned to a provider?<i aria-hidden=\"true\"></i></summary><p>We set dispatch rules that fit your business, such as distance, availability, rating and skill, and you can change them from the dashboard.</p></details><details class=\"sc-q\"><summary>Does it support a wallet and commissions?<i aria-hidden=\"true\"></i></summary><p>Yes. Customer wallet, a platform commission on each order, and regular provider payouts.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "Have an on-demand idea?",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>Have an on-demand idea?</h2><p>Tell us about the service and the city you start in, and we will plan the first phase with you.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Free consultation</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "Other sectors",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">Other sectors</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/en/sectors/fintech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>Fintech</span></a><a class=\"sc-o\" href=\"/en/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>Healthtech</span></a><a class=\"sc-o\" href=\"/en/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>Insurtech</span></a><a class=\"sc-o\" href=\"/en/sectors/logistics/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><span>Logistics</span></a><a class=\"sc-o\" href=\"/en/sectors/ecommerce/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>E-commerce</span></a><a class=\"sc-o\" href=\"/en/sectors/proptech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><span>Proptech</span></a><a class=\"sc-o\" href=\"/en/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>Bookings</span></a><a class=\"sc-o\" href=\"/en/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>Business systems</span></a><a class=\"sc-o\" href=\"/en/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>Blockchain</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}

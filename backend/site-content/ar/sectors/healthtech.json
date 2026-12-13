@@ -1,0 +1,157 @@
+{
+ "head": {
+  "title": "تطوير منصات صحية وتطبيقات طب عن بعد في السعودية | NX Solutions",
+  "description": "نبني منصات صحية وتطبيقات طب عن بعد وسجلات طبية إلكترونية للعيادات والمستشفيات في السعودية، مع ربط بأنظمة وزارة الصحة ونفيس وحماية البيانات وفق PDPL.",
+  "keywords": "تطوير منصات صحية، تطبيق طب عن بعد، سجل طبي إلكتروني، ربط نفيس، حماية البيانات الصحية PDPL، شركة برمجة صحية في السعودية",
+  "og_title": "تطوير منصات صحية وتطبيقات طب عن بعد في السعودية",
+  "og_description": "نبني منصات صحية وتطبيقات طب عن بعد وسجلات طبية إلكترونية للعيادات والمستشفيات في السعودية، مع ربط بأنظمة وزارة الصحة ونفيس وحماية البيانات وفق PDPL.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "تطوير منصات صحية وتطبيقات طب عن بعد في السعودية | NX Solutions",
+  "twitter_description": "نبني منصات صحية وتطبيقات طب عن بعد وسجلات طبية إلكترونية للعيادات والمستشفيات في السعودية، مع ربط بأنظمة وزارة الصحة ونفيس وحماية البيانات وفق PDPL.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "تطوير منصات صحية وتطبيقات طب عن بعد في السعودية",
+    "serviceType": "التقنية الصحية",
+    "description": "نبني منصات صحية وتطبيقات طب عن بعد وسجلات طبية إلكترونية للعيادات والمستشفيات في السعودية، مع ربط بأنظمة وزارة الصحة ونفيس وحماية البيانات وفق PDPL.",
+    "url": "https://nx.sa/ar/sectors/healthtech/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "القطاعات",
+      "item": "https://nx.sa/ar/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "التقنية الصحية",
+      "item": "https://nx.sa/ar/sectors/healthtech/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "هل تربطون المنصة بنفيس؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. نبني التكامل مع نفيس ومتطلبات تبادل البيانات التي تطلبها وزارة الصحة، ونختبره قبل التشغيل."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "أين تُحفظ بيانات المرضى؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نصمم المنصة لتحفظ البيانات داخل المملكة أو بطريقة تلتزم بنظام حماية البيانات الشخصية، حسب نوع البيانات ومتطلبات الجهة."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يمكن البدء بعيادة واحدة ثم التوسع؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. نبني المنصة بوحدات، فتبدأ بما تحتاجه الآن وتضيف الفروع والخدمات لاحقاً دون إعادة البناء."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل تبنون تطبيقات للجوال؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، تطبيق للمريض وآخر للطبيب على iOS وأندرويد، مع لوحة تحكم للإدارة."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-healthtech",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "منصات صحية يثق بها المرضى والأطباء",
+   "html": "<header class=\"sc-hero sc-h-split\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/#sectors\">القطاعات</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">التقنية الصحية</span></nav><span class=\"sc-kicker\"><i></i>التقنية الصحية</span><h1>منصات صحية <span class=\"x-grad\">يثق بها المرضى والأطباء</span></h1><p class=\"sc-lede\">نبني للعيادات والمستشفيات ومقدمي الرعاية منصات تشمل الحجز والاستشارة عن بعد والسجل الطبي والوصفة الإلكترونية، مربوطة بأنظمة القطاع الصحي في المملكة، وبيانات المرضى محمية من أول يوم.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">ناقش منصتك الصحية<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">شاهد ما نبنيه</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>ربط مع نفيس ووزارة الصحة</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>حماية البيانات وفق PDPL</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>تطبيقات للمريض والطبيب</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-health\"><div class=\"vh-call\"><div class=\"vh-top\"><span class=\"vh-av\"></span><div><b>د. سارة، طب الأسرة</b><em><i></i>متصلة</em></div></div><div class=\"vh-wave\"><svg viewBox=\"0 0 300 60\" preserveAspectRatio=\"none\"><path d=\"M0 30h60l10-20 14 40 12-30 10 10h194\"/></svg></div>\n  <div class=\"vh-vitals\"><span><em>النبض</em><b>72</b></span><span><em>الضغط</em><b>120/80</b></span><span><em>الأكسجين</em><b>98%</b></span></div></div>\n  <div class=\"vh-toast\">وصفة إلكترونية أُرسلت</div><div class=\"vh-badge\">محمي وفق PDPL</div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "ما الذي تبنيه NX Solutions للقطاع الصحي؟",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">الإجابة المختصرة</span><h2>ما الذي تبنيه NX Solutions للقطاع الصحي؟</h2><p>نبني منصات رعاية صحية كاملة: حجز المواعيد، والاستشارات المرئية، والسجل الطبي الإلكتروني، والوصفات، والفوترة والتأمين. نربطها بالأنظمة الحكومية المطلوبة مثل نفيس، ونصمم طبقة البيانات لتلتزم بنظام حماية البيانات الشخصية.</p></div></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "أين تتعثر المنصات الصحية عادةً؟",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-cards\" id=\"challenges\" data-chap=\"التحديات\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">التحديات</span><h2>أين تتعثر المنصات الصحية عادةً؟</h2><p>هذه المشكلات نعالجها في التصميم من البداية، لا بعد الإطلاق.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>بيانات مرضى غير محمية كما يجب</h3><p>تخزين خارج المملكة أو بلا سجل موافقة واضح يجعل المنصة غير ملتزمة بنظام حماية البيانات من يومها الأول.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>سجلات متفرقة بين الفروع</h3><p>كل عيادة تحفظ بطريقتها، فلا يرى الطبيب تاريخ المريض كاملاً عند اتخاذ القرار.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>وصفات بلا أثر واضح</h3><p>من وصف ماذا ولمن ومتى؟ دون سجل ثابت يصعب الرد على أي مراجعة.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">04</span><div><h3>استشارات مرئية تنقطع</h3><p>الاتصال الضعيف يقطع الاستشارة، فيعيد الطبيب المحاولة ويتراجع المريض عن الخدمة.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">05</span><div><h3>التأمين في مكان آخر</h3><p>الموافقات المسبقة والمطالبات تُدار يدوياً بعيداً عن رحلة المريض، فتتأخر الخدمة.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">06</span><div><h3>تحقق ضعيف من الهوية</h3><p>دون تحقق قوي من هوية المريض قد تخرج الوصفة أو النتيجة لغير صاحبها.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "ما الذي نبنيه لك؟",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"ما نبنيه\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">ما نبنيه</span><h2>ما الذي نبنيه لك؟</h2><p>وحدات نختار منها ما يناسب نموذجك: عيادة واحدة، أو شبكة فروع، أو خدمة رعاية عن بعد.</p></div><div class=\"sc-b sc-b-bento\"><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><h3>الحجز وإدارة المواعيد</h3><p>حجز من التطبيق أو الموقع، وجداول للأطباء والفروع، وتذكيرات تقلل الغياب.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"6\" width=\"13\" height=\"12\" rx=\"2\"/><path d=\"m16 10 5-3v10l-5-3\"/></svg><h3>الاستشارة عن بعد</h3><p>مكالمات مرئية مستقرة داخل التطبيق، مع ملاحظات الطبيب ومشاركة الملفات.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5\"/></svg><h3>السجل الطبي الإلكتروني</h3><p>سجل موحد للمريض يتبعه بين الفروع، بصيغ تبادل البيانات المعتمدة.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/></svg><h3>الوصفة والفوترة</h3><p>وصفات إلكترونية موثقة، وفوترة متوافقة مع زاتكا، وربط بمطالبات التأمين.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/></svg><h3>طبقة حماية البيانات</h3><p>تشفير، وصلاحيات حسب الدور، وسجل تدقيق لكل وصول إلى بيانات المريض.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg><h3>هوية المريض</h3><p>تحقق من الهوية عبر نفاذ، وإدارة حسابات أفراد الأسرة والقاصرين.</p></article></div></div></section>"
+  },
+  {
+   "id": "work",
+   "label": "NX Health: منظومة رعاية صحية متكاملة",
+   "html": "<section class=\"sc-sec sc-proof-s\" id=\"work\" data-chap=\"من أعمالنا\"><div class=\"wrap sc-pf rv\">\n    <div class=\"sc-pf-t\"><span class=\"sc-eb\">من أعمالنا</span><h2>NX Health: منظومة رعاية صحية متكاملة</h2><p>بنينا منظومة تضم تطبيق المريض، ولوحة الطبيب، والمختبر، والصيدلية، والفوترة في منصة واحدة.</p><a class=\"sc-btn sc-btn-p\" href=\"/ar/work/nx-health/\">اقرأ دراسة الحالة<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"sc-pf-v\"><div class=\"sc-browser\"><span class=\"sc-dots\"><i></i><i></i><i></i></span><div class=\"sc-shots\" data-sc-shots><img src=\"/assets/images/projects/health-dashboard-ar.png\" alt=\"لوحة تحكم NX Health\" loading=\"lazy\" width=\"1440\" height=\"900\" class=on><img src=\"/assets/images/projects/health-telemed-ar.png\" alt=\"شاشة الاستشارة عن بعد\" loading=\"lazy\" width=\"1440\" height=\"900\"><img src=\"/assets/images/projects/health-patient-ar.png\" alt=\"ملف المريض\" loading=\"lazy\" width=\"1440\" height=\"900\"></div></div></div></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "رحلة المريض على منصتك",
+   "html": "<section class=\"sc-sec sc-j sc-j-h\" id=\"how\" data-chap=\"كيف تعمل\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">كيف تعمل</span><h2>رحلة المريض على منصتك</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>يحجز موعده</h3><p>يختار الطبيب والوقت من التطبيق، ويتحقق من هويته عبر نفاذ.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>يستشير طبيبه</h3><p>حضورياً أو بمكالمة مرئية، والطبيب يرى السجل كاملاً.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>يستلم وصفته</h3><p>وصفة إلكترونية موثقة تصل للمريض والصيدلية.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>يتابع حالته</h3><p>النتائج والمواعيد القادمة والفواتير في مكان واحد.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "مربوطة بأنظمة القطاع الصحي",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">التكاملات والامتثال</span><h2>مربوطة بأنظمة القطاع الصحي</h2><p>نحدد التكاملات المطلوبة لنشاطك في بداية المشروع، ونبني لها بيئة اختبار قبل الإطلاق.</p></div><ul class=\"sc-int-l\"><li>نفيس</li><li>وزارة الصحة</li><li>نفاذ</li><li>مجلس الضمان الصحي</li><li>زاتكا للفوترة</li><li>بوابات الدفع</li><li>نظام حماية البيانات الشخصية</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة عن المنصات الصحية",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"أسئلة شائعة\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">أسئلة شائعة</span><h2>أسئلة عن المنصات الصحية</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>هل تربطون المنصة بنفيس؟<i aria-hidden=\"true\"></i></summary><p>نعم. نبني التكامل مع نفيس ومتطلبات تبادل البيانات التي تطلبها وزارة الصحة، ونختبره قبل التشغيل.</p></details><details class=\"sc-q\"><summary>أين تُحفظ بيانات المرضى؟<i aria-hidden=\"true\"></i></summary><p>نصمم المنصة لتحفظ البيانات داخل المملكة أو بطريقة تلتزم بنظام حماية البيانات الشخصية، حسب نوع البيانات ومتطلبات الجهة.</p></details><details class=\"sc-q\"><summary>هل يمكن البدء بعيادة واحدة ثم التوسع؟<i aria-hidden=\"true\"></i></summary><p>نعم. نبني المنصة بوحدات، فتبدأ بما تحتاجه الآن وتضيف الفروع والخدمات لاحقاً دون إعادة البناء.</p></details><details class=\"sc-q\"><summary>هل تبنون تطبيقات للجوال؟<i aria-hidden=\"true\"></i></summary><p>نعم، تطبيق للمريض وآخر للطبيب على iOS وأندرويد، مع لوحة تحكم للإدارة.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "عندك فكرة منصة صحية؟",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>عندك فكرة منصة صحية؟</h2><p>أخبرنا عن عيادتك أو خدمتك، ونقترح عليك البنية والتكاملات المناسبة.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>استشارة مجانية</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "قطاعات أخرى",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">قطاعات أخرى</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/ar/sectors/fintech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>التقنية المالية</span></a><a class=\"sc-o\" href=\"/ar/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>تقنية التأمين</span></a><a class=\"sc-o\" href=\"/ar/sectors/logistics/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><span>اللوجستيات</span></a><a class=\"sc-o\" href=\"/ar/sectors/on-demand/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><span>منصات الطلب</span></a><a class=\"sc-o\" href=\"/ar/sectors/ecommerce/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>التجارة الإلكترونية</span></a><a class=\"sc-o\" href=\"/ar/sectors/proptech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><span>التقنية العقارية</span></a><a class=\"sc-o\" href=\"/ar/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>الحجوزات والمواعيد</span></a><a class=\"sc-o\" href=\"/ar/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>أنظمة تشغيل الأعمال</span></a><a class=\"sc-o\" href=\"/ar/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>البلوكتشين</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}

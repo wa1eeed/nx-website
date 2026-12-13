@@ -1,0 +1,157 @@
+{
+ "head": {
+  "title": "تطوير منصات وتطبيقات الطلب والخدمات حسب الطلب في السعودية | NX Solutions",
+  "description": "نبني منصات الطلب للخدمات والتوصيل والنقل في السعودية: تطبيق للعميل وتطبيق للمزوّد ولوحة تشغيل، مع إسناد تلقائي وتتبع لحظي ودفع إلكتروني ومحفظة.",
+  "keywords": "تطوير تطبيق خدمات حسب الطلب، منصة طلب خدمات، تطبيق توصيل، تطبيق مزود خدمة، إسناد الطلبات، شركة برمجة تطبيقات في السعودية",
+  "og_title": "تطوير منصات وتطبيقات الطلب والخدمات حسب الطلب في السعودية",
+  "og_description": "نبني منصات الطلب للخدمات والتوصيل والنقل في السعودية: تطبيق للعميل وتطبيق للمزوّد ولوحة تشغيل، مع إسناد تلقائي وتتبع لحظي ودفع إلكتروني ومحفظة.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "تطوير منصات وتطبيقات الطلب والخدمات حسب الطلب في السعودية | NX Solutions",
+  "twitter_description": "نبني منصات الطلب للخدمات والتوصيل والنقل في السعودية: تطبيق للعميل وتطبيق للمزوّد ولوحة تشغيل، مع إسناد تلقائي وتتبع لحظي ودفع إلكتروني ومحفظة.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "تطوير منصات وتطبيقات الطلب والخدمات حسب الطلب في السعودية",
+    "serviceType": "منصات الطلب",
+    "description": "نبني منصات الطلب للخدمات والتوصيل والنقل في السعودية: تطبيق للعميل وتطبيق للمزوّد ولوحة تشغيل، مع إسناد تلقائي وتتبع لحظي ودفع إلكتروني ومحفظة.",
+    "url": "https://nx.sa/ar/sectors/on-demand/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "القطاعات",
+      "item": "https://nx.sa/ar/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "منصات الطلب",
+      "item": "https://nx.sa/ar/sectors/on-demand/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "هل تبنون التطبيقات للآيفون والأندرويد؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. نبني تطبيق العميل وتطبيق المزوّد للنظامين، مع لوحة تشغيل على الويب."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يمكن البدء بمدينة واحدة؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، وهذا ما ننصح به غالباً. نبني المنصة لتتوسع لمدن ومناطق جديدة دون إعادة بناء."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "كيف يُسند الطلب للمزوّد؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نضع قواعد إسناد تناسب نشاطك، مثل القرب والتوفر والتقييم والتخصص، ويمكن تعديلها من لوحة التشغيل."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل تدعم المنصة المحفظة والعمولات؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. نبني محفظة للعميل، وعمولة المنصة على كل طلب، وتسويات دورية لمستحقات المزوّدين."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-on-demand",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "منصات طلب تصل بالعميل لأقرب مزوّد",
+   "html": "<header class=\"sc-hero sc-h-band\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/#sectors\">القطاعات</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">منصات الطلب</span></nav><span class=\"sc-kicker\"><i></i>منصات الطلب</span><h1>منصات طلب <span class=\"x-grad\">تصل بالعميل لأقرب مزوّد</span></h1><p class=\"sc-lede\">نبني تطبيق العميل وتطبيق المزوّد ولوحة التشغيل في منصة واحدة: يطلب العميل الخدمة، ويُسند الطلب تلقائياً لأنسب مزوّد، ويتابع الجميع الحالة حتى الدفع والتقييم.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">ناقش منصة الطلب<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">شاهد ما نبنيه</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>تطبيق للعميل وآخر للمزوّد</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>إسناد تلقائي وتتبع لحظي</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>دفع إلكتروني ومحفظة</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-od\"><div class=\"vo-radar\"><i></i><i></i><i></i><span class=\"vo-me\"></span><span class=\"vo-p vo-p1\"></span><span class=\"vo-p vo-p2\"></span><span class=\"vo-p vo-p3\"></span></div>\n  <div class=\"vo-card\"><em>طلب جديد</em><b>صيانة تكييف</b><small>الرياض، حي الملقا</small><div class=\"vo-st\"><span class=\"vo-s1\">نبحث عن أقرب مزوّد</span><span class=\"vo-s2\">تم الإسناد</span></div></div>\n  <div class=\"vo-toast\"><span class=\"vo-av\"></span><div><b>فني متاح بالقرب منك</b><em>في الطريق إليك</em></div></div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "ما الذي تبنيه NX Solutions لمنصات الطلب؟",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">الإجابة المختصرة</span><h2>ما الذي تبنيه NX Solutions لمنصات الطلب؟</h2><p>نبني منصات الطلب كاملة: تطبيق للعميل يطلب منه الخدمة ويتابعها، وتطبيق للمزوّد يستقبل الطلبات وينفذها، ولوحة تشغيل تدير المزوّدين والتسعير والمناطق والمدفوعات، مع إسناد تلقائي وتتبع لحظي ومحفظة وتقييمات.</p></div></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "من ضغطة الطلب إلى التقييم",
+   "html": "<section class=\"sc-sec sc-j sc-j-v\" id=\"how\" data-chap=\"كيف تعمل\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">كيف تعمل</span><h2>من ضغطة الطلب إلى التقييم</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>يطلب العميل</h3><p>يختار الخدمة والموقع والوقت، ويرى السعر قبل التأكيد.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>يُسند الطلب</h3><p>يذهب الطلب لأنسب مزوّد متاح حسب القرب والتقييم والتخصص.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>يتابع الوصول</h3><p>يرى العميل موقع المزوّد ووقت الوصول المتوقع، ويتواصل معه من التطبيق.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>يدفع ويقيّم</h3><p>يدفع من التطبيق أو المحفظة، ثم يقيّم الخدمة، وتُسوّى مستحقات المزوّد.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "أين تتعثر منصات الطلب؟",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-dark\" id=\"challenges\" data-chap=\"التحديات\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">التحديات</span><h2>أين تتعثر منصات الطلب؟</h2><p>منصة الطلب سوق بطرفين، وأي خلل في أحدهما يخسرك الطرف الآخر.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>إسناد بطيء أو يدوي</h3><p>كل دقيقة انتظار تزيد احتمال إلغاء العميل للطلب.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>وقت وصول غير واقعي</h3><p>وعد متفائل بالوصول يخلق شكاوى أكثر من تأخير معروف مسبقاً.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>مزوّدون خارج السيطرة</h3><p>وثائق منتهية وتقييمات منخفضة لا يكتشفها أحد في الوقت المناسب.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">04</span><div><h3>تسويات مالية مرهقة</h3><p>حساب العمولات ومستحقات المزوّدين والمبالغ المستردة يدوياً يستهلك الفريق.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "ما الذي نبنيه لك؟",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"ما نبنيه\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">ما نبنيه</span><h2>ما الذي نبنيه لك؟</h2><p>المنصة كاملة، أو الجزء الذي ينقص منصتك الحالية.</p></div><div class=\"sc-b sc-b-list\"><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"2.5\" width=\"12\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18h2\"/></svg><h3>تطبيق العميل</h3><p>طلب الخدمة، والسعر قبل التأكيد، والتتبع، والدفع، والتقييم، وسجل الطلبات.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg><h3>تطبيق المزوّد</h3><p>استقبال الطلبات، والتنقل للموقع، وتحديث الحالة، والأرباح والمستحقات.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><h3>محرك الإسناد</h3><p>قواعد إسناد حسب القرب والتوفر والتقييم والتخصص، مع إعادة الإسناد عند الرفض.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/></svg><h3>التتبع والمناطق</h3><p>تتبع لحظي على الخريطة، وتحديد مناطق الخدمة وأسعارها.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3z\"/><path d=\"M3 7V5h13v2M16 13h2\"/></svg><h3>المدفوعات والمحفظة</h3><p>دفع إلكتروني ومحفظة للعميل، وعمولات المنصة، وتسويات المزوّدين.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><h3>لوحة التشغيل</h3><p>إدارة المزوّدين ووثائقهم، والعروض، والشكاوى، والتقارير اليومية.</p></article></div></div></section>"
+  },
+  {
+   "id": "work",
+   "label": "نقلة: منصة نقل وتوصيل متكاملة",
+   "html": "<section class=\"sc-sec sc-proof-s\" id=\"work\" data-chap=\"من أعمالنا\"><div class=\"wrap sc-pf rv\">\n    <div class=\"sc-pf-t\"><span class=\"sc-eb\">من أعمالنا</span><h2>نقلة: منصة نقل وتوصيل متكاملة</h2><p>بنينا لنقلة تطبيقات العميل والسائق ولوحة الأسطول، مع تتبع الرحلات والمحفظة والضمان المالي والعروض.</p><a class=\"sc-btn sc-btn-p\" href=\"/ar/work/nqlah/\">اقرأ دراسة الحالة<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"sc-pf-v\"><div class=\"sc-browser\"><span class=\"sc-dots\"><i></i><i></i><i></i></span><div class=\"sc-shots\" data-sc-shots><img src=\"/assets/images/projects/nqlah-tracking-ar.png\" alt=\"تتبع الرحلة على الخريطة في نقلة\" loading=\"lazy\" width=\"1440\" height=\"900\" class=on><img src=\"/assets/images/projects/nqlah-fleet-ar.png\" alt=\"إدارة الأسطول في نقلة\" loading=\"lazy\" width=\"1440\" height=\"900\"><img src=\"/assets/images/projects/nqlah-wallet-ar.png\" alt=\"المحفظة في نقلة\" loading=\"lazy\" width=\"1440\" height=\"900\"></div></div></div></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "مربوطة بما تحتاجه المنصة",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">التكاملات والامتثال</span><h2>مربوطة بما تحتاجه المنصة</h2><p>نحدد التكاملات حسب نوع الخدمة ونربطها ونختبرها قبل الإطلاق.</p></div><ul class=\"sc-int-l\"><li>بوابات الدفع</li><li>مدى و Apple Pay</li><li>خرائط ومسارات</li><li>نفاذ للتحقق من الهوية</li><li>الرسائل النصية</li><li>زاتكا للفوترة</li><li>إشعارات التطبيق</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة عن منصات الطلب",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"أسئلة شائعة\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">أسئلة شائعة</span><h2>أسئلة عن منصات الطلب</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>هل تبنون التطبيقات للآيفون والأندرويد؟<i aria-hidden=\"true\"></i></summary><p>نعم. نبني تطبيق العميل وتطبيق المزوّد للنظامين، مع لوحة تشغيل على الويب.</p></details><details class=\"sc-q\"><summary>هل يمكن البدء بمدينة واحدة؟<i aria-hidden=\"true\"></i></summary><p>نعم، وهذا ما ننصح به غالباً. نبني المنصة لتتوسع لمدن ومناطق جديدة دون إعادة بناء.</p></details><details class=\"sc-q\"><summary>كيف يُسند الطلب للمزوّد؟<i aria-hidden=\"true\"></i></summary><p>نضع قواعد إسناد تناسب نشاطك، مثل القرب والتوفر والتقييم والتخصص، ويمكن تعديلها من لوحة التشغيل.</p></details><details class=\"sc-q\"><summary>هل تدعم المنصة المحفظة والعمولات؟<i aria-hidden=\"true\"></i></summary><p>نعم. نبني محفظة للعميل، وعمولة المنصة على كل طلب، وتسويات دورية لمستحقات المزوّدين.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "عندك فكرة منصة طلب؟",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>عندك فكرة منصة طلب؟</h2><p>أخبرنا عن الخدمة والمدينة التي تبدأ بها، ونرسم معك المرحلة الأولى.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>استشارة مجانية</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "قطاعات أخرى",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">قطاعات أخرى</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/ar/sectors/fintech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>التقنية المالية</span></a><a class=\"sc-o\" href=\"/ar/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>التقنية الصحية</span></a><a class=\"sc-o\" href=\"/ar/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>تقنية التأمين</span></a><a class=\"sc-o\" href=\"/ar/sectors/logistics/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><span>اللوجستيات</span></a><a class=\"sc-o\" href=\"/ar/sectors/ecommerce/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>التجارة الإلكترونية</span></a><a class=\"sc-o\" href=\"/ar/sectors/proptech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><span>التقنية العقارية</span></a><a class=\"sc-o\" href=\"/ar/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>الحجوزات والمواعيد</span></a><a class=\"sc-o\" href=\"/ar/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>أنظمة تشغيل الأعمال</span></a><a class=\"sc-o\" href=\"/ar/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>البلوكتشين</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}

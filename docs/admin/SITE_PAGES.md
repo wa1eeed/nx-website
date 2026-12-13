@@ -98,6 +98,7 @@ Prepared so far: `services/grow`, `services/scale`, `solutions/plate-market`, `w
 the 8 `work/<slug>` case studies (layer `work-v2`, body class `p-work hv2 sol2 wk2`), and `contact`
 (layer `contact-v2`, body class `p-contact hv2 cv2`; its form posts to the Hub form `site-request`), and
 `legal/{privacy,terms,refunds,sla}` (layer `legal-v2`, body class `p-legal hv2 lg2 lg-page-<name>`), ar and en.
+`sectors/{fintech,healthtech,insurtech,logistics,on-demand,ecommerce,proptech,booking,business-systems,blockchain}` (layer `sector-v2`, body class `p-sector hv2 sc2 sc-<slug>`), ar and en. Each sector has its own accent, signature hero visual, hero variant (split, center, light, band), section layouts (challenges as cards, list, split or dark; build as bento, grid, list or tabs; journey horizontal or vertical) and section order, and links to its matching case study. Built by `hub-content/sectors-v2/build.py` (idempotent) and `build-sector-doc.js`.
 
 ## Tracking and search verification (owner 6.38)
 

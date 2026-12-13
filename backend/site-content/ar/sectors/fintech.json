@@ -1,0 +1,152 @@
+{
+ "head": {
+  "title": "تطوير التطبيقات والأنظمة المالية والمصرفية المفتوحة في السعودية | NX Solutions",
+  "description": "نبني التطبيقات والأنظمة المالية في السعودية: محافظ، ومنصات تمويل، وتحصيل وتسوية، والتحقق من الآيبان، مع ربط المصرفية المفتوحة والمدفوعات عبر شركاء مرخّصين من البنك المركزي.",
+  "keywords": "تطوير تطبيقات مالية، شركة تقنية مالية في السعودية، المصرفية المفتوحة، تطوير محفظة إلكترونية، منصة تمويل، التحقق من الآيبان، ربط بوابات الدفع",
+  "og_title": "تطوير التطبيقات والأنظمة المالية والمصرفية المفتوحة في السعودية",
+  "og_description": "نبني التطبيقات والأنظمة المالية في السعودية: محافظ، ومنصات تمويل، وتحصيل وتسوية، والتحقق من الآيبان، مع ربط المصرفية المفتوحة والمدفوعات عبر شركاء مرخّصين من البنك المركزي.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "تطوير التطبيقات والأنظمة المالية والمصرفية المفتوحة في السعودية | NX Solutions",
+  "twitter_description": "نبني التطبيقات والأنظمة المالية في السعودية: محافظ، ومنصات تمويل، وتحصيل وتسوية، والتحقق من الآيبان، مع ربط المصرفية المفتوحة والمدفوعات عبر شركاء مرخّصين من البنك المركزي.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "تطوير التطبيقات والأنظمة المالية والمصرفية المفتوحة في السعودية",
+    "serviceType": "التقنية المالية",
+    "description": "نبني التطبيقات والأنظمة المالية في السعودية: محافظ، ومنصات تمويل، وتحصيل وتسوية، والتحقق من الآيبان، مع ربط المصرفية المفتوحة والمدفوعات عبر شركاء مرخّصين من البنك المركزي.",
+    "url": "https://nx.sa/ar/sectors/fintech/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "القطاعات",
+      "item": "https://nx.sa/ar/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "التقنية المالية",
+      "item": "https://nx.sa/ar/sectors/fintech/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "هل NX Solutions جهة مرخّصة من البنك المركزي؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "لا. نحن شركة تقنية تبني المنتج وتدمجه. الأنشطة المنظمة مثل الوصول للحسابات والدفع منها تُنفذ عبر شركاء مرخّصين من البنك المركزي السعودي."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل تصلوننا بكل البنوك؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نصلك بالبنوك المتاحة عبر منظومة المصرفية المفتوحة وشركائنا المرخّصين، ونوضح لك قائمتها الحالية في جلسة الاكتشاف."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل تبنون تطبيقات الجوال؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، للآيفون والأندرويد، مع لوحة تشغيل على الويب."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يمكن البدء بنموذج إثبات جدوى؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. نبدأ بنطاق محدود على بيئة تجريبية يثبت حالة الاستخدام، ثم نكمل المنتج."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-fintech",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "منتجات مالية جاهزة للإطلاق في السعودية",
+   "html": "<header class=\"sc-hero sc-h-split\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/#sectors\">القطاعات</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">التقنية المالية</span></nav><span class=\"sc-kicker\"><i></i>التقنية المالية</span><h1>منتجات مالية <span class=\"x-grad\">جاهزة للإطلاق في السعودية</span></h1><p class=\"sc-lede\">نصمم ونبني تطبيقك أو نظامك المالي كاملاً: محافظ، وتمويل، وتحصيل وتسوية، وتحقق من الهوية والحسابات. وندمج فيه المصرفية المفتوحة والمدفوعات عبر شركاء مرخّصين من البنك المركزي، فتحصل على القدرة دون أن تحمل عبء الترخيص.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">احجز جلسة اكتشاف<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">شاهد ما نبنيه</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>الأنشطة المنظمة عبر شركاء مرخّصين</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>ربط المصرفية المفتوحة والمدفوعات</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>منتج كامل لا واجهات برمجية فقط</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-fin\"><div class=\"vf-phone\"><div class=\"vf-h\"><b>ربط حسابك البنكي</b><em>بموافقتك فقط</em></div>\n  <div class=\"vf-acc vf-a1\"><span class=\"vf-lg\"></span><b>البنك الأول</b><code>SA•• •••• 1224</code><i class=\"vf-ok\">تم الربط</i></div>\n  <div class=\"vf-acc vf-a2\"><span class=\"vf-lg\"></span><b>البنك الثاني</b><code>SA•• •••• 3618</code><i class=\"vf-ld\"><s></s>قيد الربط</i></div>\n  <div class=\"vf-tr\"><span>تحويل فوري من الحساب</span><i></i></div></div><div class=\"vf-toast\">تم التحقق من ملكية الآيبان</div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "ما الذي تبنيه NX Solutions لشركات التقنية المالية؟",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">الإجابة المختصرة</span><h2>ما الذي تبنيه NX Solutions لشركات التقنية المالية؟</h2><p>نبني المنتج المالي كاملاً: التطبيق ولوحة التشغيل ومحرك القرار والتقارير، ونربطه بالمصرفية المفتوحة لقراءة بيانات الحسابات بموافقة العميل، والدفع من الحساب، والتحقق من ملكية الآيبان. الأنشطة المنظمة تُنفذ عبر شركاء مرخّصين من البنك المركزي السعودي، ونحن الطرف التقني الذي يبني ويدمج ويشغل.</p></div></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "ما الذي نبنيه لك؟",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"ما نبنيه\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">ما نبنيه</span><h2>ما الذي نبنيه لك؟</h2><p>منتجات مالية كاملة، أو القطعة التي تنقص منتجك الحالي.</p></div><div class=\"sc-b sc-b-bento\"><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3z\"/><path d=\"M3 7V5h13v2M16 13h2\"/></svg><h3>المحافظ والحسابات</h3><p>محفظة بعلامتك، وتحويلات، وسجل معاملات، ومصادقة حيوية.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg><h3>منصات التمويل</h3><p>طلب التمويل، وتقييم الملاءة من بيانات الحساب، والاعتماد، والسداد.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/></svg><h3>التحصيل والتسوية</h3><p>فواتير وروابط دفع، ودفع متكرر، ومطابقة وتسوية تلقائية.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><h3>التحقق والهوية</h3><p>التحقق من ملكية الآيبان وهوية الأفراد والمنشآت، للحد من الاحتيال.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg><h3>المصرفية المفتوحة</h3><p>قراءة الحسابات والأرصدة والمعاملات، والدفع من الحساب، بموافقة العميل.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><h3>لوحة التشغيل</h3><p>العملاء والمعاملات والحدود والتنبيهات والتقارير، بصلاحيات لكل فريق.</p></article></div></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "ما الذي يؤخر إطلاق المنتج المالي؟",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-dark\" id=\"challenges\" data-chap=\"التحديات\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">التحديات</span><h2>ما الذي يؤخر إطلاق المنتج المالي؟</h2><p>ثلاث عقبات نراها في كل مشروع تقريباً.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>ربط بنكي معقد</h3><p>لكل بنك طريقته، والربط مع كل واحد على حدة يستهلك وقت الفريق ويثقل الصيانة.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>ترخيص وامتثال</h3><p>الأنشطة المالية منظمة، والدخول إليها مباشرة يعني ترخيصاً ورأس مال ورقابة مستمرة.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>واجهات بلا منتج</h3><p>الواجهة البرمجية وحدها لا تصنع منتجاً: تبقى التجربة ومحرك القرار ولوحة التشغيل عليك.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "كيف نطلق منتجك المالي",
+   "html": "<section class=\"sc-sec sc-j sc-j-v\" id=\"how\" data-chap=\"كيف تعمل\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">كيف تعمل</span><h2>كيف نطلق منتجك المالي</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>الاكتشاف</h3><p>نحدد حالة الاستخدام والعملاء والنشاط المنظم والشريك المرخّص المناسب.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>التصميم</h3><p>نصمم التجربة وشاشات الموافقة ومسارات البيانات والمدفوعات.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>البناء والربط</h3><p>نبني التطبيق ولوحة التشغيل، ونربطهما بالبنية المرخّصة في بيئة تجريبية.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>الاختبار والإطلاق</h3><p>اختبارات وظيفية وأمنية، واستيفاء متطلبات التفعيل، ثم إطلاق مرحلي وتشغيل مستمر.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "مربوط بالمنظومة المالية",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">التكاملات والامتثال</span><h2>مربوط بالمنظومة المالية</h2><p>الأنشطة المنظمة عبر شركاء مرخّصين، والتكاملات تُختبر قبل الإطلاق.</p></div><ul class=\"sc-int-l\"><li>البنك المركزي السعودي (ساما)</li><li>المصرفية المفتوحة</li><li>مدى و Apple Pay</li><li>سداد</li><li>نفاذ</li><li>زاتكا للفوترة</li><li>بوابات الدفع</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة عن التقنية المالية",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"أسئلة شائعة\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">أسئلة شائعة</span><h2>أسئلة عن التقنية المالية</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>هل NX Solutions جهة مرخّصة من البنك المركزي؟<i aria-hidden=\"true\"></i></summary><p>لا. نحن شركة تقنية تبني المنتج وتدمجه. الأنشطة المنظمة مثل الوصول للحسابات والدفع منها تُنفذ عبر شركاء مرخّصين من البنك المركزي السعودي.</p></details><details class=\"sc-q\"><summary>هل تصلوننا بكل البنوك؟<i aria-hidden=\"true\"></i></summary><p>نصلك بالبنوك المتاحة عبر منظومة المصرفية المفتوحة وشركائنا المرخّصين، ونوضح لك قائمتها الحالية في جلسة الاكتشاف.</p></details><details class=\"sc-q\"><summary>هل تبنون تطبيقات الجوال؟<i aria-hidden=\"true\"></i></summary><p>نعم، للآيفون والأندرويد، مع لوحة تشغيل على الويب.</p></details><details class=\"sc-q\"><summary>هل يمكن البدء بنموذج إثبات جدوى؟<i aria-hidden=\"true\"></i></summary><p>نعم. نبدأ بنطاق محدود على بيئة تجريبية يثبت حالة الاستخدام، ثم نكمل المنتج.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "عندك منتج مالي تريد إطلاقه؟",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>عندك منتج مالي تريد إطلاقه؟</h2><p>أخبرنا عن فكرتك والعملاء الذين تستهدفهم، ونحدد معك المسار والشريك المناسب.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>استشارة مجانية</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "قطاعات أخرى",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">قطاعات أخرى</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/ar/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>التقنية الصحية</span></a><a class=\"sc-o\" href=\"/ar/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>تقنية التأمين</span></a><a class=\"sc-o\" href=\"/ar/sectors/logistics/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><span>اللوجستيات</span></a><a class=\"sc-o\" href=\"/ar/sectors/on-demand/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><span>منصات الطلب</span></a><a class=\"sc-o\" href=\"/ar/sectors/ecommerce/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>التجارة الإلكترونية</span></a><a class=\"sc-o\" href=\"/ar/sectors/proptech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><span>التقنية العقارية</span></a><a class=\"sc-o\" href=\"/ar/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>الحجوزات والمواعيد</span></a><a class=\"sc-o\" href=\"/ar/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>أنظمة تشغيل الأعمال</span></a><a class=\"sc-o\" href=\"/ar/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>البلوكتشين</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}
