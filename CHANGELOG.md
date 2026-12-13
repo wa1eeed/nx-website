@@ -35,6 +35,25 @@ are named here.
   picks a project. Accessible tabs (arrow keys, Home, End; inactive panels are `inert`), pointer tilt on desktop,
   a scrolling rail on mobile, no autoplay with reduced motion. The "quick look" story buttons keep working.
 
+### Added (owner 6.34)
+- **Site request form v2 and "طلبات الموقع" in `/admin`.**
+  - The "start a project" wizard (`assets/js/nx-form.js`) uses the new service names.
+  - It adds an optional **referral code** field. The field is prefilled from the partner link and checked live (`GET /landing/_form/_code`, answers only `{ valid }`).
+  - Answers are sent as structured fields: role, sector, stage, service and best time.
+  - The customer sees the request number (`NX-L-…`) on success.
+  - The Hub is the system of record. Zoho still gets a copy.
+  - A typed code goes through the same checks as a link and opens the referral **under review**. It never overrides another marketer's first valid touch. The code and its outcome are kept on the lead.
+  - Migration `016_site_requests.sql`:
+    - `hub_leads.entered_code` and `hub_leads.entered_code_result`.
+    - The new `site-request` form fields.
+  - New admin page `#/requests`:
+    - Headline numbers (`GET /api/hub/leads/site-requests/stats`).
+    - Filters by status, code, marketer and service.
+    - Answers, code outcome and marketer per row.
+  - `GET /api/hub/leads` takes `form`, `code` and `service` filters.
+  - `nx.css` is now v141 and `nx-form.js` v120 on every page.
+  - Tests in `hub-site.test.js`.
+
 ### Fixed
 - **MCP calls from clients with a cached (older) tool schema**: Claude keeps the tool list it loaded
   when the connector was added, so an argument added in a later release (for example

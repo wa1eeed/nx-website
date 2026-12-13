@@ -76,7 +76,7 @@ async function findDuplicate(db, email, phone, days, excludeId = null) {
  * WhatsApp click time for a manually linked conversation). The contact must be
  * inside the attribution window; a later expiry does not undo the lock.
  */
-async function lockReferral(db, lead, attribution, { contactAt = new Date(), actorLabel = 'system' } = {}) {
+async function lockReferral(db, lead, attribution, { contactAt = new Date(), actorLabel = 'system', review = null } = {}) {
   if (!attribution) return { outcome: 'none' };
   if (attribution.status === 'invalid' || attribution.status === 'tracked') return { outcome: 'none', reason: 'attribution not valid' };
   if (new Date(contactAt) > new Date(attribution.expires_at)) return { outcome: 'none', reason: 'contact after the attribution window' };
@@ -95,6 +95,7 @@ async function lockReferral(db, lead, attribution, { contactAt = new Date(), act
     const cust = (await db.query('SELECT created_at FROM customers WHERE id=$1', [lead.customer_id])).rows[0];
     if (cust && new Date(cust.created_at) < new Date(attribution.touched_at)) { status = 'under_review'; reason = 'existing customer before the affiliate touch'; }
   }
+  if (review && status === 'interested_lead') { status = 'under_review'; reason = review; }
   if (profile.status !== 'active') { status = 'under_review'; reason = `affiliate status is ${profile.status}`; }
   if (profile.user_email && lead.email && profile.user_email.toLowerCase() === String(lead.email).toLowerCase()) { status = 'under_review'; reason = 'possible self-referral (same email as the affiliate)'; }
   const { rows } = await db.query(`INSERT INTO referrals(profile_id, attribution_id, lead_id, customer_id, policy_version, status, status_reason)
@@ -117,25 +118,41 @@ async function intake(db, input, actorLabel) {
     await activity(db, dup.id, actorLabel, 'duplicate', `أرسل مرة أخرى عبر ${SRC_AR[input.source] || input.source}`, { source: input.source, page_id: input.pageId || null, data: input.extra || {} });
     await db.query('UPDATE hub_leads SET updated_at=now(), last_touch=COALESCE($2, last_touch) WHERE id=$1', [dup.id, input.lastTouch || null]);
     let lock = { outcome: 'none' };
-    if (!dup.attribution_id && input.attribution) lock = await lockReferral(db, dup, input.attribution, { contactAt: input.contactAt, actorLabel });
+    if (input.enteredCode) await db.query('UPDATE hub_leads SET entered_code=COALESCE(entered_code,$2), entered_code_result=COALESCE(entered_code_result,$3) WHERE id=$1', [dup.id, input.enteredCode, input.enteredCodeResult || null]);
+    if (!dup.attribution_id && input.attribution) lock = await lockReferral(db, dup, input.attribution, { contactAt: input.contactAt, actorLabel, review: input.referralReview });
     return { lead: dup, duplicate: true, lock };
   }
   const customer = await findCustomer(db, email, phone);
   const { rows } = await db.query(`INSERT INTO hub_leads(ref_code, source, name, email, phone, company, interest, message, customer_id, page_id, campaign_id, link_id,
-      visitor_id, visit_id, first_touch, last_touch, duplicate_of, created_by, assigned_to)
-    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) RETURNING *`,
+      visitor_id, visit_id, first_touch, last_touch, duplicate_of, created_by, assigned_to, entered_code, entered_code_result)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21) RETURNING *`,
   [refCode('NX-L-'), input.source, cleanText(input.name, 160), email, phone, cleanText(input.company, 160), cleanText(input.interest, 160), cleanText(input.message, 4000),
     customer ? customer.id : null, input.pageId || null, input.campaignId || null, input.linkId || null, input.visitorId || null, input.visitId || null,
-    input.firstTouch || null, input.lastTouch || null, dup ? dup.id : null, actorLabel, input.assignedTo || null]);
+    input.firstTouch || null, input.lastTouch || null, dup ? dup.id : null, actorLabel, input.assignedTo || null, input.enteredCode || null, input.enteredCodeResult || null]);
   const lead = rows[0];
   await activity(db, lead.id, actorLabel, 'created', `سُجّل عميل محتمل عبر ${SRC_AR[input.source] || input.source}`, { page_id: input.pageId || null, form: input.formKey || null });
   if (dup) await activity(db, lead.id, actorLabel, 'duplicate', `تكرار محتمل للسجل ${dup.ref_code} (مغلق)`, { lead_id: Number(dup.id) });
   if (customer) await activity(db, lead.id, actorLabel, 'customer', `مطابق لعميل قائم #${customer.id}`, { customer_id: Number(customer.id) });
-  const lock = await lockReferral(db, lead, input.attribution, { contactAt: input.contactAt, actorLabel });
+  if (input.enteredCode) await activity(db, lead.id, actorLabel, 'referral', `أدخل العميل كود الإحالة ${input.enteredCode}: ${CODE_RESULT_AR[input.enteredCodeResult] || 'لم يُتحقق منه'}`, { code: input.enteredCode, result: input.enteredCodeResult || null });
+  const lock = await lockReferral(db, lead, input.attribution, { contactAt: input.contactAt, actorLabel, review: input.referralReview });
   await emit(db, 'lead.created', { aggregateType: 'lead', aggregateId: lead.id,
     payload: { lead_id: Number(lead.id), ref_code: lead.ref_code, source: lead.source, page_id: lead.page_id && Number(lead.page_id), referral: lock.outcome === 'registered' },
     idempotencyKey: `lead.created:${lead.id}` });
   return { lead, duplicate: false, lock };
+}
+
+// What happened to a code typed on a form (hub_leads.entered_code_result).
+const CODE_RESULT_AR = { referral_review: 'فُتحت إحالة قيد المراجعة للمسوق صاحب الكود', matched_existing: 'يطابق المسوق الذي جاء العميل عن طريق رابطه',
+  other_affiliate: 'لمسوق آخر، والإحالة تبقى لصاحب أول زيارة صالحة', invalid: 'كود غير صالح أو غير نشط', not_tracked: 'لم يُحتسب (رفض التتبع أو زيارة آلية)' };
+function codeResult(aff) {
+  if (!aff) return 'not_tracked';
+  switch (aff.outcome) {
+    case 'attributed': return 'referral_review';
+    case 'repeat': return 'matched_existing';
+    case 'kept_existing': return 'other_affiliate';
+    case 'invalid': return 'invalid';
+    default: return 'not_tracked';
+  }
 }
 
 // ---------- public form submission (§45) ----------
@@ -170,8 +187,10 @@ async function submitForm(input) {
     return { ...done, visitorId: null };
   }
   // the conversion event also opens/continues the visit and keeps the visitor id
+  const typedCode = typeof data.referral_code === 'string' && data.referral_code.trim() ? data.referral_code.trim().toUpperCase().slice(0, 40) : null;
   const tr = await T.record({ visitorId: input.visitorId, optedOut: input.optedOut, query: input.query || {}, path: input.path, referrer: input.referrer, ownHost: input.ownHost,
-    pageId, eventType: 'form_submit', eventData: { form: form.key }, ip: input.ip, ua: input.ua, navigation: false });
+    pageId, eventType: 'form_submit', eventData: { form: form.key }, ip: input.ip, ua: input.ua, navigation: false, typedCode });
+  const typedResult = typedCode ? codeResult(tr.affiliate) : null;
   const extra = {}; for (const [k, v] of Object.entries(data)) if (!F.LEAD_KEYS.includes(k)) extra[k] = v;
   const out = await tx(async (db) => {
     const sub = (await db.query(`INSERT INTO form_submissions(form_id, form_version, page_id, visitor_id, visit_id, data, consent, ip_hash) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
@@ -184,6 +203,9 @@ async function submitForm(input) {
       interest: data.interest || settings.interest || null, extra, formKey: form.key,
       pageId, campaignId: (page && page.campaign_id) || tc.campaignId, linkId: tc.linkId, visitorId: tr.visitorId, visitId: tr.visitId,
       firstTouch: tc.first, lastTouch: tc.last, attribution, contactAt: new Date(),
+      enteredCode: typedCode, enteredCodeResult: typedResult,
+      // a referral that exists only because of a typed code is opened under review (owner 6.34, rule §6)
+      referralReview: typedResult === 'referral_review' ? 'referral code typed on the site form: confirm with the customer before it counts' : null,
     }, 'public:form');
     await db.query('UPDATE form_submissions SET lead_id=$2 WHERE id=$1', [sub.id, r.lead.id]);
     if (Object.keys(extra).length && !r.duplicate) await activity(db, r.lead.id, 'public:form', 'note', null, { form: form.key, answers: extra });
@@ -227,6 +249,8 @@ const presentLead = (l) => ({
   attribution_id: l.attribution_id && Number(l.attribution_id), referral_id: l.referral_id && Number(l.referral_id), referral_status: l.referral_status || null,
   assigned_to: l.assigned_to && Number(l.assigned_to), assigned_email: l.assigned_email || null, duplicate_of: l.duplicate_of && Number(l.duplicate_of),
   created_by: l.created_by, created_at: l.created_at, updated_at: l.updated_at,
+  entered_code: l.entered_code || null, entered_code_result: l.entered_code_result || null,
+  ...(l.answers !== undefined ? { answers: l.answers || {}, form_key: l.form_key || null } : {}),
 });
 const LEAD_SELECT = `SELECT l.*, p.slug AS page_slug, ap.display_name AS affiliate_name, r.id AS referral_id, r.status AS referral_status, u.email AS assigned_email
   FROM hub_leads l LEFT JOIN landing_pages p ON p.id=l.page_id LEFT JOIN affiliate_profiles ap ON ap.id=l.affiliate_profile_id
@@ -242,6 +266,10 @@ function leadFilters(f = {}) {
   if (f.assigned === 'me' && f.userId) { args.push(f.userId); where.push(`l.assigned_to=$${args.length}`); }
   else if (f.assigned === 'none') where.push('l.assigned_to IS NULL');
   if (f.affiliate === 'yes') where.push('l.affiliate_profile_id IS NOT NULL');
+  if (f.form && /^[a-z0-9-]{1,60}$/.test(String(f.form))) { args.push(String(f.form)); where.push(`EXISTS (SELECT 1 FROM form_submissions fs JOIN forms ff ON ff.id=fs.form_id WHERE fs.lead_id=l.id AND ff.key=$${args.length})`); }
+  if (f.code === 'yes') where.push('l.entered_code IS NOT NULL');
+  else if (f.code && /^[a-z_]{3,20}$/.test(String(f.code))) { args.push(String(f.code)); where.push(`l.entered_code_result=$${args.length}`); }
+  if (f.service && /^[a-z0-9_-]{1,40}$/.test(String(f.service))) { args.push(String(f.service)); where.push(`EXISTS (SELECT 1 FROM form_submissions fs WHERE fs.lead_id=l.id AND fs.data->>'service'=$${args.length})`); }
   if (f.from && !isNaN(Date.parse(f.from))) { args.push(f.from); where.push(`l.created_at >= $${args.length}::timestamptz`); }
   if (f.to && !isNaN(Date.parse(f.to))) { args.push(f.to); where.push(`l.created_at < $${args.length}::timestamptz + interval '1 day'`); }
   if (f.q) { args.push(`%${String(f.q).slice(0, 80)}%`); const i = args.length; where.push(`(l.name ILIKE $${i} OR l.email ILIKE $${i} OR l.phone ILIKE $${i} OR l.company ILIKE $${i} OR l.ref_code ILIKE $${i})`); }
@@ -253,7 +281,11 @@ async function listLeads(actor, f = {}) {
   const limit = Math.min(Math.max(parseInt(f.limit, 10) || 50, 1), 200);
   const offset = Math.max(parseInt(f.offset, 10) || 0, 0);
   const total = Number((await query(`SELECT count(*) FROM hub_leads l ${where}`, args)).rows[0].count);
-  const { rows } = await query(`${LEAD_SELECT} ${where} ORDER BY l.created_at DESC LIMIT ${limit} OFFSET ${offset}`, args);
+  // with a form filter (site requests page) each row carries that form's latest answers
+  const sel = f.form && /^[a-z0-9-]{1,60}$/.test(String(f.form))
+    ? LEAD_SELECT.replace('SELECT l.*,', 'SELECT l.*, la.data AS answers, la.form_key,').replace('FROM hub_leads l', 'FROM hub_leads l LEFT JOIN LATERAL (SELECT fs.data, ff.key AS form_key FROM form_submissions fs JOIN forms ff ON ff.id=fs.form_id WHERE fs.lead_id=l.id ORDER BY fs.created_at DESC LIMIT 1) la ON true')
+    : LEAD_SELECT;
+  const { rows } = await query(`${sel} ${where} ORDER BY l.created_at DESC LIMIT ${limit} OFFSET ${offset}`, args);
   const counts = (await query(`SELECT status, count(*)::int AS n FROM hub_leads GROUP BY status`)).rows;
   return { items: rows.map(presentLead), total, counts: Object.fromEntries(counts.map(c => [c.status, c.n])) };
 }
@@ -457,6 +489,22 @@ async function leadStats(actor, { days = 30, page } = {}) {
     note: 'Aggregates only. A WhatsApp click is not a lead; leads from WhatsApp are registered by staff with the reference code.' };
 }
 
+/** Site requests page (owner 6.34): headline numbers for leads that came through the site request form. */
+async function siteRequestStats(actor, { days = 30 } = {}) {
+  requirePerm(actor, 'leads.read');
+  const d = Math.min(Math.max(parseInt(days, 10) || 30, 1), 365);
+  const base = `FROM hub_leads l WHERE l.status<>'spam' AND l.created_at > now() - make_interval(days => $1)
+    AND EXISTS (SELECT 1 FROM form_submissions fs JOIN forms ff ON ff.id=fs.form_id WHERE fs.lead_id=l.id AND ff.key='site-request')`;
+  const t = (await query(`SELECT count(*)::int AS total, count(*) FILTER (WHERE l.status='new')::int AS new,
+      count(*) FILTER (WHERE l.status IN ('new','contacted','qualified'))::int AS open,
+      count(*) FILTER (WHERE l.entered_code IS NOT NULL)::int AS with_code,
+      count(*) FILTER (WHERE l.affiliate_profile_id IS NOT NULL)::int AS referred,
+      count(*) FILTER (WHERE l.status='converted')::int AS converted ${base}`, [d])).rows[0];
+  const group = async (key) => (await query(`SELECT la.v AS value, count(*)::int AS n ${base.replace('FROM hub_leads l', `FROM hub_leads l JOIN LATERAL (SELECT fs.data->>'${key}' AS v FROM form_submissions fs WHERE fs.lead_id=l.id ORDER BY fs.created_at DESC LIMIT 1) la ON la.v IS NOT NULL`)} GROUP BY la.v ORDER BY n DESC`, [d])).rows;
+  const codes = (await query(`SELECT l.entered_code_result AS value, count(*)::int AS n ${base} AND l.entered_code IS NOT NULL GROUP BY 1 ORDER BY n DESC`, [d])).rows;
+  return { days: d, ...t, by_service: await group('service'), by_sector: await group('sector'), by_stage: await group('stage'), code_results: codes };
+}
+
 async function listAssignees(actor) {
   requirePerm(actor, 'leads.read');
   const { rows } = await query(`SELECT DISTINCT u.id, u.email, u.full_name AS name FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN role_permissions rp ON rp.role_key=ur.role_key
@@ -480,5 +528,5 @@ async function updateLeadSettings(actor, input = {}) {
   return tx(async (db) => { await putSetting(db, 'hub_leads', next); await audit(db, actor, 'settings.hub_leads', { entityType: 'setting', entityId: 'hub_leads', before: cur, after: next }); return next; });
 }
 
-module.exports = { STATUSES, SOURCES, submitForm, whatsappClick, intake, lockReferral, listLeads, getLead, updateLead, addNote, convertLead, createLead, lookupRef, exportLeads, leadStats,
+module.exports = { STATUSES, SOURCES, submitForm, whatsappClick, intake, lockReferral, listLeads, getLead, updateLead, addNote, convertLead, createLead, lookupRef, exportLeads, leadStats, siteRequestStats,
   listAssignees, getLeadSettings, updateLeadSettings, leadsSettings };

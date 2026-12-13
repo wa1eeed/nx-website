@@ -103,6 +103,9 @@
       lblService: 'الخدمة التي تهمك',
       lblTime: 'الوقت المفضل للتواصل',
       lblDetails: 'تفاصيل إضافية', phDetails: 'أخبرنا أكثر عن مشروعك أو أهدافك…',
+      lblCode: 'كود الإحالة', phCode: 'مثال: NX-A1048', codeHint: 'إذا وصلك كود من أحد شركائنا فأدخله هنا.',
+      codeChecking: 'جاري التحقق من الكود…', codeOk: 'كود صحيح. سيصل طلبك مرتبطاً بالشريك.', codeBad: 'لم نجد هذا الكود. تأكد منه أو اترك الحقل فارغاً.',
+      codeApplied: 'أضفنا كود الشريك الذي وصلت عن طريقه.',
 
       sectors: [
         ['fintech',    'تقنية مالية'],
@@ -120,12 +123,12 @@
         ['invest',  'تحضير لاستثمار', 'نستعد لجولة تمويلية'],
       ],
       services: [
-        ['launch',  'NX Launch',  'بناء جديد من الصفر'],
-        ['grow',    'NX Grow',    'تطوير وتحسين'],
-        ['auto',    'NX 360',     'أتمتة العمليات'],
-        ['connect', 'NX Connect', 'ربط حكومي'],
-        ['scale',   'NX Scale',   'جاهزية استثمار'],
-        ['unsure',  'غير متأكد',  'اقترحوا علينا'],
+        ['launch',  'تطوير المنصات والأنظمة',      'نبني منصتك أو نظامك من البداية'],
+        ['grow',    'تحديث الأنظمة القائمة',        'نطوّر نظامك الحالي ونحسّن أداءه'],
+        ['auto',    'أتمتة العمليات',              'نحوّل العمل اليدوي إلى سير عمل آلي'],
+        ['connect', 'الربط الحكومي والامتثال',     'فاتورة، نفاذ، وغيرها من الجهات'],
+        ['scale',   'الجاهزية للاستثمار والتوسع',  'نجهّز التقنية للمستثمر والنمو'],
+        ['unsure',  'غير متأكد',                   'نساعدك نحدد الأنسب'],
       ],
       times: [
         ['morning',   'صباحاً',   '9 – 12'],
@@ -141,8 +144,9 @@
       errChoose: 'يرجى اختيار خيار',
 
       successTitle: 'تم استلام طلبك',
-      successSub: 'نعمل على معالجة طلبك الآن، وسنتواصل معك في أقرب وقت ممكن.',
-      successMeta: 'سيصلك تأكيد على بريدك الإلكتروني',
+      successSub: 'وصلنا طلبك، وسيتواصل معك أحد فريقنا في الوقت الذي اخترته.',
+      successMeta: 'نرد عادةً خلال يوم عمل',
+      successRef: 'رقم طلبك',
       successAgain: 'إرسال طلب آخر',
 
       failTitle: 'تعذّر إرسال الطلب',
@@ -172,6 +176,9 @@
       lblService: 'Service of interest',
       lblTime: 'Best time to contact you',
       lblDetails: 'Additional details', phDetails: 'Tell us more about your project or goals…',
+      lblCode: 'Referral code', phCode: 'e.g. NX-A1048', codeHint: 'If one of our partners gave you a code, enter it here.',
+      codeChecking: 'Checking the code…', codeOk: 'Valid code. Your request will be linked to the partner.', codeBad: "We couldn't find this code. Check it or leave the field empty.",
+      codeApplied: 'We added the code of the partner who referred you.',
 
       sectors: [
         ['fintech',    'FinTech'],
@@ -189,12 +196,12 @@
         ['invest', 'Preparing investment','We are preparing a round'],
       ],
       services: [
-        ['launch',  'NX Launch',  'Build from scratch'],
-        ['grow',    'NX Grow',    'Develop & improve'],
-        ['auto',    'NX 360',     'Process automation'],
-        ['connect', 'NX Connect', 'Government integration'],
-        ['scale',   'NX Scale',   'Investment readiness'],
-        ['unsure',  'Not sure',   'Suggest the right one'],
+        ['launch',  'Platform development',              'We build your platform or system from scratch'],
+        ['grow',    'System modernization',              'We improve and extend the system you have'],
+        ['auto',    'Process automation',                'Manual work becomes automated workflows'],
+        ['connect', 'Government integration and compliance', 'Fatoora, Nafath and other authorities'],
+        ['scale',   'Investment and scale readiness',    'Technology ready for investors and growth'],
+        ['unsure',  'Not sure',                          "We'll help you choose"],
       ],
       times: [
         ['morning',   'Morning',   '9 – 12'],
@@ -210,8 +217,9 @@
       errChoose: 'Please pick an option',
 
       successTitle: 'Request received',
-      successSub: "We're processing your request and will be in touch as soon as possible.",
-      successMeta: "A confirmation has been sent to your email",
+      successSub: 'We have your request. Someone from our team will contact you at the time you picked.',
+      successMeta: 'We usually reply within one business day',
+      successRef: 'Your request number',
       successAgain: 'Send another request',
 
       failTitle: 'Could not send the request',
@@ -365,19 +373,25 @@
   // arrived with ?ref=); a code the visitor merely remembers or types is kept on the
   // lead for sales to review and never attributes on its own.
   const HUB_FORM = '/landing/_form/site-request';
+  const normPhone = (p) => { const d = String(p || '').replace(/[^\d+]/g, ''); return /^5\d{8}$/.test(d) ? '+966' + d : d; };
+  // Returns a promise of { ok, ref } (never rejects). The site wizard waits for it to show the
+  // request number; other callers may ignore it.
   function sendLead(data) {
     try {
       const meta = data.meta || {};
+      const answers = data.answers || {};
       const extra = Object.keys(meta).filter((k) => meta[k] && k !== 'form').map((k) => k + ': ' + meta[k]).join('\n');
-      const body = {
-        name: data.name || '', email: data.email || '', phone: data.phone || '', company: data.company || '',
+      const body = Object.assign({
+        name: data.name || '', email: data.email || '', phone: normPhone(data.phone), company: data.company || '',
         interest: data.service || meta.product || '', message: [data.note || '', extra].filter(Boolean).join('\n\n').slice(0, 4000),
-        site_form: meta.form || 'contact', referral_code: data.ref_source === 'typed' ? (data.ref || '') : '',
+        site_form: meta.form || 'contact', referral_code: data.ref_code || (data.ref_source === 'typed' ? (data.ref || '') : ''),
         _path: location.pathname + location.search, _lang: document.documentElement.lang === 'en' ? 'en' : 'ar',
-      };
-      fetch(HUB_FORM, { method: 'POST', credentials: 'same-origin', keepalive: true,
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
-    } catch (e) {}
+      }, answers);
+      return fetch(HUB_FORM, { method: 'POST', credentials: 'same-origin', keepalive: true,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+        .then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok && j.ok !== false, ref: j.ref || null })))
+        .catch(() => ({ ok: false, ref: null }));
+    } catch (e) { return Promise.resolve({ ok: false, ref: null }); }
   }
 
 
@@ -496,7 +510,7 @@
 
             <div class="nxf-field">
               <label>${esc(S.lblService)}</label>
-              <div class="nxf-options nxf-options-stack">
+              <div class="nxf-options nxf-options-stack nxf-options-svc">
                 ${services.map(([k,l,s]) => opt('service', k, l, s)).join('')}
               </div>
               <input type="hidden" name="service" required>
@@ -510,6 +524,12 @@
               </div>
               <input type="hidden" name="time" required>
               <div class="nxf-error" data-error></div>
+            </div>
+
+            <div class="nxf-field nxf-code">
+              <label for="nxf-code">${esc(S.lblCode)} <span class="nxf-opt-tag">${esc(S.tagOptional)}</span></label>
+              <input id="nxf-code" name="ref_code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" placeholder="${esc(S.phCode)}">
+              <div class="nxf-code-msg" data-code-msg aria-live="polite">${esc(S.codeHint)}</div>
             </div>
 
             <div class="nxf-field">
@@ -535,6 +555,7 @@
           <div class="nxf-check"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M14 27l8 8 16-18"/></svg></div>
           <h3>${esc(S.successTitle)}</h3>
           <p>${esc(S.successSub)}</p>
+          <div class="nxf-ref" data-ref hidden><span>${esc(S.successRef)}</span><b dir="ltr" data-ref-code></b></div>
           <span class="nxf-meta">${esc(S.successMeta)}</span>
           <button type="button" class="btn btn-ghost" data-reset>${esc(S.successAgain)}</button>
         </div>
@@ -574,6 +595,30 @@
       if (top - navH < scrollY) scrollTo({ top: top - navH, behavior: 'smooth' });
     }
     showStep(1);
+
+    // referral code: prefilled from the partner link the visitor arrived with, checked live (owner 6.34)
+    const codeIn = $('#nxf-code', form), codeMsg = $('[data-code-msg]', form);
+    if (codeIn) {
+      const linked = getRef();
+      let t = null, last = '';
+      const say = (txt, cls) => { codeMsg.textContent = txt; codeMsg.className = 'nxf-code-msg' + (cls ? ' ' + cls : ''); };
+      const check = async () => {
+        const v = codeIn.value.trim().toUpperCase();
+        if (v === last) return; last = v;
+        if (!v) return say(S.codeHint);
+        if (!/^[A-Z0-9_-]{2,40}$/.test(v)) return say(S.codeBad, 'bad');
+        say(S.codeChecking);
+        try {
+          const r = await fetch('/landing/_form/_code?c=' + encodeURIComponent(v), { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+          const j = r.ok ? await r.json() : null;
+          if (codeIn.value.trim().toUpperCase() !== v) return;
+          if (j && j.valid) say(S.codeOk, 'ok'); else if (j) say(S.codeBad, 'bad'); else say(S.codeHint);
+        } catch (e) { say(S.codeHint); }
+      };
+      if (linked) { codeIn.value = String(linked).toUpperCase(); say(S.codeApplied, 'ok'); last = codeIn.value; }
+      codeIn.addEventListener('input', () => { clearTimeout(t); t = setTimeout(check, 450); });
+      codeIn.addEventListener('blur', check);
+    }
 
     // visual option cards
     form.addEventListener('click', e => {
@@ -673,14 +718,12 @@
     // one lands there tagged "direct" and earns nobody a commission.
     // `details` carries the referral tag appended for Zoho's benefit, so the note
     // sent here is the visitor's own text, and the rest of the answers ride in meta.
-    sendLead(Object.assign({}, data, {
+    const hub = sendLead(Object.assign({}, data, {
       direct: true,
       note: (form.details && form.details.value || '').trim(),
-      meta: {
-        form: 'contact',
-        role: data.role || '', sector: data.sector || '', stage: data.stage || '',
-        time: data.time || '', language: data.language || '',
-      },
+      ref_code: (form.ref_code && form.ref_code.value || '').trim().toUpperCase(),
+      meta: { form: 'contact' },
+      answers: { role: data.role || '', sector: data.sector || '', stage: data.stage || '', service: data.service || '', best_time: data.time || '' },
     }));
 
     let ok = false;
@@ -703,6 +746,11 @@
       ok = false;
     }
 
+    // the Hub (/admin → طلبات الموقع) is the system of record; Zoho is a copy for the CRM
+    const h = await hub;
+    ok = ok || h.ok;
+    if (h.ref) { $('[data-ref-code]', form).textContent = h.ref; $('[data-ref]', form).hidden = false; }
+
     submitBtn.disabled = false;
     if (submitLbl) submitLbl.textContent = S.submit;
 
@@ -715,7 +763,8 @@
     const obj = {};
     fd.forEach((v, k) => { obj[k] = v; });
     const utm = getUTM();
-    const ref = getRef();
+    const ref = (obj.ref_code || '').trim().toUpperCase() || getRef();
+    delete obj.ref_code;
     Object.assign(obj, {
       utm_source:   utm.utm_source   || '',
       utm_medium:   utm.utm_medium   || '',

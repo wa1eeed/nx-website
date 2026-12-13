@@ -451,7 +451,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-36-01 | Internal immutable affiliate ID + unique public code (e.g. NX-A1048) | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | profile id internal; public code NX-A + random digits, prefix is an admin setting. |
-| R-36-02 | Code works on all pages, not product-bound, no personal data, tamper-proof ownership, short-link friendly, future product/checkout integration | affiliates | M5 | AT-AFF (hub-affiliates.test.js), AT-TRK | Done | Works on every eligible page, no personal data, never auth. Product/checkout integration hooks come with M6. |
+| R-36-02 | Code works on all pages, not product-bound, no personal data, tamper-proof ownership, short-link friendly, future product/checkout integration | affiliates | M5 | AT-AFF (hub-affiliates.test.js), AT-TRK | Done | Works on every eligible page, no personal data, never auth. Product/checkout integration hooks come with M6. Owner 6.34: the code can also be typed on the site request form; it opens a referral under review only when it is the first valid touch (AT-SITE). |
 | R-36-03 | Admin code change keeps old codes/links/referrals working (alias) | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Code change keeps the old code as an alias; retire is explicit. |
 | R-36-04 | Code is never authentication | affiliates | M5 | AT-TRK (hub-tracking.test.js) | Done | Codes only attribute; never used for auth |
 

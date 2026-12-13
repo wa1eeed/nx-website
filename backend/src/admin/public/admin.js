@@ -247,7 +247,7 @@
     ['المحتوى', [['#/site', 'صفحات الموقع', 'world', 'site.read'], ['#/pages', 'صفحات الهبوط', 'file-text', 'landing.read'], ['#/hub', 'واجهة الصفحات والتصنيفات', 'layout-grid', 'landing.read'],
       ['#/knowledge', 'قاعدة المعرفة', 'book', 'knowledge.read'], ['#/media', 'مكتبة الوسائط', 'photo', 'landing.read']]],
     ['التسويق', [['#/links', 'روابط التتبع', 'link', 'tracking.read'], ['#/campaigns', 'الحملات', 'speakerphone', 'campaigns.read'], ['#/analytics', 'التحليلات', 'chart-bar', 'analytics.read']]],
-    ['المبيعات', [['#/leads', 'العملاء المحتملون', 'user-search', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
+    ['المبيعات', [['#/requests', 'طلبات الموقع', 'clipboard-list', 'leads.read'], ['#/leads', 'العملاء المحتملون', 'user-search', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
     ['الشركاء', [['#/affiliates', 'المسوقون', 'users-group', 'affiliates.read'], ['#/referrals', 'الإحالات', 'arrows-split-2', 'referrals.read'], ['#/affiliate-program', 'برنامج التسويق بالعمولة', 'award', 'affiliates.read']]],
     ['المالية', [['#/payments', 'المدفوعات', 'credit-card', 'payments.read'], ['#/commissions', 'العمولات', 'coins', 'commissions.read'], ['#/payouts', 'الصرف', 'cash', 'commissions.read']]],
     ['النظام', [['#/settings', 'الإعدادات', 'settings', '*settings'], ['#/audit', 'سجل التدقيق', 'history', 'audit.read']]],
@@ -394,7 +394,7 @@
     [/^#\/knowledge$/, viewKnowledge], [/^#\/media$/, viewMedia], 
     [/^#\/settings(?:\/([a-z-]+))?$/, viewSettings], [/^#\/audit$/, viewAudit], [/^#\/links$/, viewLinks], [/^#\/links\/(\d+)$/, viewLink], 
     [/^#\/affiliates$/, viewAffiliates], [/^#\/affiliates\/(\d+)$/, viewAffiliate], [/^#\/referrals$/, viewReferrals], [/^#\/affiliate-program$/, viewProgram],
-    [/^#\/leads$/, viewLeads], [/^#\/leads\/(\d+)$/, viewLead], [/^#\/forms$/, viewForms], [/^#\/forms\/([a-z0-9-]+)$/, viewForm], [/^#\/notifications$/, viewNotifications],
+    [/^#\/requests$/, viewRequests], [/^#\/leads$/, viewLeads], [/^#\/leads\/(\d+)$/, viewLead], [/^#\/forms$/, viewForms], [/^#\/forms\/([a-z0-9-]+)$/, viewForm], [/^#\/notifications$/, viewNotifications],
     [/^#\/payments$/, viewPayments], [/^#\/payments\/(\d+)$/, viewPayment], [/^#\/commissions$/, viewCommissions], [/^#\/commissions\/(\d+)$/, viewCommission],
      [/^#\/payouts$/, viewPayouts],
     [/^#\/analytics$/, viewAnalytics], [/^#\/campaigns$/, viewCampaigns], [/^#\/campaigns\/(\d+)$/, viewCampaign], [/^#\/customers$/, viewCustomers], [/^#\/customers\/(\d+)$/, viewCustomer],
@@ -1727,6 +1727,55 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const off = Number(qs.get('offset') || 0);
     if (list.total > off + list.items.length) { const n = new URLSearchParams(qs); n.set('offset', off + 50); main.appendChild(h('a', { class: 'btn', href: '#/leads?' + n }, 'التالي')); }
   }
+  // ---------- site requests (owner 6.34): the site's project request form, with its answers and the referral code ----------
+  const RQ = {
+    service: { launch: 'تطوير المنصات والأنظمة', grow: 'تحديث الأنظمة القائمة', auto: 'أتمتة العمليات', connect: 'الربط الحكومي والامتثال', scale: 'الجاهزية للاستثمار والتوسع', unsure: 'غير متأكد' },
+    sector: { fintech: 'تقنية مالية', proptech: 'عقارات', healthtech: 'صحة', insurtech: 'تأمين', ecommerce: 'تجارة إلكترونية', ondemand: 'حسب الطلب', logistics: 'لوجستيات', other: 'قطاع آخر' },
+    stage: { pre: 'قبل الإطلاق', live: 'منصة قائمة', invest: 'تحضير لاستثمار' },
+    time: { morning: 'صباحاً', noon: 'ظهراً', afternoon: 'عصراً', evening: 'مساءً', any: 'أي وقت' },
+    code: { referral_review: ['إحالة قيد المراجعة', 'under_review'], matched_existing: ['يطابق رابط المسوق', 'approved'], other_affiliate: ['لمسوق آخر (الإحالة لصاحب أول زيارة)', 'pending'], invalid: ['كود غير صالح', 'rejected'], not_tracked: ['لم يُحتسب', 'closed'] },
+  };
+  const rqLabel = (k, v) => (v ? (RQ[k][v] || v) : '—');
+  async function viewRequests() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    qs.set('form', 'site-request');
+    const [list, st] = await Promise.all([api('GET', '/leads?' + qs), api('GET', '/leads/site-requests/stats?days=30')]);
+    const main = shell('طلبات الموقع', [h('a', { class: 'btn', href: '/api/hub/leads/export.csv?' + qs, download: '' }, 'تصدير CSV')]);
+    main.append(h('p', { class: 'small muted' }, 'كل طلب يصل من نموذج "ابدأ مشروعك" في الموقع، بإجاباته وكود الإحالة إن أدخله العميل. الكود المكتوب يفتح إحالة قيد المراجعة فقط، ولا يغيّر صاحب أول زيارة صالحة.'));
+    const top = st.by_service[0];
+    main.append(h('div', { class: 'kpi-grid' }, [
+      kpi({ title: 'طلبات آخر 30 يوماً', ic: 'clipboard-list', value: num(st.total), rows: [['جديدة', num(st.new)], ['مفتوحة', num(st.open)], ['عن طريق مسوق', num(st.referred)], ['تحوّلت لعميل', num(st.converted)]] }),
+      kpi({ title: 'بكود إحالة', ic: 'tag', value: num(st.with_code), href: '#/requests?code=yes', rows: st.code_results.map(c => [(RQ.code[c.value] || [c.value])[0], num(c.n)]) }),
+      kpi({ title: 'الخدمة الأكثر طلباً', ic: 'chart-bar', value: top ? rqLabel('service', top.value) : '—', rows: st.by_service.slice(0, 4).map(x => [rqLabel('service', x.value), num(x.n)]) }),
+    ]));
+    const chip = (key, v, l) => { const q = new URLSearchParams(qs); q.delete('form'); q.delete('offset'); if (v) q.set(key, v); else q.delete(key);
+      const on = (qs.get(key) || '') === v; return h('a', { class: 'btn sm' + (on ? ' primary' : ''), href: '#/requests?' + q }, l); };
+    main.append(h('div', { class: 'row' }, chip('status', '', 'الكل'), chip('status', 'new', 'جديد'), chip('status', 'open', 'المفتوحة'), chip('status', 'converted', 'تحوّل لعميل'),
+      h('span', { class: 'spacer' }), chip('code', 'yes', 'بكود إحالة'), chip('affiliate', 'yes', 'عن طريق مسوق')));
+    const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو الشركة أو البريد أو الجوال أو المرجع', value: qs.get('q') || '' });
+    const svc = h('select', null, h('option', { value: '' }, 'كل الخدمات'), Object.entries(RQ.service).map(([k, v]) => h('option', { value: k }, v)));
+    svc.value = qs.get('service') || '';
+    main.append(h('form', { class: 'card row filters', onsubmit: (e) => { e.preventDefault();
+      const n = new URLSearchParams(qs); n.delete('form'); n.delete('offset'); q.value ? n.set('q', q.value) : n.delete('q'); svc.value ? n.set('service', svc.value) : n.delete('service');
+      location.hash = '#/requests?' + n; } }, h('span', { class: 'spacer' }, q), svc, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
+    main.append(h('div', { class: 'table-wrap' }, h('table', null,
+      h('thead', null, h('tr', null, ['المرجع', 'العميل', 'الخدمة', 'المنشأة', 'أفضل وقت', 'كود الإحالة', 'المسوق', 'الحالة', 'التاريخ'].map(t => h('th', null, t)))),
+      h('tbody', null, list.items.length ? list.items.map(l => { const a = l.answers || {}; const cr = RQ.code[l.entered_code_result];
+        return h('tr', null,
+          h('td', null, h('a', { href: `#/leads/${l.id}`, class: 'mono nowrap' }, l.ref_code)),
+          h('td', null, h('div', null, l.name || '—', l.phone ? h('div', { class: 'small muted mono ltr' }, l.phone) : null, l.email ? h('div', { class: 'small muted mono' }, l.email) : null)),
+          h('td', null, rqLabel('service', a.service)),
+          h('td', null, h('div', null, l.company || '—', h('div', { class: 'small muted' }, [rqLabel('sector', a.sector), rqLabel('stage', a.stage)].filter(x => x !== '—').join(' · ')))),
+          h('td', { class: 'small' }, rqLabel('time', a.best_time)),
+          h('td', null, l.entered_code ? h('div', null, h('span', { class: 'mono' }, l.entered_code), h('div', null, cr ? badge(cr[1], cr[0]) : null)) : '—'),
+          h('td', { class: 'small' }, l.affiliate_name ? h('div', null, l.affiliate_name, h('div', null, badge(l.referral_status))) : '—'),
+          h('td', null, badge(l.status)),
+          h('td', { class: 'small' }, fmtDate(l.created_at))); })
+        : h('tr', null, h('td', { colspan: 9, class: 'muted' }, 'لا توجد طلبات بعد.'))))));
+    const off = Number(qs.get('offset') || 0);
+    if (list.total > off + list.items.length) { const n = new URLSearchParams(qs); n.delete('form'); n.set('offset', off + 50); main.appendChild(h('a', { class: 'btn', href: '#/requests?' + n }, 'التالي')); }
+  }
   function manualLeadDialog() {
     const v = { source: 'whatsapp' };
     const info = h('div', { class: 'small' });
@@ -1769,7 +1818,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         h('h3', null, 'الإحالة'),
         l.referral ? h('div', null, `${l.referral.affiliate_name} · `, badge(l.referral.status), l.referral.status_reason ? h('div', { class: 'small muted' }, l.referral.status_reason) : null,
           h('div', { class: 'small muted' }, `مثبتة منذ ${fmtDate(l.referral.locked_at)} · سياسة الإسناد v${l.referral.policy_version}`),
-          h('div', { class: 'small muted' }, 'لا تصبح الإحالة ناجحة إلا بعد تسجيل دفعة مؤكدة (المرحلة M6).')) : h('div', { class: 'muted small' }, 'لا توجد إحالة لمسوق.'))));
+          h('div', { class: 'small muted' }, 'لا تصبح الإحالة ناجحة إلا بعد تسجيل دفعة مؤكدة (المرحلة M6).')) : h('div', { class: 'muted small' }, 'لا توجد إحالة لمسوق.'),
+        l.entered_code ? h('div', { class: 'small' }, 'كود أدخله العميل: ', h('span', { class: 'mono' }, l.entered_code), ' ', RQ.code[l.entered_code_result] ? badge(RQ.code[l.entered_code_result][1], RQ.code[l.entered_code_result][0]) : null) : null)));
     if (can('leads.write')) {
       const st = h('select', null, ['new', 'contacted', 'qualified', 'unqualified', 'lost', 'spam'].map(s => h('option', { value: s }, T.status[s])));
       st.value = l.status === 'converted' ? 'qualified' : l.status;

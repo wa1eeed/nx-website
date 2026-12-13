@@ -51,14 +51,65 @@ test('?ref= on a static site page is a first valid touch; the site lead is locke
   assert.ok((await pool.query('SELECT 1 FROM referrals WHERE lead_id=$1 AND profile_id=$2', [l.id, id])).rows[0], 'referral locked');
 });
 
-test('a code the visitor only types is kept for review and never attributes', async () => {
-  await affiliate('NX-S7002');
-  const r = await client().post('/landing/_form/site-request', { name: 'كتب كود', email: 'typed@corp.example', referral_code: 'NX-S7002', site_form: 'product', _path: '/ar/solutions/', _lang: 'ar' });
+// Owner 6.34: the site request form has a referral code field. A typed code goes through the same
+// checks as a link (first valid touch, active code, not self) and opens the referral UNDER REVIEW.
+test('a typed referral code with no earlier touch opens a referral under review', async () => {
+  const id = await affiliate('NX-S7002');
+  const r = await client().post('/landing/_form/site-request', { name: 'كتب كود', email: 'typed@corp.example', referral_code: 'nx-s7002', service: 'launch', sector: 'fintech', stage: 'pre', best_time: 'morning', site_form: 'contact', _path: '/ar/', _lang: 'ar' });
   assert.equal(r.status, 200, r.text);
-  const l = (await pool.query(`SELECT id, affiliate_profile_id FROM hub_leads WHERE email='typed@corp.example'`)).rows[0];
+  assert.match(r.json.ref, /^NX-L-/, 'the customer gets the request reference');
+  const l = (await pool.query(`SELECT id, affiliate_profile_id, entered_code, entered_code_result FROM hub_leads WHERE email='typed@corp.example'`)).rows[0];
+  assert.equal(l.entered_code, 'NX-S7002');
+  assert.equal(l.entered_code_result, 'referral_review');
+  assert.equal(Number(l.affiliate_profile_id), id);
+  const ref = (await pool.query('SELECT status, status_reason FROM referrals WHERE lead_id=$1', [l.id])).rows[0];
+  assert.equal(ref.status, 'under_review', 'never an automatic referral');
+  assert.match(ref.status_reason, /typed/);
+  const sub = (await pool.query(`SELECT data FROM form_submissions WHERE lead_id=$1`, [l.id])).rows[0];
+  assert.equal(sub.data.service, 'launch', 'wizard answers are structured fields');
+  assert.equal(sub.data.best_time, 'morning');
+});
+
+test('a typed code never overrides the first valid touch of another marketer', async () => {
+  const first = await affiliate('NX-S7003');
+  await affiliate('NX-S7004');
+  const v = client();
+  assert.equal((await v.post('/t/e', { type: 'page_view', path: '/ar/', query: 'ref=NX-S7003', referrer: '' })).status, 204);
+  const r = await v.post('/landing/_form/site-request', { name: 'عميل', email: 'two@corp.example', referral_code: 'NX-S7004', _path: '/ar/', _lang: 'ar' });
+  assert.equal(r.status, 200, r.text);
+  const l = (await pool.query(`SELECT id, affiliate_profile_id, entered_code_result FROM hub_leads WHERE email='two@corp.example'`)).rows[0];
+  assert.equal(l.entered_code_result, 'other_affiliate');
+  assert.equal(Number(l.affiliate_profile_id), first, 'the link marketer keeps it');
+  assert.equal((await pool.query('SELECT status FROM referrals WHERE lead_id=$1', [l.id])).rows[0].status, 'interested_lead');
+});
+
+test('an unknown typed code is kept on the lead and attributes nothing; the live check says so', async () => {
+  const r = await client().post('/landing/_form/site-request', { name: 'خطأ', email: 'bad@corp.example', referral_code: 'NOPE-0000', _path: '/ar/', _lang: 'ar' });
+  assert.equal(r.status, 200, r.text);
+  const l = (await pool.query(`SELECT id, affiliate_profile_id, entered_code_result FROM hub_leads WHERE email='bad@corp.example'`)).rows[0];
+  assert.equal(l.entered_code_result, 'invalid');
   assert.equal(l.affiliate_profile_id, null);
-  const sub = (await pool.query(`SELECT data FROM form_submissions WHERE data->>'email'='typed@corp.example'`)).rows[0];
-  assert.equal(sub.data.referral_code, 'NX-S7002', 'kept on the submission for sales to review');
+  assert.equal((await pool.query('SELECT count(*)::int AS n FROM referrals WHERE lead_id=$1', [l.id])).rows[0].n, 0);
+  const chk = async (c) => (await (await fetch(base + '/landing/_form/_code?c=' + encodeURIComponent(c))).json()).valid;
+  assert.equal(await chk('NOPE-0000'), false);
+  assert.equal(await chk('nx-s7003'), true, 'case-insensitive');
+  assert.equal(await chk('<script>'), false);
+});
+
+test('site requests page: list filtered by form with answers, and headline numbers', async () => {
+  const L = require('../src/modules/leads/service');
+  const admin = require('../src/core/actor').systemActor('test');
+  const list = await L.listLeads(admin, { form: 'site-request' });
+  const row = list.items.find(x => x.email === 'typed@corp.example');
+  assert.ok(row, 'site request listed');
+  assert.equal(row.answers.service, 'launch');
+  assert.equal(row.entered_code, 'NX-S7002');
+  const withCode = await L.listLeads(admin, { form: 'site-request', code: 'yes' });
+  assert.ok(withCode.items.every(x => x.entered_code), 'code filter');
+  const st = await L.siteRequestStats(admin, { days: 30 });
+  assert.ok(st.total >= 4); assert.ok(st.with_code >= 3);
+  assert.ok(st.by_service.some(x => x.value === 'launch'));
+  assert.ok(st.code_results.some(x => x.value === 'referral_review'));
 });
 
 test('behind the site nginx: nx.sa origin accepted, visitor IP only from a proxy with the secret', async () => {
