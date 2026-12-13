@@ -11,6 +11,21 @@ are named here.
 
 ## [Unreleased]
 
+### Added (owner 6.29, 6.30)
+- **Home page v2 design** (phase 2 of the home page work): `assets/css/home-v2.css` and
+  `assets/js/home-v2.js`, scoped to `body.hv2`, so the static pages and `nx.css` are untouched.
+  Dark hero with the interactive platform card and gateway chips, regulators marquee, answer-first
+  "What is NX Solutions?" block (AEO/GEO), a "Where are you now?" chooser (accessible tabs that route
+  each visitor to the right service), bento services with pointer spotlight, comparison, sector
+  grid, work carousel (unchanged behaviour), offers (live Fatoora offer, all offers, affiliate
+  program), stats band, a process timeline that fills on scroll, FAQ with a sticky intro, a dark
+  consultation form and a mobile sticky CTA. Uses the landing pages' type system (owner 2026-12-13): Alexandria + IBM Plex Sans
+  Arabic, Sora + Inter in English. Respects `prefers-reduced-motion`. Applied to the home
+  page drafts through MCP after deploy; nothing goes live without the owner's approval.
+- **Site pages can load page stylesheets**: new document field `styles` (up to 4, `/assets/css/*.css`
+  only, never `nx.css`), set with `update_site_page` (`styles`, empty list or null removes them) and
+  rendered after `nx.css`. Test in `backend/test/hub-site-pages.test.js`.
+
 ### Fixed
 - **Affiliate sign-up, login and portal on nx.sa**: the site nginx did not proxy `/api/aff/*` to the
   Hub, so every portal API call got the static 404 page and sign-up showed an error. `/api/aff` and

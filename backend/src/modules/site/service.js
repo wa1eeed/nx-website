@@ -168,7 +168,7 @@ function applyOps(doc, ops) {
 }
 
 /** Edit the draft in one atomic call. */
-async function updatePage(actor, ref, { expected_version, name, head, body_class, nav_active, scripts, operations, note } = {}) {
+async function updatePage(actor, ref, { expected_version, name, head, body_class, nav_active, scripts, styles, operations, note } = {}) {
   requirePerm(actor, 'site.write');
   return tx(async (db) => {
     const r = await findPage(db, ref, { lock: true });
@@ -181,6 +181,7 @@ async function updatePage(actor, ref, { expected_version, name, head, body_class
     if (body_class !== undefined) doc.body_class = body_class;
     if (nav_active !== undefined) doc.nav_active = nav_active;
     if (scripts !== undefined) doc.scripts = scripts;
+    if (styles !== undefined) { if (styles === null || (Array.isArray(styles) && !styles.length)) delete doc.styles; else doc.styles = styles; }
     if (operations) doc = applyOps(doc, operations);
     const errs = D.validate(doc);
     if (errs.length) fail(400, 'Invalid page: ' + errs.join('; '), 'bad_request');

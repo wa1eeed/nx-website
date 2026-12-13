@@ -136,3 +136,19 @@ test('the English home page imports too', async () => {
   assert.equal(r.data.doc.blocks.length, 10);
   assert.equal(r.data.lang, 'en');
 });
+
+test('a redesign can add allow-listed stylesheets (/assets/css only) and a body class', async () => {
+  for (const bad of [['https://evil.example/x.css'], ['/assets/css/nx.css'], ['/assets/css/../x.css'], ['/x.css']]) {
+    const st = await call('update_site_page', { page: '/ar/', styles: bad });
+    assert.equal(st.isError, true, JSON.stringify(bad)); assert.match(JSON.stringify(st.data), /stylesheet not allowed/);
+  }
+  const sty = await call('update_site_page', { page: '/ar/', styles: ['/assets/css/home-v2.css?v=1'], body_class: 'p-home hv2' });
+  assert.equal(sty.isError, false, JSON.stringify(sty.data));
+  assert.deepEqual(sty.data.doc.styles, ['/assets/css/home-v2.css?v=1']);
+  const spv = await call('preview_site_page', { page: '/ar/' });
+  const shtml = (await get(new URL(spv.data.preview_url).pathname)).text;
+  assert.match(shtml, /<link rel="stylesheet" href="\/assets\/css\/home-v2\.css\?v=1">/);
+  assert.match(shtml, /<body class="p-home hv2">/);
+  const unsty = await call('update_site_page', { page: '/ar/', styles: [], body_class: 'p-home' });
+  assert.equal(unsty.data.doc.styles, undefined);
+});
