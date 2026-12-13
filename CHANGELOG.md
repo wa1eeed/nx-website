@@ -12,6 +12,7 @@ are named here.
 ## [Unreleased]
 
 ### Changed
+- Solutions index and the parcel delivery solution (ar/en): v2 type layer, keywords meta, em dashes removed, and the "running in days" promise dropped (it contradicted the rule that timelines come only after review). Prepared Hub drafts `site-content/<lang>/solutions.json` and `site-content/<lang>/solutions/delivery.json`.
 - Smart Commerce hub (`/solutions/commerce/`) v3: payment-split hero, solution tiles, "ready or built around you" comparison (Market Builder vs Marketplace Engine) and an interactive capability matrix (which shared capability each solution uses), FAQPage, ItemList and BreadcrumbList JSON-LD. Prepared draft `site-content/<lang>/solutions/commerce.json`.
 - Smart Commerce solution pages v3 (owner 6.42): `pay-for-saas`, `services`, `booking`, `payouts`, `affiliate`, `franchise`, `logistics-pay`, `experts`, `market-builder` (ar/en) rebuilt with their own accent, hero visual, story, money board and capability layouts, a short answer block, keywords and Service, BreadcrumbList and FAQPage JSON-LD. New layer `assets/css/commerce-v3.css` + `assets/js/commerce-v3.js`. `marketplace`: v2 type, em dashes removed, the `<template>` order pool is now a hidden `div` (`nx-commerce.js` v171) so the page imports into the Hub. Prepared drafts in `backend/site-content/<lang>/solutions/commerce/`.
 - Sector booking FAQ now describes NX Booking accurately (the payment layer for bookings).
