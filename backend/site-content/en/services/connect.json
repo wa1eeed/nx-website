@@ -1,0 +1,173 @@
+{
+ "head": {
+  "title": "Government Integration & Compliance in Saudi Arabia: ZATCA, Nafath, SAMA, Ejar, Nphies | NX Solutions",
+  "description": "We integrate your platform with Saudi government systems: ZATCA Fatoora Phase 2, Nafath, SAMA open banking, NCA cybersecurity controls, Ejar and REGA, and Nphies. We test in the sandbox and follow through to approval.",
+  "keywords": "government integration Saudi Arabia, ZATCA integration, Fatoora Phase 2 integration, e-invoicing integration, Nafath integration, SAMA open banking, NCA essential cybersecurity controls, Ejar integration, Nphies integration, regulatory compliance Saudi Arabia",
+  "og_title": "Government Integration & Compliance in Saudi Arabia: ZATCA, Nafath, SAMA, Ejar, Nphies | NX Solutions",
+  "og_description": "We integrate your platform with Saudi government systems: ZATCA Fatoora Phase 2, Nafath, SAMA open banking, NCA cybersecurity controls, Ejar and REGA, and Nphies. We test in the sandbox and follow through to approval.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "Government Integration & Compliance in Saudi Arabia: ZATCA, Nafath, SAMA, Ejar, Nphies | NX Solutions",
+  "twitter_description": "We integrate your platform with Saudi government systems: ZATCA Fatoora Phase 2, Nafath, SAMA open banking, NCA cybersecurity controls, Ejar and REGA, and Nphies. We test in the sandbox and follow through to approval.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "Government Integration & Compliance in Saudi Arabia: ZATCA, Nafath, SAMA, Ejar, Nphies",
+    "serviceType": "Government integration and compliance",
+    "description": "We integrate your platform with Saudi government systems: ZATCA Fatoora Phase 2, Nafath, SAMA open banking, NCA cybersecurity controls, Ejar and REGA, and Nphies. We test in the sandbox and follow through to approval.",
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "url": "https://nx.sa/en/services/connect/",
+    "inLanguage": "en"
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Services",
+      "item": "https://nx.sa/en/#services"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Government integration and compliance",
+      "item": "https://nx.sa/en/services/connect/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Do you only advise, or do you build the integration?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "We build it. We hand over a working, tested integration and stay with you through approval and go-live, instead of handing over a report and leaving."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "We already have a platform. Can you add the integration to it?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. We work on existing systems as well as new ones, and if the code needs hardening first we tell you plainly."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How long does an integration take?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "It depends on the authority and your platform. A single integration such as ZATCA or Nafath usually takes weeks; a multi-gateway financial setup takes longer. We pin down the timeline before you commit."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Will it pass the authority's and the auditor's review?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "That is the standard we build to. Every integration ships with the compliance evidence and audit logs the authority expects, built in from the start."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Do you integrate with Fatoora for Phase 2?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. We implement the full Phase 2 requirements: cryptographic stamp, QR code, clearance, reporting, and credit and debit notes."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How much does an integration cost?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "It depends on the authorities needed and your platform. We define the scope in the free consultation, then give you a clear quote."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-svc hv2 gc",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "top",
+   "label": "We connect your platform to government systems through to approval .",
+   "html": "<section class=\"gc-hero\" id=\"top\" data-hero><div class=\"gc-w gc-ht\">\n<div><div class=\"gc-crumb\"><a href=\"/en/\">Home</a> / <a href=\"/en/#services\">Services</a> / Government integration and compliance</div>\n <span class=\"gc-k\">Government integration and compliance service</span>\n <h1>We connect your platform to government systems <em>through to approval</em>.</h1>\n <p class=\"lead\">Need your platform connected to ZATCA, Nafath, SAMA or another official gateway? We build the full technical integration, test it in the authority's sandbox, and follow through to approval and go-live, while your business keeps running.</p>\n <div class=\"gc-cta\"><a class=\"gc-btn p\" href=\"#start\">Book a free consultation<svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a class=\"gc-btn o\" href=\"#gateways\">Who we integrate with</a></div>\n <ul class=\"gc-pr\"><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Working integration, not a report</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We follow through to approval</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div>\n<div class=\"gc-bd\" data-cycle data-ms=\"2400,2600,5200\" aria-label=\"Simulation: an integration moving from sandbox to approval\">\n <div class=\"hd\"><b>Integration status</b><code>integrations.your-co.sa</code></div><div class=\"rw r0\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 2h12v20l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 7h6M9 11h6M9 15h4\"/></svg><b>ZATCA · Fatoora</b><span class=\"bar\"><i></i></span><span class=\"lb\"><em class=s0>Sandbox</em><em class=s1>Testing</em><em class=s2>Approved</em></span></div><div class=\"rw r1\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"12\" r=\"2.5\"/><path d=\"M14 10h4M14 14h3\"/></svg><b>Nafath</b><span class=\"bar\"><i></i></span><span class=\"lb\"><em class=s0>Sandbox</em><em class=s1>Testing</em><em class=s2>Approved</em></span></div><div class=\"rw r2\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10l9-6 9 6\"/><path d=\"M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18\"/></svg><b>SAMA</b><span class=\"bar\"><i></i></span><span class=\"lb\"><em class=s0>Sandbox</em><em class=s1>Testing</em><em class=s2>Approved</em></span></div>\n <div class=\"ft\"><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg>Audit logs from day one</span><span><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4\"/><path d=\"M21 13v2a3 3 0 01-3 3H3\"/></svg>Works with your existing or new system</span></div>\n <div class=\"stamp\"><b>APPROVED</b><small>Ready for production</small></div>\n <span data-st></span><span data-st></span><span data-st></span><span class=\"gc-demo\">Illustrative demo</span></div></div></section>"
+  },
+  {
+   "id": "answer",
+   "label": "What is the government integration and compliance service?",
+   "html": "<section class=\"gc-ans\" id=\"answer\"><div class=\"gc-w\"><div><span class=\"gc-k\">In short</span><h2>What is the government integration and compliance service?</h2>\n<p>We build the technical integration between your platform and Saudi government and regulatory systems, such as ZATCA, Nafath and SAMA, test it, and follow through until it is approved and running in production.</p>\n<p>The difference from a compliance consultancy: a consultancy ends with a document, we end with an integration that works in your platform and carries the audit records the authority expects.</p></div>\n<div class=\"gc-fit\"><h3>This service is for you if:</h3><ol><li>You need your platform connected to ZATCA's Fatoora.</li><li>You want to verify customers or staff through Nafath.</li><li>Your business is financial, real estate or healthcare and needs a regulator integration.</li></ol>\n<a href=\"/en/services/automation360/\">Need your internal processes automated too? Process automation<svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></div></section>"
+  },
+  {
+   "id": "gateways",
+   "label": "Six national gateways, integrated end to end.",
+   "html": "<section class=\"gc-s\" id=\"gateways\"><div class=\"gc-w\">\n<div class=\"gc-hd\"><span class=\"gc-k\">Who we integrate with</span><h2 class=\"gc-h\">Six national gateways, integrated end to end.</h2>\n<p class=\"gc-p\">Each authority has its own requirements and details. Open any file to see what the integration covers, and watch the request and response as they actually run.</p></div>\n<div class=\"gc-fd\" data-tabs data-auto=\"7000\"><div class=\"gc-tb\"><button type=\"button\" data-tab><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 2h12v20l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 7h6M9 11h6M9 15h4\"/></svg><span><b>ZATCA</b><small>E-invoicing</small></span></button><button type=\"button\" data-tab><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"12\" r=\"2.5\"/><path d=\"M14 10h4M14 14h3\"/></svg><span><b>Nafath</b><small>National single sign-on</small></span></button><button type=\"button\" data-tab><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10l9-6 9 6\"/><path d=\"M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18\"/></svg><span><b>SAMA</b><small>Saudi Central Bank</small></span></button><button type=\"button\" data-tab><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg><span><b>Cybersecurity</b><small>National Cybersecurity Authority</small></span></button><button type=\"button\" data-tab><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z\"/></svg><span><b>Real Estate General Authority</b><small>Real estate operations</small></span></button><button type=\"button\" data-tab><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z\"/></svg><span><b>Ministry of Health</b><small>Health data</small></span></button></div><div class=\"gc-pp\"><div class=\"gc-pg\" data-pane><div class=\"doc\"><em>01 · ZATCA</em><h3>Fatoora integration, Phase 2</h3><p>Invoices issued with a cryptographic stamp and QR code, cleared and reported in real time.</p><ul><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Phase 2 requirements</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Cryptographic stamp and QR code</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Clearance and reporting</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Credit and debit notes</li></ul></div>\n<div class=\"cn\"><div class=\"ch\"><span class=\"you\">Your platform</span><i></i><span class=\"gov\">ZATCA</span></div><pre class=\"api\"><span class=\"q\" data-type=\"POST /invoices/clearance/single\" data-delay=\"200\" data-speed=\"18\"></span><span class=\"d\" data-type=\"{ &quot;invoiceHash&quot;: &quot;a3F9…&quot;, &quot;uuid&quot;: &quot;INV-1043&quot; }\" data-delay=\"850\" data-speed=\"18\"></span><span class=\"r\" data-type=\"200 OK · clearanceStatus: CLEARED\" data-delay=\"1500\" data-speed=\"18\"></span><span class=\"d\" data-type=\"QR + cryptographic stamp attached\" data-delay=\"2150\" data-speed=\"18\"></span></pre><span class=\"gc-demo\">Illustrative demo</span></div></div><div class=\"gc-pg\" data-pane><div class=\"doc\"><em>02 · Nafath</em><h3>Identity verification and sign-in</h3><p>Sign-in and identity verification for customers and staff through Nafath, with a consent record.</p><ul><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Sign in with Nafath</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Identity verification</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Absher Business link</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Consent and audit record</li></ul></div>\n<div class=\"cn\"><div class=\"ch\"><span class=\"you\">Your platform</span><i></i><span class=\"gov\">Nafath</span></div><pre class=\"api\"><span class=\"q\" data-type=\"POST /nafath/request\" data-delay=\"200\" data-speed=\"18\"></span><span class=\"d\" data-type=\"{ &quot;nationalId&quot;: &quot;10••••••42&quot;, &quot;service&quot;: &quot;Login&quot; }\" data-delay=\"850\" data-speed=\"18\"></span><span class=\"r\" data-type=\"201 · random: 37 · status: WAITING\" data-delay=\"1500\" data-speed=\"18\"></span><span class=\"r\" data-type=\"callback · status: COMPLETED · verified\" data-delay=\"2150\" data-speed=\"18\"></span></pre><span class=\"gc-demo\">Illustrative demo</span></div></div><div class=\"gc-pg\" data-pane><div class=\"doc\"><em>03 · SAMA</em><h3>Open banking and financial integration</h3><p>Regulated financial integration under SAMA's cybersecurity framework, including sandbox onboarding.</p><ul><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Open banking APIs</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>SAMA sandbox</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Cybersecurity framework</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Two-factor authentication</li></ul></div>\n<div class=\"cn\"><div class=\"ch\"><span class=\"you\">Your platform</span><i></i><span class=\"gov\">SAMA</span></div><pre class=\"api\"><span class=\"q\" data-type=\"POST /account-access-consents\" data-delay=\"200\" data-speed=\"18\"></span><span class=\"d\" data-type=\"{ &quot;permissions&quot;: [&quot;ReadBalances&quot;] }\" data-delay=\"850\" data-speed=\"18\"></span><span class=\"r\" data-type=\"201 · consent: AUTHORISED (customer)\" data-delay=\"1500\" data-speed=\"18\"></span><span class=\"r\" data-type=\"GET /accounts · 200 · mTLS ✓\" data-delay=\"2150\" data-speed=\"18\"></span></pre><span class=\"gc-demo\">Illustrative demo</span></div></div><div class=\"gc-pg\" data-pane><div class=\"doc\"><em>04 · Cybersecurity</em><h3>Essential controls built into your platform</h3><p>We apply the Essential Cybersecurity Controls inside your platform's architecture, not as an afterthought.</p><ul><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Essential controls</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Encryption</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Access control</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Compliance evidence</li></ul></div>\n<div class=\"cn\"><div class=\"ch\"><span class=\"you\">Your platform</span><i></i><span class=\"gov\">Cybersecurity</span></div><pre class=\"api\"><span class=\"q\" data-type=\"ECC check · access control\" data-delay=\"200\" data-speed=\"18\"></span><span class=\"r\" data-type=\"MFA for admins ✓ · least privilege ✓\" data-delay=\"850\" data-speed=\"18\"></span><span class=\"q\" data-type=\"ECC check · cryptography\" data-delay=\"1500\" data-speed=\"18\"></span><span class=\"r\" data-type=\"TLS 1.2+ ✓ · data at rest encrypted ✓\" data-delay=\"2150\" data-speed=\"18\"></span></pre><span class=\"gc-demo\">Illustrative demo</span></div></div><div class=\"gc-pg\" data-pane><div class=\"doc\"><em>05 · Real Estate General Authority</em><h3>Real estate transaction integration</h3><p>Integration with REGA and the Ejar platform for compliant real estate operations.</p><ul><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Ejar contracts</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>REGA transactions</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Title deed verification</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Property workflows</li></ul></div>\n<div class=\"cn\"><div class=\"ch\"><span class=\"you\">Your platform</span><i></i><span class=\"gov\">Real Estate General Authority</span></div><pre class=\"api\"><span class=\"q\" data-type=\"POST /ejar/contracts\" data-delay=\"200\" data-speed=\"18\"></span><span class=\"d\" data-type=\"{ &quot;unit&quot;: &quot;A-1203&quot;, &quot;term&quot;: &quot;12 months&quot; }\" data-delay=\"850\" data-speed=\"18\"></span><span class=\"r\" data-type=\"201 · EJ-8800231 · awaiting signatures\" data-delay=\"1500\" data-speed=\"18\"></span><span class=\"r\" data-type=\"signed by both parties · REGISTERED\" data-delay=\"2150\" data-speed=\"18\"></span></pre><span class=\"gc-demo\">Illustrative demo</span></div></div><div class=\"gc-pg\" data-pane><div class=\"doc\"><em>06 · Ministry of Health</em><h3>Health data exchange</h3><p>Integration through the Nphies platform with health record handling under the Personal Data Protection Law.</p><ul><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Nphies integration</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Record exchange standards</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Personal data protection</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>End-to-end encryption</li></ul></div>\n<div class=\"cn\"><div class=\"ch\"><span class=\"you\">Your platform</span><i></i><span class=\"gov\">Ministry of Health</span></div><pre class=\"api\"><span class=\"q\" data-type=\"POST /nphies/eligibility (FHIR)\" data-delay=\"200\" data-speed=\"18\"></span><span class=\"d\" data-type=\"{ &quot;patient&quot;: &quot;P-2210&quot;, &quot;coverage&quot;: &quot;…&quot; }\" data-delay=\"850\" data-speed=\"18\"></span><span class=\"r\" data-type=\"200 · outcome: complete · eligible\" data-delay=\"1500\" data-speed=\"18\"></span><span class=\"d\" data-type=\"record exchanged · encrypted · logged\" data-delay=\"2150\" data-speed=\"18\"></span></pre><span class=\"gc-demo\">Illustrative demo</span></div></div></div></div></div></section>"
+  },
+  {
+   "id": "why",
+   "label": "A report that tells you what is needed, or an integration that works?",
+   "html": "<section class=\"gc-s gc-pa\" id=\"why\"><div class=\"gc-w\">\n<div class=\"gc-hd\"><span class=\"gc-k\">The difference</span><h2 class=\"gc-h\">A report that tells you what is needed, or an integration that works?</h2>\n<p class=\"gc-p\">A traditional compliance consultancy ends with a document. Integration with us ends with a working connection in your platform that passes audit.</p></div>\n<div class=\"gc-vs\"><div class=\"rp\"><div class=\"pdf\"><span class=\"tg\">PDF</span><b>Gap report</b><i></i><i></i><i class=\"s\"></i><i></i><i class=\"s\"></i></div><h3>Traditional compliance consultancy</h3><ul><li>You get a gap report and a checklist</li><li>Implementation is left to your developers</li><li>No responsibility after the document</li><li>Real difficulties surface during build</li></ul></div>\n<div class=\"ok\" data-inview><div class=\"term\" data-seq=\"span\" data-gap=\"450\" data-lead=\"300\"><span>✓ sandbox tests passed</span><span>✓ edge cases handled</span><span>✓ audit log enabled</span><span>✓ authority review: approved</span></div><h3>Integration with NX Solutions</h3><ul><li>You get a working, tested integration</li><li>We handle the APIs and edge cases</li><li>We follow through to approval and go-live</li><li>Audit logs built in from the start</li></ul></div></div></div></section>"
+  },
+  {
+   "id": "process",
+   "label": "From scope to approval, in four steps.",
+   "html": "<section class=\"gc-s\" id=\"process\"><div class=\"gc-w gc-pr2\">\n<div><span class=\"gc-k\">How we work</span><h2 class=\"gc-h\">From scope to approval, in four steps.</h2>\n<p class=\"gc-p\">Every step ends with something you receive, and the last one ends with the approval stamp.</p></div>\n<div data-inview><ol class=\"gc-trk\" data-seq=\"li\" data-gap=\"700\" data-lead=\"200\"><li><span class=\"n\">01</span><div><b>Define the scope</b><p>We identify the authorities needed, your platform's current state and each one's requirements.</p><small>You get: A clear scope, timeline and quote</small></div></li><li><span class=\"n\">02</span><div><b>Build the integration</b><p>We build the integration inside your platform with error handling and retries.</p><small>You get: A working integration in the test environment</small></div></li><li><span class=\"n\">03</span><div><b>Test with the authority</b><p>We test in the authority's sandbox and resolve its feedback.</p><small>You get: Documented test results</small></div></li><li><span class=\"n\">04</span><div><b>Approval and launch</b><p>We follow through to approval, then launch in production.</p><small>You get: An approved, live integration with audit logs</small></div><em class=stp>APPROVED</em></li></ol></div></div></section>"
+  },
+  {
+   "id": "after",
+   "label": "After approval, you choose what suits you.",
+   "html": "<section class=\"gc-s gc-pa\" id=\"after\"><div class=\"gc-w\">\n<div class=\"gc-hd\"><span class=\"gc-k\">After approval</span><h2 class=\"gc-h\">After approval, you choose what suits you.</h2></div>\n<div class=\"gc-af\"><div><code>01</code><h3>We stay with you</h3><p>Tracking changes to authority requirements and applying them to your platform under a clear service-level agreement.</p></div>\n<div><code>02</code><h3>Your team takes over</h3><p>Full documentation of the integration and compliance evidence, so your team can maintain it.</p></div></div>\n<a class=\"gc-hr\" href=\"/en/services/grow/\"><span><b>And if your platform needs hardening before integration, we start there</b><small>If the assessment shows the code needs work before integration, we tell you plainly, and usually pair it with our system modernization service.</small></span><span class=\"ch\"><em>Technical assessment</em><em>Security</em><em>Tests</em><em>Documentation</em></span><svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "Common questions",
+   "html": "<section class=\"gc-s\" id=\"faq\"><div class=\"gc-w gc-fq\"><div><span class=\"gc-k\">Before you start</span><h2 class=\"gc-h\">Common questions</h2>\n<p class=\"gc-p\">Short answers to what people ask most about government integration. Not here? Write it in the form and we will get back to you.</p></div>\n<div><details><summary>Do you only advise, or do you build the integration?</summary><p>We build it. We hand over a working, tested integration and stay with you through approval and go-live, instead of handing over a report and leaving.</p></details><details><summary>We already have a platform. Can you add the integration to it?</summary><p>Yes. We work on existing systems as well as new ones, and if the code needs hardening first we tell you plainly.</p></details><details><summary>How long does an integration take?</summary><p>It depends on the authority and your platform. A single integration such as ZATCA or Nafath usually takes weeks; a multi-gateway financial setup takes longer. We pin down the timeline before you commit.</p></details><details><summary>Will it pass the authority's and the auditor's review?</summary><p>That is the standard we build to. Every integration ships with the compliance evidence and audit logs the authority expects, built in from the start.</p></details><details><summary>Do you integrate with Fatoora for Phase 2?</summary><p>Yes. We implement the full Phase 2 requirements: cryptographic stamp, QR code, clearance, reporting, and credit and debit notes.</p></details><details><summary>How much does an integration cost?</summary><p>It depends on the authorities needed and your platform. We define the scope in the free consultation, then give you a clear quote.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "Tell us which authorities you need to connect to.",
+   "html": "<section class=\"gc-s gc-start x-contact\" id=\"start\" style=\"padding-top:0\"><div class=\"gc-w\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>Tell us which authorities you need to connect to.</h2>\n<p>We will get back to you to define the integration scope and tell you plainly what approval requires.</p>\n<ul class=\"x-proof\"><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Working integration</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Through to approval</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "related",
+   "label": "Other services you may need Platform development We build yo",
+   "html": "<section class=\"gc-s\" id=\"related\" style=\"padding-top:0\"><div class=\"gc-w\"><span class=\"gc-k\">Other services you may need</span>\n<div class=\"gc-rl\"><a href=\"/en/services/launch/\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5\"/></svg><b>Platform development</b><small>We build your platform or business system from scratch.</small></a><a href=\"/en/services/grow/\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4\"/><path d=\"M21 13v2a3 3 0 01-3 3H3\"/></svg><b>System modernization</b><small>We review your current system and improve its performance and security.</small></a><a href=\"/en/services/automation360/\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"15\" y=\"15\" width=\"6\" height=\"6\" rx=\"1.5\"/><path d=\"M6 9v4a2 2 0 002 2h7\"/></svg><b>Process automation</b><small>We turn manual tasks into automatic steps between your systems.</small></a><a href=\"/en/services/scale/\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 17l6-6 4 4 8-8\"/><path d=\"M15 7h6v6\"/></svg><b>Investment and scale readiness</b><small>We review your technology and prepare its documentation before a round.</small></a></div></div></section>"
+  },
+  {
+   "id": "sim-stick",
+   "label": "Free consultation, no commitment Book now",
+   "html": "<div class=\"sim-stick\"><span>Free consultation, no commitment</span><a class=\"gc-btn p\" href=\"#start\">Book now</a></div>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/nx-sim.js?v=2"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/service-connect.css?v=1"
+ ]
+}
