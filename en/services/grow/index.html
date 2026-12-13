@@ -240,14 +240,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </footer>
 
-<script>
-const mio=new IntersectionObserver(es=>es.forEach(e=>{
-    if(e.isIntersecting){e.target.querySelectorAll('.fill').forEach(f=>{f.style.width=f.dataset.w+'%';});mio.unobserve(e.target);}
-  }),{threshold:.3});
-  const mt=document.getElementById('meters');if(mt)mio.observe(mt);
-</script>
 <script src="/assets/js/nx.js?v=141" defer></script>
 <script src="/assets/js/nx-form.js?v=120" defer></script>
 <script src="/assets/js/nx-zoho.js?v=119" defer></script>
+<script src="/assets/js/svc-grow.js?v=1" defer></script>
 </body>
 </html>
