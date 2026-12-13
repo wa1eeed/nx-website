@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+### Changed (owner 6.42, footer v2)
+- **Site footer redesigned** on every static page and in the Hub and blog shells (the Hub borrows it from
+  the live contact page): dark band with a project call to action, contact details, columns with the
+  new service names and key solutions, compliance frameworks, legal links bar and back-to-top.
+  Styles in `nx.css` (`.sft`, cache key `v=142`); the plain `<footer>` tag is kept for the shell parser.
+- **Contact page v2** (`/ar|en/contact/`): the Zoho Desk iframe is gone. The page has its own form
+  (`assets/js/nx-contact.js`, topic chips, validation, honeypot, optional referral code) that posts to
+  the Hub form `site-request` with `site_form=contact-page`, so every message lands in /admin, Site
+  requests, with a request number shown to the visitor. New design layer `assets/css/contact-v2.css`
+  (body `cv2`), ContactPage + Organization contactPoint, BreadcrumbList and FAQPage JSON-LD.
+  Prepared drafts `backend/site-content/<lang>/contact.json`.
+- /admin Site requests: the service column falls back to the contact topic and names the source form.
+
 ### Added (owner 6.39, "Our work" phase)
 - **Our work v2**: new design layer `assets/css/work-v2.css` + `assets/js/work-v2.js` (body class
   `wk2`): cinematic hero, chapter rail, animated method timeline, pointer-lit cards; the work index
