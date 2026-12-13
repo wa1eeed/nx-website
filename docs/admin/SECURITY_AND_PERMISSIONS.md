@@ -45,6 +45,13 @@ and document them. Every control below is enforced in code and covered by automa
 - Changing the password ends every other session of the user. An administrator suspending a
   user or changing their password ends that user's sessions.
 - The account page lists active sessions (device, last activity) and can end one or all others.
+- Affiliate email confirmation (owner 6.24): the one-time, 48-hour confirmation link proves the
+  applicant owns the mailbox, so it also opens an affiliate session (scope `affiliate`) and the
+  dashboard. Only statuses that may sign in get a session; the sign-in is audited as `auth.login`
+  with `via: email_verification_link`. This one cookie is `SameSite=Lax` because it is set on a
+  navigation that starts in the mail client; the portal API still rejects cross-site writes
+  (same-origin check). Password sign-in still requires a confirmed email. Resending the link
+  (`POST /api/aff/resend`) is rate-limited and answers the same for every address.
 
 ## 4. Requests and browser protection
 

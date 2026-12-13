@@ -12,6 +12,23 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Campaign URL rule** (owner 6.22): one campaign key per campaign, 2 to 5 English keywords
+  (`/landing/<key>/`, English `/landing/<key>-en/`). `create_landing_page` no longer requires
+  `slug`: it derives the key from the English primary keyword or internal name, and gives a
+  translation the `-en` pair. Pages expose `campaign_key`. Affiliate links and new tracking links
+  default `utm_campaign` to the key. Quality warnings for long keys, filler words, years and
+  mismatched translation pairs (`landing/slug.js`).
+- **Campaign hub redesign** (owner 6.23): `/landing` and `/landing/en/` use the campaign design
+  system (cinematic hero, search, live counts, newest-covers deck, category ticker, featured
+  spotlight, chips, animated cards, empty state, partner band). New hub field `highlight`.
+  Landing asset version 11.
+- **Affiliate sign-up wizard and onboarding** (owner 6.24): register, sign-in, password recovery
+  and an invalid-link page use a split layout in the campaign design system. Registration is a
+  three-step wizard followed by an onboarding screen. New `POST /api/aff/resend` (rate-limited,
+  same answer for every address). The email confirmation link now signs the applicant in
+  (audited as `auth.login` via `email_verification_link`) and redirects to
+  `/affiliate/dashboard?welcome=1`, which shows an onboarding panel. `/api/aff/options` returns
+  `attribution_days`. Affiliate asset version 8.
 - **`/affiliate` redesign** (owner 6.20): the program page and its terms use the campaign design
   system instead of the site shell (analytics kept). Cinematic hero with an animated referral card
   (illustrative link `?ref=NX-A1048` and the live four-step journey), ticker, timeline, rule tabs,

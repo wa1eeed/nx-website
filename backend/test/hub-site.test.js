@@ -79,7 +79,8 @@ test('behind the site nginx: nx.sa origin accepted, visitor IP only from a proxy
 });
 
 test('/landing and /affiliate wear the main site header and footer', async () => {
-  for (const [path, other] of [['/landing/', '/landing/en/'], ['/landing/en/', '/landing/'], ['/affiliate/login', '/affiliate/login?lang=en']]) {
+  // the affiliate dashboard keeps the site chrome
+  for (const [path, other] of [['/affiliate/dashboard', '/affiliate/dashboard?lang=en']]) {
     const html = await (await fetch(base + path)).text();
     assert.match(html, /<nav class="bar" id="bar">/, `${path}: site nav`);
     assert.match(html, /<footer>[\s\S]*<\/footer>/, `${path}: site footer`);
@@ -95,6 +96,23 @@ test('/landing and /affiliate wear the main site header and footer', async () =>
     assert.ok(html.includes(`class="lpx-lang" href="${other}"`), `${path}: language switch to ${other}`);
     assert.match(html, /<footer class="lpx-foot">/, `${path}: footer`);
     assert.doesNotMatch(html, /onclick=|assets\/css\/nx\.css/, `${path}: no inline handlers, no site stylesheet`);
+  }
+  // the campaign hub (owner 6.23) and the account pages (owner 6.24) use the campaign design system
+  for (const [path, other] of [['/landing/', '/landing/en/'], ['/landing/en/', '/landing/']]) {
+    const html = await (await fetch(base + path)).text();
+    assert.match(html, /<body class="[^"]*\blpx-hub\b/, `${path}: hub chrome`);
+    assert.match(html, /class="lpx-hub-hero"|lpx-hub-hero/, `${path}: hero`);
+    assert.match(html, /class="lpx-search"/, `${path}: search`);
+    assert.ok(html.includes(`class="lpx-lang" href="${other}"`), `${path}: language switch to ${other}`);
+    assert.match(html, /<footer class="lpx-foot">/, `${path}: footer`);
+    assert.match(html, /class="lpx-partner"/, `${path}: partner band`);
+    assert.doesNotMatch(html, /onclick=| style="--/, `${path}: no inline handlers or CSS variables (strict CSP)`);
+  }
+  for (const path of ['/affiliate/register', '/affiliate/login?lang=en']) {
+    const html = await (await fetch(base + path)).text();
+    assert.match(html, /<body class="lpx lp-anim lpx-auth">/, `${path}: account layout`);
+    assert.match(html, /\/landing\/_a\/page\.css/, `${path}: campaign design system`);
+    assert.doesNotMatch(html, /googletagmanager|onclick=/, `${path}: no analytics, no inline handlers`);
   }
   const prog = await (await fetch(base + '/affiliate/')).text();
   assert.match(prog, /class="lpx-ref"/, 'hero referral card');

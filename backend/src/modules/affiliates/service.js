@@ -165,16 +165,43 @@ async function verifyEmail(raw) {
     await db.query(`UPDATE users SET email_verified_at=COALESCE(email_verified_at, now()) WHERE id=$1`, [t.user_id]);
     const p = (await db.query(`SELECT * FROM affiliate_profiles WHERE user_id=$1 FOR UPDATE`, [t.user_id])).rows[0];
     if (!p) fail(400, 'This link is invalid or has expired.', 'invalid_token');
-    if (p.status !== 'pending_verification') return { status: p.status, lang: p.lang };
+    if (p.status !== 'pending_verification') return { status: p.status, lang: p.lang, userId: t.user_id };
     await setStatusTx(db, p, 'pending_approval', 'email verified', 'public:verify');
     if (st.approval_mode === 'auto') {
       const p2 = (await db.query(`SELECT * FROM affiliate_profiles WHERE id=$1`, [p.id])).rows[0];
       const code = await setStatusTx(db, p2, 'active', 'auto-approved (program setting)', 'system:auto-approve');
       return { status: 'active', code, lang: p.lang, userId: t.user_id };
     }
-    return { status: 'pending_approval', lang: p.lang };
+    return { status: 'pending_approval', lang: p.lang, userId: t.user_id };
   });
   return out;
+}
+
+// The confirmation link proves the applicant owns the mailbox, so it also signs them in and the
+// dashboard opens straight away (owner 6.24). Only statuses that may sign in get a session.
+async function signInFromVerify(userId, ip, ua) {
+  const users = require('../../core/users');
+  const u = (await query('SELECT * FROM users WHERE id=$1', [userId])).rows[0];
+  if (!u || !u.email_verified_at || !users.AFFILIATE_LOGIN_STATUSES.includes(u.status)) return null;
+  return tx(async (db) => {
+    const token = await users.newSession(db, u, 'affiliate', ip, ua);
+    await audit(db, { type: 'user', id: String(u.id), label: u.email, channel: 'affiliate' }, 'auth.login', { entityType: 'user', entityId: u.id, meta: { scope: 'affiliate', via: 'email_verification_link' } });
+    return token;
+  });
+}
+
+// Sends a new confirmation link to an unverified applicant. Same answer for every address
+// (no account discovery); rate-limited at the route.
+async function resendVerification(email, lang = 'ar') {
+  const en = lang === 'en';
+  const e = String(email || '').trim().toLowerCase();
+  if (!FORMATS.email(e)) return { ok: true };
+  const u = (await query(`SELECT u.* FROM users u JOIN user_roles r ON r.user_id=u.id AND r.role_key='affiliate' WHERE lower(u.email)=$1 AND u.email_verified_at IS NULL`, [e])).rows[0];
+  if (!u) return { ok: true };
+  const raw = await tx((db) => newToken(db, u.id, 'verify_email', 48));
+  await mail(e, u.lang || lang, en ? 'Confirm your email' : 'تأكيد بريدك الإلكتروني', [en ? 'Confirm your email to continue your NX affiliate application.' : 'أكّد بريدك الإلكتروني لاستكمال طلب الانضمام لبرنامج NX للتسويق بالعمولة.'],
+    { label: en ? 'Confirm email' : 'تأكيد البريد', url: `${siteUrl()}/affiliate/verify?token=${raw}` });
+  return { ok: true };
 }
 
 async function requestReset(email, lang = 'ar') {
@@ -562,7 +589,7 @@ async function portalCreateLink(userId, input = {}) {
   if (n >= st.max_links_per_affiliate) fail(422, `You can keep up to ${st.max_links_per_affiliate} active links. Pause one first.`, 'limit');
   const channel = CHANNELS.includes(input.channel) ? input.channel : null;
   const label = clean(input.name, 120) || `${page.slug}${channel ? ' · ' + channel : ''}`;
-  const params = { utm_source: 'affiliate', utm_medium: channel || 'referral', utm_campaign: page.slug };
+  const params = { utm_source: 'affiliate', utm_medium: channel || 'referral', utm_campaign: require('../landing/slug').campaignKey(page) };
   const T = require('../tracking/service');
   const l = await T.createLink(require('../../core/actor').systemActor(`affiliate:${p.id}`), { name: label, page: page.page_id, affiliate_code: p.code, params, channel });
   delete l.created_by; return l;
@@ -655,7 +682,7 @@ async function portalChangePassword(userId, { current, password } = {}) {
   return { ok: true };
 }
 
-module.exports = { shareKit, mail, STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
+module.exports = { shareKit, mail, STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, signInFromVerify, resendVerification, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
   getAffiliatePage, updateAffiliatePage, previewAffiliatePage, draftForPreview, publishAffiliatePage, discardAffiliateDraft,
   changeCode, retireCode, listReferrals, reviewReferral, getProgram, updateProgram, publishTerms, currentTerms, programSettings,
   portalMe, portalOverview, portalLibrary, portalCommissions, listGroups, saveGroup, getPageAudience, setPageAudience, portalLinks, portalCreateLink, portalSetLinkStatus, portalReferrals, portalUpdateProfile, portalChangePassword };

@@ -230,7 +230,7 @@ async function checkLinkParams(p = {}) {
 }
 async function resolvePage(db, ref) {
   if (ref == null || ref === '') return null;
-  const p = (await db.query(/^\d+$/.test(String(ref)) ? 'SELECT id, slug FROM landing_pages WHERE id=$1' : 'SELECT id, slug FROM landing_pages WHERE slug=$1', [ref])).rows[0];
+  const p = (await db.query(/^\d+$/.test(String(ref)) ? 'SELECT id, slug, lang FROM landing_pages WHERE id=$1' : 'SELECT id, slug, lang FROM landing_pages WHERE slug=$1', [ref])).rows[0];
   if (!p) fail(404, `landing page ${ref} not found`, 'not_found');
   return p;
 }
@@ -259,6 +259,8 @@ async function createLink(actor, input = {}) {
     const destination = checkDestination(input.destination || (page ? `/landing/${page.slug}/` : null));
     const aff = await resolveAffiliateCode(db, input.affiliate_code);
     const params = await checkLinkParams(input.params);
+    // A link to a campaign page is named after the campaign key unless told otherwise (owner 6.22).
+    if (page && params && !params.utm_campaign) params.utm_campaign = require('../landing/slug').campaignKey(page);
     const expires = input.expires_at ? new Date(input.expires_at) : null;
     if (expires && isNaN(expires)) fail(400, 'invalid expires_at', 'bad_request');
     let row;

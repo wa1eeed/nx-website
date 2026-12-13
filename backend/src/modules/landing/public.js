@@ -114,9 +114,15 @@ async function hub(req, res, lang) {
     const pages = (await query(`SELECT ${cols} FROM landing_pages WHERE ${where} ORDER BY ${order} LIMIT ${per} OFFSET ${(page - 1) * per}`, args)).rows;
     const featured = (await query(`SELECT ${cols} FROM landing_pages WHERE status='published' AND visibility='public' AND featured AND lang=$1
       AND (expires_at IS NULL OR expires_at > now()) ORDER BY featured_rank NULLS LAST, published_at DESC LIMIT 6`, [lang])).rows;
+    const latest = (await query(`SELECT ${cols} FROM landing_pages WHERE status='published' AND visibility='public' AND lang=$1
+      AND (expires_at IS NULL OR expires_at > now()) ORDER BY published_at DESC LIMIT 3`, [lang])).rows;
+    const used = new Set((await query(`SELECT DISTINCT category_id FROM landing_pages WHERE status='published' AND visibility='public' AND lang=$1
+      AND category_id IS NOT NULL AND (expires_at IS NULL OR expires_at > now())`, [lang])).rows.map(r => Number(r.category_id)));
+    categories.forEach(c => { c.used = used.has(Number(c.id)); });
+    const all = category || q ? Number((await query(`SELECT count(*) FROM landing_pages WHERE status='published' AND visibility='public' AND lang=$1 AND (expires_at IS NULL OR expires_at > now())`, [lang])).rows[0].count) : total;
     const totalPages = Math.max(1, Math.ceil(total / per));
     if (page > totalPages) return { status: 404, html: '<!doctype html><title>404</title><p>Not found</p>' };
-    return { html: renderHub({ lang, hub: hubC, pages, featured, categories, q, category, sort, page, totalPages, total, ctx: { siteUrl: svc.siteUrl(), lang } }) };
+    return { html: renderHub({ lang, hub: hubC, pages, featured, latest, all, categories, q, category, sort, page, totalPages, total, ctx: { siteUrl: svc.siteUrl(), lang } }) };
   });
   send(res, out);
 }
