@@ -319,6 +319,28 @@ body.hv2 #work .work-all .btn:hover{background:#fff;color:var(--x-ink)}
   body.hv2 .xs-device,body.hv2 .xs-chip,body.hv2 .xs-info>*,body.hv2 .xs-num{transform:none!important}
 }
 
+/* ---------------- COMPANY FILM (owner 6.33) ----------------
+   48 s cinematic intro (rendered from an HTML motion scene, stored on media.nx.sa). Muted autoplay
+   while in view (home-v2.js [data-x-film]); the button pauses and resumes. */
+body.hv2 .x-film{background:linear-gradient(180deg,var(--canvas) 0%,#EAF1FA 100%)}
+body.hv2 .x-film-frame{position:relative;max-width:1080px;margin:0 auto;border-radius:28px;padding:1.5px;isolation:isolate;
+  background:conic-gradient(from var(--wa,0deg),rgba(91,200,232,.15),#5BC8E8,#3E8BD6,rgba(143,184,255,.2),rgba(91,200,232,.15));animation:wkEdge 8s linear infinite;
+  box-shadow:0 60px 120px -50px rgba(10,26,47,.75)}
+body.hv2 .x-film-frame::before{content:"";position:absolute;inset:8% 6% -6%;z-index:-1;border-radius:40px;background:radial-gradient(closest-side,rgba(62,139,214,.55),transparent);filter:blur(40px)}
+body.hv2 .x-film-frame video{display:block;width:100%;aspect-ratio:16/9;border-radius:27px;background:#050E1A;object-fit:cover}
+body.hv2 .x-film-play{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);
+  background:rgba(10,26,47,.55);backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center;cursor:pointer;transition:opacity .35s,transform .35s var(--x-ease)}
+body.hv2 .x-film-play svg{width:30px;height:30px;fill:currentColor}
+body.hv2 .x-film-play::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid rgba(91,200,232,.7);animation:storyPulse 2s ease-out infinite}
+body.hv2 .x-film-play .ic-pause{display:none}
+body.hv2 .x-film-frame.playing .x-film-play{opacity:0;transform:scale(.85)}
+body.hv2 .x-film-frame.playing:hover .x-film-play,body.hv2 .x-film-frame.playing .x-film-play:focus-visible{opacity:1;transform:none}
+body.hv2 .x-film-frame.playing .x-film-play .ic-play{display:none}
+body.hv2 .x-film-frame.playing .x-film-play .ic-pause{display:block}
+body.hv2 .x-film-badge{position:absolute;top:18px;inset-inline-start:18px;font-family:var(--mono);font-size:.74rem;color:#fff;background:rgba(5,14,26,.6);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:.4rem .7rem;border-radius:10px;display:inline-flex;align-items:center;gap:.45rem}
+body.hv2 .x-film-badge i{width:7px;height:7px;border-radius:50%;background:#E5484D;animation:liveBlink 1.2s ease-in-out infinite}
+@media (max-width:720px){body.hv2 .x-film-frame,body.hv2 .x-film-frame video{border-radius:18px}body.hv2 .x-film-play{width:64px;height:64px;margin:-32px 0 0 -32px}}
+
 /* ---------------- OFFERS ---------------- */
 body.hv2 .x-offers{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
 body.hv2 .x-offer{position:relative;display:flex;flex-direction:column;padding:28px;border-radius:var(--x-r);background:#fff;border:1px solid var(--line);transition:.35s var(--x-ease);overflow:hidden}

@@ -35,6 +35,11 @@ are named here.
   picks a project. Accessible tabs (arrow keys, Home, End; inactive panels are `inert`), pointer tilt on desktop,
   a scrolling rail on mobile, no autoplay with reduced motion. The "quick look" story buttons keep working.
 
+### Added (owner 6.33)
+- **Company film on the home page.** A 48-second cinematic intro covering the services, real product screens and the Saudi regulators the platforms work with. It is rendered from an HTML motion scene, one per language (`hub-content/company-film/`), and stored on media.nx.sa.
+  - New `film` block styles in `home-v2.css`: an animated gradient frame and a glow.
+  - `[data-x-film]` in `home-v2.js`: the film autoplays muted while on screen, never with reduced motion, and a button pauses and resumes it.
+
 ### Added (owner 6.34)
 - **Site request form v2 and "طلبات الموقع" in `/admin`.**
   - The "start a project" wizard (`assets/js/nx-form.js`) uses the new service names.

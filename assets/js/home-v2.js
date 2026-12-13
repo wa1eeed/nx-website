@@ -139,6 +139,22 @@
     }
   });
 
+  // company film: muted autoplay while on screen (never with reduced motion), button pauses/resumes
+  document.querySelectorAll('[data-x-film]').forEach(function (fr) {
+    var v = fr.querySelector('video'), btn = fr.querySelector('.x-film-play');
+    if (!v) return;
+    var userPaused = false;
+    var set = function () { fr.classList.toggle('playing', !v.paused); if (btn) btn.setAttribute('aria-pressed', v.paused ? 'false' : 'true'); };
+    v.addEventListener('play', set); v.addEventListener('pause', set);
+    var play = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+    if (btn) btn.addEventListener('click', function () { if (v.paused) { userPaused = false; play(); } else { userPaused = true; v.pause(); } });
+    if (!reduce && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { if (!userPaused) { v.preload = 'auto'; play(); } } else if (!v.paused) v.pause();
+      }, { threshold: 0.45 }).observe(fr);
+    }
+  });
+
   // mobile sticky CTA: shows after the hero, hides near the contact form
   var sticky = document.querySelector('.x-sticky');
   var contact = document.getElementById('contact');
