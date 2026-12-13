@@ -1,0 +1,199 @@
+{
+ "head": {
+  "title": "Commerce & Payments Infrastructure | NX Solutions",
+  "description": "Ten ready commerce and payment solutions under your brand: marketplaces, embedded payments, bookings, payouts, franchising, logistics and affiliate.",
+  "keywords": "smart commerce infrastructure, platform payments, split payments, multi-vendor marketplace, sub-merchant accounts, payouts, platform payments Saudi Arabia",
+  "og_title": "Commerce & Payments Infrastructure | NX Solutions",
+  "og_description": "Ten ready commerce and payment solutions under your brand: marketplaces, embedded payments, bookings, payouts, franchising, logistics and affiliate.",
+  "og_image": "https://nx.sa/assets/images/og/en-commerce.jpg",
+  "twitter_description": "Ten ready commerce and payment solutions under your brand: marketplaces, embedded payments, bookings, payouts, franchising, logistics and affiliate.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Ten solutions on one infrastructure",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "NX Marketplace Engine",
+      "url": "https://nx.sa/en/solutions/commerce/marketplace/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "NX Market Builder",
+      "url": "https://nx.sa/en/solutions/commerce/market-builder/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "NX Pay for SaaS",
+      "url": "https://nx.sa/en/solutions/commerce/pay-for-saas/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "NX Services",
+      "url": "https://nx.sa/en/solutions/commerce/services/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 5,
+      "name": "NX Booking",
+      "url": "https://nx.sa/en/solutions/commerce/booking/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 6,
+      "name": "NX Payouts",
+      "url": "https://nx.sa/en/solutions/commerce/payouts/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 7,
+      "name": "NX Affiliate",
+      "url": "https://nx.sa/en/solutions/commerce/affiliate/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 8,
+      "name": "NX Franchise",
+      "url": "https://nx.sa/en/solutions/commerce/franchise/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 9,
+      "name": "NX Logistics Pay",
+      "url": "https://nx.sa/en/solutions/commerce/logistics-pay/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 10,
+      "name": "NX Experts",
+      "url": "https://nx.sa/en/solutions/commerce/experts/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Solutions",
+      "item": "https://nx.sa/en/solutions/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Smart Commerce",
+      "item": "https://nx.sa/en/solutions/commerce/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "What are NX commerce solutions?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "They are ready payment and marketplace foundations, each built for one business model: a multi-vendor marketplace, payments inside your own product, bookings, payouts, or affiliate commissions. You pick the one that fits your business and we set it up under your brand."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How is this different from a payment gateway?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "A gateway only takes the money. These solutions decide what happens after it is taken: who gets how much, when the money is released, and how it splits between the parties in a deal, which is what a multi-party marketplace needs and a gateway alone does not provide."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Are the solutions ready-made or built from scratch?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Both. Some are set up from a ready platform and templates, so the work is configuration; others are built around your requirements when those requirements go beyond what the settings allow. Which one suits you is decided after we review your requirements."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Does the platform carry our brand?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. The interfaces use your identity on your own domain, and your customers deal with your company rather than with NX."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How do we find out the cost and the launch date?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "After your requirements are reviewed. Scope, integrations and the launch date are all settled in that review, and we do not quote a figure or a timeline before it. Payments run through a payment provider licensed by the Saudi Central Bank."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sol hv2 cm3 cm-hub",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "cm-hero",
+   "label": "One infrastructure for commerce and payments, and ten solutions built on top of ",
+   "html": "<header class=\"cm-hero cm-h-dark cm-hub-hero\"><span class=\"cm-bg\" aria-hidden=\"true\"></span><div class=\"wrap cm-hero-in\"><div class=\"cm-hero-t\"><nav class=\"cm-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"/en/solutions/\">Solutions</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">Smart Commerce</span></nav><div class=\"cm-tags\"><span class=\"cm-kick\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>NX Commerce</span><span class=\"cm-eb\">Smart Commerce</span></div><h1>One infrastructure for commerce and payments, <span class=\"x-grad\">and ten solutions built on top of it</span></h1><p class=\"cm-lede\">Every platform that brings more than one party together needs the same things: merchant onboarding and verification, a sub-account per party, a split at the moment of payment, a commission for the platform, a clear balance, and payouts. We build that once, and you launch whichever solution fits your business on top of it.</p>\n    <div class=\"cm-cta\"><a href=\"#start\" class=\"cm-btn cm-btn-p\">Book a demo<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#solutions\" class=\"cm-btn cm-btn-g\">Browse the ten solutions</a></div><p class=\"cm-fine\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg>Payments are executed through a payment provider licensed by the Saudi Central Bank</p></div><div class=\"cm-vis\" aria-hidden=\"true\"><div class=\"cm-v cm-v-split\"><div class=\"cm-sp-src\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg></span><b>One payment</b><em>Split at the moment of payment</em></div><svg class=\"cm-sp-lines\" viewBox=\"0 0 400 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M200 0 C200 60 50 50 50 120\"/><path d=\"M200 0 C200 60 150 60 150 120\"/><path d=\"M200 0 C200 60 250 60 250 120\"/><path d=\"M200 0 C200 60 350 50 350 120\"/></svg>\n   <div class=\"cm-sp-to\"><span class=\"cm-sp-n\" style=\"--d:0.0s\"><i class=\"cm-c0\"></i>Seller</span><span class=\"cm-sp-n\" style=\"--d:0.25s\"><i class=\"cm-c1\"></i>Platform commission</span><span class=\"cm-sp-n\" style=\"--d:0.5s\"><i class=\"cm-c2\"></i>Partner</span><span class=\"cm-sp-n\" style=\"--d:0.75s\"><i class=\"cm-c3\"></i>Payout</span></div></div></div></div></header>"
+  },
+  {
+   "id": "cm-sec",
+   "label": "What are NX commerce solutions?",
+   "html": "<section class=\"cm-sec cm-ans-s\"><div class=\"wrap\"><div class=\"cm-ans rv\"><span class=\"cm-k\">The short answer</span><h2>What are NX commerce solutions?</h2><p>They are ready payment and marketplace foundations, each built for one business model: a multi-vendor marketplace, payments inside your own product, bookings, payouts, or affiliate commissions. You pick the one that fits your business and we set it up under your brand.</p></div></div></section>"
+  },
+  {
+   "id": "solutions",
+   "label": "Ten solutions on one infrastructure",
+   "html": "<section class=\"cm-sec cm-sols\" id=\"solutions\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">Solutions</span><h2>Ten solutions on one infrastructure</h2></div><div class=\"cm-tiles\"><a class=\"cm-tile rv\" href=\"/en/solutions/commerce/marketplace/\" style=\"--ac:#2C74B3\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6\"/></svg></span><span class=\"cm-tile-k\">NX Marketplace Engine</span><b>A multi-vendor marketplace, tailored to how you operate.</b><span class=\"cm-tile-go\">View solution<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/en/solutions/commerce/market-builder/\" style=\"--ac:#087F5B\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg></span><span class=\"cm-tile-k\">NX Market Builder</span><b>Your own multi-vendor marketplace, built on a ready solution.</b><span class=\"cm-tile-go\">View solution<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/en/solutions/commerce/pay-for-saas/\" style=\"--ac:#5F3DC4\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14\"/></svg></span><span class=\"cm-tile-k\">NX Pay for SaaS</span><b>Add payments inside your product, and earn from every transaction</b><span class=\"cm-tile-go\">View solution<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/en/solutions/commerce/services/\" style=\"--ac:#E8590C\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z\"/></svg></span><span class=\"cm-tile-k\">NX Services</span><b>A service marketplace customers trust, where money is captured after the job is done</b><span class=\"cm-tile-go\">View solution<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/en/solutions/commerce/booking/\" style=\"--ac:#0B7285\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg></span><span class=\"cm-tile-k\">NX Booking</span><b>Booking infrastructure, with cancellation policies that apply themselves</b><span class=\"cm-tile-go\">View solution<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/en/solutions/commerce/payouts/\" style=\"--ac:#2B8A3E\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 3 10 14M21 3l-7 18-4-7-7-4z\"/></svg></span><span class=\"cm-tile-k\">NX Payouts</span><b>Driver earnings in their accounts, at the tap of a button</b><span class=\"cm-tile-go\">View solution<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/en/solutions/commerce/affiliate/\" style=\"--ac:#C2255C\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg></span><span class=\"cm-tile-k\">NX Affiliate</span><b>Store, affiliate and platform, every party gets their share the moment a sale happens</b><span class=\"cm-tile-go\">View solution<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/en/solutions/commerce/franchise/\" style=\"--ac:#B8860B\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6\"/></svg></span><span class=\"cm-tile-k\">NX Franchise</span><b>All your branches under one payment umbrella, with royalties arriving automatically</b><span class=\"cm-tile-go\">View solution<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/en/solutions/commerce/logistics-pay/\" style=\"--ac:#1864AB\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg></span><span class=\"cm-tile-k\">NX Logistics Pay</span><b>Shipment value distributed across every party, the moment delivery is proven</b><span class=\"cm-tile-go\">View solution<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/en/solutions/commerce/experts/\" style=\"--ac:#7048E8\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg></span><span class=\"cm-tile-k\">NX Experts</span><b>A marketplace for experts and creators, earning from subscriptions and transactions</b><span class=\"cm-tile-go\">View solution<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x",
+   "label": "A ready marketplace, or one built around your requirements?",
+   "html": "<section class=\"cm-sec cm-two\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">Two ways to start</span><h2>A ready marketplace, or one built around your requirements?</h2></div><div class=\"cm-two-g\"><a class=\"cm-two-c rv\" href=\"/en/solutions/commerce/market-builder/\" style=\"--ac:#087F5B\"><span class=\"cm-tile-k\">NX Market Builder</span><h3>Ready, configured for you</h3><p>Set up from a platform and ready templates: your brand, your own domain, and seller, commission and balance management. Launch is configuration and setup.</p><span class=\"cm-tile-go\">View solution<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-two-c rv\" href=\"/en/solutions/commerce/marketplace/\" style=\"--ac:#2C74B3\"><span class=\"cm-tile-k\">NX Marketplace Engine</span><h3>Built around your requirements</h3><p>When a template cannot hold your model: multi-step seller approvals, different permissions per role, or an existing inventory system. We map the journey with you and build the interfaces in your brand.</p><span class=\"cm-tile-go\">View solution<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a></div></div></section>"
+  },
+  {
+   "id": "caps",
+   "label": "Shared capabilities, and where each solution uses them",
+   "html": "<section class=\"cm-sec cm-mx-s\" id=\"caps\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">Capabilities</span><h2>Shared capabilities, and where each solution uses them</h2><p>One infrastructure; each solution arranges the capabilities for its business model. Hover any capability to read what it does.</p></div><div class=\"cm-mx rv\" data-cm-matrix><div class=\"cm-mx-scroll\"><table><thead><tr><th scope=\"col\">Solution</th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"0\" aria-describedby=\"cm-mx-d\">Merchant onboarding and verification (eKYC / KYB)</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"1\" aria-describedby=\"cm-mx-d\">Sub-merchant accounts</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"2\" aria-describedby=\"cm-mx-d\">Split payments</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"3\" aria-describedby=\"cm-mx-d\">Platform commission</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"4\" aria-describedby=\"cm-mx-d\">Flexible fees and revenue sharing</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"5\" aria-describedby=\"cm-mx-d\">Authorization and capture</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"6\" aria-describedby=\"cm-mx-d\">Payouts</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"7\" aria-describedby=\"cm-mx-d\">Balances and settlements</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"8\" aria-describedby=\"cm-mx-d\">Full and partial refunds</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"9\" aria-describedby=\"cm-mx-d\">Recurring subscriptions (tokenization)</button></th></tr></thead><tbody><tr style=\"--ac:#5F3DC4\"><th scope=\"row\"><a href=\"/en/solutions/commerce/pay-for-saas/\">NX Pay for SaaS</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"5\"><span class=\"cm-no\"></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-no\"></span></td><td data-i=\"9\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td></tr><tr style=\"--ac:#E8590C\"><th scope=\"row\"><a href=\"/en/solutions/commerce/services/\">NX Services</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-no\"></span></td><td data-i=\"5\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"9\"><span class=\"cm-no\"></span></td></tr><tr style=\"--ac:#0B7285\"><th scope=\"row\"><a href=\"/en/solutions/commerce/booking/\">NX Booking</a></th><td data-i=\"0\"><span class=\"cm-no\"></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"5\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-no\"></span></td><td data-i=\"8\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"9\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td></tr><tr style=\"--ac:#2B8A3E\"><th scope=\"row\"><a href=\"/en/solutions/commerce/payouts/\">NX Payouts</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-no\"></span></td><td data-i=\"4\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"5\"><span class=\"cm-no\"></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-no\"></span></td><td data-i=\"9\"><span class=\"cm-no\"></span></td></tr><tr style=\"--ac:#C2255C\"><th scope=\"row\"><a href=\"/en/solutions/commerce/affiliate/\">NX Affiliate</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"5\"><span class=\"cm-no\"></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"9\"><span class=\"cm-no\"></span></td></tr><tr style=\"--ac:#B8860B\"><th scope=\"row\"><a href=\"/en/solutions/commerce/franchise/\">NX Franchise</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"5\"><span class=\"cm-no\"></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-no\"></span></td><td data-i=\"9\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td></tr><tr style=\"--ac:#1864AB\"><th scope=\"row\"><a href=\"/en/solutions/commerce/logistics-pay/\">NX Logistics Pay</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-no\"></span></td><td data-i=\"5\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"9\"><span class=\"cm-no\"></span></td></tr><tr style=\"--ac:#7048E8\"><th scope=\"row\"><a href=\"/en/solutions/commerce/experts/\">NX Experts</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-no\"></span></td><td data-i=\"5\"><span class=\"cm-no\"></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"9\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td></tr></tbody></table></div><div class=\"cm-mx-d\" id=\"cm-mx-d\" aria-live=\"polite\"><p data-i=\"0\" class=on><b>Merchant onboarding and verification (eKYC / KYB)</b>Instead of sending each seller off to open an account with the payment gateway and come back, your platform runs the whole onboarding journey: document upload, verification status tracking, and approval rules you can customise.</p><p data-i=\"1\"><b>Sub-merchant accounts</b>Every seller becomes an independent sub-account under your platform instead of pooling everyone into one account, with payment methods, fees and settlements managed per merchant.</p><p data-i=\"2\"><b>Split payments</b>A single transaction is divided automatically across several beneficiaries, each with a defined amount, without the platform first receiving the whole sum and then starting manual transfers.</p><p data-i=\"3\"><b>Platform commission</b>Your platform takes its commission out of the same transaction at the moment of payment. This is your commercial revenue, separate from payment processing fees.</p><p data-i=\"4\"><b>Flexible fees and revenue sharing</b>Different pricing plans by merchant, package or sector: basic, professional and enterprise at a negotiated rate.</p><p data-i=\"5\"><b>Authorization and capture</b>Hold the amount on the customer’s card without capturing it, then capture once the service is complete, or release the hold if the order is cancelled.</p><p data-i=\"6\"><b>Payouts</b>Send earnings on demand or on a schedule to local bank accounts. Some transfers arrive instantly or near-instantly depending on the bank, the amount and the transfer channel.</p><p data-i=\"7\"><b>Balances and settlements</b>A clear financial picture for every seller: sales, pending, fees, refunds, commission, net earnings and settlements, with downloadable reports.</p><p data-i=\"8\"><b>Full and partial refunds</b>Return the full amount, or only the part that relates to a cancelled portion of the service, while the remainder stays owed to the people entitled to it.</p><p data-i=\"9\"><b>Recurring subscriptions (tokenization)</b>Store the payment method securely, then charge monthly or annually on its own without re-entering the card every time.</p></div></div></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "Smart Commerce questions",
+   "html": "<section class=\"cm-sec cm-faq\" id=\"faq\"><div class=\"wrap cm-faq-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">FAQ</span><h2>Smart Commerce questions</h2></div><div class=\"cm-qs rv\"><details class=\"cm-q\"><summary>How is this different from a payment gateway?<i aria-hidden=\"true\"></i></summary><p>A gateway only takes the money. These solutions decide what happens after it is taken: who gets how much, when the money is released, and how it splits between the parties in a deal, which is what a multi-party marketplace needs and a gateway alone does not provide.</p></details><details class=\"cm-q\"><summary>Are the solutions ready-made or built from scratch?<i aria-hidden=\"true\"></i></summary><p>Both. Some are set up from a ready platform and templates, so the work is configuration; others are built around your requirements when those requirements go beyond what the settings allow. Which one suits you is decided after we review your requirements.</p></details><details class=\"cm-q\"><summary>Does the platform carry our brand?<i aria-hidden=\"true\"></i></summary><p>Yes. The interfaces use your identity on your own domain, and your customers deal with your company rather than with NX.</p></details><details class=\"cm-q\"><summary>How do we find out the cost and the launch date?<i aria-hidden=\"true\"></i></summary><p>After your requirements are reviewed. Scope, integrations and the launch date are all settled in that review, and we do not quote a figure or a timeline before it. Payments run through a payment provider licensed by the Saudi Central Bank.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "Which solution fits your platform?",
+   "html": "<section class=\"x-sec tight x-contact cm-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>Which solution fits your platform?</h2><p>Book a demo and we will map out the money-distribution model for your platform with you.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Free demo</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/commerce-v3.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/commerce-v3.css?v=1"
+ ]
+}

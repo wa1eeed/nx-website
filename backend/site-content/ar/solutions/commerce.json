@@ -1,0 +1,199 @@
+{
+ "head": {
+  "title": "بنية التجارة والمدفوعات للمنصات السعودية | NX Solutions",
+  "description": "عشرة حلول تجارة ومدفوعات جاهزة تحت علامتك: أسواق متعددة البائعين، مدفوعات مدمجة، حجوزات، مستحقات، امتياز تجاري، لوجستيات وتسويق بالعمولة.",
+  "keywords": "نظام البيع الذكي، بنية مدفوعات للمنصات، تقسيم المدفوعات، سوق متعدد البائعين، حسابات فرعية للتجار، تحويل المستحقات، مدفوعات المنصات في السعودية",
+  "og_title": "بنية التجارة والمدفوعات للمنصات السعودية | NX Solutions",
+  "og_description": "عشرة حلول تجارة ومدفوعات جاهزة تحت علامتك: أسواق متعددة البائعين، مدفوعات مدمجة، حجوزات، مستحقات، امتياز تجاري، لوجستيات وتسويق بالعمولة.",
+  "og_image": "https://nx.sa/assets/images/og/ar-commerce.jpg",
+  "twitter_description": "عشرة حلول تجارة ومدفوعات جاهزة تحت علامتك: أسواق متعددة البائعين، مدفوعات مدمجة، حجوزات، مستحقات، امتياز تجاري، لوجستيات وتسويق بالعمولة.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "عشرة حلول فوق البنية نفسها",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "NX Marketplace Engine",
+      "url": "https://nx.sa/ar/solutions/commerce/marketplace/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "NX Market Builder",
+      "url": "https://nx.sa/ar/solutions/commerce/market-builder/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "NX Pay for SaaS",
+      "url": "https://nx.sa/ar/solutions/commerce/pay-for-saas/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "NX Services",
+      "url": "https://nx.sa/ar/solutions/commerce/services/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 5,
+      "name": "NX Booking",
+      "url": "https://nx.sa/ar/solutions/commerce/booking/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 6,
+      "name": "NX Payouts",
+      "url": "https://nx.sa/ar/solutions/commerce/payouts/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 7,
+      "name": "NX Affiliate",
+      "url": "https://nx.sa/ar/solutions/commerce/affiliate/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 8,
+      "name": "NX Franchise",
+      "url": "https://nx.sa/ar/solutions/commerce/franchise/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 9,
+      "name": "NX Logistics Pay",
+      "url": "https://nx.sa/ar/solutions/commerce/logistics-pay/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 10,
+      "name": "NX Experts",
+      "url": "https://nx.sa/ar/solutions/commerce/experts/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "الحلول",
+      "item": "https://nx.sa/ar/solutions/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "نظام البيع الذكي",
+      "item": "https://nx.sa/ar/solutions/commerce/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "ما هي حلول التجارة الذكية من NX؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "هي حزمة بنى جاهزة للمدفوعات والأسواق الرقمية، كل واحدة مبنية لنموذج عمل محدّد: سوق متعدد البائعين، أو مدفوعات داخل منتجك، أو حجوزات، أو تحويل مستحقات، أو عمولات تسويق. تختار البنية التي تناسب نشاطك ونجهّزها باسمك."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "ما الفرق بينها وبين بوابة دفع عادية؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "بوابة الدفع تقبض المبلغ فقط. هذه الحلول تقرّر بعد القبض: من يأخذ كم، ومتى يُفرج عن المال، وكيف يُقسَّم بين أطراف الصفقة، وهو ما يحتاجه السوق متعدد الأطراف ولا تقدّمه البوابة وحدها."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل الحلول جاهزة أم تُبنى من الصفر؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "الاثنان معًا. بعضها يُجهَّز من منصة وقوالب جاهزة فيكون التنفيذ تهيئة وإعدادًا، وبعضها يُبنى حول متطلباتك حين تتجاوز متطلباتك الإعدادات الجاهزة. نحدّد أيّهما يناسبك بعد مراجعة متطلباتك."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل المنصّة تحمل علامتنا التجارية؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. الواجهات بهويتك وعلى نطاقك، ويتعامل عملاؤك مع اسم شركتك لا مع اسم NX."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "كيف نعرف التكلفة ومدّة الإطلاق؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "بعد مراجعة متطلباتك. نطاق التجهيز وما يُربَط وموعد الإطلاق كلها تُحسم في مرحلة المراجعة، ولا نعطي رقمًا أو مدّة قبلها. والمدفوعات تُنفَّذ عبر مزوّد مدفوعات مرخّص من البنك المركزي السعودي."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sol hv2 cm3 cm-hub",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "cm-hero",
+   "label": "بنية واحدة للتجارة والمدفوعات، وعشرة حلول جاهزة فوقها",
+   "html": "<header class=\"cm-hero cm-h-dark cm-hub-hero\"><span class=\"cm-bg\" aria-hidden=\"true\"></span><div class=\"wrap cm-hero-in\"><div class=\"cm-hero-t\"><nav class=\"cm-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/solutions/\">الحلول</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">نظام البيع الذكي</span></nav><div class=\"cm-tags\"><span class=\"cm-kick\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>NX Commerce</span><span class=\"cm-eb\">نظام البيع الذكي</span></div><h1>بنية واحدة للتجارة والمدفوعات، <span class=\"x-grad\">وعشرة حلول جاهزة فوقها</span></h1><p class=\"cm-lede\">كل منصة تجمع أكثر من طرف تحتاج الشيء نفسه: تسجيل تجار والتحقق منهم، حساب فرعي لكل طرف، تقسيم المبلغ لحظة الدفع، عمولة للمنصة، رصيد واضح، وتحويل مستحقات. نبني هذه البنية مرة واحدة، وتُطلق فوقها الحل الذي يناسب نشاطك.</p>\n    <div class=\"cm-cta\"><a href=\"#start\" class=\"cm-btn cm-btn-p\">احجز عرضاً توضيحياً<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#solutions\" class=\"cm-btn cm-btn-g\">استعرض الحلول العشرة</a></div><p class=\"cm-fine\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg>المدفوعات تُنفَّذ عبر مزوّد مدفوعات مرخّص من البنك المركزي السعودي</p></div><div class=\"cm-vis\" aria-hidden=\"true\"><div class=\"cm-v cm-v-split\"><div class=\"cm-sp-src\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg></span><b>عملية دفع واحدة</b><em>تُقسم لحظة الدفع</em></div><svg class=\"cm-sp-lines\" viewBox=\"0 0 400 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M200 0 C200 60 50 50 50 120\"/><path d=\"M200 0 C200 60 150 60 150 120\"/><path d=\"M200 0 C200 60 250 60 250 120\"/><path d=\"M200 0 C200 60 350 50 350 120\"/></svg>\n   <div class=\"cm-sp-to\"><span class=\"cm-sp-n\" style=\"--d:0.0s\"><i class=\"cm-c0\"></i>البائع</span><span class=\"cm-sp-n\" style=\"--d:0.25s\"><i class=\"cm-c1\"></i>عمولة المنصة</span><span class=\"cm-sp-n\" style=\"--d:0.5s\"><i class=\"cm-c2\"></i>الشريك</span><span class=\"cm-sp-n\" style=\"--d:0.75s\"><i class=\"cm-c3\"></i>تحويل المستحقات</span></div></div></div></div></header>"
+  },
+  {
+   "id": "cm-sec",
+   "label": "ما هي حلول التجارة الذكية من NX؟",
+   "html": "<section class=\"cm-sec cm-ans-s\"><div class=\"wrap\"><div class=\"cm-ans rv\"><span class=\"cm-k\">الإجابة المختصرة</span><h2>ما هي حلول التجارة الذكية من NX؟</h2><p>هي حزمة بنى جاهزة للمدفوعات والأسواق الرقمية، كل واحدة مبنية لنموذج عمل محدّد: سوق متعدد البائعين، أو مدفوعات داخل منتجك، أو حجوزات، أو تحويل مستحقات، أو عمولات تسويق. تختار البنية التي تناسب نشاطك ونجهّزها باسمك.</p></div></div></section>"
+  },
+  {
+   "id": "solutions",
+   "label": "عشرة حلول فوق البنية نفسها",
+   "html": "<section class=\"cm-sec cm-sols\" id=\"solutions\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">الحلول</span><h2>عشرة حلول فوق البنية نفسها</h2></div><div class=\"cm-tiles\"><a class=\"cm-tile rv\" href=\"/ar/solutions/commerce/marketplace/\" style=\"--ac:#2C74B3\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6\"/></svg></span><span class=\"cm-tile-k\">NX Marketplace Engine</span><b>سوق متعدد البائعين، مصمم لطريقة عمل شركتك</b><span class=\"cm-tile-go\">استعرض الحل<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/ar/solutions/commerce/market-builder/\" style=\"--ac:#087F5B\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg></span><span class=\"cm-tile-k\">NX Market Builder</span><b>سوق متعدد البائعين تحت علامتك، نجهزه لك بحل تقني جاهز</b><span class=\"cm-tile-go\">استعرض الحل<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/ar/solutions/commerce/pay-for-saas/\" style=\"--ac:#5F3DC4\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14\"/></svg></span><span class=\"cm-tile-k\">NX Pay for SaaS</span><b>أضف المدفوعات داخل منتجك، واربح من كل عملية</b><span class=\"cm-tile-go\">استعرض الحل<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/ar/solutions/commerce/services/\" style=\"--ac:#E8590C\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z\"/></svg></span><span class=\"cm-tile-k\">NX Services</span><b>منصة خدمات يدفع فيها العميل بثقة، ويُحصَّل المبلغ بعد إنجاز الخدمة</b><span class=\"cm-tile-go\">استعرض الحل<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/ar/solutions/commerce/booking/\" style=\"--ac:#0B7285\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg></span><span class=\"cm-tile-k\">NX Booking</span><b>بنية حجوزات جاهزة، بسياسات إلغاء تُطبق تلقائيًا</b><span class=\"cm-tile-go\">استعرض الحل<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/ar/solutions/commerce/payouts/\" style=\"--ac:#2B8A3E\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 3 10 14M21 3l-7 18-4-7-7-4z\"/></svg></span><span class=\"cm-tile-k\">NX Payouts</span><b>مستحقات المناديب في حساباتهم، بضغطة زر</b><span class=\"cm-tile-go\">استعرض الحل<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/ar/solutions/commerce/affiliate/\" style=\"--ac:#C2255C\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg></span><span class=\"cm-tile-k\">NX Affiliate</span><b>المتجر والمسوّق والمنصة، كل طرف يستلم حصته لحظة البيع</b><span class=\"cm-tile-go\">استعرض الحل<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/ar/solutions/commerce/franchise/\" style=\"--ac:#B8860B\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6\"/></svg></span><span class=\"cm-tile-k\">NX Franchise</span><b>كل فروع علامتك تحت مظلة دفع واحدة، ورسوم الامتياز تصل تلقائيًا</b><span class=\"cm-tile-go\">استعرض الحل<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/ar/solutions/commerce/logistics-pay/\" style=\"--ac:#1864AB\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg></span><span class=\"cm-tile-k\">NX Logistics Pay</span><b>قيمة الشحنة تتوزع على كل الأطراف، فور إثبات التسليم</b><span class=\"cm-tile-go\">استعرض الحل<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-tile rv\" href=\"/ar/solutions/commerce/experts/\" style=\"--ac:#7048E8\"><span class=\"cm-tile-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg></span><span class=\"cm-tile-k\">NX Experts</span><b>منصة للخبراء والمبدعين، تجمع دخل الاشتراك ودخل العمليات</b><span class=\"cm-tile-go\">استعرض الحل<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a></div></div></section>"
+  },
+  {
+   "id": "cm-sec-x",
+   "label": "سوق جاهز، أم سوق مبني حول متطلباتك؟",
+   "html": "<section class=\"cm-sec cm-two\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">طريقتان للبدء</span><h2>سوق جاهز، أم سوق مبني حول متطلباتك؟</h2></div><div class=\"cm-two-g\"><a class=\"cm-two-c rv\" href=\"/ar/solutions/commerce/market-builder/\" style=\"--ac:#087F5B\"><span class=\"cm-tile-k\">NX Market Builder</span><h3>جاهز ونهيئه لك</h3><p>نهيئه من منصة وقوالب جاهزة: واجهة بهويتك، ونطاق خاص، وإدارة للبائعين والعمولات والأرصدة. الإطلاق هنا تهيئة وإعداد.</p><span class=\"cm-tile-go\">استعرض الحل<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"cm-two-c rv\" href=\"/ar/solutions/commerce/marketplace/\" style=\"--ac:#2C74B3\"><span class=\"cm-tile-k\">NX Marketplace Engine</span><h3>نبنيه حول متطلباتك</h3><p>حين لا يسعك قالب جاهز: اعتمادات متعددة للبائعين، أو صلاحيات مختلفة لكل دور، أو ربط بمخزون قائم. نرسم الرحلة معك ونبني الواجهات تحت علامتك.</p><span class=\"cm-tile-go\">استعرض الحل<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a></div></div></section>"
+  },
+  {
+   "id": "caps",
+   "label": "القدرات المشتركة، وأين يستخدمها كل حل",
+   "html": "<section class=\"cm-sec cm-mx-s\" id=\"caps\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">القدرات</span><h2>القدرات المشتركة، وأين يستخدمها كل حل</h2><p>البنية واحدة، وكل حل يرتب القدرات حسب نموذج عمله. مرّر على أي قدرة لترى شرحها.</p></div><div class=\"cm-mx rv\" data-cm-matrix><div class=\"cm-mx-scroll\"><table><thead><tr><th scope=\"col\">الحل</th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"0\" aria-describedby=\"cm-mx-d\">تسجيل التجار والتحقق (eKYC / KYB)</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"1\" aria-describedby=\"cm-mx-d\">حسابات فرعية للتجار (Sub-Merchants)</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"2\" aria-describedby=\"cm-mx-d\">تقسيم المدفوعات (Split Payments)</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"3\" aria-describedby=\"cm-mx-d\">عمولة المنصة (Platform Commission)</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"4\" aria-describedby=\"cm-mx-d\">رسوم مرنة وتقاسم الإيرادات</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"5\" aria-describedby=\"cm-mx-d\">الحجز ثم التحصيل (Authorization & Capture)</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"6\" aria-describedby=\"cm-mx-d\">تحويل المستحقات (Payouts)</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"7\" aria-describedby=\"cm-mx-d\">الأرصدة والتسويات</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"8\" aria-describedby=\"cm-mx-d\">الاسترداد الكامل والجزئي</button></th><th scope=\"col\"><button type=\"button\" class=\"cm-mx-cap\" data-i=\"9\" aria-describedby=\"cm-mx-d\">الاشتراكات المتكررة (Tokenization)</button></th></tr></thead><tbody><tr style=\"--ac:#5F3DC4\"><th scope=\"row\"><a href=\"/ar/solutions/commerce/pay-for-saas/\">NX Pay for SaaS</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"5\"><span class=\"cm-no\"></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-no\"></span></td><td data-i=\"9\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td></tr><tr style=\"--ac:#E8590C\"><th scope=\"row\"><a href=\"/ar/solutions/commerce/services/\">NX Services</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-no\"></span></td><td data-i=\"5\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"9\"><span class=\"cm-no\"></span></td></tr><tr style=\"--ac:#0B7285\"><th scope=\"row\"><a href=\"/ar/solutions/commerce/booking/\">NX Booking</a></th><td data-i=\"0\"><span class=\"cm-no\"></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"5\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-no\"></span></td><td data-i=\"8\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"9\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td></tr><tr style=\"--ac:#2B8A3E\"><th scope=\"row\"><a href=\"/ar/solutions/commerce/payouts/\">NX Payouts</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-no\"></span></td><td data-i=\"4\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"5\"><span class=\"cm-no\"></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-no\"></span></td><td data-i=\"9\"><span class=\"cm-no\"></span></td></tr><tr style=\"--ac:#C2255C\"><th scope=\"row\"><a href=\"/ar/solutions/commerce/affiliate/\">NX Affiliate</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"5\"><span class=\"cm-no\"></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"9\"><span class=\"cm-no\"></span></td></tr><tr style=\"--ac:#B8860B\"><th scope=\"row\"><a href=\"/ar/solutions/commerce/franchise/\">NX Franchise</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"5\"><span class=\"cm-no\"></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-no\"></span></td><td data-i=\"9\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td></tr><tr style=\"--ac:#1864AB\"><th scope=\"row\"><a href=\"/ar/solutions/commerce/logistics-pay/\">NX Logistics Pay</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-no\"></span></td><td data-i=\"5\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"9\"><span class=\"cm-no\"></span></td></tr><tr style=\"--ac:#7048E8\"><th scope=\"row\"><a href=\"/ar/solutions/commerce/experts/\">NX Experts</a></th><td data-i=\"0\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"1\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"2\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"3\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"4\"><span class=\"cm-no\"></span></td><td data-i=\"5\"><span class=\"cm-no\"></span></td><td data-i=\"6\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"7\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"8\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td><td data-i=\"9\"><span class=\"cm-yes\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg></span></td></tr></tbody></table></div><div class=\"cm-mx-d\" id=\"cm-mx-d\" aria-live=\"polite\"><p data-i=\"0\" class=on><b>تسجيل التجار والتحقق (eKYC / KYB)</b>بدل أن تطلب من البائع فتح حساب لدى بوابة الدفع ثم العودة، تدير منصتك رحلة التسجيل كاملة: رفع المستندات، تتبّع حالة التحقق، وقواعد موافقة قابلة للتخصيص.</p><p data-i=\"1\"><b>حسابات فرعية للتجار (Sub-Merchants)</b>كل بائع يصبح حسابًا فرعيًا مستقلًا تحت منصتك بدل خلط الجميع في حساب واحد، مع إدارة طرق الدفع والرسوم والتسويات لكل تاجر.</p><p data-i=\"2\"><b>تقسيم المدفوعات (Split Payments)</b>عملية واحدة تُوزَّع تلقائيًا على عدة مستفيدين بمبلغ محدد لكل طرف، دون أن تستلم المنصة المبلغ كاملًا ثم تبدأ حوالات يدوية.</p><p data-i=\"3\"><b>عمولة المنصة (Platform Commission)</b>تقتطع منصتك عمولتها من نفس العملية لحظة الدفع، وهي عمولة نشاطك التجاري، مستقلة عن رسوم معالجة الدفع.</p><p data-i=\"4\"><b>رسوم مرنة وتقاسم الإيرادات</b>خطط تسعير مختلفة حسب التاجر أو الباقة أو القطاع: أساسية، احترافية، ومؤسسية بسعر متفاوض عليه.</p><p data-i=\"5\"><b>الحجز ثم التحصيل (Authorization & Capture)</b>يُحجز المبلغ على بطاقة العميل دون تحصيله، ثم تقرر المنصة التحصيل بعد اكتمال الخدمة، أو إلغاء الحجز إذا أُلغي الطلب.</p><p data-i=\"6\"><b>تحويل المستحقات (Payouts)</b>إرسال المستحقات عند الطلب أو بجدول زمني إلى الحسابات البنكية المحلية، بعض التحويلات تصل فوريًا أو شبه فوري حسب البنك والمبلغ وقناة التحويل.</p><p data-i=\"7\"><b>الأرصدة والتسويات</b>تجربة مالية واضحة لكل بائع: المبيعات، المعلّق، الرسوم، المستردات، العمولة، صافي الأرباح والتسويات، مع تقارير قابلة للتنزيل.</p><p data-i=\"8\"><b>الاسترداد الكامل والجزئي</b>إرجاع المبلغ كاملًا أو جزء منه فقط عند إلغاء جزء من الخدمة، مع بقاء باقي المبلغ مستحقًا لأصحابه.</p><p data-i=\"9\"><b>الاشتراكات المتكررة (Tokenization)</b>حفظ وسيلة الدفع بشكل آمن، ثم التحصيل الشهري أو السنوي تلقائيًا دون إدخال البطاقة في كل مرة.</p></div></div></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة عن نظام البيع الذكي",
+   "html": "<section class=\"cm-sec cm-faq\" id=\"faq\"><div class=\"wrap cm-faq-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">أسئلة شائعة</span><h2>أسئلة عن نظام البيع الذكي</h2></div><div class=\"cm-qs rv\"><details class=\"cm-q\"><summary>ما الفرق بينها وبين بوابة دفع عادية؟<i aria-hidden=\"true\"></i></summary><p>بوابة الدفع تقبض المبلغ فقط. هذه الحلول تقرّر بعد القبض: من يأخذ كم، ومتى يُفرج عن المال، وكيف يُقسَّم بين أطراف الصفقة، وهو ما يحتاجه السوق متعدد الأطراف ولا تقدّمه البوابة وحدها.</p></details><details class=\"cm-q\"><summary>هل الحلول جاهزة أم تُبنى من الصفر؟<i aria-hidden=\"true\"></i></summary><p>الاثنان معًا. بعضها يُجهَّز من منصة وقوالب جاهزة فيكون التنفيذ تهيئة وإعدادًا، وبعضها يُبنى حول متطلباتك حين تتجاوز متطلباتك الإعدادات الجاهزة. نحدّد أيّهما يناسبك بعد مراجعة متطلباتك.</p></details><details class=\"cm-q\"><summary>هل المنصّة تحمل علامتنا التجارية؟<i aria-hidden=\"true\"></i></summary><p>نعم. الواجهات بهويتك وعلى نطاقك، ويتعامل عملاؤك مع اسم شركتك لا مع اسم NX.</p></details><details class=\"cm-q\"><summary>كيف نعرف التكلفة ومدّة الإطلاق؟<i aria-hidden=\"true\"></i></summary><p>بعد مراجعة متطلباتك. نطاق التجهيز وما يُربَط وموعد الإطلاق كلها تُحسم في مرحلة المراجعة، ولا نعطي رقمًا أو مدّة قبلها. والمدفوعات تُنفَّذ عبر مزوّد مدفوعات مرخّص من البنك المركزي السعودي.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "أي حل يناسب منصتك؟",
+   "html": "<section class=\"x-sec tight x-contact cm-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>أي حل يناسب منصتك؟</h2><p>احجز عرضًا توضيحيًا ونرسم معك نموذج توزيع الأموال لمنصتك.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>عرض توضيحي مجاني</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادة خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/commerce-v3.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/commerce-v3.css?v=1"
+ ]
+}
