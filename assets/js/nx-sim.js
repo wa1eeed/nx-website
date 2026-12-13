@@ -8,6 +8,7 @@
      (data-cls, data-gap, data-seq="selector"). [data-filter=".items"] with [data-f].
    [data-toggle] button toggles class .open on its closest [data-tg].
    [data-inview] gets .in when visible. [data-log] JSON lines streamed in.
+   [data-quote="base"] range inputs (data-k per unit away from the default) update [data-q].
    .sim-stick sticky CTA shown after [data-hero], hidden at #start.
    Everything starts when visible; reduced motion shows the final state. */
 (function () {
@@ -123,6 +124,17 @@
       for (var n = 0; n < Math.min(5, ev.length); n++) line();
       if (!RM) setInterval(line, +(log.getAttribute('data-ms') || 1500));
     });
+  });
+
+  document.querySelectorAll('[data-quote]').forEach(function (box) {
+    var base = +box.getAttribute('data-quote'), out = box.querySelector('[data-q]'), ins = box.querySelectorAll('input[type=range]');
+    function upd() {
+      var p = base;
+      ins.forEach(function (i) { p *= 1 + (+i.getAttribute('data-k') || 0) * (i.value - i.defaultValue); var o = i.parentNode.querySelector('output'); if (o) o.textContent = i.value; });
+      if (out) out.textContent = fmt(Math.max(0, p));
+    }
+    ins.forEach(function (i) { i.addEventListener('input', upd); });
+    upd();
   });
 
   var st = document.querySelector('.sim-stick'), hero = document.querySelector('[data-hero]'), form = document.getElementById('start');
