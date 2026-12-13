@@ -13,6 +13,8 @@ are named here.
 
 ### Changed
 
+- NX Affiliate page v4 (`/ar|en/solutions/commerce/affiliate/`): its own creator-dashboard design (`solution-affiliate.css`, body `p-sol hv2 af`): a marketer dashboard with click bars and a referral link, a sale travelling from the link to a three-way split, an attribution trail, a split donut by volume, the story as day tabs, three party cards and a two-column capabilities list. NX brand colours (6.44), plain headings (6.45).
+
 - NX Payouts page v4 (`/ar|en/solutions/commerce/payouts/`): its own driver-wallet design (`solution-payouts.css`, body `p-sol hv2 py`): a wallet phone with a live order feed and a withdrawal that moves from requested to sent, a payout-channel simulator (same bank, another bank via Sarie, scheduled run), the story as a day timeline with a balance meter, a company payout console filtered by city, before and after, and split bars by volume. NX brand colours (6.44), plain headings (6.45).
 
 - NX Booking page v4 (`/ar|en/solutions/commerce/booking/`): its own reservation-calendar design (`solution-booking.css`, body `p-sol hv2 bz`): calendar hero with a held, confirmed, captured booking ticket, a cancellation policy simulator, a week-calendar story, a 1/100/1000 bookings ledger and numbered capability tiles. NX brand colours (owner 6.44), plain headings (owner 6.45). Prepared drafts in `backend/site-content/<lang>/solutions/commerce/booking.json`.

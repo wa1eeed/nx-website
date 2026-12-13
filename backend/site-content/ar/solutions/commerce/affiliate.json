@@ -3,7 +3,7 @@
   "title": "منصة تسويق بالعمولة بتوزيع أرباح لحظي | NX Solutions",
   "description": "بنية تجارة بالعمولة للسوق السعودي: روابط تتبّع للمسوّقين، تتبّع مصدر كل عملية، وتوزيع الأموال بين المتجر والمسوّق والمنصة لحظة البيع.",
   "keywords": "منصة تسويق بالعمولة، نظام أفلييت، توزيع العمولات تلقائياً، روابط تسويق، تتبع المبيعات، التسويق بالعمولة في السعودية",
-  "og_title": "منصة تسويق بالعمولة بتوزيع أرباح لحظي",
+  "og_title": "منصة تسويق بالعمولة بتوزيع أرباح لحظي | NX Solutions",
   "og_description": "بنية تجارة بالعمولة للسوق السعودي: روابط تتبّع للمسوّقين، تتبّع مصدر كل عملية، وتوزيع الأموال بين المتجر والمسوّق والمنصة لحظة البيع.",
   "og_image": "https://nx.sa/assets/images/og/ar-affiliate.jpg",
   "twitter_title": "منصة تسويق بالعمولة بتوزيع أرباح لحظي | NX Solutions",
@@ -13,17 +13,19 @@
     "@context": "https://schema.org",
     "@type": "Service",
     "name": "NX Affiliate",
+    "serviceType": "منصة تسويق بالعمولة بتوزيع أرباح لحظي",
     "description": "بنية تجارة بالعمولة للسوق السعودي: روابط تتبّع للمسوّقين، تتبّع مصدر كل عملية، وتوزيع الأموال بين المتجر والمسوّق والمنصة لحظة البيع.",
-    "url": "https://nx.sa/ar/solutions/commerce/affiliate/",
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/"
+    },
     "areaServed": {
      "@type": "Country",
      "name": "Saudi Arabia"
     },
-    "provider": {
-     "@type": "Organization",
-     "name": "NX Solutions",
-     "url": "https://nx.sa/ar/"
-    }
+    "url": "https://nx.sa/ar/solutions/commerce/affiliate/",
+    "inLanguage": "ar"
    },
    {
     "@context": "https://schema.org",
@@ -44,7 +46,7 @@
      {
       "@type": "ListItem",
       "position": 3,
-      "name": "نظام البيع الذكي",
+      "name": "التجارة الذكية",
       "item": "https://nx.sa/ar/solutions/commerce/"
      },
      {
@@ -59,14 +61,6 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-     {
-      "@type": "Question",
-      "name": "كيف يعمل NX Affiliate؟",
-      "acceptedAnswer": {
-       "@type": "Answer",
-       "text": "تضيف المتاجر منتجاتها، ويروج المسوقون بروابطهم، ويتتبع النظام مصدر كل عملية بيع. وعند الدفع تُوزع الأموال تلقائياً بين المتجر والمسوق والمنصة، دون حسابات يدوية نهاية الشهر."
-      }
-     },
      {
       "@type": "Question",
       "name": "كيف يُحتسب حقّ المسوّق؟",
@@ -111,63 +105,77 @@
    }
   ]
  },
- "body_class": "p-sol hv2 cm3 cm-affiliate",
+ "body_class": "p-sol hv2 af",
  "nav_active": null,
  "blocks": [
   {
-   "id": "cm-hero",
+   "id": "af-hero",
    "label": "المتجر والمسوّق والمنصة، كل طرف يستلم حصته لحظة البيع",
-   "html": "<header class=\"cm-hero cm-h-light\"><span class=\"cm-bg\" aria-hidden=\"true\"></span><div class=\"wrap cm-hero-in\"><div class=\"cm-hero-t\"><nav class=\"cm-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/solutions/\">الحلول</a><span aria-hidden=\"true\">/</span><a href=\"/ar/solutions/commerce/\">نظام البيع الذكي</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">NX Affiliate</span></nav><div class=\"cm-tags\"><span class=\"cm-kick\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg>NX Affiliate</span><span class=\"cm-eb\">Saudi Affiliate Commerce Infrastructure</span></div><h1>المتجر والمسوّق والمنصة، كل <span class=\"x-grad\">طرف يستلم حصته لحظة البيع</span></h1><p class=\"cm-lede\">بنية تجارة بالعمولة للسوق السعودي: المتاجر تضيف منتجاتها، المسوّقون يروجون بروابطهم، النظام يتتبع مصدر كل عملية، وعند الدفع تُوزع الأموال تلقائيًا. لا حسابات في Excel نهاية الشهر.</p>\n   <div class=\"cm-cta\"><a href=\"#start\" class=\"cm-btn cm-btn-p\">احجز عرضاً توضيحياً<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#story\" class=\"cm-btn cm-btn-g\">شاهد كيف يعمل</a></div><p class=\"cm-fine\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg>المدفوعات تُنفذ عبر مزوّد مدفوعات مرخّص من البنك المركزي السعودي</p></div><div class=\"cm-vis\" aria-hidden=\"true\"><div class=\"cm-v cm-v-receipt\"><div class=\"cm-rc\"><div class=\"cm-rc-h\">لوحة المسوّقة</div><ul class=\"cm-rows cm-rows-dot\"><li><span>نقرات الرابط</span><b>3,180</b></li><li><span>عمليات بيع</span><b>42</b></li><li><span>آخر عمولة</span><b>100 ر.س</b></li><li><span>حالة الرابط</span><b>نشط</b></li></ul><div class=\"cm-rc-t\"><small>عمولات هذا الشهر</small><span class=\"cm-amt\"><b data-cm-n=\"4200\">4,200</b><em>ر.س</em></span></div><div class=\"cm-rc-btn\">مشاركة الرابط</div></div><div class=\"cm-toast\"><i></i>عمولة 100 ر.س وصلت</div></div></div></div></header>"
+   "html": "<header class=\"af-hero\" data-hero><div class=\"af-w af-hg\"><div class=\"af-hc\"><div class=\"af-crumb\"><a href=\"/ar/\">الرئيسية</a> / <a href=\"/ar/solutions/\">الحلول</a> / <a href=\"/ar/solutions/commerce/\">التجارة الذكية</a></div>\n<span class=\"af-k\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.8\"/><path d=\"M17 14.5c2.4.2 4 1.6 4.6 4.5\"/></svg>NX Affiliate</span><h1>المتجر والمسوّق والمنصة،<br><span>كل طرف يستلم حصته لحظة البيع</span></h1><p class=\"af-lead\">بنية تجارة بالعمولة للسوق السعودي: المتاجر تضيف منتجاتها، المسوّقون يروجون بروابطهم، النظام يتتبع مصدر كل عملية، وعند الدفع تُوزع الأموال تلقائيًا. لا حسابات في Excel نهاية الشهر.</p>\n<div class=\"af-cta\"><a class=\"af-btn p\" href=\"#start\">اطلب عرضاً توضيحياً<svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a class=\"af-btn o\" href=\"#split\">شاهد توزيع العمولة</a></div></div>\n<div class=\"af-vis\" data-inview><div class=\"af-db\"><div class=\"af-dt\"><b>لوحة المسوّقة</b><span>نشط</span></div>\n<div class=\"af-am\"><small>عمولات هذا الشهر</small><b><span data-count=\"4200\">٤٬٢٠٠</span> <em>ر.س</em></b></div>\n<div class=\"af-ch\"><div><i style=\"--h:34%;--d:0.0s\"></i><small>س</small></div><div><i style=\"--h:52%;--d:0.08s\"></i><small>ح</small></div><div><i style=\"--h:41%;--d:0.16s\"></i><small>ن</small></div><div><i style=\"--h:68%;--d:0.24s\"></i><small>ث</small></div><div><i style=\"--h:57%;--d:0.32s\"></i><small>ر</small></div><div><i style=\"--h:80%;--d:0.4s\"></i><small>خ</small></div><div><i style=\"--h:95%;--d:0.48s\"></i><small>ج</small></div></div>\n<div class=\"af-st\"><div><small>نقرات الرابط</small><b>3,180</b></div><div><small>عمليات بيع</small><b>42</b></div><div><small>آخر عمولة</small><b>100 ر.س</b></div></div>\n<div class=\"af-ln\"><code>your-store.sa/?ref=noura</code><button type=\"button\" tabindex=\"-1\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M22 2L11 13M22 2l-7 20-4-9-9-4z\"/></svg>مشاركة الرابط</button></div></div>\n<div class=\"af-jr\" data-cycle data-ms=\"1500,1500,1500,2600\"><div data-st><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M22 2L11 13M22 2l-7 20-4-9-9-4z\"/></svg><span>نورة تنشر رابطها</span></div><div data-st><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg><span>متابع يفتح الرابط</span></div><div data-st><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2.5\"/><path d=\"M2 10h20M6 15h4\"/></svg><span>يدفع ١٬٠٠٠ ر.س</span></div><div data-st><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v9h9a9 9 0 11-9-9z\"/><path d=\"M15 3.5A9 9 0 0120.5 9H15z\"/></svg><span>توزيع لحظي</span></div></div>\n<div class=\"af-toast\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>عمولة 100 ر.س وصلت</div></div></div></header>"
   },
   {
-   "id": "cm-sec",
+   "id": "about",
    "label": "كيف يعمل NX Affiliate؟",
-   "html": "<section class=\"cm-sec cm-ans-s\"><div class=\"wrap\"><div class=\"cm-ans rv\"><span class=\"cm-k\">الإجابة المختصرة</span><h2>كيف يعمل NX Affiliate؟</h2><p>تضيف المتاجر منتجاتها، ويروج المسوقون بروابطهم، ويتتبع النظام مصدر كل عملية بيع. وعند الدفع تُوزع الأموال تلقائياً بين المتجر والمسوق والمنصة، دون حسابات يدوية نهاية الشهر.</p></div></div></section>"
+   "html": "<section class=\"af-s af-ans\" id=\"about\"><div class=\"af-w af-ag\"><div><span class=\"af-k\">باختصار</span><h2 class=\"af-h\">كيف يعمل NX Affiliate؟</h2></div><p class=\"af-p\">تضيف المتاجر منتجاتها، ويروج المسوقون بروابطهم، ويتتبع النظام مصدر كل عملية بيع. وعند الدفع تُوزع الأموال تلقائياً بين المتجر والمسوق والمنصة، دون حسابات يدوية نهاية الشهر.</p></div></section>"
   },
   {
-   "id": "money",
-   "label": "كل ريال يعرف طريقه لحظة الدفع",
-   "html": "<section class=\"cm-sec cm-money\" id=\"money\"><div class=\"wrap cm-money-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">توزيع الأموال</span><h2>كل ريال يعرف طريقه لحظة الدفع</h2><p>النسب أمثلة توضيحية، ويحدد كل متجر عمولة منتجاته.</p></div><div class=\"rv\"><div class=\"cm-board cm-m-donut\" data-cm-money><div class=\"cm-scales\" role=\"group\"><button type=\"button\" class=\"cm-scale\" data-mult=\"1\" aria-pressed=\"true\">عملية واحدة</button><button type=\"button\" class=\"cm-scale\" data-mult=\"100\" aria-pressed=\"false\">100 عملية</button><button type=\"button\" class=\"cm-scale\" data-mult=\"1000\" aria-pressed=\"false\">1,000 عملية</button></div><div class=\"cm-donut\" style=\"--g:conic-gradient(var(--a1) 0% 85%, var(--a2) 85% 95%, #F59F00 95% 100%)\"><div><small>بيع عبر مسوّقة</small><b><span data-cm-base=\"1000\">1,000</span> <em>ر.س</em></b></div></div><ul class=\"cm-shares\"><li class=\"cm-sh cm-c0\" style=\"--p:85\"><span class=\"cm-sh-n\"><i></i>المتجر</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"850\">850</span> <em>ر.س</em></b><small>85%</small></li><li class=\"cm-sh cm-c1\" style=\"--p:10\"><span class=\"cm-sh-n\"><i></i>المسوّقة</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"100\">100</span> <em>ر.س</em></b><small>10%</small></li><li class=\"cm-sh cm-c2\" style=\"--p:5\"><span class=\"cm-sh-n\"><i></i>المنصة</span><span class=\"cm-sh-bar\"><i></i></span><b><span data-cm-base=\"50\">50</span> <em>ر.س</em></b><small>5%</small></li></ul></div></div></div></section>"
+   "id": "af-s",
+   "label": "كيف يعرف النظام من جاء بالعميل؟",
+   "html": "<section class=\"af-s af-tr\"><div class=\"af-w af-tg\"><div><span class=\"af-k\">تتبع المصدر</span><h2 class=\"af-h\">كيف يعرف النظام من جاء بالعميل؟</h2>\n<p class=\"af-p\">كل مسوّق له رابط خاص. عندما يشتري الزائر يربط النظام عملية البيع بصاحب الرابط تلقائياً، فلا خلاف على من يستحق العمولة.</p></div>\n<ol class=\"af-trl\" data-inview><li class=\"af-tl0\"></li><li style=\"--d:0.0s\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg><div><b>نقرة على الرابط</b><small>يُسجَّل كود نورة مع الزيارة</small></div></li><li style=\"--d:0.35s\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.7 12.4a2 2 0 002 1.6h8.6a2 2 0 002-1.6L22 7H6\"/></svg><div><b>إضافة إلى السلة</b><small>يبقى الكود مرتبطاً بالزائر</small></div></li><li style=\"--d:0.7s\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2.5\"/><path d=\"M2 10h20M6 15h4\"/></svg><div><b>الدفع</b><small>عملية بقيمة ١٬٠٠٠ ر.س</small></div></li><li style=\"--d:1.0499999999999998s\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg><div><b>نسب البيع لنورة</b><small>تُحسب عمولتها من العملية نفسها</small></div></li></ol></div></section>"
   },
   {
-   "id": "story",
+   "id": "split",
+   "label": "كيف تتوزع قيمة البيع؟",
+   "html": "<section class=\"af-s af-sp-s\" id=\"split\"><div class=\"af-w\"><div class=\"af-hd\"><span class=\"af-k\">توزيع الأموال</span><h2 class=\"af-h\">كيف تتوزع قيمة البيع؟</h2>\n<p class=\"af-p\">اختر عدد العمليات وشاهد نصيب كل طرف. التوزيع يتم لحظة الدفع، لا في نهاية الشهر.</p></div>\n<div class=\"af-sim\" data-tabs data-auto=\"4200\"><div class=\"af-dn\" data-inview style=\"--g:conic-gradient(var(--af-b) 0% 85.0%, var(--af-c) 85.0% 95.0%, var(--af-t) 95.0% 100.0%)\"><div><b>١٬٠٠٠</b><small>ر.س</small></div></div>\n<div><div class=\"af-tb\" role=\"tablist\"><button type=\"button\" data-tab>عملية واحدة</button><button type=\"button\" data-tab>100 عملية</button><button type=\"button\" data-tab>1,000 عملية</button></div><div class=\"af-sp\" data-pane><div class=\"af-tot\"><small>بيع عبر مسوّقة · عملية واحدة</small><b>١٬٠٠٠ ر.س</b></div><div class=\"af-pr seller\"><span>المتجر <em>٨٥٪</em></span><b>٨٥٠ ر.س</b></div><div class=\"af-pr third\"><span>المسوّقة <em>١٠٪</em></span><b>١٠٠ ر.س</b></div><div class=\"af-pr platform\"><span>المنصة <em>٥٪</em></span><b>٥٠ ر.س</b></div></div><div class=\"af-sp\" data-pane><div class=\"af-tot\"><small>بيع عبر مسوّقة · 100 عملية</small><b>١٠٠٬٠٠٠ ر.س</b></div><div class=\"af-pr seller\"><span>المتجر <em>٨٥٪</em></span><b>٨٥٬٠٠٠ ر.س</b></div><div class=\"af-pr third\"><span>المسوّقة <em>١٠٪</em></span><b>١٠٬٠٠٠ ر.س</b></div><div class=\"af-pr platform\"><span>المنصة <em>٥٪</em></span><b>٥٬٠٠٠ ر.س</b></div></div><div class=\"af-sp\" data-pane><div class=\"af-tot\"><small>بيع عبر مسوّقة · 1,000 عملية</small><b>١٬٠٠٠٬٠٠٠ ر.س</b></div><div class=\"af-pr seller\"><span>المتجر <em>٨٥٪</em></span><b>٨٥٠٬٠٠٠ ر.س</b></div><div class=\"af-pr third\"><span>المسوّقة <em>١٠٪</em></span><b>١٠٠٬٠٠٠ ر.س</b></div><div class=\"af-pr platform\"><span>المنصة <em>٥٪</em></span><b>٥٠٬٠٠٠ ر.س</b></div></div></div></div>\n<p class=\"af-note\">النسب أمثلة توضيحية، ويحدد كل متجر عمولة منتجاته.</p></div></section>"
+  },
+  {
+   "id": "af-s-x",
    "label": "قصة: نورة وساعة ذكية بألف ريال",
-   "html": "<section class=\"cm-sec cm-story cm-st-stack\" id=\"story\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">سيناريو من الواقع</span><h2>قصة: نورة وساعة ذكية بألف ريال</h2><p>نورة صانعة محتوى تقني، تنضم لمنصة تسويق بالعمولة وتروج لساعة ذكية من متجر إلكترونيات.</p></div><ol class=\"cm-stops rv\" data-cm-story><li class=\"cm-stop\"><span class=\"cm-stop-n\">01</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">الإثنين</span><b>KYC</b><span class=\"cm-stop-t\">انضمام نورة</span><p>تسجل نورة وتتحقق من هويتها لتصبح مستفيدة معتمدة.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">02</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">الثلاثاء</span><b>تتبع المصدر</b><span class=\"cm-stop-t\">رابط خاص</span><p>تحصل على رابط تتبع وتنشره في محتواها.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">03</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">الأربعاء</span><b>1,000 ر.س</b><span class=\"cm-stop-t\">عملية شراء</span><p>يشتري أحد المتابعين الساعة عبر رابطها.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">04</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">لحظة الدفع</span><b>850 / 100 / 50</b><span class=\"cm-stop-t\">توزيع ثلاثي</span><p>850 للمتجر، 100 لنورة، 50 للمنصة.</p></div></li><li class=\"cm-stop\"><span class=\"cm-stop-n\">05</span><div class=\"cm-stop-b\"><span class=\"cm-stop-h\">نهاية الأسبوع</span><b>للحساب البنكي</b><span class=\"cm-stop-t\">سحب العمولات</span><p>تسحب نورة عمولاتها دون انتظار نهاية الشهر.</p></div></li></ol></div></section>"
+   "html": "<section class=\"af-s af-story\"><div class=\"af-w\"><div class=\"af-hd\"><span class=\"af-k\">سيناريو من الواقع</span><h2 class=\"af-h\">قصة: نورة وساعة ذكية بألف ريال</h2><p class=\"af-p\">نورة صانعة محتوى تقني، تنضم لمنصة تسويق بالعمولة وتروج لساعة ذكية من متجر إلكترونيات.</p></div>\n<div class=\"af-wk\" data-tabs data-auto=\"3800\"><div class=\"af-wt\" role=\"tablist\"><button type=\"button\" data-tab><small>١</small>الإثنين</button><button type=\"button\" data-tab><small>٢</small>الثلاثاء</button><button type=\"button\" data-tab><small>٣</small>الأربعاء</button><button type=\"button\" data-tab><small>٤</small>لحظة الدفع</button><button type=\"button\" data-tab><small>٥</small>نهاية الأسبوع</button></div>\n<div class=\"af-wp\" data-pane><span>انضمام نورة</span><b>KYC</b><p>تسجل نورة وتتحقق من هويتها لتصبح مستفيدة معتمدة.</p></div><div class=\"af-wp\" data-pane><span>رابط خاص</span><b>تتبع المصدر</b><p>تحصل على رابط تتبع وتنشره في محتواها.</p></div><div class=\"af-wp\" data-pane><span>عملية شراء</span><b>1,000 ر.س</b><p>يشتري أحد المتابعين الساعة عبر رابطها.</p></div><div class=\"af-wp\" data-pane><span>توزيع ثلاثي</span><b>850 / 100 / 50</b><p>850 للمتجر، 100 لنورة، 50 للمنصة.</p></div><div class=\"af-wp\" data-pane><span>سحب العمولات</span><b>للحساب البنكي</b><p>تسحب نورة عمولاتها دون انتظار نهاية الشهر.</p></div></div></div></section>"
   },
   {
-   "id": "caps",
+   "id": "af-s-x-x",
+   "label": "ماذا يكسب كل طرف؟",
+   "html": "<section class=\"af-s af-pt\" style=\"padding-top:0\"><div class=\"af-w\"><div class=\"af-hd\"><span class=\"af-k\">ثلاثة أطراف</span><h2 class=\"af-h\">ماذا يكسب كل طرف؟</h2></div>\n<div class=\"af-pg\"><article class=\"p0\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6\"/></svg><b>المتجر</b><p>يبيع أكثر دون أن يدفع إلا على المبيعات الفعلية، ويستلم حصته لحظة الدفع.</p></article><article class=\"p1\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4-6 8-6s7 2 8 6\"/></svg><b>المسوّقة</b><p>رابط خاص، ولوحة تعرض النقرات والمبيعات والعمولات، وسحب دون انتظار نهاية الشهر.</p></article><article class=\"p2\"><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5\"/></svg><b>المنصة</b><p>عمولة من كل عملية، واشتراكات للمتاجر، وباقات مميزة للمسوّقين.</p></article></div></div></section>"
+  },
+  {
+   "id": "af-s-x-x-x",
    "label": "القدرات التي تشغّل هذا الحل",
-   "html": "<section class=\"cm-sec cm-caps cm-caps-list\" id=\"caps\"><div class=\"wrap\"><div class=\"cm-head rv\"><span class=\"cm-k\">القدرات</span><h2>القدرات التي تشغّل هذا الحل</h2></div><ol class=\"cm-list\"><li class=\"rv\"><span class=\"cm-li-n\">01</span><div><h3>تقسيم المدفوعات (Split Payments)</h3><p>عملية واحدة تُوزَّع تلقائيًا على عدة مستفيدين بمبلغ محدد لكل طرف، دون أن تستلم المنصة المبلغ كاملًا ثم تبدأ حوالات يدوية.</p></div></li><li class=\"rv\"><span class=\"cm-li-n\">02</span><div><h3>عمولة المنصة (Platform Commission)</h3><p>تقتطع منصتك عمولتها من نفس العملية لحظة الدفع، وهي عمولة نشاطك التجاري، مستقلة عن رسوم معالجة الدفع.</p></div></li><li class=\"rv\"><span class=\"cm-li-n\">03</span><div><h3>تسجيل التجار والتحقق (eKYC / KYB)</h3><p>بدل أن تطلب من البائع فتح حساب لدى بوابة الدفع ثم العودة، تدير منصتك رحلة التسجيل كاملة: رفع المستندات، تتبّع حالة التحقق، وقواعد موافقة قابلة للتخصيص.</p></div></li><li class=\"rv\"><span class=\"cm-li-n\">04</span><div><h3>حسابات فرعية للتجار (Sub-Merchants)</h3><p>كل بائع يصبح حسابًا فرعيًا مستقلًا تحت منصتك بدل خلط الجميع في حساب واحد، مع إدارة طرق الدفع والرسوم والتسويات لكل تاجر.</p></div></li><li class=\"rv\"><span class=\"cm-li-n\">05</span><div><h3>الأرصدة والتسويات</h3><p>تجربة مالية واضحة لكل بائع: المبيعات، المعلّق، الرسوم، المستردات، العمولة، صافي الأرباح والتسويات، مع تقارير قابلة للتنزيل.</p></div></li><li class=\"rv\"><span class=\"cm-li-n\">06</span><div><h3>تحويل المستحقات (Payouts)</h3><p>إرسال المستحقات عند الطلب أو بجدول زمني إلى الحسابات البنكية المحلية، بعض التحويلات تصل فوريًا أو شبه فوري حسب البنك والمبلغ وقناة التحويل.</p></div></li><li class=\"rv\"><span class=\"cm-li-n\">07</span><div><h3>الاسترداد الكامل والجزئي</h3><p>إرجاع المبلغ كاملًا أو جزء منه فقط عند إلغاء جزء من الخدمة، مع بقاء باقي المبلغ مستحقًا لأصحابه.</p></div></li><li class=\"rv\"><span class=\"cm-li-n\">08</span><div><h3>رسوم مرنة وتقاسم الإيرادات</h3><p>خطط تسعير مختلفة حسب التاجر أو الباقة أو القطاع: أساسية، احترافية، ومؤسسية بسعر متفاوض عليه.</p></div></li></ol></div></section>"
+   "html": "<section class=\"af-s af-caps\"><div class=\"af-w af-cg\"><div><span class=\"af-k\">القدرات</span><h2 class=\"af-h\">القدرات التي تشغّل هذا الحل</h2>\n<p class=\"af-p\">تعمل NX على بناء المنصة وربطها بمزود الدفع، وهذه القدرات هي ما يجعل التوزيع تلقائياً.</p></div>\n<div class=\"af-cl\"><div><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v9h9a9 9 0 11-9-9z\"/><path d=\"M15 3.5A9 9 0 0120.5 9H15z\"/></svg><span><b>تقسيم المدفوعات</b><small>عملية واحدة تُوزَّع تلقائيًا على عدة مستفيدين بمبلغ محدد لكل طرف، دون أن تستلم المنصة المبلغ كاملًا ثم تبدأ حوالات يدوية.</small></span></div><div><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5\"/></svg><span><b>عمولة المنصة</b><small>تقتطع منصتك عمولتها من نفس العملية لحظة الدفع، وهي عمولة نشاطك التجاري، مستقلة عن رسوم معالجة الدفع.</small></span></div><div><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"12\" r=\"2.5\"/><path d=\"M14 10h4M14 14h3\"/></svg><span><b>تسجيل التجار والتحقق</b><small>بدل أن تطلب من البائع فتح حساب لدى بوابة الدفع ثم العودة، تدير منصتك رحلة التسجيل كاملة: رفع المستندات، تتبّع حالة التحقق، وقواعد موافقة قابلة للتخصيص.</small></span></div><div><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.8\"/><path d=\"M17 14.5c2.4.2 4 1.6 4.6 4.5\"/></svg><span><b>حسابات فرعية للتجار</b><small>كل بائع يصبح حسابًا فرعيًا مستقلًا تحت منصتك بدل خلط الجميع في حساب واحد، مع إدارة طرق الدفع والرسوم والتسويات لكل تاجر.</small></span></div><div><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 3v18h18\"/><path d=\"M7 15l4-5 3 3 5-7\"/></svg><span><b>الأرصدة والتسويات</b><small>تجربة مالية واضحة لكل بائع: المبيعات، المعلّق، الرسوم، المستردات، العمولة، صافي الأرباح والتسويات، مع تقارير قابلة للتنزيل.</small></span></div><div><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M22 2L11 13M22 2l-7 20-4-9-9-4z\"/></svg><span><b>تحويل المستحقات</b><small>إرسال المستحقات عند الطلب أو بجدول زمني إلى الحسابات البنكية المحلية، بعض التحويلات تصل فوريًا أو شبه فوري حسب البنك والمبلغ وقناة التحويل.</small></span></div><div><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4\"/><path d=\"M21 13v2a3 3 0 01-3 3H3\"/></svg><span><b>الاسترداد الكامل والجزئي</b><small>إرجاع المبلغ كاملًا أو جزء منه فقط عند إلغاء جزء من الخدمة، مع بقاء باقي المبلغ مستحقًا لأصحابه.</small></span></div><div><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2.5\"/><path d=\"M2 10h20M6 15h4\"/></svg><span><b>رسوم مرنة وتقاسم الإيرادات</b><small>خطط تسعير مختلفة حسب التاجر أو الباقة أو القطاع: أساسية، احترافية، ومؤسسية بسعر متفاوض عليه.</small></span></div></div></div></section>"
   },
   {
-   "id": "cm-sec-x",
-   "label": "لمن هذا الحل؟",
-   "html": "<section class=\"cm-sec cm-who\"><div class=\"wrap cm-who-in\"><div class=\"cm-who-a rv\"><h2>لمن هذا الحل؟</h2><ul class=\"cm-chips\"><li>متاجر الإلكترونيات</li><li>مستحضرات التجميل</li><li>الأزياء</li><li>المنتجات الرقمية</li><li>الدورات التدريبية</li><li>السياحة والسفر</li></ul></div><div class=\"cm-who-b rv\"><h2>كيف تربح منصتك</h2><ul class=\"cm-earn\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>عمولة من كل عملية عبر مسوّق</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>اشتراكات للمتاجر المشاركة</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>باقات مميزة للمسوقين</li></ul></div></div></section>"
+   "id": "af-s-x-x-x-x",
+   "label": "أي متجر يبيع عبر صنّاع المحتوى",
+   "html": "<section class=\"af-s af-who\" style=\"padding-top:0\"><div class=\"af-w\"><div class=\"af-wh\"><span class=\"af-k\">لمن يناسب؟</span><h2 class=\"af-h\">أي متجر يبيع عبر صنّاع المحتوى</h2></div>\n<div class=\"af-tags\"><span>متاجر الإلكترونيات</span><span>مستحضرات التجميل</span><span>الأزياء</span><span>المنتجات الرقمية</span><span>الدورات التدريبية</span><span>السياحة والسفر</span></div></div></section>"
   },
   {
    "id": "faq",
-   "label": "أسئلة عن الحل",
-   "html": "<section class=\"cm-sec cm-faq\" id=\"faq\"><div class=\"wrap cm-faq-in\"><div class=\"cm-head rv\"><span class=\"cm-k\">أسئلة شائعة</span><h2>أسئلة عن الحل</h2></div><div class=\"cm-qs rv\"><details class=\"cm-q\"><summary>كيف يُحتسب حقّ المسوّق؟<i aria-hidden=\"true\"></i></summary><p>بتتبّع مصدر كل عملية. لكل مسوّق رابطه، والنظام يتتبّع العملية حتى الدفع فتُوزَّع الأموال على المتجر والمسوّق والمنصّة في لحظة البيع لا بعدها.</p></details><details class=\"cm-q\"><summary>متى يُدفع للمسوّق؟<i aria-hidden=\"true\"></i></summary><p>عند الدفع، لا في دورة صرف لاحقة. التوزيع يحدث مع العملية نفسها.</p></details><details class=\"cm-q\"><summary>ما المتاجر التي تناسبها؟<i aria-hidden=\"true\"></i></summary><p>المتاجر التي يشتري منها الناس بالتوصية: الإلكترونيات، ومستحضرات التجميل، والأزياء، والمنتجات الرقمية.</p></details><details class=\"cm-q\"><summary>كيف تربح المنصّة؟<i aria-hidden=\"true\"></i></summary><p>عمولة من كل عملية تمرّ عبر مسوّق، واشتراكات للمتاجر المشاركة، وباقات مميّزة للمسوّقين.</p></details><details class=\"cm-q\"><summary>هل يمكن لكل متجر تحديد نسبته؟<i aria-hidden=\"true\"></i></summary><p>نعم، قواعد العمولة من الأشياء التي تُضبَط لكل متجر.</p></details></div></div></section>"
+   "label": "أسئلة شائعة",
+   "html": "<section class=\"af-s\" id=\"faq\"><div class=\"af-w af-fq\"><div><span class=\"af-k\">قبل أن تبدأ</span><h2 class=\"af-h\">أسئلة شائعة</h2></div><div><details><summary>كيف يُحتسب حقّ المسوّق؟</summary><p>بتتبّع مصدر كل عملية. لكل مسوّق رابطه، والنظام يتتبّع العملية حتى الدفع فتُوزَّع الأموال على المتجر والمسوّق والمنصّة في لحظة البيع لا بعدها.</p></details><details><summary>متى يُدفع للمسوّق؟</summary><p>عند الدفع، لا في دورة صرف لاحقة. التوزيع يحدث مع العملية نفسها.</p></details><details><summary>ما المتاجر التي تناسبها؟</summary><p>المتاجر التي يشتري منها الناس بالتوصية: الإلكترونيات، ومستحضرات التجميل، والأزياء، والمنتجات الرقمية.</p></details><details><summary>كيف تربح المنصّة؟</summary><p>عمولة من كل عملية تمرّ عبر مسوّق، واشتراكات للمتاجر المشاركة، وباقات مميّزة للمسوّقين.</p></details><details><summary>هل يمكن لكل متجر تحديد نسبته؟</summary><p>نعم، قواعد العمولة من الأشياء التي تُضبَط لكل متجر.</p></details></div></div></section>"
+  },
+  {
+   "id": "af-s-x-x-x-x-x",
+   "label": "حلول قد تناسبك أيضاً NX Franchise كل فروع علامتك تحت مظلة دف",
+   "html": "<section class=\"af-s af-rel\" style=\"padding-top:0\"><div class=\"af-w\"><span class=\"af-k\">حلول قد تناسبك أيضاً</span><div class=\"af-rl\"><a href=\"/ar/solutions/commerce/franchise/\"><b>NX Franchise</b><small>كل فروع علامتك تحت مظلة دفع واحدة، ورسوم الامتياز تصل تلقائيًا</small><svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"/ar/solutions/commerce/logistics-pay/\"><b>NX Logistics Pay</b><small>قيمة الشحنة تتوزع على كل الأطراف، فور إثبات التسليم</small><svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"/ar/solutions/commerce/experts/\"><b>NX Experts</b><small>منصة للخبراء والمبدعين، تجمع دخل الاشتراك ودخل العمليات</small><svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><a class=\"af-all\" href=\"/ar/solutions/\">كل حلول NX<svg class=\"i ar\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></section>"
   },
   {
    "id": "start",
    "label": "ابنِ شبكة تسويق بالعمولة تعمل تلقائيًا",
-   "html": "<section class=\"x-sec tight x-contact cm-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>ابنِ شبكة تسويق بالعمولة تعمل تلقائيًا</h2><p>احجز عرضًا توضيحيًا ونرسم معك نموذج توزيع الأموال لمنصتك.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>عرض توضيحي مجاني</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادة خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+   "html": "<section class=\"af-s af-start x-contact\" id=\"start\" style=\"padding-top:0\"><div class=\"af-w\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>ابنِ شبكة تسويق بالعمولة تعمل تلقائيًا</h2><p>احجز عرضًا توضيحيًا ونرسم معك نموذج توزيع الأموال لمنصتك.</p><ul class=\"x-proof\"><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>عرض توضيحي مجاني</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نموذج توزيع أموال لمنصتك</li><li><svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
   },
   {
-   "id": "cm-sec-x-x",
-   "label": "حلول أخرى في نظام البيع الذكي",
-   "html": "<section class=\"cm-sec cm-rels\"><div class=\"wrap\"><h2 class=\"cm-rel-h\">حلول أخرى في نظام البيع الذكي</h2><div class=\"cm-rel-g\"><a class=\"cm-rel\" href=\"/ar/solutions/commerce/franchise/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6\"/></svg>NX Franchise</span><b>كل فروع علامتك تحت مظلة دفع واحدة، ورسوم الامتياز تصل تلقائيًا</b></a><a class=\"cm-rel\" href=\"/ar/solutions/commerce/logistics-pay/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg>NX Logistics Pay</span><b>قيمة الشحنة تتوزع على كل الأطراف، فور إثبات التسليم</b></a><a class=\"cm-rel\" href=\"/ar/solutions/commerce/experts/\"><span><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg>NX Experts</span><b>منصة للخبراء والمبدعين، تجمع دخل الاشتراك ودخل العمليات</b></a></div></div></section>"
+   "id": "sim-stick",
+   "label": "عمولات توزع لحظة البيع اطلب عرضاً",
+   "html": "<div class=\"sim-stick\"><span>عمولات توزع لحظة البيع</span><a class=\"af-btn p\" href=\"#start\">اطلب عرضاً</a></div>"
   }
  ],
  "scripts": [
   "/assets/js/nx-form.js?v=120",
   "/assets/js/nx-zoho.js?v=119",
-  "/assets/js/home-v2.js?v=2",
-  "/assets/js/commerce-v3.js?v=1"
+  "/assets/js/nx-sim.js?v=2"
  ],
  "styles": [
   "/assets/css/home-v2.css?v=2",
-  "/assets/css/commerce-v3.css?v=1"
+  "/assets/css/solution-affiliate.css?v=1"
  ]
 }
