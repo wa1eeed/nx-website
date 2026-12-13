@@ -152,3 +152,14 @@ test('a redesign can add allow-listed stylesheets (/assets/css only) and a body 
   const unsty = await call('update_site_page', { page: '/ar/', styles: [], body_class: 'p-home' });
   assert.equal(unsty.data.doc.styles, undefined);
 });
+
+test('a page with its own stylesheet imports with it; inline <style> or <script> must move to files first (owner 6.36)', async () => {
+  const r = await call('import_site_page', { path: '/ar/solutions/plate-market/' });
+  assert.equal(r.isError, false, JSON.stringify(r.data));
+  assert.deepEqual(r.data.doc.styles.map(s => s.split('?')[0]), ['/assets/css/nx-request.css', '/assets/css/plate-market-ar.css']);
+  assert.ok(r.data.doc.scripts.some(s => s.startsWith('/assets/js/plate-market-ar.js')));
+  const D = require('../src/modules/site/doc');
+  const page = fs.readFileSync(path.join(__dirname, '../../ar/solutions/plate-market/index.html'), 'utf8');
+  const withStyle = page.replace('</head>', '<style>.x{color:red}</style>\n</head>');
+  assert.throws(() => D.fromStatic(withStyle), /inline <style> block\(s\) in the page head: move them into \/assets\/css first/);
+});

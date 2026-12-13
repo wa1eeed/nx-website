@@ -40,7 +40,7 @@ Blocks are the site's own HTML, so they are **checked, not trusted** (`doc.js â†
 - refused URLs: `javascript:`, `vbscript:`, `file:` and `data:` (except base64 raster images), also
   when entity-encoded;
 - refused styles: `expression()`, `javascript:`, `behavior`, `-moz-binding`, `@import`;
-- tags must be balanced (a block cannot swallow the footer); up to 60 blocks of 120 KB.
+- tags must be balanced (a block cannot swallow the footer); up to 60 blocks of 120 KB; up to 4 stylesheets and 8 scripts.
 
 Scripts are limited to `/assets/js/*.js` and the Zoho Desk widget. The site's one inline handler
 pattern (`onerror="this.style.display='none'"` on images) is converted on import to
@@ -75,6 +75,14 @@ Importing keeps the page identical; developing it is the next step, done on the 
    and `scripts` `home-v2.js` + `service-v2.js`, with the same block set (hero, trust, answer,
    build, why, proc, after, faq, contact, rel, sticky). The first page of a section is the
    showcase; the rest follow once the owner approves it.
+   Solution pages (owner 6.36) keep their own product mock-ups and add the `sol2` layer:
+   `body_class` `p-work hv2 sol2`, `styles` = the page's own stylesheet(s) + `home-v2.css` +
+   `solution-v2.css`, `scripts` + `home-v2.js` + `solution-v2.js`. Sections carry `data-chap`
+   labels for the chapter rail, the hero gets the breadcrumb, an "In short" block follows the
+   hero, and a sticky CTA block closes the page.
+4. **Pages with inline code**: an inline `<style>` (head) or `<script>` must move into
+   `/assets/css` or `/assets/js` first; the import then carries the page's own stylesheets
+   (`/assets/css/*.css` except `nx.css`) and scripts.
 
 ## Roadmap
 
