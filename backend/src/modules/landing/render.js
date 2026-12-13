@@ -8,7 +8,7 @@ const { ctaHref } = require('./components/shared');
 const siteShell = require('../../core/site-shell');
 const M = require('./components/motion');
 
-const ASSET_V = '12';
+const ASSET_V = '13';
 // Landing pages have their own type system (owner 6.18): Arabic display Alexandria + IBM Plex Sans Arabic,
 // Latin Sora + Inter, mono JetBrains Mono. The site stylesheet (nx.css) is not loaded on campaign pages.
 const LPX_FONTS = '<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">';
@@ -22,13 +22,13 @@ function pixelAttr(ctx) {
 }
 const I18N = {
   ar: { home: 'الرئيسية', hub: 'حلول وعروض NX', all: 'الكل', byPriority: 'الأبرز', byLatest: 'الأحدث', search: 'ابحث في الحلول', searchBtn: 'بحث', featured: 'حملات مميزة',
-    prev: 'السابق', next: 'التالي', page: 'صفحة', noResults: 'لا توجد صفحات مطابقة.', explore: 'اكتشف', expired: 'انتهت هذه الحملة. يمكنك استعراض حلولنا الحالية.',
+    prev: 'السابق', next: 'التالي', page: 'صفحة', noResults: 'لا توجد صفحات مطابقة.', explore: 'اكتشف', expired: 'انتهى هذا العرض. يمكنك استعراض عروضنا الحالية.',
     privacy: 'سياسة الخصوصية', terms: 'الشروط والأحكام', preview: 'معاينة خاصة، غير منشورة', skip: 'تخطَّ إلى المحتوى', other: 'English',
-    partnerK: 'برنامج شركاء NX', partnerH: 'تعرف منشآت تحتاج هذا الحل؟', partnerT: 'سوّق هذه الحملة برابطك الخاص، واحصل على عمولة عن كل عميل تحيله ويدفع.', partnerJoin: 'انضم لبرنامج الشركاء', partnerLink: 'لديك حساب؟ احصل على رابط هذه الحملة', rights: 'جميع الحقوق محفوظة' },
+    partnerK: 'برنامج شركاء NX', partnerH: 'تعرف منشآت تحتاج هذا الحل؟', partnerT: 'سوّق هذا العرض برابطك الخاص، واحصل على عمولة عن كل عميل تحيله ويدفع.', partnerJoin: 'انضم لبرنامج الشركاء', partnerLink: 'لديك حساب؟ احصل على رابط هذا العرض', rights: 'جميع الحقوق محفوظة' },
   en: { home: 'Home', hub: 'NX solutions & offers', all: 'All', byPriority: 'Top', byLatest: 'Latest', search: 'Search solutions', searchBtn: 'Search', featured: 'Featured campaigns',
-    prev: 'Previous', next: 'Next', page: 'Page', noResults: 'No matching pages.', explore: 'Explore', expired: 'This campaign has ended. Browse our current solutions.',
+    prev: 'Previous', next: 'Next', page: 'Page', noResults: 'No matching pages.', explore: 'Explore', expired: 'This offer has ended. Browse our current offers.',
     privacy: 'Privacy policy', terms: 'Terms', preview: 'Private preview, not published', skip: 'Skip to content', other: 'العربية',
-    partnerK: 'NX Partner Program', partnerH: 'Know businesses that need this?', partnerT: 'Promote this campaign with your own link and earn a commission on every referred client who pays.', partnerJoin: 'Join the partner program', partnerLink: 'Have an account? Get this campaign\'s link', rights: 'All rights reserved' },
+    partnerK: 'NX Partner Program', partnerH: 'Know businesses that need this?', partnerT: 'Promote this offer with your own link and earn a commission on every referred client who pays.', partnerJoin: 'Join the partner program', partnerLink: 'Have an account? Get this offer\'s link', rights: 'All rights reserved' },
 };
 const hubPath = (lang) => (lang === 'en' ? '/landing/en/' : '/landing/');
 const pagePath = (slug) => `/landing/${slug}/`;
@@ -71,11 +71,6 @@ function siteHeader(ctx, { cta, navigation = 'minimal', homeHref }) {
     ? `<a class="btn btn-primary lp-head-cta" href="${esc(cta.href)}" data-lp-cta="header">${esc(cta.label)}</a>` : '';
   return `<a class="lp-skip" href="#main">${t.skip}</a>
 <header class="lp-top"><div class="wrap lp-top-in"><a class="lp-logo" href="${esc(homeHref)}" aria-label="NX Solutions"><img src="/assets/images/logo.png" alt="NX Solutions" width="110" height="60"></a>${ctaHtml}</div></header>`;
-}
-function siteFooter(ctx) {
-  const t = I18N[ctx.lang];
-  const L = ctx.lang;
-  return `<footer class="lp-foot"><div class="wrap lp-foot-in"><p>© ${new Date().getUTCFullYear()} NX Solutions</p><nav aria-label="footer"><a href="/${L}/">${t.home}</a><a href="${hubPath(L)}">${t.hub}</a><a href="/${L}/legal/privacy/">${t.privacy}</a><a href="/${L}/legal/terms/">${t.terms}</a></nav></div></footer>`;
 }
 
 function themeClasses(design = {}) {
@@ -166,12 +161,6 @@ function partnerBand(doc, ctx) {
   const H = t.partnerH; const T = t.partnerT; const linkLabel = t.partnerLink;
   return `<section class="lpx-partner" aria-label="${esc(t.partnerK)}"><div class="wrap lpx-partner-in"><div><p class="eyebrow">${esc(t.partnerK)}</p><h2>${esc(H)}</h2><p>${esc(T)}</p></div><div class="lpx-partner-ctas"><a class="btn btn-primary" href="/affiliate/${L}" data-lp-cta="partner_join">${esc(t.partnerJoin)}${icon('arrow', 'lp-ic lp-ic-arrow')}</a><a class="lpx-partner-link" href="/affiliate/dashboard${ctx.lang === 'en' ? '?lang=en' : ''}#library" data-lp-cta="partner_link">${esc(linkLabel)}</a></div></div></section>`;
 }
-function lpxFooter(ctx, crumb) {
-  const t = I18N[ctx.lang];
-  const L = ctx.lang;
-  return `<footer class="lpx-foot"><div class="wrap"><nav class="lpx-crumbs" aria-label="breadcrumb"><a href="/${L}/">${t.home}</a><span aria-hidden="true">/</span><a href="${hubPath(L)}">${t.hub}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(crumb)}</span></nav>
-<div class="lpx-foot-row"><a class="lpx-foot-logo" href="/${L}/" aria-label="NX Solutions"><img src="/assets/images/logo.png" alt="NX Solutions" width="110" height="60" loading="lazy"></a><nav aria-label="footer"><a href="/${L}/">${t.home}</a><a href="${hubPath(L)}">${t.hub}</a><a href="/${L}/legal/privacy/">${t.privacy}</a><a href="/${L}/legal/terms/">${t.terms}</a></nav><p>© ${new Date().getUTCFullYear()} NX Solutions · ${t.rights}</p></div></div></footer>`;
-}
 
 function renderPage(page, doc, ctx) {
   const L = page.lang;
@@ -209,7 +198,6 @@ ${design.navigation === 'none' ? siteHeader(ctx, { navigation: 'none', homeHref:
 ${renderSections(doc.sections || [], ctx)}
 </main>
 ${partnerBand(doc, ctx)}
-${lpxFooter(ctx, (seo.breadcrumb_label) || (hero && hero.props.headline) || page.internal_name)}
 ${stickyCta(design, ctx)}
 <script src="/landing/_a/landing.js?v=${ASSET_V}" defer></script>
 </body>
@@ -331,4 +319,4 @@ ${urls.map(u => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.last
 </urlset>`;
 }
 
-module.exports = { LPX_FONTS, themeClasses, darkTop, partnerBand, organization, renderPage, renderHub, renderSitemap, pageJsonLd, pagePath, hubPath, I18N, ASSET_V, headTags, siteHeader, siteFooter };
+module.exports = { LPX_FONTS, themeClasses, darkTop, partnerBand, organization, renderPage, renderHub, renderSitemap, pageJsonLd, pagePath, hubPath, I18N, ASSET_V, headTags, siteHeader };

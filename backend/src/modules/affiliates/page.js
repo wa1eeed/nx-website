@@ -347,31 +347,26 @@ function sections(L, c, ov, f) {
   return S.sort((a, b) => (a.id === 'hero' ? -1 : b.id === 'hero' ? 1 : rank(a) - rank(b)));
 }
 
-// The campaign design system (page.css): own glass header over a dark cinematic hero, own footer.
-function shell(L, { title, description, canonical, alternates = [], ld = [], body, robots = 'index, follow', switchTo = null, image = null, dark = true, crumb = null }) {
-  const c = COPY[L];
+// The campaign design system (page.css) inside the main site's own header and footer (owner 6.27):
+// /affiliate is part of nx.sa, so it shares the site's navigation (nav.bar) and footer.
+function shell(L, { title, description, canonical, alternates = [], ld = [], body, robots = 'index, follow', switchTo = null, image = null, dark = true }) {
   const ctx = { lang: L, siteUrl: siteUrl(), contact: {} };
   const other = switchTo || (L === 'en' ? '/affiliate/' : '/affiliate/en/');
   const site = siteShell.chrome(L, { switchTo: other, analytics: !/noindex/.test(robots) });
-  const q = L === 'en' ? '?lang=en' : '';
-  const home = L === 'en' ? '/affiliate/en/' : '/affiliate/';
   return `<!doctype html>
 <html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}">
 <head>
 ${headTags({ ctx, title, description, canonical, robots, og: { title, description, ...(image ? { image } : {}) }, alternates, ld,
-    chromeHead: [LPX_FONTS, site.gtmHead].filter(Boolean).join('\n'), extraCss: `\n<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}">` })}
+    chromeHead: [site.head, LPX_FONTS].filter(Boolean).join('\n'), extraCss: `\n<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}">` })}
 </head>
-<body class="${themeClasses({})} lpx lpx-aff${dark ? ' lpx-darktop' : ''}" data-lp-lang="${L}">
-${site.gtmBody || ''}
+<body class="${themeClasses({})} lpx lpx-aff lpx-sitechrome${dark ? ' lpx-darktop' : ''}" data-lp-lang="${L}">
+${site.bodyOpen}
 <div class="lpx-progress" aria-hidden="true"><span></span></div>
-<a class="lp-skip" href="#main">${L === 'en' ? 'Skip to content' : 'تخطَّ إلى المحتوى'}</a>
-<header class="lp-top"><div class="wrap lp-top-in"><a class="lp-logo" href="${home}" aria-label="NX Solutions"><img src="/assets/images/logo.png" alt="NX Solutions" width="110" height="60"></a>
-<nav class="lpx-topnav" aria-label="${esc(c.title)}"><a class="lpx-lang" href="${esc(other)}" hreflang="${L === 'en' ? 'ar' : 'en'}">${esc(c.other)}</a><a class="lpx-login" href="/affiliate/login${q}">${esc(c.login)}</a><a class="btn btn-primary lp-head-cta" href="/affiliate/register${q}" data-lp-cta="header">${esc(c.register)}</a></nav></div></header>
 <main id="main">
 ${body}
 </main>
-<footer class="lpx-foot"><div class="wrap"><nav class="lpx-crumbs" aria-label="breadcrumb"><a href="/${L}/">${esc(c.home)}</a><span aria-hidden="true">/</span>${crumb ? `<a href="${home}">${esc(c.crumbs)}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(crumb)}</span>` : `<span aria-current="page">${esc(c.crumbs)}</span>`}</nav>
-<div class="lpx-foot-row"><a class="lpx-foot-logo" href="/${L}/" aria-label="NX Solutions"><img src="/assets/images/logo.png" alt="NX Solutions" width="110" height="60" loading="lazy"></a><nav aria-label="footer"><a href="/${L}/">${esc(c.home)}</a><a href="${L === 'en' ? '/landing/en/' : '/landing/'}">${esc(c.fit.hub)}</a><a href="${L === 'en' ? '/affiliate/en/terms/' : '/affiliate/terms/'}">${esc(c.terms)}</a><a href="/${L}/legal/privacy/">${esc(c.privacy)}</a></nav><p>© ${new Date().getUTCFullYear()} NX Solutions · ${esc(c.rights)}</p></div></div></footer>
+${site.footer}
+${site.script}
 <script src="/landing/_a/landing.js?v=${ASSET_V}" defer></script>
 </body>
 </html>`;

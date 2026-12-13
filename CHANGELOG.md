@@ -11,6 +11,14 @@ are named here.
 
 ## [Unreleased]
 
+### Changed (owner 6.27)
+- **`/affiliate` uses the site's own header and footer**: the program page and its terms keep the
+  campaign design system for their content, inside the main site's navigation (`nav.bar`) and footer,
+  as the rest of nx.sa (`core/site-shell.js`). The page's own glass header and footer are removed.
+- **Offer pages have no footer**: published landing pages end with their last section and the partner
+  band, like a focused marketing landing page; the minimal header (logo + CTA) stays. Public copy on
+  these pages says offer instead of campaign (partner band, expired notice). Landing asset version 13.
+
 ### Added
 - **Marketer location and mobile at sign-up** (owner 6.26): step 2 of the affiliate wizard asks for
   country and city; the mobile field is a country dialling-code list plus the number, left to right.

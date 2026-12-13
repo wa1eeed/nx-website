@@ -257,7 +257,7 @@ test('R-21-05/R-10-04: urgency needs a real expiry; expiry + scheduling run in t
   const exp = await get('/landing/launch-offer/');
   assert.equal(exp.status, 200);
   assert.equal(exp.headers.get('x-robots-tag'), 'noindex');
-  assert.match(await exp.text(), /انتهت هذه الحملة/);
+  assert.match(await exp.text(), /انتهى هذا العرض/);
   assert.doesNotMatch(await (await get('/landing/')).text(), /launch-offer/);
 });
 

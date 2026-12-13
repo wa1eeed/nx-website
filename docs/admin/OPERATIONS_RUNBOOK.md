@@ -33,8 +33,8 @@ internal address the site nginx uses; nobody needs to open it.
 |---|---|
 | `https://nx.sa/admin/` | Login page |
 | Login with your account | Overview with KPI cards |
-| `https://nx.sa/landing/` | Landing hub with the site header and footer |
-| `https://nx.sa/affiliate/` | Affiliate program page |
+| `https://nx.sa/landing/` | Offers hub (campaign design system, own header and footer) |
+| `https://nx.sa/affiliate/` | Affiliate program page with the site header and footer |
 | `https://nx.sa/landing/sitemap.xml` | XML with the landing and affiliate pages |
 | `https://nx.sa/mcp/<token>` (GET) | `{"ok":true,"transport":"streamable-http"}` |
 | `https://api.nx.sa/api/health` | `{"ok":true,"service":"nx-business-hub","version":"<package version>"}` |

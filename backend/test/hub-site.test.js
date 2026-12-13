@@ -88,14 +88,15 @@ test('/landing and /affiliate wear the main site header and footer', async () =>
     assert.ok(html.includes(`<a class="lang" href="${other}">`), `${path}: language switch to ${other}`);
     assert.doesNotMatch(html, /onclick=|class="lp-top"/, `${path}: no inline handlers, no old header`);
   }
-  // the public program page and its terms use the campaign design system (owner 6.20): own header, footer and language switch
+  // the public program page and its terms: campaign design system inside the site's own header and footer (owner 6.27)
   for (const [path, other] of [['/affiliate/', '/affiliate/en/'], ['/affiliate/en/terms/', '/affiliate/terms/']]) {
     const html = await (await fetch(base + path)).text();
     assert.match(html, /\/landing\/_a\/page\.css/, `${path}: campaign design system`);
     assert.match(html, /<body class="[^"]*\blpx-aff\b/, `${path}: affiliate chrome`);
-    assert.ok(html.includes(`class="lpx-lang" href="${other}"`), `${path}: language switch to ${other}`);
-    assert.match(html, /<footer class="lpx-foot">/, `${path}: footer`);
-    assert.doesNotMatch(html, /onclick=|assets\/css\/nx\.css/, `${path}: no inline handlers, no site stylesheet`);
+    assert.match(html, /<nav class="bar" id="bar">/, `${path}: site nav`);
+    assert.match(html, /<footer>[\s\S]*<\/footer>/, `${path}: site footer`);
+    assert.ok(html.includes(`<a class="lang" href="${other}">`), `${path}: language switch to ${other}`);
+    assert.doesNotMatch(html, /onclick=|class="lp-top"|class="lpx-foot"/, `${path}: no inline handlers, no own header or footer`);
   }
   // the campaign hub (owner 6.23) and the account pages (owner 6.24) use the campaign design system
   for (const [path, other] of [['/landing/', '/landing/en/'], ['/landing/en/', '/landing/']]) {
