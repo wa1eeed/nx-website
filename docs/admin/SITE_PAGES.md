@@ -94,7 +94,8 @@ page entry if it was never imported), with a revision and an audit entry. Previe
 Small edits still go through `update_site_page`.
 
 Prepared so far: `services/grow`, `services/scale`, `solutions/plate-market`, `work` (index) and
-the 8 `work/<slug>` case studies (layer `work-v2`, body class `p-work hv2 sol2 wk2`), ar and en.
+the 8 `work/<slug>` case studies (layer `work-v2`, body class `p-work hv2 sol2 wk2`), and `contact`
+(layer `contact-v2`, body class `p-contact hv2 cv2`; its form posts to the Hub form `site-request`), ar and en.
 
 ## Tracking and search verification (owner 6.38)
 

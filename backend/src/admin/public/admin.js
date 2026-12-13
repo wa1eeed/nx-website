@@ -1742,7 +1742,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     qs.set('form', 'site-request');
     const [list, st] = await Promise.all([api('GET', '/leads?' + qs), api('GET', '/leads/site-requests/stats?days=30')]);
     const main = shell('طلبات الموقع', [h('a', { class: 'btn', href: '/api/hub/leads/export.csv?' + qs, download: '' }, 'تصدير CSV')]);
-    main.append(h('p', { class: 'small muted' }, 'كل طلب يصل من نموذج "ابدأ مشروعك" في الموقع، بإجاباته وكود الإحالة إن أدخله العميل. الكود المكتوب يفتح إحالة قيد المراجعة فقط، ولا يغيّر صاحب أول زيارة صالحة.'));
+    main.append(h('p', { class: 'small muted' }, 'كل طلب يصل من نموذج "ابدأ مشروعك" أو صفحة "تواصل معنا" في الموقع، بإجاباته وكود الإحالة إن أدخله العميل. الكود المكتوب يفتح إحالة قيد المراجعة فقط، ولا يغيّر صاحب أول زيارة صالحة.'));
     const top = st.by_service[0];
     main.append(h('div', { class: 'kpi-grid' }, [
       kpi({ title: 'طلبات آخر 30 يوماً', ic: 'clipboard-list', value: num(st.total), rows: [['جديدة', num(st.new)], ['مفتوحة', num(st.open)], ['عن طريق مسوق', num(st.referred)], ['تحوّلت لعميل', num(st.converted)]] }),
@@ -1760,12 +1760,12 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       const n = new URLSearchParams(qs); n.delete('form'); n.delete('offset'); q.value ? n.set('q', q.value) : n.delete('q'); svc.value ? n.set('service', svc.value) : n.delete('service');
       location.hash = '#/requests?' + n; } }, h('span', { class: 'spacer' }, q), svc, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
     main.append(h('div', { class: 'table-wrap' }, h('table', null,
-      h('thead', null, h('tr', null, ['المرجع', 'العميل', 'الخدمة', 'المنشأة', 'أفضل وقت', 'كود الإحالة', 'المسوق', 'الحالة', 'التاريخ'].map(t => h('th', null, t)))),
+      h('thead', null, h('tr', null, ['المرجع', 'العميل', 'الخدمة أو الموضوع', 'المنشأة', 'أفضل وقت', 'كود الإحالة', 'المسوق', 'الحالة', 'التاريخ'].map(t => h('th', null, t)))),
       h('tbody', null, list.items.length ? list.items.map(l => { const a = l.answers || {}; const cr = RQ.code[l.entered_code_result];
         return h('tr', null,
           h('td', null, h('a', { href: `#/leads/${l.id}`, class: 'mono nowrap' }, l.ref_code)),
           h('td', null, h('div', null, l.name || '—', l.phone ? h('div', { class: 'small muted mono ltr' }, l.phone) : null, l.email ? h('div', { class: 'small muted mono' }, l.email) : null)),
-          h('td', null, rqLabel('service', a.service)),
+          h('td', null, h('div', null, a.service ? rqLabel('service', a.service) : (a.interest || '—'), h('div', { class: 'small muted' }, a.site_form === 'contact-page' ? 'صفحة تواصل معنا' : 'نموذج ابدأ مشروعك'))),
           h('td', null, h('div', null, l.company || '—', h('div', { class: 'small muted' }, [rqLabel('sector', a.sector), rqLabel('stage', a.stage)].filter(x => x !== '—').join(' · ')))),
           h('td', { class: 'small' }, rqLabel('time', a.best_time)),
           h('td', null, l.entered_code ? h('div', null, h('span', { class: 'mono' }, l.entered_code), h('div', null, cr ? badge(cr[1], cr[0]) : null)) : '—'),
