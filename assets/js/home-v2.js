@@ -145,7 +145,7 @@
     if (!v) return;
     var userPaused = false;
     var set = function () { fr.classList.toggle('playing', !v.paused); if (btn) btn.setAttribute('aria-pressed', v.paused ? 'false' : 'true'); };
-    v.addEventListener('play', set); v.addEventListener('pause', set);
+    v.addEventListener('playing', set); v.addEventListener('pause', set); v.addEventListener('ended', set);
     var play = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
     if (btn) btn.addEventListener('click', function () { if (v.paused) { userPaused = false; play(); } else { userPaused = true; v.pause(); } });
     if (!reduce && 'IntersectionObserver' in window) {
