@@ -10,7 +10,7 @@
 | Tab | Shows |
 |---|---|
 | Overview | Clicks, visitors, active attributions, interested leads, successful referrals, conversion |
-| Marketing library | Eligible pages with the marketer's link, copy and share buttons, the commission note, and (when the page has them) a ready-made marketing kit: `affiliate.share_kit` posts for WhatsApp, X, LinkedIn, Instagram and email with the marketer's own link already inside, plus `affiliate.assets` images and motion videos to download. Every campaign page also shows a partner band that sends visitors to `/affiliate/` and partners to this library. |
+| Solutions to promote (`#library`) | Every published offer open to affiliates appears automatically as a card: solution name, category, who it is for (`affiliate.audience` or `strategy.icp`), the commission, the marketer's link, copy and share buttons, the commission note, and (when the page has them) a ready-made marketing kit: `affiliate.share_kit` posts for WhatsApp, X, LinkedIn, Instagram and email with the marketer's own link already inside, plus `affiliate.assets` images and motion videos to download. Every campaign page also shows a partner band that sends visitors to `/affiliate/` and partners to this library. |
 | My links | Self-service short links |
 | Referrals | Own referrals, with the customer name masked |
 | Analytics | Per-page clicks and leads with date filters |

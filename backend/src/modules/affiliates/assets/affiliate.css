@@ -224,3 +224,4 @@ html[dir=rtl] .lpx-review dd[dir=ltr]{text-align:right}
 [dir=rtl] .lpx-auth .btn:hover .lp-ic-arrow{transform:scaleX(-1) translateX(4px)}
 .lpx-check a{color:#1D4ED8;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:560px){.lpx-opts-row{grid-template-columns:1fr;gap:.5rem}.lpx-opt{display:grid;grid-template-columns:auto 1fr;column-gap:.85rem;align-items:center;padding:.8rem 1rem}.lpx-opt .lpx-ai{grid-row:span 2;margin:0}}
+.aff-aud{font-size:.88rem;color:#3A4A60;background:#F1F5FB;border-radius:10px;padding:.55rem .75rem}.aff-aud b{color:#144272}

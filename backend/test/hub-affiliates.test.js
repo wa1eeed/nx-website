@@ -148,6 +148,7 @@ test('S61 Affiliate: register → verify email → pending approval → admin ap
   const lib2 = await c.get('/api/aff/library');
   assert.equal(lib2.json.items[0].affiliate_link, `https://nx.sa/landing/shipping/?ref=${encodeURIComponent(ap.json.code)}`);
   assert.equal(lib2.json.items[0].marketing_notes, 'ركّز على شركات الشحن المتوسطة.');
+  assert.equal(lib2.json.items[0].audience, 'شركات', 'offer card shows who it is for (strategy.icp fallback)');
 });
 
 test('S61 Affiliate: link visit → lead → referral visible in the portal with the customer masked; admin reviews', async () => {

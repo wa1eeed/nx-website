@@ -11,6 +11,15 @@ are named here.
 
 ## [Unreleased]
 
+### Changed
+- **`/landing` is a public offers page** (owner 6.25): copy speaks of offers on NX solutions,
+  products and services; header and closing CTAs lead to contact; the partner band is removed from
+  the hub; the featured spotlight shows only when there are more than three offers. Landing asset
+  version 12.
+- **Affiliate portal offer cards** (owner 6.25): the library tab is now "Solutions to promote"; each
+  card shows who the offer is for (`affiliate.audience`, new optional field, defaults to
+  `strategy.icp`) and always a commission line. Affiliate asset version 9.
+
 ### Added
 - **Campaign URL rule** (owner 6.22): one campaign key per campaign, 2 to 5 English keywords
   (`/landing/<key>/`, English `/landing/<key>-en/`). `create_landing_page` no longer requires

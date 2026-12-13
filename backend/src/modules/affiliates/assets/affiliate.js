@@ -381,7 +381,7 @@
       ME = me;
       if (me.lang && me.lang !== L && !/lang=/.test(location.search)) { location.replace('/affiliate/dashboard' + (me.lang === 'en' ? '?lang=en' : '')); return; }
       var m = page();
-      var tabs = [['overview', t('نظرة عامة', 'Overview')], ['library', t('مكتبة التسويق', 'Marketing library')], ['referrals', t('إحالاتي', 'My referrals')], ['commissions', t('عمولاتي', 'My commissions')], ['account', t('حسابي', 'Account')]];
+      var tabs = [['overview', t('نظرة عامة', 'Overview')], ['library', t('الحلول المتاحة للتسويق', 'Solutions to promote')], ['referrals', t('إحالاتي', 'My referrals')], ['commissions', t('عمولاتي', 'My commissions')], ['account', t('حسابي', 'Account')]];
       var cur = (location.hash || '#overview').slice(1);
       if (!tabs.some(function (x) { return x[0] === cur; })) cur = 'overview';
       var head = h('div', { class: 'aff-head' }, h('div', null, h('h1', null, t('مرحبا ', 'Hello ') + me.display_name), me.code ? h('p', null, t('كود الإحالة: ', 'Referral code: '), h('strong', { class: 'aff-code', dir: 'ltr' }, me.code)) : null),
@@ -476,7 +476,7 @@
     var linksSlot = h('div', { class: 'aff-links' });
     body.appendChild(linksSlot); linksBox(linksSlot);
     api('GET', '/library').then(function (r) {
-      if (!r.items.length) { body.appendChild(h('p', null, t('لا توجد حملات متاحة للتسويق حاليا. ستظهر الحملات هنا تلقائيا عند نشرها.', 'No campaigns are open to affiliates right now. They appear here automatically when published.'))); return; }
+      if (!r.items.length) { body.appendChild(h('p', null, t('لا توجد عروض متاحة للتسويق حاليا. يظهر هنا كل عرض جديد تلقائيا فور نشره.', 'No offers are open to affiliates right now. Every new offer appears here automatically when published.'))); return; }
       if (!r.affiliate_link_ready && ME.status !== 'active') body.appendChild(h('p', { class: 'aff-note' }, t('تظهر روابطك الخاصة بعد تفعيل حسابك.', 'Your personal links appear once your account is active.')));
       body.appendChild(h('div', { class: 'aff-lib' }, r.items.map(function (p) {
         var link = p.affiliate_link;
@@ -488,8 +488,9 @@
           h('div', { class: 'aff-item-b' },
             h('p', { class: 'aff-meta' }, [p.category, p.campaign_type, p.lang === 'en' ? 'EN' : 'AR'].filter(Boolean).join(' · ')),
             h('h3', null, p.title), h('p', null, p.summary),
+            p.audience ? h('p', { class: 'aff-aud' }, h('b', null, t('الفئة المستهدفة: ', 'Who it is for: ')), p.audience) : null,
             p.marketing_notes ? h('p', { class: 'aff-notes' }, p.marketing_notes) : null,
-            p.commission ? h('p', { class: 'aff-commission' }, t('العمولة: ', 'Commission: ') + p.commission) : null,
+            h('p', { class: 'aff-commission' }, t('العمولة: ', 'Commission: ') + (p.commission || t('تُعلن في لوحتك عند اعتمادها', 'shown here once set'))),
             p.terms ? h('p', { class: 'aff-note' }, p.terms) : null,
             p.eligible_until || p.expires_at ? h('p', { class: 'aff-note' }, t('متاحة حتى ', 'Open until ') + fmt(p.eligible_until || p.expires_at)) : null,
             link ? h('input', { class: 'aff-link', readonly: true, value: link, dir: 'ltr', 'aria-label': t('رابطك الخاص', 'Your link'), onfocus: function (e) { e.target.select(); } }) : null,

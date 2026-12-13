@@ -105,7 +105,10 @@ test('/landing and /affiliate wear the main site header and footer', async () =>
     assert.match(html, /class="lpx-search"/, `${path}: search`);
     assert.ok(html.includes(`class="lpx-lang" href="${other}"`), `${path}: language switch to ${other}`);
     assert.match(html, /<footer class="lpx-foot">/, `${path}: footer`);
-    assert.match(html, /class="lpx-partner"/, `${path}: partner band`);
+    // owner 6.25: the hub is a public offers page for customers, not a recruiting page for marketers
+    assert.doesNotMatch(html, /class="lpx-partner"|data-lp-cta="hub_partner"/, `${path}: no partner band`);
+    assert.match(html, /class="lpx-hub-end"[\s\S]*\/contact\//, `${path}: closing contact CTA`);
+    assert.match(html, /data-lp-cta="hub_contact"/, `${path}: header contact CTA`);
     assert.doesNotMatch(html, /onclick=| style="--/, `${path}: no inline handlers or CSS variables (strict CSP)`);
   }
   for (const path of ['/affiliate/register', '/affiliate/login?lang=en']) {

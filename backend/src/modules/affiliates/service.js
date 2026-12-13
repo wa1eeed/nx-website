@@ -555,7 +555,7 @@ async function portalLibrary(userId) {
     const card = doc.card || {};
     const url = `${siteUrl()}/landing/${r.slug}/`;
     items.push({ page_id: Number(r.id), slug: r.slug, lang: r.lang, title: (hero && hero.props && hero.props.headline) || r.internal_name, cover: card.cover || null, cover_alt: card.cover_alt || '',
-      summary: card.summary || doc.summary || '', category: r.lang === 'en' ? r.name_en : r.name_ar, campaign_type: card.campaign_type_label || null,
+      summary: card.summary || doc.summary || '', audience: a.audience || (doc.strategy && doc.strategy.icp) || null, category: r.lang === 'en' ? r.name_en : r.name_ar, campaign_type: card.campaign_type_label || null,
       expires_at: r.expires_at, eligible_until: a.eligible_until || null, marketing_notes: a.marketing_notes || null, terms: a.terms || null,
       preview_url: url, affiliate_link: p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null,
       share_kit: shareKit(a.share_kit, p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null),

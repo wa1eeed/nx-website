@@ -575,3 +575,11 @@ html[lang=ar] .lpx-hub .lpx-hub-text h1{font-size:clamp(2.1rem,4.1vw,3.5rem)}
 .lpx .lpx-hub-empty .btn{text-decoration:none;color:#fff}
 .lpx .lpx-search .lp-ic{color:#7DD3FC}
 @media(min-width:900px){.lpx-hub-feat-grid .lpx-hcard-big:only-child{grid-column:1/-1;flex-direction:row}.lpx-hub-feat-grid .lpx-hcard-big:only-child .lpx-hcard-media{flex:0 0 56%;aspect-ratio:auto;min-height:340px}.lpx-hub-feat-grid .lpx-hcard-big:only-child .lpx-hcard-body{justify-content:center;padding:2.2rem 2.4rem}}
+/* closing contact band on the offers hub (owner 6.25) */
+.lpx-hub-end{padding-block:clamp(3rem,6vw,5rem);background:var(--canvas)}
+.lpx .lpx-hub-end-in{position:relative;isolation:isolate;overflow:hidden;display:grid;gap:1.5rem;align-items:center;padding:clamp(1.8rem,4vw,3rem)!important;border-radius:28px;background:linear-gradient(160deg,#0B1A3A,#050B18);color:#EAF0FA}
+.lpx-hub-end-in::before{content:"";position:absolute;inset:-30%;z-index:-1;background:radial-gradient(40% 50% at 85% 20%,rgba(37,99,235,.55),transparent 70%),radial-gradient(40% 50% at 10% 100%,rgba(124,58,237,.45),transparent 70%)}
+@media(min-width:900px){.lpx .lpx-hub-end-in{grid-template-columns:1.5fr auto}}
+.lpx-hub-end h2{color:#fff;font-size:clamp(1.5rem,2.8vw,2.2rem);margin:.8rem 0 .5rem}
+.lpx-hub-end p:not(.eyebrow){color:#C3CEE0;margin:0}
+.lpx-hub-end .eyebrow{color:#BAE6FD;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16)}

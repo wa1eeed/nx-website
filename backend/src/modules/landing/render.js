@@ -8,7 +8,7 @@ const { ctaHref } = require('./components/shared');
 const siteShell = require('../../core/site-shell');
 const M = require('./components/motion');
 
-const ASSET_V = '11';
+const ASSET_V = '12';
 // Landing pages have their own type system (owner 6.18): Arabic display Alexandria + IBM Plex Sans Arabic,
 // Latin Sora + Inter, mono JetBrains Mono. The site stylesheet (nx.css) is not loaded on campaign pages.
 const LPX_FONTS = '<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">';
@@ -163,9 +163,7 @@ function partnerBand(doc, ctx) {
   if (a.enabled === false || ctx.preview === 'affiliate') return '';
   const t = I18N[ctx.lang];
   const L = ctx.lang === 'en' ? 'en/' : '';
-  const hubMode = ctx.hub === true; // the hub promotes the program as a whole, not one campaign
-  const H = hubMode ? HUBX[ctx.lang].partnerH : t.partnerH; const T = hubMode ? HUBX[ctx.lang].partnerT : t.partnerT;
-  const linkLabel = hubMode ? HUBX[ctx.lang].partnerLink : t.partnerLink;
+  const H = t.partnerH; const T = t.partnerT; const linkLabel = t.partnerLink;
   return `<section class="lpx-partner" aria-label="${esc(t.partnerK)}"><div class="wrap lpx-partner-in"><div><p class="eyebrow">${esc(t.partnerK)}</p><h2>${esc(H)}</h2><p>${esc(T)}</p></div><div class="lpx-partner-ctas"><a class="btn btn-primary" href="/affiliate/${L}" data-lp-cta="partner_join">${esc(t.partnerJoin)}${icon('arrow', 'lp-ic lp-ic-arrow')}</a><a class="lpx-partner-link" href="/affiliate/dashboard${ctx.lang === 'en' ? '?lang=en' : ''}#library" data-lp-cta="partner_link">${esc(linkLabel)}</a></div></div></section>`;
 }
 function lpxFooter(ctx, crumb) {
@@ -219,30 +217,17 @@ ${stickyCta(design, ctx)}
 }
 
 // ---------- Hub ----------
-function hubCard(p, lang, cats) {
-  const c = p.card || {};
-  const cat = p.category_id && cats.get(p.category_id);
-  return `<article class="lp-card">
-  <a class="lp-card-media" href="${pagePath(p.slug)}" tabindex="-1" aria-hidden="true">${c.cover ? `<img src="${esc(c.cover)}" alt="" loading="lazy" width="1200" height="630">` : `<span class="lp-card-ph">${icon('layers')}</span>`}</a>
-  <div class="lp-card-body">
-    <p class="lp-card-meta mono">${esc(c.campaign_type_label || '')}${cat ? `${c.campaign_type_label ? ' · ' : ''}${esc(lang === 'ar' ? cat.name_ar : cat.name_en)}` : ''}</p>
-    <h3><a href="${pagePath(p.slug)}">${esc(p.title)}</a></h3>
-    <p>${esc(c.summary || p.summary || '')}</p>
-    <a class="lp-card-cta" href="${pagePath(p.slug)}">${esc(c.cta_label || I18N[lang].explore)} ${icon('arrow')}</a>
-  </div></article>`;
-}
-
-// The campaign hub (/landing, /landing/en/) in the campaign design system (owner 6.23): dark cinematic
-// hero with a live deck of the newest campaign covers, real counts, search, category chips and cards.
+// The public offers hub (/landing, /landing/en/) in the campaign design system (owner 6.23). It speaks to
+// customers, not marketers (owner 6.25): solutions, products and services as offers, with a contact CTA.
 const HUBX = {
-  ar: { eyebrow: 'حملات NX', count: (n) => `${n} حملة متاحة الآن`, cats: (n) => `${n} مجالات`, deckAlt: 'أحدث الحملات', results: (n, q) => `${n} نتيجة لـ "${q}"`,
-    emptyH: 'حملات جديدة في الطريق', emptyT: 'نجهّز حملات جديدة لحلول NX. تابعنا، أو انضم لبرنامج الشركاء لتصلك كل حملة فور نشرها.', clear: 'عرض كل الحملات', partner: 'للمسوّقين: انضم لبرنامج الشركاء',
-    list: 'كل الحملات', newest: 'جديد',
-    partnerH: 'كل حملة هنا فرصة عمولة لك', partnerT: 'انضم لبرنامج شركاء NX، واحصل على رابط تتبّع خاص لأي حملة في هذه الصفحة، وعمولة عن كل عميل تحيله ويدفع.', partnerLink: 'لديك حساب؟ افتح مكتبة الحملات' },
-  en: { eyebrow: 'NX campaigns', count: (n) => `${n} campaigns open now`, cats: (n) => `${n} areas`, deckAlt: 'Newest campaigns', results: (n, q) => `${n} results for "${q}"`,
-    emptyH: 'New campaigns are on the way', emptyT: 'New NX campaigns are being prepared. Join the partner program to get every campaign the moment it goes live.', clear: 'Show all campaigns', partner: 'For marketers: join the partner program',
-    list: 'All campaigns', newest: 'New',
-    partnerH: 'Every campaign here is a commission opportunity', partnerT: 'Join the NX Partner Program, get your own tracked link for any campaign on this page, and earn a commission on every referred client who pays.', partnerLink: 'Have an account? Open the campaign library' },
+  ar: { eyebrow: 'عروض NX', count: 'عرض متاح الآن', cats: 'مجالات', results: (n, q) => `${n} نتيجة لـ "${q}"`,
+    emptyH: 'عروض جديدة في الطريق', emptyT: 'نجهّز عروضاً جديدة على حلول NX ومنتجاتها وخدماتها. إن كنت تبحث عن حل محدد فتواصل معنا.', clear: 'عرض كل العروض',
+    list: 'كل العروض', newest: 'جديد', featured: 'عروض مميزة', contact: 'تواصل معنا',
+    endK: 'لم تجد ما تبحث عنه؟', endH: 'أخبرنا بالتحدي، ونقترح عليك الحل المناسب', endT: 'فريق NX Solutions يساعدك في اختيار الحل أو المنتج أو الخدمة الأنسب لمنشأتك.' },
+  en: { eyebrow: 'NX offers', count: 'offers available now', cats: 'areas', results: (n, q) => `${n} results for "${q}"`,
+    emptyH: 'New offers are on the way', emptyT: 'New offers on NX solutions, products and services are being prepared. Looking for something specific? Talk to us.', clear: 'Show all offers',
+    list: 'All offers', newest: 'New', featured: 'Featured offers', contact: 'Contact us',
+    endK: 'Not finding what you need?', endH: 'Tell us the challenge and we will suggest the right solution', endT: 'The NX Solutions team helps you choose the solution, product or service that fits your business.' },
 };
 function hubCard(p, lang, cats, { big = false, isNew = false } = {}) {
   const c = p.card || {};
@@ -283,7 +268,7 @@ function renderHub({ lang, hub, pages, featured, latest = [], all, categories, q
   const usedCats = categories.filter(c => c.used);
   const deck = latest.filter(p => p.card && p.card.cover).slice(0, 3);
   const h1 = M.headline({ headline: hub.title || t.hub, highlight: hub.highlight });
-  const spotlight = !filtered && featured.length ? featured[0] : null;
+  const spotlight = !filtered && featured.length && total > 3 ? featured[0] : null; // with few offers the list alone reads better
   const restFeatured = spotlight ? featured.slice(1, 3) : [];
   return `<!doctype html>
 <html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">
@@ -299,7 +284,7 @@ ${site.gtmBody || ''}
 <div class="lpx-progress" aria-hidden="true"><span></span></div>
 <a class="lp-skip" href="#main">${t.skip}</a>
 <header class="lp-top"><div class="wrap lp-top-in"><a class="lp-logo" href="/${lang}/" aria-label="NX Solutions"><img src="/assets/images/logo.png" alt="NX Solutions" width="110" height="60"></a>
-<nav class="lpx-topnav" aria-label="${esc(x.eyebrow)}"><a class="lpx-lang" href="${hubPath(other)}" hreflang="${other}">${t.other}</a><a class="btn btn-primary lp-head-cta" href="/affiliate/${lang === 'en' ? 'en/' : ''}" data-lp-cta="hub_partner">${esc(t.partnerJoin)}</a></nav></div></header>
+<nav class="lpx-topnav" aria-label="${esc(x.eyebrow)}"><a class="lpx-lang" href="${hubPath(other)}" hreflang="${other}">${t.other}</a><a class="btn btn-primary lp-head-cta" href="/${lang}/contact/" data-lp-cta="hub_contact">${esc(x.contact)}</a></nav></div></header>
 <main id="main">
 <section class="lp-s lpx-hub-hero"><div class="wrap lpx-hub-hero-in">
   <div class="lpx-hub-text">
@@ -307,24 +292,24 @@ ${site.gtmBody || ''}
     <h1>${h1}</h1>
     ${hub.intro ? `<p class="lp-sub">${inline(hub.intro)}</p>` : ''}
     <form class="lpx-search" role="search" action="${base}" method="get"><label class="lp-sr" for="lp-q">${t.search}</label>${icon('target', 'lp-ic')}<input id="lp-q" name="q" type="search" value="${esc(q || '')}" placeholder="${t.search}" maxlength="80"><button class="btn btn-primary" type="submit">${t.searchBtn}</button></form>
-    <ul class="lpx-hub-facts"><li><b class="mono">${all == null ? total : all}</b> ${esc(x.count(0).replace(/^\d+\s*/, ''))}</li>${usedCats.length ? `<li><b class="mono">${usedCats.length}</b> ${esc(x.cats(0).replace(/^\d+\s*/, ''))}</li>` : ''}</ul>
+    <ul class="lpx-hub-facts"><li><b class="mono">${all == null ? total : all}</b> ${esc(x.count)}</li>${usedCats.length ? `<li><b class="mono">${usedCats.length}</b> ${esc(x.cats)}</li>` : ''}</ul>
     ${hub.cta && hub.cta.label && hub.cta.href ? `<p class="lp-hub-cta"><a class="btn btn-ghost" href="${esc(hub.cta.href)}" data-lp-cta="hub">${esc(hub.cta.label)}</a></p>` : ''}
   </div>
   <div class="lpx-deck" aria-hidden="true">${deck.length ? deck.map((p, i) => `<div class="lpx-deck-c"><img src="${esc(p.card.cover)}" alt="" width="1200" height="630"${i ? ' loading="lazy"' : ''}><span>${esc(p.title)}</span></div>`).join('')
     : `<div class="lpx-deck-c lpx-deck-ph">${icon('layers')}</div><div class="lpx-deck-c lpx-deck-ph">${icon('target')}</div><div class="lpx-deck-c lpx-deck-ph">${icon('bolt')}</div>`}</div>
 </div></section>
 ${usedCats.length ? `<section class="lp-s lp-s-ticker" aria-hidden="true"><div class="lpx-ticker"><div class="lpx-ticker-in"><ul>${usedCats.map(c => `<li>${esc(lang === 'ar' ? c.name_ar : c.name_en)}</li><li class="lpx-dot"></li>`).join('')}</ul><ul>${usedCats.map(c => `<li>${esc(lang === 'ar' ? c.name_ar : c.name_en)}</li><li class="lpx-dot"></li>`).join('')}</ul></div></div></section>` : ''}
-${spotlight ? `<section class="lp-s lpx-hub-feat"><div class="wrap"><div class="lp-head"><p class="eyebrow">${t.featured}</p></div><div class="lpx-hub-feat-grid">${hubCard(spotlight, lang, cats, { big: true, isNew: newIds.has(Number(spotlight.id)) })}${restFeatured.map(p => hubCard(p, lang, cats, { isNew: newIds.has(Number(p.id)) })).join('')}</div></div></section>` : ''}
+${spotlight ? `<section class="lp-s lpx-hub-feat"><div class="wrap"><div class="lp-head"><p class="eyebrow">${x.featured}</p></div><div class="lpx-hub-feat-grid">${hubCard(spotlight, lang, cats, { big: true, isNew: newIds.has(Number(spotlight.id)) })}${restFeatured.map(p => hubCard(p, lang, cats, { isNew: newIds.has(Number(p.id)) })).join('')}</div></div></section>` : ''}
 <section class="lp-s lpx-hub-list" id="all"><div class="wrap">
   <div class="lpx-hub-bar"><h2>${q ? esc(x.results(total, q)) : x.list}</h2>
   <nav class="lpx-chips" aria-label="categories"><a href="${qs({ category: null, page: 1 })}#all"${!category ? ' aria-current="page"' : ''}>${t.all}</a>${categories.map(c => `<a href="${qs({ category: c.slug, page: 1 })}#all"${category === c.slug ? ' aria-current="page"' : ''}>${esc(lang === 'ar' ? c.name_ar : c.name_en)}</a>`).join('')}</nav>
   <span class="lpx-sort"><a href="${qs({ sort: null, page: 1 })}#all"${sort !== 'latest' ? ' aria-current="true"' : ''}>${t.byPriority}</a><a href="${qs({ sort: 'latest', page: 1 })}#all"${sort === 'latest' ? ' aria-current="true"' : ''}>${t.byLatest}</a></span></div>
   ${pages.length ? `<div class="lpx-hcards">${pages.map(p => hubCard(p, lang, cats, { isNew: newIds.has(Number(p.id)) })).join('')}</div>`
-    : `<div class="lpx-hub-empty">${icon('layers')}<h3>${filtered ? t.noResults : x.emptyH}</h3><p>${filtered ? '' : x.emptyT}</p><p class="lp-ctas">${filtered ? `<a class="btn btn-primary" href="${base}">${x.clear}</a>` : `<a class="btn btn-primary" href="/affiliate/${lang === 'en' ? 'en/' : ''}">${x.partner}</a>`}</p></div>`}
+    : `<div class="lpx-hub-empty">${icon('layers')}<h3>${filtered ? t.noResults : x.emptyH}</h3><p>${filtered ? '' : x.emptyT}</p><p class="lp-ctas">${filtered ? `<a class="btn btn-primary" href="${base}">${x.clear}</a>` : `<a class="btn btn-primary" href="/${lang}/contact/">${x.contact}</a>`}</p></div>`}
   ${totalPages > 1 ? `<nav class="lp-pager" aria-label="pagination">${page > 1 ? `<a rel="prev" href="${qs({ page: page - 1 })}#all">${t.prev}</a>` : ''}${Array.from({ length: totalPages }, (_, i) => i + 1).map(n => n === page ? `<span aria-current="page">${n}</span>` : `<a href="${qs({ page: n })}#all">${n}</a>`).join('')}${page < totalPages ? `<a rel="next" href="${qs({ page: page + 1 })}#all">${t.next}</a>` : ''}</nav>` : ''}
 </div></section>
 </main>
-${partnerBand({}, { lang, preview: null, hub: true })}
+<section class="lpx-hub-end"><div class="wrap lpx-hub-end-in"><div><p class="eyebrow">${esc(x.endK)}</p><h2>${esc(x.endH)}</h2><p>${esc(x.endT)}</p></div><a class="btn btn-primary" href="/${lang}/contact/" data-lp-cta="hub_contact_end">${esc(x.contact)}${icon('arrow', 'lp-ic lp-ic-arrow')}</a></div></section>
 <footer class="lpx-foot"><div class="wrap"><nav class="lpx-crumbs" aria-label="breadcrumb"><a href="/${lang}/">${t.home}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(t.hub)}</span></nav>
 <div class="lpx-foot-row"><a class="lpx-foot-logo" href="/${lang}/" aria-label="NX Solutions"><img src="/assets/images/logo.png" alt="NX Solutions" width="110" height="60" loading="lazy"></a><nav aria-label="footer"><a href="/${lang}/">${t.home}</a><a href="/affiliate/${lang === 'en' ? 'en/' : ''}">${esc(t.partnerK)}</a><a href="/${lang}/legal/privacy/">${t.privacy}</a><a href="/${lang}/legal/terms/">${t.terms}</a></nav><p>© ${new Date().getUTCFullYear()} NX Solutions · ${t.rights}</p></div></div></footer>
 <script src="/landing/_a/landing.js?v=${ASSET_V}" defer></script>
