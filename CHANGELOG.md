@@ -12,6 +12,13 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **`/affiliate` redesign** (owner 6.20): the program page and its terms use the campaign design
+  system instead of the site shell (analytics kept). Cinematic hero with an animated referral card
+  (illustrative link `?ref=NX-A1048` and the live four-step journey), ticker, timeline, rule tabs,
+  an interactive referral simulator (`data-lpx-sim`, outcomes from the live attribution window),
+  bento dashboard features including the marketing kit, and a qualifier self-check. New
+  override keys in the `/affiliate` content: `sections.hero.highlight`, `sections.pulse`,
+  `sections.simulator`, `sections.fit`. Asset version 10.
 - **Campaign page design system** (owner 6.18): `/landing/<slug>` pages get their own look, separate
   from the site pages. New stylesheet `landing/_a/page.css` (asset version 9): Arabic display type
   Alexandria with IBM Plex Sans Arabic, Latin Sora with Inter; dark cinematic hero with aurora and

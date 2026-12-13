@@ -79,7 +79,7 @@ test('behind the site nginx: nx.sa origin accepted, visitor IP only from a proxy
 });
 
 test('/landing and /affiliate wear the main site header and footer', async () => {
-  for (const [path, other] of [['/landing/', '/landing/en/'], ['/landing/en/', '/landing/'], ['/affiliate/', '/affiliate/en/'], ['/affiliate/en/terms/', '/affiliate/terms/'], ['/affiliate/login', '/affiliate/login?lang=en']]) {
+  for (const [path, other] of [['/landing/', '/landing/en/'], ['/landing/en/', '/landing/'], ['/affiliate/login', '/affiliate/login?lang=en']]) {
     const html = await (await fetch(base + path)).text();
     assert.match(html, /<nav class="bar" id="bar">/, `${path}: site nav`);
     assert.match(html, /<footer>[\s\S]*<\/footer>/, `${path}: site footer`);
@@ -87,6 +87,20 @@ test('/landing and /affiliate wear the main site header and footer', async () =>
     assert.ok(html.includes(`<a class="lang" href="${other}">`), `${path}: language switch to ${other}`);
     assert.doesNotMatch(html, /onclick=|class="lp-top"/, `${path}: no inline handlers, no old header`);
   }
+  // the public program page and its terms use the campaign design system (owner 6.20): own header, footer and language switch
+  for (const [path, other] of [['/affiliate/', '/affiliate/en/'], ['/affiliate/en/terms/', '/affiliate/terms/']]) {
+    const html = await (await fetch(base + path)).text();
+    assert.match(html, /\/landing\/_a\/page\.css/, `${path}: campaign design system`);
+    assert.match(html, /<body class="[^"]*\blpx-aff\b/, `${path}: affiliate chrome`);
+    assert.ok(html.includes(`class="lpx-lang" href="${other}"`), `${path}: language switch to ${other}`);
+    assert.match(html, /<footer class="lpx-foot">/, `${path}: footer`);
+    assert.doesNotMatch(html, /onclick=|assets\/css\/nx\.css/, `${path}: no inline handlers, no site stylesheet`);
+  }
+  const prog = await (await fetch(base + '/affiliate/')).text();
+  assert.match(prog, /class="lpx-ref"/, 'hero referral card');
+  assert.match(prog, /data-lpx-sim data-days="90"/, 'simulator uses the live attribution window');
+  assert.match(prog, /data-lpx-quiz/, 'fit self-check');
+  assert.match(prog, /class="lpx-ticker"/, 'ticker');
   const login = await (await fetch(base + '/affiliate/login')).text();
   assert.doesNotMatch(login, /googletagmanager/, 'no analytics on private portal pages');
 });

@@ -36,6 +36,8 @@ def({
   render: (p, s, ctx) => {
     let v = s.variant || 'centered';
     let media = v === 'video' || (v === 'cinematic' && p.video) ? video(p.video, { hero: true }) : img(p.image, { eager: true, cls: 'lp-hero-img' });
+    // Server-built visual (e.g. the /affiliate referral card). Never from page content.
+    if (!media && v === 'cinematic' && ctx.heroMedia) media = ctx.heroMedia;
     if (!media && (v === 'cinematic' || v === 'split') && p.visual_flow) media = M.stage(p.visual_flow, { compact: true, lang: ctx.lang });
     // No real image: a split hero can show its journey as a typographic visual (no invented screenshots).
     if (!media && v === 'split' && p.visual_steps && p.visual_steps.length) media = heroJourney(p.visual_title, p.visual_steps);

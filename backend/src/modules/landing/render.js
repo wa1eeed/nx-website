@@ -7,7 +7,7 @@ const { esc, inline, icon } = require('./html');
 const { ctaHref } = require('./components/shared');
 const siteShell = require('../../core/site-shell');
 
-const ASSET_V = '9';
+const ASSET_V = '10';
 // Landing pages have their own type system (owner 6.18): Arabic display Alexandria + IBM Plex Sans Arabic,
 // Latin Sora + Inter, mono JetBrains Mono. The site stylesheet (nx.css) is not loaded on campaign pages.
 const LPX_FONTS = '<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">';
@@ -296,4 +296,4 @@ ${urls.map(u => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.last
 </urlset>`;
 }
 
-module.exports = { darkTop, partnerBand, organization, renderPage, renderHub, renderSitemap, pageJsonLd, pagePath, hubPath, I18N, ASSET_V, headTags, siteHeader, siteFooter };
+module.exports = { LPX_FONTS, themeClasses, darkTop, partnerBand, organization, renderPage, renderHub, renderSitemap, pageJsonLd, pagePath, hubPath, I18N, ASSET_V, headTags, siteHeader, siteFooter };

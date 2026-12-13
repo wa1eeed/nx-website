@@ -109,6 +109,24 @@
     window.addEventListener('resize', function () { var cur = tabs.filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0]; if (cur) place(cur); });
   });
   // qualifier quiz: one question at a time, points add up, best matching outcome shown
+  // referral simulator (/affiliate): who gets the referral, from the live window in data-days
+  document.querySelectorAll('[data-lpx-sim]').forEach(function (box) {
+    var days = parseInt(box.getAttribute('data-days'), 10) || 90, max = parseInt(box.getAttribute('data-max'), 10) || 180;
+    var range = box.querySelector('input[type=range]'), out = box.querySelector('output');
+    var res = box.querySelectorAll('[data-state]');
+    function update() {
+      var d = parseInt(range.value, 10) || 1;
+      var other = (box.querySelector('input[name=lpx-sim-other]:checked') || {}).value === '1';
+      var st = other ? 'first' : (d <= days ? 'ok' : 'late');
+      out.textContent = d;
+      box.style.setProperty('--pos', (d / max * 100).toFixed(2) + '%');
+      box.setAttribute('data-state', st);
+      for (var i = 0; i < res.length; i++) res[i].hidden = res[i].getAttribute('data-state') !== st;
+    }
+    range.addEventListener('input', update);
+    box.querySelectorAll('input[name=lpx-sim-other]').forEach(function (r) { r.addEventListener('change', update); });
+    update();
+  });
   document.querySelectorAll('[data-lpx-quiz]').forEach(function (q) {
     q.classList.add('is-js');
     var qs = Array.prototype.slice.call(q.querySelectorAll('.lpx-q')), outs = Array.prototype.slice.call(q.querySelectorAll('.lpx-out')), bar = q.querySelector('.lpx-quiz-bar');

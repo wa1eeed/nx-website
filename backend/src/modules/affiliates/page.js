@@ -7,7 +7,8 @@
 const { query } = require('../../db/pool');
 const { getSetting } = require('../../core/settings');
 const { REGISTRY } = require('../landing/components/library');
-const { headTags, ASSET_V, organization } = require('../landing/render');
+const { headTags, ASSET_V, organization, LPX_FONTS, themeClasses } = require('../landing/render');
+const { icon } = require('../landing/html');
 const { esc } = require('../landing/html');
 const siteShell = require('../../core/site-shell');
 
@@ -17,7 +18,7 @@ const { validate } = require('../../core/schema');
 const P = (type, key) => REGISTRY.get(type).schema.properties[key];
 // Built-in sections of /affiliate, in default order. Their text can be overridden per language;
 // the referral rules (days, lock, success, fraud) stay generated from live configuration.
-const BUILTIN = ['hero', 'how', 'rules', 'promote', 'portal', 'commission', 'faq', 'start'];
+const BUILTIN = ['hero', 'pulse', 'how', 'rules', 'simulator', 'promote', 'portal', 'fit', 'commission', 'faq', 'start'];
 const HIDEABLE = BUILTIN.filter(x => x !== 'hero');
 // Section types Claude may add to /affiliate. Types that show facts from the knowledge base
 // (testimonials, stats, pricing, logos ...) or need a form are excluded: the page has no claim gate.
@@ -33,14 +34,17 @@ const LANG = obj({
   payout_text: { ...T(600, 10), description: 'Approved payout timing / method. Leave empty until approved.' },
   extra_faq: { type: 'array', maxItems: 6, items: { type: 'object', required: ['q', 'a'], properties: { q: T(200, 4), a: T(800, 1) } } },
   sections: obj({
-    hero: obj({ eyebrow: P('hero', 'eyebrow'), value_points: P('hero', 'value_points'), variant: { type: 'string', enum: REGISTRY.get('hero').variants },
+    hero: obj({ eyebrow: P('hero', 'eyebrow'), highlight: P('hero', 'highlight'), value_points: P('hero', 'value_points'), variant: { type: 'string', enum: REGISTRY.get('hero').variants },
       register_label: T(60, 2), login_label: T(60, 2),
       visual_title: P('hero', 'visual_title'),
       visual_steps: { ...P('hero', 'visual_steps'), description: 'Split hero visual: the referral journey as numbered steps. Default: the live journey (visit, interest lock, confirmed payment, commission).' } }),
+    pulse: obj({ items: { ...P('ticker', 'items'), description: 'Moving strip under the hero. {days} is replaced by the attribution window.' } }),
     how: obj({ heading: T(140, 2), intro: P('how_it_works', 'intro'), steps: P('how_it_works', 'steps'), variant: { type: 'string', enum: REGISTRY.get('how_it_works').variants } }),
     rules: obj({ heading: T(140, 2), intro: P('features', 'intro') }, 'Rule cards come from live configuration; only the heading and intro change.'),
+    simulator: obj({ eyebrow: T(60), heading: T(140, 2), intro: T(400, 1) }, 'Interactive referral simulator. The outcomes are generated from the live attribution rules.'),
     promote: obj({ heading: T(140, 2), intro: T(400, 1) }),
     portal: obj({ heading: T(140, 2), intro: P('benefits', 'intro'), items: P('benefits', 'items'), variant: { type: 'string', enum: REGISTRY.get('benefits').variants } }),
+    fit: obj({ eyebrow: T(60), heading: T(140, 2), intro: T(400, 1), questions: P('qualifier', 'questions'), outcomes: P('qualifier', 'outcomes') }, 'Self-check "is the program right for me?". Give questions and outcomes together to replace the defaults.'),
     commission: obj({ heading: T(140, 2) }),
     faq: obj({ heading: T(140, 2), items: P('faq', 'items'), replace_defaults: { type: 'boolean', description: 'true: items replace the default questions; false (default): items are added after them.' } }),
     start: obj({ heading: T(140, 2), text: T(300, 1) }),
@@ -133,6 +137,28 @@ const COPY = {
       ['هل أرى بيانات العملاء الذين أحلتهم؟', 'ترى حالة كل إحالة والمنتج المطلوب واسما مختصرا، ولا نعرض أرقام التواصل أو تفاصيل العميل الخاصة.'],
       ['هل يمكن أن يتغير كود الإحالة؟', 'إذا تغير كودك إداريا يبقى الكود القديم يعمل للروابط المنشورة، ولا تتأثر إحالاتك السابقة.']],
     final: 'جاهز تبدأ؟', finalText: 'قدّم طلبك الآن، وبعد الموافقة تجد روابطك جاهزة في لوحتك.',
+    eyebrow: 'برنامج شركاء NX', highlight: 'عمولة عن كل عميل يدفع',
+    points: ['التقديم مجاني', 'رابط خاص لكل حملة', 'تتبع {days} يوما من أول زيارة'],
+    refK: 'رابطك الخاص', refCopy: 'نسخ', refCopied: 'تم النسخ', refWindow: 'نافذة {days} يوما', refFirst: 'أول زيارة صالحة', refAria: 'مثال توضيحي لرابط إحالة ورحلة الإحالة حتى العمولة',
+    pulse: ['رابط خاص لكل حملة', 'تتبع {days} يوما من أول زيارة', 'تثبيت الإحالة عند تسجيل الاهتمام', 'عمولة على المبالغ المحصلة فعلا', 'رسائل جاهزة للمشاركة', 'لوحة بالعربية والإنجليزية'],
+    howK: 'أربع خطوات', rulesK: 'قواعد واضحة', rulesTabs: ['النافذة', 'التثبيت', 'النجاح', 'العدالة'],
+    sim: { k: 'جرّبها بنفسك', h: 'محاكي الإحالة', intro: 'حرّك المؤشر واختر الحالة، وشاهد لمن تُنسب الإحالة حسب قواعد البرنامج الحالية.',
+      day: 'بعد كم يوم من أول زيارة عبر رابطك سجّل العميل اهتمامه؟', unit: 'يوم', other: 'هل زار العميل رابط مسوق آخر قبلك خلال المدة؟', no: 'لا', yes: 'نعم',
+      win: 'نافذة الإحالة', axis0: 'أول زيارة',
+      ok: ['الإحالة لك', 'سجّل العميل اهتمامه خلال {days} يوما من أول زيارة عبر رابطك، فتثبت الإحالة باسمك حتى إتمام الفرصة، وتنجح عند تسجيل دفعة مؤكدة من العميل.'],
+      late: ['انتهت مدة النسبة', 'مرّت أكثر من {days} يوما على تلك الزيارة، فلا تُحتسب الإحالة بناء عليها. شارك رابطك مع من يحتاج الحل الآن.'],
+      first: ['الإحالة للمسوّق الأسبق', 'تُنسب الإحالة لأول مسوق صالح زار العميل عن طريقه، والقاعدة نفسها تحمي إحالاتك أنت من أي مسوق يأتي بعدك.'] },
+    promoteK: 'الحملات المتاحة', portalK: 'كل ما تحتاجه في مكان واحد',
+    kitItem: ['chat', 'حزمة تسويق جاهزة', 'رسائل مكتوبة مسبقا لواتساب وX ولينكدإن والبريد لكل حملة، ورابطك الخاص مضاف داخلها تلقائيا.'],
+    fit: { k: 'دقيقة واحدة', h: 'هل البرنامج يناسبك؟', intro: 'ثلاثة أسئلة سريعة تعرف بعدها هل البرنامج مناسب لقنواتك وجمهورك.', start: 'ابدأ', restart: 'أعد الاختبار',
+      qs: [['من يتابعك أو تتعامل معه غالبا؟', [['أصحاب شركات ومديرون', 3], ['رواد أعمال ومتاجر إلكترونية', 3], ['جمهور عام لا يهتم بالأعمال', 0]]],
+        ['كيف تسوّق عادة؟', [['علاقات مهنية وتوصيات مباشرة', 3], ['محتوى في منصات التواصل', 2], ['إعلانات مدفوعة', 2], ['لم أسوّق من قبل', 1]]],
+        ['كم وقتا تستطيع أن تخصص للتسويق؟', [['بشكل منتظم ضمن عملي', 3], ['ساعات قليلة في الأسبوع', 2], ['لا أعرف بعد', 1]]]],
+      outs: [[7, 'البرنامج مناسب لك جدا', 'جمهورك وقنواتك قريبة من عملاء NX. قدّم طلبك، وبعد الموافقة تجد روابطك ورسائلك الجاهزة في لوحتك.', 'reg'],
+        [4, 'مناسب، ابدأ بحملة واحدة', 'اختر الحملة الأقرب لجمهورك وركّز عليها أولا، ثم توسّع. التقديم مجاني ونراجع كل طلب.', 'reg'],
+        [-50, 'قد لا يكون الوقت مناسبا الآن', 'يناسب البرنامج من يصل إلى أصحاب الأعمال وصنّاع القرار. اطّلع على الحملات المتاحة لتعرف نوع العملاء الذين نخدمهم.', 'hub']],
+      hub: 'تصفح الحملات' },
+    commissionK: 'الشفافية أولا', faqK: 'قبل أن تبدأ', home: 'الرئيسية', rights: 'جميع الحقوق محفوظة',
     terms: 'شروط البرنامج', privacy: 'سياسة الخصوصية', other: 'English',
   },
   en: {
@@ -166,6 +192,28 @@ const COPY = {
       ['Can I see the customers I referred?', 'You see each referral\'s status, the requested product and a shortened name; we never show contact details or private customer information.'],
       ['Can my referral code change?', 'If your code is changed by the team, the old code keeps working for published links and your past referrals are unaffected.']],
     final: 'Ready to start?', finalText: 'Apply now; once approved, your links are waiting in your dashboard.',
+    eyebrow: 'NX Partner Program', highlight: 'every paying customer',
+    points: ['Free to join', 'A personal link for every campaign', '{days}-day tracking from the first visit'],
+    refK: 'Your personal link', refCopy: 'Copy', refCopied: 'Copied', refWindow: '{days}-day window', refFirst: 'First valid visit', refAria: 'Illustrative referral link and the referral journey up to the commission',
+    pulse: ['A personal link for every campaign', '{days}-day tracking from the first visit', 'Locked when the client registers interest', 'Commission on amounts actually collected', 'Ready-to-share messages', 'Dashboard in Arabic and English'],
+    howK: 'Four steps', rulesK: 'Clear rules', rulesTabs: ['Window', 'Lock', 'Success', 'Fairness'],
+    sim: { k: 'Try it yourself', h: 'Referral simulator', intro: 'Move the slider, pick a case, and see who gets the referral under the program\'s current rules.',
+      day: 'How many days after the first visit through your link did the client register interest?', unit: 'days', other: 'Did the client visit another affiliate\'s link before yours, within the window?', no: 'No', yes: 'Yes',
+      win: 'Referral window', axis0: 'First visit',
+      ok: ['The referral is yours', 'The client registered interest within {days} days of the first visit through your link, so the referral locks to you until the deal closes, and succeeds once a confirmed payment is recorded.'],
+      late: ['The window has closed', 'More than {days} days passed since that visit, so it no longer counts toward a referral. Share your link with people who need the solution now.'],
+      first: ['The earlier affiliate gets it', 'A referral belongs to the first valid affiliate through whom the client visited, and the same rule protects your referrals from anyone who comes after you.'] },
+    promoteK: 'Open campaigns', portalK: 'Everything in one place',
+    kitItem: ['chat', 'Ready-made marketing kit', 'Pre-written messages for WhatsApp, X, LinkedIn and email for every campaign, with your personal link already inside.'],
+    fit: { k: 'One minute', h: 'Is the program right for you?', intro: 'Three quick questions to see whether the program fits your channels and audience.', start: 'Start', restart: 'Start again',
+      qs: [['Who follows you or works with you most?', [['Business owners and managers', 3], ['Entrepreneurs and online stores', 3], ['A general audience not into business', 0]]],
+        ['How do you usually market?', [['Professional network and direct referrals', 3], ['Content on social platforms', 2], ['Paid ads', 2], ['I have not marketed before', 1]]],
+        ['How much time can you give it?', [['Regularly, as part of my work', 3], ['A few hours a week', 2], ['Not sure yet', 1]]]],
+      outs: [[7, 'A strong fit', 'Your audience and channels are close to NX clients. Apply, and once approved your links and ready messages are waiting in your dashboard.', 'reg'],
+        [4, 'A good fit: start with one campaign', 'Pick the campaign closest to your audience and focus on it first, then expand. Applying is free and every application is reviewed.', 'reg'],
+        [-50, 'Maybe not the right time', 'The program suits people who reach business owners and decision makers. Browse the open campaigns to see the clients we serve.', 'hub']],
+      hub: 'Browse campaigns' },
+    commissionK: 'Transparency first', faqK: 'Before you start', home: 'Home', rights: 'All rights reserved',
     terms: 'Program terms', privacy: 'Privacy policy', other: 'العربية',
   },
 };
@@ -196,13 +244,37 @@ function promoteSection(L, c, o, f, fill) {
   const intro = o.intro ? fill(o.intro) : c.promoteIntro(f.open);
   const mine = (f.campaigns || []).filter(x => x.lang === L).slice(0, 6);
   if (mine.length >= 2) {
-    return { id: 'promote', type: 'use_cases', variant: 'cards', props: { heading, intro: intro.slice(0, 400), items: mine.map(x => ({
+    return { id: 'promote', type: 'use_cases', variant: 'cards', props: { eyebrow: c.promoteK, heading, intro: intro.slice(0, 400), items: mine.map(x => ({
       ...(x.category && x.category[L] ? { industry: String(x.category[L]).slice(0, 60) } : {}),
       title: String(x.title).slice(0, 90), text: String(x.text).slice(0, 300), link: `/landing/${x.slug}` })) } };
   }
-  return { id: 'promote', type: 'rich_text', variant: 'narrow', props: { heading, paragraphs: [intro,
+  return { id: 'promote', type: 'rich_text', variant: 'narrow', props: { eyebrow: c.promoteK, heading, paragraphs: [intro,
     ...(mine.length === 1 ? [`[${mine[0].title}](/landing/${mine[0].slug})`] : []),
     ...(f.cats.length ? [f.cats.map(x => (L === 'en' ? x.name_en : x.name_ar)).filter(Boolean).join(' · ')] : [])] } };
+}
+
+// The referral card in the hero: an illustrative link (example code) and the live journey, animated in CSS.
+function refVisual(L, c, f, steps) {
+  const fill = (x) => String(x).replace(/\{days\}/g, f.days);
+  return `<div class="lpx-ref" role="img" aria-label="${esc(c.refAria)}">
+<div class="lpx-ref-link"><span class="lpx-ref-k">${icon('link', 'lp-ic')}${esc(c.refK)}</span><code dir="ltr">nx.sa/landing/…<b>?ref=NX-A1048</b></code><span class="lpx-ref-copy" aria-hidden="true"><i>${esc(c.refCopy)}</i><i>${icon('check', 'lp-ic')}${esc(c.refCopied)}</i></span></div>
+<ol class="lpx-ref-steps">${steps.map((x, i) => `<li style="--i:${i}"><span class="lpx-ref-n mono">${String(i + 1).padStart(2, '0')}</span><div><p class="lpx-ref-t">${esc(x.title)}</p>${x.text ? `<p class="lpx-ref-c">${esc(x.text)}</p>` : ''}</div></li>`).join('')}</ol>
+<span class="lpx-ref-chip lpx-ref-chip-a">${icon('clock', 'lp-ic')}${esc(fill(c.refWindow))}</span><span class="lpx-ref-chip lpx-ref-chip-b">${icon('lock', 'lp-ic')}${esc(c.refFirst)}</span></div>`;
+}
+
+// Interactive simulator: the three outcomes come from the live attribution rules.
+function simulator(L, c, o, f) {
+  const t = c.sim; const fill = (x) => String(x).replace(/\{days\}/g, f.days);
+  const max = Math.max(120, f.days * 2);
+  const out = (k, [h, x], ic) => `<div class="lpx-sim-r lpx-sim-${k}" data-state="${k}"${k === 'ok' ? '' : ' hidden'}><span class="lpx-sim-ic">${icon(ic, 'lp-ic')}</span><div><h3>${esc(h)}</h3><p>${esc(fill(x))}</p></div></div>`;
+  return `<div class="wrap"><div class="lp-head"><p class="eyebrow">${esc(o.eyebrow || t.k)}</p><h2>${esc(o.heading || t.h)}</h2><p>${esc(fill(o.intro || t.intro))}</p></div>
+<div class="lpx-sim" data-lpx-sim data-days="${f.days}" data-max="${max}" style="--w:${(f.days / max).toFixed(4)}">
+<div class="lpx-sim-ctl"><label class="lpx-sim-day"><span>${esc(t.day)}</span><span class="lpx-sim-val"><output>${Math.round(f.days / 3)}</output> ${esc(t.unit)}</span>
+<input type="range" min="1" max="${max}" value="${Math.round(f.days / 3)}" aria-label="${esc(t.day)}"></label>
+<fieldset class="lpx-sim-other"><legend>${esc(t.other)}</legend><label><input type="radio" name="lpx-sim-other" value="0" checked><span>${esc(t.no)}</span></label><label><input type="radio" name="lpx-sim-other" value="1"><span>${esc(t.yes)}</span></label></fieldset></div>
+<div class="lpx-sim-track" aria-hidden="true"><div class="lpx-sim-win"><span>${esc(t.win)} · ${f.days}</span></div><i class="lpx-sim-pin"></i><div class="lpx-sim-axis"><span>${esc(t.axis0)}</span><span class="mono">${f.days}</span><span class="mono">${max}</span></div></div>
+<div class="lpx-sim-out" aria-live="polite">${out('ok', t.ok, 'check')}${out('late', t.late, 'clock')}${out('first', t.first, 'users')}</div>
+</div></div>`;
 }
 
 function sections(L, c, ov, f) {
@@ -215,17 +287,30 @@ function sections(L, c, ov, f) {
   const keep = (x) => Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined));
   const faqDefault = c.faqItems(f.days).map(([q, a]) => ({ q, a }));
   const faqExtra = [...(o('faq').items || []), ...(ov.extra_faq || [])];
+  const headline = ov.hero_headline || c.headline;
+  const hl = o('hero').highlight || (ov.hero_headline ? undefined : c.highlight);
+  const steps = o('hero').visual_steps || c.journey(f.days).map(([title, text]) => ({ title, text }));
+  const heroV = o('hero').variant || 'cinematic';
+  const rules = c.rulesItems(f.days);
+  const portalItems = o('portal').items || [c.kitItem, ...c.portalItems].map(([icon, title, text]) => ({ icon, title, text }));
+  const fit = o('fit'); const F = c.fit;
+  const hub = { label: F.hub, action: 'link', href: L === 'en' ? '/landing/en/' : '/landing/' };
   const S = [
-    { id: 'hero', type: 'hero', variant: o('hero').variant || 'centered', props: keep({ eyebrow: o('hero').eyebrow, headline: ov.hero_headline || c.headline, subheadline: fill(ov.hero_subheadline || c.sub), value_points: o('hero').value_points, primary_cta: reg, secondary_cta: login,
-      visual_title: o('hero').visual_title || c.journeyTitle,
-      visual_steps: o('hero').visual_steps || c.journey(f.days).map(([title, text]) => ({ title, text })) }) },
-    { id: 'how', type: 'how_it_works', variant: o('how').variant || 'steps', props: keep({ heading: o('how').heading || c.how, intro: o('how').intro, steps: o('how').steps || c.steps.map(([title, text]) => ({ title, text })) }) },
-    { id: 'rules', type: 'features', variant: 'grid', props: keep({ heading: o('rules').heading || c.rules, intro: o('rules').intro, items: c.rulesItems(f.days).map(([icon, title, text]) => ({ icon, title, text })) }) },
+    { id: 'hero', type: 'hero', variant: heroV, props: keep({ eyebrow: o('hero').eyebrow || c.eyebrow, headline, highlight: hl, subheadline: fill(ov.hero_subheadline || c.sub),
+      value_points: (o('hero').value_points || c.points).map(fill), primary_cta: reg, secondary_cta: login,
+      visual_title: o('hero').visual_title || c.journeyTitle, visual_steps: steps }), media: heroV === 'cinematic' ? refVisual(L, c, f, steps) : null },
+    { id: 'pulse', type: 'ticker', variant: 'marquee', props: { items: (o('pulse').items || c.pulse).map(x => fill(x).slice(0, 50)) } },
+    { id: 'how', type: 'how_it_works', variant: o('how').variant || 'timeline', props: keep({ eyebrow: c.howK, heading: o('how').heading || c.how, intro: o('how').intro, steps: o('how').steps || c.steps.map(([title, text]) => ({ title, text })) }) },
+    { id: 'rules', type: 'tabs', variant: 'pills', props: keep({ eyebrow: c.rulesK, heading: o('rules').heading || c.rules, intro: o('rules').intro, items: rules.map(([ic, title, text], i) => ({ label: c.rulesTabs[i], icon: ic, title, text })) }) },
+    { id: 'simulator', html: (ctx) => simulator(L, c, o('simulator'), f) },
     promoteSection(L, c, o('promote'), f, fill),
-    { id: 'portal', type: 'benefits', variant: o('portal').variant || 'grid', props: keep({ heading: o('portal').heading || c.portal, intro: o('portal').intro, items: o('portal').items || c.portalItems.map(([icon, title, text]) => ({ icon, title, text })) }) },
-    { id: 'commission', type: 'rich_text', variant: 'narrow', props: { heading: o('commission').heading || c.commission, paragraphs: [ov.commission_text || c.commissionDefault, ...(ov.payout_text ? [ov.payout_text] : []),
+    { id: 'portal', type: o('portal').variant ? 'benefits' : 'features', variant: o('portal').variant || 'bento', props: keep({ eyebrow: c.portalK, heading: o('portal').heading || c.portal, intro: o('portal').intro, items: portalItems }) },
+    { id: 'fit', type: 'qualifier', variant: 'quiz', props: { eyebrow: fit.eyebrow || F.k, heading: fit.heading || F.h, intro: fit.intro || F.intro, restart_label: F.restart,
+      questions: fit.questions && fit.outcomes ? fit.questions : F.qs.map(([q, opts]) => ({ q, options: opts.map(([label, points]) => ({ label, points })) })),
+      outcomes: fit.questions && fit.outcomes ? fit.outcomes : F.outs.map(([min, title, text, cta]) => ({ min, title, text, cta: cta === 'reg' ? reg : hub })) } },
+    { id: 'commission', type: 'rich_text', variant: 'narrow', props: { eyebrow: c.commissionK, heading: o('commission').heading || c.commission, paragraphs: [ov.commission_text || c.commissionDefault, ...(ov.payout_text ? [ov.payout_text] : []),
       L === 'en' ? `[${c.terms}](${base}/terms/)` : `[${c.terms}](/affiliate/terms/)`] } },
-    { id: 'faq', type: 'faq', variant: 'accordion', props: { heading: o('faq').heading || c.faq, items: [...(o('faq').replace_defaults && faqExtra.length >= 2 ? [] : faqDefault), ...faqExtra].slice(0, 12).map(x => ({ q: fill(x.q), a: fill(x.a) })) } },
+    { id: 'faq', type: 'faq', variant: 'accordion', props: { eyebrow: c.faqK, heading: o('faq').heading || c.faq, items: [...(o('faq').replace_defaults && faqExtra.length >= 2 ? [] : faqDefault), ...faqExtra].slice(0, 12).map(x => ({ q: fill(x.q), a: fill(x.a) })) } },
     { id: 'start', type: 'cta_banner', variant: 'primary', props: { heading: o('start').heading || c.final, text: o('start').text || c.finalText, primary_cta: reg, secondary_cta: login } },
     ...(ov.custom_sections || []),
   ].filter(s => !(ov.hidden || []).includes(s.id));
@@ -234,24 +319,31 @@ function sections(L, c, ov, f) {
   return S.sort((a, b) => (a.id === 'hero' ? -1 : b.id === 'hero' ? 1 : rank(a) - rank(b)));
 }
 
-function shell(L, { title, description, canonical, alternates = [], ld = [], body, robots = 'index, follow', switchTo = null, image = null }) {
+// The campaign design system (page.css): own glass header over a dark cinematic hero, own footer.
+function shell(L, { title, description, canonical, alternates = [], ld = [], body, robots = 'index, follow', switchTo = null, image = null, dark = true, crumb = null }) {
   const c = COPY[L];
   const ctx = { lang: L, siteUrl: siteUrl(), contact: {} };
-  const other = L === 'en' ? '/affiliate/' : '/affiliate/en/';
-  const site = siteShell.chrome(L, { switchTo: switchTo || other, analytics: !/noindex/.test(robots) });
+  const other = switchTo || (L === 'en' ? '/affiliate/' : '/affiliate/en/');
+  const site = siteShell.chrome(L, { switchTo: other, analytics: !/noindex/.test(robots) });
+  const q = L === 'en' ? '?lang=en' : '';
+  const home = L === 'en' ? '/affiliate/en/' : '/affiliate/';
   return `<!doctype html>
 <html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}">
 <head>
-${headTags({ ctx, title, description, canonical, robots, og: { title, description, ...(image ? { image } : {}) }, alternates, ld, chromeHead: site.head })}
+${headTags({ ctx, title, description, canonical, robots, og: { title, description, ...(image ? { image } : {}) }, alternates, ld,
+    chromeHead: [LPX_FONTS, site.gtmHead].filter(Boolean).join('\n'), extraCss: `\n<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}">` })}
 </head>
-<body class="lp lp-site lp-art-enterprise_corporate lp-scheme-light lp-accent-brand lp-type-standard lp-density-comfortable lp-corners-soft lp-anim" data-lp-lang="${L}">
-${site.bodyOpen}
-<nav class="lp-crumbs wrap" aria-label="breadcrumb"><a href="/${L}/">${L === 'en' ? 'Home' : 'الرئيسية'}</a><span aria-hidden="true">/</span><a href="${L === 'en' ? '/affiliate/en/' : '/affiliate/'}">${esc(c.crumbs)}</a><span aria-hidden="true">/</span><a href="/affiliate/login${L === 'en' ? '?lang=en' : ''}">${esc(c.login)}</a></nav>
+<body class="${themeClasses({})} lpx lpx-aff${dark ? ' lpx-darktop' : ''}" data-lp-lang="${L}">
+${site.gtmBody || ''}
+<div class="lpx-progress" aria-hidden="true"><span></span></div>
+<a class="lp-skip" href="#main">${L === 'en' ? 'Skip to content' : 'تخطَّ إلى المحتوى'}</a>
+<header class="lp-top"><div class="wrap lp-top-in"><a class="lp-logo" href="${home}" aria-label="NX Solutions"><img src="/assets/images/logo.png" alt="NX Solutions" width="110" height="60"></a>
+<nav class="lpx-topnav" aria-label="${esc(c.title)}"><a class="lpx-lang" href="${esc(other)}" hreflang="${L === 'en' ? 'ar' : 'en'}">${esc(c.other)}</a><a class="lpx-login" href="/affiliate/login${q}">${esc(c.login)}</a><a class="btn btn-primary lp-head-cta" href="/affiliate/register${q}" data-lp-cta="header">${esc(c.register)}</a></nav></div></header>
 <main id="main">
 ${body}
 </main>
-${site.footer}
-${site.script}
+<footer class="lpx-foot"><div class="wrap"><nav class="lpx-crumbs" aria-label="breadcrumb"><a href="/${L}/">${esc(c.home)}</a><span aria-hidden="true">/</span>${crumb ? `<a href="${home}">${esc(c.crumbs)}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(crumb)}</span>` : `<span aria-current="page">${esc(c.crumbs)}</span>`}</nav>
+<div class="lpx-foot-row"><a class="lpx-foot-logo" href="/${L}/" aria-label="NX Solutions"><img src="/assets/images/logo.png" alt="NX Solutions" width="110" height="60" loading="lazy"></a><nav aria-label="footer"><a href="/${L}/">${esc(c.home)}</a><a href="${L === 'en' ? '/landing/en/' : '/landing/'}">${esc(c.fit.hub)}</a><a href="${L === 'en' ? '/affiliate/en/terms/' : '/affiliate/terms/'}">${esc(c.terms)}</a><a href="/${L}/legal/privacy/">${esc(c.privacy)}</a></nav><p>© ${new Date().getUTCFullYear()} NX Solutions · ${esc(c.rights)}</p></div></div></footer>
 <script src="/landing/_a/landing.js?v=${ASSET_V}" defer></script>
 </body>
 </html>`;
@@ -261,11 +353,13 @@ const breadcrumb = (L, trail) => ({ '@type': 'BreadcrumbList', itemListElement: 
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 function renderSections(list, ctx) {
   return list.map(s => {
+    if (s.html) return `<section id="${esc(s.id)}" class="lp-s lp-s-${esc(s.id)} lp-bg-auto lp-al-auto lp-sp-md" data-lp-section="${esc(s.id)}">${s.html(ctx)}</section>`;
     const st = s.style || {};
-    const bg = st.background || (s.id === 'rules' || s.id === 'faq' ? 'surface' : 'auto');
-    const al = st.align || (s.type === 'hero' || s.type === 'cta_banner' ? 'center' : 'auto');
+    const bg = st.background || 'auto';
+    const al = st.align || (s.type === 'cta_banner' ? 'center' : 'auto');
     const hide = (st.hide_on || []).map(x => ` lp-hide-${x}`).join('');
-    return `<section id="${esc(s.id)}" class="lp-s lp-s-${s.type} lp-bg-${bg} lp-al-${al} lp-sp-${st.spacing || 'md'}${hide}" data-lp-section="${s.type}">${REGISTRY.get(s.type).render(s.props, s, ctx)}</section>`;
+    const inner = REGISTRY.get(s.type).render(s.props, s, s.media ? { ...ctx, heroMedia: s.media } : ctx);
+    return `<section id="${esc(s.id)}" class="lp-s lp-s-${s.type} lp-bg-${bg} lp-al-${al} lp-sp-${st.spacing || 'md'}${hide}" data-lp-section="${s.type}">${inner}</section>`;
   }).join('\n');
 }
 
@@ -288,7 +382,7 @@ async function renderProgram(L, { content, preview = false } = {}) {
       { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: c.title, description, inLanguage: L, publisher: { '@id': `${siteUrl()}/#organization` }, about: { '@id': `${siteUrl()}/#organization` } },
       breadcrumb(L, [[c.title, canonical]]),
       ...(faq ? [{ '@type': 'FAQPage', mainEntity: faq.props.items.map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') } })) }] : [])] }],
-    body: renderSections(list, ctx) });
+    dark: (list[0] && list[0].variant) === 'cinematic', body: renderSections(list, ctx) });
   if (!preview) cache.set(key, { gen, at: Date.now(), html });
   return html;
 }
@@ -304,7 +398,7 @@ async function renderTerms(L) {
   const description = L === 'en' ? 'Terms of the NX Solutions affiliate program: who can join, how referrals are attributed, when a commission is earned and how it is paid.'
     : 'شروط برنامج NX Solutions للتسويق بالعمولة: من يمكنه الانضمام، وكيف تُنسب الإحالات، ومتى تُستحق العمولة وكيف تُصرف.';
   const progUrl = `${siteUrl()}${L === 'en' ? '/affiliate/en/' : '/affiliate/'}`;
-  return shell(L, { title: `${c.terms} | NX Solutions`, description, canonical, body, switchTo: L === 'en' ? '/affiliate/terms/' : '/affiliate/en/terms/',
+  return shell(L, { title: `${c.terms} | NX Solutions`, description, canonical, body, dark: false, crumb: c.terms, switchTo: L === 'en' ? '/affiliate/terms/' : '/affiliate/en/terms/',
     alternates: [{ lang: 'ar', href: `${siteUrl()}/affiliate/terms/` }, { lang: 'en', href: `${siteUrl()}/affiliate/en/terms/` }, { lang: 'x-default', href: `${siteUrl()}/affiliate/terms/` }],
     ld: [{ '@context': 'https://schema.org', '@graph': [organization(siteUrl()),
       { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: c.terms, description, inLanguage: L, publisher: { '@id': `${siteUrl()}/#organization` },
