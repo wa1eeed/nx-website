@@ -90,7 +90,7 @@ Importing keeps the page identical; developing it is the next step, done on the 
    (navy `#0A1A2F`/`#144272`, blues `#205295`/`#2C74B3`/`#3E8BD6`, cyan `#5BC8E8`, teal `#136B7E`;
    red only for errors). Hero titles: max ~3rem, Arabic line-height 1.3, no negative letter-spacing.
    Solutions index (`pd-`, builder `hub-content/solutions-index/build.py` + `build-doc.js`) and Our work index (`wx-`, builder `hub-content/work-index/`) follow it: own design each, NX palette, screenshots cropped so no browser bar, client URL or personal name shows.
-   Commerce solutions v4 (owner 6.44): each of the nine pages moves off the shared `commerce-v3` template to its own CSS and builder in `hub-content/commerce-v4/` (shared content helpers in `common.py`). Done: `pay-for-saas` (`ps-`), `services` (`fs-`), `booking` (`bz-`), `payouts` (`py-`), `affiliate` (`af-`), `franchise` (`fr-`).
+   Commerce solutions v4 (owner 6.44): each of the nine pages moves off the shared `commerce-v3` template to its own CSS and builder in `hub-content/commerce-v4/` (shared content helpers in `common.py`). Done: `pay-for-saas` (`ps-`), `services` (`fs-`), `booking` (`bz-`), `payouts` (`py-`), `affiliate` (`af-`), `franchise` (`fr-`), `logistics-pay` (`lp-`).
    Solution pages (owner 6.36) keep their own product mock-ups and add the `sol2` layer:
    `body_class` `p-work hv2 sol2`, `styles` = the page's own stylesheet(s) + `home-v2.css` +
    `solution-v2.css`, `scripts` + `home-v2.js` + `solution-v2.js`. Sections carry `data-chap`
