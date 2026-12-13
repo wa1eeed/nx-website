@@ -12,6 +12,27 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Campaign page design system** (owner 6.18): `/landing/<slug>` pages get their own look, separate
+  from the site pages. New stylesheet `landing/_a/page.css` (asset version 9): Arabic display type
+  Alexandria with IBM Plex Sans Arabic, Latin Sora with Inter; dark cinematic hero with aurora and
+  grid, glass header that turns solid on scroll, scroll progress bar, staggered reveal, cursor
+  spotlight cards, 3D tilt on the hero visual, animated timeline, dark conversion stage around the
+  lead form. All motion is off with `design.animation = none` and for `prefers-reduced-motion`;
+  above-the-fold content is never hidden. The site stylesheet `nx.css` is no longer loaded on
+  campaign pages (the hub and `/affiliate` keep the site shell).
+- Hero variant `cinematic` with `highlight` (gradient phrase in the H1) and `visual_flow`, an
+  animated integration stage (source, NX core, destination, result with an illustrative QR).
+- New components: `ticker` (moving strip), `countdown` (live countdown to a real date; `source_url`
+  is required), `flow` (animated diagram section), `tabs` (accessible tabs), `qualifier`
+  (interactive self-check quiz with scored outcomes and a CTA per outcome; the result is sent as a
+  `cta_click` event `quiz_result`). Features variant `bento`. `video.autoplay`: muted looping motion
+  video that plays only while visible.
+- Affiliates on every campaign page: a partner band before the footer ("Know businesses that need
+  this?") links to `/affiliate/` and to the campaign in the partner's marketing library. Pages can
+  carry `affiliate.share_kit` (WhatsApp, X, LinkedIn, Instagram, email posts with `{link}`) and
+  `affiliate.assets` (images and videos to download); the portal library shows them with the
+  partner's own link already filled in (copy, send on WhatsApp, post on X, share on LinkedIn).
+  Affiliate assets version 7.
 - Hero `visual_steps` / `visual_title`: a split hero without a real image shows a numbered journey
   card beside the text. The `/affiliate` hero uses it by default when set to `split`, built from the
   live rules (visit, interest lock, confirmed payment, commission).

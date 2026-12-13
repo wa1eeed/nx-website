@@ -281,9 +281,29 @@
             link ? h('input', { class: 'aff-link', readonly: true, value: link, dir: 'ltr', 'aria-label': t('رابطك الخاص', 'Your link'), onfocus: function (e) { e.target.select(); } }) : null,
             h('div', { class: 'aff-row' }, cp, share, h('a', { class: 'btn btn-ghost aff-sm', href: p.preview_url, target: '_blank', rel: 'noopener' }, t('معاينة', 'Preview'))),
             link ? shortLinkForm(p, function () { linksBox(linksSlot); }) : null,
+            kitBox(p),
             h('p', { class: 'aff-note' }, t('آخر 90 يوما: ', 'Last 90 days: ') + p.stats.clicks + t(' نقرة · ', ' clicks · ') + p.stats.leads + t(' عميل مهتم', ' leads'))));
       })));
     }).catch(function (e) { errBox(body, e); });
+  }
+  // Ready-made posts (with the partner's link already inside) and downloadable creatives.
+  function kitBox(p) {
+    var k = p.share_kit, as = p.assets || [];
+    if (!k && !as.length) return null;
+    var CH = [['whatsapp', t('واتساب', 'WhatsApp')], ['x', 'X'], ['linkedin', 'LinkedIn'], ['instagram', t('إنستغرام / سناب', 'Instagram / Snap')], ['email_body', t('البريد', 'Email')]];
+    var box = h('details', { class: 'aff-kit' }, h('summary', null, t('حزمة التسويق الجاهزة', 'Ready-made marketing kit')));
+    if (k) CH.forEach(function (c) {
+      var text = k[c[0]]; if (!text) return;
+      var cp = h('button', { class: 'btn btn-ghost aff-sm', type: 'button' }, t('نسخ النص', 'Copy text'));
+      cp.addEventListener('click', function () { copy(c[0] === 'email_body' && k.email_subject ? k.email_subject + '\n\n' + text : text, cp); });
+      var open = c[0] === 'whatsapp' ? h('a', { class: 'btn btn-primary aff-sm', href: 'https://wa.me/?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, t('أرسل عبر واتساب', 'Send on WhatsApp'))
+        : c[0] === 'x' ? h('a', { class: 'btn btn-primary aff-sm', href: 'https://x.com/intent/post?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, t('انشر على X', 'Post on X'))
+        : c[0] === 'linkedin' && p.affiliate_link ? h('a', { class: 'btn btn-primary aff-sm', href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(p.affiliate_link), target: '_blank', rel: 'noopener' }, t('شارك على LinkedIn', 'Share on LinkedIn')) : null;
+      box.appendChild(h('div', { class: 'aff-kit-i' }, h('p', { class: 'aff-meta' }, c[1]), h('pre', { class: 'aff-kit-t', dir: 'auto' }, text), h('div', { class: 'aff-row' }, cp, open)));
+    });
+    if (as.length) box.appendChild(h('div', { class: 'aff-kit-i' }, h('p', { class: 'aff-meta' }, t('تصاميم وفيديو للتحميل', 'Creatives to download')),
+      h('div', { class: 'aff-row' }, as.map(function (a) { return h('a', { class: 'btn btn-ghost aff-sm', href: a.src, target: '_blank', rel: 'noopener', download: '' }, (a.kind === 'video' ? '▶ ' : '') + a.label); }))));
+    return box;
   }
   function tabReferrals(body) {
     api('GET', '/referrals').then(function (r) {

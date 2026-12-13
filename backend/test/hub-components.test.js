@@ -39,3 +39,71 @@ test('quality gate: urgency detector matches whole words only ("depends on" is n
   assert.equal(URGENCY.test('Hurry, places are going fast.'), true);
   assert.equal(URGENCY.test('عرض محدود'), true);
 });
+
+// ---- interactive components and campaign chrome (owner 6.18) ----
+const R = (type, props, s = {}, ctx = {}) => REGISTRY.get(type).render(props, { id: 'x', ...s }, { lang: 'ar', knowledge: new Map(), ...ctx });
+const { validateDoc } = require('../src/modules/landing/doc');
+const { renderPage, darkTop, partnerBand } = require('../src/modules/landing/render');
+
+test('hero cinematic: highlighted phrase and an animated integration stage', () => {
+  const html = hero('cinematic', { headline: 'لا تستبدل نظامك. اربطه كما هو', highlight: 'اربطه كما هو',
+    visual_flow: { source: { title: 'نظامك' }, core: { title: 'طبقة NX' }, target: { title: 'فاتورة' }, result: { title: 'معتمدة' } } });
+  assert.match(html, /lp-hero-cinematic/);
+  assert.match(html, /<span class="lpx-hl">اربطه كما هو<\/span>/);
+  assert.match(html, /class="lpx-stage/);
+  assert.match(html, /role="img" aria-label="نظامك → طبقة NX → فاتورة → معتمدة"/);
+});
+
+test('countdown: needs a public source, renders the live clock and the source link', () => {
+  const ok = validateDoc({ sections: [{ id: 'd', type: 'countdown', props: { heading: 'آخر موعد', target: '2027-02-01T00:00:00+03:00', source_label: 'الهيئة', source_url: 'https://zatca.gov.sa/x' } }] });
+  assert.equal(ok.length, 0, ok.join('; '));
+  const bad = validateDoc({ sections: [{ id: 'd', type: 'countdown', props: { heading: 'آخر موعد', target: '2027-02-01' } }] });
+  assert.ok(bad.some(e => /source_url/.test(e)), bad.join('; '));
+  const html = R('countdown', { heading: 'آخر موعد', target: '2027-02-01T00:00:00+03:00', source_label: 'الهيئة', source_url: 'https://zatca.gov.sa/x' });
+  assert.match(html, /data-lpx-count="2027-01-31T21:00:00.000Z"/);
+  assert.match(html, /role="timer"/);
+  assert.match(html, /href="https:\/\/zatca.gov.sa\/x" rel="noopener" target="_blank">الهيئة/);
+});
+
+test('qualifier: questions as radio groups, outcomes hidden and ordered by threshold', () => {
+  const html = R('qualifier', { heading: 'هل تشملك؟', questions: [{ q: 'سؤال أول', options: [{ label: 'نعم', points: 2 }, { label: 'لا', points: -10 }] }, { q: 'سؤال ثان', options: [{ label: 'أ', points: 1 }, { label: 'ب', points: 3 }] }],
+    outcomes: [{ min: -50, title: 'لا', text: 'غالبا لا' }, { min: 4, title: 'نعم', text: 'غالبا نعم' }] });
+  assert.equal((html.match(/type="radio"/g) || []).length, 4);
+  assert.ok(html.indexOf('data-min="4"') < html.indexOf('data-min="-50"'));
+  assert.equal((html.match(/class="lpx-out" data-min="[-0-9]+" hidden/g) || []).length, 2);
+});
+
+test('tabs: ARIA tablist with one selected tab and linked panels', () => {
+  const html = R('tabs', { items: [{ label: 'ERP', title: 'نظام ERP', text: 'نص' }, { label: 'خاص', title: 'نظام خاص', text: 'نص' }] });
+  assert.match(html, /role="tablist"/);
+  assert.equal((html.match(/aria-selected="true"/g) || []).length, 1);
+  assert.match(html, /aria-controls="x-p1"/);
+  assert.match(html, /id="x-p1" aria-labelledby="x-t1"/);
+});
+
+test('ticker and autoplay video: motion markup, muted loop without sound', () => {
+  assert.match(R('ticker', { items: ['أ', 'ب', 'ج'] }), /lpx-ticker-in/);
+  const v = R('demo_video', { video: { src: 'https://media.nx.sa/a.mp4', title: 'عرض', autoplay: true } });
+  assert.match(v, /muted loop playsinline/);
+  assert.match(v, /type="video\/mp4"/);
+});
+
+test('campaign page: own type system, dark top, partner band for affiliates', () => {
+  const doc = { sections: [{ id: 'hero', type: 'hero', variant: 'cinematic', props: { headline: 'عنوان الحملة الرئيسي', subheadline: 'سطر', primary_cta: cta } }], affiliate: { enabled: true } };
+  assert.equal(darkTop(doc), true);
+  const html = renderPage({ id: 1, slug: 's', lang: 'ar', internal_name: 'x', indexable: true }, doc, { siteUrl: 'https://nx.sa', lang: 'ar', knowledge: new Map(), contact: {}, translations: [], forms: new Map() });
+  assert.match(html, /\/landing\/_a\/page\.css/);
+  assert.doesNotMatch(html, /\/assets\/css\/nx\.css/);
+  assert.match(html, /class="[^"]*lpx lpx-darktop"/);
+  assert.match(html, /lpx-partner[\s\S]*href="\/affiliate\/"[\s\S]*#library/);
+  assert.equal(partnerBand({ affiliate: { enabled: false } }, { lang: 'ar' }), '');
+});
+
+test('affiliate share kit: the partner link is filled in or appended', () => {
+  const { shareKit } = require('../src/modules/affiliates/service');
+  const k = shareKit({ whatsapp: 'شوف هذا {link}', x: 'بدون رابط', email_subject: 'عنوان' }, 'https://nx.sa/landing/s/?ref=AB12');
+  assert.equal(k.whatsapp, 'شوف هذا https://nx.sa/landing/s/?ref=AB12');
+  assert.equal(k.x, 'بدون رابط\nhttps://nx.sa/landing/s/?ref=AB12');
+  assert.equal(k.email_subject, 'عنوان');
+  assert.equal(shareKit({ x: 'a' }, null), null);
+});

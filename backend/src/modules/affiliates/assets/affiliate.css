@@ -56,3 +56,8 @@ body{background:#F6F7F9;margin:0}
 /* inside the main site: the site's fixed nav.bar and footer surround the portal */
 .aff-site .aff-wrap{padding-top:68px;min-height:70vh}
 .aff-money{display:inline-flex;align-items:baseline;gap:.22em;white-space:nowrap}.aff-sar{width:.9em;height:.9em;vertical-align:-.08em}
+/* ready-made marketing kit per campaign */
+.aff-kit{border:1px solid #E2E8F0;border-radius:12px;padding:.2rem .9rem;background:#F8FAFC}
+.aff-kit summary{cursor:pointer;font-weight:700;padding:.6rem 0;color:#1F5FD6}
+.aff-kit-i{border-top:1px solid #E2E8F0;padding-top:.7rem;margin-bottom:.6rem}
+.aff-kit-t{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:.88rem;background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:.7rem .8rem;margin:.3rem 0 .6rem;max-height:220px;overflow:auto}

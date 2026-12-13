@@ -21,6 +21,7 @@ const VIDEO = {
     src: T(500, 1, { format: 'media', description: 'MP4/WebM on media.nx.sa.' }),
     poster: T(500, 1, { format: 'media' }),
     title: T(160, 3, { description: 'Accessible title of the video.' }),
+    autoplay: { type: 'boolean', description: 'Muted, looping, inline motion video (plays when visible; no sound). Use for short motion pieces, not talking videos.' },
   },
 };
 const GOALS = ['request_quote', 'book_demo', 'book_consultation', 'whatsapp_inquiry', 'lead_submission',
@@ -75,8 +76,10 @@ function img(image, { eager = false, cls = '' } = {}) {
   const el = `<img src="${esc(image.src)}" alt="${esc(image.alt)}"${wh} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${cls ? ` class="${cls}"` : ''}>`;
   return image.caption ? `<figure class="lp-fig">${el}<figcaption>${esc(image.caption)}</figcaption></figure>` : el;
 }
-function video(v) {
-  return v ? `<video class="lp-video" controls preload="none" playsinline${v.poster ? ` poster="${esc(v.poster)}"` : ''} title="${esc(v.title)}"><source src="${esc(v.src)}"></video>` : '';
+function video(v, { hero = false } = {}) {
+  if (!v) return '';
+  const auto = v.autoplay || hero;
+  return `<video class="lp-video${auto ? ' lpx-autoplay' : ''}"${auto ? ' muted loop playsinline preload="metadata" data-lpx-autoplay' : ' controls preload="none" playsinline'}${v.poster ? ` poster="${esc(v.poster)}"` : ''} title="${esc(v.title)}"><source src="${esc(v.src)}" type="${/\.webm(\?|$)/i.test(v.src) ? 'video/webm' : 'video/mp4'}"></video>`;
 }
 // Section heading: the hero owns the page's only h1; every other heading is h2.
 const head = (p, extra = '') => (p.heading || p.intro || p.eyebrow
