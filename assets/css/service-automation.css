@@ -6,17 +6,17 @@
    the process as a pipeline. Behaviour: /assets/js/nx-sim.js.
    Scoped to body.au. Prefix au-.
    ================================================================= */
-body.au{--au-v:#6D28D9;--au-v2:#8B5CF6;--au-l:#A3E635;--au-l2:#D9F99D;--au-bg:#FAF8F4;--au-cv:#F3F0EA;--au-ink:#1C1A24;--au-ink2:#625E6E;--au-ln:#E4DFD6;--au-dk:#17141F;background:var(--au-bg)}
+body.au{--au-v:#2A75D7;--au-v2:#6FA1E3;--au-l:#40A0DB;--au-l2:#A8D3EE;--au-bg:#F4F8FA;--au-cv:#EAF0F3;--au-ink:#1A1E24;--au-ink2:#5E656E;--au-ln:#D6DFE4;--au-dk:#14191F;background:var(--au-bg)}
 body.au .au-w{max-width:1220px;margin:0 auto;padding:0 24px}
 body.au .au-s{padding:110px 0;position:relative}
 body.au .au-k{display:inline-flex;align-items:center;gap:.6rem;font-size:.8rem;font-weight:700;color:var(--au-v)}
-body.au .au-k::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--au-l);box-shadow:0 0 0 3px rgba(163,230,53,.3)}
+body.au .au-k::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--au-l);box-shadow:0 0 0 3px rgba(64,160,219,.3)}
 body.au .au-h{font-size:clamp(1.9rem,3.6vw,3rem);line-height:1.2;margin:1rem 0;color:var(--au-ink);font-weight:700;letter-spacing:-.015em}
 body.au .au-p{font-size:1.06rem;line-height:1.9;color:var(--au-ink2);max-width:680px;margin:0}
 body.au .au-hd{margin-bottom:50px;max-width:780px}
 body.au .au-btn{display:inline-flex;align-items:center;gap:.55rem;padding:1rem 1.6rem;border-radius:14px;font-weight:700;text-decoration:none;transition:.2s}
-body.au .au-btn.p{background:var(--au-v);color:#fff;box-shadow:0 14px 30px -12px rgba(109,40,217,.6)}
-body.au .au-btn.p:hover{background:#5B21B6}
+body.au .au-btn.p{background:var(--au-v);color:#fff;box-shadow:0 14px 30px -12px rgba(42,117,215,.6)}
+body.au .au-btn.p:hover{background:#2262B5}
 body.au .au-btn.o{border:1.5px solid var(--au-ink);color:var(--au-ink)}
 body.au .au-btn svg{width:18px;height:18px}
 body.au svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -36,7 +36,7 @@ body.au .au-cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 20px}
 body.au .au-pr{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.86rem;color:var(--au-ink2)}
 body.au .au-pr li{display:inline-flex;align-items:center;gap:6px}
 body.au .au-pr svg{width:16px;height:16px;color:var(--au-v)}
-body.au .au-cv{position:relative;min-height:440px;padding:60px 22px 22px;border-radius:24px;background:#fff;border:1px solid var(--au-ln);box-shadow:0 40px 80px -40px rgba(28,26,36,.35);overflow:hidden}
+body.au .au-cv{position:relative;min-height:440px;padding:60px 22px 22px;border-radius:24px;background:#fff;border:1px solid var(--au-ln);box-shadow:0 40px 80px -40px rgba(26,30,36,.35);overflow:hidden}
 body.au .au-sw{position:absolute;top:16px;inset-inline-start:16px;display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--au-cv)}
 body.au .au-sw button{border:0;background:none;padding:.45rem 1rem;border-radius:9px;font:inherit;font-size:.82rem;font-weight:700;color:var(--au-ink2);cursor:pointer}
 body.au .au-sw button.on{background:#fff;color:var(--au-ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
@@ -47,23 +47,23 @@ body.au .au-man{display:flex;flex-wrap:wrap;align-content:flex-start;gap:12px}
 body.au .au-man .tm{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:#FEF2F2;color:#B91C1C;font-size:.86rem}
 body.au .au-man .tm span{margin-inline-start:auto;font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:1.05rem}
 body.au .au-man .tm svg{width:18px;height:18px}
-body.au .au-man .nt{display:flex;align-items:center;gap:8px;max-width:48%;padding:12px 14px;border-radius:4px;background:#FEF9C3;box-shadow:0 8px 18px -10px rgba(0,0,0,.35);font-size:.84rem;line-height:1.5;color:#422006;rotate:var(--r)}
+body.au .au-man .nt{display:flex;align-items:center;gap:8px;max-width:48%;padding:12px 14px;border-radius:4px;background:#CCE5F5;box-shadow:0 8px 18px -10px rgba(0,0,0,.35);font-size:.84rem;line-height:1.5;color:#0C2A3C;rotate:var(--r)}
 body.au .au-man.on .nt{animation:auWob 2.4s ease-in-out infinite}
 body.au .au-man .nt:nth-child(odd){animation-delay:-1.2s}
-body.au .au-man .nt svg{flex:none;width:18px;height:18px;color:#A16207}
+body.au .au-man .nt svg{flex:none;width:18px;height:18px;color:#1B618D}
 @keyframes auWob{50%{translate:0 -4px}}
 body.au .au-aut{display:flex;flex-direction:column;justify-content:center;gap:20px}
 body.au .au-aut .lg{display:flex;flex-wrap:wrap;gap:8px}
-body.au .au-aut .lg span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:#F7FEE7;color:#3F6212;font-size:.8rem;font-weight:700}
+body.au .au-aut .lg span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:#EAF4FB;color:#134361;font-size:.8rem;font-weight:700}
 body.au .au-aut .lg svg{width:14px;height:14px}
 body.au .au-cv>.au-demo{position:absolute;bottom:14px;inset-inline-end:18px}
 
 /* flow (node graph) */
 body.au .au-fl{display:flex;align-items:center;gap:0}
-body.au .au-fl .nd{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:14px;background:#fff;border:1.5px solid var(--au-ln);box-shadow:0 10px 24px -18px rgba(28,26,36,.4);opacity:.35;transform:translateY(6px);transition:.4s}
+body.au .au-fl .nd{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:14px;background:#fff;border:1.5px solid var(--au-ln);box-shadow:0 10px 24px -18px rgba(26,30,36,.4);opacity:.35;transform:translateY(6px);transition:.4s}
 body.au .au-fl .nd.on{opacity:1;transform:none;border-color:var(--au-v2)}
 body.au .au-fl .nd .pt{position:absolute;top:50%;inset-inline-start:-6px;margin-top:-5px}
-body.au .au-fl .nd svg{width:34px;height:34px;padding:7px;border-radius:10px;background:#F3EEFF;color:var(--au-v)}
+body.au .au-fl .nd svg{width:34px;height:34px;padding:7px;border-radius:10px;background:#F1F6FC;color:var(--au-v)}
 body.au .au-fl .nd.on svg{background:var(--au-v);color:#fff}
 body.au .au-fl .nd b{font-size:.84rem;line-height:1.4;color:var(--au-ink)}
 body.au .au-fl .nd small{font-size:.72rem;color:var(--au-ink2)}
@@ -82,12 +82,12 @@ body.au .au-ans p{font-size:1.04rem;line-height:1.9;color:var(--au-ink2);margin:
 body.au .au-fit{position:relative;padding:26px;border-radius:18px;background:var(--au-cv)}
 body.au .au-fit h3{margin:0 0 14px;font-size:1.1rem;color:var(--au-ink)}
 body.au .au-fit .it{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;margin-bottom:10px;border-radius:12px;background:#fff;line-height:1.7;color:var(--au-ink)}
-body.au .au-fit .it .pt{margin-top:7px;background:var(--au-l);border-color:#65A30D}
+body.au .au-fit .it .pt{margin-top:7px;background:var(--au-l);border-color:#1C6694}
 body.au .au-fit a{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-weight:700;color:var(--au-v);text-decoration:none;font-size:.92rem}
 body.au .au-fit a svg{width:16px;height:16px}
 
 /* engines */
-body.au .au-eg{display:grid;grid-template-columns:300px 1fr;border-radius:24px;overflow:hidden;border:1px solid var(--au-ln);background:#fff;box-shadow:0 40px 80px -50px rgba(28,26,36,.4)}
+body.au .au-eg{display:grid;grid-template-columns:300px 1fr;border-radius:24px;overflow:hidden;border:1px solid var(--au-ln);background:#fff;box-shadow:0 40px 80px -50px rgba(26,30,36,.4)}
 body.au .au-pal{display:flex;flex-direction:column;gap:6px;padding:18px;background:var(--au-cv);border-inline-end:1px solid var(--au-ln)}
 body.au .au-pal h6{margin:0 0 8px;font-size:.76rem;color:var(--au-ink2);text-transform:uppercase;letter-spacing:.1em}
 html[dir="rtl"] body.au .au-pal h6{letter-spacing:0}
@@ -96,7 +96,7 @@ body.au .au-pal button svg{color:var(--au-ink2)}
 body.au .au-pal button b{display:block;font-size:.9rem}
 body.au .au-pal button small{font-size:.76rem;color:var(--au-ink2)}
 body.au .au-pal button.on{background:#fff;border-color:var(--au-ln);box-shadow:0 6px 16px -10px rgba(0,0,0,.25)}
-body.au .au-pal button.on .pt{background:var(--au-l);border-color:#65A30D}
+body.au .au-pal button.on .pt{background:var(--au-l);border-color:#1C6694}
 body.au .au-pal button.on svg{color:var(--au-v)}
 body.au .au-pal button::after{content:"";position:absolute;bottom:0;inset-inline-start:0;height:2px;width:0;background:var(--au-v2)}
 body.au .au-eg:not(.paused) .au-pal button.on::after{animation:auBar var(--auto,6s) linear forwards}
@@ -113,7 +113,7 @@ body.au .au-ep .au-fl{margin-bottom:16px}
 /* why board */
 body.au .au-dk{background:var(--au-dk);color:#fff}
 body.au .au-dk .au-h{color:#fff}
-body.au .au-dk .au-p{color:#A9A4B6}
+body.au .au-dk .au-p{color:#A4ACB6}
 body.au .au-dk .au-k{color:var(--au-l)}
 body.au .au-why{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
 body.au .au-lgd{display:flex;gap:16px;margin-top:26px;font-size:.84rem}
@@ -131,7 +131,7 @@ body.au .au-bd .ar{display:grid;place-items:center;color:rgba(255,255,255,.2);tr
 body.au .au-bd .ar svg{width:20px;height:20px}
 body.au .au-bd .rw.on .m{opacity:.45;text-decoration:line-through}
 body.au .au-bd .rw.on .ar{color:var(--au-l)}
-body.au .au-bd .rw.on .a{background:rgba(163,230,53,.12);border:1px solid rgba(163,230,53,.45);color:#ECFCCB}
+body.au .au-bd .rw.on .a{background:rgba(64,160,219,.12);border:1px solid rgba(64,160,219,.45);color:#D1E8F6}
 body.au .au-bd .rw.on .a svg{color:var(--au-l)}
 
 /* process pipeline */
@@ -141,11 +141,11 @@ body.au .au-pp .st.on{opacity:1;transform:none}
 body.au .au-pp .st:not(:last-child)::after{content:"";position:absolute;top:44px;inset-inline-end:-29px;width:28px;height:2px;background:repeating-linear-gradient(90deg,var(--au-v2) 0 5px,transparent 5px 9px)}
 body.au .au-pp .hd{display:flex;justify-content:space-between;align-items:center}
 body.au .au-pp code{font-size:.8rem;color:var(--au-v);font-weight:700}
-body.au .au-pp .hd svg{width:40px;height:40px;padding:9px;border-radius:12px;background:#F3EEFF;color:var(--au-v)}
+body.au .au-pp .hd svg{width:40px;height:40px;padding:9px;border-radius:12px;background:#F1F6FC;color:var(--au-v)}
 body.au .au-pp .st.on .hd svg{background:var(--au-v);color:#fff}
 body.au .au-pp b{font-size:1.05rem;color:var(--au-ink)}
 body.au .au-pp p{margin:0;font-size:.92rem;line-height:1.75;color:var(--au-ink2)}
-body.au .au-pp span{margin-top:auto;padding:10px 12px;border-radius:10px;background:#F7FEE7;font-size:.84rem;line-height:1.6;color:#365314}
+body.au .au-pp span{margin-top:auto;padding:10px 12px;border-radius:10px;background:#EAF4FB;font-size:.84rem;line-height:1.6;color:#143B53}
 body.au .au-pp em{font-style:normal;font-weight:800}
 
 /* after */
@@ -157,7 +157,7 @@ body.au .au-af>div:first-child code{color:var(--au-l)}
 body.au .au-af h3{margin:8px 0;font-size:1.35rem}
 body.au .au-af p{margin:0;line-height:1.8;opacity:.85}
 body.au .au-af .gv{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;padding:24px 28px;border-radius:20px;background:var(--au-cv);text-decoration:none;color:var(--au-ink);border:1.5px dashed var(--au-v2);transition:.25s}
-body.au .au-af .gv:hover{background:#EFEAFB}
+body.au .au-af .gv:hover{background:#EAF1FB}
 body.au .au-af .gv small{color:var(--au-ink2);line-height:1.7;font-size:.92rem}
 body.au .au-af .gv span{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 body.au .au-af .gv em{font-style:normal;padding:5px 10px;border-radius:99px;background:#fff;font-size:.78rem;font-weight:700}
@@ -169,7 +169,7 @@ body.au .au-fq details{border-radius:14px;background:var(--au-cv);margin-bottom:
 body.au .au-fq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:18px 20px;font-weight:700;color:var(--au-ink)}
 body.au .au-fq summary::-webkit-details-marker{display:none}
 body.au .au-fq summary::after{content:"";flex:none;width:12px;height:12px;margin-top:5px;border-radius:50%;border:2px solid var(--au-v2);transition:.25s}
-body.au .au-fq details[open] summary::after{background:var(--au-l);border-color:#65A30D}
+body.au .au-fq details[open] summary::after{background:var(--au-l);border-color:#1C6694}
 body.au .au-fq p{margin:0;padding:0 20px 18px;color:var(--au-ink2);line-height:1.9}
 body.au .au-start .form-cta{background:radial-gradient(rgba(255,255,255,.08) 1.2px,transparent 1.2px) 0 0/22px 22px,linear-gradient(140deg,#4C1D95,var(--au-dk));border-radius:26px}
 body.au .au-rl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
@@ -178,7 +178,7 @@ body.au .au-rl a .pt{position:absolute;top:50%;inset-inline-start:-6px}
 body.au .au-rl a:hover{border-color:var(--au-v2)}
 body.au .au-rl a svg{color:var(--au-v)}
 body.au .au-rl small{color:var(--au-ink2);font-size:.84rem;line-height:1.6}
-body.au .sim-stick{position:fixed;bottom:20px;inset-inline-start:20px;z-index:60;display:flex;align-items:center;gap:12px;padding:8px;padding-inline-start:16px;border-radius:16px;background:#fff;border:1px solid var(--au-ln);box-shadow:0 20px 40px -16px rgba(28,26,36,.4);transform:translateY(150%);transition:.4s}
+body.au .sim-stick{position:fixed;bottom:20px;inset-inline-start:20px;z-index:60;display:flex;align-items:center;gap:12px;padding:8px;padding-inline-start:16px;border-radius:16px;background:#fff;border:1px solid var(--au-ln);box-shadow:0 20px 40px -16px rgba(26,30,36,.4);transform:translateY(150%);transition:.4s}
 body.au .sim-stick.show{transform:none}
 body.au .sim-stick span{font-size:.86rem;color:var(--au-ink)}
 body.au .sim-stick .au-btn{padding:.6rem 1rem;font-size:.86rem;border-radius:10px}
@@ -213,3 +213,9 @@ body.au .sim-stick .au-btn{padding:.6rem 1rem;font-size:.86rem;border-radius:10p
   body.au .sim-stick{inset-inline:12px;bottom:12px;justify-content:space-between}
 }
 @media (prefers-reduced-motion:reduce){body.au *,body.au *::before,body.au *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Owner 6.44: hero title a little smaller with room between lines; Arabic headings never overlap. */
+body.au .au-hero h1{font-size:clamp(1.9rem,3.6vw,3rem);line-height:1.3;letter-spacing:-.01em}
+html[lang="en"] body.au .au-hero h1{line-height:1.18;letter-spacing:-.015em}
+html[dir="rtl"] body.au h1,html[dir="rtl"] body.au h2{letter-spacing:0}
+html[dir="rtl"] body.au h2{line-height:1.4}
