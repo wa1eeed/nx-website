@@ -13,6 +13,7 @@ const { HttpError } = require('../../lib/http');
 const siteShell = require('../../core/site-shell');
 const D = require('./doc');
 const { CATALOG, SECTIONS, sectionOf } = require('./catalog');
+const { getSetting } = require('../../core/settings');
 
 const fail = (status, msg, code) => { throw new HttpError(status, msg, code); };
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
@@ -262,23 +263,28 @@ async function restoreRevision(actor, ref, { revision_id, note } = {}) {
 }
 
 // ---- public rendering ----
-function renderDoc(r, doc, { preview = false } = {}) {
+function renderDoc(r, doc, { preview = false, track = null } = {}) {
   const L = r.lang;
   const other = otherLang(r.path);
   const hasOther = !!inCatalog(other);
   const alternates = hasOther ? [{ lang: L, href: `${siteUrl()}${r.path}` }, { lang: L === 'ar' ? 'en' : 'ar', href: `${siteUrl()}${other}` },
     { lang: 'x-default', href: `${siteUrl()}${L === 'en' ? r.path : other}` }] : [];
-  const site = { ...siteShell.chrome(L, { switchTo: hasOther ? other : `/${L === 'ar' ? 'en' : 'ar'}/`, active: doc.nav_active || undefined, analytics: !preview }) };
+  // Analytics: when /admin has tracking ids, the consent layer (nx-consent.js) loads them and the
+  // shell's built-in GTM snippet is left out (no double tag); otherwise the shell keeps it.
+  const tags = preview ? null : D.trackingFor(track);
+  // the site's own GTM container (in the static shell) keeps running under the consent layer
+  if (tags && tags.px && !tags.px.gtm) { const g = /GTM-[A-Z0-9]+/.exec(siteShell.chrome(L).gtmHead || ''); if (g) tags.px.gtm = g[0]; }
+  const site = { ...siteShell.chrome(L, { switchTo: hasOther ? other : `/${L === 'ar' ? 'en' : 'ar'}/`, active: doc.nav_active || undefined, analytics: !preview && !(tags && tags.px) }) };
   // on the home page itself, the nav's home anchors stay in-page (#services), as on the static page
   if (r.path === `/${L}/`) site.bodyOpen = site.bodyOpen.split(`href="/${L}/#`).join('href="#');
-  return D.render(doc, { lang: L, canonical: `${siteUrl()}${r.path}`, alternates, site, preview });
+  return D.render(doc, { lang: L, canonical: `${siteUrl()}${r.path}`, alternates, site, preview, tags });
 }
 /** The published page at this path, or null (then the static site answers). */
 async function renderLive(p) {
   const hit = cache.get(p);
   if (hit && hit.gen === gen && Date.now() - hit.at < 60e3) return hit.html;
   const { rows } = await query('SELECT * FROM site_pages WHERE path=$1 AND live_doc IS NOT NULL', [p]);
-  const html = rows[0] ? renderDoc(rows[0], rows[0].live_doc) : null;
+  const html = rows[0] ? renderDoc(rows[0], rows[0].live_doc, { track: await getSetting({ query }, 'hub_pixels') }) : null;
   cache.set(p, { gen, at: Date.now(), html });
   return html;
 }
@@ -288,4 +294,7 @@ async function renderPreview(token) {
   return rows[0] ? renderDoc(rows[0], rows[0].doc, { preview: true }) : null;
 }
 
-module.exports = { listPages, getPage, importPage, updatePage, previewPage, publishPage, discardDraft, listRevisions, restoreRevision, renderLive, renderPreview, normPath, PATH_RE };
+/** Settings that change every rendered page (tracking ids) drop the render cache. */
+function bumpCache() { gen++; cache.clear(); }
+
+module.exports = { bumpCache, listPages, getPage, importPage, updatePage, previewPage, publishPage, discardDraft, listRevisions, restoreRevision, renderLive, renderPreview, normPath, PATH_RE };

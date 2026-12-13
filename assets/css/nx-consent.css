@@ -1,0 +1,10 @@
+/* Consent banner for Hub-rendered site pages (owner 6.38). */
+.nx-consent{position:fixed;inset-inline:1rem;bottom:1rem;z-index:90;max-width:600px;margin-inline:auto;background:#fff;color:#0A1A2F;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 16px 40px rgba(10,26,47,.18);padding:1rem 1.15rem;font-size:.92rem;line-height:1.6}
+.nx-consent p{margin:0 0 .75rem;color:#3A4A5C}
+.nx-consent a{color:#136B7E;text-decoration:underline;text-underline-offset:3px}
+.nx-consent-row{display:flex;gap:.5rem;flex-wrap:wrap}
+.nx-consent button{min-height:44px;padding:0 1.2rem;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;border:1px solid #136B7E}
+.nx-consent-yes{background:#136B7E;color:#fff}
+.nx-consent-no{background:transparent;color:#136B7E}
+.nx-consent button:focus-visible{outline:3px solid #F2A541;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.nx-consent{animation:nxc-in .35s ease-out}@keyframes nxc-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}

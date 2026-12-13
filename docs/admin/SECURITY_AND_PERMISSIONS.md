@@ -107,7 +107,8 @@ credentials. They are checked again at send time against DNS rebinding (SSRF).
 - Customer names are masked in the affiliate portal.
 - CSV exports are protected against formula injection.
 - First-party cookies only; Global Privacy Control and opt-out are honoured; ad pixels load
-  only after consent.
+  only after consent. On published site pages (owner 6.38) Google tags run under Consent Mode v2
+  with storage denied until the visitor accepts (`assets/js/nx-consent.js`); previews never track.
 
 ## 9. Audit trail
 

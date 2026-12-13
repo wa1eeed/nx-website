@@ -162,10 +162,20 @@ function validate(doc) {
   return errs.slice(0, 20);
 }
 
+// Tracking (owner 6.38): ids come from /admin settings (hub_pixels), validated there. Search
+// ownership tokens become <meta> tags; analytics and ad ids go to nx-consent.js, which applies
+// Google Consent Mode (denied by default) and loads ad pixels only after the visitor accepts.
+const PX_KEYS = ['ga4', 'gtm', 'meta', 'tiktok', 'snapchat', 'x', 'linkedin'];
+const CONSENT_JS = '/assets/js/nx-consent.js?v=1';
+function trackingFor(s) {
+  if (!s || typeof s !== 'object') return null;
+  const px = {}; for (const k of PX_KEYS) if (s[k]) px[k] = String(s[k]);
+  return { px: Object.keys(px).length ? px : null, google: s.google_verification || '', bing: s.bing_verification || '' };
+}
 const ldJson = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
 /** Full HTML of a site page. site = core/site-shell chrome(); alternates = [{lang, href}] (absolute). */
-function render(doc, { lang, canonical, alternates = [], site, preview = false }) {
+function render(doc, { lang, canonical, alternates = [], site, preview = false, tags: track = null }) {
   const h = doc.head || {};
   const L = lang === 'en' ? 'en' : 'ar';
   const robots = preview ? 'noindex, nofollow' : (h.robots || '');
@@ -189,7 +199,10 @@ function render(doc, { lang, canonical, alternates = [], site, preview = false }
     `<meta name="twitter:description" content="${esc(h.twitter_description || h.og_description || h.description)}">`,
     h.og_image ? `<meta name="twitter:image" content="${esc(h.og_image)}">` : '',
     ...(preview ? [] : (h.jsonld || []).map(o => `<script type="application/ld+json">${ldJson(o)}</script>`)),
+    track && track.google ? `<meta name="google-site-verification" content="${esc(track.google)}">` : '',
+    track && track.bing ? `<meta name="msvalidate.01" content="${esc(track.bing)}">` : '',
   ].filter(Boolean).join('\n');
+  const px = !preview && track && track.px;
   return `<!DOCTYPE html>
 <html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}">
 <head>
@@ -205,15 +218,15 @@ ${(doc.styles || []).map(s => `<link rel="stylesheet" href="${esc(s)}">`).join('
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#136B7E">
 </head>
-<body${doc.body_class ? ` class="${esc(doc.body_class)}"` : ''}>
+<body${doc.body_class ? ` class="${esc(doc.body_class)}"` : ''}${px ? ` data-nx-px="${esc(JSON.stringify(px))}"` : ''}>
 ${preview ? '<div role="status" style="position:fixed;inset-inline:0;bottom:0;z-index:99;padding:.5rem 1rem;background:#0A1A2F;color:#fff;font:600 13px/1.4 system-ui;text-align:center">معاينة خاصة · Private preview</div>\n' : ''}${site.bodyOpen}
 ${(doc.blocks || []).map(b => `<!-- block: ${esc(b.id)} -->\n${b.html}`).join('\n\n')}
 
 ${site.footer}
 ${site.script}
-${(doc.scripts || []).map(s => `<script src="${esc(s)}" defer></script>`).join('\n')}
+${(doc.scripts || []).map(s => `<script src="${esc(s)}" defer></script>`).join('\n')}${px ? `\n<script src="${CONSENT_JS}" defer></script>` : ''}
 </body>
 </html>`;
 }
 
-module.exports = { fromStatic, validate, checkHtml, splitTop, render, LIMITS, SCRIPT_OK, STYLE_OK };
+module.exports = { fromStatic, validate, checkHtml, splitTop, render, trackingFor, LIMITS, SCRIPT_OK, STYLE_OK };

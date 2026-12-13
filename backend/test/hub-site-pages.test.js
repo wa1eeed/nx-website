@@ -163,3 +163,30 @@ test('a page with its own stylesheet imports with it; inline <style> or <script>
   const withStyle = page.replace('</head>', '<style>.x{color:red}</style>\n</head>');
   assert.throws(() => D.fromStatic(withStyle), /inline <style> block\(s\) in the page head: move them into \/assets\/css first/);
 });
+
+test('tracking ids from /admin reach published site pages under consent; verification tokens become meta tags (owner 6.38)', async () => {
+  const before = await get('/ar/');
+  assert.equal(before.status, 200);
+  assert.match(before.text, /googletagmanager\.com\/gtm\.js/, 'no ids set: the shell keeps the site GTM snippet');
+  assert.doesNotMatch(before.text, /nx-consent\.js|google-site-verification/);
+  const set = await call('update_tracking_pixels', { ga4: 'G-ABC12345', meta: '1234567890123', google_verification: '<meta name="google-site-verification" content="Abc_def-1234567890xyzQ" />', bing_verification: 'not-hex' });
+  assert.equal(set.isError, true, 'bad bing token is refused');
+  const ok = await call('update_tracking_pixels', { ga4: 'G-ABC12345', meta: '1234567890123', google_verification: '<meta name="google-site-verification" content="Abc_def-1234567890xyzQ" />' });
+  assert.equal(ok.isError, false, JSON.stringify(ok.data));
+  assert.equal(ok.data.google_verification, 'Abc_def-1234567890xyzQ', 'a pasted meta tag keeps only its content');
+  const live = (await get('/ar/')).text;
+  assert.match(live, /<meta name="google-site-verification" content="Abc_def-1234567890xyzQ">/);
+  assert.match(live, /<script src="\/assets\/js\/nx-consent\.js\?v=1" defer><\/script>/);
+  const px = JSON.parse(/data-nx-px="([^"]+)"/.exec(live)[1].replace(/&quot;/g, '"'));
+  assert.equal(px.ga4, 'G-ABC12345'); assert.equal(px.meta, '1234567890123');
+  assert.match(px.gtm || '', /^GTM-/, 'the site GTM container moves under the consent layer');
+  assert.equal(px.google_verification, undefined);
+  assert.doesNotMatch(live, /googletagmanager\.com\/gtm\.js/, 'no second, consent-less GTM snippet');
+  const pv = await call('preview_site_page', { page: '/ar/' });
+  const ph = (await get(new URL(pv.data.preview_url).pathname)).text;
+  assert.doesNotMatch(ph, /nx-consent\.js|data-nx-px|google-site-verification/, 'previews never track');
+  await call('update_tracking_pixels', {});
+  const after = (await get('/ar/')).text;
+  assert.doesNotMatch(after, /nx-consent\.js|google-site-verification/);
+  assert.match(after, /googletagmanager\.com\/gtm\.js/);
+});
