@@ -1,6 +1,6 @@
 /* NX home page v2 behaviour (loaded only by the Hub-managed home page, body.hv2).
  * nx.js already handles reveal (.rv), count-up (.band), FAQ, the platform card (.nxv)
- * and the work carousel. This file adds: card spotlight, the "where are you now?"
+ * and the work carousel. This file adds: card spotlight, work-card tilt + focus, the "where are you now?"
  * chooser, the process timeline progress, a subtle hero tilt and the mobile sticky CTA. */
 (function () {
   'use strict';
@@ -68,6 +68,44 @@
       stage.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg');
     });
     hero.addEventListener('pointerleave', function () { stage.style.setProperty('--ry', '0deg'); stage.style.setProperty('--rx', '0deg'); });
+  }
+
+  // work showcase: pointer tilt + spotlight per card (desktop), and the card at the
+  // carousel's start edge is marked .is-on so the auto-scroll always has a lit card
+  var workRow = document.querySelector('#work .work');
+  if (workRow) {
+    var wcs = Array.prototype.slice.call(workRow.querySelectorAll('.work-card'));
+    if (!reduce && matchMedia('(pointer:fine)').matches) {
+      wcs.forEach(function (c) {
+        c.addEventListener('pointermove', function (e) {
+          var r = c.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+          c.classList.add('tilting');
+          c.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+          c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+          c.style.setProperty('--ry', ((x - 0.5) * 7).toFixed(2) + 'deg');
+          c.style.setProperty('--rx', ((0.5 - y) * 6).toFixed(2) + 'deg');
+        });
+        c.addEventListener('pointerleave', function () {
+          c.classList.remove('tilting');
+          c.style.setProperty('--ry', '0deg'); c.style.setProperty('--rx', '0deg');
+        });
+      });
+    }
+    var rtlRow = getComputedStyle(workRow).direction === 'rtl';
+    var lightStart = function () {
+      var rr = workRow.getBoundingClientRect(), best = null, bd = 1e9;
+      wcs.forEach(function (c) {
+        var cr = c.getBoundingClientRect();
+        var d = Math.abs(rtlRow ? rr.right - cr.right : cr.left - rr.left);
+        if (d < bd) { bd = d; best = c; }
+      });
+      wcs.forEach(function (c) { c.classList.toggle('is-on', c === best); });
+    };
+    var lt = null;
+    workRow.addEventListener('scroll', function () { clearTimeout(lt); lt = setTimeout(lightStart, 80); }, { passive: true });
+    window.addEventListener('resize', lightStart);
+    lightStart();
   }
 
   // mobile sticky CTA: shows after the hero, hides near the contact form

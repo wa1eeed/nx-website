@@ -26,6 +26,13 @@ are named here.
   only, never `nx.css`), set with `update_site_page` (`styles`, empty list or null removes them) and
   rendered after `nx.css`. Test in `backend/test/hub-site-pages.test.js`.
 
+### Changed (owner 6.32)
+- **Home page "Our work" showcase redesigned** (`home-v2.css`, `home-v2.js`, `body.hv2` only): dark stage
+  with a slowly moving grid, full-bleed product screens with a slow zoom, numbered cards, an animated
+  gradient edge on the card in focus (also while the carousel auto-scrolls), a light sweep, pointer tilt and
+  spotlight on desktop, a staggered 3D entrance and Arabic-friendly tags and chips. Same markup, so `nx.js`
+  keeps driving the screen carousel, the auto-scroll and the "quick look" stories. Reduced-motion safe.
+
 ### Fixed
 - **MCP calls from clients with a cached (older) tool schema**: Claude keeps the tool list it loaded
   when the connector was added, so an argument added in a later release (for example
