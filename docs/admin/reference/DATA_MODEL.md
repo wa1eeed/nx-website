@@ -148,6 +148,7 @@
 | `reviewed_at` | timestamp with time zone | yes |  |  |
 | `notify_email` | boolean | no | `true` |  |
 | `payout_details` | jsonb | no | `'{}'::jsonb` |  |
+| `city` | text | yes |  |  |
 
 ## affiliate_status_history
 

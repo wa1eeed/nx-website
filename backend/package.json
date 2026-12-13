@@ -2,7 +2,7 @@
   "name": "nx-business-hub",
   "version": "1.5.0",
   "private": true,
-  "description": "NX Business Hub \u2014 landing pages, campaigns, affiliate program, tracking, leads, payments and MCP (Node + PostgreSQL modular monolith). Evolved from the NX Partners backend.",
+  "description": "NX Business Hub — landing pages, campaigns, affiliate program, tracking, leads, payments and MCP (Node + PostgreSQL modular monolith). Evolved from the NX Partners backend.",
   "license": "UNLICENSED",
   "type": "commonjs",
   "engines": {
@@ -25,7 +25,9 @@
     "dotenv": "^16.4.5",
     "express": "^4.22.3",
     "express-rate-limit": "^7.4.0",
+    "fast-geoip": "^1.1.88",
     "helmet": "^7.1.0",
+    "libphonenumber-js": "^1.13.18",
     "pg": "^8.12.0",
     "qrcode": "^1.5.4"
   }

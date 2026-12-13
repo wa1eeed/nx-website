@@ -55,7 +55,7 @@ const TITLES = { register: ['التقديم على برنامج التسويق �
   forgot: ['استعادة كلمة المرور', 'Forgot password'], reset: ['كلمة مرور جديدة', 'New password'], dashboard: ['لوحة المسوق', 'Affiliate dashboard'],
   verify: ['تأكيد البريد الإلكتروني', 'Email confirmation'] };
 const { LPX_FONTS, ASSET_V } = require('../landing/render');
-const AUTH_V = '8';
+const AUTH_V = '10';
 // Account pages (register, sign in, recovery) use the campaign design system in a split layout
 // (owner 6.24); the dashboard keeps the site header and footer.
 function appPage(view, L, extra = '') {
@@ -124,10 +124,13 @@ api.post('/resend', authLimiter, J((req) => A.resendVerification((req.body || {}
 api.post('/forgot', authLimiter, J((req) => A.requestReset((req.body || {}).email, (req.body || {}).lang)));
 api.post('/reset', authLimiter, J((req) => A.resetPassword((req.body || {}).token, (req.body || {}).password)));
 api.get('/terms', J(async () => { const t = await A.currentTerms(); return t ? { version: t.version, ar: t.lang_ar, en: t.lang_en } : null; }));
-api.get('/options', J(async () => {
+api.get('/options', J(async (req) => {
   const st = await A.programSettings();
   const pol = (await require('../../db/pool').query('SELECT window_days FROM attribution_policies WHERE is_current')).rows[0];
-  return { channels: A.CHANNELS, account_types: st.allow_account_types, attribution_days: pol ? Number(pol.window_days) : null };
+  const GEO = require('../../core/geo');
+  // owner 6.26: the country and dialling code start on the visitor's country (local IP lookup)
+  return { channels: A.CHANNELS, account_types: st.allow_account_types, attribution_days: pol ? Number(pol.window_days) : null,
+    approval_mode: st.approval_mode, countries: GEO.COUNTRIES, geo: await GEO.geoOf(req.ip) };
 }));
 
 api.use(async (req, res, next) => {

@@ -2699,3 +2699,6 @@ html[dir="rtl"] .nxv-go svg{transform:scaleX(-1)}
 }
 }
 }
+/* Arabic text must not be letter-spaced (it breaks letter joining); the mobile menu button has no browser chrome */
+html[dir="rtl"] .fc b,html[dir="rtl"] .copy .mono{letter-spacing:0}
+.burger{border:0;background:none;-webkit-appearance:none;appearance:none;border-radius:10px}

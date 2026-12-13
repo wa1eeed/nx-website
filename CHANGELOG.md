@@ -11,6 +11,41 @@ are named here.
 
 ## [Unreleased]
 
+### Changed (owner 6.27)
+- **`/affiliate` uses the site's own header and footer**: the program page and its terms keep the
+  campaign design system for their content, inside the main site's navigation (`nav.bar`) and footer,
+  as the rest of nx.sa (`core/site-shell.js`). The page's own glass header and footer are removed.
+- **Offer pages have no footer**: published landing pages end with their last section and the partner
+  band, like a focused marketing landing page; the minimal header (logo + CTA) stays. Public copy on
+  these pages says offer instead of campaign (partner band, expired notice). Landing asset version 14.
+- **Site footer and mobile menu** (`assets/css/nx.css` v140): Arabic footer headings and the
+  registration line are no longer letter-spaced (it broke Arabic letter joining); the mobile menu
+  button has no browser border or background. Inside `/affiliate`, the site header and footer keep
+  the site's own colours, fonts and width.
+
+### Added
+- **Marketer location and mobile at sign-up** (owner 6.26): step 2 of the affiliate wizard asks for
+  country and city; the mobile field is a country dialling-code list plus the number, left to right.
+  Code and country default to the visitor's location, looked up from the client IP in a local
+  GeoLite database (`fast-geoip`, no outside call, the IP is not stored). Numbers are validated per
+  country and stored as E.164 (`libphonenumber-js`). Migration `014_affiliate_city.sql` adds
+  `affiliate_profiles.city`. `GET /api/aff/options` now returns `countries`, `geo` and
+  `approval_mode`. Affiliate asset version 10.
+
+### Changed
+- **Referral code right after sign-up** (owner 6.26): the program's approval mode is set to automatic
+  in the live settings, so confirming the email activates the account and issues the code. With
+  automatic approval, the onboarding screen shows three milestones (received, confirm email, go
+  live) and the `/affiliate` page copy no longer mentions a team review. Marketer-facing copy says
+  offers instead of campaigns.
+- **`/landing` is a public offers page** (owner 6.25): copy speaks of offers on NX solutions,
+  products and services; header and closing CTAs lead to contact; the partner band is removed from
+  the hub; the featured spotlight shows only when there are more than three offers. Landing asset
+  version 12.
+- **Affiliate portal offer cards** (owner 6.25): the library tab is now "Solutions to promote"; each
+  card shows who the offer is for (`affiliate.audience`, new optional field, defaults to
+  `strategy.icp`) and always a commission line. Affiliate asset version 9.
+
 ### Added
 - **Campaign URL rule** (owner 6.22): one campaign key per campaign, 2 to 5 English keywords
   (`/landing/<key>/`, English `/landing/<key>-en/`). `create_landing_page` no longer requires

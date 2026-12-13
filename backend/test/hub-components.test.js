@@ -96,6 +96,8 @@ test('campaign page: own type system, dark top, partner band for affiliates', ()
   assert.doesNotMatch(html, /\/assets\/css\/nx\.css/);
   assert.match(html, /class="[^"]*lpx lpx-darktop"/);
   assert.match(html, /lpx-partner[\s\S]*href="\/affiliate\/"[\s\S]*#library/);
+  // owner 6.27: offer pages end without a footer, like a focused marketing landing page
+  assert.doesNotMatch(html, /<footer\b/);
   assert.equal(partnerBand({ affiliate: { enabled: false } }, { lang: 'ar' }), '');
 });
 

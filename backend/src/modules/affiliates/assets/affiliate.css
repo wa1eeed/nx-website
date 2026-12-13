@@ -224,3 +224,17 @@ html[dir=rtl] .lpx-review dd[dir=ltr]{text-align:right}
 [dir=rtl] .lpx-auth .btn:hover .lp-ic-arrow{transform:scaleX(-1) translateX(4px)}
 .lpx-check a{color:#1D4ED8;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:560px){.lpx-opts-row{grid-template-columns:1fr;gap:.5rem}.lpx-opt{display:grid;grid-template-columns:auto 1fr;column-gap:.85rem;align-items:center;padding:.8rem 1rem}.lpx-opt .lpx-ai{grid-row:span 2;margin:0}}
+.aff-aud{font-size:.88rem;color:#3A4A60;background:#F1F5FB;border-radius:10px;padding:.55rem .75rem}.aff-aud b{color:#144272}
+/* mobile number: dialling code list + national number, always left to right (owner 6.26) */
+.lpx-auth .aff-f select{min-height:52px;padding:.8rem 1rem;border:1.5px solid #DCE3EE;border-radius:14px;background:#FBFCFE;font:500 1rem var(--fb);color:var(--ink);width:100%;box-sizing:border-box}
+.lpx-auth .aff-f select:focus{outline:0;border-color:#3B82F6;box-shadow:0 0 0 4px rgba(59,130,246,.15)}
+.lpx-phone{display:flex;gap:.5rem;direction:ltr}
+.lpx-phone input{flex:1;min-width:0;text-align:left;letter-spacing:.02em}
+.lpx-dial-wrap{position:relative;flex:none}
+.lpx-dial-show{display:flex;align-items:center;gap:.35rem;height:100%;min-height:52px;padding:0 2rem 0 .9rem;border:1.5px solid #DCE3EE;border-radius:14px;background:#FBFCFE;font:600 1rem var(--fb);white-space:nowrap;box-sizing:border-box}
+.lpx-dial-show::after{content:"";position:absolute;right:.8rem;top:50%;width:7px;height:7px;border-right:2px solid #64748B;border-bottom:2px solid #64748B;transform:translateY(-70%) rotate(45deg)}
+.lpx-auth .aff-f .lpx-dial-wrap select.lpx-dial{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;padding:0}
+.lpx-dial-wrap:focus-within .lpx-dial-show{border-color:#3B82F6;box-shadow:0 0 0 4px rgba(59,130,246,.15)}
+.lpx-auth .aff-f.bad .lpx-dial-show{border-color:#E11D48}
+@media(max-width:560px){.lpx-review-row{grid-template-columns:1fr auto;row-gap:.2rem}.lpx-review dt{grid-column:1}.lpx-review dd{grid-column:1;grid-row:2}.lpx-edit{grid-row:1/span 2;grid-column:2}}
+.lpx-review dd[dir=ltr]{word-break:normal;overflow-wrap:anywhere}

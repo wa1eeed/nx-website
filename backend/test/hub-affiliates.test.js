@@ -25,7 +25,7 @@ async function admin(method, path, body) {
   return { status: r.status, json: await r.json().catch(() => null) };
 }
 const linkFrom = (m) => /https?:\/\/\S+\/affiliate\/(verify|reset)\?token=[\w-]+/.exec(m.text)[0].replace(/^https?:\/\/[^/]+/, '');
-const REG = { full_name: 'نورة القحطاني', email: 'noura@example.com', phone: '0551112222', password: 'Blue-heron-7731', account_type: 'individual', country: 'السعودية',
+const REG = { full_name: 'نورة القحطاني', email: 'noura@example.com', phone: '0551112222', phone_country: 'SA', password: 'Blue-heron-7731', account_type: 'individual', country: 'SA', city: 'الرياض',
   channels: ['social_media', 'community'], social_profiles: ['https://x.com/noura'], accept_terms: true, accept_privacy: true, lang: 'ar' };
 
 test.before(async () => {
@@ -89,12 +89,20 @@ test('S61 Affiliate: register → verify email → pending approval → admin ap
   const bad = await c.post('/api/aff/register', { ...REG, email: 'x', password: 'short', accept_terms: false, channels: [] });
   assert.equal(bad.status, 422);
   for (const k of ['email', 'password', 'accept_terms', 'channels']) assert.ok(bad.json.details.fields[k], k);
+  // owner 6.26: country and city required; the mobile number is checked against the chosen dialling code
+  const geo = await c.post('/api/aff/register', { ...REG, country: '', city: '', phone_country: 'BH', phone: '0551112222' });
+  for (const k of ['country', 'city', 'phone']) assert.ok(geo.json.details.fields[k], k);
+  const opt = await c.get('/api/aff/options');
+  assert.ok(opt.json.countries.length > 200 && opt.json.countries.some(x => x.iso === 'SA' && x.dial === '966'), 'dialling codes for every country');
+  assert.equal(opt.json.geo, null, 'no IP lookup for local addresses');
   const ok = await c.post('/api/aff/register', REG);
   assert.equal(ok.status, 200, ok.text);
   const u = (await pool.query(`SELECT u.*, p.status AS pstatus, p.terms_version FROM users u JOIN affiliate_profiles p ON p.user_id=u.id WHERE u.email='noura@example.com'`)).rows[0];
   assert.equal(u.status, 'pending_verification');
   assert.equal(u.terms_version, '1', 'accepted terms version stored');
   assert.equal(u.phone, '+966551112222');
+  const prof = (await pool.query(`SELECT country, city FROM affiliate_profiles WHERE user_id=$1`, [u.id])).rows[0];
+  assert.deepEqual(prof, { country: 'SA', city: 'الرياض' });
   // same email again: same answer, no second account
   assert.equal((await c.post('/api/aff/register', REG)).status, 200);
   assert.equal((await pool.query(`SELECT count(*)::int AS n FROM users WHERE email='noura@example.com'`)).rows[0].n, 1);
@@ -148,6 +156,7 @@ test('S61 Affiliate: register → verify email → pending approval → admin ap
   const lib2 = await c.get('/api/aff/library');
   assert.equal(lib2.json.items[0].affiliate_link, `https://nx.sa/landing/shipping/?ref=${encodeURIComponent(ap.json.code)}`);
   assert.equal(lib2.json.items[0].marketing_notes, 'ركّز على شركات الشحن المتوسطة.');
+  assert.equal(lib2.json.items[0].audience, 'شركات', 'offer card shows who it is for (strategy.icp fallback)');
 });
 
 test('S61 Affiliate: link visit → lead → referral visible in the portal with the customer masked; admin reviews', async () => {
