@@ -1,0 +1,157 @@
+{
+ "head": {
+  "title": "Logistics, Fleet Management and Delivery Software in Saudi Arabia | NX Solutions",
+  "description": "We build logistics systems for transport and delivery companies in Saudi Arabia: fleet and driver management, live shipment tracking, route planning, proof of delivery and billing.",
+  "keywords": "fleet management system, logistics software, shipment tracking, driver app, delivery system, logistics software company Saudi Arabia",
+  "og_title": "Logistics, Fleet Management and Delivery Software in Saudi Arabia",
+  "og_description": "We build logistics systems for transport and delivery companies in Saudi Arabia: fleet and driver management, live shipment tracking, route planning, proof of delivery and billing.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "Logistics, Fleet Management and Delivery Software in Saudi Arabia | NX Solutions",
+  "twitter_description": "We build logistics systems for transport and delivery companies in Saudi Arabia: fleet and driver management, live shipment tracking, route planning, proof of delivery and billing.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "Logistics, Fleet Management and Delivery Software in Saudi Arabia",
+    "serviceType": "Logistics",
+    "description": "We build logistics systems for transport and delivery companies in Saudi Arabia: fleet and driver management, live shipment tracking, route planning, proof of delivery and billing.",
+    "url": "https://nx.sa/en/sectors/logistics/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Sectors",
+      "item": "https://nx.sa/en/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Logistics",
+      "item": "https://nx.sa/en/sectors/logistics/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Do you build a driver app?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes: a driver app that shows tasks and the route, records proof of delivery, and works on a weak connection."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Can the system connect to customer stores?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. We build integrations that receive orders from stores and other systems automatically."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Does it suit a small company?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. We start with the core modules such as orders, tracking and delivery, and add the rest as you grow."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Does it support cash on delivery?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes, with a daily settlement of collected cash per driver."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-logistics",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "Logistics systems that know where every shipment is",
+   "html": "<header class=\"sc-hero sc-h-light\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"/en/#sectors\">Sectors</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">Logistics</span></nav><span class=\"sc-kicker\"><i></i>Logistics and supply chain</span><h1>Logistics systems <span class=\"x-grad\">that know where every shipment is</span></h1><p class=\"sc-lede\">For transport and delivery companies we build systems that run orders, fleet, drivers, routes and proof of delivery, with live tracking your team and your customers can see.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">Discuss your logistics system<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">See what we build</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Live shipment tracking</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Driver and customer apps</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Billing and reports per trip</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-log\"><svg class=\"vl-map\" viewBox=\"0 0 400 260\"><defs><pattern id=\"vlg\" width=\"26\" height=\"26\" patternUnits=\"userSpaceOnUse\"><path d=\"M26 0H0v26\" fill=\"none\" stroke=\"rgba(255,255,255,.07)\"/></pattern></defs><rect width=\"400\" height=\"260\" fill=\"url(#vlg)\"/>\n  <path id=\"vlroute\" class=\"vl-route\" d=\"M40 210 C 120 200, 110 120, 190 120 S 300 60, 360 50\"/><circle class=\"vl-truck\" r=\"7\"><animateMotion dur=\"6s\" repeatCount=\"indefinite\" rotate=\"auto\"><mpath href=\"#vlroute\"/></animateMotion></circle>\n  <circle cx=\"40\" cy=\"210\" r=\"9\" class=\"vl-a\"/><circle cx=\"360\" cy=\"50\" r=\"9\" class=\"vl-b\"/></svg>\n  <span class=\"vl-l vl-la\">Warehouse</span><span class=\"vl-l vl-lb\">Customer</span><div class=\"vl-eta\"><b>On the way</b><em>Arriving in about 18 min</em></div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "What does NX Solutions build for logistics companies?",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">The short answer</span><h2>What does NX Solutions build for logistics companies?</h2><p>Systems that cover order intake, dispatch to drivers, route planning, live tracking, proof of delivery, vehicle and maintenance management, billing and reporting, with apps for drivers and customers.</p></div></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "From order to proof of delivery",
+   "html": "<section class=\"sc-sec sc-j sc-j-h\" id=\"how\" data-chap=\"How it works\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">How it works</span><h2>From order to proof of delivery</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>The order arrives</h3><p>From a store, a system or the customer directly.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>A driver is assigned</h3><p>Based on location, load and the best route.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>It is tracked live</h3><p>The team and the customer see the shipment on the map.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>It is delivered and recorded</h3><p>Photo, signature and location, then the invoice is issued.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "Where do logistics companies lose margin?",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-split\" id=\"challenges\" data-chap=\"The challenges\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">The challenges</span><h2>Where do logistics companies lose margin?</h2><p>These are the leaks we see most, and one system that sees the whole operation closes them.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>Routes planned from memory</h3><p>Extra distance, fuel and time are lost when the system does not suggest the best order of drops.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>Nobody knows where the shipment is</h3><p>The customer calls to ask, and the team calls the driver to find out.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>Weak proof of delivery</h3><p>Without a photo, signature, location and time, disputes with customers drag on.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">04</span><div><h3>Maintenance and assets off the system</h3><p>Service dates, documents and the cost of each vehicle sit in scattered spreadsheets.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "What we build for you",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"What we build\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">What we build</span><h2>What we build for you</h2><p>From a delivery company in one city to an intercity transport fleet.</p></div><div class=\"sc-b sc-b-grid\"><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 3 8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"m4 7.5 8 4.5 8-4.5M12 12v9\"/></svg><h3>Order management</h3><p>Take orders from every channel and dispatch them to drivers.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/></svg><h3>Route planning</h3><p>Order the drops to cut distance and time.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/></svg><h3>Live tracking</h3><p>Every shipment and driver on the map, and a tracking link for the customer.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg><h3>Proof of delivery</h3><p>Photo, signature, location and time for every drop.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><h3>Fleet and maintenance</h3><p>A file per vehicle with its service dates, documents and costs.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/></svg><h3>Billing and reports</h3><p>Billing per trip or customer, and performance reports for drivers and branches.</p></article></div></div></section>"
+  },
+  {
+   "id": "work",
+   "label": "NX Logistic: fleet management for transport companies",
+   "html": "<section class=\"sc-sec sc-proof-s\" id=\"work\" data-chap=\"From our work\"><div class=\"wrap sc-pf rv\">\n    <div class=\"sc-pf-t\"><span class=\"sc-eb\">From our work</span><h2>NX Logistic: fleet management for transport companies</h2><p>We built a platform that runs vehicles, drivers, trips, billing and the org structure of a transport company, with live tracking.</p><a class=\"sc-btn sc-btn-p\" href=\"/en/work/nx-logistic/\">Read the case study<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"sc-pf-v\"><div class=\"sc-browser\"><span class=\"sc-dots\"><i></i><i></i><i></i></span><div class=\"sc-shots\" data-sc-shots><img src=\"/assets/images/projects/lam-tracking-en.png\" alt=\"NX Logistic tracking screen\" loading=\"lazy\" width=\"1440\" height=\"900\" class=on><img src=\"/assets/images/projects/lam-dashboard-en.png\" alt=\"NX Logistic dashboard\" loading=\"lazy\" width=\"1440\" height=\"900\"><img src=\"/assets/images/projects/lam-billing-en.png\" alt=\"Billing screen\" loading=\"lazy\" width=\"1440\" height=\"900\"></div></div></div></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "Connects to what you use today",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">Integrations and compliance</span><h2>Connects to what you use today</h2><p>We connect the system to the stores, inventory, accounting and payment gateways your business relies on.</p></div><ul class=\"sc-int-l\"><li>Online stores</li><li>Inventory systems</li><li>Accounting systems</li><li>ZATCA e-invoicing</li><li>Payment gateways</li><li>Maps and routing</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "Questions about logistics systems",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"FAQ\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">FAQ</span><h2>Questions about logistics systems</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>Do you build a driver app?<i aria-hidden=\"true\"></i></summary><p>Yes: a driver app that shows tasks and the route, records proof of delivery, and works on a weak connection.</p></details><details class=\"sc-q\"><summary>Can the system connect to customer stores?<i aria-hidden=\"true\"></i></summary><p>Yes. We build integrations that receive orders from stores and other systems automatically.</p></details><details class=\"sc-q\"><summary>Does it suit a small company?<i aria-hidden=\"true\"></i></summary><p>Yes. We start with the core modules such as orders, tracking and delivery, and add the rest as you grow.</p></details><details class=\"sc-q\"><summary>Does it support cash on delivery?<i aria-hidden=\"true\"></i></summary><p>Yes, with a daily settlement of collected cash per driver.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "Want a system that sees your whole operation?",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>Want a system that sees your whole operation?</h2><p>Tell us about your fleet and how you work, and we will suggest the best place to start.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Free consultation</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "Other sectors",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">Other sectors</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/en/sectors/fintech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>Fintech</span></a><a class=\"sc-o\" href=\"/en/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>Healthtech</span></a><a class=\"sc-o\" href=\"/en/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>Insurtech</span></a><a class=\"sc-o\" href=\"/en/sectors/on-demand/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><span>On-demand</span></a><a class=\"sc-o\" href=\"/en/sectors/ecommerce/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>E-commerce</span></a><a class=\"sc-o\" href=\"/en/sectors/proptech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><span>Proptech</span></a><a class=\"sc-o\" href=\"/en/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>Bookings</span></a><a class=\"sc-o\" href=\"/en/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>Business systems</span></a><a class=\"sc-o\" href=\"/en/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>Blockchain</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}

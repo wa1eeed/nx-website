@@ -1,0 +1,157 @@
+{
+ "head": {
+  "title": "تطوير منصات وأنظمة عقارية مربوطة بالهيئة العامة للعقار وإيجار | NX Solutions",
+  "description": "نبني منصات عقارية في السعودية: إعلانات موثقة بترخيص الهيئة العامة للعقار، وبحث بالخريطة، وحجز معاينات، وعقود مربوطة بإيجار، وإدارة أملاك ووساطة.",
+  "keywords": "تطوير منصة عقارية، نظام إدارة أملاك، منصة وساطة عقارية، ربط الهيئة العامة للعقار، ربط منصة إيجار، برمجة تطبيقات عقارية في السعودية",
+  "og_title": "تطوير منصات وأنظمة عقارية مربوطة بالهيئة العامة للعقار وإيجار",
+  "og_description": "نبني منصات عقارية في السعودية: إعلانات موثقة بترخيص الهيئة العامة للعقار، وبحث بالخريطة، وحجز معاينات، وعقود مربوطة بإيجار، وإدارة أملاك ووساطة.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "تطوير منصات وأنظمة عقارية مربوطة بالهيئة العامة للعقار وإيجار | NX Solutions",
+  "twitter_description": "نبني منصات عقارية في السعودية: إعلانات موثقة بترخيص الهيئة العامة للعقار، وبحث بالخريطة، وحجز معاينات، وعقود مربوطة بإيجار، وإدارة أملاك ووساطة.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "تطوير منصات وأنظمة عقارية مربوطة بالهيئة العامة للعقار وإيجار",
+    "serviceType": "التقنية العقارية",
+    "description": "نبني منصات عقارية في السعودية: إعلانات موثقة بترخيص الهيئة العامة للعقار، وبحث بالخريطة، وحجز معاينات، وعقود مربوطة بإيجار، وإدارة أملاك ووساطة.",
+    "url": "https://nx.sa/ar/sectors/proptech/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "القطاعات",
+      "item": "https://nx.sa/ar/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "التقنية العقارية",
+      "item": "https://nx.sa/ar/sectors/proptech/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "هل تتحقق المنصة من ترخيص الإعلان؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. نربط المنصة بخدمات الهيئة العامة للعقار للتحقق من ترخيص الإعلان قبل نشره، حسب ما تتيحه الهيئة لنشاطك."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يمكن ربط العقود بمنصة إيجار؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، نبني الربط مع إيجار حسب نوع حسابك وصلاحياته، فلا تحتاج لإدخال العقد مرتين."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل تناسب المنصة شركات إدارة الأملاك؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. نبني إدارة الوحدات والعقود والتحصيل والصيانة وتقارير الملاك."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل تبنون تطبيقاً للعملاء؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، تطبيق للآيفون والأندرويد للبحث والحجز، يعمل على نفس النظام."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-proptech",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "منصات عقارية من الإعلان إلى العقد",
+   "html": "<header class=\"sc-hero sc-h-light\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/#sectors\">القطاعات</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">التقنية العقارية</span></nav><span class=\"sc-kicker\"><i></i>التقنية العقارية</span><h1>منصات عقارية <span class=\"x-grad\">من الإعلان إلى العقد</span></h1><p class=\"sc-lede\">نبني للوسطاء والمطورين وشركات إدارة الأملاك منصة واحدة: إعلانات موثقة بترخيص الهيئة العامة للعقار، وبحث بالخريطة، وحجز معاينات، وعقود ومدفوعات مربوطة بإيجار.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">ناقش منصتك العقارية<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">شاهد ما نبنيه</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>إعلانات بترخيص موثّق</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>بحث بالخريطة وحجز معاينات</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>عقود مربوطة بإيجار</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-prop\"><svg class=\"vp-map\" viewBox=\"0 0 400 280\" aria-hidden=\"true\"><path d=\"M0 70h400M0 170h400M120 0v280M280 0v280M0 240 400 120\" /></svg>\n  <span class=\"vp-pin vp-1\"></span><span class=\"vp-pin vp-2\"></span><span class=\"vp-pin vp-3 on\"></span>\n  <div class=\"vp-card\"><div class=\"vp-img\"></div><b>شقة للإيجار</b><small>الرياض، حي النرجس</small><span class=\"vp-ok\">ترخيص إعلان موثّق</span><span class=\"vp-btn\">حجز معاينة</span></div>\n  <div class=\"vp-toast\">عقد إيجار جاهز للتوقيع</div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "ما الذي تبنيه NX Solutions للقطاع العقاري؟",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">الإجابة المختصرة</span><h2>ما الذي تبنيه NX Solutions للقطاع العقاري؟</h2><p>نبني منصات الإعلانات والوساطة، وأنظمة إدارة الأملاك والتحصيل، وبوابات المطورين لبيع الوحدات، مع التحقق من تراخيص الإعلانات لدى الهيئة العامة للعقار، والربط بمنصة إيجار، والتحقق من الهوية عبر نفاذ.</p></div></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "ما الذي يعطّل الصفقات العقارية؟",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-cards\" id=\"challenges\" data-chap=\"التحديات\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">التحديات</span><h2>ما الذي يعطّل الصفقات العقارية؟</h2><p>مشاكل متكررة تؤخر الصفقة أو تفقدك العميل.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>إعلانات بلا ترخيص صحيح</h3><p>إعلان يخالف اشتراطات الهيئة العامة للعقار قد يُحذف ويعرّضك لمخالفة.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>حجز الوحدة نفسها مرتين</h3><p>حين لا يرى الفريق حالة الوحدة لحظياً، يُعد عميلان بالوحدة نفسها.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>عقود تُدخل يدوياً</h3><p>إدخال العقد في إيجار يدوياً يأخذ وقتاً ويكثر الأخطاء.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">04</span><div><h3>تحصيل متأخر</h3><p>تذكير المستأجرين بالدفعات ومتابعتها في جداول يضيع الإيجارات.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">05</span><div><h3>عملاء بلا متابعة</h3><p>طلبات المعاينة تصل عبر قنوات كثيرة ولا يتابعها أحد.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">06</span><div><h3>ملاك بلا رؤية</h3><p>المالك يريد تقريراً واضحاً عن وحداته ودخله دون أن يسأل.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "من الإعلان إلى توقيع العقد",
+   "html": "<section class=\"sc-sec sc-j sc-j-v\" id=\"how\" data-chap=\"كيف تعمل\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">كيف تعمل</span><h2>من الإعلان إلى توقيع العقد</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>ينشر الإعلان</h3><p>يُدخل الوسيط بيانات الوحدة مرة واحدة، ونتحقق من ترخيص الإعلان قبل النشر.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>يجد العميل الوحدة</h3><p>بحث بالخريطة والفلاتر، وصور ومخطط وتفاصيل واضحة.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>يحجز معاينة</h3><p>يختار العميل موعداً، ويصل الطلب للوسيط مع تذكير للطرفين.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>يوقّع العقد</h3><p>يُجهز العقد ويُربط بإيجار، وتبدأ جدولة الدفعات والتحصيل.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "ما الذي نبنيه لك؟",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"ما نبنيه\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">ما نبنيه</span><h2>ما الذي نبنيه لك؟</h2><p>حسب نشاطك: وساطة، أو تطوير، أو إدارة أملاك.</p></div><div class=\"sc-b sc-b-list\"><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m20 20-4.2-4.2\"/></svg><h3>منصة إعلانات ووساطة</h3><p>إعلانات موثقة، وبحث بالخريطة، وطلبات معاينة، وإدارة للعملاء المحتملين.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1\"/></svg><h3>بوابة مبيعات للمطورين</h3><p>عرض المشاريع والوحدات وحالتها، والحجز والعربون، ومتابعة المبيعات.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><h3>إدارة الأملاك</h3><p>الوحدات والعقود والمستأجرين، وطلبات الصيانة، وتقارير الملاك.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3z\"/><path d=\"M3 7V5h13v2M16 13h2\"/></svg><h3>التحصيل والمدفوعات</h3><p>جدولة الدفعات، وتذكيرات تلقائية، ودفع إلكتروني، وفواتير زاتكا.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg><h3>تطبيقات للعملاء والملاك</h3><p>تطبيق للبحث والحجز، وبوابة للمالك والمستأجر.</p></article></div></div></section>"
+  },
+  {
+   "id": "work",
+   "label": "منصة وساطة عقارية",
+   "html": "<section class=\"sc-sec sc-proof-s sc-pf-solo\" id=\"work\" data-chap=\"من أعمالنا\"><div class=\"wrap\"><div class=\"sc-solo rv\"><span class=\"sc-solo-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1\"/></svg></span><div><span class=\"sc-eb\">من أعمالنا</span><h2>منصة وساطة عقارية</h2><p>بنينا منصة وساطة عقارية تجمع الإعلانات والعملاء والمعاينات في نظام واحد. اقرأ كيف صممناها.</p></div><a class=\"sc-btn sc-btn-p\" href=\"/ar/work/real-estate-brokerage/\">اقرأ دراسة الحالة<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "مربوطة بالجهات العقارية",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">التكاملات والامتثال</span><h2>مربوطة بالجهات العقارية</h2><p>نربط المنصة بالجهات والخدمات التي يتطلبها نشاطك ونختبر الربط قبل الإطلاق.</p></div><ul class=\"sc-int-l\"><li>الهيئة العامة للعقار</li><li>منصة إيجار</li><li>نفاذ</li><li>بوابات الدفع</li><li>زاتكا للفوترة</li><li>خرائط</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة عن المنصات العقارية",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"أسئلة شائعة\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">أسئلة شائعة</span><h2>أسئلة عن المنصات العقارية</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>هل تتحقق المنصة من ترخيص الإعلان؟<i aria-hidden=\"true\"></i></summary><p>نعم. نربط المنصة بخدمات الهيئة العامة للعقار للتحقق من ترخيص الإعلان قبل نشره، حسب ما تتيحه الهيئة لنشاطك.</p></details><details class=\"sc-q\"><summary>هل يمكن ربط العقود بمنصة إيجار؟<i aria-hidden=\"true\"></i></summary><p>نعم، نبني الربط مع إيجار حسب نوع حسابك وصلاحياته، فلا تحتاج لإدخال العقد مرتين.</p></details><details class=\"sc-q\"><summary>هل تناسب المنصة شركات إدارة الأملاك؟<i aria-hidden=\"true\"></i></summary><p>نعم. نبني إدارة الوحدات والعقود والتحصيل والصيانة وتقارير الملاك.</p></details><details class=\"sc-q\"><summary>هل تبنون تطبيقاً للعملاء؟<i aria-hidden=\"true\"></i></summary><p>نعم، تطبيق للآيفون والأندرويد للبحث والحجز، يعمل على نفس النظام.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "تريد منصة عقارية مربوطة بالجهات الرسمية؟",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>تريد منصة عقارية مربوطة بالجهات الرسمية؟</h2><p>أخبرنا عن نشاطك العقاري، ونقترح لك المرحلة الأولى.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>استشارة مجانية</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "قطاعات أخرى",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">قطاعات أخرى</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/ar/sectors/fintech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>التقنية المالية</span></a><a class=\"sc-o\" href=\"/ar/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>التقنية الصحية</span></a><a class=\"sc-o\" href=\"/ar/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>تقنية التأمين</span></a><a class=\"sc-o\" href=\"/ar/sectors/logistics/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><span>اللوجستيات</span></a><a class=\"sc-o\" href=\"/ar/sectors/on-demand/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><span>منصات الطلب</span></a><a class=\"sc-o\" href=\"/ar/sectors/ecommerce/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>التجارة الإلكترونية</span></a><a class=\"sc-o\" href=\"/ar/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>الحجوزات والمواعيد</span></a><a class=\"sc-o\" href=\"/ar/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>أنظمة تشغيل الأعمال</span></a><a class=\"sc-o\" href=\"/ar/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>البلوكتشين</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "head": {
+  "title": "تطوير أنظمة وساطة وشركات التأمين في السعودية | NX Solutions",
+  "description": "نبني أنظمة لشركات ووسطاء التأمين في السعودية: التسعير وإصدار الوثائق والاكتتاب وإدارة المطالبات والعمولات، مع ربط بأنظمة القطاع ومتطلبات البنك المركزي.",
+  "keywords": "نظام وساطة تأمين، برنامج شركات التأمين، أتمتة المطالبات، منصة تأمين إلكترونية، تقنية التأمين في السعودية",
+  "og_title": "تطوير أنظمة وساطة وشركات التأمين في السعودية",
+  "og_description": "نبني أنظمة لشركات ووسطاء التأمين في السعودية: التسعير وإصدار الوثائق والاكتتاب وإدارة المطالبات والعمولات، مع ربط بأنظمة القطاع ومتطلبات البنك المركزي.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "تطوير أنظمة وساطة وشركات التأمين في السعودية | NX Solutions",
+  "twitter_description": "نبني أنظمة لشركات ووسطاء التأمين في السعودية: التسعير وإصدار الوثائق والاكتتاب وإدارة المطالبات والعمولات، مع ربط بأنظمة القطاع ومتطلبات البنك المركزي.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "تطوير أنظمة وساطة وشركات التأمين في السعودية",
+    "serviceType": "تقنية التأمين",
+    "description": "نبني أنظمة لشركات ووسطاء التأمين في السعودية: التسعير وإصدار الوثائق والاكتتاب وإدارة المطالبات والعمولات، مع ربط بأنظمة القطاع ومتطلبات البنك المركزي.",
+    "url": "https://nx.sa/ar/sectors/insurtech/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "القطاعات",
+      "item": "https://nx.sa/ar/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "تقنية التأمين",
+      "item": "https://nx.sa/ar/sectors/insurtech/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "هل يصلح النظام للوسطاء ولشركات التأمين؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. نبني الوحدات حسب دورك: الوسيط يحتاج عروض الأسعار والعمولات، والشركة تحتاج الاكتتاب والمطالبات، وكثير منها مشترك."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يمكن نقل بياناتنا الحالية؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. نخطط لنقل العملاء والوثائق القائمة ونختبره قبل الانتقال."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يرى العميل حالة مطالبته؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، عبر بوابة أو تطبيق يعرض كل مرحلة وما المطلوب منه."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "كيف تتعاملون مع متطلبات الامتثال؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نبني التحقق من العملاء، وإجراءات مكافحة غسل الأموال، وسجل الشكاوى، وسجل تدقيق لكل إجراء."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-insurtech",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "أنظمة تأمين تُنجز المطالبة دون أوراق",
+   "html": "<header class=\"sc-hero sc-h-center\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/#sectors\">القطاعات</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">تقنية التأمين</span></nav><span class=\"sc-kicker\"><i></i>تقنية التأمين</span><h1>أنظمة تأمين <span class=\"x-grad\">تُنجز المطالبة دون أوراق</span></h1><p class=\"sc-lede\">نبني لوسطاء وشركات التأمين منصات تجمع التسعير وإصدار الوثيقة والاكتتاب والمطالبات والعمولات في نظام واحد، فيرى فريقك كل عميل وكل وثيقة في مكان واحد.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">ناقش نظام التأمين<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">شاهد ما نبنيه</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>من التسعير حتى التسوية</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>سجل كامل لكل عملية</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>ربط بأنظمة القطاع</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-ins\"><div class=\"vi-card\"><div class=\"vi-h\"><b>مطالبة حادث مركبة</b><span>قيد التسوية</span></div><ol><li style=\"--d:0.0s\"><i></i>استلام المطالبة</li><li style=\"--d:0.7s\"><i></i>التحقق من الوثيقة</li><li style=\"--d:1.4s\"><i></i>تقييم الضرر</li><li style=\"--d:2.0999999999999996s\"><i></i>الموافقة والتسوية</li></ol><div class=\"vi-bar\"><i></i></div></div><div class=\"vi-shield\"></div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "ما الذي تبنيه NX Solutions لقطاع التأمين؟",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">الإجابة المختصرة</span><h2>ما الذي تبنيه NX Solutions لقطاع التأمين؟</h2><p>نبني أنظمة لوسطاء وشركات التأمين تغطي طلب عروض الأسعار والمقارنة، وإصدار الوثائق، والاكتتاب، والمطالبات، والعمولات، ومتطلبات مكافحة غسل الأموال والشكاوى، مع ربط بأنظمة القطاع المطلوبة.</p></div></div></section>"
+  },
+  {
+   "id": "work",
+   "label": "IBP: منصة متكاملة لوساطة التأمين",
+   "html": "<section class=\"sc-sec sc-proof-s\" id=\"work\" data-chap=\"من أعمالنا\"><div class=\"wrap sc-pf rv\">\n    <div class=\"sc-pf-t\"><span class=\"sc-eb\">من أعمالنا</span><h2>IBP: منصة متكاملة لوساطة التأمين</h2><p>بنينا منصة تدير عروض الأسعار والوثائق والمطالبات والعمولات والامتثال لوسيط تأمين، من لوحة واحدة.</p><a class=\"sc-btn sc-btn-p\" href=\"/ar/work/ibp/\">اقرأ دراسة الحالة<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"sc-pf-v\"><div class=\"sc-browser\"><span class=\"sc-dots\"><i></i><i></i><i></i></span><div class=\"sc-shots\" data-sc-shots><img src=\"/assets/images/projects/ibp-dashboard-ar.png\" alt=\"لوحة تحكم IBP\" loading=\"lazy\" width=\"1440\" height=\"900\" class=on><img src=\"/assets/images/projects/ibp-claims-ar.png\" alt=\"شاشة المطالبات\" loading=\"lazy\" width=\"1440\" height=\"900\"><img src=\"/assets/images/projects/ibp-rfq-ar.png\" alt=\"طلبات عروض الأسعار\" loading=\"lazy\" width=\"1440\" height=\"900\"></div></div></div></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "أين تتعطل عمليات التأمين؟",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-list\" id=\"challenges\" data-chap=\"التحديات\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">التحديات</span><h2>أين تتعطل عمليات التأمين؟</h2><p>أكثر ما نراه عند وسطاء وشركات التأمين قبل أن يتحولوا لنظام موحد.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>عروض الأسعار عبر البريد والجداول</h3><p>كل طلب تسعير يمر بعدة رسائل، فيتأخر الرد ويضيع العميل.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>مطالبات تُتابع يدوياً</h3><p>لا يعرف العميل أين وصلت مطالبته، ولا يعرف الفريق ما الذي ينتظر قراره.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>عمولات تُحسب خارج النظام</h3><p>حساب العمولات في جداول منفصلة يفتح الباب للأخطاء والخلافات.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">04</span><div><h3>متطلبات امتثال متفرقة</h3><p>التحقق من العملاء ومكافحة غسل الأموال والشكاوى تحتاج سجلاً واحداً يُرجع إليه.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "ما الذي نبنيه لك؟",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"ما نبنيه\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">ما نبنيه</span><h2>ما الذي نبنيه لك؟</h2><p>اختر وحدة لترى ما تشمله.</p></div><div class=\"sc-tabs rv\" data-sc-tabs><div class=\"sc-tablist\" role=\"tablist\"><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"true\" aria-controls=\"sc-p0\" id=\"sc-t0\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg><span>عروض الأسعار والمقارنة</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p1\" id=\"sc-t1\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5\"/></svg><span>إصدار الوثائق</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p2\" id=\"sc-t2\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>الاكتتاب</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p3\" id=\"sc-t3\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 2 20h20z\"/><path d=\"M12 10v4M12 17h.01\"/></svg><span>المطالبات</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p4\" id=\"sc-t4\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3z\"/><path d=\"M3 7V5h13v2M16 13h2\"/></svg><span>العمولات والمالية</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p5\" id=\"sc-t5\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2 20a7 7 0 0 1 14 0\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 20a7 7 0 0 0-2-5\"/></svg><span>العملاء والامتثال</span></button></div><div class=\"sc-panes\"><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p0\" aria-labelledby=\"sc-t0\"><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg></span><h3>عروض الأسعار والمقارنة</h3><p>طلب عرض سعر واحد يصل لعدة شركات، وتُعرض الردود للعميل جنباً إلى جنب.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p1\" aria-labelledby=\"sc-t1\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5\"/></svg></span><h3>إصدار الوثائق</h3><p>إصدار الوثيقة وتجديدها وتعديلها، مع مستنداتها في ملف العميل.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p2\" aria-labelledby=\"sc-t2\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg></span><h3>الاكتتاب</h3><p>قواعد اكتتاب واضحة، وطلبات استثناء تمر بمسار موافقة مسجل.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p3\" aria-labelledby=\"sc-t3\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 2 20h20z\"/><path d=\"M12 10v4M12 17h.01\"/></svg></span><h3>المطالبات</h3><p>استلام المطالبة ومتابعتها حتى التسوية، مع حالة يراها العميل.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p4\" aria-labelledby=\"sc-t4\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3z\"/><path d=\"M3 7V5h13v2M16 13h2\"/></svg></span><h3>العمولات والمالية</h3><p>حساب العمولات تلقائياً لكل وثيقة، وتقارير مالية لكل شركة ووسيط.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p5\" aria-labelledby=\"sc-t5\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2 20a7 7 0 0 1 14 0\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 20a7 7 0 0 0-2-5\"/></svg></span><h3>العملاء والامتثال</h3><p>ملف موحد للعميل، والتحقق من الهوية، وإجراءات مكافحة غسل الأموال والشكاوى.</p></div></div></div></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "مطالبة واحدة، من البلاغ إلى التسوية",
+   "html": "<section class=\"sc-sec sc-j sc-j-v\" id=\"how\" data-chap=\"كيف تعمل\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">كيف تعمل</span><h2>مطالبة واحدة، من البلاغ إلى التسوية</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>يبلّغ العميل</h3><p>يرفع المطالبة ومستنداتها من التطبيق أو البوابة.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>يُتحقق من الوثيقة</h3><p>يتأكد النظام من سريان الوثيقة والتغطية تلقائياً.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>يُقيَّم الضرر</h3><p>يرى المقيّم الملف كاملاً، ويسجل قراره في النظام.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>تُسوّى المطالبة</h3><p>يُعتمد المبلغ ويُبلَّغ العميل، ويبقى كل شيء في السجل.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "مبنية لمتطلبات القطاع",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">التكاملات والامتثال</span><h2>مبنية لمتطلبات القطاع</h2><p>نحدد مع فريقك الجهات والأنظمة التي يلزم الربط معها، ونبني الصلاحيات والسجلات التي تطلبها المراجعة.</p></div><ul class=\"sc-int-l\"><li>البنك المركزي السعودي (ساما)</li><li>نجم</li><li>نفاذ</li><li>مجلس الضمان الصحي</li><li>زاتكا للفوترة</li><li>بوابات الدفع</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة عن أنظمة التأمين",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"أسئلة شائعة\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">أسئلة شائعة</span><h2>أسئلة عن أنظمة التأمين</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>هل يصلح النظام للوسطاء ولشركات التأمين؟<i aria-hidden=\"true\"></i></summary><p>نعم. نبني الوحدات حسب دورك: الوسيط يحتاج عروض الأسعار والعمولات، والشركة تحتاج الاكتتاب والمطالبات، وكثير منها مشترك.</p></details><details class=\"sc-q\"><summary>هل يمكن نقل بياناتنا الحالية؟<i aria-hidden=\"true\"></i></summary><p>نعم. نخطط لنقل العملاء والوثائق القائمة ونختبره قبل الانتقال.</p></details><details class=\"sc-q\"><summary>هل يرى العميل حالة مطالبته؟<i aria-hidden=\"true\"></i></summary><p>نعم، عبر بوابة أو تطبيق يعرض كل مرحلة وما المطلوب منه.</p></details><details class=\"sc-q\"><summary>كيف تتعاملون مع متطلبات الامتثال؟<i aria-hidden=\"true\"></i></summary><p>نبني التحقق من العملاء، وإجراءات مكافحة غسل الأموال، وسجل الشكاوى، وسجل تدقيق لكل إجراء.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "تريد نظام تأمين يجمع عملك في مكان واحد؟",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>تريد نظام تأمين يجمع عملك في مكان واحد؟</h2><p>أخبرنا عن نشاطك، وسنرسم لك الوحدات التي تحتاجها أولاً.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>استشارة مجانية</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "قطاعات أخرى",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">قطاعات أخرى</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/ar/sectors/fintech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>التقنية المالية</span></a><a class=\"sc-o\" href=\"/ar/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>التقنية الصحية</span></a><a class=\"sc-o\" href=\"/ar/sectors/logistics/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><span>اللوجستيات</span></a><a class=\"sc-o\" href=\"/ar/sectors/on-demand/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><span>منصات الطلب</span></a><a class=\"sc-o\" href=\"/ar/sectors/ecommerce/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>التجارة الإلكترونية</span></a><a class=\"sc-o\" href=\"/ar/sectors/proptech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><span>التقنية العقارية</span></a><a class=\"sc-o\" href=\"/ar/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>الحجوزات والمواعيد</span></a><a class=\"sc-o\" href=\"/ar/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>أنظمة تشغيل الأعمال</span></a><a class=\"sc-o\" href=\"/ar/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>البلوكتشين</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}

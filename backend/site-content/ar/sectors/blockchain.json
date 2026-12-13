@@ -1,0 +1,152 @@
+{
+ "head": {
+  "title": "تطوير حلول البلوكتشين والعقود الذكية وترميز الأصول في السعودية | NX Solutions",
+  "description": "نبني حلول بلوكتشين للشركات في السعودية: ترميز الأصول، والعقود الذكية، وتتبع سلسلة الإمداد، والشهادات الرقمية القابلة للتحقق، على شبكات مصرّح بها وقابلة للتدقيق.",
+  "keywords": "تطوير حلول البلوكتشين، العقود الذكية، ترميز الأصول، تتبع سلسلة الإمداد بالبلوكتشين، الشهادات الرقمية، شركة بلوكتشين في السعودية",
+  "og_title": "تطوير حلول البلوكتشين والعقود الذكية وترميز الأصول في السعودية",
+  "og_description": "نبني حلول بلوكتشين للشركات في السعودية: ترميز الأصول، والعقود الذكية، وتتبع سلسلة الإمداد، والشهادات الرقمية القابلة للتحقق، على شبكات مصرّح بها وقابلة للتدقيق.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "تطوير حلول البلوكتشين والعقود الذكية وترميز الأصول في السعودية | NX Solutions",
+  "twitter_description": "نبني حلول بلوكتشين للشركات في السعودية: ترميز الأصول، والعقود الذكية، وتتبع سلسلة الإمداد، والشهادات الرقمية القابلة للتحقق، على شبكات مصرّح بها وقابلة للتدقيق.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "تطوير حلول البلوكتشين والعقود الذكية وترميز الأصول في السعودية",
+    "serviceType": "البلوكتشين",
+    "description": "نبني حلول بلوكتشين للشركات في السعودية: ترميز الأصول، والعقود الذكية، وتتبع سلسلة الإمداد، والشهادات الرقمية القابلة للتحقق، على شبكات مصرّح بها وقابلة للتدقيق.",
+    "url": "https://nx.sa/ar/sectors/blockchain/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "القطاعات",
+      "item": "https://nx.sa/ar/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "البلوكتشين",
+      "item": "https://nx.sa/ar/sectors/blockchain/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "هل أحتاج البلوكتشين فعلاً؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "ليس دائماً. إن كانت جهة واحدة تملك البيانات وتثق بها كل الأطراف، فقاعدة بيانات عادية أبسط وأرخص، وسنقول لك ذلك."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل تعملون على شبكات عامة أم خاصة؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعمل على الاثنين، وللشركات نوصي غالباً بشبكات مصرّح بها يتحكم فيها المشاركون."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "كيف تضمنون سلامة العقود الذكية؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نكتبها بأسلوب بسيط، ونختبرها بحالات كثيرة، ونراجعها قبل النشر، ونوصي بمراجعة أمنية مستقلة للعقود الحساسة."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يمكن ربط الحل بأنظمتنا الحالية؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، نربطه بأنظمتك عبر واجهات برمجية حتى لا يتغير عمل فريقك اليومي."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-blockchain",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "بلوكتشين يحل مشكلة حقيقية",
+   "html": "<header class=\"sc-hero sc-h-split\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/#sectors\">القطاعات</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">البلوكتشين</span></nav><span class=\"sc-kicker\"><i></i>البلوكتشين والأصول الرقمية</span><h1>بلوكتشين <span class=\"x-grad\">يحل مشكلة حقيقية</span></h1><p class=\"sc-lede\">نستخدم البلوكتشين حيث يضيف قيمة فعلية: إثبات الملكية، وتنفيذ الاتفاقيات تلقائياً، وتتبع لا يمكن التلاعب به، وشهادات يمكن التحقق منها. وإن كانت قاعدة بيانات عادية تكفيك، نقول لك ذلك بوضوح.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">ناقش فكرتك<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">شاهد ما نبنيه</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>شبكات مصرّح بها وقابلة للتدقيق</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>عقود ذكية مراجعة ومختبرة</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>ربط بأنظمتك الحالية</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-chain\"><div class=\"vc-row\"><div class=\"vc-b\" style=\"--d:0.0s\"><em>الكتلة #1042</em><b>نقل ملكية</b><code>0x9f…a3</code></div><div class=\"vc-b\" style=\"--d:0.9s\"><em>الكتلة #1043</em><b>تنفيذ عقد</b><code>0x4c…e1</code></div><div class=\"vc-b\" style=\"--d:1.8s\"><em>الكتلة #1044</em><b>شهادة صادرة</b><code>0x7b…d8</code></div></div><div class=\"vc-seal\">موثّق ولا يمكن تعديله</div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "متى يكون البلوكتشين مناسباً لمنشأتك؟",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">الإجابة المختصرة</span><h2>متى يكون البلوكتشين مناسباً لمنشأتك؟</h2><p>يكون مناسباً حين تشترك عدة أطراف لا يثق بعضها ببعض في سجل واحد، وتحتاج أن يبقى هذا السجل غير قابل للتعديل وقابلاً للتحقق. أمثلة ذلك ترميز الأصول، والعقود الذكية للضمان والتسوية، وتتبع سلسلة الإمداد، والشهادات الرقمية.</p></div></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "ما الذي نبنيه لك؟",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"ما نبنيه\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">ما نبنيه</span><h2>ما الذي نبنيه لك؟</h2><p>حالات استخدام واقعية، لكل منها مشكلة واضحة يحلها.</p></div><div class=\"sc-b sc-b-grid\"><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"m11 12 9-9M17 6l3 3\"/></svg><h3>ترميز الأصول</h3><p>تمثيل أصول حقيقية مثل العقارات والصناديق والفواتير برموز رقمية تُنقل ملكيتها بأمان.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5\"/></svg><h3>العقود الذكية</h3><p>اتفاقيات الضمان والتسوية والتوزيع تُنفذ تلقائياً بالشروط المتفق عليها.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><h3>تتبع سلسلة الإمداد</h3><p>سجل لكل خطوة من المصدر حتى التسليم، لا يستطيع أي طرف تعديله.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><h3>الشهادات الرقمية</h3><p>شهادات وتراخيص يمكن لأي جهة التحقق منها فوراً دون اتصال بمصدرها.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg><h3>الهوية والمحافظ</h3><p>محافظ رقمية وهوية موثقة، مع استعادة آمنة للحسابات.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg><h3>الربط بأنظمتك</h3><p>ربط الشبكة بأنظمتك الحالية حتى يعمل فريقك من الشاشات التي يعرفها.</p></article></div></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "لماذا تفشل كثير من مشاريع البلوكتشين؟",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-split\" id=\"challenges\" data-chap=\"التحديات\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">التحديات</span><h2>لماذا تفشل كثير من مشاريع البلوكتشين؟</h2><p>أغلبها يبدأ من التقنية بدل المشكلة.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>تقنية تبحث عن مشكلة</h3><p>مشروع لا يحتاج سجلاً مشتركاً بين أطراف متعددة، فكان يكفيه نظام عادي.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>عقود ذكية بلا مراجعة</h3><p>خطأ في العقد الذكي بعد نشره صعب التصحيح ومكلف.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>تجاهل المتطلبات التنظيمية</h3><p>الأصول الرقمية والبيانات الشخصية لها اشتراطات يجب أن تُراعى من البداية.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">04</span><div><h3>تجربة استخدام معقدة</h3><p>إن احتاج المستخدم لفهم المحافظ والرسوم ليستخدم النظام، فلن يستخدمه.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "كيف نبدأ مشروع بلوكتشين",
+   "html": "<section class=\"sc-sec sc-j sc-j-v\" id=\"how\" data-chap=\"كيف تعمل\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">كيف تعمل</span><h2>كيف نبدأ مشروع بلوكتشين</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>نتحقق من الجدوى</h3><p>نسأل أولاً: هل البلوكتشين هو الحل الصحيح؟ ونقول لك إن لم يكن.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>نصمم الشبكة</h3><p>نختار نوع الشبكة والأطراف والصلاحيات وما يُسجل عليها.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>نبني ونراجع</h3><p>نكتب العقود الذكية ونختبرها ونراجعها قبل أي نشر.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>نربط ونطلق</h3><p>نربط الشبكة بأنظمتك ونطلق تجربة محدودة قبل التوسع.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "تقنيات نعمل بها",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">التكاملات والامتثال</span><h2>تقنيات نعمل بها</h2><p>نختار التقنية حسب حالة الاستخدام والمتطلبات التنظيمية، لا العكس.</p></div><ul class=\"sc-int-l\"><li>شبكات مصرّح بها</li><li>Hyperledger Fabric</li><li>شبكات متوافقة مع EVM</li><li>نفاذ</li><li>أنظمة ERP</li><li>بوابات الدفع</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة عن البلوكتشين",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"أسئلة شائعة\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">أسئلة شائعة</span><h2>أسئلة عن البلوكتشين</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>هل أحتاج البلوكتشين فعلاً؟<i aria-hidden=\"true\"></i></summary><p>ليس دائماً. إن كانت جهة واحدة تملك البيانات وتثق بها كل الأطراف، فقاعدة بيانات عادية أبسط وأرخص، وسنقول لك ذلك.</p></details><details class=\"sc-q\"><summary>هل تعملون على شبكات عامة أم خاصة؟<i aria-hidden=\"true\"></i></summary><p>نعمل على الاثنين، وللشركات نوصي غالباً بشبكات مصرّح بها يتحكم فيها المشاركون.</p></details><details class=\"sc-q\"><summary>كيف تضمنون سلامة العقود الذكية؟<i aria-hidden=\"true\"></i></summary><p>نكتبها بأسلوب بسيط، ونختبرها بحالات كثيرة، ونراجعها قبل النشر، ونوصي بمراجعة أمنية مستقلة للعقود الحساسة.</p></details><details class=\"sc-q\"><summary>هل يمكن ربط الحل بأنظمتنا الحالية؟<i aria-hidden=\"true\"></i></summary><p>نعم، نربطه بأنظمتك عبر واجهات برمجية حتى لا يتغير عمل فريقك اليومي.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "عندك حالة استخدام في ذهنك؟",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>عندك حالة استخدام في ذهنك؟</h2><p>أخبرنا عن المشكلة التي تريد حلها، ونقول لك بصراحة إن كان البلوكتشين هو الحل.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>استشارة مجانية</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "قطاعات أخرى",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">قطاعات أخرى</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/ar/sectors/fintech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>التقنية المالية</span></a><a class=\"sc-o\" href=\"/ar/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>التقنية الصحية</span></a><a class=\"sc-o\" href=\"/ar/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>تقنية التأمين</span></a><a class=\"sc-o\" href=\"/ar/sectors/logistics/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><span>اللوجستيات</span></a><a class=\"sc-o\" href=\"/ar/sectors/on-demand/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><span>منصات الطلب</span></a><a class=\"sc-o\" href=\"/ar/sectors/ecommerce/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>التجارة الإلكترونية</span></a><a class=\"sc-o\" href=\"/ar/sectors/proptech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><span>التقنية العقارية</span></a><a class=\"sc-o\" href=\"/ar/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>الحجوزات والمواعيد</span></a><a class=\"sc-o\" href=\"/ar/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>أنظمة تشغيل الأعمال</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}

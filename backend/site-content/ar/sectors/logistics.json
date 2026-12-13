@@ -1,0 +1,157 @@
+{
+ "head": {
+  "title": "تطوير أنظمة لوجستية وإدارة الأساطيل والتوصيل في السعودية | NX Solutions",
+  "description": "نبني أنظمة لوجستية لشركات النقل والتوصيل في السعودية: إدارة الأساطيل والسائقين، وتتبع الشحنات لحظياً، وتخطيط المسارات، وإثبات التسليم، والفوترة.",
+  "keywords": "نظام إدارة أساطيل، برنامج لوجستي، تتبع الشحنات، تطبيق سائقين، نظام توصيل، شركة برمجة لوجستية في السعودية",
+  "og_title": "تطوير أنظمة لوجستية وإدارة الأساطيل والتوصيل في السعودية",
+  "og_description": "نبني أنظمة لوجستية لشركات النقل والتوصيل في السعودية: إدارة الأساطيل والسائقين، وتتبع الشحنات لحظياً، وتخطيط المسارات، وإثبات التسليم، والفوترة.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "تطوير أنظمة لوجستية وإدارة الأساطيل والتوصيل في السعودية | NX Solutions",
+  "twitter_description": "نبني أنظمة لوجستية لشركات النقل والتوصيل في السعودية: إدارة الأساطيل والسائقين، وتتبع الشحنات لحظياً، وتخطيط المسارات، وإثبات التسليم، والفوترة.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "تطوير أنظمة لوجستية وإدارة الأساطيل والتوصيل في السعودية",
+    "serviceType": "اللوجستيات",
+    "description": "نبني أنظمة لوجستية لشركات النقل والتوصيل في السعودية: إدارة الأساطيل والسائقين، وتتبع الشحنات لحظياً، وتخطيط المسارات، وإثبات التسليم، والفوترة.",
+    "url": "https://nx.sa/ar/sectors/logistics/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "القطاعات",
+      "item": "https://nx.sa/ar/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "اللوجستيات",
+      "item": "https://nx.sa/ar/sectors/logistics/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "هل تبنون تطبيقاً للسائقين؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، تطبيق للسائق يعرض المهام والمسار، ويسجل إثبات التسليم، ويعمل حتى مع اتصال ضعيف."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يمكن ربط النظام بمتاجر العملاء؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. نبني واجهات ربط تستقبل الطلبات من المتاجر والأنظمة الأخرى تلقائياً."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يناسب شركة صغيرة؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. نبدأ بالوحدات الأساسية كالطلبات والتتبع والتسليم، ونضيف الباقي مع نموك."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يدعم الدفع عند الاستلام؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، مع تسوية مبالغ التحصيل لكل سائق في نهاية اليوم."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-logistics",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "أنظمة لوجستية تعرف أين كل شحنة الآن",
+   "html": "<header class=\"sc-hero sc-h-light\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/#sectors\">القطاعات</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">اللوجستيات</span></nav><span class=\"sc-kicker\"><i></i>اللوجستيات وسلسلة الإمداد</span><h1>أنظمة لوجستية <span class=\"x-grad\">تعرف أين كل شحنة الآن</span></h1><p class=\"sc-lede\">نبني لشركات النقل والتوصيل أنظمة تدير الطلبات والأسطول والسائقين والمسارات وإثبات التسليم، مع تتبع لحظي يراه فريقك وعميلك.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">ناقش نظامك اللوجستي<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">شاهد ما نبنيه</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>تتبع لحظي للشحنات</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>تطبيق للسائق وآخر للعميل</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>فوترة وتقارير لكل رحلة</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-log\"><svg class=\"vl-map\" viewBox=\"0 0 400 260\"><defs><pattern id=\"vlg\" width=\"26\" height=\"26\" patternUnits=\"userSpaceOnUse\"><path d=\"M26 0H0v26\" fill=\"none\" stroke=\"rgba(255,255,255,.07)\"/></pattern></defs><rect width=\"400\" height=\"260\" fill=\"url(#vlg)\"/>\n  <path id=\"vlroute\" class=\"vl-route\" d=\"M40 210 C 120 200, 110 120, 190 120 S 300 60, 360 50\"/><circle class=\"vl-truck\" r=\"7\"><animateMotion dur=\"6s\" repeatCount=\"indefinite\" rotate=\"auto\"><mpath href=\"#vlroute\"/></animateMotion></circle>\n  <circle cx=\"40\" cy=\"210\" r=\"9\" class=\"vl-a\"/><circle cx=\"360\" cy=\"50\" r=\"9\" class=\"vl-b\"/></svg>\n  <span class=\"vl-l vl-la\">المستودع</span><span class=\"vl-l vl-lb\">العميل</span><div class=\"vl-eta\"><b>في الطريق</b><em>وصول متوقع خلال 18 دقيقة</em></div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "ما الذي تبنيه NX Solutions لشركات اللوجستيات؟",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">الإجابة المختصرة</span><h2>ما الذي تبنيه NX Solutions لشركات اللوجستيات؟</h2><p>نبني أنظمة تشمل استقبال الطلبات، وتوزيعها على السائقين، وتخطيط المسارات، والتتبع اللحظي، وإثبات التسليم، وإدارة المركبات وصيانتها، والفوترة والتقارير، مع تطبيقات للسائق والعميل.</p></div></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "من الطلب إلى إثبات التسليم",
+   "html": "<section class=\"sc-sec sc-j sc-j-h\" id=\"how\" data-chap=\"كيف تعمل\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">كيف تعمل</span><h2>من الطلب إلى إثبات التسليم</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>يصل الطلب</h3><p>من المتجر أو النظام أو العميل مباشرة.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>يُسند للسائق</h3><p>حسب الموقع والحمولة والمسار الأنسب.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>يُتابع لحظياً</h3><p>الفريق والعميل يريان الشحنة على الخريطة.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>يُسلَّم ويُوثق</h3><p>صورة وتوقيع وموقع، ثم الفاتورة تلقائياً.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "أين تخسر الشركات اللوجستية هامشها؟",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-split\" id=\"challenges\" data-chap=\"التحديات\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">التحديات</span><h2>أين تخسر الشركات اللوجستية هامشها؟</h2><p>هذه أكثر نقاط التسرب التي نراها، وما يغلقها هو نظام واحد يرى العملية كاملة.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>مسارات تُخطط بالخبرة وحدها</h3><p>المسافات الزائدة والوقود والوقت تضيع حين لا يقترح النظام أفضل ترتيب للتوصيلات.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>لا أحد يعرف مكان الشحنة</h3><p>العميل يتصل ليسأل، والفريق يتصل بالسائق ليعرف.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>إثبات تسليم ضعيف</h3><p>دون صورة وتوقيع وموقع وقت التسليم، تطول الخلافات مع العملاء.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">04</span><div><h3>صيانة وأصول خارج النظام</h3><p>مواعيد الصيانة والوثائق وتكاليف كل مركبة في جداول متفرقة.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "ما الذي نبنيه لك؟",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"ما نبنيه\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">ما نبنيه</span><h2>ما الذي نبنيه لك؟</h2><p>من شركة توصيل في مدينة واحدة إلى أسطول نقل بين المدن.</p></div><div class=\"sc-b sc-b-grid\"><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 3 8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"m4 7.5 8 4.5 8-4.5M12 12v9\"/></svg><h3>إدارة الطلبات</h3><p>استقبال الطلبات من القنوات المختلفة وتوزيعها على السائقين.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/></svg><h3>تخطيط المسارات</h3><p>ترتيب التوصيلات بما يقلل المسافة والوقت.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/></svg><h3>التتبع اللحظي</h3><p>موقع كل شحنة وكل سائق على الخريطة، ورابط تتبع للعميل.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg><h3>إثبات التسليم</h3><p>صورة وتوقيع وموقع ووقت لكل عملية تسليم.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><h3>الأسطول والصيانة</h3><p>ملف لكل مركبة ومواعيد صيانتها ووثائقها وتكاليفها.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/></svg><h3>الفوترة والتقارير</h3><p>فوترة لكل رحلة أو عميل، وتقارير أداء للسائقين والفروع.</p></article></div></div></section>"
+  },
+  {
+   "id": "work",
+   "label": "NX Logistic: إدارة أساطيل شركات النقل",
+   "html": "<section class=\"sc-sec sc-proof-s\" id=\"work\" data-chap=\"من أعمالنا\"><div class=\"wrap sc-pf rv\">\n    <div class=\"sc-pf-t\"><span class=\"sc-eb\">من أعمالنا</span><h2>NX Logistic: إدارة أساطيل شركات النقل</h2><p>بنينا منصة تدير المركبات والسائقين والرحلات والفوترة والهيكل التنظيمي لشركة نقل، مع تتبع مباشر.</p><a class=\"sc-btn sc-btn-p\" href=\"/ar/work/nx-logistic/\">اقرأ دراسة الحالة<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"sc-pf-v\"><div class=\"sc-browser\"><span class=\"sc-dots\"><i></i><i></i><i></i></span><div class=\"sc-shots\" data-sc-shots><img src=\"/assets/images/projects/lam-tracking-ar.png\" alt=\"شاشة التتبع في NX Logistic\" loading=\"lazy\" width=\"1440\" height=\"900\" class=on><img src=\"/assets/images/projects/lam-dashboard-ar.png\" alt=\"لوحة تحكم NX Logistic\" loading=\"lazy\" width=\"1440\" height=\"900\"><img src=\"/assets/images/projects/lam-billing-ar.png\" alt=\"شاشة الفوترة\" loading=\"lazy\" width=\"1440\" height=\"900\"></div></div></div></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "تتصل بما تستخدمه الآن",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">التكاملات والامتثال</span><h2>تتصل بما تستخدمه الآن</h2><p>نربط النظام بالمتاجر وأنظمة المخزون والمحاسبة وبوابات الدفع التي يعتمد عليها عملك.</p></div><ul class=\"sc-int-l\"><li>المتاجر الإلكترونية</li><li>أنظمة المخزون</li><li>أنظمة المحاسبة</li><li>زاتكا للفوترة</li><li>بوابات الدفع</li><li>خرائط ومسارات</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة عن الأنظمة اللوجستية",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"أسئلة شائعة\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">أسئلة شائعة</span><h2>أسئلة عن الأنظمة اللوجستية</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>هل تبنون تطبيقاً للسائقين؟<i aria-hidden=\"true\"></i></summary><p>نعم، تطبيق للسائق يعرض المهام والمسار، ويسجل إثبات التسليم، ويعمل حتى مع اتصال ضعيف.</p></details><details class=\"sc-q\"><summary>هل يمكن ربط النظام بمتاجر العملاء؟<i aria-hidden=\"true\"></i></summary><p>نعم. نبني واجهات ربط تستقبل الطلبات من المتاجر والأنظمة الأخرى تلقائياً.</p></details><details class=\"sc-q\"><summary>هل يناسب شركة صغيرة؟<i aria-hidden=\"true\"></i></summary><p>نعم. نبدأ بالوحدات الأساسية كالطلبات والتتبع والتسليم، ونضيف الباقي مع نموك.</p></details><details class=\"sc-q\"><summary>هل يدعم الدفع عند الاستلام؟<i aria-hidden=\"true\"></i></summary><p>نعم، مع تسوية مبالغ التحصيل لكل سائق في نهاية اليوم.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "تريد نظاماً يرى عملياتك كاملة؟",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>تريد نظاماً يرى عملياتك كاملة؟</h2><p>أخبرنا عن أسطولك وطريقة عملك، ونقترح عليك البداية الأنسب.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>استشارة مجانية</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "قطاعات أخرى",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">قطاعات أخرى</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/ar/sectors/fintech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>التقنية المالية</span></a><a class=\"sc-o\" href=\"/ar/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>التقنية الصحية</span></a><a class=\"sc-o\" href=\"/ar/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>تقنية التأمين</span></a><a class=\"sc-o\" href=\"/ar/sectors/on-demand/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><span>منصات الطلب</span></a><a class=\"sc-o\" href=\"/ar/sectors/ecommerce/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>التجارة الإلكترونية</span></a><a class=\"sc-o\" href=\"/ar/sectors/proptech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><span>التقنية العقارية</span></a><a class=\"sc-o\" href=\"/ar/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>الحجوزات والمواعيد</span></a><a class=\"sc-o\" href=\"/ar/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>أنظمة تشغيل الأعمال</span></a><a class=\"sc-o\" href=\"/ar/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>البلوكتشين</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}

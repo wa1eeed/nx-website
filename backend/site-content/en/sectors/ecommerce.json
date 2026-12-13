@@ -1,0 +1,157 @@
+{
+ "head": {
+  "title": "Custom E-commerce Store and Marketplace Development in Saudi Arabia | NX Solutions",
+  "description": "We build custom e-commerce stores and marketplaces in Saudi Arabia: fast storefront, mada and Apple Pay, ZATCA e-invoicing, inventory and shipping integrations, auctions and multi-vendor markets.",
+  "keywords": "custom e-commerce development, online store Saudi Arabia, multi-vendor marketplace, auction platform, mada Apple Pay integration, ZATCA e-invoicing for stores",
+  "og_title": "Custom E-commerce Store and Marketplace Development in Saudi Arabia",
+  "og_description": "We build custom e-commerce stores and marketplaces in Saudi Arabia: fast storefront, mada and Apple Pay, ZATCA e-invoicing, inventory and shipping integrations, auctions and multi-vendor markets.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "Custom E-commerce Store and Marketplace Development in Saudi Arabia | NX Solutions",
+  "twitter_description": "We build custom e-commerce stores and marketplaces in Saudi Arabia: fast storefront, mada and Apple Pay, ZATCA e-invoicing, inventory and shipping integrations, auctions and multi-vendor markets.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "Custom E-commerce Store and Marketplace Development in Saudi Arabia",
+    "serviceType": "E-commerce",
+    "description": "We build custom e-commerce stores and marketplaces in Saudi Arabia: fast storefront, mada and Apple Pay, ZATCA e-invoicing, inventory and shipping integrations, auctions and multi-vendor markets.",
+    "url": "https://nx.sa/en/sectors/ecommerce/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Sectors",
+      "item": "https://nx.sa/en/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "E-commerce",
+      "item": "https://nx.sa/en/sectors/ecommerce/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Do I need a custom store or a ready platform?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "If you sell in a standard way, a ready store may be enough, and we offer ready commerce solutions for that. A custom store suits auctions, marketplaces, B2B and deep integrations."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Does the store support ZATCA invoicing?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. An e-invoice is issued automatically with every order, following ZATCA requirements."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Can you move my current store?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. We move products, customers and past orders and keep your page links where we can."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Do you build a store app?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes, we can build iPhone and Android apps on the same system."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-ecommerce",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "Online stores built around how you sell",
+   "html": "<header class=\"sc-hero sc-h-split\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"/en/#sectors\">Sectors</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">E-commerce</span></nav><span class=\"sc-kicker\"><i></i>E-commerce</span><h1>Online stores <span class=\"x-grad\">built around how you sell</span></h1><p class=\"sc-lede\">When ready-made platforms are not enough, we build a store or marketplace that fits your business: fast checkout, automatic ZATCA invoices, inventory and shipping integrations, and one dashboard to run it all.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">Discuss your store<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">See what we build</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>mada and Apple Pay</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Automatic ZATCA invoices</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Inventory and shipping links</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-ecom\"><div class=\"ve-card\"><div class=\"ve-h\"><b>Your cart</b><em>Three items</em></div><ul><li><span class=\"ve-th ve-th0\"></span><span class=\"ve-ln\"><i></i><i></i></span></li><li><span class=\"ve-th ve-th1\"></span><span class=\"ve-ln\"><i></i><i></i></span></li><li><span class=\"ve-th ve-th2\"></span><span class=\"ve-ln\"><i></i><i></i></span></li></ul>\n  <div class=\"ve-pay\"><span>mada</span><span>Apple Pay</span></div><div class=\"ve-btn\">Checkout</div></div>\n  <div class=\"ve-toast\"><i></i>E-invoice issued</div><div class=\"ve-tag\">Paid</div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "When do you need a custom-built store?",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">The short answer</span><h2>When do you need a custom-built store?</h2><p>When your way of selling differs from a standard store, such as auctions, multi-vendor marketplaces or B2B with customer pricing, or when you need deep links to your own systems. If a ready store is enough, our ready commerce solutions cover that.</p></div></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "What we build for you",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"What we build\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">What we build</span><h2>What we build for you</h2><p>Pick a selling model to see what it includes.</p></div><div class=\"sc-tabs rv\" data-sc-tabs><div class=\"sc-tablist\" role=\"tablist\"><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"true\" aria-controls=\"sc-p0\" id=\"sc-t0\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>Branded store</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p1\" id=\"sc-t1\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>Multi-vendor marketplace</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p2\" id=\"sc-t2\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m14 4 6 6M11 7l6 6M9.5 8.5l6 6M12.5 5.5l-6 6 2 2 6-6M8.5 13.5 3 19l2 2 5.5-5.5M13 21h8\"/></svg><span>Auction platform</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p3\" id=\"sc-t3\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1\"/></svg><span>B2B selling</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p4\" id=\"sc-t4\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 3 8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"m4 7.5 8 4.5 8-4.5M12 12v9\"/></svg><span>Inventory and shipping</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p5\" id=\"sc-t5\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg><span>Admin dashboard</span></button></div><div class=\"sc-panes\"><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p0\" aria-labelledby=\"sc-t0\"><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg></span><h3>Branded store</h3><p>A fast store in your brand, with search, categories, cart and short checkout.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p1\" aria-labelledby=\"sc-t1\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg></span><h3>Multi-vendor marketplace</h3><p>Seller accounts, commissions, payouts and product review before publishing.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p2\" aria-labelledby=\"sc-t2\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m14 4 6 6M11 7l6 6M9.5 8.5l6 6M12.5 5.5l-6 6 2 2 6-6M8.5 13.5 3 19l2 2 5.5-5.5M13 21h8\"/></svg></span><h3>Auction platform</h3><p>Live bidding, a deposit before bidding and clear rules for winning and paying.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p3\" aria-labelledby=\"sc-t3\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1\"/></svg></span><h3>B2B selling</h3><p>Customer pricing, bulk orders, credit limits and quotations.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p4\" aria-labelledby=\"sc-t4\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 3 8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"m4 7.5 8 4.5 8-4.5M12 12v9\"/></svg></span><h3>Inventory and shipping</h3><p>Live stock across branches, carrier integrations and order tracking.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p5\" aria-labelledby=\"sc-t5\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg></span><h3>Admin dashboard</h3><p>Orders, customers, offers and reports, with permissions per team.</p></div></div></div></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "Where stores lose sales",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-split\" id=\"challenges\" data-chap=\"The challenges\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">The challenges</span><h2>Where stores lose sales</h2><p>Most losses happen in a few moments of the buying journey.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>Long or broken checkout</h3><p>Every extra step at checkout means more abandoned carts.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>A slow site during campaigns</h3><p>The campaign brings the visitors, then the store stalls when they arrive.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>Manual invoices</h3><p>Invoicing outside the store delays orders and risks ZATCA penalties.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">04</span><div><h3>Inaccurate stock</h3><p>Selling an item that is out of stock means a cancellation, a refund and an unhappy customer.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "From cart to doorstep",
+   "html": "<section class=\"sc-sec sc-j sc-j-h\" id=\"how\" data-chap=\"How it works\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">How it works</span><h2>From cart to doorstep</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>They choose</h3><p>Fast search, categories and clear product details.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>They pay easily</h3><p>mada, Apple Pay and cards in a short checkout.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>The invoice is issued</h3><p>A ZATCA-compliant e-invoice is issued automatically with the order.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>It ships and is tracked</h3><p>The order goes to fulfilment and shipping, and the customer follows it.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "work",
+   "label": "Plate auctions platform",
+   "html": "<section class=\"sc-sec sc-proof-s\" id=\"work\" data-chap=\"From our work\"><div class=\"wrap sc-pf rv\">\n    <div class=\"sc-pf-t\"><span class=\"sc-eb\">From our work</span><h2>Plate auctions platform</h2><p>We built an auction and direct sale platform for vehicle plates, with a deposit before bidding, offers and live bidding.</p><a class=\"sc-btn sc-btn-p\" href=\"/en/work/plate-auctions/\">Read the case study<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"sc-pf-v\"><div class=\"sc-browser\"><span class=\"sc-dots\"><i></i><i></i><i></i></span><div class=\"sc-shots\" data-sc-shots><img src=\"/assets/images/projects/plate-browse.png\" alt=\"Browsing plates on the auction platform\" loading=\"lazy\" width=\"1440\" height=\"900\" class=on><img src=\"/assets/images/projects/plate-bid.png\" alt=\"The bidding screen\" loading=\"lazy\" width=\"1440\" height=\"900\"><img src=\"/assets/images/projects/plate-specs.png\" alt=\"Plate details\" loading=\"lazy\" width=\"1440\" height=\"900\"></div></div></div></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "Connected to your commerce tools",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">Integrations and compliance</span><h2>Connected to your commerce tools</h2><p>We connect the store to payments, invoicing, shipping and accounting, and test each integration before launch.</p></div><ul class=\"sc-int-l\"><li>mada and Apple Pay</li><li>Payment gateways</li><li>ZATCA e-invoicing</li><li>Shipping carriers</li><li>Accounting and ERP</li><li>Analytics and ad tools</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "E-commerce questions",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"FAQ\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">FAQ</span><h2>E-commerce questions</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>Do I need a custom store or a ready platform?<i aria-hidden=\"true\"></i></summary><p>If you sell in a standard way, a ready store may be enough, and we offer ready commerce solutions for that. A custom store suits auctions, marketplaces, B2B and deep integrations.</p></details><details class=\"sc-q\"><summary>Does the store support ZATCA invoicing?<i aria-hidden=\"true\"></i></summary><p>Yes. An e-invoice is issued automatically with every order, following ZATCA requirements.</p></details><details class=\"sc-q\"><summary>Can you move my current store?<i aria-hidden=\"true\"></i></summary><p>Yes. We move products, customers and past orders and keep your page links where we can.</p></details><details class=\"sc-q\"><summary>Do you build a store app?<i aria-hidden=\"true\"></i></summary><p>Yes, we can build iPhone and Android apps on the same system.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "Want a store that fits how you sell?",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>Want a store that fits how you sell?</h2><p>Tell us what you sell and to whom, and we will suggest the right model.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Free consultation</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "Other sectors",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">Other sectors</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/en/sectors/fintech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>Fintech</span></a><a class=\"sc-o\" href=\"/en/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>Healthtech</span></a><a class=\"sc-o\" href=\"/en/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>Insurtech</span></a><a class=\"sc-o\" href=\"/en/sectors/logistics/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><span>Logistics</span></a><a class=\"sc-o\" href=\"/en/sectors/on-demand/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><span>On-demand</span></a><a class=\"sc-o\" href=\"/en/sectors/proptech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><span>Proptech</span></a><a class=\"sc-o\" href=\"/en/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>Bookings</span></a><a class=\"sc-o\" href=\"/en/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>Business systems</span></a><a class=\"sc-o\" href=\"/en/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>Blockchain</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}

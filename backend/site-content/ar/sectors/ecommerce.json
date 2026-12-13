@@ -1,0 +1,157 @@
+{
+ "head": {
+  "title": "تطوير متاجر ومنصات تجارة إلكترونية مخصصة في السعودية | NX Solutions",
+  "description": "نبني متاجر ومنصات تجارة إلكترونية مخصصة في السعودية: متجر سريع، ودفع بمدى و Apple Pay، وفوترة زاتكا، وربط بالمخزون والشحن، ومزادات وأسواق متعددة البائعين.",
+  "keywords": "تطوير متجر إلكتروني، منصة تجارة إلكترونية مخصصة، متجر متعدد البائعين، منصة مزادات، ربط مدى و Apple Pay، فوترة زاتكا للمتاجر",
+  "og_title": "تطوير متاجر ومنصات تجارة إلكترونية مخصصة في السعودية",
+  "og_description": "نبني متاجر ومنصات تجارة إلكترونية مخصصة في السعودية: متجر سريع، ودفع بمدى و Apple Pay، وفوترة زاتكا، وربط بالمخزون والشحن، ومزادات وأسواق متعددة البائعين.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "تطوير متاجر ومنصات تجارة إلكترونية مخصصة في السعودية | NX Solutions",
+  "twitter_description": "نبني متاجر ومنصات تجارة إلكترونية مخصصة في السعودية: متجر سريع، ودفع بمدى و Apple Pay، وفوترة زاتكا، وربط بالمخزون والشحن، ومزادات وأسواق متعددة البائعين.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "تطوير متاجر ومنصات تجارة إلكترونية مخصصة في السعودية",
+    "serviceType": "التجارة الإلكترونية",
+    "description": "نبني متاجر ومنصات تجارة إلكترونية مخصصة في السعودية: متجر سريع، ودفع بمدى و Apple Pay، وفوترة زاتكا، وربط بالمخزون والشحن، ومزادات وأسواق متعددة البائعين.",
+    "url": "https://nx.sa/ar/sectors/ecommerce/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/ar/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": "https://nx.sa/ar/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "القطاعات",
+      "item": "https://nx.sa/ar/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "التجارة الإلكترونية",
+      "item": "https://nx.sa/ar/sectors/ecommerce/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "هل أحتاج متجراً مخصصاً أم منصة جاهزة؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "إن كان بيعك تقليدياً فقد يكفيك متجر جاهز، ولدينا حلول تجارية جاهزة لذلك. المتجر المخصص يناسب المزادات والأسواق والبيع للشركات والربط العميق بأنظمتك."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يدعم المتجر فوترة زاتكا؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. تصدر الفاتورة الإلكترونية تلقائياً مع كل طلب وفق متطلبات زاتكا."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل يمكن نقل متجري الحالي؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم. ننقل المنتجات والعملاء والطلبات السابقة ونحافظ على روابط صفحاتك قدر الإمكان."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "هل تبنون تطبيقاً للمتجر؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نعم، يمكن أن نبني تطبيقاً للآيفون والأندرويد يعمل على نفس النظام."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-ecommerce",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "متاجر إلكترونية مبنية على طريقة بيعك",
+   "html": "<header class=\"sc-hero sc-h-split\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"مسار التنقل\"><a href=\"/ar/\">الرئيسية</a><span aria-hidden=\"true\">/</span><a href=\"/ar/#sectors\">القطاعات</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">التجارة الإلكترونية</span></nav><span class=\"sc-kicker\"><i></i>التجارة الإلكترونية</span><h1>متاجر إلكترونية <span class=\"x-grad\">مبنية على طريقة بيعك</span></h1><p class=\"sc-lede\">حين لا تكفي المنصات الجاهزة، نبني لك متجراً أو سوقاً إلكترونياً على مقاس نشاطك: دفع سريع، وفوترة زاتكا تلقائية، وربط بالمخزون والشحن، ولوحة تدير منها كل شيء.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">ناقش متجرك<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">شاهد ما نبنيه</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>دفع بمدى و Apple Pay</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>فوترة زاتكا تلقائية</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>ربط بالمخزون والشحن</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-ecom\"><div class=\"ve-card\"><div class=\"ve-h\"><b>سلتك</b><em>ثلاثة منتجات</em></div><ul><li><span class=\"ve-th ve-th0\"></span><span class=\"ve-ln\"><i></i><i></i></span></li><li><span class=\"ve-th ve-th1\"></span><span class=\"ve-ln\"><i></i><i></i></span></li><li><span class=\"ve-th ve-th2\"></span><span class=\"ve-ln\"><i></i><i></i></span></li></ul>\n  <div class=\"ve-pay\"><span>مدى</span><span>Apple Pay</span></div><div class=\"ve-btn\">إتمام الشراء</div></div>\n  <div class=\"ve-toast\"><i></i>صدرت الفاتورة الإلكترونية</div><div class=\"ve-tag\">تم الدفع</div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "متى تحتاج متجراً مبنياً خصيصاً لك؟",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">الإجابة المختصرة</span><h2>متى تحتاج متجراً مبنياً خصيصاً لك؟</h2><p>تحتاجه حين يكون نموذج بيعك مختلفاً عن المتجر العادي، مثل المزادات، أو الأسواق متعددة البائعين، أو البيع للشركات بأسعار خاصة، أو حين تحتاج ربطاً عميقاً بأنظمتك. ولمن يكفيه متجر جاهز، نوفر حلولنا التجارية الجاهزة.</p></div></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "ما الذي نبنيه لك؟",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"ما نبنيه\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">ما نبنيه</span><h2>ما الذي نبنيه لك؟</h2><p>اختر نموذج البيع لترى ما يشمله.</p></div><div class=\"sc-tabs rv\" data-sc-tabs><div class=\"sc-tablist\" role=\"tablist\"><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"true\" aria-controls=\"sc-p0\" id=\"sc-t0\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>متجر لعلامتك</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p1\" id=\"sc-t1\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>سوق متعدد البائعين</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p2\" id=\"sc-t2\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m14 4 6 6M11 7l6 6M9.5 8.5l6 6M12.5 5.5l-6 6 2 2 6-6M8.5 13.5 3 19l2 2 5.5-5.5M13 21h8\"/></svg><span>منصة مزادات</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p3\" id=\"sc-t3\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1\"/></svg><span>بيع للشركات</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p4\" id=\"sc-t4\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 3 8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"m4 7.5 8 4.5 8-4.5M12 12v9\"/></svg><span>المخزون والشحن</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p5\" id=\"sc-t5\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg><span>لوحة الإدارة</span></button></div><div class=\"sc-panes\"><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p0\" aria-labelledby=\"sc-t0\"><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg></span><h3>متجر لعلامتك</h3><p>متجر سريع بتصميم علامتك، وبحث وتصنيفات، وسلة ودفع مختصر.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p1\" aria-labelledby=\"sc-t1\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg></span><h3>سوق متعدد البائعين</h3><p>حسابات للبائعين، وعمولات، وتسويات، ومراجعة للمنتجات قبل نشرها.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p2\" aria-labelledby=\"sc-t2\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m14 4 6 6M11 7l6 6M9.5 8.5l6 6M12.5 5.5l-6 6 2 2 6-6M8.5 13.5 3 19l2 2 5.5-5.5M13 21h8\"/></svg></span><h3>منصة مزادات</h3><p>مزايدة مباشرة، وتأمين قبل المزايدة، وقواعد واضحة للفوز والدفع.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p3\" aria-labelledby=\"sc-t3\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1\"/></svg></span><h3>بيع للشركات</h3><p>أسعار خاصة لكل عميل، وطلبات بالجملة، وحدود ائتمان، وعروض أسعار.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p4\" aria-labelledby=\"sc-t4\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 3 8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"m4 7.5 8 4.5 8-4.5M12 12v9\"/></svg></span><h3>المخزون والشحن</h3><p>مخزون لحظي بين الفروع، وربط بشركات الشحن، وتتبع للطلب.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p5\" aria-labelledby=\"sc-t5\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg></span><h3>لوحة الإدارة</h3><p>الطلبات والعملاء والعروض والتقارير، بصلاحيات لكل فريق.</p></div></div></div></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "أين تخسر المتاجر مبيعاتها؟",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-split\" id=\"challenges\" data-chap=\"التحديات\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">التحديات</span><h2>أين تخسر المتاجر مبيعاتها؟</h2><p>أغلب الخسارة تحدث في لحظات قليلة من رحلة الشراء.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>دفع طويل أو متعثر</h3><p>كل خطوة زائدة في الدفع تعني سلات متروكة.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>موقع يبطؤ في الحملات</h3><p>تنجح الحملة في جذب الزوار، ثم يتعطل المتجر حين يصلون.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>فواتير يدوية</h3><p>إصدار الفواتير خارج المتجر يؤخر الطلبات ويعرضك لمخالفات زاتكا.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">04</span><div><h3>مخزون غير دقيق</h3><p>بيع منتج نفد من المخزون يعني إلغاءً واسترداداً وعميلاً غاضباً.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "من السلة إلى باب العميل",
+   "html": "<section class=\"sc-sec sc-j sc-j-h\" id=\"how\" data-chap=\"كيف تعمل\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">كيف تعمل</span><h2>من السلة إلى باب العميل</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>يختار المنتج</h3><p>بحث سريع وتصنيفات وتفاصيل واضحة لكل منتج.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>يدفع بسهولة</h3><p>مدى و Apple Pay والبطاقات في خطوة دفع قصيرة.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>تصدر الفاتورة</h3><p>فاتورة إلكترونية متوافقة مع زاتكا تصدر تلقائياً مع الطلب.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>يُشحن ويُتتبع</h3><p>يذهب الطلب للتجهيز والشحن، ويتابع العميل حالته.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "work",
+   "label": "منصة مزادات اللوحات",
+   "html": "<section class=\"sc-sec sc-proof-s\" id=\"work\" data-chap=\"من أعمالنا\"><div class=\"wrap sc-pf rv\">\n    <div class=\"sc-pf-t\"><span class=\"sc-eb\">من أعمالنا</span><h2>منصة مزادات اللوحات</h2><p>بنينا منصة مزادات وبيع مباشر للوحات المركبات، مع تأمين قبل المزايدة، وعروض، ومزايدة مباشرة.</p><a class=\"sc-btn sc-btn-p\" href=\"/ar/work/plate-auctions/\">اقرأ دراسة الحالة<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"sc-pf-v\"><div class=\"sc-browser\"><span class=\"sc-dots\"><i></i><i></i><i></i></span><div class=\"sc-shots\" data-sc-shots><img src=\"/assets/images/projects/plate-browse.png\" alt=\"تصفح اللوحات في منصة المزادات\" loading=\"lazy\" width=\"1440\" height=\"900\" class=on><img src=\"/assets/images/projects/plate-bid.png\" alt=\"شاشة المزايدة\" loading=\"lazy\" width=\"1440\" height=\"900\"><img src=\"/assets/images/projects/plate-specs.png\" alt=\"تفاصيل اللوحة\" loading=\"lazy\" width=\"1440\" height=\"900\"></div></div></div></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "مربوط بأدوات تجارتك",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">التكاملات والامتثال</span><h2>مربوط بأدوات تجارتك</h2><p>نربط المتجر بالدفع والفوترة والشحن والمحاسبة، ونختبر كل تكامل قبل الإطلاق.</p></div><ul class=\"sc-int-l\"><li>مدى و Apple Pay</li><li>بوابات الدفع</li><li>زاتكا للفوترة الإلكترونية</li><li>شركات الشحن</li><li>أنظمة المحاسبة و ERP</li><li>أدوات التحليلات والإعلانات</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "أسئلة عن المتاجر الإلكترونية",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"أسئلة شائعة\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">أسئلة شائعة</span><h2>أسئلة عن المتاجر الإلكترونية</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>هل أحتاج متجراً مخصصاً أم منصة جاهزة؟<i aria-hidden=\"true\"></i></summary><p>إن كان بيعك تقليدياً فقد يكفيك متجر جاهز، ولدينا حلول تجارية جاهزة لذلك. المتجر المخصص يناسب المزادات والأسواق والبيع للشركات والربط العميق بأنظمتك.</p></details><details class=\"sc-q\"><summary>هل يدعم المتجر فوترة زاتكا؟<i aria-hidden=\"true\"></i></summary><p>نعم. تصدر الفاتورة الإلكترونية تلقائياً مع كل طلب وفق متطلبات زاتكا.</p></details><details class=\"sc-q\"><summary>هل يمكن نقل متجري الحالي؟<i aria-hidden=\"true\"></i></summary><p>نعم. ننقل المنتجات والعملاء والطلبات السابقة ونحافظ على روابط صفحاتك قدر الإمكان.</p></details><details class=\"sc-q\"><summary>هل تبنون تطبيقاً للمتجر؟<i aria-hidden=\"true\"></i></summary><p>نعم، يمكن أن نبني تطبيقاً للآيفون والأندرويد يعمل على نفس النظام.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "تريد متجراً يناسب طريقة بيعك؟",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>تريد متجراً يناسب طريقة بيعك؟</h2><p>أخبرنا ماذا تبيع ولمن، ونقترح عليك النموذج الأنسب.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>استشارة مجانية</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "قطاعات أخرى",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">قطاعات أخرى</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/ar/sectors/fintech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>التقنية المالية</span></a><a class=\"sc-o\" href=\"/ar/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>التقنية الصحية</span></a><a class=\"sc-o\" href=\"/ar/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>تقنية التأمين</span></a><a class=\"sc-o\" href=\"/ar/sectors/logistics/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><span>اللوجستيات</span></a><a class=\"sc-o\" href=\"/ar/sectors/on-demand/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><span>منصات الطلب</span></a><a class=\"sc-o\" href=\"/ar/sectors/proptech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><span>التقنية العقارية</span></a><a class=\"sc-o\" href=\"/ar/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>الحجوزات والمواعيد</span></a><a class=\"sc-o\" href=\"/ar/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>أنظمة تشغيل الأعمال</span></a><a class=\"sc-o\" href=\"/ar/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>البلوكتشين</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}

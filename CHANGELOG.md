@@ -11,6 +11,9 @@ are named here.
 
 ## [Unreleased]
 
+### Changed
+- Sector pages v2 (owner 6.42): the 10 sector pages (ar/en) rewritten in plain copy with target keywords, Service, BreadcrumbList and FAQPage JSON-LD and a short answer block for AI search. Each page has its own accent, animated hero visual, hero variant, section layouts and order, and links to its matching case study. Unverified figures on the old pages (response times, conversion uplift, bank and transaction counts, certifications) removed. New layer `assets/css/sector-v2.css` + `assets/js/sector-v2.js` (tabs, journey, screenshot cycle); `assets/js/sector-fintech.js` removed. Prepared Hub drafts in `backend/site-content/<lang>/sectors/`.
+
 ### Fixed
 - Hub site chrome (`core/site-shell.js`) no longer fetches the header and footer from the live `/{lang}/contact/` page. Once that page was published from the Hub, the fetch fed the Hub its own cached old footer, so Hub-served pages kept the pre-v2 footer without matching CSS. The chrome now always comes from `core/shell/{lang}.html` in the image.
 

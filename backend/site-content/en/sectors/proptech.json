@@ -1,0 +1,157 @@
+{
+ "head": {
+  "title": "Real Estate Platform Development with REGA and Ejar Integration | NX Solutions",
+  "description": "We build real estate platforms in Saudi Arabia: listings with verified REGA ad licences, map search, viewing bookings, contracts linked to Ejar, property management and brokerage.",
+  "keywords": "real estate platform development, property management system, real estate brokerage platform, REGA integration, Ejar integration, proptech Saudi Arabia",
+  "og_title": "Real Estate Platform Development with REGA and Ejar Integration",
+  "og_description": "We build real estate platforms in Saudi Arabia: listings with verified REGA ad licences, map search, viewing bookings, contracts linked to Ejar, property management and brokerage.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "Real Estate Platform Development with REGA and Ejar Integration | NX Solutions",
+  "twitter_description": "We build real estate platforms in Saudi Arabia: listings with verified REGA ad licences, map search, viewing bookings, contracts linked to Ejar, property management and brokerage.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "Real Estate Platform Development with REGA and Ejar Integration",
+    "serviceType": "Proptech",
+    "description": "We build real estate platforms in Saudi Arabia: listings with verified REGA ad licences, map search, viewing bookings, contracts linked to Ejar, property management and brokerage.",
+    "url": "https://nx.sa/en/sectors/proptech/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Sectors",
+      "item": "https://nx.sa/en/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Proptech",
+      "item": "https://nx.sa/en/sectors/proptech/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Does the platform check the ad licence?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. We connect it to REGA services to check the ad licence before publishing, as far as REGA allows for your type of business."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Can contracts be linked to Ejar?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. We build the Ejar link based on your account type and permissions, so contracts are not entered twice."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Does it suit property management companies?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. Units, contracts, collection, maintenance and owner reports."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Do you build a client app?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes, an iPhone and Android app for search and booking on the same system."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-proptech",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "Real estate platforms from listing to lease",
+   "html": "<header class=\"sc-hero sc-h-light\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"/en/#sectors\">Sectors</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">Proptech</span></nav><span class=\"sc-kicker\"><i></i>Proptech</span><h1>Real estate platforms <span class=\"x-grad\">from listing to lease</span></h1><p class=\"sc-lede\">We build one platform for brokers, developers and property managers: listings with verified REGA ad licences, map search, viewing bookings, and contracts and payments linked to Ejar.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">Discuss your platform<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">See what we build</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Listings with verified licences</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Map search and viewings</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Contracts linked to Ejar</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-prop\"><svg class=\"vp-map\" viewBox=\"0 0 400 280\" aria-hidden=\"true\"><path d=\"M0 70h400M0 170h400M120 0v280M280 0v280M0 240 400 120\" /></svg>\n  <span class=\"vp-pin vp-1\"></span><span class=\"vp-pin vp-2\"></span><span class=\"vp-pin vp-3 on\"></span>\n  <div class=\"vp-card\"><div class=\"vp-img\"></div><b>Apartment for rent</b><small>Riyadh, Al Narjis</small><span class=\"vp-ok\">Verified ad licence</span><span class=\"vp-btn\">Book a viewing</span></div>\n  <div class=\"vp-toast\">Ejar contract ready to sign</div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "What does NX Solutions build for real estate?",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">The short answer</span><h2>What does NX Solutions build for real estate?</h2><p>We build listing and brokerage platforms, property management and rent collection systems, and sales portals for developers, with ad licence checks against the Real Estate General Authority (REGA), Ejar integration and Nafath identity checks.</p></div></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "What slows real estate deals down",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-cards\" id=\"challenges\" data-chap=\"The challenges\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">The challenges</span><h2>What slows real estate deals down</h2><p>Recurring problems that delay a deal or lose you the client.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>Listings without a valid licence</h3><p>An ad that breaks REGA rules can be removed and lead to a fine.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>The same unit booked twice</h3><p>When the team cannot see a unit status live, two clients get promised the same unit.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>Contracts typed in by hand</h3><p>Re-entering contracts in Ejar takes time and adds errors.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">04</span><div><h3>Late collection</h3><p>Chasing tenants for payments in spreadsheets loses rent.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">05</span><div><h3>Leads nobody follows up</h3><p>Viewing requests arrive through many channels and fall through.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">06</span><div><h3>Owners in the dark</h3><p>Owners want a clear report on their units and income without asking.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "From listing to signed lease",
+   "html": "<section class=\"sc-sec sc-j sc-j-v\" id=\"how\" data-chap=\"How it works\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">How it works</span><h2>From listing to signed lease</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>The listing goes up</h3><p>The broker enters the unit once, and we check the ad licence before it is published.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>The client finds it</h3><p>Map search, filters, photos, floor plan and clear details.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>They book a viewing</h3><p>The client picks a time, the broker gets the request, and both get a reminder.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>They sign</h3><p>The contract is prepared and linked to Ejar, and payment scheduling starts.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "What we build for you",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"What we build\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">What we build</span><h2>What we build for you</h2><p>Based on your business: brokerage, development or property management.</p></div><div class=\"sc-b sc-b-list\"><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m20 20-4.2-4.2\"/></svg><h3>Listings and brokerage</h3><p>Verified listings, map search, viewing requests and lead management.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1\"/></svg><h3>Developer sales portal</h3><p>Projects, units and their status, reservations and deposits, and sales tracking.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><h3>Property management</h3><p>Units, contracts and tenants, maintenance requests and owner reports.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3z\"/><path d=\"M3 7V5h13v2M16 13h2\"/></svg><h3>Collection and payments</h3><p>Payment schedules, automatic reminders, online payment and ZATCA invoices.</p></article><article class=\"sc-bc rv\"><svg class=\"sc-bc-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg><h3>Client and owner apps</h3><p>An app to search and book, and a portal for owners and tenants.</p></article></div></div></section>"
+  },
+  {
+   "id": "work",
+   "label": "Real estate brokerage platform",
+   "html": "<section class=\"sc-sec sc-proof-s sc-pf-solo\" id=\"work\" data-chap=\"From our work\"><div class=\"wrap\"><div class=\"sc-solo rv\"><span class=\"sc-solo-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1\"/></svg></span><div><span class=\"sc-eb\">From our work</span><h2>Real estate brokerage platform</h2><p>We built a brokerage platform that brings listings, clients and viewings into one system. Read how we designed it.</p></div><a class=\"sc-btn sc-btn-p\" href=\"/en/work/real-estate-brokerage/\">Read the case study<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "Connected to the real estate authorities",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">Integrations and compliance</span><h2>Connected to the real estate authorities</h2><p>We connect the platform to the bodies and services your business needs, and test each link before launch.</p></div><ul class=\"sc-int-l\"><li>REGA</li><li>Ejar</li><li>Nafath</li><li>Payment gateways</li><li>ZATCA e-invoicing</li><li>Maps</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "Real estate platform questions",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"FAQ\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">FAQ</span><h2>Real estate platform questions</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>Does the platform check the ad licence?<i aria-hidden=\"true\"></i></summary><p>Yes. We connect it to REGA services to check the ad licence before publishing, as far as REGA allows for your type of business.</p></details><details class=\"sc-q\"><summary>Can contracts be linked to Ejar?<i aria-hidden=\"true\"></i></summary><p>Yes. We build the Ejar link based on your account type and permissions, so contracts are not entered twice.</p></details><details class=\"sc-q\"><summary>Does it suit property management companies?<i aria-hidden=\"true\"></i></summary><p>Yes. Units, contracts, collection, maintenance and owner reports.</p></details><details class=\"sc-q\"><summary>Do you build a client app?<i aria-hidden=\"true\"></i></summary><p>Yes, an iPhone and Android app for search and booking on the same system.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "Want a platform linked to the official bodies?",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>Want a platform linked to the official bodies?</h2><p>Tell us about your real estate business, and we will suggest the first phase.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Free consultation</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "Other sectors",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">Other sectors</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/en/sectors/fintech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>Fintech</span></a><a class=\"sc-o\" href=\"/en/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>Healthtech</span></a><a class=\"sc-o\" href=\"/en/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>Insurtech</span></a><a class=\"sc-o\" href=\"/en/sectors/logistics/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><span>Logistics</span></a><a class=\"sc-o\" href=\"/en/sectors/on-demand/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><span>On-demand</span></a><a class=\"sc-o\" href=\"/en/sectors/ecommerce/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>E-commerce</span></a><a class=\"sc-o\" href=\"/en/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>Bookings</span></a><a class=\"sc-o\" href=\"/en/sectors/business-systems/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>Business systems</span></a><a class=\"sc-o\" href=\"/en/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>Blockchain</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}

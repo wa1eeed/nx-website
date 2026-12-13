@@ -1,0 +1,157 @@
+{
+ "head": {
+  "title": "ERP and Business Operating System Development in Saudi Arabia | NX Solutions",
+  "description": "We build ERP and business operating systems for companies in Saudi Arabia: finance, HR, payroll, inventory, sales and purchasing in one system, with ZATCA e-invoicing, Mudad and GOSI integration.",
+  "keywords": "ERP development, enterprise resource planning Saudi Arabia, HR and payroll system, inventory and sales system, Mudad GOSI integration, ZATCA e-invoicing for companies",
+  "og_title": "ERP and Business Operating System Development in Saudi Arabia",
+  "og_description": "We build ERP and business operating systems for companies in Saudi Arabia: finance, HR, payroll, inventory, sales and purchasing in one system, with ZATCA e-invoicing, Mudad and GOSI integration.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "ERP and Business Operating System Development in Saudi Arabia | NX Solutions",
+  "twitter_description": "We build ERP and business operating systems for companies in Saudi Arabia: finance, HR, payroll, inventory, sales and purchasing in one system, with ZATCA e-invoicing, Mudad and GOSI integration.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "ERP and Business Operating System Development in Saudi Arabia",
+    "serviceType": "Business systems",
+    "description": "We build ERP and business operating systems for companies in Saudi Arabia: finance, HR, payroll, inventory, sales and purchasing in one system, with ZATCA e-invoicing, Mudad and GOSI integration.",
+    "url": "https://nx.sa/en/sectors/business-systems/",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Sectors",
+      "item": "https://nx.sa/en/#sectors"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Business systems",
+      "item": "https://nx.sa/en/sectors/business-systems/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Do you build from scratch or configure a ready system?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Both. We configure ready modules where they fit, build what is specific to you, and can put your current tools behind one dashboard."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Can we start with one department?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. Many companies start with finance or HR and add the other modules later."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Is it ZATCA compliant?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. E-invoices follow ZATCA requirements, including Phase 2."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Will you move our current data?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes. We move master data and balances from your systems and sheets, and check them with you before launch."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-sector hv2 sc2 sc-business-systems",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "sc-hero",
+   "label": "One system that runs your whole business",
+   "html": "<header class=\"sc-hero sc-h-band\"><span class=\"sc-bg\" aria-hidden=\"true\"></span><div class=\"wrap sc-hero-in\"><div class=\"sc-hero-t\"><nav class=\"sc-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"/en/#sectors\">Sectors</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">Business systems</span></nav><span class=\"sc-kicker\"><i></i>Business systems</span><h1>One system <span class=\"x-grad\">that runs your whole business</span></h1><p class=\"sc-lede\">Instead of dozens of spreadsheets and separate tools, we build one system for finance, HR, inventory, sales and purchasing, with role-based approvals, ZATCA invoicing and live reports.</p>\n      <div class=\"sc-cta\"><a href=\"#start\" class=\"sc-btn sc-btn-p\">Discuss your system<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#build\" class=\"sc-btn sc-btn-g\">See what we build</a></div><ul class=\"sc-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Finance, HR and inventory together</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Role-based approvals</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Ready for ZATCA and Mudad</li></ul></div><div class=\"sc-vis\" aria-hidden=\"true\"><div class=\"v-biz\"><div class=\"vz-board\"><div class=\"vz-m vz-m0\"><em>Finance</em><span class=\"vz-bars\"><i></i><i></i><i></i><i></i><i></i></span></div><div class=\"vz-m vz-m1\"><em>HR</em><span class=\"vz-bars\"><i></i><i></i><i></i><i></i><i></i></span></div><div class=\"vz-m vz-m2\"><em>Inventory</em><span class=\"vz-bars\"><i></i><i></i><i></i><i></i><i></i></span></div><div class=\"vz-m vz-m3\"><em>Sales</em><span class=\"vz-bars\"><i></i><i></i><i></i><i></i><i></i></span></div></div><div class=\"vz-flow\"><span>ZATCA invoice</span><span>Payroll run</span></div><div class=\"vz-toast\"><i></i>Purchase request awaiting approval</div></div></div></div></header>"
+  },
+  {
+   "id": "answer",
+   "label": "What business system does NX Solutions build?",
+   "html": "<section class=\"sc-sec sc-answer\" id=\"answer\"><div class=\"wrap\"><div class=\"sc-ans rv\"><span class=\"sc-ans-k\">The short answer</span><h2>What business system does NX Solutions build?</h2><p>An ERP that we set up for, or build around, your company: finance and e-invoicing, HR and payroll, inventory and purchasing, sales and CRM, with approvals, an audit trail and reports, connected to ZATCA, Mudad, GOSI and your banks.</p></div></div></section>"
+  },
+  {
+   "id": "challenges",
+   "label": "When your company needs one system",
+   "html": "<section class=\"sc-sec sc-ch sc-ch-list\" id=\"challenges\" data-chap=\"The challenges\"><div class=\"wrap sc-ch-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">The challenges</span><h2>When your company needs one system</h2><p>Signs we see in companies that have outgrown spreadsheets.</p></div><ol class=\"sc-ch-list\"><li class=\"rv\"><span class=\"sc-ch-n\">01</span><div><h3>Numbers that never match</h3><p>Sales in one tool, stock in a sheet, accounts in another program, and no single number everyone agrees on.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">02</span><div><h3>Approvals by email and WhatsApp</h3><p>Purchase and leave requests get lost in messages, and nobody knows who approved what.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">03</span><div><h3>Payroll done by hand</h3><p>Attendance, allowances and deductions in sheets, then uploaded to Mudad manually.</p></div></li><li class=\"rv\"><span class=\"sc-ch-n\">04</span><div><h3>Late reports</h3><p>Management waits for month end to know where the company stands.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "build",
+   "label": "What the system includes",
+   "html": "<section class=\"sc-sec sc-build\" id=\"build\" data-chap=\"What we build\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">What we build</span><h2>What the system includes</h2><p>Start with the modules you need today and add the rest later.</p></div><div class=\"sc-tabs rv\" data-sc-tabs><div class=\"sc-tablist\" role=\"tablist\"><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"true\" aria-controls=\"sc-p0\" id=\"sc-t0\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/></svg><span>Finance and invoicing</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p1\" id=\"sc-t1\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2 20a7 7 0 0 1 14 0\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 20a7 7 0 0 0-2-5\"/></svg><span>HR and payroll</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p2\" id=\"sc-t2\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 3 8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"m4 7.5 8 4.5 8-4.5M12 12v9\"/></svg><span>Inventory and purchasing</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p3\" id=\"sc-t3\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg><span>Sales and CRM</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p4\" id=\"sc-t4\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>Permissions and audit</span></button><button type=\"button\" role=\"tab\" class=\"sc-tab\" aria-selected=\"false\" aria-controls=\"sc-p5\" id=\"sc-t5\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span>Dashboards and reports</span></button></div><div class=\"sc-panes\"><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p0\" aria-labelledby=\"sc-t0\"><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/></svg></span><h3>Finance and invoicing</h3><p>Accounts, entries, ZATCA-compliant e-invoices, payments and cash flow.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p1\" aria-labelledby=\"sc-t1\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2 20a7 7 0 0 1 14 0\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 20a7 7 0 0 0-2-5\"/></svg></span><h3>HR and payroll</h3><p>Staff, attendance, leave and payroll, linked to Mudad and GOSI.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p2\" aria-labelledby=\"sc-t2\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 3 8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"m4 7.5 8 4.5 8-4.5M12 12v9\"/></svg></span><h3>Inventory and purchasing</h3><p>Items, warehouses, purchase requests and suppliers, with approval on each request.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p3\" aria-labelledby=\"sc-t3\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg></span><h3>Sales and CRM</h3><p>Customers, opportunities, quotations and orders, and sales team follow-up.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p4\" aria-labelledby=\"sc-t4\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg></span><h3>Permissions and audit</h3><p>Role-based access, multi-level approvals and a record of every change.</p></div><div role=\"tabpanel\" class=\"sc-pane\" id=\"sc-p5\" aria-labelledby=\"sc-t5\" hidden><span class=\"sc-pane-ic\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg></span><h3>Dashboards and reports</h3><p>A dashboard for each manager with the numbers that matter, updated live.</p></div></div></div></div></section>"
+  },
+  {
+   "id": "how",
+   "label": "How we move you to one system",
+   "html": "<section class=\"sc-sec sc-j sc-j-h\" id=\"how\" data-chap=\"How it works\"><div class=\"wrap\"><div class=\"sc-head rv\"><span class=\"sc-eb\">How it works</span><h2>How we move you to one system</h2></div><ol class=\"sc-j-list rv\" data-sc-journey><li class=\"sc-j-s\"><span class=\"sc-j-n\">1</span><div><h3>We map your workflow</h3><p>We sit with each department and map processes as they really happen.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">2</span><div><h3>We configure or build</h3><p>We configure ready modules and build only what is specific to you.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">3</span><div><h3>We move the data</h3><p>Customers, items, balances and staff from your current systems.</p></div></li><li class=\"sc-j-s\"><span class=\"sc-j-n\">4</span><div><h3>We launch and support</h3><p>A phased launch, team training and support after go-live.</p></div></li></ol></div></section>"
+  },
+  {
+   "id": "work",
+   "label": "iWork: AI-assisted work management",
+   "html": "<section class=\"sc-sec sc-proof-s\" id=\"work\" data-chap=\"From our work\"><div class=\"wrap sc-pf rv\">\n    <div class=\"sc-pf-t\"><span class=\"sc-eb\">From our work</span><h2>iWork: AI-assisted work management</h2><p>We built iWork to manage teams, tasks and operations, with AI assistants that carry out repetitive work inside the system.</p><a class=\"sc-btn sc-btn-p\" href=\"/en/work/iwork/\">Read the case study<svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"sc-pf-v\"><div class=\"sc-browser\"><span class=\"sc-dots\"><i></i><i></i><i></i></span><div class=\"sc-shots\" data-sc-shots><img src=\"/assets/images/projects/iwork-platform-en.png\" alt=\"The iWork platform\" loading=\"lazy\" width=\"1440\" height=\"900\" class=on><img src=\"/assets/images/projects/iwork-overview-en.png\" alt=\"Overview in iWork\" loading=\"lazy\" width=\"1440\" height=\"900\"><img src=\"/assets/images/projects/iwork-agent-en.png\" alt=\"The AI assistant in iWork\" loading=\"lazy\" width=\"1440\" height=\"900\"></div></div></div></div></section>"
+  },
+  {
+   "id": "integrations",
+   "label": "Connected to the bodies and systems you deal with",
+   "html": "<section class=\"sc-sec sc-int\" id=\"integrations\"><div class=\"wrap sc-int-in rv\"><div><span class=\"sc-eb\">Integrations and compliance</span><h2>Connected to the bodies and systems you deal with</h2><p>We connect the system to what your company needs and test each integration before launch.</p></div><ul class=\"sc-int-l\"><li>ZATCA e-invoicing</li><li>Mudad</li><li>GOSI</li><li>Qiwa</li><li>Banks</li><li>Payment gateways</li><li>Your current systems</li></ul></div></section>"
+  },
+  {
+   "id": "faq",
+   "label": "ERP questions",
+   "html": "<section class=\"sc-sec sc-faq\" id=\"faq\" data-chap=\"FAQ\"><div class=\"wrap sc-faq-in\"><div class=\"sc-head rv\"><span class=\"sc-eb\">FAQ</span><h2>ERP questions</h2></div><div class=\"sc-qs rv\"><details class=\"sc-q\"><summary>Do you build from scratch or configure a ready system?<i aria-hidden=\"true\"></i></summary><p>Both. We configure ready modules where they fit, build what is specific to you, and can put your current tools behind one dashboard.</p></details><details class=\"sc-q\"><summary>Can we start with one department?<i aria-hidden=\"true\"></i></summary><p>Yes. Many companies start with finance or HR and add the other modules later.</p></details><details class=\"sc-q\"><summary>Is it ZATCA compliant?<i aria-hidden=\"true\"></i></summary><p>Yes. E-invoices follow ZATCA requirements, including Phase 2.</p></details><details class=\"sc-q\"><summary>Will you move our current data?<i aria-hidden=\"true\"></i></summary><p>Yes. We move master data and balances from your systems and sheets, and check them with you before launch.</p></details></div></div></section>"
+  },
+  {
+   "id": "start",
+   "label": "Want your company running on one system?",
+   "html": "<section class=\"x-sec tight x-contact sc-start\" id=\"start\"><div class=\"wrap rv\"><div class=\"form-cta\"><div class=\"form-intro\"><h2>Want your company running on one system?</h2><p>Tell us about your departments and the tools you use today, and we will suggest the first phase.</p><ul class=\"x-proof\"><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>Free consultation</li><li><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul></div><div class=\"form-host\" data-nx-form></div></div></div></section>"
+  },
+  {
+   "id": "sc-sec",
+   "label": "Other sectors",
+   "html": "<section class=\"sc-sec sc-others\"><div class=\"wrap\"><h2 class=\"sc-o-h\">Other sectors</h2><div class=\"sc-o-g\"><a class=\"sc-o\" href=\"/en/sectors/fintech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/></svg><span>Fintech</span></a><a class=\"sc-o\" href=\"/en/sectors/healthtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h4l3-7 4 14 3-7h4\"/></svg><span>Healthtech</span></a><a class=\"sc-o\" href=\"/en/sectors/insurtech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z\"/></svg><span>Insurtech</span></a><a class=\"sc-o\" href=\"/en/sectors/logistics/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/></svg><span>Logistics</span></a><a class=\"sc-o\" href=\"/en/sectors/on-demand/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg><span>On-demand</span></a><a class=\"sc-o\" href=\"/en/sectors/ecommerce/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/></svg><span>E-commerce</span></a><a class=\"sc-o\" href=\"/en/sectors/proptech/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3 11 9-7 9 7\"/><path d=\"M5 10v10h14V10\"/></svg><span>Proptech</span></a><a class=\"sc-o\" href=\"/en/sectors/booking/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg><span>Bookings</span></a><a class=\"sc-o\" href=\"/en/sectors/blockchain/\"><svg class=\"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M10 12h4\"/></svg><span>Blockchain</span></a></div></div></section>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/sector-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/sector-v2.css?v=1"
+ ]
+}
