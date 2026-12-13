@@ -190,3 +190,20 @@ test('tracking ids from /admin reach published site pages under consent; verific
   assert.doesNotMatch(after, /nx-consent\.js|google-site-verification/);
   assert.match(after, /googletagmanager\.com\/gtm\.js/);
 });
+
+test('a prepared page document shipped with the Hub loads into the draft in one call (owner 6.41)', async () => {
+  const miss = await call('load_site_page_draft', { path: '/ar/legal/terms/' });
+  assert.equal(miss.isError, true);
+  assert.match(JSON.stringify(miss.data), /services\/grow/, 'the error lists the prepared pages');
+  const r = await call('load_site_page_draft', { path: '/ar/services/grow/' });
+  assert.equal(r.isError, false, JSON.stringify(r.data));
+  assert.equal(r.data.status, 'draft');
+  assert.ok(r.data.blocks.some(b => b.id === 'build'));
+  const page = (await call('get_site_page', { page: '/ar/services/grow/' })).data;
+  assert.equal(page.doc.body_class, 'p-svc hv2 sv2');
+  assert.equal((await get('/ar/services/grow/')).status, 404, 'nothing goes live before publish');
+  const again = await call('load_site_page_draft', { path: '/ar/services/grow/' });
+  assert.equal(again.data.unchanged, true);
+  const audit = (await pool.query(`SELECT count(*)::int n FROM audit_logs WHERE action='site.page_load'`)).rows[0].n;
+  assert.equal(audit, 1);
+});

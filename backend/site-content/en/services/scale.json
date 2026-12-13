@@ -1,0 +1,235 @@
+{
+ "head": {
+  "title": "Technical Due Diligence and Investment Readiness | NX Solutions",
+  "description": "Preparing for a funding round or major expansion? We review your platform the way an investor's technical due diligence team does, and close the gaps in security, governance, tests and documentation before the data room.",
+  "keywords": "technical due diligence, investment readiness, startup technical audit, data room, technical governance, funding round Saudi Arabia",
+  "og_title": "Investment and Scale Readiness | NX Solutions",
+  "og_description": "We prepare your technology for investor review: security, governance, tests and documents ready for the data room.",
+  "og_image": "https://nx.sa/assets/images/og-cover.png",
+  "twitter_title": "Investment and Scale Readiness | NX Solutions",
+  "twitter_description": "Preparing for a funding round or major expansion? We review your platform the way an investor's technical due diligence team does, and close the gaps in security, governance, tests and documentation before the data room.",
+  "jsonld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "Investment and scale readiness",
+    "alternateName": "NX Scale",
+    "serviceType": "Technical due diligence and investment readiness",
+    "url": "https://nx.sa/en/services/scale/",
+    "description": "Preparing for a funding round or major expansion? We review your platform the way an investor's technical due diligence team does, and close the gaps in security, governance, tests and documentation before the data room.",
+    "inLanguage": "en",
+    "provider": {
+     "@type": "Organization",
+     "name": "NX Solutions",
+     "url": "https://nx.sa/en/"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "Investment and scale readiness",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Technical audit",
+        "description": "We review the code, architecture and security against the standards technical due diligence teams use."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Audit logs",
+        "description": "We build signed, append-only logging for transactions, user actions and system state."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Security",
+        "description": "We fix vulnerabilities and apply the NCA controls and the Personal Data Protection Law."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Governance",
+        "description": "Change management, role-based access, vendor risk and a tested recovery plan."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Scalability",
+        "description": "We load-test the platform and raise its capacity to match the growth numbers you present to investors."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Investor documents",
+        "description": "Organised technical documentation for the data room, an IP register and a record of technical decisions."
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nx.sa/en/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Services",
+      "item": "https://nx.sa/en/#services"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Investment and scale readiness",
+      "item": "https://nx.sa/en/services/scale/"
+     }
+    ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "inLanguage": "en",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "How early before the round should we start?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Ideally several months before the expected close, so there is time to audit, fix and document without the pressure of the round's timetable."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Our code is in bad shape. Is this still worth it?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes, that is what the service is for. The assessment shows the gaps, we scope remediation from it, and you get a frank timeline up front."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Do investors in Saudi Arabia really run technical reviews?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Increasingly, yes, especially with international co-investors in the round, who apply professional technical review standards."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Do you support mergers and acquisitions?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Yes, on the sell side or the buy side, and we also assess how two technology stacks can be combined with the least disruption."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Do you only deliver a report?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "No. We fix the gaps we find and hand over evidence the investor's team can verify."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "How much does it cost?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "It depends on the state of the platform and the time before the round. We start with a free initial assessment, then give you a clear quote."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "body_class": "p-svc hv2 sv2",
+ "nav_active": null,
+ "blocks": [
+  {
+   "id": "hero",
+   "label": "Get your technology ready for investor review before they ask.",
+   "html": "<header class=\"x-hero\">\n  <span class=\"x-orb a\"></span><span class=\"x-orb b\"></span>\n  <div class=\"wrap x-hero-grid\">\n    <div class=\"rv in\">\n      <nav class=\"sv-crumb\" aria-label=\"Breadcrumb\"><a href=\"/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"/en/#services\">Services</a><span aria-hidden=\"true\">/</span><span>Investment and scale readiness</span></nav>\n      <span class=\"x-kicker\"><i></i>Investment and scale readiness service</span>\n      <h1>Get your technology<br><span class=\"x-grad\">ready for investor review</span><br>before they ask.</h1>\n      <p class=\"lede\">An investor's technical review can delay a round or cut the valuation when it finds gaps in security, governance or documentation. We review your platform against the same standards, close the gaps, and prepare data-room documents in Arabic and English.</p>\n      <div class=\"x-hero-cta\">\n        <a href=\"#contact\" class=\"x-btn x-btn-primary\">Book a free consultation <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>\n        <a href=\"#build\" class=\"x-btn x-btn-ghost\">What we prepare</a>\n      </div>\n      <ul class=\"x-proof\"><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>An initial assessment with no commitment</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Documents in Arabic and English</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul>\n    </div>\n    <div class=\"sv-bp\" aria-hidden=\"true\">\n      <span class=\"x-chip c1\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>Data room<small>documents ready</small></span></span>\n      <span class=\"x-chip c2\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>Audit logs<small>tamper-proof</small></span></span>\n      <span class=\"x-chip c3\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>Security controls<small>applied and evidenced</small></span></span>\n      <div class=\"sv-win\">\n        <div class=\"sv-bar\"><i></i><i></i><i></i><span class=\"url\">readiness.your-co.sa</span><span class=\"sv-state\"><b class=\"w\">Gaps</b><b class=\"l\">Ready</b></span></div>\n        <div class=\"sv-screen\">\n          <div class=\"sv-layer wire\"><span class=\"bx sv-side\" data-l=\"Menu\"></span><span class=\"bx sv-top\" data-l=\"Top bar\"></span><div class=\"sv-kpis\"><span class=\"bx\" data-l=\"Item\"></span><span class=\"bx\" data-l=\"Item\"></span><span class=\"bx\" data-l=\"Item\"></span></div><div class=\"sv-main\"><span class=\"bx\" data-l=\"Item list\"></span><span class=\"bx\" data-l=\"Chart\"></span></div></div>\n          <div class=\"sv-layer live\"><div class=\"sv-side\"><span class=\"lg\"></span><i class=\"on\"></i><i></i><i></i><i></i></div><div class=\"sv-top\"><span>Review readiness</span><span class=\"av\"><i></i><i></i><i></i></span></div><div class=\"sv-kpis\"><div class=\"kp\"><small>Security</small><svg viewBox=\"0 0 80 22\"><polyline points=\"2,18 14,12 26,15 38,7 50,10 62,4 78,6\"/></svg></div><div class=\"kp\"><small>Governance</small><svg viewBox=\"0 0 80 22\"><polyline points=\"2,16 14,17 26,11 38,13 50,8 62,9 78,3\"/></svg></div><div class=\"kp\"><small>Documents</small><svg viewBox=\"0 0 80 22\"><polyline points=\"2,19 14,15 26,16 38,10 50,12 62,6 78,8\"/></svg></div></div><div class=\"sv-main\"><div class=\"tb\"><span class=\"h\">Review items</span><div class=\"row\"><i></i><span class=\"pill d\">Complete</span></div><div class=\"row\"><i></i><span class=\"pill d\">Complete</span></div><div class=\"row\"><i></i><span class=\"pill p\">In remediation</span></div><div class=\"row\"><i></i><span class=\"pill n\">Planned</span></div></div><div class=\"ch\"><span class=\"h\">Remediation progress</span><div class=\"bars\"><i style=\"--h:0.45\"></i><i style=\"--h:0.7\"></i><i style=\"--h:0.55\"></i><i style=\"--h:0.9\"></i><i style=\"--h:0.65\"></i><i style=\"--h:0.8\"></i></div></div></div></div>\n          <span class=\"sv-scan\"></span>\n        </div>\n      </div>\n    </div>\n  </div>\n</header>"
+  },
+  {
+   "id": "trust",
+   "label": "Systems ready to integrate with Saudi regulators",
+   "html": "<div class=\"x-logos\">\n  <span class=\"lbl\">Systems ready to integrate with Saudi regulators</span>\n  <div class=\"x-track\"><div class=\"x-marquee\"><span class=\"reg\"><img src=\"/assets/images/regulators/sama.png\" alt=\"Saudi Central Bank\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/zatca.png\" alt=\"ZATCA\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/nafath.png\" alt=\"Nafath\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/moc.png\" alt=\"Ministry of Commerce\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/cma.png\" alt=\"Capital Market Authority\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/tga.png\" alt=\"Transport General Authority\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\"><img src=\"/assets/images/regulators/rega.png\" alt=\"Real Estate General Authority\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/sama.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/zatca.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/nafath.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/moc.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/cma.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/tga.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span><span class=\"reg\" aria-hidden=\"true\"><img src=\"/assets/images/regulators/rega.png\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"160\"></span></div></div>\n</div>"
+  },
+  {
+   "id": "answer",
+   "label": "What is the investment and scale readiness service?",
+   "html": "<section class=\"x-sec\" id=\"about\">\n  <div class=\"wrap x-about\">\n    <div class=\"rv\">\n      <span class=\"x-kicker\">In short</span>\n      <div class=\"x-head\"><h2>What is the investment and scale readiness service?</h2>\n      <p class=\"answer\">We review your technology platform the way an investor's due diligence team does, then fix the gaps in code, security, governance and scalability, and prepare the technical documents for the data room.</p>\n      <p class=\"more\">We do not stop at a report. We fix what we find and hand over evidence an investor can verify. The best time to start is several months before the expected close.</p></div>\n    </div>\n    <div class=\"sv-fit rv\">\n      <h3>This service is for you if:</h3>\n      <ul><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You are preparing for a round and expect an investor's technical review.</span></li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You plan a major expansion and want to be sure your platform can take it.</span></li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You are going through a merger or acquisition, on the sell side or the buy side.</span></li></ul>\n      <div class=\"alt\"><span>Need to improve your platform first?</span><a href=\"/en/services/grow/\">System modernization <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "build",
+   "label": "Six workstreams, one platform ready for review.",
+   "html": "<section class=\"x-sec sv-sys\" id=\"build\">\n  <div class=\"wrap\">\n    <div class=\"x-head center rv\"><span class=\"x-kicker\">What we prepare</span><h2>Six workstreams,<br>one platform ready for review.</h2><p>Each workstream addresses a common reason technical reviews stall. Pick any workstream to see what it covers.</p></div>\n    <div class=\"sv-map rv\" data-x-show data-interval=\"6500\">\n      <div class=\"sv-mods\" role=\"tablist\" aria-label=\"Readiness workstreams\">\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t0\" aria-controls=\"sv-m0\" aria-selected=\"true\" tabindex=\"0\" style=\"--acc:#5BC8E8\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><path d=\"M9 9h6M9 13h6M9 17h3\"/></svg></span><span class=\"t\"><b>Technical audit</b><small>Know where you stand</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t1\" aria-controls=\"sv-m1\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#3E8BD6\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M20 20H3\"/></svg></span><span class=\"t\"><b>Audit logs</b><small>A trail for every action</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t2\" aria-controls=\"sv-m2\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#8B7CF6\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span class=\"t\"><b>Security</b><small>No critical findings</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t3\" aria-controls=\"sv-m3\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#F08A4B\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6\"/><path d=\"M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.8 3.5 6\"/></svg></span><span class=\"t\"><b>Governance</b><small>Disciplined operations</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t4\" aria-controls=\"sv-m4\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#22C3A6\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 18l5-5 4 4 7-8M14 4h6v6\"/></svg></span><span class=\"t\"><b>Scalability</b><small>Holds your growth plan</small></span><span class=\"bar\"><i></i></span></button>\n          <button class=\"sv-mod\" type=\"button\" role=\"tab\" id=\"sv-t5\" aria-controls=\"sv-m5\" aria-selected=\"false\" tabindex=\"-1\" style=\"--acc:#D4AF37\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg></span><span class=\"t\"><b>Investor documents</b><small>Ready for the data room</small></span><span class=\"bar\"><i></i></span></button>\n      </div>\n      <div class=\"sv-view\">\n        <div class=\"sv-orbit\" aria-hidden=\"true\"><span class=\"ring\"></span><span class=\"ring r2\"></span><svg class=\"links\" viewBox=\"0 0 100 100\"><line class=\"l0\" x1=\"50\" y1=\"50\" x2=\"50\" y2=\"10\"/><line class=\"l1\" x1=\"50\" y1=\"50\" x2=\"84.64\" y2=\"30\"/><line class=\"l2\" x1=\"50\" y1=\"50\" x2=\"84.64\" y2=\"70\"/><line class=\"l3\" x1=\"50\" y1=\"50\" x2=\"50\" y2=\"90\"/><line class=\"l4\" x1=\"50\" y1=\"50\" x2=\"15.36\" y2=\"70\"/><line class=\"l5\" x1=\"50\" y1=\"50\" x2=\"15.36\" y2=\"30\"/></svg><span class=\"hub\"><b>Your platform</b></span><span class=\"sv-node n0\" style=\"left:50%;top:10%;--acc:#5BC8E8\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><path d=\"M9 9h6M9 13h6M9 17h3\"/></svg></span><span class=\"sv-node n1\" style=\"left:84.64%;top:30%;--acc:#3E8BD6\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M20 20H3\"/></svg></span><span class=\"sv-node n2\" style=\"left:84.64%;top:70%;--acc:#8B7CF6\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span class=\"sv-node n3\" style=\"left:50%;top:90%;--acc:#F08A4B\"><svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6\"/><path d=\"M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.8 3.5 6\"/></svg></span><span class=\"sv-node n4\" style=\"left:15.36%;top:70%;--acc:#22C3A6\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 18l5-5 4 4 7-8M14 4h6v6\"/></svg></span><span class=\"sv-node n5\" style=\"left:15.36%;top:30%;--acc:#D4AF37\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg></span></div>\n        <div class=\"sv-panels\">\n            <div class=\"sv-panel on\" role=\"tabpanel\" id=\"sv-m0\" aria-labelledby=\"sv-t0\" style=\"--acc:#5BC8E8\"><span class=\"tag\">01 · Technical audit</span><h3>Assessed to investor standards</h3><p>We review the code, architecture and security against the standards technical due diligence teams use.</p><ul><li>Code and architecture review</li><li>Gap analysis</li><li>Ranked by impact</li><li>A clear report</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m1\" aria-labelledby=\"sv-t1\" aria-hidden=\"true\" inert style=\"--acc:#3E8BD6\"><span class=\"tag\">02 · Audit logs</span><h3>Tamper-proof records</h3><p>We build signed, append-only logging for transactions, user actions and system state.</p><ul><li>Event logging</li><li>Append-only records</li><li>Transaction tracing</li><li>Review reports</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m2\" aria-labelledby=\"sv-t2\" aria-hidden=\"true\" inert style=\"--acc:#8B7CF6\"><span class=\"tag\">03 · Security</span><h3>Gaps closed before the review</h3><p>We fix vulnerabilities and apply the NCA controls and the Personal Data Protection Law.</p><ul><li>Vulnerability fixes</li><li>Essential controls</li><li>Data protection</li><li>Penetration test preparation</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m3\" aria-labelledby=\"sv-t3\" aria-hidden=\"true\" inert style=\"--acc:#F08A4B\"><span class=\"tag\">04 · Governance</span><h3>Governance that runs, not paper policies</h3><p>Change management, role-based access, vendor risk and a tested recovery plan.</p><ul><li>Change management</li><li>Role-based access</li><li>Vendor risk</li><li>Tested recovery</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m4\" aria-labelledby=\"sv-t4\" aria-hidden=\"true\" inert style=\"--acc:#22C3A6\"><span class=\"tag\">05 · Scalability</span><h3>Capacity that matches your plan</h3><p>We load-test the platform and raise its capacity to match the growth numbers you present to investors.</p><ul><li>Load testing</li><li>Architecture improvements</li><li>Capacity plan</li><li>Performance monitoring</li></ul></div>\n            <div class=\"sv-panel\" role=\"tabpanel\" id=\"sv-m5\" aria-labelledby=\"sv-t5\" aria-hidden=\"true\" inert style=\"--acc:#D4AF37\"><span class=\"tag\">06 · Investor documents</span><h3>Technical documents in Arabic and English</h3><p>Organised technical documentation for the data room, an IP register and a record of technical decisions.</p><ul><li>Architecture documents</li><li>IP register</li><li>Decision record</li><li>Arabic and English</li></ul></div>\n        </div>\n      </div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "why",
+   "label": "Gaps the review finds, or a platform ready before it?",
+   "html": "<section class=\"x-sec tight\" id=\"why\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">Why reviews stall</span><h2>Gaps the review finds,<br>or a platform ready before it?</h2><p>Technical reviews usually find the same gaps: missing logs, security findings, and thin documentation and tests. Fixing them before the review is far easier than under the pressure of a round.</p></div>\n    <div class=\"x-vs rv\">\n      <div class=\"col bad\"><h3><span>✕</span>An unprepared platform</h3><ul><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>No audit logs for transactions</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>Security findings that delay the round</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>Not enough documentation or tests</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>Dependence on one person</li></ul></div>\n      <div class=\"col good\"><h3><span>✓</span>Prepared with NX Solutions</h3><ul><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Complete audit logs</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Vulnerabilities fixed, controls applied</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Documents ready for the data room</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Clear, evidenced governance</li></ul></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "proc",
+   "label": "From assessment to the data room, in four steps.",
+   "html": "<section class=\"x-sec tight\" id=\"process\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">How we work</span><h2>From assessment to the data room,<br>in four steps.</h2></div>\n    <div class=\"x-steps\"><div class=\"x-step rv\"><h3>Initial assessment</h3><p>We review a summary of your platform and identify the main gaps.</p><span class=\"sv-get\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You get: A frank initial readiness card</span></span></div><div class=\"x-step rv\"><h3>Remediation plan</h3><p>We decide what must be fixed before the round by impact and time available.</p><span class=\"sv-get\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You get: A plan, timeline and quote</span></span></div><div class=\"x-step rv\"><h3>Remediation</h3><p>We fix the gaps in code, security, governance and scale.</p><span class=\"sv-get\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You get: Closed gaps with verifiable evidence</span></span></div><div class=\"x-step rv\"><h3>Documents and handover</h3><p>We prepare the data-room documents and support you through the review.</p><span class=\"sv-get\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg><span>You get: A document pack in Arabic and English</span></span></div></div>\n  </div>\n</section>"
+  },
+  {
+   "id": "after",
+   "label": "During the review, we stay with you.",
+   "html": "<section class=\"x-sec tight\" id=\"after\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">During and after the round</span><h2>During the review,<br>we stay with you.</h2></div>\n    <div class=\"sv-after rv-stagger\"><div class=\"sv-opt\"><span class=\"k\">01</span><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6\"/><path d=\"M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.8 3.5 6\"/></svg></span><h3>We support the review</h3><p>We answer the investor team's technical questions and fix any finding that comes up.</p></div><div class=\"sv-opt\"><span class=\"k\">02</span><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l3 3v15H6z\"/><path d=\"M9 9h6M9 13h6M9 17h3\"/></svg></span><h3>Your team takes over</h3><p>A documented handover of governance and logs, so your team keeps them up after close.</p></div></div>\n    <div class=\"sv-gw rv\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M12 3l9 5H3z\"/></svg></span><div><h3>And if your business is regulated, we prepare the authority integrations too</h3><p>Investors ask about compliance. Through our government integration and compliance service we connect your platform to the authorities it needs and prepare the evidence.</p><div class=\"chips\"><span>ZATCA (Fatoora)</span><span>Nafath</span><span>SAMA</span><span>Cybersecurity</span><span>Data protection</span></div></div><a class=\"x-btn x-btn-light\" href=\"/en/services/connect/\">Government integration and compliance <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n  </div>\n</section>"
+  },
+  {
+   "id": "faq",
+   "label": "Common questions",
+   "html": "<section class=\"x-sec tight\" id=\"faq\">\n  <div class=\"wrap x-faq-grid\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">Before you start</span><h2>Common questions</h2><p>Short answers to what people ask most about investment readiness. Not here? Write it in the form and we will get back to you.</p><a class=\"x-btn x-btn-light\" href=\"#contact\">Book a free consultation <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"faq rv\">\n      <div class=\"q\"><div class=\"q-head\"><b>How early before the round should we start?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Ideally several months before the expected close, so there is time to audit, fix and document without the pressure of the round's timetable.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>Our code is in bad shape. Is this still worth it?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Yes, that is what the service is for. The assessment shows the gaps, we scope remediation from it, and you get a frank timeline up front.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>Do investors in Saudi Arabia really run technical reviews?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Increasingly, yes, especially with international co-investors in the round, who apply professional technical review standards.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>Do you support mergers and acquisitions?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Yes, on the sell side or the buy side, and we also assess how two technology stacks can be combined with the least disruption.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>Do you only deliver a report?</b><span class=\"pm\"></span></div><div class=\"a\"><p>No. We fix the gaps we find and hand over evidence the investor's team can verify.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>How much does it cost?</b><span class=\"pm\"></span></div><div class=\"a\"><p>It depends on the state of the platform and the time before the round. We start with a free initial assessment, then give you a clear quote.</p></div></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "contact",
+   "label": "Is your platform ready for investor review?",
+   "html": "<section class=\"x-sec tight x-contact\" id=\"contact\">\n  <div class=\"wrap rv\">\n    <div class=\"form-cta\">\n      <div class=\"form-intro\">\n        <h2>Is your platform ready<br>for investor review?</h2>\n        <p>Ask for a free initial assessment, and we will get back to you to review your platform and tell you plainly what it needs.</p>\n        <ul class=\"x-proof\"><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Initial assessment, no commitment</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Remediation, not just a report</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within one business day</li></ul>\n      </div>\n      <div class=\"form-host\" data-nx-form></div>\n    </div>\n  </div>\n</section>"
+  },
+  {
+   "id": "rel",
+   "label": "Other services you may need",
+   "html": "<section class=\"x-sec tight\" id=\"related\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">Related services</span><h2>Other services you may need</h2></div>\n    <div class=\"sv-rel rv-stagger\"><a class=\"x-card\" href=\"/en/services/launch/\"><div class=\"top\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg></span><span class=\"stage-tag\">New platform</span></div><h3>Platform development</h3><div class=\"sub\">NX Build</div><p>We build your platform or business system from scratch.</p><span class=\"go\">Learn more <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"x-card\" href=\"/en/services/grow/\"><div class=\"top\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 18l5-5 4 4 7-8M14 4h6v6\"/></svg></span><span class=\"stage-tag\">Existing system</span></div><h3>System modernization</h3><div class=\"sub\">NX Upgrade</div><p>We review your current system and improve its performance and security.</p><span class=\"go\">Learn more <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"x-card\" href=\"/en/services/automation360/\"><div class=\"top\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/></svg></span><span class=\"stage-tag\">Repetitive work</span></div><h3>Process automation</h3><div class=\"sub\">NX Automate</div><p>We turn manual tasks into automatic steps between your systems.</p><span class=\"go\">Learn more <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"x-card\" href=\"/en/services/connect/\"><div class=\"top\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 7V3M15 7V3M7 7h10v4a5 5 0 01-10 0zM12 16v5\"/></svg></span><span class=\"stage-tag\">Integration</span></div><h3>Government integration and compliance</h3><div class=\"sub\">NX Connect</div><p>We connect your system to ZATCA, Nafath, SAMA and more.</p><span class=\"go\">Learn more <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a></div>\n  </div>\n</section>"
+  },
+  {
+   "id": "sticky",
+   "label": "Sticky CTA",
+   "html": "<div class=\"x-sticky\" aria-hidden=\"true\"><span>Free consultation, no commitment</span><a class=\"x-btn x-btn-primary\" href=\"#contact\">Book now</a></div>"
+  }
+ ],
+ "scripts": [
+  "/assets/js/nx-form.js?v=120",
+  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/home-v2.js?v=2",
+  "/assets/js/service-v2.js?v=1"
+ ],
+ "styles": [
+  "/assets/css/home-v2.css?v=2",
+  "/assets/css/service-v2.css?v=1"
+ ]
+}

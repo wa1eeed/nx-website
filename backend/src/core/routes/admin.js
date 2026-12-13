@@ -264,6 +264,7 @@ router.get('/tracking/visitors/:id', A((a, r) => TR.visitorTrail(a, r.params.id)
 // main site pages (owner 6.28)
 router.get('/site/pages', A((a, r) => SP.listPages(a, r.query)));
 router.post('/site/pages/import', A((a, r) => SP.importPage(a, r.body || {})));
+router.post('/site/pages/load', A((a, r) => SP.loadPrepared(a, r.body || {})));
 router.get('/site/pages/:id', A((a, r) => SP.getPage(a, r.params.id)));
 router.put('/site/pages/:id', A((a, r) => SP.updatePage(a, r.params.id, r.body || {})));
 router.post('/site/pages/:id/preview', A((a, r) => SP.previewPage(a, r.params.id, r.body || {})));
