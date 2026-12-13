@@ -86,6 +86,9 @@ Importing keeps the page identical; developing it is the next step, done on the 
    `services/grow` v3: `service-grow.css` (body `p-svc hv2 mo`, prefix `mo-`), builder `services-v3/grow.py`.
    `services/scale` v3: `service-scale.css` (body `p-svc hv2 vr`, prefix `vr-`), builder `services-v3/scale.py`.
    All five services are on their own v3 layers; `service-v2` is no longer used by any service page.
+   Brand rule (owner 6.44): a page's own design may vary, but its colours stay within the NX palette
+   (navy `#0A1A2F`/`#144272`, blues `#205295`/`#2C74B3`/`#3E8BD6`, cyan `#5BC8E8`, teal `#136B7E`;
+   red only for errors). Hero titles: max ~3rem, Arabic line-height 1.3, no negative letter-spacing.
    Solution pages (owner 6.36) keep their own product mock-ups and add the `sol2` layer:
    `body_class` `p-work hv2 sol2`, `styles` = the page's own stylesheet(s) + `home-v2.css` +
    `solution-v2.css`, `scripts` + `home-v2.js` + `solution-v2.js`. Sections carry `data-chap`
