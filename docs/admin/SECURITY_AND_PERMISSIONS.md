@@ -13,7 +13,7 @@ and document them. Every control below is enforced in code and covered by automa
 - **Roles:** `super_admin`, `marketing_manager`, `marketing_editor` (no publishing),
   `sales_agent`, `finance_manager`, `finance_viewer`, `ai_agent` (the default MCP identity, D-23:
   everything except money, users/tokens and knowledge approval; finance read-only), `affiliate`, `customer` (reserved).
-- **Permissions:** dotted keys such as `landing.publish`, `payments.confirm` and
+- **Permissions:** dotted keys such as `landing.publish`, `site.publish`, `payments.confirm` and
   `commissions.approve`, granted to roles in `role_permissions`.
 - **Where they are checked:** in the module services (`requirePerm`), not in the routes. The
   control panel API, the MCP server and the public routes therefore share one enforcement
@@ -81,6 +81,17 @@ and document them. Every control below is enforced in code and covered by automa
 - **SVG screening:** an SVG with script, event handlers, `javascript:` URLs, `foreignObject`,
   embedded HTML, entity declarations or external references is refused.
 - Media URLs in pages must point to approved hosts (`MEDIA_HOSTS`).
+
+## 6a. Site page markup (owner 6.28)
+
+Main site pages edited in the panel or through MCP keep the site's own HTML, so each block is
+checked on every save (`modules/site/doc.js`): no `script`, `style`, `iframe`, `object`, `embed`,
+`base`, `meta`, `link` or `template` tags, no inline handlers (`on*`), no `srcdoc`/`formaction`, no
+`javascript:`/`vbscript:`/`file:`/non-image `data:` URLs (entity-encoded forms included), no
+`expression()`/`@import` styles, balanced tags only. Scripts come only from `/assets/js/` and the
+Zoho Desk widget. Publishing needs `site.publish`; previews are private hashed tokens with an
+expiry; revisions are append-only. nginx serves the static file whenever the Hub does not answer
+with a published page.
 
 ## 7. Outbound calls
 

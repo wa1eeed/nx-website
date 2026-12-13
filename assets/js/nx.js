@@ -8,6 +8,15 @@
     console.log('%cNX Solutions', 'font:700 22px/1.4 sans-serif;color:#205295', '\n  Built clean, compliant and fast — by hand.\n  Like what you see under the hood? hello@nx.sa');
   } catch (e) {}
 
+  // Images that should disappear when they fail to load: data-hide-on-error replaces the inline
+  // onerror handlers (pages served by the Hub refuse inline handlers). Also covers images that
+  // failed before this deferred script ran.
+  (function () {
+    const hide = (img) => { img.style.display = 'none'; };
+    document.addEventListener('error', (e) => { const t = e.target; if (t && t.tagName === 'IMG' && t.hasAttribute('data-hide-on-error')) hide(t); }, true);
+    document.querySelectorAll('img[data-hide-on-error]').forEach((img) => { if (img.complete && !img.naturalWidth) hide(img); });
+  })();
+
   // Referral capture. Any nx.sa page carrying ?ref=CODE (or campaign parameters)
   //  (a) sends one first-party beacon to the NX Business Hub (/t/e), which records the
   //      visit and the marketer touch (90-day first valid touch) and sets its own

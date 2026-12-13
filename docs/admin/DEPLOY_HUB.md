@@ -48,6 +48,11 @@ Already in `nginx.conf` on the branch, so merging PR #2 deploys it:
 - `location ~ ^/(admin|landing|affiliate|mcp|go|t|pay|api/hub)(/|$)` proxies to
   `https://api.nx.sa` (variable + resolver, so the site starts even if the Hub is down;
   `Host api.nx.sa` so its Traefik routes the request).
+- `location ~ ^/(ar|en)/([a-z0-9-]+/)*$` (owner 6.28) asks the Hub first for every page of
+  the main site, with `proxy_intercept_errors` and `error_page 404 500 502 503 504 =
+  @static_page`: the Hub answers only for a site page published in `/admin → صفحات الموقع`;
+  anything else, and any Hub error or a 2 s connect timeout, is served from the static files
+  as before. Blog paths (`^~ /ar/blog`, `^~ /en/blog`) never reach it. See SITE_PAGES.md.
 - The api.nx.sa Traefik rewrites `X-Forwarded-For`, so nginx sends the visitor IP in
   `X-NX-Client-IP` together with `X-NX-Proxy-Secret`. The Hub trusts that IP only when
   the secret matches its own `HUB_PROXY_SECRET`. The header comes from

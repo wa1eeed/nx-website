@@ -28,6 +28,7 @@ require('./modules/integrations/service');    // outbound webhooks (M7, §55): r
 app.use('/landing', require('./modules/landing/public'));
 // Affiliate program (M5): /affiliate public page, portal and /api/aff.
 app.use(require('./modules/affiliates/public'));
+app.use(require('./modules/site/public'));      // main site pages managed in /admin (owner 6.28)
 // Local development only: the site's own /assets (nginx serves them in production).
 if (!config.isProd) app.use('/assets', express.static(require('path').join(__dirname, '..', '..', 'assets')));
 app.use('/mcp', require('./mcp/server').router);

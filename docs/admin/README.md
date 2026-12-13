@@ -16,6 +16,7 @@ by step, so `/admin` becomes the control panel for the whole site. The code live
 | Public path | What |
 |---|---|
 | `nx.sa/admin` | Control panel (all modules, settings, users, audit) |
+| `nx.sa/ar/...`, `nx.sa/en/...` | The main site; a page published in `/admin → صفحات الموقع` is served by the Hub, every other page stays static ([SITE_PAGES.md](SITE_PAGES.md)) |
 | `nx.sa/landing`, `nx.sa/landing/{slug}` | Landing hub of cards and the landing pages |
 | `nx.sa/affiliate` | Affiliate program page, registration and marketer portal |
 | `nx.sa/mcp` | MCP server for Claude |
@@ -51,6 +52,7 @@ by step, so `/admin` becomes the control panel for the whole site. The code live
 | Area | Documents |
 |---|---|
 | Control panel | [ADMIN_PORTAL_ARCHITECTURE.md](ADMIN_PORTAL_ARCHITECTURE.md) |
+| Main site pages | [SITE_PAGES.md](SITE_PAGES.md) |
 | Landing pages and conversion | [CONVERSION_ENGINE.md](CONVERSION_ENGINE.md), standards in [`backend/standards/`](../../backend/standards) |
 | Tracking and attribution | [TRACKING_ENGINE.md](TRACKING_ENGINE.md), [TRACKING_PARAMETER_STANDARDS.md](TRACKING_PARAMETER_STANDARDS.md), [AFFILIATE_ATTRIBUTION_RULES.md](AFFILIATE_ATTRIBUTION_RULES.md) |
 | Leads and notifications | [LEAD_MANAGEMENT.md](LEAD_MANAGEMENT.md), [NOTIFICATION_ENGINE.md](NOTIFICATION_ENGINE.md) |

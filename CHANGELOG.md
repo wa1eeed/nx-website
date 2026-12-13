@@ -11,6 +11,23 @@ are named here.
 
 ## [Unreleased]
 
+### Added (owner 6.28, D-22)
+- **Site pages in the control panel**: `/admin → صفحات الموقع` lists all 88 pages of the main site
+  by section (home, services, solutions, sectors, work, contact, legal). A page is imported once
+  (its content becomes blocks of the site's own markup, so the design is identical), edited as a
+  draft in the panel or through MCP, previewed privately and published, with an append-only
+  revision history, restore and discard. Starts with the home page (`/ar/`, `/en/`). New module
+  `backend/src/modules/site`, migration `015_site_pages.sql` (tables `site_sections`, `site_pages`,
+  `site_page_revisions`, `site_page_previews`; permissions `site.read`, `site.write`,
+  `site.publish`), MCP tools `list_site_pages`, `get_site_page`, `import_site_page`,
+  `update_site_page`, `preview_site_page`, `publish_site_page`, `list_site_page_revisions`,
+  `restore_site_page_revision`, `discard_site_page_draft`. Docs: `docs/admin/SITE_PAGES.md`.
+- **nginx**: every `/ar/...` and `/en/...` page is asked of the Hub first; only published site pages
+  are answered there, everything else (and any Hub error or timeout) is served from the static
+  files as before.
+- **`nx.js` v141**: `data-hide-on-error` hides images that fail to load (replaces inline `onerror`
+  handlers, which Hub-served pages refuse).
+
 ### Changed (owner 6.27)
 - **`/affiliate` uses the site's own header and footer**: the program page and its terms keep the
   campaign design system for their content, inside the main site's navigation (`nav.bar`) and footer,
