@@ -19,7 +19,8 @@ are named here.
   each visitor to the right service), bento services with pointer spotlight, comparison, sector
   grid, work carousel (unchanged behaviour), offers (live Fatoora offer, all offers, affiliate
   program), stats band, a process timeline that fills on scroll, FAQ with a sticky intro, a dark
-  consultation form and a mobile sticky CTA. Respects `prefers-reduced-motion`. Applied to the home
+  consultation form and a mobile sticky CTA. Uses the landing pages' type system (owner 2026-12-13): Alexandria + IBM Plex Sans
+  Arabic, Sora + Inter in English. Respects `prefers-reduced-motion`. Applied to the home
   page drafts through MCP after deploy; nothing goes live without the owner's approval.
 - **Site pages can load page stylesheets**: new document field `styles` (up to 4, `/assets/css/*.css`
   only, never `nx.css`), set with `update_site_page` (`styles`, empty list or null removes them) and

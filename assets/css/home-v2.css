@@ -6,6 +6,20 @@
    #work carousel + stories. Extra behaviour lives in /assets/js/home-v2.js.
    ================================================================= */
 
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+/* type: the same system as the landing (offer) pages, owner 2026-12-13.
+   English: Sora display + Inter text. Arabic: Alexandria display + IBM Plex Sans Arabic text.
+   Overriding --sans makes every nx.css component on this page (nav, footer, work cards, FAQ, form) use it. */
+body.hv2{--fd:'Sora','Inter',system-ui,sans-serif;--fb:'Inter',system-ui,sans-serif;--sans:var(--fb)}
+html[dir="rtl"] body.hv2{--fd:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;--fb:'IBM Plex Sans Arabic',system-ui,sans-serif}
+body.hv2,html[dir="rtl"] body.hv2{font-family:var(--fb)}
+/* nx.css pins Tajawal on some Arabic components; inherit the page type instead (same specificity as below, so later rules win) */
+html[dir="rtl"] body.hv2 :where([class]){font-family:inherit}
+html body.hv2 :is(h1,h2,h3,h4,h5,.x-btn,.btn,.x-kicker,.x-path-tab,.x-fact b,.x-sx b){font-family:var(--fd)}
+html body.hv2 :is(.mono,.eyebrow,.x-card .sub,.x-path-tab .n,.x-step::before,.band .m b){font-family:var(--mono)}
+html[dir="rtl"] body.hv2 .x-hero h1{font-weight:700}
+
 body.hv2{
   --x-night:#050E1A;--x-night-2:#0A1A2F;--x-ink:#0A1A2F;
   --x-glow:#3E8BD6;--x-cyan:#5BC8E8;--x-teal:#136B7E;--x-gold:#C9A447;
@@ -14,7 +28,6 @@ body.hv2{
   --x-r:20px;--x-ease:cubic-bezier(.2,.7,.2,1);
   background:var(--canvas);
 }
-html[dir="rtl"] body.hv2{--x-font:'Tajawal',var(--sans)}
 body.hv2 .x-sec{padding:clamp(64px,8vw,104px) 0;position:relative}
 body.hv2 .x-sec.tight{padding-top:0}
 body.hv2 .x-head{max-width:760px;margin-bottom:clamp(36px,5vw,56px)}
