@@ -737,19 +737,58 @@ body.story-open{overflow:hidden}
 @media(max-width:760px){.rel{grid-template-columns:1fr 1fr}}
 
 /* =================================================================
-   FOOTER
+   FOOTER (v2, owner 2026-12-13): dark band, project CTA, link columns,
+   contact, compliance frameworks, legal bar. Markup: <footer><div class="nxf">.
    ================================================================= */
-footer{border-top:1px solid var(--line);padding:56px 0 40px;margin-top:40px}
-.foot{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;flex-wrap:wrap}
-.foot .fb{max-width:24em}
-.foot .fb p{font-size:.86rem;color:var(--muted);margin-top:1rem}
-.foot .seals{display:flex;gap:.6rem;margin-top:1.4rem;flex-wrap:wrap}
-.foot .seals span{font-family:var(--mono);font-size:.66rem;color:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:.35rem .6rem}
-.foot-cols{display:flex;gap:48px;flex-wrap:wrap}
-.foot-cols .fc b{font-size:.74rem;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:1rem}
-.foot-cols .fc a{display:block;font-size:.86rem;color:var(--ink-2);margin-bottom:.6rem;transition:.2s}
-.foot-cols .fc a:hover{color:var(--hi)}
-.copy{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);font-size:.78rem;color:var(--faint);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer{margin-top:72px}
+.nxf{--f-bg:#071427;--f-ink:#EAF1FA;--f-2:rgba(234,241,250,.72);--f-3:rgba(234,241,250,.5);--f-line:rgba(234,241,250,.1);
+  position:relative;overflow:hidden;background:radial-gradient(900px 420px at 85% -10%,rgba(44,116,179,.28),transparent 60%),radial-gradient(700px 380px at 0% 110%,rgba(183,144,46,.12),transparent 60%),var(--f-bg);color:var(--f-2);padding:0 0 28px;font-size:.92rem}
+.nxf::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--f-line) 1px,transparent 1px),linear-gradient(90deg,var(--f-line) 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(180deg,rgba(0,0,0,.5),transparent 55%);-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.5),transparent 55%);pointer-events:none}
+.nxf .wrap{position:relative}
+.nxf a{color:inherit;transition:color .2s}
+.nxf svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nxf ul{list-style:none;margin:0;padding:0}
+/* CTA */
+.nxf-cta{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;padding:56px 0 48px;border-bottom:1px solid var(--f-line)}
+.nxf-cta-t{max-width:38rem}
+.nxf-eb{display:inline-block;font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:#E9D49A;margin-bottom:.8rem}
+html[dir="rtl"] .nxf-eb{letter-spacing:0;font-family:inherit;font-size:.82rem;font-weight:600}
+.nxf-cta-h{font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1.25;font-weight:700;color:var(--f-ink);letter-spacing:-.01em;margin:0 0 .6rem}
+.nxf-cta-p{margin:0;color:var(--f-2);line-height:1.7}
+.nxf-cta-a{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.nxf-btn{display:inline-flex;align-items:center;gap:.6rem;background:#fff;color:#0A1A2F !important;font-weight:700;padding:.95rem 1.5rem;border-radius:12px;box-shadow:0 14px 34px -14px rgba(91,163,223,.7);transition:transform .25s,box-shadow .25s}
+.nxf-btn:hover{transform:translateY(-2px);box-shadow:0 18px 40px -14px rgba(91,163,223,.9)}
+html[dir="rtl"] .nxf-btn svg{transform:scaleX(-1)}
+.nxf-mail{display:inline-flex;align-items:center;gap:.5rem;padding:.9rem 1.2rem;border:1px solid var(--f-line);border-radius:12px;color:var(--f-ink) !important}
+.nxf-mail:hover{border-color:rgba(234,241,250,.35)}
+/* main grid */
+.nxf-main{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:40px;padding:52px 0 44px}
+.nxf-logo img{height:52px;width:auto;filter:brightness(0) invert(1);opacity:.95}
+.nxf-brand>p{margin:1.1rem 0 1.2rem;line-height:1.8;max-width:26rem}
+.nxf-contact li{display:flex;align-items:center;gap:.6rem;margin-bottom:.55rem;color:var(--f-2)}
+.nxf-contact svg{color:#5BA3DF}
+.nxf-contact a:hover{color:#fff}
+.nxf-reg{margin:1.4rem 0 .6rem;font-size:.78rem;color:var(--f-3)}
+.nxf-seals{display:flex;flex-wrap:wrap;gap:.45rem}
+.nxf-seals li{font-family:var(--mono);font-size:.68rem;color:var(--f-2);border:1px solid var(--f-line);background:rgba(255,255,255,.03);border-radius:7px;padding:.32rem .6rem}
+.nxf-h{font-size:.95rem;font-weight:700;color:var(--f-ink);margin:0 0 1.1rem;letter-spacing:0}
+.nxf-col li{margin-bottom:.7rem}
+.nxf-col a{position:relative;display:inline-block;line-height:1.5}
+.nxf-col a::after{content:"";position:absolute;inset-inline-start:0;bottom:-2px;width:0;height:1px;background:#5BA3DF;transition:width .25s}
+.nxf-col a:hover{color:#fff}
+.nxf-col a:hover::after{width:100%}
+/* bottom bar */
+.nxf-bar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:22px;border-top:1px solid var(--f-line);font-size:.8rem;color:var(--f-3)}
+.nxf-copy{margin:0}
+.nxf-cr{margin-inline-start:.6rem;padding-inline-start:.6rem;border-inline-start:1px solid var(--f-line)}
+.nxf-legal{display:flex;flex-wrap:wrap;gap:6px 20px}
+.nxf-legal a:hover{color:#fff}
+.nxf-top{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--f-line);color:var(--f-ink) !important;transition:transform .25s,border-color .25s}
+.nxf-top:hover{transform:translateY(-3px);border-color:rgba(234,241,250,.4)}
+.nxf a:focus-visible{outline:2px solid #5BA3DF;outline-offset:3px;border-radius:4px}
+@media(max-width:960px){.nxf-main{grid-template-columns:1fr 1fr}.nxf-brand{grid-column:1/-1}}
+@media(max-width:560px){.nxf-main{grid-template-columns:1fr 1fr;gap:30px 20px}.nxf-col:last-child{grid-column:1/-1}.nxf-cta{padding:44px 0 36px}.nxf-cta-a,.nxf-btn,.nxf-mail{width:100%;justify-content:center}.nxf-bar{flex-direction:column;align-items:flex-start}.nxf-top{position:absolute;inset-inline-end:0;bottom:0}}
+@media(prefers-reduced-motion:reduce){.nxf *{transition:none !important}}
 
 /* =================================================================
    Scroll reveal
@@ -848,7 +887,7 @@ html{scroll-behavior:smooth}
 .p-work .case .stats .st b{font-size:1.1rem}
 .p-work .band{margin:40px 0}
 .p-work .band::before{top:-40%;left:-10%;right:auto;width:55%}
-.p-work footer{margin-top:60px}
+
 
 /* ─── NX 360 ROI band — slightly tighter padding ─── */
 #roi.sec .band{padding:56px 48px}
