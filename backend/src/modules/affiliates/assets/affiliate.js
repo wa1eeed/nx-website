@@ -79,12 +79,12 @@
     var other = location.pathname + (EN ? '' : '?lang=en');
     var A = {
       register: [t('برنامج شركاء NX', 'NX Partner Program'), t('حوّل معارفك إلى ', 'Turn your network into '), t('عمولات حقيقية', 'real commissions'),
-        t('قدّم في ثلاث خطوات قصيرة. بعد تأكيد بريدك تفتح لوحتك مباشرة، وفيها كل حملة جاهزة للمشاركة برابطك الخاص.', 'Apply in three short steps. Once you confirm your email your dashboard opens straight away, with every campaign ready to share through your own link.')],
+        t('قدّم في ثلاث خطوات قصيرة. بعد تأكيد بريدك تفتح لوحتك مباشرة، وفيها كل عرض جاهز للمشاركة برابطك الخاص.', 'Apply in three short steps. Once you confirm your email your dashboard opens straight away, with every offer ready to share through your own link.')],
       login: [t('بوابة المسوّقين', 'Partner portal'), t('روابطك وعمولاتك ', 'Your links and commissions '), t('في مكان واحد', 'in one place'),
-        t('ادخل لتنسخ روابط الحملات، وتتابع النقرات والإحالات والعمولات أولًا بأول.', 'Sign in to copy campaign links and follow your clicks, referrals and commissions as they happen.')] };
+        t('ادخل لتنسخ روابط العروض، وتتابع النقرات والإحالات والعمولات أولًا بأول.', 'Sign in to copy offer links and follow your clicks, referrals and commissions as they happen.')] };
     var a = A[kind] || A.login;
     var perks = [[IC.coin, t('عمولة عن كل عميل تحيله ويدفع، على المبلغ المحصّل فعلًا', 'A commission on every referred client who pays, on the amount actually collected')],
-      [IC.link, t('رابط تتبّع خاص لكل حملة، مع رسائل جاهزة للمشاركة', 'Your own tracked link for every campaign, with ready-to-share posts')],
+      [IC.link, t('رابط تتبّع خاص لكل عرض، مع رسائل جاهزة للمشاركة', 'Your own tracked link for every offer, with ready-to-share posts')],
       [IC.chart, attributionDays ? t('تُنسب لك الإحالة ' + attributionDays + ' يومًا من أول زيارة', 'Referrals credited to you for ' + attributionDays + ' days from the first visit') : t('لوحة تعرض نقراتك وإحالاتك وعمولاتك', 'A dashboard with your clicks, referrals and commissions')]];
     var side = h('aside', { class: 'lpx-auth-side' },
       h('div', { class: 'lpx-auth-side-top' }, h('a', { href: EN ? '/affiliate/en/' : '/affiliate/', class: 'lpx-auth-logo', 'aria-label': 'NX Solutions' }, h('img', { src: '/assets/images/logo.png', alt: 'NX Solutions', width: 110, height: 60 }))),
@@ -92,7 +92,7 @@
         h('ul', { class: 'lpx-auth-perks' }, perks.map(function (p) { return h('li', null, svgIcon(p[0]), h('span', null, p[1])); }))),
       h('div', { class: 'lpx-auth-card', 'aria-hidden': 'true' },
         h('div', { class: 'lpx-auth-card-top' }, h('span', { class: 'lpx-auth-chip' }, svgIcon(IC.link), t('رابطك الخاص', 'Your link')), h('span', { class: 'lpx-auth-live' }, t('نشط', 'Live'))),
-        h('div', { class: 'lpx-auth-url', dir: 'ltr' }, 'nx.sa/landing/', h('b', null, 'campaign'), '?ref=', h('b', null, 'NX-A•••')),
+        h('div', { class: 'lpx-auth-url', dir: 'ltr' }, 'nx.sa/landing/', h('b', null, 'offer'), '?ref=', h('b', null, 'NX-A•••')),
         h('div', { class: 'lpx-auth-bars' }, [t('نقرات', 'Clicks'), t('إحالات', 'Referrals'), t('عمولات', 'Commissions')].map(function (x, i) { return h('div', { class: 'lpx-auth-bar b' + i }, h('span', null, x), h('i')); })),
         h('p', { class: 'lpx-auth-card-note' }, t('مثال توضيحي', 'Illustration'))));
     var main = h('main', { class: 'lpx-auth-main', id: 'main' },
@@ -116,6 +116,20 @@
     return pw.length < 10 ? Math.min(s, 1) : Math.min(s, 4);
   }
 
+  // country names in the page language (Intl), flags from the ISO code
+  var regionName = (function () { try { var dn = new Intl.DisplayNames([EN ? 'en' : 'ar'], { type: 'region' }); return function (iso) { try { return dn.of(iso) || iso; } catch (e) { return iso; } }; } catch (e) { return function (iso) { return iso; }; } })();
+  var flag = function (iso) { return String.fromCodePoint.apply(null, iso.split('').map(function (ch) { return 0x1F1A5 + ch.charCodeAt(0); })); };
+  var TOP = ['SA', 'AE', 'KW', 'QA', 'BH', 'OM', 'EG', 'JO'];
+  function sortCountries(list) {
+    var top = TOP.map(function (iso) { return list.filter(function (c) { return c.iso === iso; })[0]; }).filter(Boolean);
+    var rest = list.filter(function (c) { return TOP.indexOf(c.iso) < 0; }).sort(function (a, b) { return regionName(a.iso).localeCompare(regionName(b.iso), EN ? 'en' : 'ar'); });
+    return top.concat(rest);
+  }
+  // Arabic names for the cities the IP lookup returns most often (it returns English names)
+  var CITY_AR = { Riyadh: 'الرياض', Jeddah: 'جدة', Mecca: 'مكة المكرمة', Medina: 'المدينة المنورة', Dammam: 'الدمام', 'Al Khobar': 'الخبر', Khobar: 'الخبر', Dhahran: 'الظهران', Taif: 'الطائف', Tabuk: 'تبوك', Abha: 'أبها',
+    Buraydah: 'بريدة', 'Ha\'il': 'حائل', Hail: 'حائل', Jazan: 'جازان', Najran: 'نجران', 'Al Jubayl': 'الجبيل', Jubail: 'الجبيل', 'Al Hufuf': 'الأحساء', 'Khamis Mushait': 'خميس مشيط',
+    Dubai: 'دبي', 'Abu Dhabi': 'أبوظبي', Sharjah: 'الشارقة', 'Kuwait City': 'الكويت', Doha: 'الدوحة', Manama: 'المنامة', Muscat: 'مسقط', Cairo: 'القاهرة', Amman: 'عمّان' };
+
   // ---------------- register: 3-step wizard + onboarding ----------------
   var DRAFT_KEY = 'nx_aff_apply';
   function viewRegister() {
@@ -125,7 +139,7 @@
     var panel = authPage('register', opt.attribution_days);
     var draft = {}; try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || '{}') || {}; } catch (e) { draft = {}; }
     var STEPS = [t('حسابك', 'Your account'), t('نشاطك التسويقي', 'How you market'), t('المراجعة والموافقة', 'Review & accept')];
-    var FIELD_STEP = { full_name: 0, email: 0, phone: 0, password: 0, account_type: 1, company_name: 1, channels: 1, website: 1, social_profiles: 1, experience: 1, country: 1, accept_terms: 2, accept_privacy: 2 };
+    var FIELD_STEP = { full_name: 0, email: 0, phone: 0, phone_country: 0, password: 0, country: 1, city: 1, account_type: 1, company_name: 1, channels: 1, website: 1, social_profiles: 1, experience: 1, country: 1, accept_terms: 2, accept_privacy: 2 };
     var step = 0;
     var bar = h('ol', { class: 'lpx-wiz-steps' }, STEPS.map(function (s, i) { return h('li', null, h('span', { class: 'lpx-wiz-n' }, String(i + 1)), h('span', { class: 'lpx-wiz-l' }, s)); }));
     var prog = h('div', { class: 'lpx-wiz-prog', 'aria-hidden': 'true' }, h('span'));
@@ -138,9 +152,20 @@
     pw.insertBefore(meter, pw.querySelector('small'));
     var LV = [t('ضعيفة', 'Weak'), t('مقبولة', 'Fair'), t('جيدة', 'Good'), t('قوية', 'Strong'), t('قوية جدًا', 'Very strong')];
     pw.querySelector('input').addEventListener('input', function (e) { var v = e.target.value; var s = v ? strength(v) : 0; meter.className = 'lpx-pw-meter s' + (v ? s : 0) + (v ? ' on' : ''); meter.querySelector('span').textContent = v ? LV[s] : ''; });
+    var COUNTRIES = sortCountries(opt.countries || [{ iso: 'SA', dial: '966' }]);
+    var geoIso = opt.geo && opt.geo.country && COUNTRIES.some(function (c) { return c.iso === opt.geo.country; }) ? opt.geo.country : 'SA';
+    var dialSel = h('select', { name: 'phone_country', id: 'a-phone_country', class: 'lpx-dial', 'aria-label': t('مفتاح الدولة', 'Country code'), autocomplete: 'tel-country-code' },
+      COUNTRIES.map(function (c) { return h('option', { value: c.iso }, flag(c.iso) + ' +' + c.dial + '  ' + regionName(c.iso)); }));
+    dialSel.value = draft.phone_country || geoIso;
+    var dialShow = h('span', { class: 'lpx-dial-show', 'aria-hidden': 'true' });
+    var syncDial = function () { var c = COUNTRIES.filter(function (x) { return x.iso === dialSel.value; })[0] || COUNTRIES[0]; dialShow.textContent = flag(c.iso) + ' +' + c.dial; };
+    dialSel.addEventListener('change', syncDial); syncDial();
+    var phoneInp = h('input', { name: 'phone', id: 'a-phone', type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', required: true, dir: 'ltr', placeholder: geoIso === 'SA' ? '5X XXX XXXX' : '', value: draft.phone });
+    var phoneField = h('div', { class: 'aff-f', 'data-k': 'phone' }, h('label', { for: 'a-phone' }, t('رقم الجوال', 'Mobile number')),
+      h('div', { class: 'lpx-phone', dir: 'ltr' }, h('div', { class: 'lpx-dial-wrap' }, dialShow, dialSel), phoneInp), h('small', { class: 'aff-err', role: 'alert' }));
     var s1 = h('div', { class: 'lpx-wiz-step' },
-      h('div', { class: 'lpx-grid2' }, input('full_name', t('الاسم الكامل', 'Full name'), { autocomplete: 'name', required: true, value: draft.full_name }),
-        input('phone', t('رقم الجوال', 'Mobile number'), { type: 'tel', autocomplete: 'tel', required: true, dir: 'ltr', placeholder: '05XXXXXXXX', value: draft.phone })),
+      input('full_name', t('الاسم الكامل', 'Full name'), { autocomplete: 'name', required: true, value: draft.full_name }),
+      phoneField,
       input('email', t('البريد الإلكتروني', 'Email'), { type: 'email', autocomplete: 'email', required: true, dir: 'ltr', placeholder: 'name@example.com', value: draft.email }, t('نرسل إليه رابط التأكيد، ومنه تفتح لوحتك.', 'We send the confirmation link here; it opens your dashboard.')),
       pw);
     // step 2
@@ -159,7 +184,13 @@
       input('social_profiles', t('روابط حساباتك، رابط في كل سطر', 'Your profile links, one per line'), { tag: 'textarea', rows: 2, dir: 'ltr', placeholder: 'https://', value: draft.social_profiles }),
       input('experience', t('حدّثنا باختصار عن جمهورك وخبرتك', 'Tell us briefly about your audience and experience'), { tag: 'textarea', rows: 3, value: draft.experience }));
     if (draft.website || draft.social_profiles || draft.experience) more.open = true;
-    var s2 = h('div', { class: 'lpx-wiz-step' }, types, company, chans, more);
+    var countrySel = h('select', { name: 'country', id: 'a-country', autocomplete: 'country' }, COUNTRIES.map(function (c) { return h('option', { value: c.iso }, flag(c.iso) + '  ' + regionName(c.iso)); }));
+    countrySel.value = draft.country || geoIso;
+    var geoCity = opt.geo && opt.geo.city && opt.geo.country === countrySel.value ? (EN ? opt.geo.city : (CITY_AR[opt.geo.city] || '')) : '';
+    var where = h('div', { class: 'lpx-grid2' },
+      h('div', { class: 'aff-f', 'data-k': 'country' }, h('label', { for: 'a-country' }, t('الدولة', 'Country')), countrySel, h('small', { class: 'aff-err', role: 'alert' })),
+      input('city', t('المدينة', 'City'), { autocomplete: 'address-level2', required: true, value: draft.city || geoCity }));
+    var s2 = h('div', { class: 'lpx-wiz-step' }, where, types, company, chans, more);
     var syncType = function () { var v = (form.querySelector('input[name=account_type]:checked') || {}).value; company.hidden = !v || v === 'individual'; };
     types.addEventListener('change', syncType);
     // step 3
@@ -177,14 +208,13 @@
     panel.appendChild(form);
     panel.appendChild(h('p', { class: 'aff-alt lpx-auth-alt' }, t('لديك حساب؟ ', 'Already have an account? '), h('a', { href: '/affiliate/login' + q }, t('سجّل الدخول', 'Sign in'))));
     var HEAD = [[t('أنشئ حسابك', 'Create your account'), t('بياناتك الأساسية للتواصل وتسجيل الدخول.', 'Your basic details for contact and sign-in.')],
-      [t('كيف تسوّق؟', 'How do you market?'), t('يساعدنا هذا على مراجعة طلبك بسرعة واقتراح الحملات المناسبة لجمهورك.', 'This helps us review your application quickly and suggest campaigns that fit your audience.')],
+      [t('كيف تسوّق؟', 'How do you market?'), t('يساعدنا هذا على مراجعة طلبك بسرعة واقتراح العروض المناسبة لجمهورك.', 'This helps us review your application quickly and suggest offers that fit your audience.')],
       [t('راجع طلبك وأرسله', 'Review and send'), t('تأكد من بياناتك، ثم وافق على الشروط لإرسال الطلب.', 'Check your details, then accept the terms to send your application.')]];
     function data() {
       var fd = new FormData(form); var b = { lang: L, channels: fd.getAll('channels') };
-      ['full_name', 'email', 'phone', 'password', 'account_type', 'company_name', 'website', 'experience'].forEach(function (k) { b[k] = String(fd.get(k) || '').trim(); });
+      ['full_name', 'email', 'phone', 'phone_country', 'password', 'account_type', 'company_name', 'country', 'city', 'website', 'experience'].forEach(function (k) { b[k] = String(fd.get(k) || '').trim(); });
       b.password = String(fd.get('password') || '');
       b.social_profiles = String(fd.get('social_profiles') || '');
-      b.country = EN ? 'Saudi Arabia' : 'السعودية';
       b.accept_terms = !!fd.get('accept_terms'); b.accept_privacy = !!fd.get('accept_privacy');
       return b;
     }
@@ -200,9 +230,11 @@
       if (i === 0) {
         if (b.full_name.length < 3) bad.full_name = t('أدخل اسمك الكامل', 'Enter your full name');
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)) bad.email = t('أدخل بريدًا إلكترونيًا صحيحًا', 'Enter a valid email');
-        var ph = b.phone.replace(/[\s()-]/g, ''); if (!/^(05\d{8}|\+?\d{9,15}|00\d{9,15})$/.test(ph)) bad.phone = t('أدخل رقم جوال صحيحًا، مثل 05XXXXXXXX', 'Enter a valid mobile number, e.g. 05XXXXXXXX');
+        var ph = b.phone.replace(/[\s()-]/g, ''); if (!/^\+?\d{6,15}$/.test(ph)) bad.phone = t('أدخل رقم جوالك بعد مفتاح الدولة', 'Enter your mobile number after the country code');
         if (b.password.length < 10) bad.password = t('عشرة أحرف على الأقل', 'At least 10 characters');
       } else if (i === 1) {
+        if (!b.country) bad.country = t('اختر دولتك', 'Choose your country');
+        if (b.city.length < 2) bad.city = t('أدخل مدينتك', 'Enter your city');
         if (!b.account_type) bad.account_type = t('اختر نوع الحساب', 'Choose an account type');
         if (b.account_type && b.account_type !== 'individual' && !b.company_name) bad.company_name = t('أدخل اسم الجهة', 'Enter the organisation name');
         if (!b.channels.length) bad.channels = t('اختر قناة واحدة على الأقل', 'Pick at least one channel');
@@ -217,7 +249,8 @@
     }
     function renderReview() {
       var b = data(); clear(review);
-      var rows = [[0, t('الاسم', 'Name'), b.full_name], [0, t('البريد', 'Email'), b.email, true], [0, t('الجوال', 'Mobile'), b.phone, true],
+      var rows = [[0, t('الاسم', 'Name'), b.full_name], [0, t('البريد', 'Email'), b.email, true], [0, t('الجوال', 'Mobile'), '+' + ((COUNTRIES.filter(function (c) { return c.iso === b.phone_country; })[0] || {}).dial || '') + ' ' + b.phone, true],
+        [1, t('الموقع الجغرافي', 'Location'), regionName(b.country) + (b.city ? '، ' + b.city : '')],
         [1, t('نوع الحساب', 'Account type'), TYPES[b.account_type] + (b.company_name && b.account_type !== 'individual' ? ' · ' + b.company_name : '')],
         [1, t('القنوات', 'Channels'), b.channels.map(function (c) { return CH[c]; }).join(EN ? ', ' : '، ')]];
       if (b.website) rows.push([1, t('الموقع', 'Website'), b.website, true]);
@@ -247,7 +280,7 @@
       var b = data(); next.disabled = true; next.classList.add('is-busy');
       api('POST', '/register', b).then(function () {
         try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ }
-        onboarding(panel, b.email);
+        onboarding(panel, b.email, opt.approval_mode === 'auto');
       }).catch(function (e) {
         next.disabled = false; next.classList.remove('is-busy');
         var f = e.details && e.details.fields;
@@ -258,12 +291,12 @@
     go(0);
   }
   // after sending: what happens next, with the confirmation step highlighted
-  function onboarding(panel, email) {
+  function onboarding(panel, email, auto) {
     clear(panel);
     panel.appendChild(h('div', { class: 'lpx-onb-badge' }, svgIcon(IC.mail)));
     authHead(panel, t('خطوة أخيرة: أكّد بريدك', 'One last step: confirm your email'), null);
     panel.appendChild(h('p', { class: 'lpx-auth-sub' }, t('أرسلنا رابط التأكيد إلى ', 'We sent a confirmation link to '), h('strong', { dir: 'ltr' }, email), t('. اضغط الرابط وتفتح لوحتك مباشرة، دون تسجيل دخول.', '. Click it and your dashboard opens straight away, no sign-in needed.')));
-    panel.appendChild(timeline(1));
+    panel.appendChild(timeline(1, null, auto));
     var dom = (email.split('@')[1] || '').toLowerCase();
     var box = /gmail\.com$/.test(dom) ? ['Gmail', 'https://mail.google.com/'] : /(outlook|hotmail|live)\./.test(dom) ? ['Outlook', 'https://outlook.live.com/mail/'] : null;
     var note = h('div', { class: 'lpx-wiz-slot' });
@@ -280,11 +313,13 @@
     panel.appendChild(h('p', { class: 'aff-alt lpx-auth-alt' }, t('لم تصلك الرسالة خلال دقائق؟ راجع مجلد الرسائل غير المرغوبة، أو أعد الإرسال.', 'No email after a few minutes? Check your spam folder, or resend.')));
   }
   // the four onboarding milestones; `at` is the current one (0-based)
-  function timeline(at, status) {
-    var items = [[t('استلمنا طلبك', 'Application received'), t('بياناتك محفوظة لدينا', 'Your details are saved')],
+  function timeline(at, status, auto) {
+    var items = auto ? [[t('استلمنا طلبك', 'Application received'), t('بياناتك محفوظة لدينا', 'Your details are saved')],
+      [t('تأكيد البريد', 'Confirm your email'), t('من الرابط المرسل إليك', 'Using the link we sent you')],
+      [t('انطلق', 'Go live'), t('كودك وروابط العروض جاهزة في لوحتك فور التأكيد', 'Your code and offer links are ready in your dashboard right after')]] : [[t('استلمنا طلبك', 'Application received'), t('بياناتك محفوظة لدينا', 'Your details are saved')],
       [t('تأكيد البريد', 'Confirm your email'), t('من الرابط المرسل إليك', 'Using the link we sent you')],
       [t('مراجعة الفريق', 'Team review'), t('نراجع الطلب ونبلغك بالقرار بالبريد', 'We review it and email you the decision')],
-      [t('انطلق', 'Go live'), t('كودك وروابط الحملات جاهزة في لوحتك', 'Your code and campaign links are ready in your dashboard')]];
+      [t('انطلق', 'Go live'), t('كودك وروابط العروض جاهزة في لوحتك', 'Your code and offer links are ready in your dashboard')]];
     return h('ol', { class: 'lpx-onb' + (status ? ' is-' + status : '') }, items.map(function (x, i) {
       return h('li', { class: i < at ? 'done' : i === at ? 'on' : '' }, h('span', { class: 'lpx-onb-dot' }, i < at ? svgIcon(IC.check) : String(i + 1)), h('div', null, h('b', null, x[0]), h('small', null, x[1])));
     }));
@@ -407,10 +442,10 @@
     box.appendChild(h('p', { class: 'aff-onb-k' }, fresh ? t('تم تأكيد بريدك ✓', 'Email confirmed ✓') : t('حالة طلبك', 'Your application')));
     box.appendChild(h('h2', null, active ? t('حسابك مفعّل، وروابطك جاهزة', 'Your account is active and your links are ready') : t('طلبك الآن لدى فريقنا للمراجعة', 'Your application is now with our team')));
     box.appendChild(h('p', null, active
-      ? t('كود الإحالة الخاص بك ', 'Your referral code is ') : t('نراجع الطلب ونرسل لك القرار بالبريد. حتى ذلك الحين استكشف الحملات وجهّز جمهورك؛ روابطك تظهر هنا فور الموافقة.', 'We review it and email you the decision. Meanwhile, explore the campaigns and prepare your audience; your links appear here as soon as you are approved.'),
+      ? t('كود الإحالة الخاص بك ', 'Your referral code is ') : t('نراجع الطلب ونرسل لك القرار بالبريد. حتى ذلك الحين استكشف العروض وجهّز جمهورك؛ روابطك تظهر هنا فور الموافقة.', 'We review it and email you the decision. Meanwhile, explore the offers and prepare your audience; your links appear here as soon as you are approved.'),
       active && me.code ? h('strong', { class: 'aff-code', dir: 'ltr' }, me.code) : null));
-    box.appendChild(timeline(active ? 3 : 2));
-    box.appendChild(h('div', { class: 'aff-onb-ctas' }, h('a', { class: 'btn btn-primary', href: '#library' }, active ? t('انسخ رابطك الأول', 'Copy your first link') : t('استكشف مكتبة الحملات', 'Explore the campaign library')),
+    box.appendChild(active ? timeline(3, null, true) : timeline(2));
+    box.appendChild(h('div', { class: 'aff-onb-ctas' }, h('a', { class: 'btn btn-primary', href: '#library' }, active ? t('انسخ رابطك الأول', 'Copy your first link') : t('استكشف العروض المتاحة', 'Explore the offers')),
       h('a', { class: 'btn btn-ghost', href: EN ? '/affiliate/en/' : '/affiliate/' }, t('كيف يعمل البرنامج', 'How the program works'))));
     return box;
   }

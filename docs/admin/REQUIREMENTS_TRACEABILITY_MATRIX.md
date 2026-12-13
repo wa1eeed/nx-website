@@ -438,11 +438,11 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
 | R-35-01 | Individuals, companies, institutions | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | account_type individual/company/institution; allowed types are an admin setting. |
-| R-35-02 | Fields: name, email, mobile, account type, company, country, channels, website, social, experience, terms + privacy acceptance | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | |
+| R-35-02 | Fields: name, email, mobile, account type, company, country, channels, website, social, experience, terms + privacy acceptance | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Owner 6.26: city added (migration 014); mobile = dial code (IP default) + number, E.164, validated per country. |
 | R-35-03 | No mandatory ID/bank data at signup | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | No ID or bank data at signup; payout details requested only when a commission is payable (M6). |
 | R-35-04 | Email verification, secure auth, password reset, activation, review, approval, suspension, reactivation, terms version tracking | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | Email verification and reset tokens (hashed, single use, expiring), approve/reject/suspend/reactivate/close with required reasons, terms version stored on acceptance. Owner 6.24: three-step sign-up wizard + onboarding screen; the confirmation link signs in and opens the dashboard with an onboarding panel; resend endpoint. |
 | R-35-05 | States: pending verification, pending approval, active, suspended, rejected, closed | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | TRANSITIONS table enforced in service; status history append-only. |
-| R-35-06 | Manual vs auto approval setting; default manual | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | hub_affiliate.approval_mode, default manual, editable in /admin. |
+| R-35-06 | Manual vs auto approval setting; default manual | affiliates | M5 | AT-AFF (hub-affiliates.test.js) | Done | hub_affiliate.approval_mode, default manual, editable in /admin. Owner 6.26: live setting is auto (code on email confirmation). |
 | R-35-07 | Reuse auth; separate admin/affiliate/customer roles | core | M1 | AT-AFF (hub-affiliates.test.js), AT-TRK | Done | Scoped sessions: admin cookie nx_hub, affiliate cookie nx_aff; an affiliate session never opens /admin and vice versa. |
 
 ### §36 Affiliate identity & code

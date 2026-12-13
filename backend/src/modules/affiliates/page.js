@@ -109,7 +109,7 @@ const COPY = {
   ar: {
     title: 'برنامج NX للتسويق بالعمولة', crumbs: 'التسويق بالعمولة',
     headline: 'سوّق حلول NX واحصل على عمولة عن كل عميل يدفع',
-    sub: 'انضم لبرنامج NX للتسويق بالعمولة: رابط خاص لكل حملة، وتتبع شفاف لمدة {days} يوما، ولوحة تعرض لك زياراتك وإحالاتك أولا بأول.',
+    sub: 'انضم لبرنامج NX للتسويق بالعمولة: رابط خاص لكل عرض، وتتبع شفاف لمدة {days} يوما، ولوحة تعرض لك زياراتك وإحالاتك أولا بأول.',
     register: 'قدّم على البرنامج الآن', login: 'دخول المسوقين',
     how: 'كيف يعمل البرنامج', steps: [
       ['قدّم طلب الانضمام', 'سجّل بياناتك وقنوات التسويق التي تستخدمها، ثم أكّد بريدك الإلكتروني.'],
@@ -122,10 +122,10 @@ const COPY = {
       ['wallet', 'متى تنجح الإحالة', 'تنجح الإحالة بعد تسجيل دفعة مالية فعلية مؤكدة من العميل، وليس بمجرد التواصل أو طلب عرض سعر أو توقيع عقد.'],
       ['shield', 'تتبع عادل وشفاف', 'لا نحتسب النقرات الآلية أو المشبوهة أو الإحالة الذاتية، ونحتفظ بسجل كامل لكل قرار يخص إحالاتك.']],
     journeyTitle: 'رحلة الإحالة', journey: (d) => [['زيارة عبر رابطك', `تُنسب لك ${d} يوما من أول زيارة`], ['العميل يسجّل اهتمامه', 'تُثبت الإحالة باسمك'], ['دفعة مؤكدة من العميل', 'هنا تنجح الإحالة'], ['عمولتك', 'على المبلغ المحصّل فعلا']],
-    open: 'افتح الحملة',
-    promote: 'ماذا تسوّق', promoteIntro: (n) => n ? `حاليا ${n} صفحة هبوط متاحة للتسويق، وتظهر أي حملة جديدة في لوحتك تلقائيا فور نشرها.` : 'تظهر كل حملة جديدة في لوحتك تلقائيا فور نشرها.',
+    open: 'افتح العرض',
+    promote: 'ماذا تسوّق', promoteIntro: (n) => n ? `حاليا ${n} صفحة هبوط متاحة للتسويق، وتظهر أي عرض جديد في لوحتك تلقائيا فور نشرها.` : 'تظهر كل عرض جديد في لوحتك تلقائيا فور نشرها.',
     portal: 'لوحة المسوق', portalItems: [
-      ['layers', 'مكتبة التسويق', 'كل الحملات المتاحة في بطاقات، مع رابطك الخاص لكل صفحة ومعاينتها.'],
+      ['layers', 'مكتبة التسويق', 'كل العروض المتاحة في بطاقات، مع رابطك الخاص لكل صفحة ومعاينتها.'],
       ['chart', 'أرقامك أولا بأول', 'الزيارات والزوار والعملاء المهتمين ونسبة التحويل لكل صفحة.'],
       ['users', 'حالة كل إحالة', 'تتابع كل إحالة من التسجيل حتى النجاح، دون كشف بيانات العملاء الشخصية.'],
       ['globe', 'بالعربية والإنجليزية', 'تعمل اللوحة على الجوال والكمبيوتر وباللغتين.']],
@@ -138,9 +138,9 @@ const COPY = {
       ['هل يمكن أن يتغير كود الإحالة؟', 'إذا تغير كودك إداريا يبقى الكود القديم يعمل للروابط المنشورة، ولا تتأثر إحالاتك السابقة.']],
     final: 'جاهز تبدأ؟', finalText: 'قدّم طلبك الآن، وبعد الموافقة تجد روابطك جاهزة في لوحتك.',
     eyebrow: 'برنامج شركاء NX', highlight: 'عمولة عن كل عميل يدفع',
-    points: ['التقديم مجاني', 'رابط خاص لكل حملة', 'تتبع {days} يوما من أول زيارة'],
+    points: ['التقديم مجاني', 'رابط خاص لكل عرض', 'تتبع {days} يوما من أول زيارة'],
     refK: 'رابطك الخاص', refCopy: 'نسخ', refCopied: 'تم النسخ', refWindow: 'نافذة {days} يوما', refFirst: 'أول زيارة صالحة', refAria: 'مثال توضيحي لرابط إحالة ورحلة الإحالة حتى العمولة',
-    pulse: ['رابط خاص لكل حملة', 'تتبع {days} يوما من أول زيارة', 'تثبيت الإحالة عند تسجيل الاهتمام', 'عمولة على المبالغ المحصلة فعلا', 'رسائل جاهزة للمشاركة', 'لوحة بالعربية والإنجليزية'],
+    pulse: ['رابط خاص لكل عرض', 'تتبع {days} يوما من أول زيارة', 'تثبيت الإحالة عند تسجيل الاهتمام', 'عمولة على المبالغ المحصلة فعلا', 'رسائل جاهزة للمشاركة', 'لوحة بالعربية والإنجليزية'],
     howK: 'أربع خطوات', rulesK: 'قواعد واضحة', rulesTabs: ['النافذة', 'التثبيت', 'النجاح', 'العدالة'],
     sim: { k: 'جرّبها بنفسك', h: 'محاكي الإحالة', intro: 'حرّك المؤشر واختر الحالة، وشاهد لمن تُنسب الإحالة حسب قواعد البرنامج الحالية.',
       day: 'بعد كم يوم من أول زيارة عبر رابطك سجّل العميل اهتمامه؟', unit: 'يوم', other: 'هل زار العميل رابط مسوق آخر قبلك خلال المدة؟', no: 'لا', yes: 'نعم',
@@ -148,23 +148,23 @@ const COPY = {
       ok: ['الإحالة لك', 'سجّل العميل اهتمامه خلال {days} يوما من أول زيارة عبر رابطك، فتثبت الإحالة باسمك حتى إتمام الفرصة، وتنجح عند تسجيل دفعة مؤكدة من العميل.'],
       late: ['انتهت مدة النسبة', 'مرّت أكثر من {days} يوما على تلك الزيارة، فلا تُحتسب الإحالة بناء عليها. شارك رابطك مع من يحتاج الحل الآن.'],
       first: ['الإحالة للمسوّق الأسبق', 'تُنسب الإحالة لأول مسوق صالح زار العميل عن طريقه، والقاعدة نفسها تحمي إحالاتك أنت من أي مسوق يأتي بعدك.'] },
-    promoteK: 'الحملات المتاحة', portalK: 'كل ما تحتاجه في مكان واحد',
-    kitItem: ['chat', 'حزمة تسويق جاهزة', 'رسائل مكتوبة مسبقا لواتساب وX ولينكدإن والبريد لكل حملة، ورابطك الخاص مضاف داخلها تلقائيا.'],
+    promoteK: 'العروض المتاحة', portalK: 'كل ما تحتاجه في مكان واحد',
+    kitItem: ['chat', 'حزمة تسويق جاهزة', 'رسائل مكتوبة مسبقا لواتساب وX ولينكدإن والبريد لكل عرض، ورابطك الخاص مضاف داخلها تلقائيا.'],
     fit: { k: 'دقيقة واحدة', h: 'هل البرنامج يناسبك؟', intro: 'ثلاثة أسئلة سريعة تعرف بعدها هل البرنامج مناسب لقنواتك وجمهورك.', start: 'ابدأ', restart: 'أعد الاختبار',
       qs: [['من يتابعك أو تتعامل معه غالبا؟', [['أصحاب شركات ومديرون', 3], ['رواد أعمال ومتاجر إلكترونية', 3], ['جمهور عام لا يهتم بالأعمال', 0]]],
         ['كيف تسوّق عادة؟', [['علاقات مهنية وتوصيات مباشرة', 3], ['محتوى في منصات التواصل', 2], ['إعلانات مدفوعة', 2], ['لم أسوّق من قبل', 1]]],
         ['كم وقتا تستطيع أن تخصص للتسويق؟', [['بشكل منتظم ضمن عملي', 3], ['ساعات قليلة في الأسبوع', 2], ['لا أعرف بعد', 1]]]],
       outs: [[7, 'البرنامج مناسب لك جدا', 'جمهورك وقنواتك قريبة من عملاء NX. قدّم طلبك، وبعد الموافقة تجد روابطك ورسائلك الجاهزة في لوحتك.', 'reg'],
-        [4, 'مناسب، ابدأ بحملة واحدة', 'اختر الحملة الأقرب لجمهورك وركّز عليها أولا، ثم توسّع. التقديم مجاني ونراجع كل طلب.', 'reg'],
-        [-50, 'قد لا يكون الوقت مناسبا الآن', 'يناسب البرنامج من يصل إلى أصحاب الأعمال وصنّاع القرار. اطّلع على الحملات المتاحة لتعرف نوع العملاء الذين نخدمهم.', 'hub']],
-      hub: 'تصفح الحملات' },
+        [4, 'مناسب، ابدأ بعرض واحد', 'اختر العرض الأقرب لجمهورك وركّز عليها أولا، ثم توسّع. التقديم مجاني ونراجع كل طلب.', 'reg'],
+        [-50, 'قد لا يكون الوقت مناسبا الآن', 'يناسب البرنامج من يصل إلى أصحاب الأعمال وصنّاع القرار. اطّلع على العروض المتاحة لتعرف نوع العملاء الذين نخدمهم.', 'hub']],
+      hub: 'تصفح العروض' },
     commissionK: 'الشفافية أولا', faqK: 'قبل أن تبدأ', home: 'الرئيسية', rights: 'جميع الحقوق محفوظة',
     terms: 'شروط البرنامج', privacy: 'سياسة الخصوصية', other: 'English',
   },
   en: {
     title: 'NX Affiliate Program', crumbs: 'Affiliate program',
     headline: 'Promote NX solutions and earn a commission on every paying customer',
-    sub: 'Join the NX affiliate program: a personal link for every campaign, transparent {days}-day tracking, and a dashboard that shows your visits and referrals as they happen.',
+    sub: 'Join the NX affiliate program: a personal link for every offer, transparent {days}-day tracking, and a dashboard that shows your visits and referrals as they happen.',
     register: 'Apply to the program', login: 'Affiliate sign in',
     how: 'How it works', steps: [
       ['Apply', 'Share your details and the channels you market through, then confirm your email.'],
@@ -177,10 +177,10 @@ const COPY = {
       ['wallet', 'When a referral succeeds', 'A referral succeeds once an actual, confirmed payment from the customer is recorded, not at first contact, a quotation request or a signed contract.'],
       ['shield', 'Fair, transparent tracking', 'Automated or suspicious clicks and self-referrals are not counted, and every decision about your referrals is kept on record.']],
     journeyTitle: 'The referral journey', journey: (d) => [['A visit through your link', `Credited to you for ${d} days from the first visit`], ['The client registers interest', 'The referral locks to you'], ['A confirmed payment', 'This is where the referral succeeds'], ['Your commission', 'On the amount actually collected']],
-    open: 'Open the campaign',
-    promote: 'What you promote', promoteIntro: (n) => n ? `${n} landing pages are open to affiliates right now, and every new campaign appears in your dashboard as soon as it is published.` : 'Every new campaign appears in your dashboard as soon as it is published.',
+    open: 'Open the offer',
+    promote: 'What you promote', promoteIntro: (n) => n ? `${n} landing pages are open to affiliates right now, and every new offer appears in your dashboard as soon as it is published.` : 'Every new offer appears in your dashboard as soon as it is published.',
     portal: 'Your affiliate dashboard', portalItems: [
-      ['layers', 'Marketing library', 'Every open campaign as a card, with your personal link and a preview.'],
+      ['layers', 'Marketing library', 'Every open offer as a card, with your personal link and a preview.'],
       ['chart', 'Live numbers', 'Visits, visitors, interested customers and conversion rate per page.'],
       ['users', 'Every referral\'s status', 'Follow each referral from sign-up to success, without exposing customers\' personal data.'],
       ['globe', 'Arabic and English', 'Works on mobile and desktop, in both languages.']],
@@ -193,9 +193,9 @@ const COPY = {
       ['Can my referral code change?', 'If your code is changed by the team, the old code keeps working for published links and your past referrals are unaffected.']],
     final: 'Ready to start?', finalText: 'Apply now; once approved, your links are waiting in your dashboard.',
     eyebrow: 'NX Partner Program', highlight: 'every paying customer',
-    points: ['Free to join', 'A personal link for every campaign', '{days}-day tracking from the first visit'],
+    points: ['Free to join', 'A personal link for every offer', '{days}-day tracking from the first visit'],
     refK: 'Your personal link', refCopy: 'Copy', refCopied: 'Copied', refWindow: '{days}-day window', refFirst: 'First valid visit', refAria: 'Illustrative referral link and the referral journey up to the commission',
-    pulse: ['A personal link for every campaign', '{days}-day tracking from the first visit', 'Locked when the client registers interest', 'Commission on amounts actually collected', 'Ready-to-share messages', 'Dashboard in Arabic and English'],
+    pulse: ['A personal link for every offer', '{days}-day tracking from the first visit', 'Locked when the client registers interest', 'Commission on amounts actually collected', 'Ready-to-share messages', 'Dashboard in Arabic and English'],
     howK: 'Four steps', rulesK: 'Clear rules', rulesTabs: ['Window', 'Lock', 'Success', 'Fairness'],
     sim: { k: 'Try it yourself', h: 'Referral simulator', intro: 'Move the slider, pick a case, and see who gets the referral under the program\'s current rules.',
       day: 'How many days after the first visit through your link did the client register interest?', unit: 'days', other: 'Did the client visit another affiliate\'s link before yours, within the window?', no: 'No', yes: 'Yes',
@@ -203,20 +203,47 @@ const COPY = {
       ok: ['The referral is yours', 'The client registered interest within {days} days of the first visit through your link, so the referral locks to you until the deal closes, and succeeds once a confirmed payment is recorded.'],
       late: ['The window has closed', 'More than {days} days passed since that visit, so it no longer counts toward a referral. Share your link with people who need the solution now.'],
       first: ['The earlier affiliate gets it', 'A referral belongs to the first valid affiliate through whom the client visited, and the same rule protects your referrals from anyone who comes after you.'] },
-    promoteK: 'Open campaigns', portalK: 'Everything in one place',
-    kitItem: ['chat', 'Ready-made marketing kit', 'Pre-written messages for WhatsApp, X, LinkedIn and email for every campaign, with your personal link already inside.'],
+    promoteK: 'Open offers', portalK: 'Everything in one place',
+    kitItem: ['chat', 'Ready-made marketing kit', 'Pre-written messages for WhatsApp, X, LinkedIn and email for every offer, with your personal link already inside.'],
     fit: { k: 'One minute', h: 'Is the program right for you?', intro: 'Three quick questions to see whether the program fits your channels and audience.', start: 'Start', restart: 'Start again',
       qs: [['Who follows you or works with you most?', [['Business owners and managers', 3], ['Entrepreneurs and online stores', 3], ['A general audience not into business', 0]]],
         ['How do you usually market?', [['Professional network and direct referrals', 3], ['Content on social platforms', 2], ['Paid ads', 2], ['I have not marketed before', 1]]],
         ['How much time can you give it?', [['Regularly, as part of my work', 3], ['A few hours a week', 2], ['Not sure yet', 1]]]],
       outs: [[7, 'A strong fit', 'Your audience and channels are close to NX clients. Apply, and once approved your links and ready messages are waiting in your dashboard.', 'reg'],
-        [4, 'A good fit: start with one campaign', 'Pick the campaign closest to your audience and focus on it first, then expand. Applying is free and every application is reviewed.', 'reg'],
-        [-50, 'Maybe not the right time', 'The program suits people who reach business owners and decision makers. Browse the open campaigns to see the clients we serve.', 'hub']],
-      hub: 'Browse campaigns' },
+        [4, 'A good fit: start with one offer', 'Pick the offer closest to your audience and focus on it first, then expand. Applying is free and every application is reviewed.', 'reg'],
+        [-50, 'Maybe not the right time', 'The program suits people who reach business owners and decision makers. Browse the open offers to see the clients we serve.', 'hub']],
+      hub: 'Browse offers' },
     commissionK: 'Transparency first', faqK: 'Before you start', home: 'Home', rights: 'All rights reserved',
     terms: 'Program terms', privacy: 'Privacy policy', other: 'العربية',
   },
 };
+
+// With automatic approval (program setting, owner 6.26) the code is issued as soon as the email is
+// confirmed, so the copy must not promise a manual review.
+const AUTO = {
+  ar: { steps: [
+      ['سجّل في دقيقتين', 'بياناتك وقنوات التسويق التي تستخدمها، ثم أكّد بريدك الإلكتروني.'],
+      ['كودك جاهز فوراً', 'فور تأكيد بريدك تفتح لوحتك ومعها كود إحالة خاص بك مثل NX-A1048.'],
+      ['خذ روابطك الجاهزة', 'تجد في لوحتك كل العروض المتاحة للتسويق، ولكل عرض رابط خاص بكودك تنسخه وتشاركه.'],
+      ['تابع إحالاتك', 'تعرض لك اللوحة الزيارات والعملاء المهتمين وحالة كل إحالة حتى نجاحها.']],
+    commissionDefault: 'تُعلن قواعد العمولة المعتمدة لكل منتج أو خدمة داخل لوحة المسوق، وتُحتسب على المبالغ المحصلة فعليا من العميل.',
+    finalText: 'سجّل الآن، وبعد تأكيد بريدك تجد كودك وروابطك جاهزة في لوحتك.',
+    outs: ['جمهورك وقنواتك قريبة من عملاء NX. سجّل الآن، وبعد تأكيد بريدك تجد روابطك ورسائلك الجاهزة في لوحتك.', 'اختر العرض الأقرب لجمهورك وركّز عليه أولا، ثم توسّع. التسجيل مجاني وكودك جاهز فور تأكيد بريدك.'] },
+  en: { steps: [
+      ['Sign up in two minutes', 'Your details and the channels you market on, then confirm your email.'],
+      ['Your code, right away', 'As soon as you confirm your email your dashboard opens with your own referral code, like NX-A1048.'],
+      ['Take your ready links', 'Your dashboard lists every offer open to affiliates, each with a link carrying your code to copy and share.'],
+      ['Follow your referrals', 'See visits, interested clients and the status of every referral until it succeeds.']],
+    commissionDefault: 'The approved commission rules for each product or service are published in the affiliate dashboard and are calculated on amounts actually collected from the customer.',
+    finalText: 'Sign up now; once you confirm your email, your code and links are waiting in your dashboard.',
+    outs: ['Your audience and channels are close to NX clients. Sign up, and once you confirm your email your links and ready messages are waiting in your dashboard.', 'Pick the offer closest to your audience and focus on it first, then expand. Signing up is free and your code is ready once you confirm your email.'] },
+};
+function copyFor(L, auto) {
+  if (!auto) return COPY[L];
+  const a = AUTO[L]; const c = COPY[L];
+  return { ...c, steps: a.steps, commissionDefault: a.commissionDefault, finalText: a.finalText,
+    fit: { ...c.fit, outs: c.fit.outs.map((o, i) => (i < 2 ? [o[0], o[1], a.outs[i], o[3]] : o)) } };
+}
 
 async function liveFacts() {
   const pol = (await query(`SELECT window_days FROM attribution_policies WHERE is_current`)).rows[0];
@@ -234,10 +261,11 @@ async function liveFacts() {
     .map(p => ({ slug: p.slug, lang: p.lang, category: p.category, title: (p.card && p.card.title) || p.title, text: (p.card && p.card.summary) || p.summary }))
     .filter(x => x.title && x.text);
   const cats = (await query(`SELECT DISTINCT c.name_ar, c.name_en FROM landing_pages p JOIN landing_categories c ON c.id=p.category_id WHERE p.status='published' AND p.visibility='public'`)).rows;
-  return { days: pol ? pol.window_days : 90, open, cats, campaigns };
+  const auto = ((await getSetting({ query }, 'hub_affiliate')) || {}).approval_mode === 'auto';
+  return { days: pol ? pol.window_days : 90, open, cats, campaigns, auto };
 }
 
-// "What you promote": cards of the open campaigns in this language (newest first, up to 6),
+// "What you promote": cards of the open offers in this language (newest first, up to 6),
 // or a short paragraph when none is open yet. Never an empty heading.
 function promoteSection(L, c, o, f, fill) {
   const heading = o.heading || c.promote;
@@ -367,9 +395,9 @@ function renderSections(list, ctx) {
 async function renderProgram(L, { content, preview = false } = {}) {
   const key = `program:${L}`;
   if (!preview) { const hit = cache.get(key); if (hit && hit.gen === gen && Date.now() - hit.at < 300e3) return hit.html; }
-  const c = COPY[L];
   const ov = ((content !== undefined ? content : await getSetting({ query }, 'affiliate_page')) || {})[L] || {};
   const f = await liveFacts();
+  const c = copyFor(L, f.auto);
   const list = sections(L, c, ov, f);
   const ctx = { lang: L, siteUrl: siteUrl(), contact: {}, knowledge: new Map(), forms: new Map() };
   const canonical = `${siteUrl()}${L === 'en' ? '/affiliate/en/' : '/affiliate/'}`;

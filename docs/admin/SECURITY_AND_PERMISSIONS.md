@@ -90,6 +90,7 @@ credentials. They are checked again at send time against DNS rebinding (SSRF).
 ## 8. Data protection
 
 - Visitor IPs are stored only as salted one-way hashes.
+- Sign-up location hints (country, city) come from a local GeoLite lookup (`core/geo.js`, `fast-geoip`): the IP never leaves the server, private ranges are skipped, and the lookup result is only a default the applicant can change.
 - No personal data in URLs, tracking events or webhook payloads.
 - Customer names are masked in the affiliate portal.
 - CSV exports are protected against formula injection.
@@ -115,7 +116,7 @@ every `settings.*` change. They are visible in `/admin` → سجل التدقي�
 ## 11. Dependencies
 
 `npm audit --omit=dev` must report no known vulnerability before a release. Last check:
-2026-12-12, 0 vulnerabilities (Express 4.22.3).
+2026-12-13, 0 vulnerabilities (Express 4.22.3, after adding `fast-geoip` and `libphonenumber-js`).
 
 ## 12. Recommended platform settings (owner side)
 

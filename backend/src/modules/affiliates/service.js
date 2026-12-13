@@ -98,7 +98,7 @@ async function setStatusTx(db, profile, to, reason, actorLabel) {
 }
 
 // ---------------- public: registration & account recovery ----------------
-const REG_FIELDS = ['full_name', 'email', 'password', 'phone', 'account_type', 'company_name', 'country', 'channels', 'website', 'social_profiles', 'experience', 'accept_terms', 'accept_privacy', 'lang'];
+const REG_FIELDS = ['full_name', 'email', 'password', 'phone', 'phone_country', 'account_type', 'company_name', 'country', 'city', 'channels', 'website', 'social_profiles', 'experience', 'accept_terms', 'accept_privacy', 'lang'];
 async function register(input = {}) {
   const lang = input.lang === 'en' ? 'en' : 'ar';
   const en = lang === 'en';
@@ -110,9 +110,18 @@ async function register(input = {}) {
   if (!full || full.length < 3) errors.full_name = en ? 'Enter your full name' : 'أدخل الاسم الكامل';
   if (!FORMATS.email(email) || email.length > 160) errors.email = en ? 'Enter a valid email' : 'أدخل بريدا إلكترونيا صحيحا';
   if (require('../../core/security').passwordProblem(password, email)) errors.password = en ? 'At least 10 characters, not a common password, and not containing your email name' : 'عشرة أحرف على الأقل، ليست كلمة شائعة، ولا تحتوي اسم بريدك';
+  // owner 6.26: dialling code chosen from a list (default from the visitor's IP) plus the national number
+  const GEO = require('../../core/geo');
+  const { parsePhoneNumberFromString } = require('libphonenumber-js/max');
+  const dialIso = GEO.isCountry(String(input.phone_country || '').toUpperCase()) ? String(input.phone_country).toUpperCase() : 'SA';
   let phone = String(input.phone || '').replace(/[\s()-]/g, '').replace(/^00/, '+');
-  if (/^05\d{8}$/.test(phone)) phone = '+966' + phone.slice(1);
-  if (!FORMATS.phone(phone)) errors.phone = en ? 'Enter a valid mobile number' : 'أدخل رقم جوال صحيحا';
+  const parsed = phone ? parsePhoneNumberFromString(phone, dialIso) : null;
+  if (parsed && parsed.isValid()) phone = parsed.number;
+  else errors.phone = en ? 'Enter a valid mobile number for the selected country' : 'أدخل رقم جوال صحيحا للدولة المختارة';
+  const countryIso = String(input.country || '').toUpperCase();
+  if (!GEO.isCountry(countryIso)) errors.country = en ? 'Choose your country' : 'اختر دولتك';
+  const city = clean(input.city, 80);
+  if (!city || city.length < 2) errors.city = en ? 'Enter your city' : 'أدخل مدينتك';
   const type = ACCOUNT_TYPES.includes(input.account_type) ? input.account_type : null;
   if (!type || !st.allow_account_types.includes(type)) errors.account_type = en ? 'Choose an account type' : 'اختر نوع الحساب';
   const company = clean(input.company_name, 160);
@@ -145,9 +154,9 @@ async function register(input = {}) {
   const raw = await tx(async (db) => {
     const u = (await db.query(`INSERT INTO users(email, full_name, password_hash, phone, lang, status) VALUES ($1,$2,$3,$4,$5,'pending_verification') RETURNING id`, [email, full, pw, phone, lang])).rows[0];
     await db.query(`INSERT INTO user_roles(user_id, role_key) VALUES ($1,'affiliate')`, [u.id]);
-    const p = (await db.query(`INSERT INTO affiliate_profiles(user_id, display_name, status, account_type, company_name, country, phone, website, channels, social_profiles, experience, lang, terms_version, terms_accepted_at, privacy_accepted_at)
-      VALUES ($1,$2,'pending_verification',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12, now(), now()) RETURNING id`,
-    [u.id, company && type !== 'individual' ? company : full, type, company, clean(input.country, 60) || 'SA', phone, website, channels, social, clean(input.experience, 1000), lang, terms.version])).rows[0];
+    const p = (await db.query(`INSERT INTO affiliate_profiles(user_id, display_name, status, account_type, company_name, country, city, phone, website, channels, social_profiles, experience, lang, terms_version, terms_accepted_at, privacy_accepted_at)
+      VALUES ($1,$2,'pending_verification',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13, now(), now()) RETURNING id`,
+    [u.id, company && type !== 'individual' ? company : full, type, company, countryIso, city, phone, website, channels, social, clean(input.experience, 1000), lang, terms.version])).rows[0];
     await db.query(`INSERT INTO affiliate_status_history(profile_id, to_status, reason, actor_label) VALUES ($1,'pending_verification','registered','public:register')`, [p.id]);
     await emit(db, 'affiliate.registered', { aggregateType: 'affiliate', aggregateId: p.id, payload: { profile_id: Number(p.id) } });
     return newToken(db, u.id, 'verify_email', 48);
@@ -251,7 +260,7 @@ async function pageBreakdown(profileId, days = 90) {
 // ---------------- admin ----------------
 const presentProfile = (p) => ({
   id: Number(p.id), user_id: p.user_id && Number(p.user_id), display_name: p.display_name, email: p.email || null, phone: p.phone, status: p.status, status_reason: p.status_reason,
-  code: p.code || null, account_type: p.account_type, company_name: p.company_name, country: p.country, website: p.website, channels: p.channels, social_profiles: p.social_profiles,
+  code: p.code || null, account_type: p.account_type, company_name: p.company_name, country: p.country, city: p.city || null, website: p.website, channels: p.channels, social_profiles: p.social_profiles,
   experience: p.experience, lang: p.lang, terms_version: p.terms_version, terms_accepted_at: p.terms_accepted_at, email_verified: !!p.email_verified_at,
   reviewed_by: p.reviewed_by, reviewed_at: p.reviewed_at, created_at: p.created_at,
   ...(p.referrals != null ? { referrals: Number(p.referrals), clicks: Number(p.clicks) } : {}),

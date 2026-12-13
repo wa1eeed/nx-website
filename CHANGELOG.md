@@ -11,7 +11,21 @@ are named here.
 
 ## [Unreleased]
 
+### Added
+- **Marketer location and mobile at sign-up** (owner 6.26): step 2 of the affiliate wizard asks for
+  country and city; the mobile field is a country dialling-code list plus the number, left to right.
+  Code and country default to the visitor's location, looked up from the client IP in a local
+  GeoLite database (`fast-geoip`, no outside call, the IP is not stored). Numbers are validated per
+  country and stored as E.164 (`libphonenumber-js`). Migration `014_affiliate_city.sql` adds
+  `affiliate_profiles.city`. `GET /api/aff/options` now returns `countries`, `geo` and
+  `approval_mode`. Affiliate asset version 10.
+
 ### Changed
+- **Referral code right after sign-up** (owner 6.26): the program's approval mode is set to automatic
+  in the live settings, so confirming the email activates the account and issues the code. With
+  automatic approval, the onboarding screen shows three milestones (received, confirm email, go
+  live) and the `/affiliate` page copy no longer mentions a team review. Marketer-facing copy says
+  offers instead of campaigns.
 - **`/landing` is a public offers page** (owner 6.25): copy speaks of offers on NX solutions,
   products and services; header and closing CTAs lead to contact; the partner band is removed from
   the hub; the featured spotlight shows only when there are more than three offers. Landing asset
