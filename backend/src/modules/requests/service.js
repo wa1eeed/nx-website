@@ -18,6 +18,8 @@ const { getSetting, putSetting } = require('../../core/settings');
 const { open } = require('../../core/secrets');
 const { HttpError } = require('../../lib/http');
 const mailer = require('../../services/mailer');
+const VC = require('../../core/visit-context');
+const pick = (o, ks) => Object.fromEntries(ks.filter(k => o && o[k] !== undefined && o[k] !== '').map(k => [k, o[k]]));
 
 const fail = (s, m, c = 'bad_request') => { throw new HttpError(s, m, c); };
 const STATUSES = ['new', 'in_progress', 'replied', 'waiting', 'done', 'closed', 'spam'];
@@ -176,6 +178,13 @@ async function visitOf(r) {
       WHERE e.visitor_id=$1 AND e.at <= $2::timestamptz + interval '5 seconds' AND e.type IN ('page_view','cta_click','whatsapp_click','scroll_depth','form_start','form_submit')
       ORDER BY e.at DESC LIMIT 60`, [r.visitor_id, r.created_at])).rows.reverse()
       .map(e => ({ at: e.at, type: e.type, path: e.path || (e.slug ? `/landing/${e.slug}/` : null), depth: e.data && e.data.depth ? Number(e.data.depth) : null, label: e.data && (e.data.label || e.data.cta || e.data.form) ? String(e.data.label || e.data.cta || e.data.form).slice(0, 80) : null }));
+  }
+  // device fallback (owner 6.53): requests sent before the browser context existed, or without a
+  // User-Agent on the form post, take the device of the tracked visit (or the visitor's latest one)
+  if (!out.device.type) {
+    const ua = (await query(`SELECT ua FROM visits WHERE ua IS NOT NULL AND ua<>'' AND (id=$1 OR visitor_id=$2) AND started_at <= $3::timestamptz + interval '5 seconds'
+      ORDER BY (id=$1) DESC NULLS LAST, started_at DESC LIMIT 1`, [r.visit_id || 0, r.visitor_id || null, r.created_at])).rows[0];
+    out.device = { ...pick(out.device, ['screen', 'viewport', 'touch']), ...VC.refine(VC.device(ua ? ua.ua : ''), out.device) };
   }
   if (!out.visit && out.session.referrer_host !== undefined) out.channel = channelOf({ referrer_host: out.session.referrer_host }, null);
   else if (out.visit) out.channel = out.visit.channel;
@@ -436,4 +445,24 @@ async function pushZoho(ev) {
 }
 on('request.received', 'zoho', pushZoho);
 
-module.exports = { STATUSES, OPEN, list, stats, get, update, addNote, markSeen, attention, recentEmailEvents, EV_AR, sendEmail, inbound, verifySvix, getZoho, saveZoho, pushZoho, present, answers, ZOHO_DEFAULT };
+/** Customer profile (owner 6.53): every request of a lead with its full request-page data, the
+ * conversation across all of them, and the visitor's recent visits. */
+async function forLead(actor, leadRef) {
+  requirePerm(actor, 'leads.read');
+  const l = (await query(`SELECT id FROM hub_leads WHERE id::text=$1 OR ref_code=upper($1)`, [String(leadRef)])).rows[0];
+  if (!l) fail(404, 'lead not found', 'not_found');
+  const ids = (await query(`SELECT id FROM form_submissions WHERE lead_id=$1 ORDER BY created_at DESC LIMIT 20`, [l.id])).rows;
+  const requests = [];
+  for (const x of ids) requests.push(await get(actor, String(x.id)));
+  const messages = requests.flatMap(r => r.messages.map(m => ({ ...m, request: { id: r.id, ref_code: r.ref_code } })))
+    .sort((a, b) => (new Date(b.at) - new Date(a.at)) || (b.id - a.id));
+  const vids = (await query(`SELECT DISTINCT visitor_id FROM form_submissions WHERE lead_id=$1 AND visitor_id IS NOT NULL`, [l.id])).rows.map(v => v.visitor_id);
+  const visits = vids.length ? (await query(`SELECT v.*, t.name AS link_name, (SELECT count(*)::int FROM tracking_events e WHERE e.visit_id=v.id AND e.type='page_view') AS views
+      FROM visits v LEFT JOIN tracking_links t ON t.id=v.link_id WHERE v.visitor_id = ANY($1::uuid[]) AND NOT v.is_bot ORDER BY v.started_at DESC LIMIT 15`, [vids])).rows
+    .map(v => ({ id: Number(v.id), started_at: v.started_at, last_activity_at: v.last_activity_at, landing_path: v.landing_path, views: v.views,
+      secs: Math.max(0, Math.round((new Date(v.last_activity_at) - new Date(v.started_at)) / 1000)),
+      channel: channelOf(v, v.link_name), device: VC.device(v.ua) })) : [];
+  return { requests, messages, visits };
+}
+
+module.exports = { forLead, STATUSES, OPEN, list, stats, get, update, addNote, markSeen, attention, recentEmailEvents, EV_AR, sendEmail, inbound, verifySvix, getZoho, saveZoho, pushZoho, present, answers, ZOHO_DEFAULT };

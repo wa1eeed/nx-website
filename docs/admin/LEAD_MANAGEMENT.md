@@ -47,6 +47,12 @@ dropped). Code: `backend/src/modules/requests/`.
   /api/hub/requests/:ref` (id or reference), `POST .../notes`, `POST .../email`.
   MCP: `list_requests`, `get_request`, `update_request`, `add_request_note` (no email tool).
 - **Panel:** `/admin → الطلبات` (`#/requests`) and the request page `#/requests/:id`.
+- **Customer profile (owner 6.53):** `GET /leads/:ref/profile` returns every request of the lead
+  (the same data as the request page, newest first, max 20), all request messages in one
+  conversation and the visitor's last 15 non-bot visits with channel and device. Needs `leads.read`.
+- **Device type (owner 6.53):** taken from the form post's User-Agent, then the browser's copy in
+  `_ctx.ua`, refined by touch and screen (iPadOS reports a Mac UA). Older requests fall back to the
+  tracked visit's UA.
 - **Email events (owner 6.52):** the same webhook receives every Resend `email.*` event. Events are
   stored once per Svix id in `email_events`; for emails sent from a request they update
   `request_messages.delivery` (sent, delivered, opened + count, clicks, bounced, complained, delayed,
