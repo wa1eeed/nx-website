@@ -8,10 +8,14 @@ COPY nginx.conf /etc/nginx/conf.d/nx.conf
 # Hub proxy secret: the image's entrypoint renders templates with envsubst at
 # start. The default keeps nginx valid when the variable is not set (the Hub
 # then simply ignores the header).
+# R2_PUBLIC_ORIGIN is the public r2.dev host of the media bucket (nx-media)
+# that media.nx.sa is served from (deploy/nginx/media.conf.template).
 ENV NGINX_ENVSUBST_OUTPUT_DIR=/etc/nginx/snippets \
-    HUB_PROXY_SECRET=not-set
+    HUB_PROXY_SECRET=not-set \
+    R2_PUBLIC_ORIGIN=pub-c9deab024d154a8e802f9651f954ec00.r2.dev
 RUN mkdir -p /etc/nginx/snippets
 COPY deploy/nginx/hub-proxy.conf.template /etc/nginx/templates/hub-proxy.conf.template
+COPY deploy/nginx/media.conf.template /etc/nginx/templates/media.conf.template
 
 # Copy the static site into nginx's web root
 COPY . /usr/share/nginx/html

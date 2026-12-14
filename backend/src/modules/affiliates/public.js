@@ -28,7 +28,7 @@ const ASSETS = path.join(__dirname, 'assets');
 const langOf = (req) => (req.query.lang === 'en' ? 'en' : 'ar');
 const htmlHeaders = { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' };
 const appHeaders = { ...htmlHeaders, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'X-Frame-Options': 'DENY',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" };
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; media-src 'self' https://media.nx.sa; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" };
 
 router.get('/affiliate', (req, res) => res.redirect(301, '/affiliate/'));
 router.get('/affiliate/en', (req, res) => res.redirect(301, '/affiliate/en/'));

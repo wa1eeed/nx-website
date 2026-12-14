@@ -33,6 +33,7 @@ exactly as it does for the blog at `blog.nx.sa`.
    - `HUB_PROXY_SECRET`: 64 hex characters; the **same value** goes on the site resource (step 2)
    - `RESEND_API_KEY` (optional): transactional email. Preferred: enter it in /admin → الإعدادات →
      البريد الإلكتروني (sealed in the database, with a test send); the env var is only a fallback.
+   - R2 keys for media upload (admin and MCP): see "Media on R2" below.
    - R2 keys for direct media upload: enter them in /admin → الإعدادات → التخزين والوسائط
      (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` are an env fallback).
    - `ADMIN_PASSWORD` must be at least 10 characters.
@@ -102,3 +103,32 @@ unaffected. The Hub database is kept.
 - The site's nginx now also proxies `/pay` (Tap return page). Redeploy the **site** resource after the merge.
 - Tap and Claude API keys are entered in /admin → الإعدادات, not as env vars. Optional env: `SETTINGS_ENCRYPTION_KEY` (otherwise derived from `SESSION_SECRET`; changing either makes stored keys unreadable, so re-enter them).
 - Migrations 010 (gateway_charges) and 011 (ai_jobs) run automatically on Hub start.
+
+## Media on R2 (media.nx.sa)
+
+The Hub and the blog share one public R2 bucket, `nx-media`: blog files under `blog/`, Hub files
+under `hub/`. Its public address is `https://media.nx.sa`. Because nx.sa's DNS is not hosted on
+Cloudflare, R2 cannot serve that name itself; the site nginx serves it from the bucket's public
+r2.dev address (`deploy/nginx/media.conf.template`). `media.nx.sa` already resolves to the same
+server as nx.sa.
+
+1. **Site resource (nx.sa) in Coolify:** add `https://media.nx.sa` to its domains (next to
+   `https://nx.sa`) so Traefik issues the certificate. `R2_PUBLIC_ORIGIN` defaults to the
+   bucket's r2.dev host in the Dockerfile; set it only if the bucket's public URL changes.
+   Redeploy.
+2. **Hub resource (api.nx.sa):** R2 keys, either in /admin → الإعدادات → التخزين والوسائط or as
+   env vars with the blog's names and values: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+   `R2_SECRET_ACCESS_KEY`, `R2_BUCKET=nx-media`, `R2_PUBLIC_URL=https://media.nx.sa`, plus
+   `R2_OLD_PUBLIC_URLS=https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev`. Do not copy the
+   blog's `R2_PREFIX` (the Hub keeps its own `hub/` folder). Redeploy.
+3. **Blog resource (blog.nx.sa):** once `https://media.nx.sa/blog/...` opens in a browser, set
+   `R2_PUBLIC_URL=https://media.nx.sa` and
+   `R2_OLD_PUBLIC_URLS=https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev`; the blog rewrites old
+   links when it builds. Redeploy.
+4. Check: `curl -I https://media.nx.sa/blog/<any file>` answers 200 with `X-Cache`, and
+   /admin → الإعدادات → التخزين والوسائط → اختبار the connection.
+
+Static site files in `assets/` (including the large videos and the delivery PDF) are still served
+from the site image. Moving them to R2 changes the URLs of live pages, so it is a separate step
+after media.nx.sa is verified live (`import_media_from_url` with the `/assets/...` path, then point
+the pages at the new URL). New media is not added to the repository.

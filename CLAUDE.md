@@ -33,6 +33,10 @@ Companion documents (index: [`docs/admin/README.md`](docs/admin/README.md)):
 - Never invent prices, commission rates, testimonials, statistics, clients or claims.
 - Money: `NUMERIC` in SQL, integer halalas in JS. Never floating point.
 - Keep the static site and the blog working; mirror site changes in `/ar/` and `/en/`.
+- Images, video and files for the Hub (landing pages, site pages, campaigns) go to Cloudflare R2
+  (`https://media.nx.sa/hub/...`, bucket `nx-media`, shared with the blog) through the Hub MCP
+  (`upload_media_base64`, `import_media_from_url`, `get_media_upload_url`) or /admin, never into
+  the repository (owner 6.46). See `docs/admin/DEPLOY_HUB.md` → "Media on R2".
 
 ## Documentation rule (owner instruction, 2026-12-12)
 

@@ -16,13 +16,19 @@ function dim(v) {
   return n;
 }
 
-async function register(actor, x = {}, source = actor.channel || 'api') {
+async function register(actor, x = {}, source = actor.channel || 'api', opts = {}) {
   requirePerm(actor, 'media.write');
+  const S = require('./storage');
+  // Links on an old public address of the bucket (its r2.dev URL) are kept on media.nx.sa.
+  if (x.url) x = { ...x, url: S.canonicalUrl(x.url, (await S.effective()).publicUrl) };
   if (!x.url || !FORMATS.media(String(x.url))) throw new HttpError(400, 'url must be on media.nx.sa (or a site /assets/ path)', 'bad_request');
   if (!KINDS.includes(x.kind)) throw new HttpError(400, `kind must be one of ${KINDS.join(', ')}`, 'bad_request');
   if (x.kind === 'image' && !x.alt_ar && !x.alt_en) throw new HttpError(400, 'images need alt text', 'bad_request');
   const w = dim(x.width), h = dim(x.height);
-  return tx(async (db) => {
+  // A file on our bucket must exist (e.g. after a get_media_upload_url PUT); size is recorded.
+  const bytes = opts.stored ? undefined : await S.objectBytes(x.url);
+  if (bytes === null) throw new HttpError(400, 'that file is not on R2: upload it first (get_media_upload_url, upload_media_base64 or import_media_from_url)', 'bad_request');
+  const row = await tx(async (db) => {
     const pageId = x.page ? (await L.pageRow(db, x.page)).id : null;
     const { rows } = await db.query(`INSERT INTO media_assets(url, kind, alt_ar, alt_en, width, height, page_id, source, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
       ON CONFLICT (url) DO UPDATE SET alt_ar=COALESCE($3, media_assets.alt_ar), alt_en=COALESCE($4, media_assets.alt_en), width=COALESCE($5, media_assets.width), height=COALESCE($6, media_assets.height), page_id=COALESCE($7, media_assets.page_id) RETURNING *`,
@@ -30,6 +36,8 @@ async function register(actor, x = {}, source = actor.channel || 'api') {
     await audit(db, actor, 'media.register', { entityType: 'media_asset', entityId: rows[0].id, after: { url: x.url } });
     return rows[0];
   });
+  if (bytes) { await query('UPDATE media_assets SET bytes=$2 WHERE id=$1', [row.id, bytes]); row.bytes = bytes; }
+  return row;
 }
 
 async function list(actor, x = {}) {
