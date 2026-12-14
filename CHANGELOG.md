@@ -11,6 +11,29 @@ are named here.
 
 ## [Unreleased]
 
+### Fixed
+- **Media storage on R2 (owner 6.46).** `https://media.nx.sa` did not work: nx.sa's DNS is not on
+  Cloudflare, so R2 cannot attach it as a custom domain, and the name pointed at our own server,
+  which answered with an untrusted certificate. Every Hub link on media.nx.sa (for example the
+  ZATCA landing share images) was broken, and the blog had stayed on the bucket's `r2.dev`
+  address. The site nginx now serves `media.nx.sa` from the bucket (`nx-media`) through
+  `deploy/nginx/media.conf.template` (read-only GET/HEAD, local cache, immutable caching,
+  `script-src 'none'` on direct opens); the r2.dev host is `R2_PUBLIC_ORIGIN` on the site
+  resource. Owner steps in `docs/admin/DEPLOY_HUB.md` → "Media on R2".
+
+### Added
+- MCP tools that store files on R2 themselves, in the Hub's own folder (`hub/`), and register them
+  in the media library: `get_media_info`, `upload_media_base64` (up to 4 MB),
+  `import_media_from_url` (public https file or a site `/assets/` path, up to 25 MB, SSRF checks
+  on the name and every resolved address, no redirects) and `get_media_upload_url` (one-time
+  signed PUT link, 15 minutes, up to 100 MB; SVG only through the screened base64 path).
+  AI clients no longer need the blog connector to put campaign media on R2.
+- `upload_campaign_media` checks that a file on our bucket really exists (HEAD) and records its
+  size; links on the bucket's old address (`R2_OLD_PUBLIC_URLS`, the r2.dev URL) are stored on
+  `https://media.nx.sa`.
+- `media-src https://media.nx.sa` in the `/admin` and `/affiliate` Content Security Policies, so
+  videos from the bucket play.
+
 ### Changed
 
 - NX Market Builder page v4 (`/ar|en/solutions/commerce/market-builder/`): its own storefront-builder design (`solution-market-builder.css`, body `p-sol hv2 mb`): a browser storefront that changes template while a setup checklist fills in, a ready versus custom comparison with Marketplace Engine, a four-area setup configurator, the story as stacking blocks, an example split bar and capabilities tiles. All nine commerce solution pages now have their own designs. NX brand colours (6.44), plain headings (6.45).

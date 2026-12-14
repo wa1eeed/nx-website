@@ -1,0 +1,64 @@
+# Rendered by the nginx image at container start (envsubst) into
+# /etc/nginx/snippets/media.conf and included by nginx.conf at http level.
+#
+# https://media.nx.sa: the public address of the Cloudflare R2 bucket nx-media,
+# shared by the blog (blog/...) and the NX Business Hub (hub/...).
+# nx.sa's DNS is not on Cloudflare, so R2 cannot attach media.nx.sa as a custom
+# domain. Instead media.nx.sa points at this server (same IP as nx.sa) and this
+# block serves it from the bucket's public R2 URL with a local cache. Files are
+# never stored on this server's disk beyond that cache.
+#
+# R2_PUBLIC_ORIGIN (site resource env): the bucket's public development host,
+# e.g. pub-xxxx.r2.dev (no https://). Coolify: add https://media.nx.sa to the
+# site resource's domains so Traefik issues its certificate.
+
+proxy_cache_path /var/cache/nginx/media levels=1:2 keys_zone=nx_media:20m max_size=4g inactive=60d use_temp_path=off;
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name media.nx.sa;
+
+    resolver 1.1.1.1 8.8.8.8 valid=300s ipv6=off;
+    resolver_timeout 5s;
+
+    # No directory listing or bucket root.
+    location = / { return 404; }
+
+    location / {
+        limit_except GET HEAD { deny all; }
+
+        set $nx_r2 https://${R2_PUBLIC_ORIGIN};
+        proxy_pass $nx_r2;
+        proxy_set_header Host ${R2_PUBLIC_ORIGIN};
+        proxy_ssl_server_name on;
+        proxy_ssl_name ${R2_PUBLIC_ORIGIN};
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+        proxy_hide_header Set-Cookie;
+        proxy_ignore_headers Set-Cookie;
+
+        # Object names are unique (random suffix), so a stored file never changes.
+        proxy_cache nx_media;
+        proxy_cache_key $uri;
+        proxy_cache_valid 200 60d;
+        proxy_cache_valid 404 1m;
+        proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+        proxy_cache_lock on;
+        proxy_cache_background_update on;
+        proxy_force_ranges on;
+        proxy_max_temp_file_size 200m;
+
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header X-Cache $upstream_cache_status always;
+        add_header Access-Control-Allow-Origin "*" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "no-referrer" always;
+        # A file opened directly (e.g. an SVG) can never run script.
+        add_header Content-Security-Policy "script-src 'none'; base-uri 'none'; form-action 'none'" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+    }
+}

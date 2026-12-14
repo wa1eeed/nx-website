@@ -1,8 +1,15 @@
 'use strict';
-/* Direct uploads from /admin to Cloudflare R2 (media.nx.sa), the same bucket the blog uses.
+/* Hub file storage on Cloudflare R2: the same public bucket (nx-media) and address
+ * (https://media.nx.sa) the blog uses, Hub files under their own folder (default `hub/`).
+ * Nothing is stored on the Hub server or in the repository.
  * Credentials are managed in /admin → الإعدادات → التخزين (settings key `storage`, secret
- * sealed at rest); R2_* environment variables, as used by the blog, are the fallback. */
+ * sealed at rest); R2_* environment variables, as used by the blog, are the fallback.
+ * Entry points: admin upload (bytes), MCP upload_media_base64, import_media_from_url and
+ * get_media_upload_url (one-time signed PUT link for large files). Every stored file is
+ * registered in the media library (media_assets). */
 const crypto = require('crypto');
+const net = require('net');
+const dns = require('dns').promises;
 const { AwsClient } = require('aws4fetch');
 const { query, tx } = require('../../db/pool');
 const { requirePerm } = require('../../core/actor');
@@ -16,7 +23,19 @@ const fail = (m, s = 400) => { throw new HttpError(s, m, s === 400 ? 'bad_reques
 const raw = async (db = { query }) => (await getSetting(db, 'storage')) || {};
 const TYPES = { 'image/jpeg': ['jpg', 'image'], 'image/png': ['png', 'image'], 'image/webp': ['webp', 'image'], 'image/avif': ['avif', 'image'], 'image/svg+xml': ['svg', 'image'],
   'image/gif': ['gif', 'image'], 'video/mp4': ['mp4', 'video'], 'video/webm': ['webm', 'video'], 'application/pdf': ['pdf', 'document'] };
-const MAX_BYTES = 25 * 1024 * 1024;
+const MAX_BYTES = 25 * 1024 * 1024;        // admin upload and import_media_from_url
+const MAX_BASE64 = 4 * 1024 * 1024;        // upload_media_base64 (MCP messages stay small)
+const MAX_SIGNED = 100 * 1024 * 1024;      // get_media_upload_url (video, PDF)
+const EXT = Object.fromEntries(Object.entries(TYPES).map(([t, [e]]) => [e, t])); EXT.jpeg = 'image/jpeg';
+/** Earlier public addresses of the bucket (e.g. its r2.dev URL). Links on them are stored
+ * on the canonical address instead, so pages never depend on the development URL. */
+const oldPublicUrls = () => String(process.env.R2_OLD_PUBLIC_URLS || '').split(',').map(u => u.trim().replace(/\/$/, '')).filter(u => /^https:\/\//.test(u));
+/** Map a link on an old public address of the bucket to the canonical one (media.nx.sa). */
+function canonicalUrl(url, publicUrl = 'https://media.nx.sa') {
+  const v = String(url || '').trim();
+  for (const old of oldPublicUrls()) if (v.startsWith(old + '/')) return publicUrl + v.slice(old.length);
+  return v;
+}
 
 async function effective() {
   const s = await raw(); const env = process.env;
@@ -26,6 +45,31 @@ async function effective() {
     prefix: (s.prefix || 'hub').replace(/^\/|\/$/g, ''), endpoint: (env.R2_ENDPOINT || '').replace(/\/$/, ''), source: s.access_key_id ? 'settings' : (env.R2_ACCESS_KEY_ID ? 'env' : null) };
 }
 const ready = (c) => !!(c.accessKeyId && c.secretAccessKey && (c.accountId || c.endpoint));
+const client = (c) => new AwsClient({ accessKeyId: c.accessKeyId, secretAccessKey: c.secretAccessKey, service: 's3', region: 'auto' });
+const objectUrl = (c, key) => `${c.endpoint || `https://${c.accountId}.r2.cloudflarestorage.com`}/${c.bucket}/${key}`;
+async function configured() {
+  const c = await effective(); if (!ready(c)) fail('storage is not configured: add the R2 keys in /admin → الإعدادات → التخزين والوسائط (or R2_* on the Hub)', 503);
+  return c;
+}
+/** Resolve and check a content type from the declared type or the file name. */
+function typeOf(type, filename) {
+  let t = String(type || '').toLowerCase().split(';')[0].trim();
+  if (!TYPES[t]) { const ext = (/\.([a-z0-9]+)$/i.exec(String(filename || '')) || [])[1]; t = EXT[String(ext || '').toLowerCase()] || t; }
+  if (!TYPES[t]) fail('unsupported file type (JPG, PNG, WebP, AVIF, SVG, GIF, MP4, WebM, PDF)');
+  return t;
+}
+const folderOf = (f) => { const v = String(f || '').trim().replace(/^\/|\/$/g, '').toLowerCase(); if (v && !/^[a-z0-9][a-z0-9_-]{0,39}(\/[a-z0-9][a-z0-9_-]{0,39}){0,2}$/.test(v)) fail('invalid folder'); return v; };
+function makeKey(c, filename, type, folder) {
+  const d = new Date(); const f = folderOf(folder);
+  return `${c.prefix}/${f ? f + '/' : ''}${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${slugName(filename)}-${crypto.randomBytes(4).toString('hex')}.${TYPES[type][0]}`;
+}
+/** Status for /admin and MCP: where files go, never a secret. */
+async function status(actor) {
+  requirePerm(actor, 'media.write');
+  const c = await effective();
+  return { ready: ready(c), source: c.source, bucket: c.bucket, public_url: c.publicUrl, folder: c.prefix, old_public_urls: oldPublicUrls(),
+    limits: { upload_bytes: MAX_BYTES, base64_bytes: MAX_BASE64, signed_upload_bytes: MAX_SIGNED }, types: Object.keys(TYPES) };
+}
 async function get(actor) {
   requirePerm(actor, 'settings.manage');
   const s = await raw(); const c = await effective();
@@ -55,29 +99,97 @@ function unsafeSvg(buf) {
 }
 const slugName = (n) => String(n || 'file').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'file';
 
-/** Upload bytes to R2 and register them in the media library. */
-async function upload(actor, buf, { type, filename, alt_ar, alt_en, width, height, page } = {}) {
-  requirePerm(actor, 'media.write');
-  const t = TYPES[String(type || '').toLowerCase()]; if (!t) fail('unsupported file type (JPG, PNG, WebP, AVIF, SVG, GIF, MP4, WebM, PDF)');
-  if (!buf || !buf.length) fail('empty file'); if (buf.length > MAX_BYTES) fail('file is larger than 25 MB');
-  if (t[1] === 'image' && !alt_ar && !alt_en) fail('images need alt text');
-  if (t[0] === 'svg' && unsafeSvg(buf)) fail('this SVG contains scripts, event handlers or external references; export a plain SVG');
-  const c = await effective(); if (!ready(c)) fail('storage is not configured: add the R2 keys in /admin → الإعدادات → التخزين والوسائط', 503);
-  const d = new Date(); const key = `${c.prefix}/${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${slugName(filename)}-${crypto.randomBytes(4).toString('hex')}.${t[0]}`;
-  const aws = new AwsClient({ accessKeyId: c.accessKeyId, secretAccessKey: c.secretAccessKey, service: 's3', region: 'auto' });
-  const base = c.endpoint || `https://${c.accountId}.r2.cloudflarestorage.com`;
-  const r = await aws.fetch(`${base}/${c.bucket}/${key}`, { method: 'PUT', body: buf, headers: { 'content-type': type, 'cache-control': 'public, max-age=31536000, immutable' } });
+/** Check bytes before they are stored. */
+function screen(buf, t, x, max = MAX_BYTES) {
+  if (!buf || !buf.length) fail('empty file'); if (buf.length > max) fail(`file is larger than ${Math.round(max / 1048576)} MB`);
+  if (TYPES[t][1] === 'image' && !x.alt_ar && !x.alt_en) fail('images need alt text');
+  if (TYPES[t][0] === 'svg' && unsafeSvg(buf)) fail('this SVG contains scripts, event handlers or external references; export a plain SVG');
+}
+async function putBytes(c, key, buf, type) {
+  const r = await client(c).fetch(objectUrl(c, key), { method: 'PUT', body: buf, headers: { 'content-type': type, 'cache-control': 'public, max-age=31536000, immutable' } });
   if (!r.ok) { const body = await r.text().catch(() => ''); fail(`R2 rejected the upload (HTTP ${r.status}) ${body.slice(0, 160)}`, 502); }
-  const row = await M.register(actor, { url: `${c.publicUrl}/${key}`, kind: t[1], alt_ar, alt_en, width, height, page }, 'upload');
+}
+async function store(actor, buf, t, x, source, max) {
+  screen(buf, t, x, max);
+  const c = await configured();
+  const key = makeKey(c, x.filename, t, x.folder);
+  await putBytes(c, key, buf, t);
+  const row = await M.register(actor, { url: `${c.publicUrl}/${key}`, kind: TYPES[t][1], alt_ar: x.alt_ar, alt_en: x.alt_en, width: x.width, height: x.height, page: x.page }, source, { stored: true });
   await query('UPDATE media_assets SET bytes=$2 WHERE id=$1', [row.id, buf.length]);
   return { ...row, bytes: buf.length };
 }
+
+/** Upload bytes to R2 and register them in the media library (admin panel). */
+async function upload(actor, buf, x = {}) {
+  requirePerm(actor, 'media.write');
+  const t = TYPES[String(x.type || '').toLowerCase()] ? String(x.type).toLowerCase() : fail('unsupported file type (JPG, PNG, WebP, AVIF, SVG, GIF, MP4, WebM, PDF)');
+  return store(actor, buf, t, x, 'upload');
+}
+
+/** MCP: small files sent inline as base64. */
+async function uploadBase64(actor, x = {}) {
+  requirePerm(actor, 'media.write');
+  const m = /^data:([a-z0-9.+/-]+);base64,/i.exec(String(x.data || ''));
+  const t = typeOf(x.content_type || (m && m[1]), x.filename);
+  const clean = String(x.data || '').replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
+  if (!clean || !/^[A-Za-z0-9+/]+={0,2}$/.test(clean)) fail('data must be base64');
+  if (clean.length > Math.ceil(MAX_BASE64 * 4 / 3) + 4) fail('base64 uploads are limited to 4 MB: use get_media_upload_url for larger files');
+  return store(actor, Buffer.from(clean, 'base64'), t, x, actor.channel || 'mcp', MAX_BASE64);
+}
+
+/** Hosts the Hub never fetches from (SSRF): loopback, private, link-local, internal names. */
+function blockedHost(hostname) {
+  const h = String(hostname || '').replace(/^\[|\]$/g, '').toLowerCase();
+  if (!h || h === 'localhost' || /\.(localhost|local|internal|lan|home|corp)$/.test(h) || !h.includes('.') && !net.isIP(h)) return true;
+  if (net.isIPv4(h)) return /^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(h);
+  if (net.isIPv6(h)) return h === '::1' || h === '::' || /^(fc|fd|fe8|fe9|fea|feb|::ffff:)/.test(h);
+  return false;
+}
+/** MCP: copy a public file (https) into R2, e.g. a site /assets file or the blog's r2.dev link. */
+async function importFromUrl(actor, x = {}) {
+  requirePerm(actor, 'media.write');
+  let u; try { u = new URL(String(x.url || '').startsWith('/') ? siteUrl() + x.url : String(x.url || '')); } catch (_) { fail('url must be an https URL or a site path'); }
+  if (u.protocol !== 'https:' || u.username || u.password || (u.port && u.port !== '443') || blockedHost(u.hostname)) fail('only public https URLs can be imported');
+  const addrs = await dns.lookup(u.hostname.replace(/^\[|\]$/g, ''), { all: true }).catch(() => fail('could not resolve the host'));
+  if (!addrs.length || addrs.some(a => blockedHost(a.address))) fail('only public https URLs can be imported');
+  const r = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(60000), headers: { 'user-agent': 'NX-Hub/1.0 (media import)' } }).catch((e) => fail(`could not download the file (${e.message})`, 502));
+  if (!r.ok) fail(`could not download the file (HTTP ${r.status})`, 502);
+  if (Number(r.headers.get('content-length') || 0) > MAX_BYTES) fail('file is larger than 25 MB: use get_media_upload_url');
+  const t = typeOf(x.content_type || r.headers.get('content-type'), x.filename || u.pathname);
+  const buf = Buffer.from(await r.arrayBuffer());
+  return store(actor, buf, t, { ...x, filename: x.filename || decodeURIComponent(u.pathname.split('/').pop() || 'file') }, actor.channel || 'mcp');
+}
+const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
+
+/** MCP: a one-time signed PUT link (15 min) for large files; the URL is registered after the
+ * upload with upload_campaign_media, which checks that the object exists on R2. */
+async function signedUpload(actor, x = {}) {
+  requirePerm(actor, 'media.write');
+  const t = typeOf(x.content_type, x.filename);
+  if (x.bytes != null && (!Number.isInteger(Number(x.bytes)) || Number(x.bytes) <= 0 || Number(x.bytes) > MAX_SIGNED)) fail('bytes must be the file size, up to 100 MB');
+  if (t === 'image/svg+xml') fail('upload SVG files with upload_media_base64 so they can be screened');
+  const c = await configured();
+  const key = makeKey(c, x.filename, t, x.folder);
+  const signed = await client(c).sign(new Request(`${objectUrl(c, key)}?X-Amz-Expires=900`, { method: 'PUT', headers: { 'content-type': t } }), { aws: { signQuery: true } });
+  await audit({ query }, actor, 'media.upload_url', { entityType: 'media_asset', entityId: key, after: { key, type: t } });
+  return { upload_url: signed.url, method: 'PUT', content_type: t, expires_in_seconds: 900, public_url: `${c.publicUrl}/${key}`, kind: TYPES[t][1],
+    curl: `curl --fail-with-body -X PUT -H "Content-Type: ${t}" --data-binary @<file> "${signed.url}"`,
+    next: 'After the PUT succeeds, call upload_campaign_media with url=public_url, kind and alt text to add it to the media library.' };
+}
+
+/** Size of an object on our bucket (HEAD over the S3 API), or null when it is missing. */
+async function objectBytes(url) {
+  const c = await effective(); if (!ready(c) || !String(url).startsWith(c.publicUrl + '/')) return undefined;
+  const key = String(url).slice(c.publicUrl.length + 1);
+  const r = await client(c).fetch(objectUrl(c, key), { method: 'HEAD' }).catch(() => null);
+  if (!r) return undefined; if (r.status === 404) return null; if (!r.ok) return undefined;
+  return Number(r.headers.get('content-length') || 0) || undefined;
+}
+
 async function test(actor) {
   requirePerm(actor, 'settings.manage');
   const c = await effective(); if (!ready(c)) fail('storage is not configured');
-  const aws = new AwsClient({ accessKeyId: c.accessKeyId, secretAccessKey: c.secretAccessKey, service: 's3', region: 'auto' });
-  const base = c.endpoint || `https://${c.accountId}.r2.cloudflarestorage.com`;
-  const r = await aws.fetch(`${base}/${c.bucket}?list-type=2&max-keys=1`, { method: 'GET' });
+  const r = await client(c).fetch(`${c.endpoint || `https://${c.accountId}.r2.cloudflarestorage.com`}/${c.bucket}?list-type=2&max-keys=1`, { method: 'GET' });
   return { ok: r.ok, status: r.status };
 }
-module.exports = { get, save, upload, test, unsafeSvg, TYPES, MAX_BYTES };
+module.exports = { get, save, status, upload, uploadBase64, importFromUrl, signedUpload, objectBytes, test, unsafeSvg, canonicalUrl, oldPublicUrls, blockedHost, effective, TYPES, MAX_BYTES, MAX_BASE64, MAX_SIGNED };
