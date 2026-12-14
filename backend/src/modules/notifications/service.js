@@ -15,7 +15,7 @@ const { HttpError } = require('../../lib/http');
 const mailer = require('../../services/mailer');
 
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
-const EVENT_TYPES = ['request.received', 'request.reply', 'lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created'];
+const EVENT_TYPES = ['request.received', 'request.reply', 'request.email_problem', 'lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created'];
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -60,6 +60,19 @@ async function describe(ev) {
       link: `/admin/#/requests/${q.id}`, assigned: q.assigned_to || null, extraEmails: [], customer: c, quote: m.body || '(رسالة بدون نص)', quoteTitle: 'رد العميل',
       sections: [{ title: 'الطلب', rows: [['رقم الطلب', q.ref_code], ['نوع الطلب', q.type], ['الموضوع', m.subject], ['من', m.from], ['المسؤول', q.assigned_email]] }],
       badge: `رد جديد · ${q.ref_code}`, cta: 'فتح الطلب والرد', subject: `رد من ${c.name || m.from || 'العميل'} على ${q.ref_code}` };
+  }
+  if (ev.type === 'request.email_problem') {
+    const R = require('../requests/service');
+    const q = await R.get(require('../../core/actor').systemActor('notifications'), p.submission_id).catch(() => null);
+    if (!q) return null;
+    const m = q.messages.find(x => x.id === p.message_id) || {};
+    const what = R.EV_AR[p.type] || p.type; const c = q.customer;
+    const why = (m.delivery && ((m.delivery.bounced && m.delivery.bounced.message) || (m.delivery.failed && m.delivery.failed.reason))) || m.error || null;
+    return { title: `رسالتنا لم تصل إلى ${c.name || c.email || 'العميل'} (${q.ref_code})`, mailTitle: what,
+      body: `رسالة الطلب ${q.ref_code} إلى ${c.email || ''}: ${what}. تواصل مع العميل بالجوال أو واتساب، أو تحقق من عنوانه.`,
+      link: `/admin/#/requests/${q.id}`, assigned: q.assigned_to || null, extraEmails: [], customer: c,
+      sections: [{ title: 'الرسالة', rows: [['رقم الطلب', q.ref_code], ['الموضوع', m.subject], ['إلى', m.to], ['ما حدث', what], ['السبب', why]] }],
+      badge: `تنبيه بريد · ${q.ref_code}`, cta: 'فتح الطلب', subject: `${what}: ${q.ref_code}` };
   }
   if (ev.type === 'lead.created') {
     const l = (await query(`SELECT l.ref_code, l.source, l.interest, l.assigned_to, p.slug, (SELECT f.settings FROM form_submissions s JOIN forms f ON f.id=s.form_id WHERE s.lead_id=l.id ORDER BY s.id LIMIT 1) AS form_settings

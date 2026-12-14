@@ -195,7 +195,7 @@ async function get(actor, ref) {
   return { ...present(r, true), visit,
     attribution: { first_touch: touch.first_touch || null, last_touch: touch.last_touch || null, entered_code: touch.entered_code || null, entered_code_result: touch.entered_code_result || null },
     events: events.map(e => ({ id: Number(e.id), at: e.at, actor: e.actor_label, kind: e.kind, body: e.body, data: e.data })),
-    messages: messages.map(m => ({ id: Number(m.id), direction: m.direction, from: m.from_addr, to: m.to_addr, subject: m.subject, body: m.body_text, status: m.status, error: m.error, by: m.sent_by, at: m.created_at })),
+    messages: messages.map(m => ({ id: Number(m.id), direction: m.direction, from: m.from_addr, to: m.to_addr, subject: m.subject, body: m.body_text, status: m.status, error: m.error, by: m.sent_by, at: m.created_at, delivery: m.delivery || {}, last_event: m.last_event || null })),
     other_requests: others.map(o => ({ id: Number(o.id), ref_code: o.ref_code, status: o.status, created_at: o.created_at, form_name: o.form_name })),
     can_email: !!(present(r).customer.email && mail.configured), statuses: STATUSES };
 }
@@ -292,6 +292,58 @@ async function sendEmail(actor, ref, x = {}) {
 
 // ---------- inbound replies (Resend Inbound → POST /api/hub/webhooks/resend) ----------
 /** Svix signature: v1,<base64 HMAC-SHA256(secret, "id.timestamp.body")>, secret "whsec_<base64>". */
+// ---------- delivery story of outgoing emails (owner 6.52): every Resend email.* event ----------
+const EV_AR = { 'email.sent': 'أُرسلت الرسالة', 'email.delivered': 'وصلت الرسالة إلى بريد العميل', 'email.opened': 'فتح العميل الرسالة', 'email.clicked': 'ضغط العميل رابطاً في الرسالة',
+  'email.bounced': 'ارتدّت الرسالة (لم تصل)', 'email.complained': 'العميل علّم الرسالة كبريد مزعج', 'email.delivery_delayed': 'تأخر تسليم الرسالة', 'email.failed': 'فشل إرسال الرسالة',
+  'email.suppressed': 'لم تُرسل: العنوان في قائمة الحظر لدى Resend', 'email.scheduled': 'جُدولت الرسالة' };
+const PROBLEM = new Set(['email.bounced', 'email.complained', 'email.failed', 'email.suppressed']);
+async function trackEvent(ev, svixId) {
+  const d = ev.data || {}; const type = String(ev.type).slice(0, 60);
+  const at = !isNaN(Date.parse(ev.created_at)) ? new Date(ev.created_at) : new Date();
+  const emailId = d.email_id ? String(d.email_id).slice(0, 120) : null;
+  // keep the event fields, never a message body
+  const keep = { click: d.click ? { link: clean(d.click.link, 500), at: d.click.timestamp || null, ua: clean(d.click.userAgent, 200) } : undefined,
+    bounce: d.bounce ? { type: clean(d.bounce.type, 40), sub_type: clean(d.bounce.subType, 60), message: clean(d.bounce.message, 500) } : undefined,
+    failed: d.failed ? { reason: clean(d.failed.reason, 300) } : undefined, tags: d.tags && typeof d.tags === 'object' ? d.tags : undefined };
+  return tx(async (db) => {
+    const m = emailId ? (await db.query(`SELECT id, submission_id, delivery FROM request_messages WHERE provider_id=$1 AND direction='out' FOR UPDATE`, [emailId])).rows[0] : null;
+    const ins = await db.query(`INSERT INTO email_events(svix_id, type, email_id, recipient, subject, submission_id, message_id, data, occurred_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      ON CONFLICT (svix_id) DO NOTHING RETURNING id`, [svixId, type, emailId, clean(Array.isArray(d.to) ? d.to.join(', ') : d.to, 300), clean(d.subject, 300), m ? m.submission_id : null, m ? m.id : null, keep, at]);
+    if (!ins.rows[0]) return { status: 200, outcome: 'duplicate' };
+    if (!m) return { status: 200, outcome: 'logged' };
+    const dl = { ...(m.delivery || {}) }; const iso = at.toISOString(); let first = false;
+    const once = (k) => { if (!dl[k]) { dl[k] = iso; first = true; } };
+    if (type === 'email.sent') once('sent_at');
+    else if (type === 'email.delivered') once('delivered_at');
+    else if (type === 'email.opened') { dl.opens = (dl.opens || 0) + 1; once('opened_at'); }
+    else if (type === 'email.clicked') { const link = keep.click && keep.click.link; dl.clicks = Array.isArray(dl.clicks) ? dl.clicks : [];
+      if (!dl.clicks.some(c => c.link === link)) { dl.clicks.push({ link, at: iso }); first = true; } if (!dl.clicked_at) dl.clicked_at = iso; dl.clicks = dl.clicks.slice(-20); }
+    else if (type === 'email.bounced') { dl.bounced = { ...(keep.bounce || {}), at: iso }; first = true; }
+    else if (type === 'email.complained') once('complained_at');
+    else if (type === 'email.delivery_delayed') once('delayed_at');
+    else if (type === 'email.failed') { dl.failed = { ...(keep.failed || {}), at: iso }; first = true; }
+    else if (type === 'email.suppressed') once('suppressed_at');
+    else if (type === 'email.scheduled') once('scheduled_at');
+    const failedNow = ['email.bounced', 'email.failed', 'email.suppressed'].includes(type);
+    await db.query(`UPDATE request_messages SET delivery=$2, last_event=$3${failedNow ? ", status='failed', error=COALESCE($4, error)" : ''} WHERE id=$1`,
+      failedNow ? [m.id, dl, type, (keep.bounce && keep.bounce.message) || (keep.failed && keep.failed.reason) || EV_AR[type]] : [m.id, dl, type]);
+    if (first && EV_AR[type]) {
+      const extra = type === 'email.clicked' && keep.click ? keep.click.link : type === 'email.bounced' && keep.bounce ? keep.bounce.message : type === 'email.failed' && keep.failed ? keep.failed.reason : null;
+      await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body, data) VALUES ($1,'Resend','email_event',$2,$3)`, [m.submission_id, extra ? `${EV_AR[type]}: ${extra}` : EV_AR[type], { type, message_id: Number(m.id) }]);
+    }
+    if (first && PROBLEM.has(type)) await emit(db, 'request.email_problem', { aggregateType: 'request', aggregateId: m.submission_id, payload: { submission_id: Number(m.submission_id), message_id: Number(m.id), type }, idempotencyKey: `request.email_problem:${m.id}:${type}` });
+    return { status: 200, outcome: 'tracked' };
+  });
+}
+/** Recent Resend events for /admin → البريد (troubleshooting). */
+async function recentEmailEvents(actor, { limit = 30 } = {}) {
+  requirePerm(actor, 'settings.manage');
+  const n = Math.min(Math.max(parseInt(limit, 10) || 30, 1), 100);
+  const rows = (await query(`SELECT e.id, e.type, e.recipient, e.subject, e.occurred_at, e.received_at, e.data, s.ref_code, s.id AS submission_id
+    FROM email_events e LEFT JOIN form_submissions s ON s.id=e.submission_id ORDER BY e.id DESC LIMIT ${n}`)).rows;
+  return { items: rows.map(r => ({ id: Number(r.id), type: r.type, label: EV_AR[r.type] || (r.type === 'email.received' ? 'رد من عميل' : r.type), recipient: r.recipient, subject: r.subject,
+    at: r.occurred_at || r.received_at, request: r.submission_id ? { id: Number(r.submission_id), ref_code: r.ref_code } : null })) };
+}
 function verifySvix(secret, headers, raw) {
   const id = headers['svix-id']; const ts = headers['svix-timestamp']; const sig = headers['svix-signature'];
   if (!secret || !id || !ts || !sig) return false;
@@ -306,7 +358,9 @@ async function inbound(headers, raw) {
   const secret = m.inbound_secret ? open(m.inbound_secret) : process.env.RESEND_INBOUND_SECRET;
   if (!verifySvix(secret, headers, raw)) return { status: 401 };
   let ev; try { ev = JSON.parse(raw); } catch (_) { return { status: 400 }; }
-  if (!ev || ev.type !== 'email.received' || !ev.data || !ev.data.email_id) return { status: 200, outcome: 'ignored' };
+  if (!ev || typeof ev.type !== 'string' || !ev.data) return { status: 200, outcome: 'ignored' };
+  if (ev.type !== 'email.received') return trackEvent(ev, String(headers['svix-id'] || '').slice(0, 120) || null);
+  if (!ev.data.email_id) return { status: 200, outcome: 'ignored' };
   const d = ev.data;
   // body comes from the Received emails API (the webhook carries metadata only)
   let text = null;
@@ -315,6 +369,8 @@ async function inbound(headers, raw) {
   const refM = REF_RE.exec(subject) || REF_RE.exec(text || '');
   let sub = refM ? (await query(`SELECT id, status FROM form_submissions WHERE ref_code=$1`, [refM[0]])).rows[0] : null;
   if (!sub && from) sub = (await query(`SELECT id, status FROM form_submissions WHERE lower(data->>'email')=$1 AND status<>'spam' AND lead_id IS NOT NULL ORDER BY created_at DESC LIMIT 1`, [from])).rows[0];
+  await query(`INSERT INTO email_events(svix_id, type, email_id, recipient, subject, submission_id, occurred_at) VALUES ($1,'email.received',$2,$3,$4,$5,now()) ON CONFLICT (svix_id) DO NOTHING`,
+    [String(headers['svix-id'] || '').slice(0, 120) || null, String(d.email_id).slice(0, 120), from, subject, sub ? sub.id : null]).catch(() => {});
   if (!sub) return { status: 200, outcome: 'unmatched' };
   // strip the quoted history so the conversation shows the new text
   const body = clean(String(text || '').split(/\n(?:On .+wrote:|في .+ كتب:|-{2,}\s*Original Message|>)/)[0], 8000);
@@ -380,4 +436,4 @@ async function pushZoho(ev) {
 }
 on('request.received', 'zoho', pushZoho);
 
-module.exports = { STATUSES, OPEN, list, stats, get, update, addNote, markSeen, attention, sendEmail, inbound, verifySvix, getZoho, saveZoho, pushZoho, present, answers, ZOHO_DEFAULT };
+module.exports = { STATUSES, OPEN, list, stats, get, update, addNote, markSeen, attention, recentEmailEvents, EV_AR, sendEmail, inbound, verifySvix, getZoho, saveZoho, pushZoho, present, answers, ZOHO_DEFAULT };

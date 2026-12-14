@@ -47,6 +47,11 @@ dropped). Code: `backend/src/modules/requests/`.
   /api/hub/requests/:ref` (id or reference), `POST .../notes`, `POST .../email`.
   MCP: `list_requests`, `get_request`, `update_request`, `add_request_note` (no email tool).
 - **Panel:** `/admin → الطلبات` (`#/requests`) and the request page `#/requests/:id`.
+- **Email events (owner 6.52):** the same webhook receives every Resend `email.*` event. Events are
+  stored once per Svix id in `email_events`; for emails sent from a request they update
+  `request_messages.delivery` (sent, delivered, opened + count, clicks, bounced, complained, delayed,
+  failed, suppressed), add a timeline entry the first time, and a bounce/complaint/failure/suppression
+  raises `request.email_problem`. `GET /api/hub/email-events` lists the latest (settings → البريد).
 - **Unread replies (owner 6.51):** a customer reply sets `reply_unread_at` and emits `request.reply`;
   such requests sort first, can be filtered (`unread=1`) and are counted with new requests in
   `GET /api/hub/requests/attention` (sidebar badge). Opening the request (`POST .../seen`), emailing

@@ -56,7 +56,7 @@
   const SVGNS = 'http://www.w3.org/2000/svg';
   function icon(name, cls) {
     const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'icon ' + (cls || '')); s.setAttribute('aria-hidden', 'true');
-    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', `/admin/_a/vendor/icons.svg?v=6#${name}`); s.appendChild(u); return s;
+    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', `/admin/_a/vendor/icons.svg?v=8#${name}`); s.appendChild(u); return s;
   }
   // Saudi riyal: the official SAMA symbol (vendor sprite #riyal), never the letters "SAR".
   const sar = () => icon('riyal', 'sar');
@@ -1106,6 +1106,47 @@
     ['qr', 'رمز QR / مطبوعات', 'qr', 'offline'], ['event', 'فعالية / معرض', 'event', 'offline'], ['other', 'أخرى', '', ''],
   ];
   const slugify = (v) => String(v || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
+  // Secret field (owner 6.52), like the big platforms: a saved key shows as a filled, masked value;
+  // the eye reveals it after the user confirms their password (audited, never cached in the page),
+  // "تغيير" opens an empty field to type a new one (its own eye shows what you type). The wrapper's
+  // .value is '' unless a new value was typed, so forms keep "empty = unchanged".
+  function secretInput(meta, id, ph) {
+    const set = meta && meta.set;
+    const inp = h('input', { type: 'password', class: 'ltr', autocomplete: 'off', spellcheck: 'false', placeholder: ph || '' });
+    const shown = h('input', { type: 'text', class: 'ltr mono sec-shown', readonly: true, value: set ? `••••••••••••••••${meta.last4 || ''}` : '', 'aria-label': 'القيمة المحفوظة' });
+    const wrap = h('div', { class: 'sec-field' + (set ? ' is-set' : ' is-new') });
+    Object.defineProperty(wrap, 'value', { get: () => (wrap.classList.contains('is-new') ? inp.value.trim() : ''), configurable: true });
+    let timer = null;
+    const hide = () => { clearTimeout(timer); shown.value = `••••••••••••••••${meta.last4 || ''}`; eyeBtn.replaceChildren(icon('eye')); eyeBtn.title = 'إظهار'; shown.type = 'text'; wrap.classList.remove('revealed'); };
+    const eyeBtn = h('button', { type: 'button', class: 'btn sm sec-btn', title: 'إظهار', 'aria-label': 'إظهار المفتاح', onclick: async (e) => {
+      e.preventDefault();
+      if (wrap.classList.contains('revealed')) return hide();
+      const pw = await askPassword(); if (!pw) return;
+      const r = await act(() => api('POST', '/settings/secrets/reveal', { id, password: pw }));
+      if (!r) return;
+      shown.value = r.value; wrap.classList.add('revealed'); eyeBtn.replaceChildren(icon('eye-off')); eyeBtn.title = 'إخفاء';
+      timer = setTimeout(hide, 60000);
+    } }, icon('eye'));
+    const copyBtn = h('button', { type: 'button', class: 'btn sm sec-btn sec-copy', title: 'نسخ', onclick: async (e) => { e.preventDefault(); try { await navigator.clipboard.writeText(shown.value); toast('نُسخ'); } catch (_) { shown.select(); } } }, icon('copy'));
+    const typeEye = h('button', { type: 'button', class: 'btn sm sec-btn', title: 'إظهار ما تكتب', onclick: (e) => { e.preventDefault(); inp.type = inp.type === 'password' ? 'text' : 'password'; typeEye.replaceChildren(icon(inp.type === 'password' ? 'eye' : 'eye-off')); } }, icon('eye'));
+    const changeBtn = h('button', { type: 'button', class: 'btn sm', onclick: (e) => { e.preventDefault(); hide(); wrap.classList.remove('is-set'); wrap.classList.add('is-new'); inp.focus(); } }, icon('pencil'), 'تغيير');
+    const cancelBtn = h('button', { type: 'button', class: 'btn sm', onclick: (e) => { e.preventDefault(); inp.value = ''; wrap.classList.remove('is-new'); wrap.classList.add('is-set'); } }, 'إلغاء');
+    wrap.append(
+      set ? h('div', { class: 'sec-row sec-saved' }, h('span', { class: 'sec-badge' }, icon('lock'), ' محفوظ'), shown, eyeBtn, copyBtn, changeBtn) : null,
+      h('div', { class: 'sec-row sec-edit' }, inp, typeEye, set ? cancelBtn : null));
+    return wrap;
+  }
+  function askPassword() {
+    return new Promise((resolve) => {
+      const pw = h('input', { type: 'password', autocomplete: 'current-password', required: true });
+      let done = false;
+      const dlg = dialog('تأكيد كلمة المرور', [h('p', { class: 'small muted' }, 'لإظهار مفتاح محفوظ أكّد كلمة مرور حسابك. يُسجَّل الإظهار في سجل التدقيق، ويُخفى المفتاح تلقائياً بعد دقيقة.'), fld('كلمة المرور', pw)],
+        async () => { done = true; resolve(pw.value); return true; }, 'إظهار');
+      const end = () => { if (!done) resolve(null); };
+      if (dlg && dlg.addEventListener) dlg.addEventListener('close', end); else setTimeout(() => {}, 0);
+      setTimeout(() => pw.focus(), 50);
+    });
+  }
   function fld(label, input, hint, req) { return h('label', { class: 'f' }, h('span', null, label, req ? h('b', { class: 'req', 'aria-hidden': 'true' }, ' *') : null), input, hint ? h('small', null, hint) : null); }
   async function linkDialog(pre = {}, onDone) {
     const [cfg, pages, affs] = await Promise.all([cached('trackingConfig', '/tracking/config'), api('GET', '/landing/pages?status=published&limit=100'),
@@ -1326,7 +1367,7 @@
   }
   async function settingsEmail(main) {
     const s = await api('GET', '/settings/mail'); const out = h('div');
-    const key = h('input', { type: 'password', class: 'ltr', autocomplete: 'off', placeholder: s.api_key.set ? `محفوظ ••••${s.api_key.last4} (اتركه فارغاً بدون تغيير)` : 're_...' });
+    const key = secretInput(s.api_key, 'mail.api_key', 're_...');
     const from = h('input', { type: 'text', class: 'ltr', value: s.from, placeholder: s.effective_from });
     const reply = h('input', { type: 'email', class: 'ltr', value: s.reply_to, placeholder: 'hello@nx.sa' });
     const st = s.status;
@@ -1349,7 +1390,7 @@
     const out = h('div');
     const cf = h('input', { type: 'text', class: 'ltr', value: s.customer_from, placeholder: 'NX Solutions <hello@nx.sa>' });
     const ia = h('input', { type: 'email', class: 'ltr', value: s.inbound_address, placeholder: 'requests@<your-id>.resend.app' });
-    const sec = h('input', { type: 'password', class: 'ltr', autocomplete: 'off', placeholder: s.inbound_secret.set ? `محفوظ ••••${s.inbound_secret.last4} (اتركه فارغاً بدون تغيير)` : 'whsec_...' });
+    const sec = secretInput(s.inbound_secret, 'mail.inbound_secret', 'whsec_...');
     const url = h('input', { type: 'text', class: 'ltr', value: s.inbound_webhook_url, readonly: true });
     main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault();
       if (await act(() => api('PUT', '/settings/mail', { customer_from: cf.value, inbound_address: ia.value, inbound_secret: sec.value || undefined }), 'حُفظت', out)) route(); } },
@@ -1357,12 +1398,22 @@
       h('ol', { class: 'steps small' },
         h('li', null, 'المرسل للعملاء: عنوان من نطاق موثّق في Resend يظهر للعميل (مثال hello@nx.sa).'),
         h('li', null, 'في Resend ← Receiving: انسخ عنوان الاستقبال (ينتهي بـ resend.app أو نطاق استقبال أضفته) والصقه في «عنوان استقبال الردود». ردود العملاء تذهب إليه.'),
-        h('li', null, 'في Resend ← Webhooks: أضف Webhook للحدث email.received على الرابط أدناه، ثم انسخ Signing secret (يبدأ بـ whsec_) والصقه هنا.')),
+        h('li', null, 'في Resend ← Webhooks: أضف Webhook على الرابط أدناه واختر All events (الردود وحالة كل رسالة: وصول، فتح، ضغط، ارتداد)، ثم انسخ Signing secret (يبدأ بـ whsec_) والصقه هنا.')),
       h('div', { class: 'nx-grid2' }, fld('المرسل للعملاء', cf, 'إن تُرك فارغاً يُستخدم المرسل العام'), fld('عنوان استقبال الردود (Reply-To)', ia)),
       fld('رابط Webhook (انسخه إلى Resend)', url),
       fld('Signing secret للـ Webhook', sec, 'يُحفظ مشفّراً، ويُرفض أي رد غير موقّع'),
       h('div', { class: 'nx-row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'),
         s.inbound_secret.set ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('حذف مفتاح توقيع الردود؟ لن تصل ردود العملاء بعدها.') && await act(() => api('PUT', '/settings/mail', { clear_inbound_secret: true }), 'حُذف', out)) route(); } }, 'حذف المفتاح') : null)));
+    // every Resend webhook event, newest first (owner 6.52): proves the webhook works
+    const evs = await api('GET', '/email-events?limit=15').catch(() => ({ items: [] }));
+    main.appendChild(h('div', { class: 'card' }, h('div', { class: 'nx-row' }, h('h2', null, 'آخر أحداث البريد من Resend'), h('span', { class: 'spacer' }), badge(evs.items.length ? 'active' : 'pending', evs.items.length ? 'الـ Webhook يعمل' : 'لم يصل أي حدث بعد')),
+      h('p', { class: 'small text-secondary' }, 'كل حدث يرسله Resend (إرسال، وصول، فتح، ضغط رابط، ارتداد، رد عميل...). أحداث رسائل الطلبات تظهر أيضاً داخل الطلب نفسه.'),
+      evs.items.length ? h('div', { class: 'table-wrap' }, h('table', null, h('thead', null, h('tr', null, ['الحدث', 'إلى / من', 'الموضوع', 'الطلب', 'الوقت'].map(x => h('th', null, x)))),
+        h('tbody', null, evs.items.map(e => h('tr', null, h('td', null, h('span', { class: 'dl' + (/bounced|failed|complained|suppressed/.test(e.type) ? ' bad' : /opened|clicked|received/.test(e.type) ? ' seen' : /delivered/.test(e.type) ? ' ok' : '') }, e.label)),
+          h('td', { class: 'small mono' }, e.recipient || '—'), h('td', { class: 'small' }, e.subject || '—'),
+          h('td', null, e.request ? h('a', { class: 'mono', href: `#/requests/${e.request.id}` }, e.request.ref_code) : h('span', { class: 'muted small' }, 'إشعار للفريق')),
+          h('td', { class: 'small nowrap' }, fmtDate(e.at)))))))
+        : h('p', { class: 'small muted' }, 'بعد ضبط الـ Webhook أرسل رسالة اختبار، وستظهر أحداثها هنا خلال ثوانٍ.')));
     // Zoho CRM copy of each request
     const z = await api('GET', '/settings/zoho'); const zo = h('div');
     const en = h('input', { type: 'checkbox', checked: z.enabled });
@@ -1384,7 +1435,7 @@
   async function settingsStorage(main) {
     const s = await api('GET', '/settings/storage'); const out = h('div');
     const f = { account_id: h('input', { type: 'text', class: 'ltr', value: s.account_id, placeholder: '32 حرفاً من لوحة Cloudflare' }), access_key_id: h('input', { type: 'text', class: 'ltr', value: s.access_key_id }),
-      secret_access_key: h('input', { type: 'password', class: 'ltr', autocomplete: 'off', placeholder: s.secret_access_key.set ? `محفوظ ••••${s.secret_access_key.last4}` : '' }),
+      secret_access_key: secretInput(s.secret_access_key, 'storage.secret_access_key', ''),
       bucket: h('input', { type: 'text', class: 'ltr', value: s.bucket, placeholder: s.effective.bucket }), public_url: h('input', { type: 'url', class: 'ltr', value: s.public_url, placeholder: s.effective.public_url }), prefix: h('input', { type: 'text', class: 'ltr', value: s.prefix, placeholder: s.effective.prefix }) };
     main.appendChild(h('div', { class: 'card' }, h('div', { class: 'nx-row' }, h('h2', null, 'حالة التخزين'), h('span', { class: 'spacer' }), badge(s.effective.ready ? 'active' : 'suspended')),
       h('p', { class: 'small text-secondary' }, s.effective.ready ? `جاهز للرفع إلى ${s.effective.bucket} ← ${s.effective.public_url}/${s.effective.prefix}/ ${s.effective.source === 'env' ? '(مفاتيح من متغيرات الخادم)' : ''}` : 'غير مضبوط: لا يمكن رفع الملفات من مكتبة الوسائط حتى تضيف مفاتيح R2.')));
@@ -1459,7 +1510,7 @@
     const c = await api('GET', '/settings/claude');
     const out = h('div');
     const en = h('input', { type: 'checkbox', checked: c.enabled });
-    const key = h('input', { type: 'password', class: 'ltr', autocomplete: 'off', placeholder: c.api_key.set ? `محفوظ (ينتهي بـ ${c.api_key.last4}) · اتركه فارغاً للإبقاء عليه` : 'sk-ant-…' });
+    const key = secretInput(c.api_key, 'ai_claude.api_key', 'sk-ant-…');
     const MODEL_AR = { 'claude-opus-5-5': 'Claude Opus 5.5 (موصى به: أفضل توازن بين الجودة والتكلفة)', 'claude-sonnet-5-5': 'Claude Sonnet 5.5 (أسرع وأقل تكلفة)', 'claude-fable-5-2': 'Claude Fable 5.2 (الأعلى قدرة والأعلى تكلفة)' };
     const EFF_AR = { low: 'منخفض (أسرع وأرخص)', medium: 'متوسط', high: 'عالٍ (موصى به)', xhigh: 'عالٍ جداً', max: 'أقصى (أبطأ وأغلى)' };
     const model = h('select', null, c.models.map(m => h('option', { value: m }, MODEL_AR[m] || m))); model.value = c.model;
@@ -1518,7 +1569,7 @@
     paintMode();
     const side = (m) => {
       const pk = h('input', { type: 'text', class: 'ltr', autocomplete: 'off', value: t[m].public_key, placeholder: `pk_${m}_…` });
-      const sk = h('input', { type: 'password', class: 'ltr', autocomplete: 'off', placeholder: t[m].secret_key.set ? `محفوظ (ينتهي بـ ${t[m].secret_key.last4}) · اتركه فارغاً للإبقاء عليه` : `sk_${m}_…` });
+      const sk = secretInput(t[m].secret_key, `tap.${m}.secret_key`, `sk_${m}_…`);
       return { pk, sk, el: h('fieldset', null, h('legend', null, m === 'test' ? 'مفاتيح البيئة التجريبية' : 'مفاتيح البيئة الحقيقية', ' ', t.ready[m] ? badge('ready') : null),
         h('div', { class: 'grid2' }, fld('المفتاح العام (Public key)', pk), fld('المفتاح السري (Secret key)', sk, 'يُحفظ مشفّراً ولا يُعرض كاملاً'))) };
     };
@@ -1783,7 +1834,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   const RS = { new: 'جديد', in_progress: 'قيد المتابعة', replied: 'تم الرد', waiting: 'بانتظار العميل', done: 'مكتمل', closed: 'مغلق', spam: 'مزعج' };
   const rsBadge = (s) => h('span', { class: 'badge rq-' + s }, RS[s] || s);
   const RQ_EV = { received: ['وصل الطلب', 'inbox'], note: ['ملاحظة داخلية', 'note'], status: ['تغيير الحالة', 'arrows-exchange'], assign: ['إسناد', 'user-check'],
-    email_out: ['رسالة للعميل', 'send'], email_in: ['رد من العميل', 'mail-opened'], crm: ['نسخة إلى Zoho CRM', 'cloud-upload'] };
+    email_out: ['رسالة للعميل', 'send'], email_in: ['رد من العميل', 'mail-opened'], crm: ['نسخة إلى Zoho CRM', 'cloud-upload'], email_event: ['حالة البريد', 'checks'] };
   const ago = (v) => { if (!v) return ''; const m = Math.round((Date.now() - new Date(v)) / 60000);
     return m < 1 ? 'الآن' : m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
   const srcChip = (s) => h('span', { class: 'rq-src ' + s.kind }, icon(s.kind === 'landing' ? 'rocket' : 'world'), s.label);
@@ -1885,6 +1936,23 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     if (!hasCtx) card.appendChild(h('p', { class: 'small muted' }, 'لا تتوفر بيانات تصفح لهذا الطلب: إما أنه وصل قبل تفعيل هذه الميزة، أو أن العميل رفض التتبع في المتصفح. بيانات الجهاز تظهر للطلبات الجديدة.'));
     return card;
   }
+  // delivery story of an email we sent (owner 6.52), from Resend webhook events
+  function deliveryChips(m) {
+    const d = m.delivery || {}; const t = (v) => new Date(v).toLocaleString('ar-SA-u-nu-latn', { dateStyle: 'short', timeStyle: 'short' });
+    const chips = [];
+    if (d.bounced) chips.push(h('span', { class: 'dl bad', title: d.bounced.message || '' }, icon('mail-x'), ' ارتدّت', d.bounced.type ? ` (${d.bounced.type})` : ''));
+    if (d.failed) chips.push(h('span', { class: 'dl bad', title: d.failed.reason || '' }, icon('mail-x'), ' فشل الإرسال'));
+    if (d.suppressed_at) chips.push(h('span', { class: 'dl bad' }, icon('mail-x'), ' محظور لدى Resend'));
+    if (d.complained_at) chips.push(h('span', { class: 'dl bad' }, icon('alert-triangle'), ' علّمها كمزعجة'));
+    if (d.delayed_at && !d.delivered_at) chips.push(h('span', { class: 'dl warn' }, icon('clock'), ' تأخر التسليم'));
+    if (!chips.length || d.delivered_at) {
+      if (d.delivered_at) chips.push(h('span', { class: 'dl ok', title: t(d.delivered_at) }, icon('checks'), ' وصلت ', h('em', null, t(d.delivered_at))));
+      else if (d.sent_at || m.status === 'sent') chips.push(h('span', { class: 'dl' }, icon('check'), ' أُرسلت'));
+      if (d.opened_at) chips.push(h('span', { class: 'dl seen', title: t(d.opened_at) }, icon('eye'), ' فتحها ', h('em', null, t(d.opened_at)), d.opens > 1 ? ` · ${d.opens} مرات` : ''));
+      (d.clicks || []).forEach(c => chips.push(h('span', { class: 'dl seen', title: c.link }, icon('external-link'), ' ضغط: ', h('bdi', { class: 'ltr' }, String(c.link || '').replace(/^https?:\/\//, '').slice(0, 40)))));
+    }
+    return h('div', { class: 'rq-dl' }, chips);
+  }
   async function viewRequest(id) {
     dirtyCheck = null;
     const r = await api('GET', `/requests/${id}`);
@@ -1932,7 +2000,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       h('div', { class: 'rq-bub-h' }, h('b', null, m.direction === 'in' ? (c.name || m.from) : (m.by || 'NX')), h('span', { class: 'muted small' }, fmtDate(m.at)),
         m.status === 'failed' ? h('span', { class: 'badge failed' }, 'لم تُرسل') : null),
       m.subject ? h('div', { class: 'small muted' }, m.subject) : null,
-      h('div', { class: 'pre' }, m.body || ''), m.error ? h('div', { class: 'small text-danger' }, m.error) : null));
+      h('div', { class: 'pre' }, m.body || ''), m.error ? h('div', { class: 'small text-danger' }, m.error) : null,
+      m.direction === 'out' ? deliveryChips(m) : null));
     if (can('leads.write')) {
       if (r.can_email) {
         const subj = h('input', { type: 'text', placeholder: 'الموضوع (اختياري)', value: '' });

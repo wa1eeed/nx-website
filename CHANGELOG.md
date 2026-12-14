@@ -12,6 +12,23 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Every Resend event on the request (owner 6.52).** The Resend webhook (all events) now records
+  `email.sent`, `delivered`, `opened`, `clicked`, `bounced`, `complained`, `delivery_delayed`,
+  `failed`, `suppressed` and `scheduled` as well as `received`. Each event is logged once by its
+  Svix id in `email_events` (migration `021_email_events.sql`; no message bodies). Customer emails
+  sent from a request get their delivery story on the message (`request_messages.delivery`):
+  delivered, opened (with count), links clicked, bounce reason, complaint, delay. The first time of
+  each shows in the request timeline (`email_event`). A bounce, complaint, failure or suppression raises
+  `request.email_problem` (in-app + email + assignee) and marks the message failed. `/admin →
+  الإعدادات → البريد` lists the latest events (`GET /api/hub/email-events`) to show the webhook works.
+- **Saved keys look saved (owner 6.52).** Secret fields (Resend key, webhook signing secret, R2
+  secret, Tap secret keys, Claude key) show a filled, masked value with a "محفوظ" badge, an eye that
+  reveals the key for one minute after the user re-enters their password, a copy button, and
+  "تغيير" to type a new one (with its own eye). Reveal: `POST /api/hub/settings/secrets/reveal`
+  (`core/secret-reveal.js`), people only (no API token or MCP), `settings.manage`, 10 per 15 minutes,
+  audited as `settings.secret_reveal` / `settings.secret_reveal_denied` without the value.
+
+### Added
 - **Customer replies stand out (owner 6.51).** A reply that arrives through Resend Inbound flags
   the request (`form_submissions.reply_unread_at`, migration `020_request_replies.sql`), lists it
   first, and raises the new event `request.reply`: an in-app notice and an email (new notice layout,
