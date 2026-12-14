@@ -238,3 +238,8 @@ html[dir=rtl] .lpx-review dd[dir=ltr]{text-align:right}
 .lpx-auth .aff-f.bad .lpx-dial-show{border-color:#E11D48}
 @media(max-width:560px){.lpx-review-row{grid-template-columns:1fr auto;row-gap:.2rem}.lpx-review dt{grid-column:1}.lpx-review dd{grid-column:1;grid-row:2}.lpx-edit{grid-row:1/span 2;grid-column:2}}
 .lpx-review dd[dir=ltr]{word-break:normal;overflow-wrap:anywhere}
+/* general referral links (journey test) */
+.aff-reflinks{margin-top:1.6rem;padding:1.2rem;border:1px solid #E3E8EF;border-radius:14px;background:#fff}
+.aff-reflinks h3{margin:0 0 .3rem}
+.aff-reflinks input{flex:1;min-width:220px;font:inherit;padding:.55rem .7rem;border-radius:9px;border:1px solid #D5DCE4}
+.aff-reflinks code{word-break:break-all}

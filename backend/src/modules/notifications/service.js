@@ -13,6 +13,9 @@ const { audit } = require('../../core/audit');
 const { FORMATS } = require('../../core/schema');
 const { HttpError } = require('../../lib/http');
 const mailer = require('../../services/mailer');
+// readable Arabic text for notices (journey test): statuses in words, amounts as "1,150.00 ريال"
+const REF_AR = { interested_lead: 'عميل مهتم', under_review: 'قيد المراجعة', qualified: 'مؤهل', in_progress: 'قيد التنفيذ', awaiting_payment: 'بانتظار الدفع', successful: 'ناجحة', rejected: 'مرفوضة', cancelled: 'ملغاة', reversed: 'معكوسة' };
+const amt = (v, c) => `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c === 'SAR' ? 'ريال' : c}`;
 
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
 const EVENT_TYPES = ['request.received', 'request.reply', 'request.email_problem', 'lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created'];
@@ -85,7 +88,7 @@ async function describe(ev) {
   if (ev.type === 'referral.registered') {
     const r = (await query(`SELECT r.status, ap.display_name, l.ref_code FROM referrals r JOIN affiliate_profiles ap ON ap.id=r.profile_id JOIN hub_leads l ON l.id=r.lead_id WHERE r.id=$1`, [p.referral_id])).rows[0];
     if (!r) return null;
-    return { title: `إحالة جديدة من ${r.display_name}`, body: `العميل المحتمل ${r.ref_code} · الحالة: ${r.status}`, link: `/admin/#/leads/${p.lead_id}`, extraEmails: [] };
+    return { title: `إحالة جديدة من ${r.display_name}`, body: `العميل المحتمل ${r.ref_code} · الحالة: ${REF_AR[r.status] || r.status}`, link: `/admin/#/leads/${p.lead_id}`, extraEmails: [] };
   }
   if (ev.type === 'affiliate.registered') {
     const a = (await query(`SELECT display_name, account_type FROM affiliate_profiles WHERE id=$1`, [p.profile_id])).rows[0];
@@ -96,7 +99,7 @@ async function describe(ev) {
   if (ev.type === 'payment.recorded') {
     const x = (await query(`SELECT ref, amount, currency, recorded_by FROM payment_records WHERE id=$1`, [p.payment_id])).rows[0];
     if (!x) return null;
-    return { title: `دفعة جديدة بانتظار التأكيد ${x.ref}`, body: `${x.amount} ${x.currency} · سجّلها ${x.recorded_by}`, link: `/admin/#/payments/${p.payment_id}`, extraEmails: [] };
+    return { title: `دفعة جديدة بانتظار التأكيد ${x.ref}`, body: `${amt(x.amount, x.currency)} · سجّلها ${x.recorded_by}`, link: `/admin/#/payments/${p.payment_id}`, extraEmails: [] };
   }
   if (ev.type === 'referral.successful') {
     const x = (await query(`SELECT ap.display_name, pr.ref FROM referrals r JOIN affiliate_profiles ap ON ap.id=r.profile_id LEFT JOIN payment_records pr ON pr.id=$2 WHERE r.id=$1`, [p.referral_id, p.payment_id])).rows[0];
@@ -107,7 +110,7 @@ async function describe(ev) {
     const x = (await query(`SELECT c.ref, c.amount, c.currency, c.status, ap.display_name FROM commission_records c JOIN affiliate_profiles ap ON ap.id=c.profile_id WHERE c.id=$1`, [p.commission_id])).rows[0];
     if (!x) return null;
     return { title: x.amount == null ? `عمولة تحتاج إعداد قاعدة ${x.ref}` : `عمولة جديدة ${x.ref} بانتظار الاعتماد`,
-      body: `${x.display_name}${x.amount == null ? ' · لا توجد قاعدة عمولة معتمدة تنطبق على هذه الدفعة' : ` · ${x.amount} ${x.currency}`}`, link: `/admin/#/commissions/${p.commission_id}`, extraEmails: [] };
+      body: `${x.display_name}${x.amount == null ? ' · لا توجد قاعدة عمولة معتمدة تنطبق على هذه الدفعة' : ` · ${amt(x.amount, x.currency)}`}`, link: `/admin/#/commissions/${p.commission_id}`, extraEmails: [] };
   }
   return null;
 }
