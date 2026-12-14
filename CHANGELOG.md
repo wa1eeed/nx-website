@@ -12,6 +12,29 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Customer visit on the request page (owner 6.50).** The request page shows where the customer
+  came from (search, social, campaign, ad, tracking link, another site or direct), the entry page and
+  the page the request was sent from, every page of the session in order with active reading time,
+  time on site before sending, number of visits and first visit, and the device (type, OS, browser,
+  in-app browser, screen, language, time zone). `assets/js/nx.js` and `landing.js` keep the session
+  trail in `sessionStorage` (tab only, no cookie) and the forms send it as `_ctx`; nothing is kept
+  when the visitor opted out of tracking (`nx_track=0`) or sends Global Privacy Control. The server
+  clips and types every value (`core/visit-context.js`) and stores it in
+  `form_submissions.context` (migration `019_request_context.sql`). No IP address or location.
+- New admin notice email (`mailer.noticeLayout`): brand bar and logo, navy title card, customer card
+  with call / WhatsApp / email buttons, visit figures, the message, request details and source in
+  labelled tables (labels dark bold, values grey), one button to the request. Used for every team
+  notification; subject carries the reference, type and name.
+- Script versions on Hub-served site pages are rewritten to the current ones
+  (`core/asset-versions.js`), so a change to `nx.js` / `nx-form.js` / `nx-contact.js` reaches
+  published pages without republishing them. Static pages: `nx.js?v=142`, `nx-form.js?v=121`,
+  `nx-contact.js?v=3`.
+
+### Changed
+- Emails from the Hub go out as **NX Solutions**: a sender still named "NX Partners" (old
+  `MAIL_FROM`) or a bare address is shown as `NX Solutions <address>` (`mailer.brandFrom`).
+- Request page: labels in the details card are dark and bold, values grey.
+
 - **Requests inbox (owner 6.49).** Every valid submission of any form (landing pages, the site's
   "start your project" wizard, the contact page, product requests) is a request with its own
   reference `NX-R-XXXXXX`, even when it joins a known customer's lead (before, a repeat

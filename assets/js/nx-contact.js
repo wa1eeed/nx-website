@@ -66,6 +66,7 @@
       referral_code: (E.ref_code.value || '').trim().toUpperCase(), _hp: E._hp.value, _t: Date.now() - t0,
       _path: location.pathname + location.search, _lang: document.documentElement.lang === 'en' ? 'en' : 'ar',
     };
+    try { if (window.NXJourney) body._ctx = window.NXJourney(); } catch (x) {}
     fetch('/landing/_form/site-request', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok !== false, j: j }; }); })
       .then(function (res) {

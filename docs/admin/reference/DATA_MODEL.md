@@ -429,6 +429,7 @@
 | `assigned_to` | bigint | yes |  | users |
 | `duplicate` | boolean | no | `false` |  |
 | `updated_at` | timestamp with time zone | no | `now()` |  |
+| `context` | jsonb | no | `'{}'::jsonb` |  |
 
 ## forms
 

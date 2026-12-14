@@ -27,13 +27,26 @@ async function describe(ev) {
     if (!r) return null;
     const q = await R.get(require('../../core/actor').systemActor('notifications'), r.id).catch(() => null);
     if (!q) return null;
-    const c = q.customer;
+    const c = q.customer; const v = q.visit || {}; const ss = v.session || {}; const dv = v.device || {};
+    const dur = (n) => (n == null ? null : n < 60 ? `${n} ث` : n < 3600 ? `${Math.round(n / 60)} د` : `${Math.round(n / 3600)} س`);
+    const DEVN = { mobile: 'جوال', tablet: 'جهاز لوحي', desktop: 'كمبيوتر' };
     const rows = [['رقم الطلب', q.ref_code], ['نوع الطلب', q.type], ['المصدر', `${q.source.label}: ${q.source.title}`], ['الصفحة', q.source.path ? siteUrl() + q.source.path : null],
       ['الاسم', c.name], ['المنشأة', c.company], ['الجوال', c.phone], ['البريد', c.email],
       ...q.answers.filter(a => !['name', 'email', 'phone', 'company', 'message', 'interest'].includes(a.key)).slice(0, 8).map(a => [a.label, a.value]),
       ['المسوق', q.affiliate_name], ['عميل سابق', q.known_customer ? `نعم، أُضيف إلى سجله ${q.lead ? q.lead.ref_code : ''}` : null]];
-    return { title: `طلب جديد ${q.ref_code}: ${q.type}`, body: `${c.name || 'عميل'}${c.company ? ` · ${c.company}` : ''} · ${q.source.title}`,
-      link: `/admin/#/requests/${q.id}`, assigned: null, extraEmails: [], rows, quote: q.message, badge: q.known_customer ? 'عميل سابق' : 'طلب جديد', cta: 'فتح الطلب في لوحة التحكم' };
+    const answers = q.answers.filter(a => !['name', 'email', 'phone', 'company', 'message', 'interest', 'site_form'].includes(a.key)).slice(0, 10).map(a => [a.label, a.value]);
+    const sections = [
+      { title: 'تفاصيل الطلب', rows: [['رقم الطلب', q.ref_code], ['نوع الطلب', q.type], ...answers] },
+      { title: 'من أين وصل', rows: [['المصدر', `${q.source.label}: ${q.source.title}`], ['الصفحة', q.source.path ? siteUrl() + q.source.path : null],
+        ['القناة', v.channel ? v.channel.label : null], ['صفحة الدخول', ss.landing || (v.visit && v.visit.landing_path) || null],
+        ['الجهاز', [DEVN[dv.type], dv.os, dv.browser].filter(Boolean).join(' · ') || null], ['داخل تطبيق', dv.in_app || null],
+        ['المسوق', q.affiliate_name], ['عميل سابق', q.known_customer ? `نعم، أُضيف إلى سجله ${q.lead ? q.lead.ref_code : ''}` : null]] },
+    ];
+    const pagesN = (v.pages || []).length;
+    const stats = [['قبل الإرسال', dur(ss.secs_before_submit)], ['صفحات تصفحها', pagesN ? String(pagesN) : null], ['زياراته', v.visitor ? String(v.visitor.visits) : null], ['الجهاز', DEVN[dv.type] || null]];
+    return { title: `طلب جديد ${q.ref_code}: ${q.type}`, mailTitle: `طلب جديد: ${q.type}`, body: `${c.name || 'عميل'}${c.company ? ` من ${c.company}` : ''} أرسل طلباً من ${q.source.title}.`,
+      link: `/admin/#/requests/${q.id}`, assigned: null, extraEmails: [], rows, sections, stats, customer: c, quote: q.message,
+      badge: `${q.known_customer ? 'عميل سابق' : 'طلب جديد'} · ${q.ref_code}`, cta: 'فتح الطلب في لوحة التحكم', subject: `طلب جديد ${q.ref_code}: ${q.type}${c.name ? ` · ${c.name}` : ''}` };
   }
   if (ev.type === 'lead.created') {
     const l = (await query(`SELECT l.ref_code, l.source, l.interest, l.assigned_to, p.slug, (SELECT f.settings FROM form_submissions s JOIN forms f ON f.id=s.form_id WHERE s.lead_id=l.id ORDER BY s.id LIMIT 1) AS form_settings
@@ -106,9 +119,11 @@ async function handle(ev) {
         ON CONFLICT (event_id, rule_id, recipient) DO UPDATE SET attempts=notification_deliveries.attempts RETURNING *`, [ev.id, rule.id, to])).rows[0];
       if (d.status === 'sent' || d.status === 'skipped') continue;
       const url = siteUrl() + info.link;
-      const mail = { ar: true, title: info.title, intro: info.body, rows: info.rows || [], quote: info.quote || null, cta: { label: info.cta || 'فتح في لوحة التحكم', url },
-        footer: 'وصلك هذا الإشعار من لوحة تحكم NX لأن دورك يستقبل هذا النوع من الإشعارات. تُعدَّل من الإعدادات ← الإشعارات.', brand: 'NX Solutions', logo: `${siteUrl()}/assets/images/logo.png`, badge: info.badge || null };
-      const r = await mailer.send({ to, subject: info.title, text: mailer.textOf({ ...mail, ctaUrl: url }), html: mailer.infoLayout(mail) });
+      const mail = { ar: true, title: info.mailTitle || info.title, intro: info.body, rows: info.rows || [], quote: info.quote || null, cta: { label: info.cta || 'فتح في لوحة التحكم', url },
+        footer: 'وصلك هذا الإشعار من لوحة تحكم NX لأن دورك يستقبل هذا النوع من الإشعارات. تُعدَّل من الإعدادات ← الإشعارات.', brand: 'NX Solutions', logo: `${siteUrl()}/assets/images/logo.png`, badge: info.badge || null,
+        customer: info.customer || null, stats: info.stats || null, sections: info.sections || [{ rows: info.rows || [] }],
+        time: new Date(ev.occurred_at || Date.now()).toLocaleString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short' }) };
+      const r = await mailer.send({ to, subject: info.subject || info.title, text: mailer.textOf({ ...mail, ctaUrl: url }), html: mailer.noticeLayout(mail) });
       const status = r.ok ? 'sent' : r.skipped ? 'skipped' : 'failed';
       await query(`UPDATE notification_deliveries SET status=$2, attempts=attempts+1, last_error=$3, sent_at=CASE WHEN $2='sent' THEN now() END WHERE id=$1`,
         [d.id, status, r.ok ? null : String(r.error || r.status || (r.skipped ? 'mail not configured' : 'failed')).slice(0, 300)]);

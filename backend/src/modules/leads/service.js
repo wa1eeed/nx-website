@@ -1,4 +1,5 @@
 'use strict';
+const VC = require('../../core/visit-context');
 /* Leads, customers, opportunities, referrals and interaction references
  * (Spec §43–§46; plan business rule 2 "lead attribution lock").
  *
@@ -193,8 +194,9 @@ async function submitForm(input) {
   const typedResult = typedCode ? codeResult(tr.affiliate) : null;
   const extra = {}; for (const [k, v] of Object.entries(data)) if (!F.LEAD_KEYS.includes(k)) extra[k] = v;
   const out = await tx(async (db) => {
-    const sub = (await db.query(`INSERT INTO form_submissions(form_id, form_version, page_id, visitor_id, visit_id, data, consent, ip_hash, ref_code, source_path) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id, ref_code`,
-      [form.id, form.version, pageId, tr.visitorId, tr.visitId, data, consent, ipH, refCode('NX-R-'), cleanText(input.path, 300)])).rows[0];
+    const ctx = VC.build(input.optedOut ? {} : body._ctx, input.ua, input.acceptLanguage);   // owner 6.50
+    const sub = (await db.query(`INSERT INTO form_submissions(form_id, form_version, page_id, visitor_id, visit_id, data, consent, ip_hash, ref_code, source_path, context) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id, ref_code`,
+      [form.id, form.version, pageId, tr.visitorId, tr.visitId, data, consent, ipH, refCode('NX-R-'), cleanText(input.path, 300), ctx])).rows[0];
     const tc = await touches(db, tr.visitorId, tr.visitId);
     const page = pageId ? (await db.query('SELECT campaign_id FROM campaign_pages WHERE page_id=$1 ORDER BY campaign_id LIMIT 1', [pageId])).rows[0] : null;
     const attribution = tr.visitorId ? await T.activeAttribution(db, tr.visitorId) : null;

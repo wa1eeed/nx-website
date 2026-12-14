@@ -52,6 +52,9 @@ function status() {
   };
 }
 
+// The legacy brand "NX Partners" (old MAIL_FROM on the server) is shown as "NX Solutions": every
+// email from the Hub carries the company name (owner 6.50). An explicit other name is kept.
+const brandFrom = (f) => { const v = String(f || ''); return /^\s*"?NX\s*Partners?"?\s*</i.test(v) ? v.replace(/^\s*"?NX\s*Partners?"?\s*</i, 'NX Solutions <') : /^[^<>\s]+@[^<>\s]+$/.test(v.trim()) ? `NX Solutions <${v.trim()}>` : v; };
 async function send({ to, subject, html, text, from, replyTo, headers }) {
   const cfg = await effective();
   if (!cfg.apiKey) {
@@ -67,7 +70,7 @@ async function send({ to, subject, html, text, from, replyTo, headers }) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: from || cfg.from,
+        from: brandFrom(from || cfg.from),
         to: [to],
         subject,
         html,
@@ -204,9 +207,111 @@ function infoLayout({ ar, title, intro, rows, quote, cta, footer, brand = 'NX Pa
 </html>`;
 }
 
-const textOf = ({ title, intro, rows, quote, ctaUrl, footer }) => [
+// Team notice (owner 6.50): the branded layout for admin notifications. Email-safe: tables, inline
+// styles, solid colour fallbacks for gradients, no script, every value escaped. Labels are dark
+// and bold, values grey.
+function noticeLayout({ ar = true, badge, title, intro, time, customer, stats, sections, quote, quoteTitle, cta, footer, logo, brand = 'NX Solutions' }) {
+  const dir = ar ? 'rtl' : 'ltr'; const al = ar ? 'right' : 'left'; const op = ar ? 'left' : 'right';
+  const F = "Tajawal,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif";
+  const t = (s, w, size, c, extra = '') => `font-family:${F};font-weight:${w};font-size:${size}px;color:${c};direction:${dir};text-align:${al};${extra}`;
+  // Latin values (phone, email, URL) are isolated left-to-right so "+966…" and "https://…" read correctly in Arabic
+  const iso = (v) => (/^[\x20-\x7E]+$/.test(String(v)) ? `<span dir="ltr" style="unicode-bidi:isolate;direction:ltr">${esc(v)}</span>` : esc(v));
+  const pill = (href, label, bg, fg, ltr) => `<a href="${esc(href)}" style="display:inline-block;margin:0 0 6px 6px;padding:8px 14px;border-radius:999px;background:${bg};color:${fg};text-decoration:none;font-family:${F};font-weight:700;font-size:13px">${ltr ? `${esc(label)} ${iso(ltr)}` : iso(label)}</a>`;
+  const initials = customer && customer.name ? String(customer.name).trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('') : '؟';
+  const wa = customer && customer.phone ? String(customer.phone).replace(/[^\d]/g, '') : '';
+  const custHtml = customer ? `
+        <tr><td style="padding:0 28px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F8FD;border:1px solid #E1EAF5;border-radius:14px">
+            <tr><td style="padding:18px 18px 12px">
+              <table role="presentation" cellpadding="0" cellspacing="0" dir="${dir}"><tr>
+                <td style="width:52px;vertical-align:middle"><div style="width:48px;height:48px;line-height:48px;border-radius:50%;background:#144272;color:#fff;text-align:center;font-family:${F};font-weight:800;font-size:18px">${esc(initials)}</div></td>
+                <td style="padding-${ar ? 'right' : 'left'}:12px;vertical-align:middle">
+                  <div style="${t(0, 800, 17, '#0A1A2F')}">${esc(customer.name || (ar ? 'عميل' : 'Customer'))}</div>
+                  ${customer.company ? `<div style="${t(0, 500, 13, '#6B7888', 'margin-top:2px')}">${esc(customer.company)}</div>` : ''}
+                </td></tr></table>
+            </td></tr>
+            <tr><td style="padding:0 12px 10px;direction:${dir};text-align:${al}">
+              ${customer.phone ? pill(`tel:${customer.phone}`, ar ? 'اتصال' : 'Call', '#FFFFFF', '#144272', customer.phone) : ''}
+              ${wa ? pill(`https://wa.me/${wa}`, ar ? 'واتساب' : 'WhatsApp', '#E7F8EE', '#11803F') : ''}
+              ${customer.email ? pill(`mailto:${customer.email}`, customer.email, '#FFFFFF', '#144272') : ''}
+            </td></tr>
+          </table>
+        </td></tr>` : '';
+  const statsHtml = (stats || []).filter(s => s && s[1]).length ? `
+        <tr><td style="padding:14px 28px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}"><tr>
+            ${(stats || []).filter(s => s && s[1]).slice(0, 4).map(([k, v]) => `<td width="25%" style="padding:4px;vertical-align:top">
+              <div style="border:1px solid #E6EAF0;border-radius:12px;padding:10px 12px">
+                <div style="${t(0, 700, 11, '#0A1A2F')}">${esc(k)}</div>
+                <div style="${t(0, 800, 15, '#205295', 'margin-top:3px')}">${esc(v)}</div>
+              </div></td>`).join('')}
+          </tr></table>
+        </td></tr>` : '';
+  const secHtml = (sections || []).map(sec => {
+    const rows = (sec.rows || []).filter(r => r && r[1] != null && r[1] !== '');
+    if (!rows.length) return '';
+    return `
+        <tr><td style="padding:22px 28px 0">
+          ${sec.title ? `<div style="${t(0, 800, 14, '#144272', 'margin:0 0 8px;letter-spacing:0')}">${esc(sec.title)}</div>` : ''}
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E6EAF0;border-radius:12px;border-collapse:separate">
+            ${rows.map(([k, v], i) => `<tr>
+              <td style="padding:10px 14px;${i ? 'border-top:1px solid #EEF1F5;' : ''}width:38%;vertical-align:top;${t(0, 800, 13, '#0A1A2F')}">${esc(k)}</td>
+              <td style="padding:10px 14px;${i ? 'border-top:1px solid #EEF1F5;' : ''}vertical-align:top;${t(0, 500, 14, '#5B6878', 'word-break:break-word')}">${iso(v)}</td>
+            </tr>`).join('')}
+          </table>
+        </td></tr>`;
+  }).join('');
+  return `<!doctype html>
+<html lang="${ar ? 'ar' : 'en'}" dir="${dir}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet"><title>${esc(title)}</title></head>
+<body style="margin:0;padding:0;background:#EEF2F7">
+  <div style="display:none;max-height:0;overflow:hidden">${esc(intro || '')}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2F7;padding:28px 10px">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(11,37,69,.08)">
+        <tr><td style="height:6px;line-height:6px;font-size:0;background:#205295;background-image:linear-gradient(90deg,#0B2545,#205295,#2C74B3)">&nbsp;</td></tr>
+        <tr><td style="padding:22px 28px 6px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}"><tr>
+            <td style="vertical-align:middle">${logo ? `<img src="${esc(logo)}" alt="${esc(brand)}" height="40" style="display:block;height:40px;width:auto;border:0">` : `<div style="${t(0, 800, 18, '#0A1A2F')}">${esc(brand)}</div>`}</td>
+            <td style="vertical-align:middle;text-align:${op}">${time ? `<span style="font-family:${F};font-size:12px;color:#8A96A6">${esc(time)}</span>` : ''}</td>
+          </tr></table>
+        </td></tr>
+        <tr><td style="padding:12px 28px 22px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0B2545;background-image:linear-gradient(135deg,#0B2545 0%,#144272 60%,#205295 100%);border-radius:16px">
+            <tr><td style="padding:22px 22px 20px">
+              ${badge ? `<div style="direction:${dir};text-align:${al}"><span style="display:inline-block;background:rgba(255,255,255,.16);background-color:#2C5A8F;color:#FFFFFF;border-radius:999px;padding:5px 12px;font-family:${F};font-weight:700;font-size:12px">${esc(badge)}</span></div>` : ''}
+              <h1 style="margin:12px 0 0;${t(0, 800, 22, '#FFFFFF', 'line-height:1.45')}">${esc(title)}</h1>
+              ${intro ? `<p style="margin:8px 0 0;${t(0, 500, 14, '#C9D8EA', 'line-height:1.7')}">${esc(intro)}</p>` : ''}
+            </td></tr>
+          </table>
+        </td></tr>
+        ${custHtml}
+        ${statsHtml}
+        ${quote ? `<tr><td style="padding:22px 28px 0">
+          <div style="${t(0, 800, 14, '#144272', 'margin:0 0 8px')}">${esc(quoteTitle || (ar ? 'رسالة العميل' : 'Message'))}</div>
+          <div style="background:#F7F9FC;border-${ar ? 'right' : 'left'}:4px solid #205295;border-radius:10px;padding:14px 16px">
+            <p style="margin:0;${t(0, 500, 15, '#33475B', 'line-height:1.85;white-space:pre-wrap')}">${esc(quote)}</p>
+          </div>
+        </td></tr>` : ''}
+        ${secHtml}
+        ${cta ? `<tr><td style="padding:26px 28px 4px" align="center">
+          <a href="${esc(cta.url)}" style="display:inline-block;background:#205295;color:#FFFFFF;text-decoration:none;font-family:${F};font-weight:800;font-size:15px;padding:14px 30px;border-radius:12px">${esc(cta.label)}</a>
+        </td></tr>` : ''}
+        <tr><td style="padding:22px 28px 26px">
+          <div style="border-top:1px solid #E7EBF0;padding-top:14px;${t(0, 400, 12, '#9AA6B6', 'line-height:1.8')}">${esc(footer)}</div>
+        </td></tr>
+      </table>
+      <div style="font-family:${F};font-size:11px;color:#9AA6B6;padding:14px 0 0">NX Solutions · nx.sa</div>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
+const textOf = ({ title, intro, rows, sections, quote, ctaUrl, footer }) => [
   title, '', intro, '',
-  ...(rows || []).filter(r => r && r[1]).map(([k, v]) => `${k}: ${v}`),
+  ...(sections && sections.length ? sections.flatMap(s => [s.title ? `\n${s.title}` : '', ...(s.rows || []).filter(r => r && r[1]).map(([k, v]) => `${k}: ${v}`)]) : (rows || []).filter(r => r && r[1]).map(([k, v]) => `${k}: ${v}`)),
   quote ? `\n"${quote}"` : '',
   ctaUrl ? `\n${ctaUrl}` : '',
   '', footer,
@@ -285,4 +390,4 @@ function commissionMail({ lang, partner, clientName, service, amount, portalUrl 
   };
 }
 
-module.exports = { infoLayout, textOf, send, getReceived, status, effective, invalidate, passwordResetMail, newLeadMail, leadDecisionMail, commissionMail };
+module.exports = { brandFrom, noticeLayout, infoLayout, textOf, send, getReceived, status, effective, invalidate, passwordResetMail, newLeadMail, leadDecisionMail, commissionMail };

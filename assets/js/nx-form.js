@@ -387,6 +387,7 @@
         site_form: meta.form || 'contact', referral_code: data.ref_code || (data.ref_source === 'typed' ? (data.ref || '') : ''),
         _path: location.pathname + location.search, _lang: document.documentElement.lang === 'en' ? 'en' : 'ar',
       }, answers);
+      try { if (window.NXJourney) body._ctx = window.NXJourney(); } catch (e) {}
       return fetch(HUB_FORM, { method: 'POST', credentials: 'same-origin', keepalive: true,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
         .then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok && j.ok !== false, ref: j.ref || null })))
