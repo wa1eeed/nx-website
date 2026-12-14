@@ -47,5 +47,11 @@ dropped). Code: `backend/src/modules/requests/`.
   /api/hub/requests/:ref` (id or reference), `POST .../notes`, `POST .../email`.
   MCP: `list_requests`, `get_request`, `update_request`, `add_request_note` (no email tool).
 - **Panel:** `/admin → الطلبات` (`#/requests`) and the request page `#/requests/:id`.
+- **Visit context (owner 6.50):** `form_submissions.context` (migration 019) holds the device
+  (type, OS, browser, in-app browser, screen, viewport), language, time zone, the session's pages
+  with active seconds and the session start, entry page and referrer host. `GET /api/hub/requests/:ref`
+  returns `visit`: that context plus the Hub's own visit (UTM, click ids, tracking link, entry page),
+  the visitor's first visit and visit count, and tracked events up to the submission, with a
+  `channel` in words (campaign, ads, link, search, social, referral, direct).
 - **Forms behave the same:** landing forms, the contact page and the wizard all play the success
   chime and show the request number.

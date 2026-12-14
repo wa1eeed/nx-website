@@ -34,7 +34,7 @@ router.get('/landing/_form/_code', limiter(30), async (req, res, next) => {
   try { return res.json({ valid: await T.codeIsValid(String(req.query.c || '').slice(0, 40)) }); } catch (e) { return next(e); }
 });
 
-router.post('/landing/_form/:key', limiter(20), express.json({ limit: '16kb' }), express.urlencoded({ extended: false, limit: '16kb' }), async (req, res, next) => {
+router.post('/landing/_form/:key', limiter(20), express.json({ limit: '24kb' }), express.urlencoded({ extended: false, limit: '24kb' }), async (req, res, next) => {
   res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
   if (!TP.sameOrigin(req)) return res.status(403).json({ ok: false, error: 'Forbidden', code: 'forbidden' });
   const b = req.body || {};
@@ -45,7 +45,7 @@ router.post('/landing/_form/:key', limiter(20), express.json({ limit: '16kb' }),
     let query = {};
     try { const u = new URL(back || '/', 'https://x.invalid'); query = Object.fromEntries(u.searchParams); } catch (_) {}
     const out = await svc.submitForm({
-      key: req.params.key, body: b, visitorId: pv.visitorId, optedOut: pv.optedOut, ip: req.ip, ua: req.get('user-agent'),
+      key: req.params.key, body: b, visitorId: pv.visitorId, optedOut: pv.optedOut, ip: req.ip, ua: req.get('user-agent'), acceptLanguage: req.get('accept-language'),
       pageId: /^\d+$/.test(String(b._page || '')) ? Number(b._page) : null, path: back ? back.split('?')[0] : null, query, referrer: null, ownHost: TP.ownHost(),
     });
     await TP.setVisitorCookie(res, out.visitorId);

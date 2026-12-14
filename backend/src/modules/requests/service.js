@@ -136,6 +136,50 @@ async function row(db, ref) {
   if (!r || !r.lead_id) fail(404, 'request not found', 'not_found');
   return r;
 }
+const SEARCH = /(^|\.)(google|bing|yahoo|duckduckgo|yandex|baidu|ecosia)\./;
+const SOCIAL = /(^|\.)(facebook|instagram|t\.co|twitter|x|linkedin|lnkd|tiktok|snapchat|youtube|whatsapp|wa\.me|reddit|pinterest)\./;
+/** How the customer arrived, in words: campaign, tracking link, search, social, another site or direct. */
+function channelOf(v, link) {
+  if (link) return { kind: 'link', label: `رابط تتبع: ${link}` };
+  if (v.utm_source || v.utm_campaign) return { kind: 'campaign', label: `حملة: ${[v.utm_source, v.utm_medium, v.utm_campaign].filter(Boolean).join(' / ')}` };
+  const ids = Object.keys(v.click_ids || {});
+  if (ids.includes('gclid')) return { kind: 'ads', label: 'إعلان Google' };
+  if (ids.includes('fbclid')) return { kind: 'ads', label: 'Meta (فيسبوك أو إنستغرام)' };
+  if (ids.includes('ttclid')) return { kind: 'ads', label: 'إعلان TikTok' };
+  const h = v.referrer_host || '';
+  if (!h) return { kind: 'direct', label: 'زيارة مباشرة (رابط محفوظ أو مكتوب)' };
+  if (SEARCH.test(h + '.')) return { kind: 'search', label: `بحث: ${h}` };
+  if (SOCIAL.test(h + '.')) return { kind: 'social', label: `تواصل اجتماعي: ${h}` };
+  return { kind: 'referral', label: `من موقع آخر: ${h}` };
+}
+/** Visit context (owner 6.50): the browser's session trail plus what the Hub tracked for this visitor. */
+async function visitOf(r) {
+  const ctx = r.context || {};
+  const out = { device: ctx.device || {}, lang: ctx.lang || null, tz: ctx.tz || null, session: ctx.session || {}, pages: ctx.pages || [],
+    submitted_on: r.source_path || null, visit: null, visitor: null, events: [] };
+  if (r.visit_id) {
+    const v = (await query(`SELECT v.*, t.name AS link_name, t.code AS link_code FROM visits v LEFT JOIN tracking_links t ON t.id=v.link_id WHERE v.id=$1`, [r.visit_id])).rows[0];
+    if (v) out.visit = { started_at: v.started_at, landing_path: v.landing_path, referrer_host: v.referrer_host,
+      utm: Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].filter(k => v[k]).map(k => [k, v[k]])),
+      click_ids: Object.keys(v.click_ids || {}), link: v.link_name ? { name: v.link_name, code: v.link_code } : null,
+      secs_before_submit: Math.max(0, Math.round((new Date(r.created_at) - new Date(v.started_at)) / 1000)),
+      channel: channelOf({ ...v, referrer_host: v.referrer_host || (ctx.session || {}).referrer_host || null }, v.link_name) };
+  }
+  if (r.visitor_id) {
+    const vr = (await query(`SELECT first_seen_at, first_source, (SELECT count(*)::int FROM visits WHERE visitor_id=$1 AND started_at <= $2) AS visits
+      FROM visitors WHERE id=$1`, [r.visitor_id, r.created_at])).rows[0];
+    if (vr) out.visitor = { first_seen_at: vr.first_seen_at, visits: vr.visits, first_source: vr.first_source || null,
+      days_since_first: Math.max(0, Math.floor((new Date(r.created_at) - new Date(vr.first_seen_at)) / 864e5)) };
+    out.events = (await query(`SELECT e.at, e.type, e.path, e.data, p.slug FROM tracking_events e LEFT JOIN landing_pages p ON p.id=e.page_id
+      WHERE e.visitor_id=$1 AND e.at <= $2::timestamptz + interval '5 seconds' AND e.type IN ('page_view','cta_click','whatsapp_click','scroll_depth','form_start','form_submit')
+      ORDER BY e.at DESC LIMIT 60`, [r.visitor_id, r.created_at])).rows.reverse()
+      .map(e => ({ at: e.at, type: e.type, path: e.path || (e.slug ? `/landing/${e.slug}/` : null), depth: e.data && e.data.depth ? Number(e.data.depth) : null, label: e.data && (e.data.label || e.data.cta || e.data.form) ? String(e.data.label || e.data.cta || e.data.form).slice(0, 80) : null }));
+  }
+  if (!out.visit && out.session.referrer_host !== undefined) out.channel = channelOf({ referrer_host: out.session.referrer_host }, null);
+  else if (out.visit) out.channel = out.visit.channel;
+  return out;
+}
+
 async function get(actor, ref) {
   requirePerm(actor, 'leads.read');
   const r = await row({ query }, ref);
@@ -145,7 +189,8 @@ async function get(actor, ref) {
     WHERE s.lead_id=$1 AND s.id<>$2 AND s.status<>'spam' ORDER BY s.created_at DESC LIMIT 20`, [r.lead_id, r.id])).rows;
   const touch = (await query(`SELECT first_touch, last_touch, entered_code, entered_code_result FROM hub_leads WHERE id=$1`, [r.lead_id])).rows[0] || {};
   const mail = mailer.status();
-  return { ...present(r, true),
+  const visit = await visitOf(r);
+  return { ...present(r, true), visit,
     attribution: { first_touch: touch.first_touch || null, last_touch: touch.last_touch || null, entered_code: touch.entered_code || null, entered_code_result: touch.entered_code_result || null },
     events: events.map(e => ({ id: Number(e.id), at: e.at, actor: e.actor_label, kind: e.kind, body: e.body, data: e.data })),
     messages: messages.map(m => ({ id: Number(m.id), direction: m.direction, from: m.from_addr, to: m.to_addr, subject: m.subject, body: m.body_text, status: m.status, error: m.error, by: m.sent_by, at: m.created_at })),
@@ -216,7 +261,7 @@ async function sendEmail(actor, ref, x = {}) {
   const res = await mailer.send({ to, subject, text: body, html: customerHtml(body, lang, r.ref_code), from, replyTo, headers: { 'X-NX-Request': r.ref_code } });
   await tx(async (db) => {
     await db.query(`INSERT INTO request_messages(submission_id, direction, from_addr, to_addr, subject, body_text, provider_id, status, error, sent_by) VALUES ($1,'out',$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [r.id, from || mailer.status().from, to, subject, body, res.id || null, res.ok ? 'sent' : 'failed', res.ok ? null : String(res.error || res.status || (res.skipped ? 'email is not configured' : 'failed')).slice(0, 300), actor.label]);
+      [r.id, mailer.brandFrom(from || mailer.status().from), to, subject, body, res.id || null, res.ok ? 'sent' : 'failed', res.ok ? null : String(res.error || res.status || (res.skipped ? 'email is not configured' : 'failed')).slice(0, 300), actor.label]);
     await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body, data) VALUES ($1,$2,'email_out',$3,$4)`, [r.id, actor.label, subject, { ok: !!res.ok }]);
     if (res.ok && ['new', 'in_progress'].includes(r.status)) {
       await db.query(`UPDATE form_submissions SET status='replied', updated_at=now() WHERE id=$1`, [r.id]);

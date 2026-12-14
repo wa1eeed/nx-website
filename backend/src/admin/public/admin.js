@@ -56,7 +56,7 @@
   const SVGNS = 'http://www.w3.org/2000/svg';
   function icon(name, cls) {
     const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'icon ' + (cls || '')); s.setAttribute('aria-hidden', 'true');
-    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', `/admin/_a/vendor/icons.svg?v=5#${name}`); s.appendChild(u); return s;
+    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', `/admin/_a/vendor/icons.svg?v=6#${name}`); s.appendChild(u); return s;
   }
   // Saudi riyal: the official SAMA symbol (vendor sprite #riyal), never the letters "SAR".
   const sar = () => icon('riyal', 'sar');
@@ -1823,6 +1823,60 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const off = Number(qs.get('offset') || 0);
     if (list.total > off + list.items.length) { const n = new URLSearchParams(qs); n.set('offset', off + 50); main.appendChild(h('a', { class: 'btn', href: '#/requests?' + n }, 'التالي')); }
   }
+  // ---------- visit card on the request page (owner 6.50) ----------
+  const dur = (s) => { if (s == null) return '—'; s = Math.round(s); if (s < 60) return `${s} ث`; const m = Math.floor(s / 60);
+    if (m < 60) return `${m} د${s % 60 ? ` ${s % 60} ث` : ''}`; const hh = Math.floor(m / 60); return hh < 48 ? `${hh} س ${m % 60} د` : `${Math.floor(hh / 24)} يوم`; };
+  const RDEV = { mobile: ['جوال', 'device-mobile'], tablet: ['جهاز لوحي', 'device-tablet'], desktop: ['كمبيوتر', 'device-desktop'] };
+  const EVL = { page_view: 'فتح الصفحة', cta_click: 'ضغط زر', whatsapp_click: 'ضغط واتساب', scroll_depth: 'قرأ حتى', form_start: 'بدأ تعبئة النموذج', form_submit: 'أرسل النموذج' };
+  function visitCard(r) {
+    const v = r.visit || {}; const s = v.session || {}; const d = v.device || {};
+    const hasCtx = (v.pages || []).length || v.visit || v.visitor;
+    const card = h('div', { class: 'card rq-visit' }, h('h3', null, icon('route-2'), ' زيارة العميل ورحلته في الموقع'));
+    const before = s.secs_before_submit != null ? s.secs_before_submit : v.visit ? v.visit.secs_before_submit : null;
+    const pagesN = (v.pages || []).length || (v.events || []).filter(e => e.type === 'page_view').length;
+    const tile = (ic, label, value, sub) => h('div', { class: 'rq-tile' }, h('span', { class: 'rq-tile-ic' }, icon(ic)), h('div', null, h('small', null, label), h('b', null, value), sub ? h('em', null, sub) : null));
+    card.appendChild(h('div', { class: 'rq-tiles' },
+      tile('hourglass', 'في الموقع قبل الإرسال', dur(before), s.active_secs ? `منها ${dur(s.active_secs)} قراءة فعلية` : null),
+      tile('file-text', 'صفحات تصفحها', pagesN ? num(pagesN) : '—', 'في هذه الجلسة'),
+      tile('repeat', 'عدد زياراته', v.visitor ? num(v.visitor.visits) : '—', v.visitor && v.visitor.visits > 1 ? 'زار الموقع من قبل' : v.visitor ? 'أول زيارة' : null),
+      tile('calendar-event', 'أول زيارة', v.visitor ? fmtDate(v.visitor.first_seen_at).split('،')[0] : '—', v.visitor ? (v.visitor.days_since_first ? `قبل الطلب بـ ${v.visitor.days_since_first} يوم` : 'في نفس اليوم') : null)));
+    const vi = v.visit || {}; const utm = vi.utm || {};
+    const row = (k, val) => (val ? [h('dt', null, k), h('dd', null, val)] : null);
+    const dv = RDEV[d.type] || ['غير معروف', 'device-desktop'];
+    card.appendChild(h('div', { class: 'rq-visit-cols' },
+      h('div', { class: 'rq-visit-box' }, h('h4', null, icon('flag-3'), ' من أين جاء'),
+        h('div', { class: 'rq-channel ' + ((v.channel || {}).kind || 'direct') }, (v.channel || {}).label || 'غير معروف'),
+        h('dl', { class: 'rq-kv' },
+          row('صفحة الدخول', s.landing || vi.landing_path),
+          row('أرسل الطلب من', v.submitted_on),
+          row('الموقع المُحيل', s.referrer_host || vi.referrer_host),
+          row('المصدر (utm_source)', utm.utm_source), row('الوسيلة (utm_medium)', utm.utm_medium), row('الحملة (utm_campaign)', utm.utm_campaign), row('المحتوى (utm_content)', utm.utm_content), row('الكلمة (utm_term)', utm.utm_term),
+          row('رابط التتبع', vi.link ? `${vi.link.name} (${vi.link.code})` : null),
+          row('معرّف إعلان', (vi.click_ids || []).join('، ')),
+          row('بداية الجلسة', s.started_at ? fmtDate(s.started_at) : vi.started_at ? fmtDate(vi.started_at) : null))),
+      h('div', { class: 'rq-visit-box' }, h('h4', null, icon(dv[1]), ' الجهاز'),
+        h('div', { class: 'rq-dev' }, h('span', { class: 'rq-dev-ic' }, icon(dv[1])), h('div', null, h('b', null, dv[0]), h('div', { class: 'small' }, [d.os, d.browser].filter(Boolean).join(' · ') || '—'))),
+        h('dl', { class: 'rq-kv' },
+          row('داخل تطبيق', d.in_app),
+          row('مقاس الشاشة', d.screen ? h('span', { class: 'ltr mono' }, d.screen) : null),
+          row('نافذة المتصفح', d.viewport ? h('span', { class: 'ltr mono' }, d.viewport) : null),
+          row('لغة المتصفح', v.lang ? h('span', { class: 'ltr' }, v.lang) : null),
+          row('المنطقة الزمنية', v.tz ? h('span', { class: 'ltr' }, v.tz) : null)))));
+    // the trail: session pages (time on each) or, for older requests, the tracked events
+    const trail = h('ol', { class: 'rq-trail' });
+    const max = Math.max(1, ...(v.pages || []).map(p => p.secs || 0));
+    if ((v.pages || []).length) v.pages.forEach((p, i) => { const last = i === v.pages.length - 1;
+      trail.appendChild(h('li', { class: last ? 'on' : null },
+        h('div', { class: 'rq-trail-h' }, h('b', null, p.title || p.path), last ? h('span', { class: 'badge rq-new' }, 'أرسل الطلب من هنا') : null, h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, dur(p.secs))),
+        h('div', { class: 'small muted ltr' }, p.path),
+        h('progress', { class: 'rq-bar', max, value: p.secs || 0 }))); });
+    else (v.events || []).forEach(e => trail.appendChild(h('li', { class: e.type === 'form_submit' ? 'on' : null },
+      h('div', { class: 'rq-trail-h' }, h('b', null, EVL[e.type] || e.type, e.type === 'scroll_depth' && e.depth ? ` ${e.depth}%` : '', e.label && e.type !== 'scroll_depth' ? `: ${e.label}` : ''), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, fmtDate(e.at))),
+      e.path ? h('div', { class: 'small muted ltr' }, e.path) : null)));
+    if (trail.childNodes.length) card.append(h('h4', { class: 'rq-trail-t' }, icon('hand-click'), ' الصفحات التي تصفحها بالترتيب'), trail);
+    if (!hasCtx) card.appendChild(h('p', { class: 'small muted' }, 'لا تتوفر بيانات تصفح لهذا الطلب: إما أنه وصل قبل تفعيل هذه الميزة، أو أن العميل رفض التتبع في المتصفح. بيانات الجهاز تظهر للطلبات الجديدة.'));
+    return card;
+  }
   async function viewRequest(id) {
     dirtyCheck = null;
     const r = await api('GET', `/requests/${id}`);
@@ -1840,7 +1894,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         h('span', { class: 'spacer' }), rsBadge(r.status)),
       h('div', { class: 'rq-hero-type' }, h('small', null, 'نوع الطلب'), h('b', null, r.type)),
       h('div', { class: 'rq-hero-meta' },
-        h('div', null, h('small', null, 'من أين'), h('span', null, srcChip(r.source), ' ', r.source.path ? h('a', { href: r.source.path, target: '_blank', rel: 'noopener' }, r.source.title) : r.source.title)),
+        h('div', null, h('small', null, 'من أين'), h('span', null, srcChip(r.source), ' ', r.source.path ? h('a', { href: r.source.path, target: '_blank', rel: 'noopener' }, r.source.title) : r.source.title),
+          r.visit && r.visit.channel ? h('em', { class: 'rq-hero-ch' }, r.visit.channel.label) : null),
         h('div', null, h('small', null, 'النموذج'), h('span', null, r.form.name)),
         h('div', null, h('small', null, 'وقت الإرسال'), h('span', null, fmtDate(r.created_at), h('em', null, ' · ', ago(r.created_at)))),
         h('div', null, h('small', null, 'المسؤول'), h('span', null, r.assigned_email || 'بدون مسؤول'))),
@@ -1858,6 +1913,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const ans = r.answers.filter(a => !['name', 'email', 'phone', 'company', 'message'].includes(a.key));
     if (ans.length) left.appendChild(h('div', { class: 'card' }, h('h3', null, icon('list-details'), ' تفاصيل الطلب'),
       h('dl', { class: 'rq-ans' }, ans.map(a => [h('dt', null, a.label), h('dd', { class: 'pre' }, a.value)]))));
+    left.appendChild(visitCard(r));
     // the email conversation
     const conv = h('div', { class: 'card rq-conv' }, h('h3', null, icon('mail'), ' المراسلات مع العميل'));
     if (!r.messages.length) conv.appendChild(h('p', { class: 'small muted' }, 'لا توجد رسائل بعد. أي رسالة ترسلها من هنا تصل للعميل من بريد الشركة، ورده يظهر هنا تلقائياً.'));

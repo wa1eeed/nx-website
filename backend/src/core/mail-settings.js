@@ -18,7 +18,7 @@ function present(m) {
   return { provider: 'resend', api_key: describe(m.api_key), from: m.from || '', reply_to: m.reply_to || '',
     customer_from: m.customer_from || '', inbound_address: m.inbound_address || '', inbound_secret: describe(m.inbound_secret),
     inbound_webhook_url: `${(process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '')}/api/hub/webhooks/resend`,
-    env_fallback: !!config.resendApiKey, effective_from: m.from || config.mailFrom, status: mailer.status() };
+    env_fallback: !!config.resendApiKey, effective_from: mailer.brandFrom(m.from || config.mailFrom), status: mailer.status() };
 }
 async function get(actor) { requirePerm(actor, 'settings.manage'); return present(await raw()); }
 async function save(actor, input = {}) {

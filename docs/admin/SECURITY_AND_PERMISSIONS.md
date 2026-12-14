@@ -76,6 +76,12 @@ and document them. Every control below is enforced in code and covered by automa
 - Emailing a customer needs `leads.write` and is available only to people in `/admin`; there is
   no MCP tool for it (AI clients can read, update status and add notes). Every send is audited
   (`request.email`) and kept in the conversation, failed ones included.
+- Visit context (owner 6.50): the session trail lives in the visitor's `sessionStorage` (one tab,
+  never a cookie) and is sent only with a form the visitor submits; it is not sent at all after an
+  opt-out (`nx_track=0`) or with Global Privacy Control, and the server ignores it for opted-out
+  visitors. `core/visit-context.js` keeps only same-site paths, clips titles (120), seconds (1 day)
+  and list length (30), and accepts strict formats for screen, language and time zone. Device data
+  comes from the User-Agent; no IP address, city or geolocation is stored or looked up.
 - `request_events` is append-only (database trigger), so the request history cannot be edited.
 - Admin notification emails carry the customer's details by owner decision (6.49); they go only
   to staff addresses from the notification rules, never to the customer.

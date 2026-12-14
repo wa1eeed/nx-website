@@ -107,3 +107,35 @@ test('admin API and permissions', async () => {
   assert.deepEqual(z.skip_site_forms, ['contact', 'product']);
   await assert.rejects(RQ.saveZoho(admin(), { endpoint: 'https://evil.example/crm' }), /endpoint/);
 });
+
+test('visit context (owner 6.50): pages, time, device and source on the request; opt-out sends no trail', async () => {
+  const now = Date.now();
+  const ctx = { started: now - 300e3, referrer: 'https://www.google.com/search?q=x', landing: '/ar/sectors/booking/', lang: 'ar-SA', tz: 'Asia/Riyadh', screen: '390x844', viewport: '390x700', touch: true,
+    pages: [{ u: '/ar/sectors/booking/', t: 'أنظمة الحجز', at: now - 300e3, s: 120 }, { u: '/ar/contact/', t: 'تواصل معنا', at: now - 60e3, s: 45 }, { u: 'javascript:alert(1)', t: 'x', at: now, s: 5 }, { u: '/ar/', t: 'x'.repeat(500), at: now, s: 999999 }] };
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
+  const r = await post('/landing/_form/site-request', { name: 'ريم', email: 'reem@salon.example', message: 'حجز', site_form: 'contact-page', _path: '/ar/contact/', _lang: 'ar', _ctx: ctx }, { 'user-agent': iphone });
+  assert.equal(r.status, 200, r.text);
+  const x = await RQ.get(admin(), r.json.ref);
+  const v = x.visit;
+  assert.equal(v.device.type, 'mobile'); assert.equal(v.device.os, 'iOS 17.4'); assert.match(v.device.browser, /^Safari/);
+  assert.equal(v.device.screen, '390x844'); assert.equal(v.tz, 'Asia/Riyadh');
+  assert.deepEqual(v.pages.map(p => p.path), ['/ar/sectors/booking/', '/ar/contact/', '/ar/'], 'unsafe paths dropped');
+  assert.equal(v.pages[2].title.length, 120); assert.equal(v.pages[2].secs, 86400, 'values clipped');
+  assert.ok(v.session.secs_before_submit >= 299 && v.session.secs_before_submit < 400);
+  assert.equal(v.session.referrer_host, 'google.com'); assert.equal(v.channel.kind, 'search');
+  assert.equal(v.submitted_on, '/ar/contact/');
+  // opted out of tracking: device only, no trail
+  const o = await post('/landing/_form/site-request', { name: 'لا تتبع', email: 'no@track.example', site_form: 'contact-page', _path: '/ar/contact/', _lang: 'ar', _ctx: ctx }, { 'user-agent': iphone, cookie: 'nx_track=0' });
+  const ox = await RQ.get(admin(), o.json.ref);
+  assert.equal(ox.visit.pages.length, 0); assert.equal(ox.visit.session.referrer_host, ''); assert.equal(ox.visit.device.type, 'mobile');
+});
+
+test('emails go out as NX Solutions, and published site pages get the current script versions', async () => {
+  assert.equal(mailer.brandFrom('NX Partners <no-reply@server.nx.sa>'), 'NX Solutions <no-reply@server.nx.sa>');
+  assert.equal(mailer.brandFrom('hello@nx.sa'), 'NX Solutions <hello@nx.sa>');
+  assert.equal(mailer.brandFrom('Sales <s@nx.sa>'), 'Sales <s@nx.sa>');
+  const AV = require('../src/core/asset-versions');
+  assert.equal(AV.rewrite('<script src="/assets/js/nx.js?v=1"></script><script src="/assets/js/nx-form.js?v=99">'), `<script src="/assets/js/nx.js?v=${AV.VERSIONS['nx.js']}"></script><script src="/assets/js/nx-form.js?v=${AV.VERSIONS['nx-form.js']}">`);
+  const fs = require('fs');
+  for (const [f, v] of Object.entries(AV.VERSIONS)) assert.ok(fs.readFileSync(require('path').join(__dirname, '../../ar/index.html'), 'utf8').includes(`${f}?v=${v}`) || f === 'nx-contact.js', `${f} static version in step`);
+});
