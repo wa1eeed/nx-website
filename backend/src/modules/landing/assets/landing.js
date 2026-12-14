@@ -198,6 +198,23 @@
     return { reset: function () { cur = 0; show(); }, goTo: function (key) {
       steps.forEach(function (g, n) { g.forEach(function (f) { if (f.getAttribute('data-field') === key) cur = n; }); }); show(); } };
   }
+  // success chime, same as the site's "start your project" form (Web Audio API, no asset)
+  var audioCtx;
+  function chime() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var ctx = audioCtx; if (ctx.state === 'suspended') ctx.resume();
+      var now = ctx.currentTime;
+      [[587.33, 0, 0.35], [880.00, 0.10, 0.45], [1174.66, 0.22, 0.55]].forEach(function (n) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = n[0]; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0, now + n[1]);
+        g.gain.linearRampToValueAtTime(0.18, now + n[1] + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + n[1] + n[2]);
+        o.start(now + n[1]); o.stop(now + n[1] + n[2]);
+      });
+    } catch (e) { /* audio blocked */ }
+  }
   document.querySelectorAll('form[data-lp-form]').forEach(function (form) {
     applyConditions(form);
     form.addEventListener('change', function () { applyConditions(form); });
@@ -222,7 +239,7 @@
           btn.disabled = false;
           if (r.status === 200 && r.body.ok) {
             if (r.body.redirect) { location.href = r.body.redirect; return; }
-            form.classList.add('is-done'); try { document.dispatchEvent(new CustomEvent('lp:lead', { detail: { form: form.getAttribute('data-lp-form') } })); } catch (e) {} msg.textContent = r.body.message; msg.focus && msg.setAttribute('tabindex', '-1'); msg.focus && msg.focus();
+            form.classList.add('is-done'); chime(); try { document.dispatchEvent(new CustomEvent('lp:lead', { detail: { form: form.getAttribute('data-lp-form') } })); } catch (e) {} msg.textContent = r.body.message + (r.body.ref ? (document.documentElement.lang === 'en' ? ' Request number: ' : ' رقم الطلب: ') + r.body.ref : ''); msg.focus && msg.setAttribute('tabindex', '-1'); msg.focus && msg.focus();
             return;
           }
           msg.className = 'lp-form-msg is-bad'; msg.textContent = r.body.error || 'Error';

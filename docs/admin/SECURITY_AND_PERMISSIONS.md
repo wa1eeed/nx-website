@@ -66,6 +66,20 @@ and document them. Every control below is enforced in code and covered by automa
 | Rate limits | 240 requests per minute per IP on the API, 120 per minute on `/go`, 90 per minute on the tracking beacon, per-form limits on lead capture, and per-token limits on MCP.. The referral code check on site forms (`GET /landing/_form/_code`) is limited to 30 per minute per IP and answers only `{ valid }` (no marketer name or status). |
 | Visitor IP | Taken from `X-NX-Client-IP` only when the request carries the shared `HUB_PROXY_SECRET` (constant-time compare), so a client cannot spoof its address. |
 
+## 4a. Requests and customer email (owner 6.49)
+
+- Customer replies arrive at `POST /api/hub/webhooks/resend` only with a valid Svix signature
+  (HMAC-SHA256 with the sealed `inbound_secret`, timestamp within 5 minutes, constant-time
+  compare); anything else gets 401. Rate limited (120/min), raw body capped at 256 KB, idempotent
+  per Resend email id. The body is fetched from Resend's API, stored as plain text only (HTML
+  tags stripped) and rendered with `textContent` in the panel.
+- Emailing a customer needs `leads.write` and is available only to people in `/admin`; there is
+  no MCP tool for it (AI clients can read, update status and add notes). Every send is audited
+  (`request.email`) and kept in the conversation, failed ones included.
+- `request_events` is append-only (database trigger), so the request history cannot be edited.
+- Admin notification emails carry the customer's details by owner decision (6.49); they go only
+  to staff addresses from the notification rules, never to the customer.
+
 ## 5. Secrets and keys
 
 - Payment (Tap), email (Resend), storage (R2) and Claude API keys are entered in the panel and

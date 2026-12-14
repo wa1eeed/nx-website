@@ -140,7 +140,8 @@ test('S61 Lead Conversion: valid submission is stored, creates a lead, locks the
 
   await drain();
   const n = await req('GET', '/api/hub/notifications');
-  assert.ok(n.json.items.some(x => x.type === 'lead.created' && x.title.includes(lead.ref_code)), 'in-app notification');
+  assert.match(sub.ref_code, /^NX-R-[A-Z0-9]{6}$/, 'every submission is a request with its own reference');
+  assert.ok(n.json.items.some(x => x.type === 'request.received' && x.title.includes(sub.ref_code) && x.link === `/admin/#/requests/${sub.id}`), 'in-app notification for the request');
   assert.ok(n.json.items.some(x => x.type === 'referral.registered'));
   const mail = (await pool.query(`SELECT * FROM notification_deliveries WHERE channel='email'`)).rows;
   assert.ok(mail.length >= 1 && mail.every(m => m.status === 'skipped'), 'email delivery logged (mail not configured in tests)');

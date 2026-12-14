@@ -66,6 +66,7 @@ The panel page الإعدادات → ربط Claude shows the same steps with co
 | Landing hub | `get_landing_hub`, `update_landing_hub`, `set_featured_campaign`, `manage_campaign_categories` | `hub.manage` |
 | Knowledge and standards | `get_marketing_knowledge`, `propose_knowledge_entry`, `get_landing_standards` | `knowledge.*` |
 | Forms and leads | `create_form`, `attach_form_to_landing_page`, `list_leads`, `assign_lead`, `add_lead_note` | `forms.*`, `leads.*` |
+| Requests (owner 6.49) | `list_requests`, `get_request`, `update_request` (status, assignee), `add_request_note`. Emailing a customer is kept to people in /admin: no MCP tool | `leads.read`, `leads.write` |
 | Notifications | `list_notification_rules`, `update_notification_rule` | `notifications.manage` |
 | Affiliates | `list_affiliates`, `set_affiliate_status`, `list_referrals`, `review_referral` | `affiliates.*` |
 | Payments and commissions | `get_financial_summary`, `create_payment_record_draft`, `confirm_payment`, `preview_commission`, `approve_commission` | `payments.*`, `commissions.*` |

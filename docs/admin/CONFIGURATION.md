@@ -56,6 +56,7 @@ The server refuses to start in production when a secret is left at its developme
 | `MEDIA_HOSTS` | `media.nx.sa,nx.sa,www.nx.sa` | Hosts accepted for media URLs in pages and the media library. |
 | `STANDARDS_DIR` | `backend/standards` | Folder of the 15 permanent standards served over MCP. |
 | `RESEND_API_KEY` | none | Fallback for the Resend key. Prefer الإعدادات → البريد الإلكتروني. |
+| `RESEND_INBOUND_SECRET` | none | Fallback for the Resend Inbound webhook signing secret (`whsec_…`) that verifies customer replies at `/api/hub/webhooks/resend`. Prefer الإعدادات → البريد الإلكتروني. |
 | `MAIL_FROM` | `NX Solutions <no-reply@server.nx.sa>` | Fallback sender. Prefer the panel setting. |
 | `MAIL_REPLY_TO` | `hello@nx.sa` | Fallback reply-to. |
 | `MAIL_ADMIN` | `hello@nx.sa` | Comma-separated inboxes for operational alerts when no notification rule matches. |
@@ -76,7 +77,8 @@ permission check and an audit record on every change.
 | عام والتواصل | `hub_contact`, `hub_quality` | Approved WhatsApp, email and phone used by CTAs; the quality-gate threshold for publishing | `settings.manage` |
 | الإشعارات | rules in `notification_rules` | Who is notified of what, by which channel | `notifications.manage` |
 | استقبال العملاء المحتملين | `hub_leads` | Duplicate window, spam protection, lead lock | `leads.read` to view, `settings.manage` to change |
-| البريد الإلكتروني | `mail` | Resend key (sealed), sender, reply-to; test send | `settings.manage` |
+| البريد الإلكتروني | `mail` | Resend key (sealed), sender, reply-to; test send. Customer messaging (owner 6.49): `customer_from` (sender shown to customers), `inbound_address` (Resend Inbound address used as Reply-To), `inbound_secret` (webhook signing secret, sealed); the webhook URL to paste in Resend is shown | `settings.manage` |
+| البريد الإلكتروني → Zoho CRM | `zoho` | Copy of each request to Zoho CRM Web-to-Lead: `enabled`, `endpoint`, public form tokens `xnQsjsdp`/`xmIwtLD`, `skip_forms` (form keys), `skip_site_forms` (site forms whose browser script already posts to Zoho; default `contact`, `product`) | `settings.manage` |
 | التخزين والوسائط | `storage` | R2 account, access key, secret (sealed), bucket, folder; connection test | `settings.manage` |
 | ربط Claude | `ai_claude` | Claude API key (sealed), model, limits; MCP connection guide | `settings.manage` |
 | مفاتيح الوصول | table `api_tokens` | MCP and API tokens (stored as SHA-256 hashes), scopes, rate limits | `users.manage` |

@@ -1,0 +1,109 @@
+'use strict';
+/* Requests inbox (owner 6.49): every valid form submission is a request with its own reference,
+ * even when it joins a known customer's lead; it notifies the team, can be worked (status, assignee,
+ * internal notes), emailed through Resend, and receives the customer's reply through Resend Inbound. */
+const H = require('./helpers');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('crypto');
+
+let pool, server, base, RQ, events, mailer;
+const sent = [];
+const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
+const post = async (p, b, headers = {}) => { const r = await fetch(base + p, { method: 'POST', headers: { 'user-agent': UA, 'content-type': 'application/json', accept: 'application/json', 'sec-fetch-site': 'same-origin', ...headers }, body: typeof b === 'string' ? b : JSON.stringify(b) });
+  const text = await r.text(); let json = null; try { json = JSON.parse(text); } catch (_) {} return { status: r.status, json, text }; };
+const drain = async () => { while (await events.runOnce(pool)) { /* until empty */ } };
+const admin = () => require('../src/core/actor').systemActor('tester');
+const SECRET = 'whsec_' + Buffer.from('a-very-secret-signing-key-123456').toString('base64');
+function sign(body, ts = Math.floor(Date.now() / 1000)) {
+  const id = 'msg_' + crypto.randomBytes(6).toString('hex');
+  const sig = crypto.createHmac('sha256', Buffer.from(SECRET.slice(6), 'base64')).update(`${id}.${ts}.${body}`).digest('base64');
+  return { 'svix-id': id, 'svix-timestamp': String(ts), 'svix-signature': `v1,${sig}`, 'content-type': 'application/json' };
+}
+
+test.before(async () => {
+  await H.createDb();
+  const { migrate } = require('../src/db/migrate');
+  ({ pool } = require('../src/db/pool'));
+  await migrate(pool, { log: () => {} });
+  mailer = require('../src/services/mailer');
+  mailer.send = async (m) => { sent.push(m); return { ok: true, id: 'em_' + sent.length }; };
+  mailer.getReceived = async (id) => ({ id, text: `أهلاً، نعم نريد عرض سعر.\n\nOn Mon, NX wrote:\n> old text` });
+  process.env.RESEND_INBOUND_SECRET = SECRET;
+  events = require('../src/core/events');
+  RQ = require('../src/modules/requests/service');
+  server = require('../src/app').listen(0);
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+test.after(async () => { delete process.env.RESEND_INBOUND_SECRET; server.close(); await pool.end(); await H.dropDb(); });
+
+test('a known customer sending again gets a new request, the team is notified, Zoho gets a copy', async () => {
+  const zoho = []; const realFetch = global.fetch;
+  global.fetch = async (u, o) => { if (String(u).includes('zoho')) { zoho.push(String(o.body)); return new Response('', { status: 200 }); } return realFetch(u, o); };
+  try {
+    const body = { name: 'سارة', email: 'sara@clinic.example', phone: '0551112233', message: 'نحتاج نظام حجز', site_form: 'contact-page', _path: '/ar/contact/', _lang: 'ar' };
+    const a = await post('/landing/_form/site-request', body);
+    const b = await post('/landing/_form/site-request', { ...body, message: 'طلب ثاني لنفس العميل' });
+    assert.equal(a.status, 200, a.text); assert.equal(b.status, 200, b.text);
+    assert.match(a.json.ref, /^NX-R-[A-Z0-9]{6}$/); assert.match(b.json.ref, /^NX-R-/); assert.notEqual(a.json.ref, b.json.ref, 'each submission has its own request number');
+    await drain();
+    const list = await RQ.list(admin(), {});
+    assert.equal(list.total, 2, 'both submissions are in the inbox');
+    const second = list.items.find(x => x.ref_code === b.json.ref);
+    assert.equal(second.known_customer, true, 'the duplicate is marked as a known customer, not dropped');
+    assert.equal(second.source.title, 'صفحة تواصل معنا');
+    const evs = (await pool.query(`SELECT payload FROM domain_events WHERE type='request.received' AND status='done'`)).rows;
+    assert.equal(evs.length, 2, 'request.received for both, so the team is notified of the second request too');
+    const rules = (await pool.query(`SELECT channel, active FROM notification_rules WHERE event_type='request.received'`)).rows;
+    assert.ok(rules.some(x => x.channel === 'email' && x.active) && rules.some(x => x.channel === 'in_app' && x.active), 'email + in-app rules on by default');
+    assert.equal(zoho.length, 2, 'contact page requests are copied to Zoho by the Hub');
+    assert.match(new URLSearchParams(zoho[1]).get('LEADCF11'), /طلب ثاني/);
+    // the wizard already posts to Zoho from the browser: no second copy
+    await post('/landing/_form/site-request', { ...body, email: 'w@corp.example', phone: '0559998877', site_form: 'contact' });
+    await drain();
+    assert.equal(zoho.length, 2, 'wizard requests are not copied twice');
+  } finally { global.fetch = realFetch; }
+});
+
+test('status, assignee, internal note, email to the customer and the reply all land on the request', async () => {
+  const { items } = await RQ.list(admin(), { q: 'sara@clinic' });
+  const r = items[items.length - 1];
+  await assert.rejects(RQ.update(admin(), r.id, { status: 'nope' }), /status must be/);
+  let x = await RQ.update(admin(), r.id, { status: 'in_progress', note: 'بدأنا' });
+  assert.equal(x.status, 'in_progress');
+  x = await RQ.addNote(admin(), r.ref_code, 'العميل يفضل الاتصال مساءً');
+  assert.ok(x.events.some(e => e.kind === 'note' && /مساءً/.test(e.body)));
+  x = await RQ.sendEmail(admin(), r.id, { body: 'مرحباً سارة، نرسل لك عرضاً اليوم.' });
+  const m = sent[sent.length - 1];
+  assert.equal(m.to, 'sara@clinic.example');
+  assert.ok(m.subject.includes(r.ref_code), 'the reference rides in the subject so the reply finds its request');
+  assert.equal(x.status, 'replied');
+  assert.equal(x.messages.length, 1);
+  // reply through Resend Inbound
+  const ev = JSON.stringify({ type: 'email.received', data: { email_id: 'in_1', from: 'Sara <sara@clinic.example>', to: ['requests@x.resend.app'], subject: `Re: ${m.subject}` } });
+  assert.equal((await post('/api/hub/webhooks/resend', ev, { 'content-type': 'application/json' })).status, 401, 'unsigned webhook refused');
+  const bad = sign(ev); bad['svix-signature'] = 'v1,AAAA';
+  assert.equal((await post('/api/hub/webhooks/resend', ev, bad)).status, 401, 'bad signature refused');
+  const ok = await post('/api/hub/webhooks/resend', ev, sign(ev));
+  assert.equal(ok.status, 200, ok.text); assert.equal(ok.json.outcome, 'matched');
+  assert.equal((await post('/api/hub/webhooks/resend', ev, sign(ev))).status, 200, 'redelivery is idempotent');
+  x = await RQ.get(admin(), r.id);
+  const inMsgs = x.messages.filter(y => y.direction === 'in');
+  assert.equal(inMsgs.length, 1);
+  assert.equal(inMsgs[0].body, 'أهلاً، نعم نريد عرض سعر.', 'quoted history is stripped');
+  assert.equal(x.status, 'in_progress', 'a customer reply reopens the request');
+  // append-only history
+  await assert.rejects(pool.query('DELETE FROM request_events WHERE submission_id=$1', [r.id]));
+});
+
+test('admin API and permissions', async () => {
+  const anon = await fetch(base + '/api/hub/requests'); assert.equal(anon.status, 401);
+  const st = await RQ.stats(admin(), {});
+  assert.ok(st.total >= 3 && st.open >= 1);
+  const viewer = { type: 'user', id: '9', userId: 9, label: 'v', channel: 'ui', roles: [], permissions: new Set(['leads.read']) };
+  await assert.rejects(RQ.addNote(viewer, 1, 'x'), /leads.write/);
+  await assert.rejects(RQ.sendEmail(viewer, 1, { body: 'x' }), /leads.write/);
+  const z = await RQ.saveZoho(admin(), { skip_site_forms: 'contact, product, bad key!' });
+  assert.deepEqual(z.skip_site_forms, ['contact', 'product']);
+  await assert.rejects(RQ.saveZoho(admin(), { endpoint: 'https://evil.example/crm' }), /endpoint/);
+});

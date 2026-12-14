@@ -15,12 +15,26 @@ const { HttpError } = require('../../lib/http');
 const mailer = require('../../services/mailer');
 
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
-const EVENT_TYPES = ['lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created'];
+const EVENT_TYPES = ['request.received', 'lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created'];
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 async function describe(ev) {
   const p = ev.payload || {};
+  if (ev.type === 'request.received') {
+    const R = require('../requests/service');
+    const r = (await query(`SELECT s.id FROM form_submissions s WHERE s.id=$1`, [p.submission_id])).rows[0];
+    if (!r) return null;
+    const q = await R.get(require('../../core/actor').systemActor('notifications'), r.id).catch(() => null);
+    if (!q) return null;
+    const c = q.customer;
+    const rows = [['رقم الطلب', q.ref_code], ['نوع الطلب', q.type], ['المصدر', `${q.source.label}: ${q.source.title}`], ['الصفحة', q.source.path ? siteUrl() + q.source.path : null],
+      ['الاسم', c.name], ['المنشأة', c.company], ['الجوال', c.phone], ['البريد', c.email],
+      ...q.answers.filter(a => !['name', 'email', 'phone', 'company', 'message', 'interest'].includes(a.key)).slice(0, 8).map(a => [a.label, a.value]),
+      ['المسوق', q.affiliate_name], ['عميل سابق', q.known_customer ? `نعم، أُضيف إلى سجله ${q.lead ? q.lead.ref_code : ''}` : null]];
+    return { title: `طلب جديد ${q.ref_code}: ${q.type}`, body: `${c.name || 'عميل'}${c.company ? ` · ${c.company}` : ''} · ${q.source.title}`,
+      link: `/admin/#/requests/${q.id}`, assigned: null, extraEmails: [], rows, quote: q.message, badge: q.known_customer ? 'عميل سابق' : 'طلب جديد', cta: 'فتح الطلب في لوحة التحكم' };
+  }
   if (ev.type === 'lead.created') {
     const l = (await query(`SELECT l.ref_code, l.source, l.interest, l.assigned_to, p.slug, (SELECT f.settings FROM form_submissions s JOIN forms f ON f.id=s.form_id WHERE s.lead_id=l.id ORDER BY s.id LIMIT 1) AS form_settings
       FROM hub_leads l LEFT JOIN landing_pages p ON p.id=l.page_id WHERE l.id=$1`, [p.lead_id])).rows[0];
@@ -92,9 +106,9 @@ async function handle(ev) {
         ON CONFLICT (event_id, rule_id, recipient) DO UPDATE SET attempts=notification_deliveries.attempts RETURNING *`, [ev.id, rule.id, to])).rows[0];
       if (d.status === 'sent' || d.status === 'skipped') continue;
       const url = siteUrl() + info.link;
-      const r = await mailer.send({ to, subject: info.title,
-        text: `${info.title}\n${info.body}\n\n${url}`,
-        html: `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.7;color:#0A1A2F"><h2 style="font-size:18px">${esc(info.title)}</h2><p>${esc(info.body)}</p><p><a href="${esc(url)}">فتح في لوحة التحكم</a></p></div>` });
+      const mail = { ar: true, title: info.title, intro: info.body, rows: info.rows || [], quote: info.quote || null, cta: { label: info.cta || 'فتح في لوحة التحكم', url },
+        footer: 'وصلك هذا الإشعار من لوحة تحكم NX لأن دورك يستقبل هذا النوع من الإشعارات. تُعدَّل من الإعدادات ← الإشعارات.', brand: 'NX Solutions', logo: `${siteUrl()}/assets/images/logo.png`, badge: info.badge || null };
+      const r = await mailer.send({ to, subject: info.title, text: mailer.textOf({ ...mail, ctaUrl: url }), html: mailer.infoLayout(mail) });
       const status = r.ok ? 'sent' : r.skipped ? 'skipped' : 'failed';
       await query(`UPDATE notification_deliveries SET status=$2, attempts=attempts+1, last_error=$3, sent_at=CASE WHEN $2='sent' THEN now() END WHERE id=$1`,
         [d.id, status, r.ok ? null : String(r.error || r.status || (r.skipped ? 'mail not configured' : 'failed')).slice(0, 300)]);

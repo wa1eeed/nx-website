@@ -182,8 +182,8 @@ async function submitForm(input) {
   const settings = form.settings || {};
   const done = { ok: true, message: settings.success_message || (form.lang === 'en' ? 'Thank you. We will contact you soon.' : 'شكرا لك، سنتواصل معك قريبا.'), redirect: settings.thank_you_path || null };
   if (spamReason) {
-    await query(`INSERT INTO form_submissions(form_id, form_version, page_id, data, consent, is_spam, spam_reason, ip_hash) VALUES ($1,$2,$3,$4,$5,true,$6,$7)`,
-      [form.id, form.version, pageId, data, consent, spamReason, ipH]);
+    await query(`INSERT INTO form_submissions(form_id, form_version, page_id, data, consent, is_spam, spam_reason, ip_hash, ref_code, status, source_path) VALUES ($1,$2,$3,$4,$5,true,$6,$7,$8,'spam',$9)`,
+      [form.id, form.version, pageId, data, consent, spamReason, ipH, refCode('NX-R-'), cleanText(input.path, 300)]);
     return { ...done, visitorId: null };
   }
   // the conversion event also opens/continues the visit and keeps the visitor id
@@ -193,8 +193,8 @@ async function submitForm(input) {
   const typedResult = typedCode ? codeResult(tr.affiliate) : null;
   const extra = {}; for (const [k, v] of Object.entries(data)) if (!F.LEAD_KEYS.includes(k)) extra[k] = v;
   const out = await tx(async (db) => {
-    const sub = (await db.query(`INSERT INTO form_submissions(form_id, form_version, page_id, visitor_id, visit_id, data, consent, ip_hash) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
-      [form.id, form.version, pageId, tr.visitorId, tr.visitId, data, consent, ipH])).rows[0];
+    const sub = (await db.query(`INSERT INTO form_submissions(form_id, form_version, page_id, visitor_id, visit_id, data, consent, ip_hash, ref_code, source_path) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id, ref_code`,
+      [form.id, form.version, pageId, tr.visitorId, tr.visitId, data, consent, ipH, refCode('NX-R-'), cleanText(input.path, 300)])).rows[0];
     const tc = await touches(db, tr.visitorId, tr.visitId);
     const page = pageId ? (await db.query('SELECT campaign_id FROM campaign_pages WHERE page_id=$1 ORDER BY campaign_id LIMIT 1', [pageId])).rows[0] : null;
     const attribution = tr.visitorId ? await T.activeAttribution(db, tr.visitorId) : null;
@@ -207,11 +207,17 @@ async function submitForm(input) {
       // a referral that exists only because of a typed code is opened under review (owner 6.34, rule §6)
       referralReview: typedResult === 'referral_review' ? 'referral code typed on the site form: confirm with the customer before it counts' : null,
     }, 'public:form');
-    await db.query('UPDATE form_submissions SET lead_id=$2 WHERE id=$1', [sub.id, r.lead.id]);
-    if (Object.keys(extra).length && !r.duplicate) await activity(db, r.lead.id, 'public:form', 'note', null, { form: form.key, answers: extra });
-    return r;
+    await db.query('UPDATE form_submissions SET lead_id=$2, duplicate=$3 WHERE id=$1', [sub.id, r.lead.id, !!r.duplicate]);
+    // the answers stay on the request and on the customer's timeline, also for a known customer (owner 6.49)
+    if (Object.keys(extra).length) await activity(db, r.lead.id, 'public:form', 'note', null, { form: form.key, answers: extra, request: sub.ref_code });
+    await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body, data) VALUES ($1,'public:form','received',$2,$3)`,
+      [sub.id, r.duplicate ? `known customer: joined lead ${r.lead.ref_code}` : null, { form: form.key, lead_id: Number(r.lead.id), duplicate: !!r.duplicate }]);
+    // one notice per request (new or known customer); also drives the CRM copy (Zoho)
+    await emit(db, 'request.received', { aggregateType: 'request', aggregateId: sub.id,
+      payload: { submission_id: Number(sub.id), lead_id: Number(r.lead.id), form: form.key, duplicate: !!r.duplicate }, idempotencyKey: `request.received:${sub.id}` });
+    return { ...r, request: sub.ref_code };
   });
-  return { ...done, visitorId: tr.visitorId, ref: out.lead.ref_code };
+  return { ...done, visitorId: tr.visitorId, ref: out.request || out.lead.ref_code, lead_ref: out.lead.ref_code };
 }
 
 // ---------- WhatsApp click → reference code (§46) ----------

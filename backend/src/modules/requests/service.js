@@ -1,0 +1,319 @@
+'use strict';
+/* Requests inbox (owner 6.49). Every valid submission of any form is a request with its own
+ * reference (NX-R-XXXXXX), status, assignee, notes and an email conversation with the customer.
+ * A request always belongs to the customer's lead (a known customer is joined, never dropped),
+ * so lead, attribution and referral rules stay in the leads module.
+ *
+ * Email: replies go out through Resend (services/mailer) from the customer sender in
+ * /admin → الإعدادات → البريد; answers come back through Resend Inbound (webhook
+ * email.received, Svix signature) and are matched by the reference in the subject, else by
+ * the customer's address. CRM: a copy of each landing form request goes to Zoho CRM Web-to-Lead
+ * (settings key `zoho`); the site's own wizard already posts to Zoho from the browser. */
+const crypto = require('crypto');
+const { query, tx } = require('../../db/pool');
+const { on } = require('../../core/events');
+const { requirePerm } = require('../../core/actor');
+const { audit } = require('../../core/audit');
+const { getSetting, putSetting } = require('../../core/settings');
+const { open } = require('../../core/secrets');
+const { HttpError } = require('../../lib/http');
+const mailer = require('../../services/mailer');
+
+const fail = (s, m, c = 'bad_request') => { throw new HttpError(s, m, c); };
+const STATUSES = ['new', 'in_progress', 'replied', 'waiting', 'done', 'closed', 'spam'];
+const OPEN = ['new', 'in_progress', 'replied', 'waiting'];
+const REF_RE = /NX-R-[A-Z0-9]{6}/;
+const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
+const clean = (v, max) => { if (v == null) return null; const s = String(v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim(); return s ? s.slice(0, max) : null; };
+const SITE_FORM_AR = { 'contact-page': 'صفحة تواصل معنا', 'start-project': 'نموذج ابدأ مشروعك', contact: 'نموذج ابدأ مشروعك', product: 'طلب منتج' };
+
+const SELECT = `SELECT s.*, f.key AS form_key, f.name AS form_name, f.lang AS form_lang, f.fields AS form_fields, f.settings AS form_settings,
+    p.slug AS page_slug, COALESCE(NULLIF(p.doc->'seo'->>'title',''), p.internal_name) AS page_title, l.ref_code AS lead_ref, l.name AS lead_name, l.email AS lead_email, l.phone AS lead_phone, l.company AS lead_company,
+    l.status AS lead_status, ap.display_name AS affiliate_name, u.email AS assigned_email,
+    (SELECT count(*)::int FROM request_messages m WHERE m.submission_id=s.id AND m.direction='in') AS replies_in,
+    (SELECT max(m.created_at) FROM request_messages m WHERE m.submission_id=s.id) AS last_message_at
+  FROM form_submissions s JOIN forms f ON f.id=s.form_id
+  LEFT JOIN landing_pages p ON p.id=s.page_id LEFT JOIN hub_leads l ON l.id=s.lead_id
+  LEFT JOIN affiliate_profiles ap ON ap.id=l.affiliate_profile_id LEFT JOIN users u ON u.id=s.assigned_to`;
+
+/** Where the customer was when they sent it: a landing page, a site page, or a site wizard. */
+function sourceOf(r) {
+  const d = r.data || {};
+  if (r.page_id) return { kind: 'landing', path: `/landing/${r.page_slug}/`, title: r.page_title || r.page_slug, label: 'صفحة هبوط' };
+  const path = r.source_path || null;
+  const sf = d.site_form ? SITE_FORM_AR[d.site_form] || d.site_form : null;
+  if (r.form_key === 'site-request') return { kind: 'site', path, title: sf || 'نموذج الموقع', label: 'الموقع' };
+  return { kind: path && path.startsWith('/landing/') ? 'landing' : 'site', path, title: r.form_name, label: 'نموذج' };
+}
+/** Request type: the service/product asked for. */
+function typeOf(r) {
+  const d = r.data || {}; const st = r.form_settings || {};
+  if (d.interest && SITE_VALUES.service[d.interest]) return SITE_VALUES.service[d.interest];
+  return clean(d.interest, 160) || clean(st.interest, 160) || (d.service && (SITE_VALUES.service[d.service] || clean(d.service, 60)))
+    || (r.form_key === 'site-request' ? (d.site_form === 'contact-page' ? 'رسالة من صفحة تواصل معنا' : 'طلب من الموقع') : r.form_name);
+}
+// the site wizard sends codes in free-text fields: show them as words
+const SITE_VALUES = {
+  service: { launch: 'تطوير المنصات والأنظمة', grow: 'تحديث الأنظمة القائمة', auto: 'أتمتة العمليات', connect: 'الربط الحكومي والامتثال', scale: 'الجاهزية للاستثمار والتوسع', unsure: 'غير متأكد' },
+  sector: { fintech: 'تقنية مالية', proptech: 'عقارات', healthtech: 'صحة', insurtech: 'تأمين', ecommerce: 'تجارة إلكترونية', ondemand: 'حسب الطلب', logistics: 'لوجستيات', other: 'قطاع آخر' },
+  stage: { pre: 'قبل الإطلاق', live: 'منصة قائمة', invest: 'تحضير لاستثمار' },
+  best_time: { morning: 'صباحاً', noon: 'ظهراً', afternoon: 'عصراً', evening: 'مساءً', any: 'أي وقت' },
+  site_form: SITE_FORM_AR,
+};
+const optLabel = (field, v) => { const o = (field.options || []).find(x => x.value === v); if (o) return o.label; const m = SITE_VALUES[field.key === 'interest' ? 'service' : field.key]; return m && m[v] ? m[v] : v; };
+/** Answers in form order with their labels (option values shown as their labels). */
+function answers(r) {
+  const d = r.data || {}; const out = [];
+  const seen = new Set();
+  for (const f of r.form_fields || []) {
+    if (f.type === 'consent') continue;
+    const v = d[f.key]; seen.add(f.key);
+    if (v == null || v === '' || (Array.isArray(v) && !v.length)) continue;
+    out.push({ key: f.key, label: f.label, value: Array.isArray(v) ? v.map(x => optLabel(f, x)).join('، ') : typeof v === 'boolean' ? (v ? 'نعم' : 'لا') : String(optLabel(f, v)) });
+  }
+  for (const [k, v] of Object.entries(d)) if (!seen.has(k) && v != null && v !== '' && !k.startsWith('_')) out.push({ key: k, label: k, value: String(v) });
+  return out;
+}
+function present(r, full = false) {
+  const d = r.data || {};
+  const base = {
+    id: Number(r.id), ref_code: r.ref_code, status: r.status, created_at: r.created_at, updated_at: r.updated_at,
+    form: { key: r.form_key, name: r.form_name, lang: r.form_lang }, type: typeOf(r), source: sourceOf(r),
+    customer: { name: d.name || r.lead_name || null, company: d.company || r.lead_company || null, email: d.email || r.lead_email || null, phone: d.phone || r.lead_phone || null },
+    message: clean(d.message, full ? 4000 : 220),
+    lead: r.lead_id ? { id: Number(r.lead_id), ref_code: r.lead_ref, status: r.lead_status } : null,
+    known_customer: !!r.duplicate, affiliate_name: r.affiliate_name || null,
+    assigned_to: r.assigned_to && Number(r.assigned_to), assigned_email: r.assigned_email || null,
+    replies_in: r.replies_in || 0, last_message_at: r.last_message_at || null,
+  };
+  return full ? { ...base, answers: answers(r), consent: r.consent || {} } : base;
+}
+
+function filters(f = {}, userId) {
+  const args = []; const where = ['s.lead_id IS NOT NULL'];
+  if (f.status === 'open') where.push(`s.status IN ('new','in_progress','replied','waiting')`);
+  else if (STATUSES.includes(f.status)) { args.push(f.status); where.push(`s.status=$${args.length}`); }
+  else where.push(`s.status <> 'spam'`);
+  if (f.form && /^[a-z0-9-]{1,60}$/.test(String(f.form))) { args.push(String(f.form)); where.push(`f.key=$${args.length}`); }
+  if (f.source === 'landing') where.push(`(s.page_id IS NOT NULL OR s.source_path LIKE '/landing/%')`);
+  else if (f.source === 'site') where.push(`s.page_id IS NULL AND (s.source_path IS NULL OR s.source_path NOT LIKE '/landing/%')`);
+  if (f.assigned === 'me' && userId) { args.push(userId); where.push(`s.assigned_to=$${args.length}`); }
+  else if (f.assigned === 'none') where.push('s.assigned_to IS NULL');
+  if (f.from && !isNaN(Date.parse(f.from))) { args.push(f.from); where.push(`s.created_at >= $${args.length}::timestamptz`); }
+  if (f.to && !isNaN(Date.parse(f.to))) { args.push(f.to); where.push(`s.created_at < $${args.length}::timestamptz + interval '1 day'`); }
+  if (f.q) { args.push(`%${String(f.q).slice(0, 80)}%`); const i = args.length;
+    where.push(`(s.ref_code ILIKE $${i} OR s.data->>'name' ILIKE $${i} OR s.data->>'email' ILIKE $${i} OR s.data->>'phone' ILIKE $${i} OR s.data->>'company' ILIKE $${i} OR l.ref_code ILIKE $${i})`); }
+  return { args, where: 'WHERE ' + where.join(' AND ') };
+}
+
+async function list(actor, f = {}) {
+  requirePerm(actor, 'leads.read');
+  const { args, where } = filters(f, actor.userId);
+  const limit = Math.min(Math.max(parseInt(f.limit, 10) || 50, 1), 200);
+  const offset = Math.max(parseInt(f.offset, 10) || 0, 0);
+  const from = `FROM form_submissions s JOIN forms f ON f.id=s.form_id LEFT JOIN hub_leads l ON l.id=s.lead_id`;
+  const total = Number((await query(`SELECT count(*) ${from} ${where}`, args)).rows[0].count);
+  const rows = (await query(`${SELECT} ${where} ORDER BY s.created_at DESC LIMIT ${limit} OFFSET ${offset}`, args)).rows;
+  const forms = (await query(`SELECT f.key, f.name, count(s.id)::int AS n FROM forms f LEFT JOIN form_submissions s ON s.form_id=f.id AND s.status<>'spam' AND s.lead_id IS NOT NULL GROUP BY f.key, f.name ORDER BY n DESC, f.name`)).rows;
+  return { items: rows.map(r => present(r)), total, forms };
+}
+
+async function stats(actor, { days = 30 } = {}) {
+  requirePerm(actor, 'leads.read');
+  const d = Math.min(Math.max(parseInt(days, 10) || 30, 1), 365);
+  const base = `FROM form_submissions s JOIN forms f ON f.id=s.form_id WHERE s.lead_id IS NOT NULL AND s.status<>'spam' AND s.created_at > now() - make_interval(days => $1)`;
+  const t = (await query(`SELECT count(*)::int AS total, count(*) FILTER (WHERE s.status='new')::int AS new,
+      count(*) FILTER (WHERE s.status IN ('in_progress','replied','waiting'))::int AS working,
+      count(*) FILTER (WHERE s.status='done')::int AS done, count(*) FILTER (WHERE s.duplicate)::int AS known,
+      count(*) FILTER (WHERE s.page_id IS NOT NULL OR s.source_path LIKE '/landing/%')::int AS from_landing ${base}`, [d])).rows[0];
+  const byForm = (await query(`SELECT f.key, f.name, count(*)::int AS n ${base} GROUP BY f.key, f.name ORDER BY n DESC LIMIT 6`, [d])).rows;
+  const openAll = Number((await query(`SELECT count(*) FROM form_submissions WHERE lead_id IS NOT NULL AND status IN ('new','in_progress','replied','waiting')`)).rows[0].count);
+  return { days: d, ...t, open: openAll, by_form: byForm };
+}
+
+async function row(db, ref) {
+  const r = (await db.query(`${SELECT} WHERE s.id::text=$1 OR s.ref_code=upper($1)`, [String(ref)])).rows[0];
+  if (!r || !r.lead_id) fail(404, 'request not found', 'not_found');
+  return r;
+}
+async function get(actor, ref) {
+  requirePerm(actor, 'leads.read');
+  const r = await row({ query }, ref);
+  const events = (await query('SELECT * FROM request_events WHERE submission_id=$1 ORDER BY at, id', [r.id])).rows;
+  const messages = (await query('SELECT * FROM request_messages WHERE submission_id=$1 ORDER BY created_at, id', [r.id])).rows;
+  const others = (await query(`SELECT s.id, s.ref_code, s.status, s.created_at, f.name AS form_name FROM form_submissions s JOIN forms f ON f.id=s.form_id
+    WHERE s.lead_id=$1 AND s.id<>$2 AND s.status<>'spam' ORDER BY s.created_at DESC LIMIT 20`, [r.lead_id, r.id])).rows;
+  const touch = (await query(`SELECT first_touch, last_touch, entered_code, entered_code_result FROM hub_leads WHERE id=$1`, [r.lead_id])).rows[0] || {};
+  const mail = mailer.status();
+  return { ...present(r, true),
+    attribution: { first_touch: touch.first_touch || null, last_touch: touch.last_touch || null, entered_code: touch.entered_code || null, entered_code_result: touch.entered_code_result || null },
+    events: events.map(e => ({ id: Number(e.id), at: e.at, actor: e.actor_label, kind: e.kind, body: e.body, data: e.data })),
+    messages: messages.map(m => ({ id: Number(m.id), direction: m.direction, from: m.from_addr, to: m.to_addr, subject: m.subject, body: m.body_text, status: m.status, error: m.error, by: m.sent_by, at: m.created_at })),
+    other_requests: others.map(o => ({ id: Number(o.id), ref_code: o.ref_code, status: o.status, created_at: o.created_at, form_name: o.form_name })),
+    can_email: !!(present(r).customer.email && mail.configured), statuses: STATUSES };
+}
+
+async function update(actor, ref, x = {}) {
+  requirePerm(actor, 'leads.write');
+  await tx(async (db) => {
+    const r = await row(db, ref);
+    if (x.status !== undefined && x.status !== r.status) {
+      if (!STATUSES.includes(x.status)) fail(400, `status must be one of ${STATUSES.join(', ')}`);
+      await db.query('UPDATE form_submissions SET status=$2, is_spam=($2=\'spam\'), updated_at=now() WHERE id=$1', [r.id, x.status]);
+      await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body, data) VALUES ($1,$2,'status',$3,$4)`, [r.id, actor.label, clean(x.note, 2000), { from: r.status, to: x.status }]);
+    }
+    if (x.assigned_to !== undefined) {
+      const uid = x.assigned_to == null || x.assigned_to === '' ? null : Number(x.assigned_to);
+      if (uid !== null) {
+        const ok = (await db.query(`SELECT 1 FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN role_permissions rp ON rp.role_key=ur.role_key WHERE u.id=$1 AND u.status='active' AND rp.permission_key='leads.write'`, [uid])).rows[0];
+        if (!ok) fail(400, 'assignee must be an active user who can work on leads');
+      }
+      await db.query('UPDATE form_submissions SET assigned_to=$2, updated_at=now() WHERE id=$1', [r.id, uid]);
+      await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, data) VALUES ($1,$2,'assign',$3)`, [r.id, actor.label, { to: uid }]);
+    }
+    await audit(db, actor, 'request.update', { entityType: 'request', entityId: r.id, before: { status: r.status, assigned_to: r.assigned_to }, after: { status: x.status, assigned_to: x.assigned_to } });
+  });
+  return get(actor, ref);
+}
+
+async function addNote(actor, ref, body) {
+  requirePerm(actor, 'leads.write');
+  const text = clean(body, 4000); if (!text) fail(400, 'note is empty');
+  await tx(async (db) => {
+    const r = await row(db, ref);
+    await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body) VALUES ($1,$2,'note',$3)`, [r.id, actor.label, text]);
+    await db.query('UPDATE form_submissions SET updated_at=now() WHERE id=$1', [r.id]);
+    await audit(db, actor, 'request.note', { entityType: 'request', entityId: r.id });
+  });
+  return get(actor, ref);
+}
+
+// ---------- email to the customer (Resend) ----------
+const escH = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function customerHtml(body, lang, ref) {
+  const rtl = lang !== 'en';
+  const paras = escH(body).split(/\n{2,}/).map(p => `<p style="margin:0 0 14px">${p.replace(/\n/g, '<br>')}</p>`).join('');
+  return `<!doctype html><html lang="${rtl ? 'ar' : 'en'}" dir="${rtl ? 'rtl' : 'ltr'}"><body style="margin:0;background:#F4F7FB;padding:24px 12px;font-family:Tahoma,Arial,sans-serif">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #E3E9F2">
+<tr><td style="background:#fff;padding:20px 28px;border-bottom:3px solid #2563EB"><img src="${siteUrl()}/assets/images/logo.png" alt="NX Solutions" height="36" style="display:block;height:36px"></td></tr>
+<tr><td style="padding:28px;color:#0A1A2F;font-size:15px;line-height:1.8;text-align:${rtl ? 'right' : 'left'}">${paras}</td></tr>
+<tr><td style="padding:16px 28px;border-top:1px solid #E3E9F2;color:#6B7A90;font-size:12px;text-align:${rtl ? 'right' : 'left'}">NX Solutions · <a href="${siteUrl()}" style="color:#2563EB">nx.sa</a> · ${rtl ? 'رقم الطلب' : 'Request'} ${escH(ref)}</td></tr>
+</table></body></html>`;
+}
+async function mailSettings() { return (await getSetting({ query }, 'mail')) || {}; }
+
+async function sendEmail(actor, ref, x = {}) {
+  requirePerm(actor, 'leads.write');
+  const r = await row({ query }, ref);
+  const p = present(r);
+  const to = p.customer.email; if (!to) fail(400, 'this customer left no email address');
+  const body = clean(x.body, 8000); if (!body) fail(400, 'message is empty');
+  const lang = r.form_lang === 'en' ? 'en' : 'ar';
+  let subject = clean(x.subject, 180) || (lang === 'en' ? `Your request to NX Solutions` : 'طلبك لدى NX Solutions');
+  if (!subject.includes(r.ref_code)) subject = `${subject} [${r.ref_code}]`;
+  const m = await mailSettings();
+  const from = m.customer_from || undefined; const replyTo = m.inbound_address || undefined;
+  const res = await mailer.send({ to, subject, text: body, html: customerHtml(body, lang, r.ref_code), from, replyTo, headers: { 'X-NX-Request': r.ref_code } });
+  await tx(async (db) => {
+    await db.query(`INSERT INTO request_messages(submission_id, direction, from_addr, to_addr, subject, body_text, provider_id, status, error, sent_by) VALUES ($1,'out',$2,$3,$4,$5,$6,$7,$8,$9)`,
+      [r.id, from || mailer.status().from, to, subject, body, res.id || null, res.ok ? 'sent' : 'failed', res.ok ? null : String(res.error || res.status || (res.skipped ? 'email is not configured' : 'failed')).slice(0, 300), actor.label]);
+    await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body, data) VALUES ($1,$2,'email_out',$3,$4)`, [r.id, actor.label, subject, { ok: !!res.ok }]);
+    if (res.ok && ['new', 'in_progress'].includes(r.status)) {
+      await db.query(`UPDATE form_submissions SET status='replied', updated_at=now() WHERE id=$1`, [r.id]);
+      await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, data) VALUES ($1,$2,'status',$3)`, [r.id, 'system', { from: r.status, to: 'replied' }]);
+    }
+    await audit(db, actor, 'request.email', { entityType: 'request', entityId: r.id, after: { subject, ok: !!res.ok } });
+  });
+  if (!res.ok) fail(502, res.skipped ? 'email is not configured: add the Resend key in /admin → الإعدادات → البريد' : 'Resend did not accept the message; it is saved as failed in the conversation', 'mail_failed');
+  return get(actor, ref);
+}
+
+// ---------- inbound replies (Resend Inbound → POST /api/hub/webhooks/resend) ----------
+/** Svix signature: v1,<base64 HMAC-SHA256(secret, "id.timestamp.body")>, secret "whsec_<base64>". */
+function verifySvix(secret, headers, raw) {
+  const id = headers['svix-id']; const ts = headers['svix-timestamp']; const sig = headers['svix-signature'];
+  if (!secret || !id || !ts || !sig) return false;
+  if (Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false;
+  const key = Buffer.from(String(secret).replace(/^whsec_/, ''), 'base64');
+  const expected = crypto.createHmac('sha256', key).update(`${id}.${ts}.${raw}`).digest('base64');
+  return String(sig).split(' ').some(s => { const v = s.split(',')[1] || ''; const a = Buffer.from(v); const b = Buffer.from(expected); return a.length === b.length && crypto.timingSafeEqual(a, b); });
+}
+const addrOf = (v) => { const m = /<([^>]+)>/.exec(String(v || '')); return (m ? m[1] : String(v || '')).trim().toLowerCase(); };
+async function inbound(headers, raw) {
+  const m = await mailSettings();
+  const secret = m.inbound_secret ? open(m.inbound_secret) : process.env.RESEND_INBOUND_SECRET;
+  if (!verifySvix(secret, headers, raw)) return { status: 401 };
+  let ev; try { ev = JSON.parse(raw); } catch (_) { return { status: 400 }; }
+  if (!ev || ev.type !== 'email.received' || !ev.data || !ev.data.email_id) return { status: 200, outcome: 'ignored' };
+  const d = ev.data;
+  // body comes from the Received emails API (the webhook carries metadata only)
+  let text = null;
+  try { const full = await mailer.getReceived(d.email_id); text = full && (full.text || (full.html || '').replace(/<[^>]+>/g, ' ')); } catch (_) {}
+  const from = addrOf(d.from); const subject = clean(d.subject, 300) || '';
+  const refM = REF_RE.exec(subject) || REF_RE.exec(text || '');
+  let sub = refM ? (await query(`SELECT id, status FROM form_submissions WHERE ref_code=$1`, [refM[0]])).rows[0] : null;
+  if (!sub && from) sub = (await query(`SELECT id, status FROM form_submissions WHERE lower(data->>'email')=$1 AND status<>'spam' AND lead_id IS NOT NULL ORDER BY created_at DESC LIMIT 1`, [from])).rows[0];
+  if (!sub) return { status: 200, outcome: 'unmatched' };
+  // strip the quoted history so the conversation shows the new text
+  const body = clean(String(text || '').split(/\n(?:On .+wrote:|في .+ كتب:|-{2,}\s*Original Message|>)/)[0], 8000);
+  await tx(async (db) => {
+    const ins = await db.query(`INSERT INTO request_messages(submission_id, direction, from_addr, to_addr, subject, body_text, provider_id, status) VALUES ($1,'in',$2,$3,$4,$5,$6,'received')
+      ON CONFLICT (provider_id) WHERE provider_id IS NOT NULL AND direction='in' DO NOTHING RETURNING id`, [sub.id, from, (d.to || []).join(', ').slice(0, 300), subject, body, String(d.email_id)]);
+    if (!ins.rows[0]) return;
+    await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body) VALUES ($1,$2,'email_in',$3)`, [sub.id, from || 'customer', subject]);
+    if (['replied', 'waiting', 'done'].includes(sub.status)) {
+      await db.query(`UPDATE form_submissions SET status='in_progress', updated_at=now() WHERE id=$1`, [sub.id]);
+      await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, data) VALUES ($1,'system','status',$2)`, [sub.id, { from: sub.status, to: 'in_progress' }]);
+    } else await db.query('UPDATE form_submissions SET updated_at=now() WHERE id=$1', [sub.id]);
+  });
+  return { status: 200, outcome: 'matched' };
+}
+
+// ---------- CRM copy: Zoho CRM Web-to-Lead ----------
+// Same web form the site wizard uses (assets/js/nx-form.js). Public form tokens, not secrets.
+const ZOHO_DEFAULT = { enabled: true, endpoint: 'https://crm.zoho.sa/crm/WebToLeadForm',
+  xnQsjsdp: '36f4791acdeae3763cabf4060054bc5d64a461f3c2070ca9b0e586363277411f',
+  xmIwtLD: '57f9abfce5eb0339c8cb29cab7256fd07c9617d7bb7efc2911992a699b5ea084eae79b8c12ee8b80f7f5a7bce75ec1c4',
+  actionType: 'TGVhZHM=', skip_forms: [],
+  // site forms whose browser script already posts to Zoho (nx-form.js wizard "contact", nx-request.js "product"):
+  // the Hub skips them so Zoho gets one copy. The contact page (contact-page) and landing forms go through the Hub.
+  skip_site_forms: ['contact', 'product'] };
+async function zohoSettings(db = { query }) { return { ...ZOHO_DEFAULT, ...((await getSetting(db, 'zoho')) || {}) }; }
+async function getZoho(actor) { requirePerm(actor, 'settings.manage'); const z = await zohoSettings();
+  const last = (await query(`SELECT at, data FROM request_events WHERE kind='crm' ORDER BY id DESC LIMIT 1`)).rows[0];
+  return { ...z, last: last ? { at: last.at, ...last.data } : null }; }
+async function saveZoho(actor, x = {}) {
+  requirePerm(actor, 'settings.manage');
+  await tx(async (db) => {
+    const cur = await zohoSettings(db); const next = { ...cur };
+    if (x.enabled !== undefined) next.enabled = !!x.enabled;
+    if (x.endpoint !== undefined) { const v = String(x.endpoint || '').trim(); if (!/^https:\/\/crm\.zoho\.(sa|com|eu|in|com\.au|jp|com\.cn)\/crm\/WebToLeadForm$/.test(v)) fail(400, 'endpoint must be the Zoho CRM WebToLeadForm URL'); next.endpoint = v; }
+    for (const k of ['xnQsjsdp', 'xmIwtLD']) if (x[k] !== undefined) { const v = String(x[k] || '').trim(); if (!/^[a-f0-9]{32,128}$/i.test(v)) fail(400, `${k} must be the hex token from the Zoho web form`); next[k] = v; }
+    if (x.skip_forms !== undefined) next.skip_forms = (Array.isArray(x.skip_forms) ? x.skip_forms : String(x.skip_forms).split(',')).map(s => String(s).trim()).filter(s => /^[a-z0-9-]{1,60}$/.test(s));
+    if (x.skip_site_forms !== undefined) next.skip_site_forms = (Array.isArray(x.skip_site_forms) ? x.skip_site_forms : String(x.skip_site_forms).split(',')).map(s => String(s).trim()).filter(s => /^[a-z0-9-]{1,60}$/.test(s));
+    await putSetting(db, 'zoho', next);
+    await audit(db, actor, 'settings.zoho', { entityType: 'settings', entityId: 'zoho', after: { enabled: next.enabled, skip_forms: next.skip_forms } });
+  });
+  return getZoho(actor);
+}
+async function pushZoho(ev) {
+  const z = await zohoSettings();
+  const r = (await query(`${SELECT} WHERE s.id=$1`, [ev.payload.submission_id])).rows[0];
+  if (!r || !z.enabled || (z.skip_forms || []).includes(r.form_key)) return;
+  if (r.form_key === 'site-request' && (z.skip_site_forms || []).includes((r.data || {}).site_form || 'contact')) return;
+  const p = present(r, true); const d = r.data || {};
+  const lines = [`${p.type} (${r.ref_code})`, `${p.source.label}: ${p.source.title}${p.source.path ? ` ${siteUrl()}${p.source.path}` : ''}`,
+    ...p.answers.filter(a => !['name', 'email', 'phone', 'company'].includes(a.key)).map(a => `${a.label}: ${a.value}`)];
+  const form = new URLSearchParams({ xnQsjsdp: z.xnQsjsdp, xmIwtLD: z.xmIwtLD, actionType: z.actionType || 'TGVhZHM=', returnURL: 'null', zc_gad: '', aG9uZXlwb3Q: '' });
+  const add = (k, v) => { if (v != null && v !== '') form.append(k, String(v).slice(0, 2000)); };
+  add('Last Name', d.name || r.lead_name || 'NX lead'); add('Email', d.email); add('Phone', d.phone); add('Company', d.company);
+  add('LEADCF11', lines.join('\n')); add('LEADCF1', p.source.path); add('LEADCF6', r.form_lang || 'ar');
+  let res;
+  try { res = await fetch(z.endpoint, { method: 'POST', body: form, redirect: 'manual', signal: AbortSignal.timeout(15000), headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'NX-Hub/1.0 (requests)' } }); }
+  catch (e) { throw new Error(`Zoho unreachable: ${e.message}`); }   // outbox retries
+  const ok = res.status < 400;
+  await query(`INSERT INTO request_events(submission_id, actor_label, kind, body, data) VALUES ($1,'system','crm',$2,$3)`, [r.id, ok ? 'Zoho CRM' : 'Zoho CRM rejected the copy', { ok, http: res.status }]);
+}
+on('request.received', 'zoho', pushZoho);
+
+module.exports = { STATUSES, OPEN, list, stats, get, update, addNote, sendEmail, inbound, verifySvix, getZoho, saveZoho, pushZoho, present, answers, ZOHO_DEFAULT };

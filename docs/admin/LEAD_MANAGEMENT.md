@@ -13,6 +13,39 @@
 - **Lead record:** `hub_leads`, holding the reference `NX-L-…`, source, page, visit, UTM, status, owner, notes and the attributed marketer.
 - **Status flow:** `new` → `contacted` → `qualified` or `unqualified` → `converted` or `lost`, plus `spam`.
 - **Conversion:** converting a lead creates a customer and an opportunity, and the referral follows them. Won or lost is a sales outcome only.
-- **Site requests (owner 6.34):** the site's "start a project" wizard (`assets/js/nx-form.js`) posts to `site-request` with structured answers (`role`, `sector`, `stage`, `service`, `best_time`, migration 016) and an optional referral code. A live check (`GET /landing/_form/_code?c=`) only answers `{ valid }`. The customer sees the request number `NX-L-…` on success. The Hub is the system of record; Zoho web-to-lead still gets a copy. Staff work them in `/admin → طلبات الموقع` (`#/requests`): headline numbers (`GET /api/hub/leads/site-requests/stats`), filters by status, code, marketer and service, and each row shows the answers, the entered code with its outcome and the marketer. `GET /api/hub/leads` takes `form`, `code` (`yes` or an outcome) and `service` filters.
+- **Site requests (owner 6.34):** the site's "start a project" wizard (`assets/js/nx-form.js`) posts to `site-request` with structured answers (`role`, `sector`, `stage`, `service`, `best_time`, migration 016) and an optional referral code. A live check (`GET /landing/_form/_code?c=`) only answers `{ valid }`. The customer sees the request number (`NX-R-…` since 6.49) on success. The Hub is the system of record; Zoho web-to-lead still gets a copy. Since 6.49 they are worked in the Requests inbox below, with every other form. `GET /api/hub/leads` still takes `form`, `code` (`yes` or an outcome) and `service` filters, and `GET /api/hub/leads/site-requests/stats` stays for the referral-code numbers.
 - **Export:** CSV export is guarded against formula injection. The AI role can read leads but cannot change them.
-- **Notifications:** `lead.created` goes to the team, in-app and by email, according to the notification rules.
+- **Notifications:** each form submission raises `request.received` (in-app and email, branded template with the full request). `lead.created` stays for manual leads and is off by default for forms (migration 018), so a submission is announced once.
+
+## Requests (owner 6.49)
+
+A lead is the customer; a **request** is one submission. Every valid submission of any form is a
+request (`form_submissions` row) with its own reference `NX-R-XXXXXX`, even when the duplicate
+rule joins it to the customer's open lead (it is flagged `duplicate` = known customer, never
+dropped). Code: `backend/src/modules/requests/`.
+
+- **Status:** `new` → `in_progress` → `replied` / `waiting` → `done` or `closed`, plus `spam`.
+  Sending an email moves `new`/`in_progress` to `replied`; a customer reply moves `replied`,
+  `waiting` or `done` back to `in_progress`.
+- **Source:** a landing page (title and path) or the site (contact page, start-your-project wizard,
+  product request), from `page_id`, `source_path` (the `_path` field) and `site_form`.
+- **Type:** the service or product asked for (`interest`, the form's `settings.interest`, the
+  wizard's `service`), else the form name. Wizard codes (`launch`, `fintech`, `morning`, ...) are
+  shown as words.
+- **History:** `request_events` (append-only): received, note, status, assign, email_out,
+  email_in, crm. **Conversation:** `request_messages` (out/in).
+- **Email:** `POST /api/hub/requests/:ref/email` sends through Resend from `customer_from`, with
+  Reply-To = `inbound_address` and the reference in the subject and `X-NX-Request`. Replies come
+  through Resend Inbound (`email.received` webhook at `/api/hub/webhooks/resend`, Svix-signed);
+  the body is read from `GET https://api.resend.com/emails/receiving/{id}`, matched by reference,
+  else by the customer's address, and quoted history is stripped.
+- **Zoho CRM:** the Hub posts a copy of each request to Zoho Web-to-Lead (settings key `zoho`),
+  except site forms whose browser script already does it (`skip_site_forms`: `contact`, `product`).
+  The result is a `crm` event; a network error is retried by the outbox.
+- **API:** `GET /api/hub/requests` (filters `status` incl. `open`, `form`, `source` landing|site,
+  `assigned` me|none, `from`, `to`, `q`), `GET /api/hub/requests/stats`, `GET/PATCH
+  /api/hub/requests/:ref` (id or reference), `POST .../notes`, `POST .../email`.
+  MCP: `list_requests`, `get_request`, `update_request`, `add_request_note` (no email tool).
+- **Panel:** `/admin → الطلبات` (`#/requests`) and the request page `#/requests/:id`.
+- **Forms behave the same:** landing forms, the contact page and the wizard all play the success
+  chime and show the request number.

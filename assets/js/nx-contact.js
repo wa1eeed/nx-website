@@ -37,6 +37,23 @@
     return ok;
   }
   form.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid')) err(e.target, ''); });
+  // success chime, same as the "start your project" wizard (Web Audio API, no asset)
+  var audioCtx;
+  function chime() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var ctx = audioCtx; if (ctx.state === 'suspended') ctx.resume();
+      var now = ctx.currentTime;
+      [[587.33, 0, 0.35], [880.00, 0.10, 0.45], [1174.66, 0.22, 0.55]].forEach(function (n) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = n[0]; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0, now + n[1]);
+        g.gain.linearRampToValueAtTime(0.18, now + n[1] + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + n[1] + n[2]);
+        o.start(now + n[1]); o.stop(now + n[1] + n[2]);
+      });
+    } catch (x) { /* audio blocked */ }
+  }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!validate()) return;
@@ -57,7 +74,7 @@
           if (f) Object.keys(f).forEach(function (k) { if (E[k]) err(E[k], f[k]); });
           throw new Error((res.j && res.j.error) || 'failed');
         }
-        try { document.dispatchEvent(new CustomEvent('nx:lead')); } catch (x) {}
+        chime(); try { document.dispatchEvent(new CustomEvent('nx:lead')); } catch (x) {}
         var done = document.querySelector('[data-cv-done]');
         if (res.j.ref) { done.querySelector('[data-ref-no]').textContent = res.j.ref; done.querySelector('[data-ref-line]').hidden = false; }
         form.hidden = true; done.hidden = false; done.focus();
