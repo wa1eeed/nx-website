@@ -284,7 +284,7 @@
       if (group) nav.appendChild(h('div', { class: 'snav-h' }, group));
       for (const [href, label, ic] of items) {
         const on = isOn(href); if (on) groupOfPage = group;
-        nav.appendChild(h('a', { href, class: 'snav-a' + (on ? ' on' : ''), 'aria-current': on ? 'page' : null, onclick: closeNav }, icon(ic), h('span', null, label)));
+        nav.appendChild(h('a', { href, class: 'snav-a' + (on ? ' on' : ''), 'aria-current': on ? 'page' : null, onclick: closeNav, 'data-nav': href }, icon(ic), h('span', null, label)));
       }
     }
     const roles = (S.me.roles || []).map(r => ROLE_AR[r] || r).join('، ');
@@ -307,6 +307,9 @@
     const head = h('div', { class: 'page-head' }, h('div', null, h('div', { class: 'page-pretitle' }, pretitle || groupOfPage || 'لوحة التحكم'), h('h1', { class: 'page-title' }, title)),
       acts.length ? h('div', { class: 'nx-row actions' }, acts) : null);
     const main = h('main', { class: 'main', id: 'main' }, head);
+    // requests that need attention: new ones and unread customer replies (owner 6.51)
+    if (allowed('leads.read')) api('GET', '/requests/attention').then(a => { const n = (a.new || 0) + (a.unread_replies || 0); const el = nav.querySelector('[data-nav="#/requests"]');
+      if (n && el) el.appendChild(h('span', { class: 'snav-count' + (a.unread_replies ? ' hot' : ''), title: `${a.new} جديد · ${a.unread_replies} رد جديد` }, n > 99 ? '99+' : n)); }).catch(() => {});
     api('GET', '/notifications?unread=1').then(n => { if (n.unread) bell.appendChild(h('span', { class: 'tb-count' }, n.unread > 99 ? '99+' : n.unread)); }).catch(() => {});
     closeNav();
     clear($app).appendChild(h('div', { class: 'layout' }, side, h('div', { class: 'scrim', onclick: closeNav }), h('div', { class: 'page' }, top, main)));
@@ -1564,7 +1567,7 @@
     {
       const nr = await api('GET', '/notification-rules');
       const roles = can('users.manage') ? ((await cached('roles', '/roles')).items || []) : ['super_admin', 'marketing_manager', 'marketing_editor', 'sales_agent', 'finance_manager', 'finance_viewer'].map(k => ({ key: k, name: k }));
-      const EV = { 'lead.created': 'عميل محتمل جديد', 'referral.registered': 'إحالة جديدة من مسوق' };
+      const EV = { 'request.received': 'طلب جديد من نموذج', 'request.reply': 'رد العميل على رسالة', 'lead.created': 'عميل محتمل جديد (يدوي)', 'referral.registered': 'إحالة جديدة من مسوق' };
       const card = h('div', { class: 'card' }, h('h2', null, 'قواعد الإشعارات'),
         h('p', { class: 'small muted' }, nr.email.configured ? `البريد مفعّل (المرسل: ${nr.email.from}).` : ['البريد غير مفعّل بعد: الإشعارات داخل اللوحة تعمل، ورسائل البريد تُسجّل كـ «تخطي». ', h('a', { href: '#/settings/email' }, 'فعّل البريد')]));
       for (const ev of nr.event_types) for (const ch of ['in_app', 'email']) {
@@ -1795,9 +1798,12 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       kpi({ title: 'من أين وصلت (30 يوماً)', ic: 'route', value: `${num(st.from_landing)} من صفحات الهبوط`, rows: [['من الموقع', num(st.total - st.from_landing)], ['من عملاء سابقين', num(st.known)]] }),
       kpi({ title: 'حسب النموذج (30 يوماً)', ic: 'forms', value: num(st.by_form.length), rows: st.by_form.slice(0, 4).map(x => [x.name, num(x.n)]) }),
     ]));
-    const chip = (v, l) => { const q = new URLSearchParams(qs); q.delete('offset'); if (v) q.set('status', v); else q.delete('status');
+    const chip = (v, l) => { const q = new URLSearchParams(qs); q.delete('offset'); q.delete('unread'); if (v) q.set('status', v); else q.delete('status');
       return h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/requests?' + q }, l); };
-    main.append(h('div', { class: 'row' }, chip('', 'الكل'), chip('open', 'المفتوحة'), Object.entries(RS).map(([k, l]) => chip(k, l))));
+    const uq = new URLSearchParams(); uq.set('unread', '1');
+    if (st.unread_replies) main.append(h('a', { class: 'rq-alert', href: '#/requests?' + uq }, icon('mail-opened'), h('b', null, st.unread_replies === 1 ? 'رد جديد من عميل لم يُقرأ بعد' : `${num(st.unread_replies)} ردود جديدة من العملاء لم تُقرأ بعد`), h('span', { class: 'spacer' }), 'عرضها ←'));
+    main.append(h('div', { class: 'row' }, h('a', { class: 'btn sm' + (qs.get('unread') ? ' primary' : ''), href: '#/requests?' + uq }, icon('mail-opened'), ` ردود جديدة (${num(st.unread_replies || 0)})`),
+      chip('', 'الكل'), chip('open', 'المفتوحة'), Object.entries(RS).map(([k, l]) => chip(k, l))));
     const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو الشركة أو البريد أو الجوال أو رقم الطلب', value: qs.get('q') || '' });
     const form = h('select', null, h('option', { value: '' }, 'كل النماذج'), list.forms.map(f => h('option', { value: f.key }, `${f.name} (${f.n})`)));
     form.value = qs.get('form') || '';
@@ -1810,8 +1816,10 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       location.hash = '#/requests?' + n; } }, h('span', { class: 'spacer' }, q), form, src, asg, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
     main.append(h('div', { class: 'table-wrap' }, h('table', { class: 'rq-table' },
       h('thead', null, h('tr', null, ['الطلب', 'العميل', 'نوع الطلب', 'من أين', 'الحالة', 'الوقت'].map(t => h('th', null, t)))),
-      h('tbody', null, list.items.length ? list.items.map(r => h('tr', { class: r.status === 'new' ? 'rq-unread' : null, onclick: (e) => { if (!e.target.closest('a')) location.hash = `#/requests/${r.id}`; } },
-        h('td', null, h('a', { href: `#/requests/${r.id}`, class: 'mono nowrap' }, r.ref_code), r.replies_in ? h('div', { class: 'small rq-reply' }, icon('mail-opened'), ` ${r.replies_in} رد`) : null),
+      h('tbody', null, list.items.length ? list.items.map(r => h('tr', { class: r.reply_unread_at ? 'rq-replied-row' : r.status === 'new' ? 'rq-unread' : null, onclick: (e) => { if (!e.target.closest('a')) location.hash = `#/requests/${r.id}`; } },
+        h('td', null, h('a', { href: `#/requests/${r.id}`, class: 'mono nowrap' }, r.ref_code),
+          r.reply_unread_at ? h('div', null, h('span', { class: 'rq-newreply' }, icon('mail-opened'), ' رد جديد'), h('div', { class: 'small muted' }, ago(r.reply_unread_at)))
+            : r.replies_in ? h('div', { class: 'small rq-reply' }, icon('mail-opened'), ` ${r.replies_in} رد`) : null),
         h('td', null, h('div', { class: 'rq-who' }, h('span', { class: 'rq-av' }, initials(r.customer.name)),
           h('div', null, h('b', null, r.customer.name || '—'), r.customer.company ? h('div', { class: 'small muted' }, r.customer.company) : null,
             r.known_customer ? h('div', null, h('span', { class: 'badge open' }, 'عميل سابق')) : null))),
@@ -1881,6 +1889,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     dirtyCheck = null;
     const r = await api('GET', `/requests/${id}`);
     const reload = () => viewRequest(id);
+    if (r.reply_unread_at) api('POST', `/requests/${id}/seen`).catch(() => {});
     const out = h('div');
     const c = r.customer;
     const main = shell(`طلب ${r.ref_code}`, [h('a', { class: 'btn', href: '#/requests' }, icon('arrow-right'), 'كل الطلبات')]);
@@ -1906,6 +1915,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         r.lead ? h('a', { class: 'rq-pill', href: `#/leads/${r.lead.id}` }, icon('user-search'), 'ملف العميل ', h('span', { class: 'mono' }, r.lead.ref_code)) : null),
       r.known_customer ? h('div', { class: 'rq-hero-note' }, icon('info-circle'), ' هذا العميل تواصل معنا من قبل، فأضيف الطلب إلى ملفه القائم.') : null);
     main.appendChild(hero);
+    if (r.reply_unread_at) main.appendChild(h('div', { class: 'rq-alert in' }, icon('mail-opened'), h('b', null, `رد جديد من العميل ${ago(r.reply_unread_at)}.`), ' تجده في المراسلات أدناه، واكتب ردك من نفس المكان.'));
     const left = h('div', { class: 'rq-main' }); const right = h('aside', { class: 'rq-side' });
     main.appendChild(h('div', { class: 'rq-layout' }, left, right));
     // the customer's message and answers
@@ -1917,7 +1927,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     // the email conversation
     const conv = h('div', { class: 'card rq-conv' }, h('h3', null, icon('mail'), ' المراسلات مع العميل'));
     if (!r.messages.length) conv.appendChild(h('p', { class: 'small muted' }, 'لا توجد رسائل بعد. أي رسالة ترسلها من هنا تصل للعميل من بريد الشركة، ورده يظهر هنا تلقائياً.'));
-    for (const m of r.messages) conv.appendChild(h('div', { class: 'rq-bubble ' + m.direction + (m.status === 'failed' ? ' failed' : '') },
+    const lastIn = r.messages.filter(m => m.direction === 'in').pop();
+    for (const m of r.messages) conv.appendChild(h('div', { class: 'rq-bubble ' + m.direction + (m.status === 'failed' ? ' failed' : '') + (r.reply_unread_at && m === lastIn ? ' fresh' : '') },
       h('div', { class: 'rq-bub-h' }, h('b', null, m.direction === 'in' ? (c.name || m.from) : (m.by || 'NX')), h('span', { class: 'muted small' }, fmtDate(m.at)),
         m.status === 'failed' ? h('span', { class: 'badge failed' }, 'لم تُرسل') : null),
       m.subject ? h('div', { class: 'small muted' }, m.subject) : null,

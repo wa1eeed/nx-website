@@ -297,9 +297,11 @@ router.post('/leads/:ref/convert', A((a, r) => LD.convertLead(a, r.params.ref, r
 // requests inbox (owner 6.49): every form submission, its conversation and notes
 const RQ = require('../../modules/requests/service');
 router.get('/requests', A((a, r) => RQ.list(a, r.query)));
+router.get('/requests/attention', A((a) => RQ.attention(a)));
 router.get('/requests/stats', A((a, r) => RQ.stats(a, r.query)));
 router.get('/requests/:ref', A((a, r) => RQ.get(a, r.params.ref)));
 router.patch('/requests/:ref', A((a, r) => RQ.update(a, r.params.ref, r.body || {})));
+router.post('/requests/:ref/seen', A((a, r) => RQ.markSeen(a, r.params.ref)));
 router.post('/requests/:ref/notes', A((a, r) => RQ.addNote(a, r.params.ref, (r.body || {}).body)));
 router.post('/requests/:ref/email', A((a, r) => RQ.sendEmail(a, r.params.ref, r.body || {})));
 router.get('/settings/zoho', A((a) => RQ.getZoho(a)));

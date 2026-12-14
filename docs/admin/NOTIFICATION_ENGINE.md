@@ -5,7 +5,7 @@
 - **Email layout (owner 6.50):** team emails use `mailer.noticeLayout`: brand bar and logo, title card
   with a badge, customer card (call, WhatsApp, email), up to four figures, the message, sectioned
   label/value tables and one button; plain-text part from `mailer.textOf`. Sender shown as NX Solutions.
-- **Events with rules:** `request.received` (every form submission, owner 6.49: rows for reference, type, source, page, customer, answers, the message as a quote, button to `/admin/#/requests/:id`), `lead.created` (manual leads; off by default for forms since migration 018), `referral.registered`, `affiliate.registered`, `payment.recorded`, `referral.successful`, `commission.created`.
+- **Events with rules:** `request.reply` (a customer replied to a request email; also to the assignee; owner 6.51), `request.received` (every form submission, owner 6.49: rows for reference, type, source, page, customer, answers, the message as a quote, button to `/admin/#/requests/:id`), `lead.created` (manual leads; off by default for forms since migration 018), `referral.registered`, `affiliate.registered`, `payment.recorded`, `referral.successful`, `commission.created`.
 - **Emails to marketers:** application approved, referral successful and payout recorded. These carry no customer contact details.
 - **Delivery:** handlers run from the outbox, so a failing email never blocks or rolls back the business operation. Failed handlers retry with backoff.
 - **Future channels** (WhatsApp, SMS, push) are new channel values on the same rules.

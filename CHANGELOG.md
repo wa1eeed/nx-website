@@ -12,6 +12,16 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Customer replies stand out (owner 6.51).** A reply that arrives through Resend Inbound flags
+  the request (`form_submissions.reply_unread_at`, migration `020_request_replies.sql`), lists it
+  first, and raises the new event `request.reply`: an in-app notice and an email (new notice layout,
+  the reply quoted) to super_admin and sales_agent and to the request's assignee. `/admin → الطلبات`
+  shows a banner and a "ردود جديدة" filter, marks the row and the newest message, and the sidebar
+  item counts new requests plus unread replies (`GET /api/hub/requests/attention`). The flag clears
+  when someone opens the request (`POST /api/hub/requests/:ref/seen`, which also marks its notices
+  read), replies to the customer or changes the status.
+
+### Added
 - **Customer visit on the request page (owner 6.50).** The request page shows where the customer
   came from (search, social, campaign, ad, tracking link, another site or direct), the entry page and
   the page the request was sent from, every page of the session in order with active reading time,

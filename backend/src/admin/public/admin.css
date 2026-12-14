@@ -417,3 +417,15 @@ pre.codes{direction:ltr;text-align:left;font-size:1.05rem;line-height:1.9;letter
 .rq-bar::-moz-progress-bar{background:#1E6FD9;border-radius:4px}
 @media (max-width:992px){.rq-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.rq-visit-cols{grid-template-columns:1fr}}
 @media (max-width:560px){.rq-kv{grid-template-columns:1fr}.rq-kv dd{margin-bottom:.3rem}}
+
+/* customer replies stand out (owner 6.51) */
+.rq-alert{display:flex;align-items:center;gap:.5rem;padding:.8rem 1rem;margin-bottom:1rem;border-radius:12px;background:#FFF6E5;border:1px solid #F5D28B;color:#7A4B00;text-decoration:none}
+.rq-alert:hover{background:#FFEFCF;color:#7A4B00;text-decoration:none}
+.rq-alert.in{background:#EAF2FF;border-color:#B9CFF5;color:#1F3F7A}
+.rq-table tr.rq-replied-row{background:#FFFAF0}
+.rq-table tr.rq-replied-row td:first-child{box-shadow:inset -4px 0 0 #E59A00}
+.rq-newreply{display:inline-flex;align-items:center;gap:.2rem;margin-top:.25rem;padding:.12rem .5rem;border-radius:99px;background:#E59A00;color:#fff;font-size:.72rem;font-weight:800}
+.rq-newreply .icon{width:13px;height:13px}
+.rq-bubble.fresh{box-shadow:0 0 0 2px #E59A00}
+.snav-count{margin-inline-start:auto;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:#2C74B3;color:#fff;font-size:.72rem;font-weight:800;display:inline-grid;place-items:center}
+.snav-count.hot{background:#E59A00}
