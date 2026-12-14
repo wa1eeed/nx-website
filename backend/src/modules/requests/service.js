@@ -188,6 +188,11 @@ async function visitOf(r) {
   }
   if (!out.visit && out.session.referrer_host !== undefined) out.channel = channelOf({ referrer_host: out.session.referrer_host }, null);
   else if (out.visit) out.channel = out.visit.channel;
+  // a marketer's referral (ref code or marketer link) is the channel that matters most (journey test)
+  if (r.affiliate_name && (!out.channel || ['direct', 'referral', 'social'].includes(out.channel.kind))) {
+    const via = out.channel && out.channel.kind !== 'direct' ? ` عبر ${out.channel.label.replace(/^[^:]+:\s*/, '')}` : '';
+    out.channel = { kind: 'affiliate', label: `مسوق بالعمولة: ${r.affiliate_name}${via}` };
+  }
   return out;
 }
 

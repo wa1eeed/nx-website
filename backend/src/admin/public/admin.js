@@ -1689,14 +1689,14 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         a.status === 'active' && can('affiliates.manage') ? h('button', { class: 'btn sm', type: 'button', onclick: async () => { const c = prompt('الكود الجديد (يبقى القديم يعمل للروابط المنشورة):', a.code); if (c && c !== a.code && await act(() => api('POST', `/affiliates/${id}/code`, { code: c }), 'تغيّر الكود', out)) reload(); } }, 'تغيير الكود') : null,
         h('div', { class: 'grid', style: null }, [['النقرات (90 يوما)', a.stats.clicks], ['زوار فريدون', a.stats.unique_visitors], ['ضمن الإسناد الآن', a.stats.active_attributions], ['عملاء مهتمون', a.stats.interested_leads], ['ناجحة', a.stats.successful_referrals], ['التحويل', a.stats.conversion_rate + '%']]
           .map(([l, v]) => h('div', null, h('div', { class: 'small muted' }, l), h('div', { class: 'stat' }, v)))),
-        Object.keys(a.touch_outcomes).length ? h('div', { class: 'small muted' }, 'نتائج النقرات: ', Object.entries(a.touch_outcomes).map(([k, v]) => `${k}: ${v}`).join(' · ')) : null)));
+        Object.keys(a.touch_outcomes).length ? h('div', { class: 'small muted' }, 'نتائج النقرات: ', Object.entries(a.touch_outcomes).map(([k, v]) => `${TOUCH_AR[k] || k}: ${v}`).join(' · ')) : null)));
     if (a.pages.length) main.append(h('h2', null, 'الأداء حسب الصفحة'), h('table', null, h('tbody', null, a.pages.map(p => h('tr', null, h('td', { class: 'mono' }, `/landing/${p.slug}/`), h('td', null, `${p.clicks} نقرة`), h('td', null, `${p.leads} عميل مهتم`))))));
     main.append(h('h2', null, 'الإحالات'), referralsTable(a.referrals.map(r => ({ ...r, affiliate_name: a.display_name, affiliate_id: a.id }))));
     if (can('commissions.read')) {
       const fin = await api('GET', `/affiliates/${id}/finance`);
       const coms = await api('GET', `/commissions?affiliate=${id}`);
       main.append(h('h2', null, 'العمولات والأرصدة'), fin.balances.length ? h('div', { class: 'grid' }, fin.balances.flatMap(b => [['معلّقة', b.pending], ['معتمدة', b.approved], ['مستحقة الصرف', b.payable], ['مدفوعة', b.paid], ['معكوسة', b.reversed]]
-        .map(([l, v]) => h('div', { class: 'card' }, h('div', { class: 'muted small' }, `${l} (${b.currency})`), h('div', { class: 'stat' }, v))))) : h('p', { class: 'muted' }, 'لا توجد حركات مالية بعد.'),
+        .map(([l, v]) => h('div', { class: 'card' }, h('div', { class: 'muted small' }, l), h('div', { class: 'stat' }, money(v, b.currency)))))) : h('p', { class: 'muted' }, 'لا توجد حركات مالية بعد.'),
       coms.items.length ? commissionsTable(coms.items) : null);
     }
     main.append(h('h2', null, 'سجل الحالة'), h('table', null, h('tbody', null, a.history.map(x => h('tr', null, h('td', { class: 'small' }, fmtDate(x.at)), h('td', null, x.from_status ? `${T.status[x.from_status] || x.from_status} ← ` : '', T.status[x.to_status] || x.to_status), h('td', { class: 'small' }, SYS_REASON[x.reason] || x.reason || ''), h('td', { class: SYS_ACTOR[x.actor_label] ? 'small' : 'mono small' }, SYS_ACTOR[x.actor_label] || x.actor_label || ''))))));
@@ -2383,7 +2383,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const main = shell('المدفوعات', can('payments.record') ? h('button', { class: 'btn primary', type: 'button', onclick: paymentDialog }, icon('plus'), 'تسجيل دفعة') : null);
     const stat = (label, v, href) => h(href ? 'a' : 'div', { class: 'card', href: href || null }, h('div', { class: 'muted small' }, label), h('div', { class: 'stat' }, v));
     main.appendChild(h('div', { class: 'grid' }, stat('بانتظار التأكيد', ov.payments.pending, '#/payments?status=pending'), stat('مؤكدة', ov.payments.confirmed, '#/payments?status=confirmed'),
-      ...(list.totals || []).map(t => stat(`إجمالي المؤكد (${t.currency})`, t.confirmed || '0.00'))));
+      ...(list.totals || []).map(t => stat('إجمالي المؤكد', money(t.confirmed || '0', t.currency)))));
     main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['pending', 'معلّقة'], ['confirmed', 'مؤكدة'], ['partially_refunded', 'مستردة جزئيا'], ['refunded', 'مستردة'], ['reversed', 'معكوسة'], ['failed', 'فاشلة']]
       .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/payments' + (v ? '?status=' + v : '') }, l))));
     main.appendChild(paymentsTable(list.items));
@@ -2563,10 +2563,19 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       h('tbody', null, list.items.length ? list.items.map(p => h('tr', null, h('td', { class: 'mono' }, p.ref), h('td', null, h('a', { href: `#/affiliates/${p.affiliate_id}` }, p.affiliate_name)), h('td', null, money(p.amount, p.currency)),
         h('td', { class: 'mono small' }, p.reference), h('td', { class: 'small' }, p.paid_at), h('td', null, p.commissions), h('td', { class: 'mono small' }, p.recorded_by))) : h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا توجد عمليات صرف بعد.')))));
   }
+  // audit actions in words (journey test); the raw code stays under it for searching
+  const AUD_E = { auth: 'الحساب', user: 'مستخدم', payment: 'دفعة', payout: 'صرف', lead: 'عميل محتمل', request: 'طلب', affiliate: 'مسوق', affiliate_group: 'مجموعة مسوقين', commission: 'عمولة', commission_rule: 'قاعدة عمولة',
+    landing_page: 'صفحة هبوط', landing: 'صفحة هبوط', landing_hub: 'واجهة الصفحات', landing_category: 'تصنيف', site: 'صفحة موقع', form: 'نموذج', tracking_link: 'رابط تتبع', settings: 'الإعدادات', api_token: 'مفتاح وصول',
+    webhook: 'Webhook', notification_rule: 'قاعدة إشعار', opportunity: 'فرصة', referral: 'إحالة', media: 'وسائط', attribution_policy: 'سياسة الإسناد', customer: 'عميل' };
+  const AUD_V = { login: 'تسجيل دخول', logout: 'تسجيل خروج', confirm: 'تأكيد', record: 'تسجيل', convert: 'تحويل لعميل', update: 'تعديل', create: 'إنشاء', status: 'تغيير الحالة', publish: 'نشر', email: 'رسالة للعميل',
+    note: 'ملاحظة', save: 'حفظ', delete: 'حذف', approve: 'اعتماد', reverse: 'عكس', adjust: 'تعديل مبلغ', recalculate: 'إعادة احتساب', review: 'مراجعة', fail: 'فشل', archive: 'أرشفة', upsert: 'حفظ', revoke: 'إلغاء',
+    secret_reveal: 'كشف مفتاح', secret_reveal_denied: 'محاولة كشف مفتاح مرفوضة', password_change: 'تغيير كلمة المرور', mfa_enable: 'تفعيل التحقق بخطوتين', mfa_disable: 'إيقاف التحقق بخطوتين', unlock: 'فك القفل',
+    sessions_end: 'إنهاء الجلسات', code_change: 'تغيير الكود', code_retire: 'إيقاف كود', page_publish: 'نشر الصفحة', page_update: 'تعديل الصفحة', page_import: 'استيراد الصفحة', page_load: 'تحميل مسودة', page_restore: 'استعادة نسخة', duplicate: 'نسخ', rollback: 'استرجاع' };
+  function auditLabel(code) { const [e, v] = String(code || '').split('.'); return AUD_V[v] ? `${AUD_V[v]} · ${AUD_E[e] || e}` : code; }
   function auditTable(items) {
     return h('table', null, h('thead', null, h('tr', null, ['الوقت', 'المنفذ', 'القناة', 'الإجراء', 'العنصر'].map(t => h('th', null, t)))),
       h('tbody', null, items.map(a => h('tr', null, h('td', { class: 'small' }, fmtDate(a.at)), h('td', { class: 'mono' }, a.actor_label || '—'), h('td', null, a.channel),
-        h('td', { class: 'mono' }, a.action), h('td', { class: 'small' }, a.entity_type ? `${a.entity_type} #${a.entity_id}` : '—',
+        h('td', null, auditLabel(a.action), h('div', { class: 'mono small muted' }, a.action)), h('td', { class: 'small' }, a.entity_type ? `${AUD_E[a.entity_type] || a.entity_type} #${a.entity_id}` : '—',
           a.after || a.before ? h('details', null, h('summary', null, 'التفاصيل'), h('pre', { class: 'mono' }, JSON.stringify({ before: a.before, after: a.after, meta: a.meta }, null, 2))) : null)))));
   }
   async function viewAudit() {
@@ -2714,10 +2723,11 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
           h('td', { class: 'small ltr' }, c.email || '', c.phone ? h('div', null, c.phone) : null), h('td', null, `${c.open_opportunities} مفتوحة / ${c.opportunities}`),
           h('td', null, c.affiliate_name || '—'), h('td', { class: 'small' }, fmtDate(c.created_at)))) : h('tr', null, h('td', { colspan: 5, class: 'muted' }, 'لا يوجد عملاء.')))));
   }
+  const TOUCH_AR = { attributed: 'نُسبت له', repeat: 'تكرار لنفس المسوق', kept_existing: 'بقيت لمسوق سابق', invalid: 'غير صالحة', bot: 'آلية', suspicious: 'مشبوهة', opted_out: 'رفض التتبع' };
   async function viewCustomer(id) {
     dirtyCheck = null;
     const c = await api('GET', `/customers/${id}`);
-    const main = shell(`العميل: ${c.name}`);
+    const main = shell(`العميل: ${c.name}`, c.leads[0] ? [h('a', { class: 'btn primary', href: `#/leads/${c.leads[0].id}` }, icon('user-search'), 'الملف الكامل: الطلبات والمراسلات والزيارات')] : []);
     const out = h('div');
     main.append(out, h('div', { class: 'card' }, c.company_name ? h('div', null, `الشركة: ${c.company_name}`) : null, h('div', { class: 'ltr' }, c.email || '', c.phone ? ` · ${c.phone}` : ''), h('div', { class: 'small muted' }, `أُضيف ${fmtDate(c.created_at)}`)),
       h('h2', null, 'الفرص التجارية'),
@@ -2730,8 +2740,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
             h('td', null, o.referral_id ? [badge(o.referral_status), ' ', o.affiliate_id ? h('a', { href: `#/affiliates/${o.affiliate_id}` }, o.affiliate_name) : null] : '—'));
         }) : h('tr', null, h('td', { colspan: 4, class: 'muted' }, 'لا فرص.')))),
       h('p', { class: 'small muted' }, 'ربح الفرصة أو خسارتها نتيجة مبيعات فقط. الإحالة تصبح ناجحة بتأكيد الدفعة، لا بتغيير حالة الفرصة.'),
-      c.payments ? [h('h2', null, 'المدفوعات'), h('table', null, h('tbody', null, c.payments.length ? c.payments.map(p => h('tr', null, h('td', null, h('a', { class: 'mono', href: `#/payments/${p.id}` }, p.ref)),
-        h('td', null, money(p.amount, p.currency)), h('td', null, badge(p.status)), h('td', { class: 'small' }, p.paid_at))) : h('tr', null, h('td', { class: 'muted' }, 'لا دفعات.'))))] : null,
+      ...(c.payments ? [h('h2', null, 'المدفوعات'), h('table', null, h('tbody', null, c.payments.length ? c.payments.map(p => h('tr', null, h('td', null, h('a', { class: 'mono', href: `#/payments/${p.id}` }, p.ref)),
+        h('td', null, money(p.amount, p.currency)), h('td', null, badge(p.status)), h('td', { class: 'small' }, String(p.paid_at || '').slice(0, 10)))) : h('tr', null, h('td', { class: 'muted' }, 'لا دفعات.'))))] : []),
       h('h2', null, 'العملاء المحتملون'), h('ul', null, c.leads.map(l => h('li', null, h('a', { class: 'mono', href: `#/leads/${l.id}` }, l.ref_code), ' ', badge(l.status), ' ', T.source[l.source] || l.source, ' · ', fmtDate(l.created_at)))));
   }
 

@@ -12,6 +12,18 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Journey test fixes (owner 6.54).** The marketer portal overview gains "General referral links":
+  ready `?ref=CODE` links to the main pages, plus a field that turns any nx.sa page into the
+  marketer's link. A request that came through a marketer now shows "مسوق بالعمولة: name" as its
+  channel instead of "direct".
+
+### Fixed
+- The customer page (`#/customers/:id`) printed `[object HTMLTableElement]` instead of the payments
+  table and a raw ISO date. It also gains a button to the full customer profile.
+- Marketer balances and confirmed payment totals use the riyal symbol, not "(SAR)". Click outcomes,
+  notice bodies (referral status, amounts) and audit actions are shown in Arabic words, with the
+  code kept under the action.
+
 - **Customer profile (owner 6.53).** `/admin#/leads/:id` is now a profile modelled on the request
   page. It has a hero card (contact, counts, last activity, device) and tabs for every request
   (message, answers and full visit card), the conversation across all requests with delivery status,

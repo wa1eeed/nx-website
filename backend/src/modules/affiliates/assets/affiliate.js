@@ -473,6 +473,36 @@
     };
     days.addEventListener('change', load);
     body.appendChild(h('div', { class: 'aff-row' }, days)); body.appendChild(out); load();
+    if (ME.status === 'active' && ME.code) body.appendChild(refLinks());
+  }
+  // General referral links (journey test): any nx.sa page with ?ref=CODE is attributed to the marketer,
+  // so the overview offers ready links to the main pages and a field for any other page of the site.
+  function refLinks() {
+    var base = location.origin, pre = EN ? '/en' : '/ar';
+    var mk = function (path) { var u = new URL(path || '/', base); u.searchParams.set('ref', ME.code); return u.href; };
+    var row = function (label, path) {
+      var url = mk(path); var cp = h('button', { class: 'btn btn-ghost aff-sm', type: 'button' }, t('نسخ', 'Copy'));
+      cp.addEventListener('click', function () { copy(url, cp); });
+      return h('tr', null, h('td', null, label), h('td', { dir: 'ltr', class: 'aff-mono' }, url.replace(/^https?:\/\//, '')), h('td', null, cp));
+    };
+    var box = h('section', { class: 'aff-reflinks' }, h('h3', null, t('روابط الإحالة العامة', 'General referral links')),
+      h('p', { class: 'aff-note' }, t('أي صفحة في nx.sa تضيف لها ?ref=' + ME.code + ' تُنسب زياراتها لك لمدة الإسناد. استخدم روابط العروض في تبويب الحلول المتاحة للتسويق للحملات المخصصة.', 'Any nx.sa page with ?ref=' + ME.code + ' is attributed to you for the attribution window. Use the offer links in Solutions to promote for focused campaigns.')));
+    var tb = h('tbody', null, row(t('الصفحة الرئيسية', 'Home page'), pre + '/'), row(t('الخدمات', 'Services'), pre + '/services/'), row(t('القطاعات', 'Sectors'), pre + '/sectors/'),
+      row(t('الحلول', 'Solutions'), pre + '/solutions/'), row(t('العروض', 'Offers'), '/landing/'), row(t('تواصل معنا', 'Contact'), pre + '/contact/'));
+    box.appendChild(h('table', { class: 'aff-table' }, tb));
+    var inp = h('input', { type: 'url', dir: 'ltr', placeholder: base + pre + '/sectors/booking/', 'aria-label': t('رابط أي صفحة من الموقع', 'Any page on the site') });
+    var res = h('div');
+    var go = h('button', { class: 'btn btn-primary aff-sm', type: 'button' }, t('أنشئ رابطي', 'Make my link'));
+    go.addEventListener('click', function () {
+      clear(res); var u;
+      try { u = new URL(inp.value.trim() || pre + '/', base); } catch (e) { u = null; }
+      if (!u || u.origin !== base) { res.appendChild(h('div', { class: 'aff-msg bad' }, t('ضع رابط صفحة من ' + location.host + ' فقط.', 'Use a page on ' + location.host + ' only.'))); return; }
+      var url = mk(u.pathname + u.search); var cp = h('button', { class: 'btn btn-ghost aff-sm', type: 'button' }, t('نسخ', 'Copy'));
+      cp.addEventListener('click', function () { copy(url, cp); });
+      res.appendChild(h('div', { class: 'aff-row' }, h('code', { dir: 'ltr', class: 'aff-mono' }, url), cp));
+    });
+    box.appendChild(h('div', { class: 'aff-row' }, inp, go)); box.appendChild(res);
+    return box;
   }
   // Self-service short links (nx.sa/go/XXXX) per page and channel; own links only.
   function linksBox(slot) {

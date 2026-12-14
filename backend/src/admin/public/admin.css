@@ -398,7 +398,7 @@ pre.codes{direction:ltr;text-align:left;font-size:1.05rem;line-height:1.9;letter
 .rq-kv dd{word-break:break-word}
 .rq-channel{display:inline-block;padding:.3rem .7rem;border-radius:8px;font-weight:700;font-size:.85rem;background:#EEF2F6;color:#33475B}
 .rq-channel.search{background:#EAF7F4;color:#0E7A64}.rq-channel.social{background:#F1ECFB;color:#5B3FA8}
-.rq-channel.campaign,.rq-channel.ads,.rq-channel.link{background:#EAF0FF;color:#2F55C8}.rq-channel.referral{background:#FFF3DC;color:var(--nx-warn)}
+.rq-channel.campaign,.rq-channel.ads,.rq-channel.link,.rq-channel.affiliate{background:#EAF0FF;color:#2F55C8}.rq-channel.referral{background:#FFF3DC;color:var(--nx-warn)}
 .rq-dev{display:flex;gap:.7rem;align-items:center}
 .rq-dev-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#0B2E59,#1E6FD9);color:#fff}
 .rq-dev-ic .icon{width:22px;height:22px}
