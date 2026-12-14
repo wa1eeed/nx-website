@@ -11,6 +11,12 @@ are named here.
 
 ## [Unreleased]
 
+### Changed
+- `/landing` and `/landing/en/` (the offers hub) now use the main site's own header (`nav.bar`
+  with the full menu and language switch) and footer, like `/affiliate` (owner 6.48), instead of
+  the campaign header and small footer. Site footer headings keep their own size inside the
+  campaign design system (`page.css`, assets `?v=15`).
+
 ### Fixed
 - **Hub media on the blog's storage address (owner 6.47).** media.nx.sa was never set up, so
   images and videos on the landing cards and pages (booking, ZATCA) did not show. The Hub now uses

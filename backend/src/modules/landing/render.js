@@ -8,7 +8,7 @@ const { ctaHref } = require('./components/shared');
 const siteShell = require('../../core/site-shell');
 const M = require('./components/motion');
 
-const ASSET_V = '14';
+const ASSET_V = '15';
 // Landing pages have their own type system (owner 6.18): Arabic display Alexandria + IBM Plex Sans Arabic,
 // Latin Sora + Inter, mono JetBrains Mono. The site stylesheet (nx.css) is not loaded on campaign pages.
 const LPX_FONTS = '<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">';
@@ -265,14 +265,12 @@ ${headTags({ ctx, title: hub.seo_title || hub.title, description: hub.seo_descri
     robots: q ? 'noindex, follow' : 'index, follow, max-image-preview:large',
     og: { title: hub.seo_title || hub.title, description: hub.seo_description || hub.intro, image: hub.og_image || `${ctx.siteUrl}/assets/images/og-cover.png` },
     alternates: filtered ? [] : [{ lang, href: `${ctx.siteUrl}${base}` }, { lang: other, href: `${ctx.siteUrl}${hubPath(other)}` }, { lang: 'x-default', href: `${ctx.siteUrl}/landing/` }],
-    ld: [ld], chromeHead: [LPX_FONTS, site.gtmHead].filter(Boolean).join('\n'), extraCss: `\n<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}">` })}
+    ld: [ld], chromeHead: [site.head, LPX_FONTS].filter(Boolean).join('\n'), extraCss: `\n<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}">` })}
 </head>
-<body class="${themeClasses({})} lpx lpx-darktop lpx-hub" data-lp-lang="${lang}">
-${site.gtmBody || ''}
-<div class="lpx-progress" aria-hidden="true"><span></span></div>
+<body class="${themeClasses({})} lpx lpx-darktop lpx-hub lpx-sitechrome" data-lp-lang="${lang}">
 <a class="lp-skip" href="#main">${t.skip}</a>
-<header class="lp-top"><div class="wrap lp-top-in"><a class="lp-logo" href="/${lang}/" aria-label="NX Solutions"><img src="/assets/images/logo.png" alt="NX Solutions" width="110" height="60"></a>
-<nav class="lpx-topnav" aria-label="${esc(x.eyebrow)}"><a class="lpx-lang" href="${hubPath(other)}" hreflang="${other}">${t.other}</a><a class="btn btn-primary lp-head-cta" href="/${lang}/contact/" data-lp-cta="hub_contact">${esc(x.contact)}</a></nav></div></header>
+${site.bodyOpen}
+<div class="lpx-progress" aria-hidden="true"><span></span></div>
 <main id="main">
 <section class="lp-s lpx-hub-hero"><div class="wrap lpx-hub-hero-in">
   <div class="lpx-hub-text">
@@ -298,8 +296,9 @@ ${spotlight ? `<section class="lp-s lpx-hub-feat"><div class="wrap"><div class="
 </div></section>
 </main>
 <section class="lpx-hub-end"><div class="wrap lpx-hub-end-in"><div><p class="eyebrow">${esc(x.endK)}</p><h2>${esc(x.endH)}</h2><p>${esc(x.endT)}</p></div><a class="btn btn-primary" href="/${lang}/contact/" data-lp-cta="hub_contact_end">${esc(x.contact)}${icon('arrow', 'lp-ic lp-ic-arrow')}</a></div></section>
-<footer class="lpx-foot"><div class="wrap"><nav class="lpx-crumbs" aria-label="breadcrumb"><a href="/${lang}/">${t.home}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(t.hub)}</span></nav>
-<div class="lpx-foot-row"><a class="lpx-foot-logo" href="/${lang}/" aria-label="NX Solutions"><img src="/assets/images/logo.png" alt="NX Solutions" width="110" height="60" loading="lazy"></a><nav aria-label="footer"><a href="/${lang}/">${t.home}</a><a href="/affiliate/${lang === 'en' ? 'en/' : ''}">${esc(t.partnerK)}</a><a href="/${lang}/legal/privacy/">${t.privacy}</a><a href="/${lang}/legal/terms/">${t.terms}</a></nav><p>© ${new Date().getUTCFullYear()} NX Solutions · ${t.rights}</p></div></div></footer>
+<nav class="lpx-crumbs wrap" aria-label="breadcrumb"><a href="/${lang}/">${t.home}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(t.hub)}</span></nav>
+${site.footer}
+${site.script}
 <script src="/landing/_a/landing.js?v=${ASSET_V}" defer></script>
 </body>
 </html>`;
