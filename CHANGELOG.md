@@ -12,7 +12,17 @@ are named here.
 ## [Unreleased]
 
 ### Fixed
-- **Media storage on R2 (owner 6.46).** `https://media.nx.sa` did not work: nx.sa's DNS is not on
+- **Hub media on the blog's storage address (owner 6.47).** media.nx.sa was never set up, so
+  images and videos on the landing cards and pages (booking, ZATCA) did not show. The Hub now uses
+  the same public URL as the blog, the R2 bucket's `https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev` (`core/media-url.js`, default of
+  `R2_PUBLIC_URL`). Served landing, site and `/affiliate` pages (HTML, sitemap, llms.txt) rewrite
+  any `https://media.nx.sa/` link to it, files registered on media.nx.sa are stored on it, and
+  migration `017_media_public_url` rewrites links already stored in content tables (logs and
+  finance left as written). /admin → الإعدادات → التخزين والوسائط shows and validates the public
+  URL (empty = the blog's), and the panel no longer mentions media.nx.sa. The nginx `media.nx.sa`
+  block from the previous entry is removed. Moving to a custom domain later is one env change
+  (`R2_PUBLIC_URL`); old links follow automatically.
+- **Media storage on R2 (owner 6.46, superseded by 6.47 above).** `https://media.nx.sa` did not work: nx.sa's DNS is not on
   Cloudflare, so R2 cannot attach it as a custom domain, and the name pointed at our own server,
   which answered with an untrusted certificate. Every Hub link on media.nx.sa (for example the
   ZATCA landing share images) was broken, and the blog had stayed on the bucket's `r2.dev`

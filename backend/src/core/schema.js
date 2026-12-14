@@ -19,7 +19,8 @@ const FORMATS = {
   date_time: (v) => !Number.isNaN(Date.parse(v)),
 };
 function mediaHosts() {
-  return (process.env.MEDIA_HOSTS || 'media.nx.sa,nx.sa,www.nx.sa').split(',').map(s => s.trim()).filter(Boolean);
+  const MU = require('./media-url');
+  return [...(process.env.MEDIA_HOSTS || 'media.nx.sa,nx.sa,www.nx.sa').split(',').map(s => s.trim()).filter(Boolean), MU.publicHost()];
 }
 function isHttps(v, hosts) {
   try {

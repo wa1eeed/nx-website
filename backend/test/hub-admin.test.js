@@ -144,7 +144,7 @@ test('media registry: approved hosts only, alt text required; shared with MCP', 
   const ok = await req('POST', '/api/hub/media', { cookie: editorCookie, body: { url: 'https://media.nx.sa/a.png', kind: 'image', alt_ar: 'صورة', width: 1200, height: 630 } });
   assert.equal(ok.status, 200, ok.text); assert.equal(ok.json.source, 'admin');
   const list = await req('GET', '/api/hub/media', { cookie: editorCookie });
-  assert.ok(list.json.items.some(m => m.url === 'https://media.nx.sa/a.png'));
+  assert.ok(list.json.items.some(m => m.url === 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/a.png'));
 });
 
 test('settings: approved WhatsApp number validated, audited, and used by CTAs', async () => {

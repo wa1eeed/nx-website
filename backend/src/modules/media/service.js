@@ -1,5 +1,5 @@
 'use strict';
-/* Campaign media registry (Spec §17, §22). Files live on R2 (media.nx.sa); the Hub
+/* Campaign media registry (Spec §17, §22). Files live on R2 (bucket nx-media, public URL in core/media-url.js); the Hub
  * stores the approved URL, alt text and size. Shared by MCP and the admin panel. */
 const { query, tx } = require('../../db/pool');
 const { requirePerm } = require('../../core/actor');
@@ -19,9 +19,9 @@ function dim(v) {
 async function register(actor, x = {}, source = actor.channel || 'api', opts = {}) {
   requirePerm(actor, 'media.write');
   const S = require('./storage');
-  // Links on an old public address of the bucket (its r2.dev URL) are kept on media.nx.sa.
-  if (x.url) x = { ...x, url: S.canonicalUrl(x.url, (await S.effective()).publicUrl) };
-  if (!x.url || !FORMATS.media(String(x.url))) throw new HttpError(400, 'url must be on media.nx.sa (or a site /assets/ path)', 'bad_request');
+  // Links on an old public address of the bucket (e.g. media.nx.sa) are stored on the current one.
+  if (x.url) x = { ...x, url: S.canonicalUrl(x.url) };
+  if (!x.url || !FORMATS.media(String(x.url))) throw new HttpError(400, 'url must be on the media bucket (R2) or a site /assets/ path', 'bad_request');
   if (!KINDS.includes(x.kind)) throw new HttpError(400, `kind must be one of ${KINDS.join(', ')}`, 'bad_request');
   if (x.kind === 'image' && !x.alt_ar && !x.alt_en) throw new HttpError(400, 'images need alt text', 'bad_request');
   const w = dim(x.width), h = dim(x.height);

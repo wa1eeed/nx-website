@@ -1,4 +1,5 @@
 'use strict';
+const MU = require('../../core/media-url');
 /* Public landing routes: hub, pages, previews, sitemap, assets (Spec §04, §05, §14, §21, §55).
  * Mounted at /landing. HTML is identical for every visitor and query string, so it is
  * cached in memory and is safe for shared caches; tracking runs in a beacon. */
@@ -33,7 +34,7 @@ const qsOf = (req) => { const i = req.originalUrl.indexOf('?'); return i >= 0 ? 
 const send = (res, { status = 200, html, headers = {} }) => {
   res.set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
     'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', ...headers });
-  res.status(status).send(html);
+  res.status(status).send(MU.rewrite(html));
 };
 
 router.get('/_a/:file', (req, res) => {
@@ -56,7 +57,7 @@ router.get('/sitemap.xml', asyncH(async (req, res) => {
       ...tr.map(([, u]) => ({ loc: svc.siteUrl() + u, alt: tr, lastmod: terms ? new Date(terms.created_at).toISOString() : null }))];
     return { html: renderSitemap(svc.siteUrl(), rows, groups, extra) };
   });
-  res.set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' }).send(out.html);
+  res.set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' }).send(MU.rewrite(out.html));
 }));
 
 // ---- llms.txt: what language models should know about the live landing pages (GEO) ----
@@ -88,7 +89,7 @@ ${rows.filter(r => r.lang === 'ar').map(line).join('\n') || '- (لا توجد ب
 `;
     return { html: txt };
   });
-  res.set({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' }).send(out.html);
+  res.set({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' }).send(MU.rewrite(out.html));
 }));
 
 // ---- hub ----

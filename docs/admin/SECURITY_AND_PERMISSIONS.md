@@ -58,7 +58,7 @@ and document them. Every control below is enforced in code and covered by automa
 | Control | Implementation |
 |---|---|
 | CSRF | `SameSite=Strict` cookies plus an origin guard: a state-changing request whose `Origin` is not nx.sa is refused (`middleware.js → originGuard`). CORS allows only `PUBLIC_ORIGIN`. |
-| Content Security Policy (`/admin`) | `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://media.nx.sa https://nx.sa; media-src 'self' https://media.nx.sa; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'`. No inline script or inline style attributes anywhere in the panel. |
+| Content Security Policy (`/admin`) | `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://media.nx.sa https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev https://nx.sa; media-src 'self' https://media.nx.sa https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'`. No inline script or inline style attributes anywhere in the panel. |
 | Other headers | Helmet defaults (HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), plus `Permissions-Policy` (camera, microphone, geolocation, payment, USB off) and `Cross-Origin-Opener-Policy: same-origin` on `/admin`; `X-Robots-Tag: noindex` on private areas. |
 | Caching | `Cache-Control: no-store` on every `/api/hub` and `/api/aff` response. |
 | Input limits | JSON bodies 32 KB (1 MB for page documents), uploads 25 MB, schema checks on every document and MCP argument. |
@@ -76,7 +76,7 @@ and document them. Every control below is enforced in code and covered by automa
 
 ## 6. Files and media
 
-- Uploads go straight to the R2 bucket behind `media.nx.sa`, never to the app server's disk or
+- Uploads go straight to the R2 bucket `nx-media`, never to the app server's disk or
   the repository. Hub files live under `hub/`, blog files under `blog/`.
 - MCP uploads (`upload_media_base64` 4 MB, `import_media_from_url` 25 MB, `get_media_upload_url`
   100 MB) need `media.write` and go through the same type, size, alt-text and SVG checks; a
@@ -85,9 +85,9 @@ and document them. Every control below is enforced in code and covered by automa
 - `import_media_from_url` is SSRF-guarded: https only, port 443, no credentials in the URL, no
   redirects, and both the host name and every address it resolves to must be public (loopback,
   private, link-local, CGNAT and internal names are refused).
-- `media.nx.sa` (site nginx, `deploy/nginx/media.conf.template`) is read-only (GET/HEAD), strips
-  cookies and authorization headers, sends `nosniff`, `Referrer-Policy: no-referrer` and
-  `Content-Security-Policy: script-src 'none'`, so a file opened directly can never run script.
+- Public media address: the bucket's r2.dev URL (`https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev`, same as the blog; owner 6.47). The
+  storage setting only accepts that form (or `https://media.nx.sa`), and media URLs in pages are
+  limited to `MEDIA_HOSTS` plus that host. Active SVG is refused before upload.
 - Allowed types: JPG, PNG, WebP, AVIF, SVG, GIF, MP4, WebM, PDF. Maximum 25 MB. Images need alt text.
 - **SVG screening:** an SVG with script, event handlers, `javascript:` URLs, `foreignObject`,
   embedded HTML, entity declarations or external references is refused.

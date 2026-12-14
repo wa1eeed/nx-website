@@ -90,7 +90,7 @@ test('storage settings + upload: R2 keys sealed, uploads signed and registered i
   u = await up('image/png', Buffer.from('png-bytes'), { filename: 'Hero Image.png', alt_ar: 'لوحة التحكم', width: '1200', height: '630' });
   const j = await u.json();
   assert.equal(u.status, 200, JSON.stringify(j));
-  assert.match(j.url, /^https:\/\/media\.nx\.sa\/hub\/\d{4}\/\d{2}\/hero-image-[a-f0-9]{8}\.png$/);
+  assert.match(j.url, /^https:\/\/pub-c9deab024d154a8e802f9651f954ec00\.r2\.dev\/hub\/\d{4}\/\d{2}\/hero-image-[a-f0-9]{8}\.png$/);
   const put = puts.at(-1);
   assert.match(put.url, /^\/nx-media\/hub\/\d{4}\/\d{2}\/hero-image-[a-f0-9]{8}\.png$/);
   assert.equal(put.type, 'image/png'); assert.equal(put.bytes, 9);
@@ -104,10 +104,9 @@ async function mcp(name, args = {}) {
   return { isError: !!res.isError, data: res.structuredContent || JSON.parse(res.content[0].text) };
 }
 
-test('MCP stores files on R2 itself: base64, import, signed upload link; old r2.dev links kept on media.nx.sa', async () => {
-  process.env.R2_OLD_PUBLIC_URLS = 'https://pub-test.r2.dev';
+test('MCP stores files on R2 itself (same public URL as the blog): base64, import, signed upload link; old media.nx.sa links mapped', async () => {
   let r = await mcp('get_media_info');
-  assert.equal(r.isError, false); assert.equal(r.data.ready, true); assert.equal(r.data.public_url, 'https://media.nx.sa'); assert.equal(r.data.folder, 'hub');
+  assert.equal(r.isError, false); assert.equal(r.data.ready, true); assert.equal(r.data.public_url, 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev', 'same public URL as the blog'); assert.equal(r.data.folder, 'hub');
   assert.ok(!JSON.stringify(r.data).includes(R2_SECRET), 'no secret over MCP');
 
   const png = Buffer.from('89504e470d0a1a0a0000', 'hex');
@@ -115,7 +114,7 @@ test('MCP stores files on R2 itself: base64, import, signed upload link; old r2.
   assert.equal(r.isError, true, 'images need alt text');
   r = await mcp('upload_media_base64', { data: 'data:image/png;base64,' + png.toString('base64'), filename: 'Booking Hero.png', folder: 'landing/booking', alt_ar: 'لوحة الحجوزات' });
   assert.equal(r.isError, false, JSON.stringify(r.data));
-  assert.match(r.data.url, /^https:\/\/media\.nx\.sa\/hub\/landing\/booking\/\d{4}\/\d{2}\/booking-hero-[a-f0-9]{8}\.png$/);
+  assert.match(r.data.url, /^https:\/\/pub-c9deab024d154a8e802f9651f954ec00\.r2\.dev\/hub\/landing\/booking\/\d{4}\/\d{2}\/booking-hero-[a-f0-9]{8}\.png$/);
   assert.equal(Number(r.data.bytes), png.length); assert.equal(r.data.source, 'mcp');
   r = await mcp('upload_media_base64', { data: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>').toString('base64'), filename: 'x.svg', alt_en: 'x' });
   assert.equal(r.isError, true, 'active SVG refused');
@@ -134,7 +133,7 @@ test('MCP stores files on R2 itself: base64, import, signed upload link; old r2.
     assert.equal(r.isError, true, 'host resolving to a private address refused');
     r = await mcp('import_media_from_url', { url: 'https://files.example/docs/Delivery%20Platform.pdf' });
     assert.equal(r.isError, false, JSON.stringify(r.data));
-    assert.match(r.data.url, /^https:\/\/media\.nx\.sa\/hub\/\d{4}\/\d{2}\/delivery-platform-[a-f0-9]{8}\.pdf$/);
+    assert.match(r.data.url, /^https:\/\/pub-c9deab024d154a8e802f9651f954ec00\.r2\.dev\/hub\/\d{4}\/\d{2}\/delivery-platform-[a-f0-9]{8}\.pdf$/);
     assert.equal(r.data.kind, 'document');
   } finally { dns.lookup = realLookup; globalThis.fetch = realF; }
 
@@ -151,12 +150,27 @@ test('MCP stores files on R2 itself: base64, import, signed upload link; old r2.
   assert.equal((await mcp('get_media_upload_url', { filename: 'x.svg' })).isError, true, 'SVG only through the screened path');
 
   puts.push({ url: '/nx-media/blog/2026/12/cover-ab12cd.png', type: 'image/png', bytes: 5 }); // a blog file already on the bucket
-  r = await mcp('upload_campaign_media', { url: 'https://pub-test.r2.dev/blog/2026/12/cover-ab12cd.png', kind: 'image', alt_en: 'Cover' });
+  r = await mcp('upload_campaign_media', { url: 'https://media.nx.sa/blog/2026/12/cover-ab12cd.png', kind: 'image', alt_en: 'Cover' });
   assert.equal(r.isError, false, JSON.stringify(r.data));
-  assert.equal(r.data.url, 'https://media.nx.sa/blog/2026/12/cover-ab12cd.png', 'old public address mapped to media.nx.sa');
+  assert.equal(r.data.url, 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/blog/2026/12/cover-ab12cd.png', 'old media.nx.sa link stored on the blog\'s public URL');
   r = await mcp('upload_campaign_media', { url: 'https://pub-other.r2.dev/a.png', kind: 'image', alt_en: 'x' });
   assert.equal(r.isError, true, 'unknown hosts still refused');
-  delete process.env.R2_OLD_PUBLIC_URLS;
+});
+
+test('served pages rewrite old media.nx.sa links to the bucket public URL; migration fixed stored ones', async () => {
+  const MU = require('../src/core/media-url');
+  const html = '<img src="https://media.nx.sa/blog/a.png"><video src="https://media.nx.sa/hub/v.mp4"></video><a href="https://nx.sa/x">';
+  assert.equal(MU.rewrite(html), '<img src="https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/blog/a.png"><video src="https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/v.mp4"></video><a href="https://nx.sa/x">');
+  process.env.R2_PUBLIC_URL = 'https://media.nx.sa';
+  assert.equal(MU.rewrite('https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/a.png'), 'https://media.nx.sa/a.png', 'a later custom domain is one env change');
+  delete process.env.R2_PUBLIC_URL;
+  const { FORMATS } = require('../src/core/schema');
+  assert.ok(FORMATS.media('https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/a.png'));
+  assert.ok(!FORMATS.media('https://pub-other.r2.dev/a.png'));
+  let r = await owner('PUT', '/settings/storage', { public_url: 'https://pub-other.example' });
+  assert.equal(r.status, 400);
+  const left = (await pool.query(`SELECT count(*)::int AS n FROM media_assets WHERE url LIKE 'https://media.nx.sa/%'`)).rows[0].n;
+  assert.equal(left, 0, 'no stored link left on media.nx.sa');
 });
 
 test('landing pricing shows the official riyal symbol for SAR, the code otherwise', () => {

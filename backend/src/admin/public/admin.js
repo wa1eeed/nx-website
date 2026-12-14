@@ -258,7 +258,7 @@
       ['notifications', 'الإشعارات', 'bell', 'notifications.manage', 'من يُبلَّغ، وبأي قناة'],
       ['leads', 'استقبال العملاء المحتملين', 'user-search', 'leads.read', 'الحماية من التكرار والإرسال الآلي'],
       ['email', 'البريد الإلكتروني', 'mail', 'settings.manage', 'مزوّد الإرسال والمرسل ورسالة اختبار'],
-      ['storage', 'التخزين والوسائط', 'cloud-upload', 'settings.manage', 'رفع الملفات إلى media.nx.sa (R2)']]],
+      ['storage', 'التخزين والوسائط', 'cloud-upload', 'settings.manage', 'رفع الملفات إلى Cloudflare R2 (نفس تخزين المدونة)']]],
     ['الذكاء الاصطناعي', [['claude', 'ربط Claude', 'sparkles', 'settings.manage', 'MCP وClaude API لإنشاء صفحات الهبوط'],
       ['tokens', 'مفاتيح الوصول', 'key', 'users.manage', 'مفاتيح MCP والـ API وصلاحياتها']]],
     ['المالية', [['payments', 'الدفع الإلكتروني (Tap)', 'credit-card', 'settings.manage', 'المفاتيح، البيئة التجريبية والحقيقية، وقواعد المالية'],
@@ -986,7 +986,7 @@
           const rd = new FileReader(); rd.onload = () => { const img = h('img', { src: rd.result, alt: '' }); img.onload = () => { dims.width = img.naturalWidth; dims.height = img.naturalHeight; info.textContent = `${f.name} · ${img.naturalWidth}×${img.naturalHeight} · ${Math.round(f.size / 1024)} KB`; }; prev.append(img, info); }; rd.readAsDataURL(f);
         } else prev.append(icon(f.type.startsWith('video') ? 'player-play' : 'file-text'), h('span', null, `${f.name} · ${Math.round(f.size / 1024)} KB`));
       });
-      dialog('رفع ملف إلى media.nx.sa', [prev, fld('الملف', file, null, true), h('div', { class: 'nx-grid2' }, fld('النص البديل (عربي)', altAr, 'إلزامي للصور: يقرؤه قارئ الشاشة ومحركات البحث'), fld('النص البديل (English)', altEn))],
+      dialog('رفع ملف إلى التخزين (R2)', [prev, fld('الملف', file, null, true), h('div', { class: 'nx-grid2' }, fld('النص البديل (عربي)', altAr, 'إلزامي للصور: يقرؤه قارئ الشاشة ومحركات البحث'), fld('النص البديل (English)', altEn))],
         async () => {
           const f = file.files[0]; if (!f) throw new Error('اختر ملفاً');
           const q = new URLSearchParams({ filename: f.name, alt_ar: altAr.value, alt_en: altEn.value }); if (dims.width) { q.set('width', dims.width); q.set('height', dims.height); }
@@ -1000,7 +1000,7 @@
       const st = { kind: 'image' };
       const S4 = { type: 'object', required: ['url', 'kind'], properties: { url: { type: 'string', format: 'media', maxLength: 500 }, kind: { type: 'string', enum: ['image', 'video', 'document'] },
         alt_ar: { type: 'string', maxLength: 200 }, alt_en: { type: 'string', maxLength: 200 }, width: { type: 'integer', minimum: 1 }, height: { type: 'integer', minimum: 1 } } };
-      dialog('تسجيل ملف موجود على media.nx.sa', field(S4, 'media', () => st, (v) => { Object.keys(st).forEach(k => delete st[k]); Object.assign(st, v || {}); }),
+      dialog('تسجيل ملف موجود على التخزين (R2)', field(S4, 'media', () => st, (v) => { Object.keys(st).forEach(k => delete st[k]); Object.assign(st, v || {}); }),
         async () => { const r = await api('POST', '/media', st); toast('سُجّل الملف'); viewMedia(); return r; });
     }
   }
@@ -1343,15 +1343,16 @@
     const s = await api('GET', '/settings/storage'); const out = h('div');
     const f = { account_id: h('input', { type: 'text', class: 'ltr', value: s.account_id, placeholder: '32 حرفاً من لوحة Cloudflare' }), access_key_id: h('input', { type: 'text', class: 'ltr', value: s.access_key_id }),
       secret_access_key: h('input', { type: 'password', class: 'ltr', autocomplete: 'off', placeholder: s.secret_access_key.set ? `محفوظ ••••${s.secret_access_key.last4}` : '' }),
-      bucket: h('input', { type: 'text', class: 'ltr', value: s.bucket, placeholder: s.effective.bucket }), prefix: h('input', { type: 'text', class: 'ltr', value: s.prefix, placeholder: s.effective.prefix }) };
+      bucket: h('input', { type: 'text', class: 'ltr', value: s.bucket, placeholder: s.effective.bucket }), public_url: h('input', { type: 'url', class: 'ltr', value: s.public_url, placeholder: s.effective.public_url }), prefix: h('input', { type: 'text', class: 'ltr', value: s.prefix, placeholder: s.effective.prefix }) };
     main.appendChild(h('div', { class: 'card' }, h('div', { class: 'nx-row' }, h('h2', null, 'حالة التخزين'), h('span', { class: 'spacer' }), badge(s.effective.ready ? 'active' : 'suspended')),
       h('p', { class: 'small text-secondary' }, s.effective.ready ? `جاهز للرفع إلى ${s.effective.bucket} ← ${s.effective.public_url}/${s.effective.prefix}/ ${s.effective.source === 'env' ? '(مفاتيح من متغيرات الخادم)' : ''}` : 'غير مضبوط: لا يمكن رفع الملفات من مكتبة الوسائط حتى تضيف مفاتيح R2.')));
     main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault(); if (await act(() => api('PUT', '/settings/storage', Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value]))), 'حُفظت', out)) route(); } },
-      h('h2', null, 'Cloudflare R2 (media.nx.sa)'), out,
-      h('ol', { class: 'steps small' }, h('li', null, 'في لوحة Cloudflare افتح ', h('bdi', null, 'R2 → Manage API tokens'), ' وأنشئ مفتاحاً بصلاحية ', h('bdi', null, 'Object Read & Write'), ' على حاوية الوسائط فقط.'), h('li', null, 'انسخ القيم الثلاث إلى الحقول أدناه: ', h('bdi', null, 'Account ID'), '، ', h('bdi', null, 'Access Key ID'), '، ', h('bdi', null, 'Secret Access Key'), '.'), h('li', null, 'احفظ ثم اضغط «اختبار الاتصال».')),
+      h('h2', null, 'Cloudflare R2 (نفس تخزين المدونة)'), out,
+      h('ol', { class: 'steps small' }, h('li', null, 'في لوحة Cloudflare افتح ', h('bdi', null, 'R2 → Manage API tokens'), ' وأنشئ مفتاحاً بصلاحية ', h('bdi', null, 'Object Read & Write'), ' على حاوية الوسائط فقط.'), h('li', null, 'أو استخدم نفس مفاتيح المدونة. انسخ القيم الثلاث إلى الحقول أدناه: ', h('bdi', null, 'Account ID'), '، ', h('bdi', null, 'Access Key ID'), '، ', h('bdi', null, 'Secret Access Key'), '.'), h('li', null, 'احفظ ثم اضغط «اختبار الاتصال».')),
       h('div', { class: 'nx-grid2' }, fld('Account ID', f.account_id), fld('الحاوية (Bucket)', f.bucket, 'الافتراضي nx-media')),
       h('div', { class: 'nx-grid2' }, fld('Access Key ID', f.access_key_id), fld('Secret Access Key', f.secret_access_key, 'يُحفظ مشفّراً')),
-      fld('مجلد ملفات اللوحة', f.prefix, 'الافتراضي hub، فتكون الروابط media.nx.sa/hub/...'),
+      fld('الرابط العام للحاوية', f.public_url, 'اتركه فارغاً لاستخدام رابط المدونة نفسه: ' + s.effective.public_url + '. الروابط القديمة على media.nx.sa تُحوَّل إليه تلقائياً.'),
+      fld('مجلد ملفات اللوحة', f.prefix, 'الافتراضي hub، فتكون الروابط ' + s.effective.public_url + '/hub/...'),
       h('div', { class: 'nx-row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'),
         h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/settings/storage/test'), null, out); if (r) toast(r.ok ? 'الاتصال بـ R2 يعمل' : `فشل الاتصال (HTTP ${r.status})`, !r.ok); } }, 'اختبار الاتصال'))));
   }

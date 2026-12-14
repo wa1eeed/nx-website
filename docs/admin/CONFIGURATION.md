@@ -60,8 +60,8 @@ The server refuses to start in production when a secret is left at its developme
 | `MAIL_REPLY_TO` | `hello@nx.sa` | Fallback reply-to. |
 | `MAIL_ADMIN` | `hello@nx.sa` | Comma-separated inboxes for operational alerts when no notification rule matches. |
 | `RESET_TOKEN_MINUTES` | `60` | Lifetime of affiliate password-reset links. |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` | none, `nx-media`, `https://media.nx.sa` | Fallback for media uploads. Prefer الإعدادات → التخزين والوسائط. |
-| `R2_OLD_PUBLIC_URLS` | none | Comma-separated earlier public addresses of the bucket, e.g. `https://pub-….r2.dev` (same name as the blog). Media links on them are stored on `R2_PUBLIC_URL` (media.nx.sa) when registered. |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` | none, `nx-media`, `https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev` (the blog's public URL) | Fallback for media uploads. Prefer الإعدادات → التخزين والوسائط. |
+| `R2_OLD_PUBLIC_URLS` | none | Comma-separated earlier public addresses of the bucket (same name as the blog). `https://media.nx.sa` is always treated as old. Links on them are rewritten to `R2_PUBLIC_URL` in served pages and when files are registered. |
 | `R2_ENDPOINT` | Cloudflare default | Overrides the S3 endpoint (tests use a local fake). |
 | `TAP_API_BASE` | `https://api.tap.company/v2` | Overrides the Tap API base (tests use a local fake). |
 | `PAYMENT_WEBHOOK_SECRET_<PROVIDER>` | none | HMAC secret for a generic payment provider webhook (`/api/hub/payments/webhooks/<provider>`). No secret means the provider is disabled. Tap does not use it: Tap webhooks are verified with the Tap secret key from the panel. |
@@ -93,4 +93,3 @@ permission check and an audit record on every change.
 | Variable | Default | Purpose |
 |---|---|---|
 | `HUB_PROXY_SECRET` | `not-set` | Same value as on the Hub; vouches for `X-NX-Client-IP`. |
-| `R2_PUBLIC_ORIGIN` | `pub-c9deab024d154a8e802f9651f954ec00.r2.dev` | Public r2.dev host (no `https://`) of the media bucket `nx-media`. `media.nx.sa` is served from it by `deploy/nginx/media.conf.template`. |

@@ -100,7 +100,7 @@ const DOC = {
       enabled: { type: 'boolean' }, terms: T(800), marketing_notes: T(800), audience: { ...T(300), description: 'Who the offer is for, shown to affiliates on the offer card (defaults to strategy.icp).' },
       share_kit: { type: 'object', description: 'Ready-made posts for affiliates. {link} is replaced by the partner\'s own tracked link (added at the end when missing). Same honesty rules as the page.',
         properties: { whatsapp: T(700, 10), x: T(270, 10), linkedin: T(1300, 10), instagram: T(1300, 10), email_subject: T(120, 4), email_body: T(1500, 10) } },
-      assets: { type: 'array', maxItems: 6, description: 'Downloadable creatives for affiliates (covers, stories, short videos) on media.nx.sa.',
+      assets: { type: 'array', maxItems: 6, description: 'Downloadable creatives for affiliates (covers, stories, short videos) on the R2 media bucket (public URL from get_media_info).',
         items: { type: 'object', required: ['src', 'label'], properties: { src: T(500, 1, { format: 'media' }), label: T(80, 2), kind: { type: 'string', enum: ['image', 'video'] } } } },
       eligible_from: T(40, 1, { format: 'date_time' }), eligible_until: T(40, 1, { format: 'date_time' }) } },
   },
