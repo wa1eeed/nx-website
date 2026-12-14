@@ -11,7 +11,7 @@
  * (settings key `zoho`); the site's own wizard already posts to Zoho from the browser. */
 const crypto = require('crypto');
 const { query, tx } = require('../../db/pool');
-const { on } = require('../../core/events');
+const { on, emit } = require('../../core/events');
 const { requirePerm } = require('../../core/actor');
 const { audit } = require('../../core/audit');
 const { getSetting, putSetting } = require('../../core/settings');
@@ -84,13 +84,14 @@ function present(r, full = false) {
     lead: r.lead_id ? { id: Number(r.lead_id), ref_code: r.lead_ref, status: r.lead_status } : null,
     known_customer: !!r.duplicate, affiliate_name: r.affiliate_name || null,
     assigned_to: r.assigned_to && Number(r.assigned_to), assigned_email: r.assigned_email || null,
-    replies_in: r.replies_in || 0, last_message_at: r.last_message_at || null,
+    replies_in: r.replies_in || 0, last_message_at: r.last_message_at || null, reply_unread_at: r.reply_unread_at || null,
   };
   return full ? { ...base, answers: answers(r), consent: r.consent || {} } : base;
 }
 
 function filters(f = {}, userId) {
   const args = []; const where = ['s.lead_id IS NOT NULL'];
+  if (f.unread === '1' || f.unread === 'yes') where.push('s.reply_unread_at IS NOT NULL');
   if (f.status === 'open') where.push(`s.status IN ('new','in_progress','replied','waiting')`);
   else if (STATUSES.includes(f.status)) { args.push(f.status); where.push(`s.status=$${args.length}`); }
   else where.push(`s.status <> 'spam'`);
@@ -113,7 +114,7 @@ async function list(actor, f = {}) {
   const offset = Math.max(parseInt(f.offset, 10) || 0, 0);
   const from = `FROM form_submissions s JOIN forms f ON f.id=s.form_id LEFT JOIN hub_leads l ON l.id=s.lead_id`;
   const total = Number((await query(`SELECT count(*) ${from} ${where}`, args)).rows[0].count);
-  const rows = (await query(`${SELECT} ${where} ORDER BY s.created_at DESC LIMIT ${limit} OFFSET ${offset}`, args)).rows;
+  const rows = (await query(`${SELECT} ${where} ORDER BY (s.reply_unread_at IS NOT NULL) DESC, COALESCE(s.reply_unread_at, s.created_at) DESC LIMIT ${limit} OFFSET ${offset}`, args)).rows;
   const forms = (await query(`SELECT f.key, f.name, count(s.id)::int AS n FROM forms f LEFT JOIN form_submissions s ON s.form_id=f.id AND s.status<>'spam' AND s.lead_id IS NOT NULL GROUP BY f.key, f.name ORDER BY n DESC, f.name`)).rows;
   return { items: rows.map(r => present(r)), total, forms };
 }
@@ -128,7 +129,8 @@ async function stats(actor, { days = 30 } = {}) {
       count(*) FILTER (WHERE s.page_id IS NOT NULL OR s.source_path LIKE '/landing/%')::int AS from_landing ${base}`, [d])).rows[0];
   const byForm = (await query(`SELECT f.key, f.name, count(*)::int AS n ${base} GROUP BY f.key, f.name ORDER BY n DESC LIMIT 6`, [d])).rows;
   const openAll = Number((await query(`SELECT count(*) FROM form_submissions WHERE lead_id IS NOT NULL AND status IN ('new','in_progress','replied','waiting')`)).rows[0].count);
-  return { days: d, ...t, open: openAll, by_form: byForm };
+  const unread = Number((await query(`SELECT count(*) FROM form_submissions WHERE lead_id IS NOT NULL AND reply_unread_at IS NOT NULL`)).rows[0].count);
+  return { days: d, ...t, open: openAll, unread_replies: unread, by_form: byForm };
 }
 
 async function row(db, ref) {
@@ -204,7 +206,7 @@ async function update(actor, ref, x = {}) {
     const r = await row(db, ref);
     if (x.status !== undefined && x.status !== r.status) {
       if (!STATUSES.includes(x.status)) fail(400, `status must be one of ${STATUSES.join(', ')}`);
-      await db.query('UPDATE form_submissions SET status=$2, is_spam=($2=\'spam\'), updated_at=now() WHERE id=$1', [r.id, x.status]);
+      await db.query('UPDATE form_submissions SET status=$2, is_spam=($2=\'spam\'), reply_unread_at=NULL, updated_at=now() WHERE id=$1', [r.id, x.status]);
       await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body, data) VALUES ($1,$2,'status',$3,$4)`, [r.id, actor.label, clean(x.note, 2000), { from: r.status, to: x.status }]);
     }
     if (x.assigned_to !== undefined) {
@@ -221,6 +223,20 @@ async function update(actor, ref, x = {}) {
   return get(actor, ref);
 }
 
+async function attention(actor) {
+  requirePerm(actor, 'leads.read');
+  const r = (await query(`SELECT count(*) FILTER (WHERE status='new')::int AS new, count(*) FILTER (WHERE reply_unread_at IS NOT NULL)::int AS unread_replies
+    FROM form_submissions WHERE lead_id IS NOT NULL AND status<>'spam'`)).rows[0];
+  return r;
+}
+/** Staff opened the request: its customer reply is no longer "new". */
+async function markSeen(actor, ref) {
+  requirePerm(actor, 'leads.read');
+  const r = await row({ query }, ref);
+  if (r.reply_unread_at) await query('UPDATE form_submissions SET reply_unread_at=NULL WHERE id=$1', [r.id]);
+  await query(`UPDATE notifications SET read_at=now() WHERE read_at IS NULL AND user_id=$1 AND link=$2`, [actor.userId || 0, `/admin/#/requests/${r.id}`]).catch(() => {});
+  return { ok: true };
+}
 async function addNote(actor, ref, body) {
   requirePerm(actor, 'leads.write');
   const text = clean(body, 4000); if (!text) fail(400, 'note is empty');
@@ -263,6 +279,7 @@ async function sendEmail(actor, ref, x = {}) {
     await db.query(`INSERT INTO request_messages(submission_id, direction, from_addr, to_addr, subject, body_text, provider_id, status, error, sent_by) VALUES ($1,'out',$2,$3,$4,$5,$6,$7,$8,$9)`,
       [r.id, mailer.brandFrom(from || mailer.status().from), to, subject, body, res.id || null, res.ok ? 'sent' : 'failed', res.ok ? null : String(res.error || res.status || (res.skipped ? 'email is not configured' : 'failed')).slice(0, 300), actor.label]);
     await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body, data) VALUES ($1,$2,'email_out',$3,$4)`, [r.id, actor.label, subject, { ok: !!res.ok }]);
+    if (res.ok) await db.query('UPDATE form_submissions SET reply_unread_at=NULL WHERE id=$1', [r.id]);
     if (res.ok && ['new', 'in_progress'].includes(r.status)) {
       await db.query(`UPDATE form_submissions SET status='replied', updated_at=now() WHERE id=$1`, [r.id]);
       await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, data) VALUES ($1,$2,'status',$3)`, [r.id, 'system', { from: r.status, to: 'replied' }]);
@@ -306,6 +323,8 @@ async function inbound(headers, raw) {
       ON CONFLICT (provider_id) WHERE provider_id IS NOT NULL AND direction='in' DO NOTHING RETURNING id`, [sub.id, from, (d.to || []).join(', ').slice(0, 300), subject, body, String(d.email_id)]);
     if (!ins.rows[0]) return;
     await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body) VALUES ($1,$2,'email_in',$3)`, [sub.id, from || 'customer', subject]);
+    await db.query('UPDATE form_submissions SET reply_unread_at=COALESCE(reply_unread_at, now()) WHERE id=$1', [sub.id]);
+    await emit(db, 'request.reply', { aggregateType: 'request', aggregateId: sub.id, payload: { submission_id: Number(sub.id), message_id: Number(ins.rows[0].id) }, idempotencyKey: `request.reply:${ins.rows[0].id}` });
     if (['replied', 'waiting', 'done'].includes(sub.status)) {
       await db.query(`UPDATE form_submissions SET status='in_progress', updated_at=now() WHERE id=$1`, [sub.id]);
       await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, data) VALUES ($1,'system','status',$2)`, [sub.id, { from: sub.status, to: 'in_progress' }]);
@@ -361,4 +380,4 @@ async function pushZoho(ev) {
 }
 on('request.received', 'zoho', pushZoho);
 
-module.exports = { STATUSES, OPEN, list, stats, get, update, addNote, sendEmail, inbound, verifySvix, getZoho, saveZoho, pushZoho, present, answers, ZOHO_DEFAULT };
+module.exports = { STATUSES, OPEN, list, stats, get, update, addNote, markSeen, attention, sendEmail, inbound, verifySvix, getZoho, saveZoho, pushZoho, present, answers, ZOHO_DEFAULT };

@@ -47,6 +47,10 @@ dropped). Code: `backend/src/modules/requests/`.
   /api/hub/requests/:ref` (id or reference), `POST .../notes`, `POST .../email`.
   MCP: `list_requests`, `get_request`, `update_request`, `add_request_note` (no email tool).
 - **Panel:** `/admin → الطلبات` (`#/requests`) and the request page `#/requests/:id`.
+- **Unread replies (owner 6.51):** a customer reply sets `reply_unread_at` and emits `request.reply`;
+  such requests sort first, can be filtered (`unread=1`) and are counted with new requests in
+  `GET /api/hub/requests/attention` (sidebar badge). Opening the request (`POST .../seen`), emailing
+  the customer or changing the status clears it.
 - **Visit context (owner 6.50):** `form_submissions.context` (migration 019) holds the device
   (type, OS, browser, in-app browser, screen, viewport), language, time zone, the session's pages
   with active seconds and the session start, entry page and referrer host. `GET /api/hub/requests/:ref`

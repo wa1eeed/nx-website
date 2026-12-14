@@ -92,6 +92,19 @@ test('status, assignee, internal note, email to the customer and the reply all l
   assert.equal(inMsgs.length, 1);
   assert.equal(inMsgs[0].body, 'أهلاً، نعم نريد عرض سعر.', 'quoted history is stripped');
   assert.equal(x.status, 'in_progress', 'a customer reply reopens the request');
+  // owner 6.51: the reply stands out until someone opens or answers the request
+  assert.ok(x.reply_unread_at, 'flagged as an unread reply');
+  assert.equal((await RQ.attention(admin())).unread_replies, 1);
+  const top = await RQ.list(admin(), {});
+  assert.equal(top.items[0].id, x.id, 'requests with a new reply are listed first');
+  assert.equal((await RQ.list(admin(), { unread: '1' })).total, 1);
+  await drain();
+  const rev = (await pool.query(`SELECT status FROM domain_events WHERE type='request.reply'`)).rows;
+  assert.equal(rev.length, 1, 'one reply notice, even after a redelivered webhook'); assert.equal(rev[0].status, 'done');
+  const N = require('../src/modules/notifications/service');
+  assert.ok(N, 'notifications module loads');
+  await RQ.markSeen(admin(), r.id);
+  assert.equal((await RQ.get(admin(), r.id)).reply_unread_at, null, 'opening the request clears the flag');
   // append-only history
   await assert.rejects(pool.query('DELETE FROM request_events WHERE submission_id=$1', [r.id]));
 });

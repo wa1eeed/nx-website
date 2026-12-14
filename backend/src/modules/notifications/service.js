@@ -15,7 +15,7 @@ const { HttpError } = require('../../lib/http');
 const mailer = require('../../services/mailer');
 
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
-const EVENT_TYPES = ['request.received', 'lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created'];
+const EVENT_TYPES = ['request.received', 'request.reply', 'lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created'];
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -47,6 +47,19 @@ async function describe(ev) {
     return { title: `طلب جديد ${q.ref_code}: ${q.type}`, mailTitle: `طلب جديد: ${q.type}`, body: `${c.name || 'عميل'}${c.company ? ` من ${c.company}` : ''} أرسل طلباً من ${q.source.title}.`,
       link: `/admin/#/requests/${q.id}`, assigned: null, extraEmails: [], rows, sections, stats, customer: c, quote: q.message,
       badge: `${q.known_customer ? 'عميل سابق' : 'طلب جديد'} · ${q.ref_code}`, cta: 'فتح الطلب في لوحة التحكم', subject: `طلب جديد ${q.ref_code}: ${q.type}${c.name ? ` · ${c.name}` : ''}` };
+  }
+  if (ev.type === 'request.reply') {
+    const R = require('../requests/service');
+    const q = await R.get(require('../../core/actor').systemActor('notifications'), p.submission_id).catch(() => null);
+    if (!q) return null;
+    const m = q.messages.find(x => x.id === p.message_id) || q.messages.filter(x => x.direction === 'in').pop();
+    if (!m) return null;
+    const c = q.customer;
+    return { title: `رد من العميل على ${q.ref_code}: ${c.name || m.from || 'عميل'}`, mailTitle: `${c.name || 'العميل'} رد على رسالتك`,
+      body: `رد على الطلب ${q.ref_code} (${q.type}). الرد ظاهر في صفحة الطلب وأُعيد فتحه.`,
+      link: `/admin/#/requests/${q.id}`, assigned: q.assigned_to || null, extraEmails: [], customer: c, quote: m.body || '(رسالة بدون نص)', quoteTitle: 'رد العميل',
+      sections: [{ title: 'الطلب', rows: [['رقم الطلب', q.ref_code], ['نوع الطلب', q.type], ['الموضوع', m.subject], ['من', m.from], ['المسؤول', q.assigned_email]] }],
+      badge: `رد جديد · ${q.ref_code}`, cta: 'فتح الطلب والرد', subject: `رد من ${c.name || m.from || 'العميل'} على ${q.ref_code}` };
   }
   if (ev.type === 'lead.created') {
     const l = (await query(`SELECT l.ref_code, l.source, l.interest, l.assigned_to, p.slug, (SELECT f.settings FROM form_submissions s JOIN forms f ON f.id=s.form_id WHERE s.lead_id=l.id ORDER BY s.id LIMIT 1) AS form_settings
@@ -121,7 +134,7 @@ async function handle(ev) {
       const url = siteUrl() + info.link;
       const mail = { ar: true, title: info.mailTitle || info.title, intro: info.body, rows: info.rows || [], quote: info.quote || null, cta: { label: info.cta || 'فتح في لوحة التحكم', url },
         footer: 'وصلك هذا الإشعار من لوحة تحكم NX لأن دورك يستقبل هذا النوع من الإشعارات. تُعدَّل من الإعدادات ← الإشعارات.', brand: 'NX Solutions', logo: `${siteUrl()}/assets/images/logo.png`, badge: info.badge || null,
-        customer: info.customer || null, stats: info.stats || null, sections: info.sections || [{ rows: info.rows || [] }],
+        customer: info.customer || null, stats: info.stats || null, quoteTitle: info.quoteTitle || null, sections: info.sections || [{ rows: info.rows || [] }],
         time: new Date(ev.occurred_at || Date.now()).toLocaleString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short' }) };
       const r = await mailer.send({ to, subject: info.subject || info.title, text: mailer.textOf({ ...mail, ctaUrl: url }), html: mailer.noticeLayout(mail) });
       const status = r.ok ? 'sent' : r.skipped ? 'skipped' : 'failed';
