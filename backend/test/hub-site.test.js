@@ -57,7 +57,7 @@ test('a typed referral code with no earlier touch opens a referral under review'
   const id = await affiliate('NX-S7002');
   const r = await client().post('/landing/_form/site-request', { name: 'كتب كود', email: 'typed@corp.example', referral_code: 'nx-s7002', service: 'launch', sector: 'fintech', stage: 'pre', best_time: 'morning', site_form: 'contact', _path: '/ar/', _lang: 'ar' });
   assert.equal(r.status, 200, r.text);
-  assert.match(r.json.ref, /^NX-L-/, 'the customer gets the request reference');
+  assert.match(r.json.ref, /^NX-R-/, 'the customer gets the request reference');
   const l = (await pool.query(`SELECT id, affiliate_profile_id, entered_code, entered_code_result FROM hub_leads WHERE email='typed@corp.example'`)).rows[0];
   assert.equal(l.entered_code, 'NX-S7002');
   assert.equal(l.entered_code_result, 'referral_review');

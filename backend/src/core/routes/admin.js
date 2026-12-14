@@ -294,6 +294,16 @@ router.get('/leads/:ref', A((a, r) => LD.getLead(a, r.params.ref)));
 router.patch('/leads/:ref', A((a, r) => LD.updateLead(a, r.params.ref, r.body || {})));
 router.post('/leads/:ref/notes', A((a, r) => LD.addNote(a, r.params.ref, (r.body || {}).body)));
 router.post('/leads/:ref/convert', A((a, r) => LD.convertLead(a, r.params.ref, r.body || {})));
+// requests inbox (owner 6.49): every form submission, its conversation and notes
+const RQ = require('../../modules/requests/service');
+router.get('/requests', A((a, r) => RQ.list(a, r.query)));
+router.get('/requests/stats', A((a, r) => RQ.stats(a, r.query)));
+router.get('/requests/:ref', A((a, r) => RQ.get(a, r.params.ref)));
+router.patch('/requests/:ref', A((a, r) => RQ.update(a, r.params.ref, r.body || {})));
+router.post('/requests/:ref/notes', A((a, r) => RQ.addNote(a, r.params.ref, (r.body || {}).body)));
+router.post('/requests/:ref/email', A((a, r) => RQ.sendEmail(a, r.params.ref, r.body || {})));
+router.get('/settings/zoho', A((a) => RQ.getZoho(a)));
+router.put('/settings/zoho', A((a, r) => RQ.saveZoho(a, r.body || {})));
 router.get('/interaction-refs/:code', A((a, r) => LD.lookupRef(a, r.params.code)));
 router.get('/notifications', A((a, r) => NT.listMine(a, r.query)));
 router.post('/notifications/read', A((a, r) => NT.markRead(a, r.body || {})));

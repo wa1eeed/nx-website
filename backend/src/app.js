@@ -24,6 +24,7 @@ app.use(['/api/hub', '/api/aff'], (_req, res, next) => { res.set('Cache-Control'
 app.use(require('./modules/leads/public'));
 require('./modules/notifications/service');   // registers outbox handlers (lead.created, referral.registered, finance events)
 require('./modules/finance/notify');
+require('./modules/requests/service');        // requests inbox: Zoho CRM copy handler (owner 6.49)
 require('./modules/integrations/service');    // outbound webhooks (M7, §55): registers its outbox handler          // affiliate emails: referral successful, payout recorded
 app.use('/landing', require('./modules/landing/public'));
 // Affiliate program (M5): /affiliate public page, portal and /api/aff.
@@ -40,6 +41,7 @@ app.use('/admin', require('./admin/static'));
 app.use(require('./modules/finance/tap').router);      // Tap webhook (before the generic provider route)
 app.use(require('./modules/finance/pay-page').router); // /pay/return after the Tap hosted page
 app.use(require('./modules/finance/webhooks').router);
+app.use(require('./modules/requests/public'));          // Resend Inbound replies to request emails (raw body, Svix signature)
 // Landing documents can be larger than the legacy 32kb JSON limit.
 app.use('/api/hub', express.json({ limit: '1mb' }));
 

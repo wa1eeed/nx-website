@@ -56,7 +56,7 @@
   const SVGNS = 'http://www.w3.org/2000/svg';
   function icon(name, cls) {
     const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'icon ' + (cls || '')); s.setAttribute('aria-hidden', 'true');
-    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', `/admin/_a/vendor/icons.svg?v=4#${name}`); s.appendChild(u); return s;
+    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', `/admin/_a/vendor/icons.svg?v=5#${name}`); s.appendChild(u); return s;
   }
   // Saudi riyal: the official SAMA symbol (vendor sprite #riyal), never the letters "SAR".
   const sar = () => icon('riyal', 'sar');
@@ -247,7 +247,7 @@
     ['المحتوى', [['#/site', 'صفحات الموقع', 'world', 'site.read'], ['#/pages', 'صفحات الهبوط', 'file-text', 'landing.read'], ['#/hub', 'واجهة الصفحات والتصنيفات', 'layout-grid', 'landing.read'],
       ['#/knowledge', 'قاعدة المعرفة', 'book', 'knowledge.read'], ['#/media', 'مكتبة الوسائط', 'photo', 'landing.read']]],
     ['التسويق', [['#/links', 'روابط التتبع', 'link', 'tracking.read'], ['#/campaigns', 'الحملات', 'speakerphone', 'campaigns.read'], ['#/analytics', 'التحليلات', 'chart-bar', 'analytics.read']]],
-    ['المبيعات', [['#/requests', 'طلبات الموقع', 'clipboard-list', 'leads.read'], ['#/leads', 'العملاء المحتملون', 'user-search', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
+    ['المبيعات', [['#/requests', 'الطلبات', 'inbox', 'leads.read'], ['#/leads', 'العملاء المحتملون', 'user-search', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
     ['الشركاء', [['#/affiliates', 'المسوقون', 'users-group', 'affiliates.read'], ['#/referrals', 'الإحالات', 'arrows-split-2', 'referrals.read'], ['#/affiliate-program', 'برنامج التسويق بالعمولة', 'award', 'affiliates.read']]],
     ['المالية', [['#/payments', 'المدفوعات', 'credit-card', 'payments.read'], ['#/commissions', 'العمولات', 'coins', 'commissions.read'], ['#/payouts', 'الصرف', 'cash', 'commissions.read']]],
     ['النظام', [['#/settings', 'الإعدادات', 'settings', '*settings'], ['#/audit', 'سجل التدقيق', 'history', 'audit.read']]],
@@ -257,7 +257,7 @@
     ['المنصة', [['general', 'عام والتواصل', 'adjustments', 'settings.manage', 'بيانات التواصل المعتمدة وبوابة الجودة'],
       ['notifications', 'الإشعارات', 'bell', 'notifications.manage', 'من يُبلَّغ، وبأي قناة'],
       ['leads', 'استقبال العملاء المحتملين', 'user-search', 'leads.read', 'الحماية من التكرار والإرسال الآلي'],
-      ['email', 'البريد الإلكتروني', 'mail', 'settings.manage', 'مزوّد الإرسال والمرسل ورسالة اختبار'],
+      ['email', 'البريد الإلكتروني', 'mail', 'settings.manage', 'مزوّد الإرسال، مراسلة العملاء وردودهم، ونسخة Zoho CRM'],
       ['storage', 'التخزين والوسائط', 'cloud-upload', 'settings.manage', 'رفع الملفات إلى Cloudflare R2 (نفس تخزين المدونة)']]],
     ['الذكاء الاصطناعي', [['claude', 'ربط Claude', 'sparkles', 'settings.manage', 'MCP وClaude API لإنشاء صفحات الهبوط'],
       ['tokens', 'مفاتيح الوصول', 'key', 'users.manage', 'مفاتيح MCP والـ API وصلاحياتها']]],
@@ -394,7 +394,7 @@
     [/^#\/knowledge$/, viewKnowledge], [/^#\/media$/, viewMedia], 
     [/^#\/settings(?:\/([a-z-]+))?$/, viewSettings], [/^#\/audit$/, viewAudit], [/^#\/links$/, viewLinks], [/^#\/links\/(\d+)$/, viewLink], 
     [/^#\/affiliates$/, viewAffiliates], [/^#\/affiliates\/(\d+)$/, viewAffiliate], [/^#\/referrals$/, viewReferrals], [/^#\/affiliate-program$/, viewProgram],
-    [/^#\/requests$/, viewRequests], [/^#\/leads$/, viewLeads], [/^#\/leads\/(\d+)$/, viewLead], [/^#\/forms$/, viewForms], [/^#\/forms\/([a-z0-9-]+)$/, viewForm], [/^#\/notifications$/, viewNotifications],
+    [/^#\/requests$/, viewRequests], [/^#\/requests\/(\d+)$/, viewRequest], [/^#\/leads$/, viewLeads], [/^#\/leads\/(\d+)$/, viewLead], [/^#\/forms$/, viewForms], [/^#\/forms\/([a-z0-9-]+)$/, viewForm], [/^#\/notifications$/, viewNotifications],
     [/^#\/payments$/, viewPayments], [/^#\/payments\/(\d+)$/, viewPayment], [/^#\/commissions$/, viewCommissions], [/^#\/commissions\/(\d+)$/, viewCommission],
      [/^#\/payouts$/, viewPayouts],
     [/^#\/analytics$/, viewAnalytics], [/^#\/campaigns$/, viewCampaigns], [/^#\/campaigns\/(\d+)$/, viewCampaign], [/^#\/customers$/, viewCustomers], [/^#\/customers\/(\d+)$/, viewCustomer],
@@ -1338,6 +1338,45 @@
       h('div', { class: 'nx-row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'),
         h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/settings/mail/test'), null, out); if (r) toast(r.ok ? `أُرسلت رسالة اختبار إلى ${r.to}` : `فشل الإرسال: ${r.error}`, !r.ok); } }, icon('send'), 'إرسال رسالة اختبار'),
         s.api_key.set ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('حذف مفتاح Resend؟') && await act(() => api('PUT', '/settings/mail', { clear_key: true }), 'حُذف', out)) route(); } }, 'حذف المفتاح') : null)));
+    await settingsEmailCustomers(main, s);
+  }
+  // Customer messaging from the request page (owner 6.49): Resend sends from the customer sender,
+  // replies come back through Resend Inbound (webhook email.received, Svix-signed) into the request.
+  async function settingsEmailCustomers(main, s) {
+    const out = h('div');
+    const cf = h('input', { type: 'text', class: 'ltr', value: s.customer_from, placeholder: 'NX Solutions <hello@nx.sa>' });
+    const ia = h('input', { type: 'email', class: 'ltr', value: s.inbound_address, placeholder: 'requests@<your-id>.resend.app' });
+    const sec = h('input', { type: 'password', class: 'ltr', autocomplete: 'off', placeholder: s.inbound_secret.set ? `محفوظ ••••${s.inbound_secret.last4} (اتركه فارغاً بدون تغيير)` : 'whsec_...' });
+    const url = h('input', { type: 'text', class: 'ltr', value: s.inbound_webhook_url, readonly: true });
+    main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault();
+      if (await act(() => api('PUT', '/settings/mail', { customer_from: cf.value, inbound_address: ia.value, inbound_secret: sec.value || undefined }), 'حُفظت', out)) route(); } },
+      h('div', { class: 'nx-row' }, h('h2', null, 'مراسلة العملاء من صفحة الطلب'), h('span', { class: 'spacer' }), badge(s.inbound_secret.set && s.inbound_address ? 'active' : 'pending', s.inbound_secret.set && s.inbound_address ? 'الردود تصل للوحة' : 'استقبال الردود غير مكتمل')), out,
+      h('ol', { class: 'steps small' },
+        h('li', null, 'المرسل للعملاء: عنوان من نطاق موثّق في Resend يظهر للعميل (مثال hello@nx.sa).'),
+        h('li', null, 'في Resend ← Receiving: انسخ عنوان الاستقبال (ينتهي بـ resend.app أو نطاق استقبال أضفته) والصقه في «عنوان استقبال الردود». ردود العملاء تذهب إليه.'),
+        h('li', null, 'في Resend ← Webhooks: أضف Webhook للحدث email.received على الرابط أدناه، ثم انسخ Signing secret (يبدأ بـ whsec_) والصقه هنا.')),
+      h('div', { class: 'nx-grid2' }, fld('المرسل للعملاء', cf, 'إن تُرك فارغاً يُستخدم المرسل العام'), fld('عنوان استقبال الردود (Reply-To)', ia)),
+      fld('رابط Webhook (انسخه إلى Resend)', url),
+      fld('Signing secret للـ Webhook', sec, 'يُحفظ مشفّراً، ويُرفض أي رد غير موقّع'),
+      h('div', { class: 'nx-row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'),
+        s.inbound_secret.set ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('حذف مفتاح توقيع الردود؟ لن تصل ردود العملاء بعدها.') && await act(() => api('PUT', '/settings/mail', { clear_inbound_secret: true }), 'حُذف', out)) route(); } }, 'حذف المفتاح') : null)));
+    // Zoho CRM copy of each request
+    const z = await api('GET', '/settings/zoho'); const zo = h('div');
+    const en = h('input', { type: 'checkbox', checked: z.enabled });
+    const ep = h('input', { type: 'text', class: 'ltr', value: z.endpoint });
+    const t1 = h('input', { type: 'text', class: 'ltr', value: z.xnQsjsdp }); const t2 = h('input', { type: 'text', class: 'ltr', value: z.xmIwtLD });
+    const sk = h('input', { type: 'text', class: 'ltr', value: (z.skip_forms || []).join(', '), placeholder: 'form-key, ...' });
+    const ss = h('input', { type: 'text', class: 'ltr', value: (z.skip_site_forms || []).join(', ') });
+    main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault();
+      if (await act(() => api('PUT', '/settings/zoho', { enabled: en.checked, endpoint: ep.value, xnQsjsdp: t1.value, xmIwtLD: t2.value, skip_forms: sk.value, skip_site_forms: ss.value }), 'حُفظت', zo)) route(); } },
+      h('div', { class: 'nx-row' }, h('h2', null, 'نسخة الطلبات إلى Zoho CRM'), h('span', { class: 'spacer' }), badge(z.enabled ? 'active' : 'suspended', z.enabled ? 'مفعّل' : 'متوقف')), zo,
+      h('p', { class: 'small text-secondary' }, 'كل طلب يصل للوحة يُنسخ إلى Zoho CRM عبر نفس نموذج Web-to-Lead الذي يستخدمه الموقع. نموذج «ابدأ مشروعك» وطلب المنتج يرسلان إلى Zoho من المتصفح مباشرة، لذلك يتخطاهما الخادم حتى لا يتكرر العميل.',
+        z.last ? ` آخر إرسال: ${fmtDate(z.last.at)} (${z.last.ok ? 'نجح' : 'رُفض، رمز ' + z.last.http}).` : ''),
+      h('label', { class: 'form-check' }, en, h('span', { class: 'form-check-label' }, 'إرسال نسخة من كل طلب إلى Zoho CRM')),
+      fld('رابط Zoho Web-to-Lead', ep),
+      h('div', { class: 'nx-grid2' }, fld('xnQsjsdp', t1), fld('xmIwtLD', t2)),
+      h('div', { class: 'nx-grid2' }, fld('نماذج لا تُرسل (مفتاح النموذج)', sk), fld('نماذج الموقع التي يرسلها المتصفح بنفسه', ss)),
+      h('button', { class: 'btn primary', type: 'submit' }, 'حفظ')));
   }
   async function settingsStorage(main) {
     const s = await api('GET', '/settings/storage'); const out = h('div');
@@ -1737,45 +1776,140 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     code: { referral_review: ['إحالة قيد المراجعة', 'under_review'], matched_existing: ['يطابق رابط المسوق', 'approved'], other_affiliate: ['لمسوق آخر (الإحالة لصاحب أول زيارة)', 'pending'], invalid: ['كود غير صالح', 'rejected'], not_tracked: ['لم يُحتسب', 'closed'] },
   };
   const rqLabel = (k, v) => (v ? (RQ[k][v] || v) : '—');
+  // ---------- requests inbox (owner 6.49): every form, its source, status, notes and the email conversation ----------
+  const RS = { new: 'جديد', in_progress: 'قيد المتابعة', replied: 'تم الرد', waiting: 'بانتظار العميل', done: 'مكتمل', closed: 'مغلق', spam: 'مزعج' };
+  const rsBadge = (s) => h('span', { class: 'badge rq-' + s }, RS[s] || s);
+  const RQ_EV = { received: ['وصل الطلب', 'inbox'], note: ['ملاحظة داخلية', 'note'], status: ['تغيير الحالة', 'arrows-exchange'], assign: ['إسناد', 'user-check'],
+    email_out: ['رسالة للعميل', 'send'], email_in: ['رد من العميل', 'mail-opened'], crm: ['نسخة إلى Zoho CRM', 'cloud-upload'] };
+  const ago = (v) => { if (!v) return ''; const m = Math.round((Date.now() - new Date(v)) / 60000);
+    return m < 1 ? 'الآن' : m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
+  const srcChip = (s) => h('span', { class: 'rq-src ' + s.kind }, icon(s.kind === 'landing' ? 'rocket' : 'world'), s.label);
   async function viewRequests() {
     dirtyCheck = null;
     const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
-    qs.set('form', 'site-request');
-    const [list, st] = await Promise.all([api('GET', '/leads?' + qs), api('GET', '/leads/site-requests/stats?days=30')]);
-    const main = shell('طلبات الموقع', [h('a', { class: 'btn', href: '/api/hub/leads/export.csv?' + qs, download: '' }, 'تصدير CSV')]);
-    main.append(h('p', { class: 'small muted' }, 'كل طلب يصل من نموذج "ابدأ مشروعك" أو صفحة "تواصل معنا" في الموقع، بإجاباته وكود الإحالة إن أدخله العميل. الكود المكتوب يفتح إحالة قيد المراجعة فقط، ولا يغيّر صاحب أول زيارة صالحة.'));
-    const top = st.by_service[0];
+    const [list, st] = await Promise.all([api('GET', '/requests?' + qs), api('GET', '/requests/stats?days=30')]);
+    const main = shell('الطلبات', [h('a', { class: 'btn', href: '/api/hub/leads/export.csv', download: '' }, 'تصدير CSV')]);
+    main.append(h('p', { class: 'small muted' }, 'كل طلب يصل من أي نموذج: صفحات الهبوط ونموذج "ابدأ مشروعك" وصفحة "تواصل معنا". افتح الطلب لتغيير حالته وإضافة ملاحظة داخلية ومراسلة العميل بالبريد.'));
     main.append(h('div', { class: 'kpi-grid' }, [
-      kpi({ title: 'طلبات آخر 30 يوماً', ic: 'clipboard-list', value: num(st.total), rows: [['جديدة', num(st.new)], ['مفتوحة', num(st.open)], ['عن طريق مسوق', num(st.referred)], ['تحوّلت لعميل', num(st.converted)]] }),
-      kpi({ title: 'بكود إحالة', ic: 'tag', value: num(st.with_code), href: '#/requests?code=yes', rows: st.code_results.map(c => [(RQ.code[c.value] || [c.value])[0], num(c.n)]) }),
-      kpi({ title: 'الخدمة الأكثر طلباً', ic: 'chart-bar', value: top ? rqLabel('service', top.value) : '—', rows: st.by_service.slice(0, 4).map(x => [rqLabel('service', x.value), num(x.n)]) }),
+      kpi({ title: 'طلبات آخر 30 يوماً', ic: 'inbox', value: num(st.total), rows: [['جديدة بانتظار أول رد', num(st.new)], ['قيد المتابعة', num(st.working)], ['مكتملة', num(st.done)], ['مفتوحة الآن (كل الفترات)', num(st.open)]] }),
+      kpi({ title: 'من أين وصلت (30 يوماً)', ic: 'route', value: `${num(st.from_landing)} من صفحات الهبوط`, rows: [['من الموقع', num(st.total - st.from_landing)], ['من عملاء سابقين', num(st.known)]] }),
+      kpi({ title: 'حسب النموذج (30 يوماً)', ic: 'forms', value: num(st.by_form.length), rows: st.by_form.slice(0, 4).map(x => [x.name, num(x.n)]) }),
     ]));
-    const chip = (key, v, l) => { const q = new URLSearchParams(qs); q.delete('form'); q.delete('offset'); if (v) q.set(key, v); else q.delete(key);
-      const on = (qs.get(key) || '') === v; return h('a', { class: 'btn sm' + (on ? ' primary' : ''), href: '#/requests?' + q }, l); };
-    main.append(h('div', { class: 'row' }, chip('status', '', 'الكل'), chip('status', 'new', 'جديد'), chip('status', 'open', 'المفتوحة'), chip('status', 'converted', 'تحوّل لعميل'),
-      h('span', { class: 'spacer' }), chip('code', 'yes', 'بكود إحالة'), chip('affiliate', 'yes', 'عن طريق مسوق')));
-    const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو الشركة أو البريد أو الجوال أو المرجع', value: qs.get('q') || '' });
-    const svc = h('select', null, h('option', { value: '' }, 'كل الخدمات'), Object.entries(RQ.service).map(([k, v]) => h('option', { value: k }, v)));
-    svc.value = qs.get('service') || '';
+    const chip = (v, l) => { const q = new URLSearchParams(qs); q.delete('offset'); if (v) q.set('status', v); else q.delete('status');
+      return h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/requests?' + q }, l); };
+    main.append(h('div', { class: 'row' }, chip('', 'الكل'), chip('open', 'المفتوحة'), Object.entries(RS).map(([k, l]) => chip(k, l))));
+    const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو الشركة أو البريد أو الجوال أو رقم الطلب', value: qs.get('q') || '' });
+    const form = h('select', null, h('option', { value: '' }, 'كل النماذج'), list.forms.map(f => h('option', { value: f.key }, `${f.name} (${f.n})`)));
+    form.value = qs.get('form') || '';
+    const src = h('select', null, h('option', { value: '' }, 'كل المصادر'), h('option', { value: 'landing' }, 'صفحات الهبوط'), h('option', { value: 'site' }, 'الموقع'));
+    src.value = qs.get('source') || '';
+    const asg = h('select', null, h('option', { value: '' }, 'كل المسؤولين'), h('option', { value: 'me' }, 'المسندة لي'), h('option', { value: 'none' }, 'بدون مسؤول'));
+    asg.value = qs.get('assigned') || '';
     main.append(h('form', { class: 'card row filters', onsubmit: (e) => { e.preventDefault();
-      const n = new URLSearchParams(qs); n.delete('form'); n.delete('offset'); q.value ? n.set('q', q.value) : n.delete('q'); svc.value ? n.set('service', svc.value) : n.delete('service');
-      location.hash = '#/requests?' + n; } }, h('span', { class: 'spacer' }, q), svc, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
-    main.append(h('div', { class: 'table-wrap' }, h('table', null,
-      h('thead', null, h('tr', null, ['المرجع', 'العميل', 'الخدمة أو الموضوع', 'المنشأة', 'أفضل وقت', 'كود الإحالة', 'المسوق', 'الحالة', 'التاريخ'].map(t => h('th', null, t)))),
-      h('tbody', null, list.items.length ? list.items.map(l => { const a = l.answers || {}; const cr = RQ.code[l.entered_code_result];
-        return h('tr', null,
-          h('td', null, h('a', { href: `#/leads/${l.id}`, class: 'mono nowrap' }, l.ref_code)),
-          h('td', null, h('div', null, l.name || '—', l.phone ? h('div', { class: 'small muted mono ltr' }, l.phone) : null, l.email ? h('div', { class: 'small muted mono' }, l.email) : null)),
-          h('td', null, h('div', null, a.service ? rqLabel('service', a.service) : (a.interest || '—'), h('div', { class: 'small muted' }, a.site_form === 'contact-page' ? 'صفحة تواصل معنا' : 'نموذج ابدأ مشروعك'))),
-          h('td', null, h('div', null, l.company || '—', h('div', { class: 'small muted' }, [rqLabel('sector', a.sector), rqLabel('stage', a.stage)].filter(x => x !== '—').join(' · ')))),
-          h('td', { class: 'small' }, rqLabel('time', a.best_time)),
-          h('td', null, l.entered_code ? h('div', null, h('span', { class: 'mono' }, l.entered_code), h('div', null, cr ? badge(cr[1], cr[0]) : null)) : '—'),
-          h('td', { class: 'small' }, l.affiliate_name ? h('div', null, l.affiliate_name, h('div', null, badge(l.referral_status))) : '—'),
-          h('td', null, badge(l.status)),
-          h('td', { class: 'small' }, fmtDate(l.created_at))); })
-        : h('tr', null, h('td', { colspan: 9, class: 'muted' }, 'لا توجد طلبات بعد.'))))));
+      const n = new URLSearchParams(Object.entries({ status: qs.get('status') || '', q: q.value, form: form.value, source: src.value, assigned: asg.value }).filter(([, v]) => v));
+      location.hash = '#/requests?' + n; } }, h('span', { class: 'spacer' }, q), form, src, asg, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
+    main.append(h('div', { class: 'table-wrap' }, h('table', { class: 'rq-table' },
+      h('thead', null, h('tr', null, ['الطلب', 'العميل', 'نوع الطلب', 'من أين', 'الحالة', 'الوقت'].map(t => h('th', null, t)))),
+      h('tbody', null, list.items.length ? list.items.map(r => h('tr', { class: r.status === 'new' ? 'rq-unread' : null, onclick: (e) => { if (!e.target.closest('a')) location.hash = `#/requests/${r.id}`; } },
+        h('td', null, h('a', { href: `#/requests/${r.id}`, class: 'mono nowrap' }, r.ref_code), r.replies_in ? h('div', { class: 'small rq-reply' }, icon('mail-opened'), ` ${r.replies_in} رد`) : null),
+        h('td', null, h('div', { class: 'rq-who' }, h('span', { class: 'rq-av' }, initials(r.customer.name)),
+          h('div', null, h('b', null, r.customer.name || '—'), r.customer.company ? h('div', { class: 'small muted' }, r.customer.company) : null,
+            r.known_customer ? h('div', null, h('span', { class: 'badge open' }, 'عميل سابق')) : null))),
+        h('td', null, h('div', null, r.type), r.message ? h('div', { class: 'small muted rq-snip' }, r.message) : null),
+        h('td', null, srcChip(r.source), h('div', { class: 'small muted' }, r.source.title)),
+        h('td', null, rsBadge(r.status), r.assigned_email ? h('div', { class: 'small muted' }, r.assigned_email) : null),
+        h('td', { class: 'small nowrap' }, fmtDate(r.created_at), h('div', { class: 'muted' }, ago(r.created_at)))))
+        : h('tr', null, h('td', { colspan: 6, class: 'muted' }, 'لا توجد طلبات بهذه التصفية.'))))));
     const off = Number(qs.get('offset') || 0);
-    if (list.total > off + list.items.length) { const n = new URLSearchParams(qs); n.delete('form'); n.set('offset', off + 50); main.appendChild(h('a', { class: 'btn', href: '#/requests?' + n }, 'التالي')); }
+    if (list.total > off + list.items.length) { const n = new URLSearchParams(qs); n.set('offset', off + 50); main.appendChild(h('a', { class: 'btn', href: '#/requests?' + n }, 'التالي')); }
+  }
+  async function viewRequest(id) {
+    dirtyCheck = null;
+    const r = await api('GET', `/requests/${id}`);
+    const reload = () => viewRequest(id);
+    const out = h('div');
+    const c = r.customer;
+    const main = shell(`طلب ${r.ref_code}`, [h('a', { class: 'btn', href: '#/requests' }, icon('arrow-right'), 'كل الطلبات')]);
+    main.appendChild(out);
+    // hero card: who, what, where from, when, status
+    const hero = h('section', { class: 'rq-hero' },
+      h('div', { class: 'rq-hero-top' },
+        h('span', { class: 'rq-av lg' }, initials(c.name)),
+        h('div', { class: 'rq-hero-id' }, h('div', { class: 'rq-hero-ref mono' }, r.ref_code), h('h2', null, c.name || 'عميل بدون اسم'),
+          c.company ? h('div', { class: 'rq-hero-co' }, icon('building'), ' ', c.company) : null),
+        h('span', { class: 'spacer' }), rsBadge(r.status)),
+      h('div', { class: 'rq-hero-type' }, h('small', null, 'نوع الطلب'), h('b', null, r.type)),
+      h('div', { class: 'rq-hero-meta' },
+        h('div', null, h('small', null, 'من أين'), h('span', null, srcChip(r.source), ' ', r.source.path ? h('a', { href: r.source.path, target: '_blank', rel: 'noopener' }, r.source.title) : r.source.title)),
+        h('div', null, h('small', null, 'النموذج'), h('span', null, r.form.name)),
+        h('div', null, h('small', null, 'وقت الإرسال'), h('span', null, fmtDate(r.created_at), h('em', null, ' · ', ago(r.created_at)))),
+        h('div', null, h('small', null, 'المسؤول'), h('span', null, r.assigned_email || 'بدون مسؤول'))),
+      h('div', { class: 'rq-hero-contact' },
+        c.phone ? h('a', { class: 'rq-pill', href: 'tel:' + c.phone }, icon('phone'), h('span', { class: 'ltr mono' }, c.phone)) : null,
+        c.phone ? h('a', { class: 'rq-pill wa', href: 'https://wa.me/' + c.phone.replace(/[^\d]/g, ''), target: '_blank', rel: 'noopener' }, icon('brand-whatsapp'), 'واتساب') : null,
+        c.email ? h('a', { class: 'rq-pill', href: 'mailto:' + c.email }, icon('mail'), h('span', { class: 'mono' }, c.email)) : null,
+        r.lead ? h('a', { class: 'rq-pill', href: `#/leads/${r.lead.id}` }, icon('user-search'), 'ملف العميل ', h('span', { class: 'mono' }, r.lead.ref_code)) : null),
+      r.known_customer ? h('div', { class: 'rq-hero-note' }, icon('info-circle'), ' هذا العميل تواصل معنا من قبل، فأضيف الطلب إلى ملفه القائم.') : null);
+    main.appendChild(hero);
+    const left = h('div', { class: 'rq-main' }); const right = h('aside', { class: 'rq-side' });
+    main.appendChild(h('div', { class: 'rq-layout' }, left, right));
+    // the customer's message and answers
+    if (r.message) left.appendChild(h('div', { class: 'card rq-msg' }, h('h3', null, icon('message-2'), ' رسالة العميل'), h('blockquote', { class: 'pre' }, r.message)));
+    const ans = r.answers.filter(a => !['name', 'email', 'phone', 'company', 'message'].includes(a.key));
+    if (ans.length) left.appendChild(h('div', { class: 'card' }, h('h3', null, icon('list-details'), ' تفاصيل الطلب'),
+      h('dl', { class: 'rq-ans' }, ans.map(a => [h('dt', null, a.label), h('dd', { class: 'pre' }, a.value)]))));
+    // the email conversation
+    const conv = h('div', { class: 'card rq-conv' }, h('h3', null, icon('mail'), ' المراسلات مع العميل'));
+    if (!r.messages.length) conv.appendChild(h('p', { class: 'small muted' }, 'لا توجد رسائل بعد. أي رسالة ترسلها من هنا تصل للعميل من بريد الشركة، ورده يظهر هنا تلقائياً.'));
+    for (const m of r.messages) conv.appendChild(h('div', { class: 'rq-bubble ' + m.direction + (m.status === 'failed' ? ' failed' : '') },
+      h('div', { class: 'rq-bub-h' }, h('b', null, m.direction === 'in' ? (c.name || m.from) : (m.by || 'NX')), h('span', { class: 'muted small' }, fmtDate(m.at)),
+        m.status === 'failed' ? h('span', { class: 'badge failed' }, 'لم تُرسل') : null),
+      m.subject ? h('div', { class: 'small muted' }, m.subject) : null,
+      h('div', { class: 'pre' }, m.body || ''), m.error ? h('div', { class: 'small text-danger' }, m.error) : null));
+    if (can('leads.write')) {
+      if (r.can_email) {
+        const subj = h('input', { type: 'text', placeholder: 'الموضوع (اختياري)', value: '' });
+        const body = h('textarea', { rows: 5, placeholder: `اكتب ردك على ${c.name || 'العميل'}...` });
+        conv.appendChild(h('div', { class: 'rq-compose' }, h('div', { class: 'small muted' }, 'إلى: ', h('span', { class: 'mono' }, c.email), ' · رقم الطلب يضاف للموضوع تلقائياً'), subj, body,
+          h('div', { class: 'row' }, h('span', { class: 'spacer' }), h('button', { class: 'btn primary', type: 'button', onclick: async (e) => {
+            if (!body.value.trim()) { toast('اكتب نص الرسالة', true); return; }
+            e.target.disabled = true;
+            if (await act(() => api('POST', `/requests/${id}/email`, { subject: subj.value || undefined, body: body.value }), 'أُرسلت الرسالة', out)) reload(); else e.target.disabled = false;
+          } }, icon('send'), 'إرسال للعميل'))));
+      } else conv.appendChild(h('div', { class: 'msg info small' }, c.email ? 'لإرسال الرسائل أضف مفتاح Resend في الإعدادات ← البريد.' : 'العميل لم يترك بريداً إلكترونياً. تواصل معه بالجوال أو واتساب.'));
+    }
+    left.appendChild(conv);
+    // timeline
+    left.appendChild(h('div', { class: 'card' }, h('h3', null, icon('history'), ' سجل الطلب'),
+      h('ol', { class: 'rq-tl' }, r.events.slice().reverse().map(ev => { const k = RQ_EV[ev.kind] || [ev.kind, 'point'];
+        return h('li', { class: 'rq-ev rq-ev-' + ev.kind }, h('span', { class: 'rq-ev-ic' }, icon(k[1])),
+          h('div', null, h('div', null, h('b', null, k[0]), ' ', h('span', { class: 'small muted' }, `${fmtDate(ev.at)} · ${ev.actor || 'system'}`)),
+            ev.kind === 'status' && ev.data ? h('div', { class: 'small' }, `${RS[ev.data.from] || ev.data.from} ← ${RS[ev.data.to] || ev.data.to}`) : null,
+            ev.kind === 'assign' ? h('div', { class: 'small' }, ev.data && ev.data.to ? 'أُسند لمستخدم' : 'أُزيل المسؤول') : null,
+            ev.body ? h('div', { class: 'pre' + (ev.kind === 'note' ? ' rq-note' : '') }, ev.body) : null)); }))));
+    // side: status, assignee, internal note, attribution, other requests
+    if (can('leads.write')) {
+      const st = h('select', null, Object.entries(RS).map(([k, l]) => h('option', { value: k }, l))); st.value = r.status;
+      const why = h('input', { type: 'text', placeholder: 'سبب التغيير (اختياري)' });
+      right.appendChild(h('div', { class: 'card' }, h('h3', null, 'حالة الطلب'), st, why,
+        h('button', { class: 'btn primary w-100', type: 'button', onclick: async () => { if (await act(() => api('PATCH', `/requests/${id}`, { status: st.value, note: why.value || undefined }), 'حُدّثت الحالة', out)) reload(); } }, 'حفظ الحالة')));
+      const people = await cached('assignees', '/leads/assignees');
+      const asg = h('select', null, h('option', { value: '' }, 'بدون مسؤول'), people.map(u => h('option', { value: u.id }, u.name ? `${u.name} (${u.email})` : u.email)));
+      asg.value = r.assigned_to || '';
+      right.appendChild(h('div', { class: 'card' }, h('h3', null, 'المسؤول'), asg,
+        h('button', { class: 'btn w-100', type: 'button', onclick: async () => { if (await act(() => api('PATCH', `/requests/${id}`, { assigned_to: asg.value ? Number(asg.value) : null }), 'حُدّث المسؤول', out)) reload(); } }, 'إسناد')));
+      const note = h('textarea', { rows: 3, placeholder: 'ملاحظة داخلية لا يراها العميل' });
+      right.appendChild(h('div', { class: 'card rq-notecard' }, h('h3', null, icon('lock'), ' ملاحظة داخلية'), note,
+        h('button', { class: 'btn w-100', type: 'button', onclick: async () => { if (!note.value.trim()) return; if (await act(() => api('POST', `/requests/${id}/notes`, { body: note.value }), 'أُضيفت الملاحظة', out)) reload(); } }, 'إضافة ملاحظة')));
+    }
+    const at = r.attribution || {};
+    right.appendChild(h('div', { class: 'card' }, h('h3', null, 'الإحالة والتتبع'),
+      h('div', { class: 'small' }, 'المسوق: ', r.affiliate_name || 'بدون مسوق'),
+      at.entered_code ? h('div', { class: 'small' }, 'كود أدخله العميل: ', h('span', { class: 'mono' }, at.entered_code), ' ', RQ.code[at.entered_code_result] ? badge(RQ.code[at.entered_code_result][1], RQ.code[at.entered_code_result][0]) : null) : null,
+      h('div', { class: 'small muted' }, 'أول مصدر: ', h('span', { class: 'mono' }, touchText(at.first_touch))),
+      h('div', { class: 'small muted' }, 'آخر مصدر: ', h('span', { class: 'mono' }, touchText(at.last_touch)))));
+    if (r.other_requests.length) right.appendChild(h('div', { class: 'card' }, h('h3', null, 'طلبات أخرى لنفس العميل'),
+      r.other_requests.map(o => h('a', { class: 'rq-other', href: `#/requests/${o.id}` }, h('span', { class: 'mono' }, o.ref_code), rsBadge(o.status), h('small', { class: 'muted' }, `${o.form_name} · ${fmtDate(o.created_at)}`)))));
   }
   function manualLeadDialog() {
     const v = { source: 'whatsapp' };

@@ -11,6 +11,40 @@ are named here.
 
 ## [Unreleased]
 
+### Added
+- **Requests inbox (owner 6.49).** Every valid submission of any form (landing pages, the site's
+  "start your project" wizard, the contact page, product requests) is a request with its own
+  reference `NX-R-XXXXXX`, even when it joins a known customer's lead (before, a repeat
+  submission inside the 30-day duplicate window only touched the old lead: no new item, no
+  notification). Migration `018_requests.sql`: `form_submissions` gains `ref_code`, `status`
+  (new, in_progress, replied, waiting, done, closed, spam), `source_path`, `assigned_to`,
+  `duplicate`; new append-only `request_events` (received, note, status, assign, email_out,
+  email_in, crm) and `request_messages` (the email conversation).
+- `/admin → الطلبات` (`#/requests`): headline numbers (last 30 days, open now, landing vs site,
+  by form), status chips, filters (form, source, assignee, search), each row with customer,
+  request type, where it came from and time. Request page (`#/requests/:id`): customer card with
+  call, WhatsApp, email and lead links; message; labelled answers; status change with reason;
+  assignee; internal notes; email composer and the conversation; timeline; other requests of the
+  same customer; referral and tracking.
+- Email the customer from the request page through Resend (`POST /api/hub/requests/:ref/email`):
+  sender `customer_from`, Reply-To the Resend Inbound address, reference in the subject and in the
+  `X-NX-Request` header, branded HTML. Customer replies come back through Resend Inbound:
+  `POST /api/hub/webhooks/resend` (event `email.received`, Svix signature required), matched by
+  the reference, else by the sender's address; quoted history stripped; idempotent per email id;
+  a reply reopens the request.
+- Notifications: new event `request.received` (email to super_admin + sales_agent, in-app to
+  super_admin, marketing_manager, sales_agent) with the full request in the branded template
+  (logo, rows, the customer's message, button to the request). The form rule `lead.created` is
+  switched off so a submission is not announced twice; its extra emails move to the new rule.
+- Zoho CRM copy of each request from the server (settings key `zoho`, `/admin → الإعدادات →
+  البريد`): landing forms and the contact page now reach Zoho; the wizard and product forms
+  already post from the browser and are skipped (`skip_site_forms`) so Zoho gets one copy.
+- Success chime and the request number on landing forms (`landing.js`, assets `?v=16`) and the
+  contact page (`nx-contact.js?v=2`), like the wizard.
+- MCP: `list_requests`, `get_request`, `update_request`, `add_request_note`. Emailing customers is
+  kept to people in `/admin` (no MCP tool).
+- Mail settings: `customer_from`, `inbound_address`, `inbound_secret` (sealed) and the webhook URL.
+
 ### Changed
 - `/landing` and `/landing/en/` (the offers hub) now use the main site's own header (`nav.bar`
   with the full menu and language switch) and footer, like `/affiliate` (owner 6.48), instead of

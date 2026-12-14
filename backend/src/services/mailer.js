@@ -29,6 +29,13 @@ async function effective() {
     source: key ? 'settings' : (config.resendApiKey ? 'env' : null) } };
   return eff.v;
 }
+/** Resend Inbound: full content of a received email (the webhook carries metadata only). */
+async function getReceived(id) {
+  const cfg = await effective();
+  if (!cfg.apiKey || !/^[A-Za-z0-9-]{8,80}$/.test(String(id))) return null;
+  const res = await fetch(`https://api.resend.com/emails/receiving/${id}`, { headers: { Authorization: `Bearer ${cfg.apiKey}` }, signal: AbortSignal.timeout(15000) });
+  return res.ok ? res.json() : null;
+}
 function invalidate() { eff = { at: 0, v: null }; }
 function status() {
   const e = eff.v || {};
@@ -45,7 +52,7 @@ function status() {
   };
 }
 
-async function send({ to, subject, html, text }) {
+async function send({ to, subject, html, text, from, replyTo, headers }) {
   const cfg = await effective();
   if (!cfg.apiKey) {
     console.warn('[mail] RESEND_API_KEY is not set — not sending:', subject, '→', to);
@@ -60,12 +67,13 @@ async function send({ to, subject, html, text }) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: cfg.from,
+        from: from || cfg.from,
         to: [to],
         subject,
         html,
         text,
-        ...(cfg.replyTo ? { reply_to: cfg.replyTo } : {}),
+        ...((replyTo || cfg.replyTo) ? { reply_to: replyTo || cfg.replyTo } : {}),
+        ...(headers ? { headers } : {}),
       }),
     });
     if (!res.ok) {
@@ -76,7 +84,8 @@ async function send({ to, subject, html, text }) {
       return { ok: false, status: res.status };
     }
     state.sent++; state.lastOk = new Date().toISOString(); state.lastError = null;
-    return { ok: true };
+    const out = await res.json().catch(() => ({}));
+    return { ok: true, id: out && out.id ? String(out.id) : null };
   } catch (e) {
     console.error('[mail] Could not reach Resend:', e.message);
     state.failed++; state.lastError = { at: new Date().toISOString(), reason: 'Could not reach Resend: ' + e.message };
@@ -149,7 +158,7 @@ function passwordResetMail({ lang, name, url, minutes }) {
 
 // A plain layout for messages that are information rather than an action — no
 // button, an optional list of facts, and an optional quoted note from the team.
-function infoLayout({ ar, title, intro, rows, quote, cta, footer }) {
+function infoLayout({ ar, title, intro, rows, quote, cta, footer, brand = 'NX Partners', logo = null, badge = null }) {
   const dir = ar ? 'rtl' : 'ltr';
   const align = ar ? 'right' : 'left';
   const rowsHtml = (rows || []).filter(r => r && r[1]).map(([k, v]) => `
@@ -164,9 +173,10 @@ function infoLayout({ ar, title, intro, rows, quote, cta, footer }) {
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #DCE3EC;border-radius:14px;overflow:hidden">
         <tr><td style="padding:26px 30px 0">
-          <div style="font:700 18px/1.3 -apple-system,Segoe UI,Tahoma,sans-serif;color:#0A1A2F;direction:${dir};text-align:${align}">NX Partners</div>
+          ${logo ? `<img src="${esc(logo)}" alt="${esc(brand)}" height="34" style="display:block;height:34px;${ar ? 'margin-left:auto' : ''}">` : `<div style="font:700 18px/1.3 -apple-system,Segoe UI,Tahoma,sans-serif;color:#0A1A2F;direction:${dir};text-align:${align}">${esc(brand)}</div>`}
         </td></tr>
         <tr><td style="padding:18px 30px 0">
+          ${badge ? `<div style="direction:${dir};text-align:${align};margin:0 0 10px"><span style="display:inline-block;background:#E8F0FE;color:#1D4ED8;border-radius:999px;padding:4px 12px;font:600 12px/1.6 -apple-system,Segoe UI,Tahoma,sans-serif">${esc(badge)}</span></div>` : ''}
           <h1 style="margin:0;font:700 20px/1.35 -apple-system,Segoe UI,Tahoma,sans-serif;color:#0A1A2F;direction:${dir};text-align:${align}">${esc(title)}</h1>
           <p style="margin:14px 0 0;font:400 15px/1.75 -apple-system,Segoe UI,Tahoma,sans-serif;color:#3A4A60;direction:${dir};text-align:${align}">${esc(intro)}</p>
         </td></tr>
@@ -275,4 +285,4 @@ function commissionMail({ lang, partner, clientName, service, amount, portalUrl 
   };
 }
 
-module.exports = { send, status, effective, invalidate, passwordResetMail, newLeadMail, leadDecisionMail, commissionMail };
+module.exports = { infoLayout, textOf, send, getReceived, status, effective, invalidate, passwordResetMail, newLeadMail, leadDecisionMail, commissionMail };
