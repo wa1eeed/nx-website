@@ -594,3 +594,7 @@ html[lang=ar] .lpx-hub .lpx-hub-text h1{font-size:clamp(2.1rem,4.1vw,3.5rem)}
 html[dir=rtl] .lpx-sitechrome nav.bar,html[dir=rtl] .lpx-sitechrome .nav-drawer,html[dir=rtl] .lpx-sitechrome>footer{--sans:'Tajawal','Plus Jakarta Sans',sans-serif;--mono:'Tajawal','JetBrains Mono',monospace}
 .lpx-sitechrome>footer{background:var(--canvas)}
 .lpx-sitechrome nav.bar .wrap,.lpx-sitechrome>footer .wrap{max-width:1140px;padding:0 28px}
+/* Site footer inside .lpx pages: keep the footer's own heading sizes (the .lpx h2 scale is for page sections). */
+.lpx-sitechrome>footer h2.sft-h,html[lang=ar] .lpx-sitechrome>footer h2.sft-h{font-family:var(--sans,inherit);font-size:.95rem;line-height:1.4;font-weight:700;color:var(--f-ink);margin:0 0 1.1rem;letter-spacing:0}
+.lpx-sitechrome>footer .sft-cta-h,html[lang=ar] .lpx-sitechrome>footer .sft-cta-h{font-family:var(--sans,inherit);font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1.25;font-weight:700;color:var(--f-ink);margin:0 0 .6rem}
+.lpx-hub>.lpx-crumbs{max-width:1140px;margin:0 auto;padding:1.1rem 28px}
