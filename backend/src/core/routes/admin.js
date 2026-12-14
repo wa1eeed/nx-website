@@ -299,6 +299,20 @@ router.patch('/leads/:ref', A((a, r) => LD.updateLead(a, r.params.ref, r.body ||
 router.post('/leads/:ref/notes', A((a, r) => LD.addNote(a, r.params.ref, (r.body || {}).body)));
 router.post('/leads/:ref/convert', A((a, r) => LD.convertLead(a, r.params.ref, r.body || {})));
 // requests inbox (owner 6.49): every form submission, its conversation and notes
+const EM = require('../../modules/email/service');
+// email center (owner 6.55)
+router.get('/emails/overview', A((a, r) => EM.overview(a, r.query)));
+router.get('/emails/audience', A((a, r) => EM.audience(a, r.query)));
+router.get('/emails/campaigns', A((a) => EM.campaigns(a)));
+router.get('/emails/campaigns/:id', A((a, r) => EM.campaign(a, r.params.id)));
+router.get('/emails', A((a, r) => EM.list(a, r.query)));
+router.post('/emails', A((a, r) => EM.compose(a, r.body || {})));
+// rendered email for the preview frame: its own strict CSP (inline styles only, no script)
+const emailHtml = (fn) => asyncH(async (req, res) => res.set({ 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN',
+  'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; frame-ancestors 'self'; sandbox" }).send(await fn(req)));
+router.get('/emails/preview', emailHtml((req) => EM.html(req.actor, null, req.query)));
+router.get('/emails/:key/html', emailHtml((req) => EM.html(req.actor, req.params.key)));
+router.get('/emails/:key', A((a, r) => EM.message(a, r.params.key)));
 const RQ = require('../../modules/requests/service');
 router.get('/requests', A((a, r) => RQ.list(a, r.query)));
 router.get('/email-events', A((a, r) => RQ.recentEmailEvents(a, r.query)));

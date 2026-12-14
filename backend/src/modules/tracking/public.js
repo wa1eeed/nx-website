@@ -106,6 +106,29 @@ router.post('/t/consent', express.urlencoded({ extended: false }), express.json(
   res.status(204).end();
 });
 
+// Unsubscribe from team emails (owner 6.55). GET shows a confirmation button (link scanners must not
+// unsubscribe anyone); POST, from that button or a mail client's one-click (RFC 8058), records it.
+const unsubPage = (state) => `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>إلغاء الاشتراك | NX Solutions</title><style>body{margin:0;font-family:Tajawal,Tahoma,Arial,sans-serif;background:#EEF2F7;color:#0A1A2F;display:grid;place-items:center;min-height:100vh}
+main{background:#fff;max-width:440px;margin:20px;padding:32px;border-radius:18px;box-shadow:0 10px 30px rgba(11,37,69,.08);text-align:center}h1{font-size:1.35rem;margin:.2rem 0 .6rem}p{color:#5B6878;line-height:1.8}
+button{font:inherit;font-weight:700;background:#205295;color:#fff;border:0;border-radius:12px;padding:.8rem 1.6rem;cursor:pointer}a{color:#205295}</style></head><body><main>
+<img src="/assets/images/logo.png" alt="NX Solutions" height="40"><h1>${state === 'done' ? 'تم إلغاء اشتراكك' : state === 'bad' ? 'الرابط غير صالح' : 'إلغاء الاشتراك في رسائلنا'}</h1>
+${state === 'done' ? '<p>لن تصلك رسائل جماعية منا بعد الآن. ردودنا على طلباتك تبقى كما هي.</p><p lang="en" dir="ltr">You are unsubscribed from our emails.</p>'
+    : state === 'bad' ? '<p>تأكد أنك فتحت الرابط كاملاً من الرسالة.</p>'
+      : '<p>اضغط الزر لإيقاف رسائلنا الجماعية إلى بريدك. ردودنا على طلباتك لا تتأثر.</p><form method="post"><button type="submit">إلغاء الاشتراك</button></form>'}
+<p><a href="/ar/">nx.sa</a></p></main></body></html>`;
+router.get('/t/u/:token', (req, res) => {
+  res.set({ 'Cache-Control': 'no-store', 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'" });
+  res.send(unsubPage(require('../email/service').leadOfToken(req.params.token) ? 'ask' : 'bad'));
+});
+router.post('/t/u/:token', express.urlencoded({ extended: false }), rateLimit({ windowMs: 60e3, max: 20, standardHeaders: true, legacyHeaders: false }), async (req, res, next) => {
+  try {
+    const r = await require('../email/service').unsubscribe(req.params.token);
+    res.set({ 'Cache-Control': 'no-store', 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'" });
+    res.status(r.ok ? 200 : 400).send(unsubPage(r.ok ? 'done' : 'bad'));
+  } catch (e) { next(e); }
+});
+
 /** Server-side touch for a landing page request that carries tracking params (no JS needed). */
 async function landingTouch(req, res, pageId) {
   const params = await T.parseParams(req.query);

@@ -247,7 +247,7 @@
     ['المحتوى', [['#/site', 'صفحات الموقع', 'world', 'site.read'], ['#/pages', 'صفحات الهبوط', 'file-text', 'landing.read'], ['#/hub', 'واجهة الصفحات والتصنيفات', 'layout-grid', 'landing.read'],
       ['#/knowledge', 'قاعدة المعرفة', 'book', 'knowledge.read'], ['#/media', 'مكتبة الوسائط', 'photo', 'landing.read']]],
     ['التسويق', [['#/links', 'روابط التتبع', 'link', 'tracking.read'], ['#/campaigns', 'الحملات', 'speakerphone', 'campaigns.read'], ['#/analytics', 'التحليلات', 'chart-bar', 'analytics.read']]],
-    ['المبيعات', [['#/requests', 'الطلبات', 'inbox', 'leads.read'], ['#/leads', 'العملاء المحتملون', 'user-search', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
+    ['المبيعات', [['#/requests', 'الطلبات', 'inbox', 'leads.read'], ['#/leads', 'العملاء المحتملون', 'user-search', 'leads.read'], ['#/emails', 'المراسلات', 'mail', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
     ['الشركاء', [['#/affiliates', 'المسوقون', 'users-group', 'affiliates.read'], ['#/referrals', 'الإحالات', 'arrows-split-2', 'referrals.read'], ['#/affiliate-program', 'برنامج التسويق بالعمولة', 'award', 'affiliates.read']]],
     ['المالية', [['#/payments', 'المدفوعات', 'credit-card', 'payments.read'], ['#/commissions', 'العمولات', 'coins', 'commissions.read'], ['#/payouts', 'الصرف', 'cash', 'commissions.read']]],
     ['النظام', [['#/settings', 'الإعدادات', 'settings', '*settings'], ['#/audit', 'سجل التدقيق', 'history', 'audit.read']]],
@@ -397,6 +397,7 @@
     [/^#\/knowledge$/, viewKnowledge], [/^#\/media$/, viewMedia], 
     [/^#\/settings(?:\/([a-z-]+))?$/, viewSettings], [/^#\/audit$/, viewAudit], [/^#\/links$/, viewLinks], [/^#\/links\/(\d+)$/, viewLink], 
     [/^#\/affiliates$/, viewAffiliates], [/^#\/affiliates\/(\d+)$/, viewAffiliate], [/^#\/referrals$/, viewReferrals], [/^#\/affiliate-program$/, viewProgram],
+    [/^#\/emails$/, viewEmails], [/^#\/emails\/new$/, viewEmailNew], [/^#\/emails\/campaigns\/(\d+)$/, viewEmailCampaign], [/^#\/emails\/([er]\d+)$/, viewEmail],
     [/^#\/requests$/, viewRequests], [/^#\/requests\/(\d+)$/, viewRequest], [/^#\/leads$/, viewLeads], [/^#\/leads\/(\d+)$/, viewLead], [/^#\/forms$/, viewForms], [/^#\/forms\/([a-z0-9-]+)$/, viewForm], [/^#\/notifications$/, viewNotifications],
     [/^#\/payments$/, viewPayments], [/^#\/payments\/(\d+)$/, viewPayment], [/^#\/commissions$/, viewCommissions], [/^#\/commissions\/(\d+)$/, viewCommission],
      [/^#\/payouts$/, viewPayouts],
@@ -1938,6 +1939,179 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     return card;
   }
   // delivery story of an email we sent (owner 6.52), from Resend webhook events
+  // ---------- email center (owner 6.55): every customer email, its delivery story, and new sends ----------
+  const EMK = [['sent', 'المرسلة', 'send'], ['delivered', 'وصلت', 'checks'], ['opened', 'فُتحت', 'mail-opened'], ['clicked', 'ضغطوا رابطاً', 'hand-click'],
+    ['replies', 'ردود العملاء', 'message-2'], ['bounced', 'ارتدّت', 'mail-x'], ['complained', 'شكاوى', 'alert-triangle'], ['unsubscribed', 'ألغوا الاشتراك', 'circle-x']];
+  const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '—');
+  const EM_KIND = { single: 'عميل محدد', segment: 'فئة', all: 'كل العملاء' };
+  function emailRow(m) {
+    return h('a', { class: 'em-row', href: `#/emails/${m.key}` },
+      h('span', { class: 'rq-av' }, initials(m.name || m.to)),
+      h('div', { class: 'em-row-main' },
+        h('div', { class: 'em-row-top' }, h('b', null, m.name || m.to), h('span', { class: 'small muted mono' }, m.to), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, fmtDate(m.at))),
+        h('div', { class: 'em-row-subj' }, m.subject,
+          m.request ? h('span', { class: 'em-src req' }, icon('inbox'), ' ', m.request.ref_code) : m.campaign && m.campaign.kind !== 'single' ? h('span', { class: 'em-src camp' }, icon('speakerphone'), ' ', m.campaign.name) : h('span', { class: 'em-src' }, icon('mail'), ' رسالة مباشرة')),
+        m.status === 'failed' && !(m.delivery || {}).bounced ? h('div', { class: 'rq-dl' }, h('span', { class: 'dl bad', title: m.error || '' }, icon('mail-x'), ' لم تُرسل')) : m.status === 'skipped' ? h('div', { class: 'rq-dl' }, h('span', { class: 'dl warn' }, icon('circle-x'), ' لم تُرسل: ألغى الاشتراك')) : m.status === 'queued' ? h('div', { class: 'rq-dl' }, h('span', { class: 'dl' }, icon('clock'), ' في الطابور')) : deliveryChips(m)));
+  }
+  async function viewEmails() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams(location.hash.split('?')[1] || '');
+    const days = qs.get('days') || '30'; const state = qs.get('state') || ''; const tab = qs.get('tab') || 'messages';
+    const go = (k, v) => { const q = new URLSearchParams(location.hash.split('?')[1] || ''); if (v) q.set(k, v); else q.delete(k); location.hash = '#/emails?' + q.toString(); };
+    const [o, list, camps] = await Promise.all([api('GET', `/emails/overview?days=${days}`), api('GET', `/emails?limit=100${state ? '&state=' + state : ''}`), api('GET', '/emails/campaigns')]);
+    const main = shell('المراسلات بالبريد', [can('leads.write') ? h('a', { class: 'btn primary', href: '#/emails/new' }, icon('send'), 'رسالة جديدة') : null]);
+    const per = h('select', { class: 'em-per', onchange: (e) => go('days', e.target.value) }, [['7', 'آخر 7 أيام'], ['30', 'آخر 30 يوماً'], ['90', 'آخر 90 يوماً'], ['365', 'آخر سنة']].map(([v, l]) => h('option', { value: v, selected: v === days }, l)));
+    const T0 = o.totals;
+    const sub = { sent: T0.failed ? `${num(T0.failed)} لم تصل` : 'رسائل الحملات والطلبات', delivered: pct(T0.delivered, T0.sent) + ' من المرسلة', opened: pct(T0.opened, T0.delivered || T0.sent) + ` · ${num(T0.opens)} مرة فتح`,
+      clicked: pct(T0.clicked, T0.opened) + ' ممن فتحوا', replies: 'ردود وصلت على الطلبات', bounced: pct(T0.bounced, T0.sent) + ' من المرسلة', complained: 'علّموا الرسالة كمزعجة', unsubscribed: 'من رابط الإلغاء أو الشكوى' };
+    main.appendChild(h('section', { class: 'em-hero' },
+      h('div', { class: 'em-hero-h' }, h('div', null, h('small', null, 'أداء البريد'), h('h2', null, `${num(T0.sent)} رسالة · فتح ${pct(T0.opened, T0.delivered || T0.sent)}`)), h('span', { class: 'spacer' }), per),
+      h('div', { class: 'em-kpis' }, EMK.map(([k, l, ic]) => h('div', { class: 'em-kpi' + (['bounced', 'complained'].includes(k) && T0[k] ? ' bad' : '') },
+        h('span', { class: 'em-kpi-ic' }, icon(ic)), h('small', null, l), h('b', null, num(T0[k] || 0)), h('em', null, sub[k])))),
+      o.daily.length ? h('div', { class: 'em-chart' }, h('small', null, 'آخر 14 يوماً: المرسلة والمفتوحة'), h('div', { class: 'em-bars' }, (() => { const mx = Math.max(1, ...o.daily.map(d => d.sent));
+        return o.daily.map(d => h('div', { class: 'em-bar', title: `${d.day}: ${d.sent} مرسلة · ${d.opened} مفتوحة` }, h('progress', { class: 'em-b-s', max: mx, value: d.sent }), h('progress', { class: 'em-b-o', max: mx, value: d.opened }), h('span', null, d.day.slice(8)))); })())) : null));
+    const tabs = h('div', { class: 'tabs cp-tabs' }, [['messages', 'الرسائل', list.total], ['campaigns', 'الحملات الجماعية', camps.items.length]].map(([k, l, n]) =>
+      h('button', { type: 'button', class: tab === k ? 'on' : null, onclick: () => go('tab', k === 'messages' ? '' : k) }, l, h('span', { class: 'cp-n' }, num(n)))));
+    main.appendChild(tabs);
+    if (tab === 'campaigns') {
+      main.appendChild(camps.items.length ? h('div', { class: 'em-camps' }, camps.items.map(c => h('a', { class: 'card em-camp', href: `#/emails/campaigns/${c.id}` },
+        h('div', { class: 'row' }, h('b', null, c.name), h('span', { class: 'spacer' }), h('span', { class: 'badge' }, EM_KIND[c.kind])),
+        h('div', { class: 'small muted' }, `${fmtDate(c.created_at)} · ${c.created_by} · ${num(c.recipients)} مستلم`),
+        h('div', { class: 'em-camp-k' }, [['أُرسلت', c.stats.sent], ['وصلت', pct(c.stats.delivered, c.stats.sent)], ['فُتحت', pct(c.stats.opened, c.stats.delivered || c.stats.sent)], ['ضغطوا', pct(c.stats.clicked, c.stats.opened)], ['ارتدّت', c.stats.bounced]]
+          .map(([k, v]) => h('div', null, h('small', null, k), h('b', null, typeof v === 'number' ? num(v) : v))))))) : h('div', { class: 'card muted' }, 'لا توجد حملات جماعية بعد. ابدأ من "رسالة جديدة" واختر فئة أو كل العملاء.'));
+      return;
+    }
+    main.appendChild(h('div', { class: 'em-filters' }, [['', 'الكل'], ['opened', 'فُتحت'], ['unopened', 'لم تُفتح'], ['clicked', 'ضغطوا رابطاً'], ['bounced', 'ارتدّت أو فشلت'], ['complained', 'شكاوى']]
+      .map(([k, l]) => h('button', { type: 'button', class: 'chip' + (state === k ? ' on' : ''), onclick: () => go('state', k) }, l))));
+    main.appendChild(list.items.length ? h('div', { class: 'card em-list' }, list.items.map(emailRow)) : h('div', { class: 'card muted' }, 'لا توجد رسائل هنا.'));
+  }
+  async function viewEmailCampaign(id) {
+    dirtyCheck = null;
+    const [c, list] = await Promise.all([api('GET', `/emails/campaigns/${id}`), api('GET', `/emails?campaign=${id}&limit=200`)]);
+    const main = shell(c.name, [h('a', { class: 'btn', href: '#/emails?tab=campaigns' }, icon('arrow-right'), 'كل الحملات')]);
+    const s = c.stats;
+    main.appendChild(h('section', { class: 'em-hero' },
+      h('div', { class: 'em-hero-h' }, h('div', null, h('small', null, `${EM_KIND[c.kind]} · ${fmtDate(c.created_at)} · ${c.created_by}`), h('h2', null, c.subject)), h('span', { class: 'spacer' }),
+        h('span', { class: 'badge' }, c.status === 'sending' ? `قيد الإرسال · بقي ${num(s.queued)}` : c.status === 'sent' ? 'اكتمل الإرسال' : 'فشل الإرسال')),
+      h('div', { class: 'em-kpis' }, [['المستلمون', c.recipients, 'users'], ['أُرسلت', s.sent, 'send'], ['وصلت', s.delivered, 'checks', pct(s.delivered, s.sent)], ['فُتحت', s.opened, 'mail-opened', pct(s.opened, s.delivered || s.sent)],
+        ['ضغطوا', s.clicked, 'hand-click', pct(s.clicked, s.opened)], ['ارتدّت', s.bounced, 'mail-x'], ['شكاوى', s.complained, 'alert-triangle'], ['تُخطّوا (ألغوا الاشتراك)', s.skipped, 'circle-x']]
+        .map(([l, v, ic, sub]) => h('div', { class: 'em-kpi' }, h('span', { class: 'em-kpi-ic' }, icon(ic)), h('small', null, l), h('b', null, num(v || 0)), sub ? h('em', null, sub) : null)))));
+    main.appendChild(h('div', { class: 'card' }, h('h3', null, icon('mail'), ' نص الرسالة'), h('div', { class: 'pre em-body' }, c.body), c.cta ? h('div', { class: 'small muted' }, 'زر: ', c.cta.label, ' · ', h('span', { class: 'ltr' }, c.cta.url)) : null));
+    main.appendChild(h('h3', null, 'المستلمون'), h('div', { class: 'card em-list rq-scroll' }, list.items.map(emailRow)));
+  }
+  async function viewEmail(key) {
+    dirtyCheck = null;
+    const m = await api('GET', `/emails/${key}`);
+    const L = m.lead; const d = m.delivery || {};
+    const main = shell('تفاصيل الرسالة', [h('a', { class: 'btn', href: '#/emails' }, icon('arrow-right'), 'كل الرسائل')]);
+    const state = d.bounced || m.status === 'failed' ? ['bad', 'لم تصل'] : d.complained_at ? ['bad', 'علّمها كمزعجة'] : d.clicked_at ? ['ok', 'ضغط رابطاً'] : d.opened_at ? ['ok', 'فتحها العميل'] : d.delivered_at ? ['ok', 'وصلت'] : m.status === 'queued' ? ['', 'في الطابور'] : ['', 'أُرسلت'];
+    main.appendChild(h('section', { class: 'rq-hero em-mhero' },
+      h('div', { class: 'rq-hero-top' }, h('span', { class: 'rq-av lg' }, icon('mail')),
+        h('div', { class: 'rq-hero-id' }, h('div', { class: 'rq-hero-ref' }, m.request ? `رد على الطلب ${m.request.ref_code}` : m.campaign && m.campaign.kind !== 'single' ? `حملة: ${m.campaign.name}` : 'رسالة مباشرة من مركز المراسلات'), h('h2', null, m.subject)),
+        h('span', { class: 'spacer' }), h('span', { class: 'badge em-state ' + state[0] }, state[1])),
+      h('div', { class: 'rq-hero-meta' },
+        h('div', null, h('small', null, 'إلى'), h('span', { class: 'ltr mono' }, m.to)), h('div', null, h('small', null, 'أرسلها'), h('span', null, m.by || '—')),
+        h('div', null, h('small', null, 'وقت الإرسال'), h('span', null, fmtDate(m.at))), h('div', null, h('small', null, 'ردود بعدها'), h('span', null, m.request ? num(m.replies) : '—')))));
+    const left = h('div', { class: 'rq-main' }); const right = h('aside', { class: 'rq-side' });
+    main.appendChild(h('div', { class: 'rq-layout' }, left, right));
+    // tracking tiles
+    const tm = (v) => (v ? fmtDate(v) : '—');
+    left.appendChild(h('div', { class: 'card' }, h('h3', null, icon('route-2'), ' تتبع الرسالة'),
+      h('div', { class: 'rq-tiles em-track' },
+        h('div', { class: 'rq-tile' }, h('span', { class: 'rq-tile-ic' }, icon('checks')), h('div', null, h('small', null, 'الوصول'), h('b', null, d.delivered_at ? 'وصلت' : d.bounced ? 'ارتدّت' : '—'), h('em', null, tm(d.delivered_at || (d.bounced && d.bounced.at))))),
+        h('div', { class: 'rq-tile' }, h('span', { class: 'rq-tile-ic' }, icon('mail-opened')), h('div', null, h('small', null, 'مرات الفتح'), h('b', null, num(d.opens || 0)), h('em', null, d.opened_at ? 'أول فتح ' + tm(d.opened_at) : 'لم تُفتح بعد'))),
+        h('div', { class: 'rq-tile' }, h('span', { class: 'rq-tile-ic' }, icon('hand-click')), h('div', null, h('small', null, 'روابط ضغطها'), h('b', null, num((d.clicks || []).length)), h('em', null, d.clicked_at ? 'أول ضغطة ' + tm(d.clicked_at) : '—'))),
+        h('div', { class: 'rq-tile' }, h('span', { class: 'rq-tile-ic' }, icon('alert-triangle')), h('div', null, h('small', null, 'مشاكل'), h('b', null, d.bounced ? 'ارتداد' : d.complained_at ? 'شكوى' : d.failed ? 'فشل' : d.delayed_at && !d.delivered_at ? 'تأخير' : 'لا يوجد'),
+          h('em', null, (d.bounced && d.bounced.message) || (d.failed && d.failed.reason) || m.error || '')))),
+      (d.clicks || []).length ? h('div', { class: 'em-links' }, h('small', null, 'الروابط التي ضغطها'), d.clicks.map(c => h('div', { class: 'em-link' }, icon('external-link'), h('a', { class: 'ltr', href: c.link, target: '_blank', rel: 'noopener' }, c.link), h('span', { class: 'small muted' }, tm(c.at))))) : null));
+    const EV = { 'email.sent': ['أُرسلت من Resend', 'send'], 'email.delivered': ['وصلت إلى بريد العميل', 'checks'], 'email.opened': ['فتح الرسالة', 'mail-opened'], 'email.clicked': ['ضغط رابطاً', 'hand-click'],
+      'email.bounced': ['ارتدّت', 'mail-x'], 'email.complained': ['علّمها كمزعجة', 'alert-triangle'], 'email.delivery_delayed': ['تأخر التسليم', 'clock'], 'email.failed': ['فشل الإرسال', 'mail-x'], 'email.suppressed': ['محظور لدى Resend', 'circle-x'], 'email.scheduled': ['جُدولت', 'calendar'] };
+    left.appendChild(h('div', { class: 'card' }, h('h3', null, icon('history'), ' كل الأحداث'),
+      m.events.length ? h('ol', { class: 'rq-tl rq-scroll' }, m.events.slice().reverse().map(e => { const k = EV[e.type] || [e.type, 'point'];
+        return h('li', { class: 'rq-ev em-ev-' + e.type.split('.')[1] }, h('span', { class: 'rq-ev-ic' }, icon(k[1])),
+          h('div', null, h('div', null, h('b', null, k[0]), ' ', h('span', { class: 'small muted' }, fmtDate(e.at))),
+            e.link ? h('div', { class: 'small ltr' }, e.link) : null, e.reason ? h('div', { class: 'small text-danger' }, e.reason) : null, e.ua ? h('div', { class: 'small muted ltr' }, e.ua) : null)); }))
+        : h('p', { class: 'small muted' }, m.provider_id ? 'لم تصل أحداث من Resend بعد. تأكد أن Webhook مفعّل على All events.' : 'هذه الرسالة لم تُسلّم إلى Resend.')));
+    left.appendChild(h('div', { class: 'card' }, h('h3', null, icon('eye'), ' الرسالة كما وصلت للعميل'), h('iframe', { class: 'em-frame', src: `/api/hub/emails/${key}/html`, title: 'معاينة الرسالة', sandbox: 'allow-same-origin' })));
+    // customer card
+    if (L) right.appendChild(h('div', { class: 'card em-cust' },
+      h('div', { class: 'em-cust-h' }, h('span', { class: 'rq-av lg' }, initials(L.name)), h('div', null, h('b', null, L.name || L.email), L.company ? h('div', { class: 'small muted' }, L.company) : null)),
+      h('dl', { class: 'rq-kv' }, [['الملف', h('a', { class: 'mono', href: `#/leads/${L.id}` }, L.ref_code)], ['الحالة', badge(L.status)], ['البريد', h('span', { class: 'ltr mono' }, L.email || '—')], ['الجوال', L.phone ? h('a', { class: 'ltr mono', href: 'tel:' + L.phone }, L.phone) : '—'],
+        ['الطلبات', num(L.requests)], ['أول تواصل', fmtDate(L.created_at).split('،')[0]]].flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)])),
+      L.unsubscribed_at ? h('div', { class: 'msg err small' }, `ألغى الاشتراك ${ago(L.unsubscribed_at)}: لا تصله الحملات الجماعية.`) : null,
+      h('div', { class: 'em-cust-a' }, h('a', { class: 'btn w-100', href: `#/leads/${L.id}` }, icon('user-search'), 'ملف العميل'),
+        can('leads.write') && L.email ? h('a', { class: 'btn primary w-100', href: `#/emails/new?lead=${L.id}` }, icon('send'), 'رسالة جديدة له') : null)));
+    right.appendChild(h('div', { class: 'card' }, h('h3', null, 'تفاصيل الإرسال'),
+      h('dl', { class: 'rq-kv' }, [['المصدر', m.request ? h('a', { href: `#/requests/${m.request.id}` }, `طلب ${m.request.ref_code}`) : m.campaign && m.campaign.kind !== 'single' ? h('a', { href: `#/emails/campaigns/${m.campaign.id}` }, m.campaign.name) : 'رسالة مباشرة'],
+        ['آخر حدث', m.last_event ? (EV[m.last_event] || [m.last_event])[0] : '—'], ['معرّف Resend', m.provider_id ? h('span', { class: 'mono small ltr' }, m.provider_id) : '—']].flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)]))));
+  }
+  async function viewEmailNew() {
+    const qs = new URLSearchParams(location.hash.split('?')[1] || '');
+    const main = shell('رسالة جديدة', [h('a', { class: 'btn', href: '#/emails' }, icon('arrow-right'), 'المراسلات')]);
+    const v = { kind: qs.get('lead') ? 'single' : 'segment', lead_id: qs.get('lead') ? Number(qs.get('lead')) : null, statuses: [], lang: 'ar' };
+    const out = h('div'); const count = h('div', { class: 'em-count' }); const frame = h('iframe', { class: 'em-frame', title: 'معاينة', sandbox: 'allow-same-origin' });
+    const subj = h('input', { type: 'text', maxlength: 180, placeholder: 'عنوان الرسالة' });
+    const body = h('textarea', { rows: 10, placeholder: 'مرحباً {{name}}،\n\nاكتب رسالتك هنا. كل سطر فارغ يبدأ فقرة جديدة.' });
+    const ctaL = h('input', { type: 'text', maxlength: 60, placeholder: 'نص الزر (اختياري)' }); const ctaU = h('input', { type: 'url', class: 'ltr', placeholder: 'https://nx.sa/...' });
+    const lang = h('select', null, h('option', { value: 'ar' }, 'عربي'), h('option', { value: 'en' }, 'English'));
+    let tm = null;
+    const refresh = () => { clearTimeout(tm); tm = setTimeout(async () => {
+      const q = new URLSearchParams({ subject: subj.value, body: body.value, lang: lang.value, kind: v.kind, cta_label: ctaL.value, cta_url: ctaU.value });
+      frame.src = '/api/hub/emails/preview?' + q.toString();
+      const a = new URLSearchParams({ kind: v.kind }); if (v.kind === 'single') a.set('lead_id', v.lead_id || 0);
+      if (v.kind === 'segment') { if (v.statuses.length) a.set('statuses', v.statuses.join(',')); ['source', 'converted', 'from', 'to'].forEach(k => { if (v[k]) a.set(k, v[k]); }); }
+      clear(count);
+      if (v.kind === 'single' && !v.lead_id) { count.append('اختر العميل أولاً.'); return; }
+      try { const r = await api('GET', '/emails/audience?' + a.toString()); v.count = r.count;
+        count.append(...[h('b', null, num(r.count)), ' مستلم', r.sample.length && v.kind !== 'single' ? h('div', { class: 'small muted' }, 'منهم: ', r.sample.map(x => x.name || x.email).join('، ')) : null,
+          v.kind !== 'single' && r.opted_out ? h('div', { class: 'small muted' }, `لا يشمل ${num(r.opted_out)} ألغوا الاشتراك.`) : null].filter(Boolean));
+      } catch (e) { v.count = 0; count.append(h('span', { class: 'text-danger' }, e.message)); }
+    }, 350); };
+    [subj, body, ctaL, ctaU].forEach(x => x.addEventListener('input', refresh)); lang.addEventListener('change', refresh);
+    // audience
+    const audBox = h('div');
+    const seg = h('div', { class: 'em-seg' }, [['single', 'عميل محدد', 'user-search'], ['segment', 'فئة من العملاء', 'filter'], ['all', 'كل العملاء', 'users']].map(([k, l, ic]) =>
+      h('button', { type: 'button', class: v.kind === k ? 'on' : null, 'data-k': k, onclick: () => { v.kind = k; [...seg.children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); drawAud(); refresh(); } }, icon(ic), l)));
+    const drawAud = async () => {
+      clear(audBox);
+      if (v.kind === 'single') {
+        const pick = h('div', { class: 'em-pick' }); const q = h('input', { type: 'search', placeholder: 'ابحث بالاسم أو البريد أو الجوال' });
+        const showChosen = async () => { clear(pick); if (!v.lead_id) return; try { const l = await api('GET', `/leads/${v.lead_id}`); pick.append(h('div', { class: 'em-chosen' }, h('span', { class: 'rq-av' }, initials(l.name)), h('div', null, h('b', null, l.name || '—'), h('div', { class: 'small mono' }, l.email || 'بدون بريد')))); } catch (_) {} };
+        let t2 = null; q.addEventListener('input', () => { clearTimeout(t2); t2 = setTimeout(async () => { if (q.value.trim().length < 2) return; const r = await api('GET', `/leads?q=${encodeURIComponent(q.value.trim())}&limit=8`); clear(pick);
+          r.items.filter(x => x.email).forEach(x => pick.append(h('button', { type: 'button', class: 'em-opt', onclick: () => { v.lead_id = x.id; q.value = ''; showChosen(); refresh(); } }, h('b', null, x.name || x.email), ' ', h('span', { class: 'small mono muted' }, x.email)))); }, 300); });
+        audBox.append(q, pick); showChosen();
+      } else if (v.kind === 'segment') {
+        const ST = ['new', 'contacted', 'qualified', 'unqualified', 'converted', 'lost'];
+        audBox.append(h('div', { class: 'small muted' }, 'حالة العميل'), h('div', { class: 'em-chips' }, ST.map(s => h('button', { type: 'button', class: 'chip' + (v.statuses.includes(s) ? ' on' : ''), onclick: (e) => { v.statuses = v.statuses.includes(s) ? v.statuses.filter(x => x !== s) : [...v.statuses, s]; e.target.classList.toggle('on'); refresh(); } }, T.status[s] || s))),
+          h('div', { class: 'grid2' },
+            h('label', { class: 'f' }, h('span', null, 'المصدر'), h('select', { onchange: (e) => { v.source = e.target.value; refresh(); } }, h('option', { value: '' }, 'الكل'), Object.entries(T.source).map(([k, l]) => h('option', { value: k }, l)))),
+            h('label', { class: 'f' }, h('span', null, 'تحول لعميل'), h('select', { onchange: (e) => { v.converted = e.target.value; refresh(); } }, h('option', { value: '' }, 'الكل'), h('option', { value: 'yes' }, 'نعم'), h('option', { value: 'no' }, 'لا'))),
+            h('label', { class: 'f' }, h('span', null, 'سجّل من تاريخ'), h('input', { type: 'date', onchange: (e) => { v.from = e.target.value; refresh(); } })),
+            h('label', { class: 'f' }, h('span', null, 'إلى تاريخ'), h('input', { type: 'date', onchange: (e) => { v.to = e.target.value; refresh(); } }))));
+      } else audBox.append(h('p', { class: 'small muted' }, 'كل من ترك بريداً، عدا من ألغى الاشتراك أو صُنّف مزعجاً. الرسائل الجماعية فيها رابط إلغاء اشتراك تلقائياً.'));
+    };
+    const sendBtn = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+      if (!subj.value.trim() || !body.value.trim()) { toast('اكتب العنوان ونص الرسالة', true); return; }
+      if (!v.count) { toast('لا يوجد مستلمون لهذا الاختيار', true); return; }
+      if (!confirm(v.kind === 'single' ? 'إرسال الرسالة الآن؟' : `إرسال الرسالة إلى ${v.count} عميل؟ لا يمكن التراجع بعد الإرسال.`)) return;
+      sendBtn.disabled = true;
+      const payload = { kind: v.kind, lead_id: v.lead_id, subject: subj.value, body: body.value, lang: lang.value, statuses: v.statuses, source: v.source, converted: v.converted, from: v.from, to: v.to,
+        cta: ctaU.value ? { url: ctaU.value, label: ctaL.value } : undefined };
+      const r = await act(() => api('POST', '/emails', payload), v.kind === 'single' ? 'أُرسلت الرسالة' : 'بدأ الإرسال', out);
+      if (r) location.hash = r.single ? `#/emails/e${r.single}` : `#/emails/campaigns/${r.id}`; else sendBtn.disabled = false;
+    } }, icon('send'), 'إرسال');
+    main.appendChild(out);
+    main.appendChild(h('div', { class: 'em-compose' },
+      h('div', { class: 'em-form' },
+        h('div', { class: 'card' }, h('h3', null, icon('users'), ' إلى من؟'), seg, audBox, count),
+        h('div', { class: 'card' }, h('h3', null, icon('mail'), ' الرسالة'),
+          h('div', { class: 'grid2' }, h('label', { class: 'f' }, h('span', null, 'العنوان'), subj), h('label', { class: 'f' }, h('span', null, 'اللغة'), lang)),
+          h('label', { class: 'f' }, h('span', null, 'النص'), body, h('small', null, 'اكتب {{name}} ليظهر اسم كل عميل. الرد على الرسالة يصل لبريد الاستقبال في الإعدادات.')),
+          h('div', { class: 'grid2' }, h('label', { class: 'f' }, h('span', null, 'زر في الرسالة (اختياري)'), ctaL), h('label', { class: 'f' }, h('span', null, 'رابط الزر'), ctaU)),
+          h('div', { class: 'row' }, h('span', { class: 'spacer' }), sendBtn))),
+      h('div', { class: 'em-preview card' }, h('h3', null, icon('eye'), ' معاينة كما تصل للعميل'), frame)));
+    drawAud(); refresh();
+  }
   function deliveryChips(m) {
     const d = m.delivery || {}; const t = (v) => new Date(v).toLocaleString('ar-SA-u-nu-latn', { dateStyle: 'short', timeStyle: 'short' });
     const chips = [];
@@ -2079,7 +2253,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const [l, p] = await Promise.all([api('GET', `/leads/${id}`), api('GET', `/leads/${id}/profile`)]);
     const out = h('div');
     const reload = () => viewLead(id);
-    const main = shell(`ملف العميل ${l.ref_code}`, [h('a', { class: 'btn', href: '#/leads' }, icon('arrow-right'), 'كل العملاء المحتملين')]);
+    const main = shell(`ملف العميل ${l.ref_code}`, [can('leads.write') && l.email ? h('a', { class: 'btn primary', href: `#/emails/new?lead=${l.id}` }, icon('send'), 'مراسلة بالبريد') : null, h('a', { class: 'btn', href: '#/leads' }, icon('arrow-right'), 'كل العملاء المحتملين')]);
     main.appendChild(out);
     const last = p.requests[0]; const dev = last && last.visit ? last.visit.device || {} : {};
     const lastAt = [l.updated_at, ...(p.messages.map(m => m.at)), ...(p.visits.map(v => v.last_activity_at))].filter(Boolean).sort().pop();
@@ -2135,7 +2309,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       const th = h('div', { class: 'rq-scroll rq-thread' }); c.appendChild(th);
       p.messages.slice().reverse().forEach(m => th.appendChild(h('div', { class: 'rq-bubble ' + m.direction + (m.status === 'failed' ? ' failed' : '') },
         h('div', { class: 'rq-bub-h' }, h('b', null, m.direction === 'in' ? (l.name || m.from) : (m.by || 'NX')), h('span', { class: 'muted small' }, fmtDate(m.at)),
-          h('a', { class: 'badge cp-refb mono', href: `#/requests/${m.request.id}` }, m.request.ref_code), m.status === 'failed' ? h('span', { class: 'badge failed' }, 'لم تُرسل') : null),
+          m.request ? h('a', { class: 'badge cp-refb mono', href: `#/requests/${m.request.id}` }, m.request.ref_code) : h('span', { class: 'badge cp-refb' }, 'مركز المراسلات'),
+          m.key ? h('a', { class: 'small', href: `#/emails/${m.key}` }, 'تتبع الرسالة') : null, m.status === 'failed' ? h('span', { class: 'badge failed' }, 'لم تُرسل') : null),
         m.subject ? h('div', { class: 'small muted' }, m.subject) : null, h('div', { class: 'pre' }, m.body || ''),
         m.direction === 'out' ? deliveryChips(m) : null)));
       requestAnimationFrame(() => { th.scrollTop = th.scrollHeight; });
