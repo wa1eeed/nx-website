@@ -84,6 +84,9 @@ router.post('/account/2fa/disable', AS((a, r) => users.mfaDisable(a, r.body || {
 router.post('/account/2fa/recovery-codes', AS((a, r) => users.mfaNewRecoveryCodes(a, r.body || {})));
 
 const A = (fn) => asyncH(async (req, res) => res.json(await fn(req.actor, req)));
+// reveal a saved key after a password check (owner 6.52); audited, 10 per 15 minutes per IP
+const revealLimiter = rateLimit({ windowMs: 15 * 60e3, max: 10, standardHeaders: true, legacyHeaders: false });
+router.post('/settings/secrets/reveal', revealLimiter, A((a, r) => require('../secret-reveal').reveal(a, r.body || {})));
 // landing pages
 router.get('/landing/pages', A((a, r) => L.listPages(a, r.query)));
 router.post('/landing/pages', A((a, r) => L.createPage(a, r.body)));
@@ -297,6 +300,7 @@ router.post('/leads/:ref/convert', A((a, r) => LD.convertLead(a, r.params.ref, r
 // requests inbox (owner 6.49): every form submission, its conversation and notes
 const RQ = require('../../modules/requests/service');
 router.get('/requests', A((a, r) => RQ.list(a, r.query)));
+router.get('/email-events', A((a, r) => RQ.recentEmailEvents(a, r.query)));
 router.get('/requests/attention', A((a) => RQ.attention(a)));
 router.get('/requests/stats', A((a, r) => RQ.stats(a, r.query)));
 router.get('/requests/:ref', A((a, r) => RQ.get(a, r.params.ref)));

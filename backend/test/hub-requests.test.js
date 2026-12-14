@@ -152,3 +152,48 @@ test('emails go out as NX Solutions, and published site pages get the current sc
   const fs = require('fs');
   for (const [f, v] of Object.entries(AV.VERSIONS)) assert.ok(fs.readFileSync(require('path').join(__dirname, '../../ar/index.html'), 'utf8').includes(`${f}?v=${v}`) || f === 'nx-contact.js', `${f} static version in step`);
 });
+
+test('every Resend event (owner 6.52): delivery story on the message and timeline, problems raise a notice, all logged once', async () => {
+  const { items } = await RQ.list(admin(), { q: 'sara@clinic' });
+  const r = items.find(x => x.ref_code); 
+  await RQ.sendEmail(admin(), r.id, { body: 'رسالة لاختبار الأحداث' });
+  const emailId = 'em_' + sent.length;
+  const fire = async (type, data = {}) => { const body = JSON.stringify({ type, created_at: new Date().toISOString(), data: { email_id: emailId, to: ['sara@clinic.example'], subject: 'x', ...data } });
+    const res = await post('/api/hub/webhooks/resend', body, sign(body)); assert.equal(res.status, 200, res.text); return res.json.outcome; };
+  assert.equal(await fire('email.sent'), 'tracked');
+  await fire('email.delivered'); await fire('email.opened'); await fire('email.opened');
+  await fire('email.clicked', { click: { link: 'https://nx.sa/ar/', timestamp: new Date().toISOString(), userAgent: 'x' } });
+  let x = await RQ.get(admin(), r.id);
+  const m = x.messages.find(y => y.direction === 'out' && /لاختبار الأحداث/.test(y.body));
+  assert.ok(m.delivery.delivered_at && m.delivery.opened_at); assert.equal(m.delivery.opens, 2);
+  assert.equal(m.delivery.clicks[0].link, 'https://nx.sa/ar/');
+  assert.equal(x.events.filter(e => e.kind === 'email_event' && /فتح العميل/.test(e.body)).length, 1, 'first open only in the timeline');
+  // bounce: message fails and a notice is raised
+  await fire('email.bounced', { bounce: { type: 'Permanent', subType: 'General', message: 'mailbox does not exist' } });
+  x = await RQ.get(admin(), r.id);
+  const b = x.messages.find(y => y.id === m.id);
+  assert.equal(b.status, 'failed'); assert.match(b.delivery.bounced.message, /mailbox/);
+  await drain();
+  assert.equal((await pool.query(`SELECT count(*)::int AS n FROM domain_events WHERE type='request.email_problem'`)).rows[0].n, 1);
+  // an event for an email that is not a request message (team notice) is only logged; a redelivery is ignored
+  const other = JSON.stringify({ type: 'email.delivered', data: { email_id: 'team_notice_1', to: ['w@nx.sa'] } }); const hdr = sign(other);
+  assert.equal((await post('/api/hub/webhooks/resend', other, hdr)).json.outcome, 'logged');
+  assert.equal((await post('/api/hub/webhooks/resend', other, hdr)).json.outcome, 'duplicate');
+  const log = await RQ.recentEmailEvents(admin(), {});
+  assert.ok(log.items.length >= 7 && log.items.some(e => e.request && e.request.id === r.id));
+});
+
+test('saved keys are revealed only to a signed-in person after a password check, and audited', async () => {
+  const users = require('../src/core/users');
+  const SR = require('../src/core/secret-reveal');
+  const { seal } = require('../src/core/secrets');
+  await pool.query(`INSERT INTO settings(key, value) VALUES ('mail', $1) ON CONFLICT (key) DO UPDATE SET value=$1`, [{ api_key: seal('re_secret_value_123456') }]);
+  const u = await users.createUser({ email: 'boss@test', full_name: 'Boss', password: 'boss-pass-1234', roles: ['super_admin'] });
+  const me = { type: 'user', id: String(u.id), userId: u.id, label: 'boss@test', channel: 'ui', roles: ['super_admin'], permissions: new Set(['*']) };
+  await assert.rejects(SR.reveal(me, { id: 'mail.api_key', password: 'wrong' }), /password is wrong/);
+  assert.equal((await SR.reveal(me, { id: 'mail.api_key', password: 'boss-pass-1234' })).value, 're_secret_value_123456');
+  await assert.rejects(SR.reveal({ ...me, type: 'api_token' }, { id: 'mail.api_key', password: 'boss-pass-1234' }), /signed in/);
+  await assert.rejects(SR.reveal(me, { id: 'users.password', password: 'boss-pass-1234' }), /id must be one of/);
+  const a = (await pool.query(`SELECT action FROM audit_logs WHERE action LIKE 'settings.secret_reveal%' ORDER BY id`)).rows.map(x => x.action);
+  assert.deepEqual(a, ['settings.secret_reveal_denied', 'settings.secret_reveal']);
+});

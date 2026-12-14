@@ -88,6 +88,12 @@ and document them. Every control below is enforced in code and covered by automa
 
 ## 5. Secrets and keys
 
+- Reveal (owner 6.52): a saved key can be shown in `/admin` only to a signed-in person with
+  `settings.manage` who re-enters their password (`POST /api/hub/settings/secrets/reveal`, rate limited
+  10 per 15 minutes). API tokens and MCP can never reveal a key. Each reveal, and each wrong password,
+  is audited by key id without the value; the page hides the value again after one minute and does not
+  keep it.
+
 - Payment (Tap), email (Resend), storage (R2) and Claude API keys are entered in the panel and
   sealed with AES-256-GCM (`core/secrets.js`). The UI only ever receives `{ set, last4 }`.
 - Audit records of settings changes say *set* or *not set*, never the value.

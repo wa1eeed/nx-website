@@ -429,3 +429,22 @@ pre.codes{direction:ltr;text-align:left;font-size:1.05rem;line-height:1.9;letter
 .rq-bubble.fresh{box-shadow:0 0 0 2px #E59A00}
 .snav-count{margin-inline-start:auto;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:#2C74B3;color:#fff;font-size:.72rem;font-weight:800;display:inline-grid;place-items:center}
 .snav-count.hot{background:#E59A00}
+/* secret fields (owner 6.52) */
+.sec-field .sec-row{display:flex;gap:.4rem;align-items:center}
+.sec-field .sec-row>input{flex:1 1 auto;min-width:0}
+.sec-field.is-set .sec-edit{display:none}
+.sec-field.is-new .sec-saved{display:none}
+.sec-field .sec-shown{background:#F4F8FD;border-color:#CFE0F3;color:var(--nx-ink);letter-spacing:.06em;font-weight:600}
+.sec-field.revealed .sec-shown{background:#FFFBEF;border-color:#F2D38F;letter-spacing:0}
+.sec-field .sec-copy{display:none}
+.sec-field.revealed .sec-copy{display:inline-flex}
+.sec-badge{flex:0 0 auto;display:inline-flex;align-items:center;gap:.2rem;padding:.25rem .55rem;border-radius:99px;background:#E4F5EC;color:var(--nx-ok);font-size:.74rem;font-weight:800;white-space:nowrap}
+.sec-badge .icon{width:13px;height:13px}
+.sec-btn{flex:0 0 auto;padding-inline:.5rem}
+
+/* email delivery chips (owner 6.52) */
+.rq-dl{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem}
+.dl{display:inline-flex;align-items:center;gap:.2rem;padding:.12rem .5rem;border-radius:99px;font-size:.72rem;font-weight:700;background:#EEF2F6;color:#33475B}
+.dl .icon{width:13px;height:13px}.dl em{font-style:normal;font-weight:500;opacity:.8}
+.dl.ok{background:#E4F5EC;color:var(--nx-ok)}.dl.seen{background:#EAF0FF;color:#2F55C8}
+.dl.warn{background:#FFF3DC;color:var(--nx-warn)}.dl.bad{background:#FDECEA;color:var(--nx-bad)}
