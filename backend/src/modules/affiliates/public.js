@@ -1,4 +1,5 @@
 'use strict';
+const MU = require('../../core/media-url');
 /* Affiliate program public routes (Spec §34–§37; D-14 paths on nx.sa):
  *   /affiliate/ , /affiliate/en/            program page (SSR, indexable)
  *   /affiliate/terms/ , /affiliate/en/terms/ current terms version
@@ -28,12 +29,12 @@ const ASSETS = path.join(__dirname, 'assets');
 const langOf = (req) => (req.query.lang === 'en' ? 'en' : 'ar');
 const htmlHeaders = { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' };
 const appHeaders = { ...htmlHeaders, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'X-Frame-Options': 'DENY',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; media-src 'self' https://media.nx.sa; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" };
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; media-src 'self' https://media.nx.sa https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" };
 
 router.get('/affiliate', (req, res) => res.redirect(301, '/affiliate/'));
 router.get('/affiliate/en', (req, res) => res.redirect(301, '/affiliate/en/'));
 router.get(['/affiliate/', '/affiliate/en/'], async (req, res, next) => {
-  try { res.set({ ...htmlHeaders, 'Cache-Control': 'public, max-age=60, stale-while-revalidate=300' }).send(await P.renderProgram(req.path.startsWith('/affiliate/en') ? 'en' : 'ar')); } catch (e) { next(e); }
+  try { res.set({ ...htmlHeaders, 'Cache-Control': 'public, max-age=60, stale-while-revalidate=300' }).send(MU.rewrite(await P.renderProgram(req.path.startsWith('/affiliate/en') ? 'en' : 'ar'))); } catch (e) { next(e); }
 });
 router.get(['/affiliate/terms/', '/affiliate/en/terms/'], async (req, res, next) => {
   try { res.set({ ...htmlHeaders, 'Cache-Control': 'public, max-age=60' }).send(await P.renderTerms(req.path.startsWith('/affiliate/en') ? 'en' : 'ar')); } catch (e) { next(e); }
@@ -42,7 +43,7 @@ router.get(/^\/affiliate\/_preview\/([A-Za-z0-9_-]{20,64})\/(en\/)?$/, async (re
   try {
     const content = await A.draftForPreview(req.params[0]);
     if (!content) return res.status(404).set({ ...htmlHeaders, 'X-Robots-Tag': 'noindex' }).send('Preview link expired or not found.');
-    res.set({ ...htmlHeaders, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }).send(await P.renderProgram(req.params[1] ? 'en' : 'ar', { content, preview: true }));
+    res.set({ ...htmlHeaders, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }).send(MU.rewrite(await P.renderProgram(req.params[1] ? 'en' : 'ar', { content, preview: true })));
   } catch (e) { next(e); }
 });
 router.get('/affiliate/_a/:file', (req, res) => {

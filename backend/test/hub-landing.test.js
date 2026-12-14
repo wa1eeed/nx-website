@@ -129,7 +129,7 @@ test('S29-05/06/10/11/12/17/21: publish returns URL; live SSR page, hub, sitemap
   assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
   assert.match(html, /<link rel="canonical" href="https:\/\/nx\.sa\/landing\/logistics-management-system\/">/);
   assert.match(html, /<meta name="robots" content="index, follow/);
-  assert.match(html, /property="og:image" content="https:\/\/media\.nx\.sa\/landing\/og-logistics\.png"/);
+  assert.match(html, /property="og:image" content="https:\/\/pub-c9deab024d154a8e802f9651f954ec00\.r2\.dev\/landing\/og-logistics\.png"/, 'old media.nx.sa link served on the blog public URL');
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
   const types = ld['@graph'].map(n => n['@type']);

@@ -100,19 +100,19 @@ const setTool = (name, key, desc) => opTool(name, desc, { properties: { value: {
 setTool('update_landing_design', 'design', 'Update the design block (art_direction, color_scheme, accent, typography, density, corners, navigation, header_cta, sticky_mobile_cta, animation). Merged unless replace.');
 setTool('update_campaign_strategy', 'strategy', 'Update the campaign strategy (Spec §09 fields).');
 setTool('update_landing_seo', 'seo', 'Update SEO: title, description, keywords, intent, schema_type, breadcrumb_label.');
-setTool('update_social_sharing_metadata', 'social', 'Update Open Graph / X card: og_title, og_description, image (1200x630 on media.nx.sa), image_alt, x_card.');
+setTool('update_social_sharing_metadata', 'social', 'Update Open Graph / X card: og_title, og_description, image (1200x630 on the R2 media bucket (public URL from get_media_info)), image_alt, x_card.');
 tool('upload_campaign_media', 'media.write',
-  'Register a file in the media library by URL (images need alt text). Use it after a get_media_upload_url PUT, or for a file already on media.nx.sa or a site /assets/ path. Links on the bucket\'s old r2.dev address are stored on https://media.nx.sa. To put a new file on R2 use upload_media_base64, import_media_from_url or get_media_upload_url (they register the file themselves, except the signed link).',
+  'Register a file in the media library by URL (images need alt text). Use it after a get_media_upload_url PUT, or for a file already on the bucket or a site /assets/ path. Links on an old address (https://media.nx.sa) are stored on the current public URL. To put a new file on R2 use upload_media_base64, import_media_from_url or get_media_upload_url (they register the file themselves, except the signed link).',
   obj({ url: { type: 'string' }, kind: { type: 'string', enum: ['image', 'video', 'document'] }, alt_ar: { type: 'string' }, alt_en: { type: 'string' }, width: { type: 'integer' }, height: { type: 'integer' }, page: REF }, ['url', 'kind']),
   (a, x) => M.register(a, x, 'mcp'));
 const MEDIA_META = { filename: { type: 'string', description: 'Original name, e.g. booking-hero-ar.mp4; becomes part of the stored name.' }, folder: { type: 'string', description: 'Optional subfolder under hub/, e.g. landing/booking or site/home.' },
   alt_ar: { type: 'string' }, alt_en: { type: 'string' }, width: { type: 'integer' }, height: { type: 'integer' }, page: REF };
-tool('get_media_info', 'media.write', 'Where Hub files are stored: R2 bucket, public address (https://media.nx.sa), folder, whether storage is ready, size limits and accepted types. Never returns keys.',
+tool('get_media_info', 'media.write', 'Where Hub files are stored: R2 bucket, public address (the same r2.dev URL the blog uses), folder, whether storage is ready, size limits and accepted types. Never returns keys.',
   obj({}), (a) => STOR.status(a));
-tool('upload_media_base64', 'media.write', 'Store a small file (up to 4 MB: image, SVG, PDF, short video) on R2 under media.nx.sa/hub/... and add it to the media library. data is base64 or a data: URL. Images need alt text. Use get_media_upload_url for larger files.',
+tool('upload_media_base64', 'media.write', 'Store a small file (up to 4 MB: image, SVG, PDF, short video) on R2 under <public URL>/hub/... and add it to the media library. data is base64 or a data: URL. Images need alt text. Use get_media_upload_url for larger files.',
   obj({ data: { type: 'string' }, content_type: { type: 'string', description: 'image/png, image/jpeg, image/webp, image/avif, image/svg+xml, image/gif, video/mp4, video/webm or application/pdf. Taken from the data URL or file name when omitted.' }, ...MEDIA_META }, ['data', 'filename']),
   (a, x) => STOR.uploadBase64(a, x));
-tool('import_media_from_url', 'media.write', 'Copy a public https file (up to 25 MB), or a site path such as /assets/video/x.mp4, onto R2 under media.nx.sa/hub/... and add it to the media library. Returns the new URL to use in pages.',
+tool('import_media_from_url', 'media.write', 'Copy a public https file (up to 25 MB), or a site path such as /assets/video/x.mp4, onto R2 under <public URL>/hub/... and add it to the media library. Returns the new URL to use in pages.',
   obj({ url: { type: 'string' }, content_type: { type: 'string' }, ...MEDIA_META }, ['url']),
   (a, x) => STOR.importFromUrl(a, x));
 tool('get_media_upload_url', 'media.write', 'One-time signed link (15 minutes) to PUT a large file (up to 100 MB, e.g. MP4 or PDF) straight to R2. Then call upload_campaign_media with the returned public_url to add it to the library. The upload host is <account>.r2.cloudflarestorage.com.',

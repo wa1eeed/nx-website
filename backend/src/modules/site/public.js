@@ -1,4 +1,5 @@
 'use strict';
+const MU = require('../../core/media-url');
 /* Public routes of site pages (owner 6.28). A published page is served at its own path
  * (/ar/, /en/services/grow/ ...) once nginx routes that path to the Hub; a path that is not
  * published falls through (404 here, so nginx can fall back to the static file).
@@ -8,7 +9,7 @@ const S = require('./service');
 const { asyncH } = require('../../lib/http');
 
 const router = express.Router();
-const page = (res, html, headers) => res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8', ...headers }).send(html);
+const page = (res, html, headers) => res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8', ...headers }).send(MU.rewrite(html));
 
 router.get('/site/_preview/:token', asyncH(async (req, res, next) => {
   const html = await S.renderPreview(req.params.token);

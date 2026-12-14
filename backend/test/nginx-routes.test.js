@@ -20,15 +20,3 @@ test('nginx proxies every browser-facing Hub path', () => {
   for (const p of ['/ar/', '/en/contact/', '/assets/css/nx.css', '/api/other']) assert.ok(!re.test(p), p + ' must stay static');
 });
 
-test('media.nx.sa is served read-only from the R2 bucket, and nx.sa stays the default server', () => {
-  const tpl = fs.readFileSync(path.join(__dirname, '..', '..', 'deploy', 'nginx', 'media.conf.template'), 'utf8');
-  const docker = fs.readFileSync(path.join(__dirname, '..', '..', 'Dockerfile'), 'utf8');
-  assert.match(conf, /include \/etc\/nginx\/snippets\/media\.conf;/);
-  assert.match(conf, /listen 80 default_server;/, 'unknown hosts must keep reaching the site, not the media block');
-  assert.match(tpl, /server_name media\.nx\.sa;/);
-  assert.match(tpl, /limit_except GET HEAD \{ deny all; \}/);
-  assert.match(tpl, /proxy_pass \$nx_r2;/);
-  assert.match(tpl, /script-src 'none'/);
-  assert.match(docker, /R2_PUBLIC_ORIGIN=pub-[a-f0-9]+\.r2\.dev/);
-  assert.match(docker, /media\.conf\.template \/etc\/nginx\/templates\//);
-});

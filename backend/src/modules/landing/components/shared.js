@@ -8,7 +8,7 @@ const ICON = { type: 'string', enum: ICONS, description: 'Line icon from the NX 
 const IMAGE = {
   type: 'object', required: ['src', 'alt'],
   properties: {
-    src: T(500, 1, { format: 'media', description: 'Image on media.nx.sa (upload_campaign_media) or a site /assets/ path. Real product images preferred.' }),
+    src: T(500, 1, { format: 'media', description: 'Image on the R2 media bucket (public URL from get_media_info); upload with upload_media_base64 / get_media_upload_url or a site /assets/ path. Real product images preferred.' }),
     alt: T(200, 3, { description: 'Meaningful alt text in the page language.' }),
     width: { type: 'integer', minimum: 1, maximum: 6000 },
     height: { type: 'integer', minimum: 1, maximum: 6000 },
@@ -18,7 +18,7 @@ const IMAGE = {
 const VIDEO = {
   type: 'object', required: ['src', 'title'],
   properties: {
-    src: T(500, 1, { format: 'media', description: 'MP4/WebM on media.nx.sa.' }),
+    src: T(500, 1, { format: 'media', description: 'MP4/WebM on the R2 media bucket (public URL from get_media_info).' }),
     poster: T(500, 1, { format: 'media' }),
     title: T(160, 3, { description: 'Accessible title of the video.' }),
     autoplay: { type: 'boolean', description: 'Muted, looping, inline motion video (plays when visible; no sound). Use for short motion pieces, not talking videos.' },

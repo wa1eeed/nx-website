@@ -28,7 +28,7 @@ const obj = (properties, desc) => ({ type: 'object', properties, ...(desc ? { de
 const LANG = obj({
   seo_title: { ...T(70, 10), description: 'Browser/search title. Default: the program name.' },
   seo_description: { ...T(170, 50), description: 'Meta description. Default: the hero subheadline.' },
-  og_image: { type: 'string', format: 'media', description: '1200x630 share image on media.nx.sa.' },
+  og_image: { type: 'string', format: 'media', description: '1200x630 share image on the R2 media bucket (public URL from get_media_info).' },
   hero_headline: T(110, 8), hero_subheadline: { ...T(320, 10), description: '{days} is replaced by the current attribution window.' },
   commission_text: { ...T(600, 10), description: 'Approved commission policy shown publicly. Leave empty until the management approves it (no invented rates).' },
   payout_text: { ...T(600, 10), description: 'Approved payout timing / method. Leave empty until approved.' },

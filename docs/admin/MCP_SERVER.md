@@ -61,7 +61,7 @@ The panel page الإعدادات → ربط Claude shows the same steps with co
 |---|---|---|
 | Campaign management | `create_landing_page`, `update_landing_page`, `validate_landing_page`, `submit_quality_review`, `publish_landing_page`, `rollback_landing_page` | `landing.write`, `landing.publish` |
 | Content and design | `list_landing_components`, `get_component_schema`, `add_landing_section`, `update_landing_design`, `update_landing_seo` | `landing.write` |
-| Media on R2 (media.nx.sa/hub/...) | `get_media_info`, `upload_media_base64` (≤4 MB), `import_media_from_url` (≤25 MB), `get_media_upload_url` (signed PUT, ≤100 MB), `upload_campaign_media` (register by URL), `list_campaign_media` | `media.write` (list: `landing.read`) |
+| Media on R2 (`<public URL>/hub/...`, the blog's r2.dev URL) | `get_media_info`, `upload_media_base64` (≤4 MB), `import_media_from_url` (≤25 MB), `get_media_upload_url` (signed PUT, ≤100 MB), `upload_campaign_media` (register by URL), `list_campaign_media` | `media.write` (list: `landing.read`) |
 | Tracking | `create_tracking_link`, `build_tracking_url`, `create_short_link`, `get_tracking_analytics`, `get_attribution_report` | `tracking.*` |
 | Landing hub | `get_landing_hub`, `update_landing_hub`, `set_featured_campaign`, `manage_campaign_categories` | `hub.manage` |
 | Knowledge and standards | `get_marketing_knowledge`, `propose_knowledge_entry`, `get_landing_standards` | `knowledge.*` |

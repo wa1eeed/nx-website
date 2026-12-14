@@ -1,6 +1,6 @@
 'use strict';
 /* Hub file storage on Cloudflare R2: the same public bucket (nx-media) and address
- * (https://media.nx.sa) the blog uses, Hub files under their own folder (default `hub/`).
+ * (its public r2.dev URL, core/media-url.js) the blog uses, Hub files under their own folder (default `hub/`).
  * Nothing is stored on the Hub server or in the repository.
  * Credentials are managed in /admin → الإعدادات → التخزين (settings key `storage`, secret
  * sealed at rest); R2_* environment variables, as used by the blog, are the fallback.
@@ -27,21 +27,14 @@ const MAX_BYTES = 25 * 1024 * 1024;        // admin upload and import_media_from
 const MAX_BASE64 = 4 * 1024 * 1024;        // upload_media_base64 (MCP messages stay small)
 const MAX_SIGNED = 100 * 1024 * 1024;      // get_media_upload_url (video, PDF)
 const EXT = Object.fromEntries(Object.entries(TYPES).map(([t, [e]]) => [e, t])); EXT.jpeg = 'image/jpeg';
-/** Earlier public addresses of the bucket (e.g. its r2.dev URL). Links on them are stored
- * on the canonical address instead, so pages never depend on the development URL. */
-const oldPublicUrls = () => String(process.env.R2_OLD_PUBLIC_URLS || '').split(',').map(u => u.trim().replace(/\/$/, '')).filter(u => /^https:\/\//.test(u));
-/** Map a link on an old public address of the bucket to the canonical one (media.nx.sa). */
-function canonicalUrl(url, publicUrl = 'https://media.nx.sa') {
-  const v = String(url || '').trim();
-  for (const old of oldPublicUrls()) if (v.startsWith(old + '/')) return publicUrl + v.slice(old.length);
-  return v;
-}
-
+const MU = require('../../core/media-url');
+const oldPublicUrls = MU.oldUrls;
+const canonicalUrl = (url) => MU.canonical(url);
 async function effective() {
   const s = await raw(); const env = process.env;
   const secret = s.secret_access_key ? open(s.secret_access_key) : env.R2_SECRET_ACCESS_KEY;
   return { accountId: s.account_id || env.R2_ACCOUNT_ID || '', accessKeyId: s.access_key_id || env.R2_ACCESS_KEY_ID || '', secretAccessKey: secret || '',
-    bucket: s.bucket || env.R2_BUCKET || 'nx-media', publicUrl: (s.public_url || env.R2_PUBLIC_URL || 'https://media.nx.sa').replace(/\/$/, ''),
+    bucket: s.bucket || env.R2_BUCKET || 'nx-media', publicUrl: (s.public_url || MU.publicUrl()).replace(/\/$/, ''),
     prefix: (s.prefix || 'hub').replace(/^\/|\/$/g, ''), endpoint: (env.R2_ENDPOINT || '').replace(/\/$/, ''), source: s.access_key_id ? 'settings' : (env.R2_ACCESS_KEY_ID ? 'env' : null) };
 }
 const ready = (c) => !!(c.accessKeyId && c.secretAccessKey && (c.accountId || c.endpoint));
@@ -85,7 +78,7 @@ async function save(actor, x = {}) {
     if (x.secret_access_key) next.secret_access_key = seal(String(x.secret_access_key).trim());
     if (x.clear_secret) next.secret_access_key = null;
     if (x.bucket !== undefined) { const v = String(x.bucket || '').trim(); if (v && !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(v)) fail('invalid bucket name'); next.bucket = v; }
-    if (x.public_url !== undefined) { const v = String(x.public_url || '').trim().replace(/\/$/, ''); if (v && !/^https:\/\/media\.nx\.sa$/.test(v)) fail('public URL must be https://media.nx.sa'); next.public_url = v; }
+    if (x.public_url !== undefined) { const v = String(x.public_url || '').trim().replace(/\/$/, ''); if (v && !/^https:\/\/(media\.nx\.sa|pub-[a-f0-9]{32}\.r2\.dev)$/.test(v)) fail('public URL must be the bucket\'s r2.dev URL (or https://media.nx.sa)'); next.public_url = v; }
     if (x.prefix !== undefined) { const v = String(x.prefix || '').trim().replace(/^\/|\/$/g, ''); if (v && !/^[a-z0-9/_-]{1,40}$/.test(v)) fail('invalid folder'); next.prefix = v; }
     await putSetting(db, 'storage', next);
     await audit(db, actor, 'settings.storage', { entityType: 'settings', entityId: 'storage', after: { ...next, secret_access_key: next.secret_access_key ? 'set' : 'not set' } });

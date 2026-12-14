@@ -60,10 +60,9 @@ the voice, structure or rules; it is served by `get_blog_guide`.
    use it as `R2_PUBLIC_URL`; move to `media.nx.sa` later. When you move, set
    `R2_PUBLIC_URL=https://media.nx.sa` and `R2_OLD_PUBLIC_URLS=<the r2.dev URL>`:
    links in existing articles are rewritten automatically.)
-   nx.sa's DNS is not on Cloudflare, so the site nginx serves `media.nx.sa`
-   from the r2.dev URL instead (`deploy/nginx/media.conf.template`, env
-   `R2_PUBLIC_ORIGIN` on the site resource). The NX Business Hub uses the same
-   bucket under `hub/`. Steps: `docs/admin/DEPLOY_HUB.md` → "Media on R2".
+   nx.sa's DNS is not on Cloudflare, so the blog stays on the r2.dev URL
+   (owner 6.47). The NX Business Hub uses the same bucket and URL under `hub/`.
+   See `docs/admin/DEPLOY_HUB.md` → "Media on R2".
 3. **Create bucket** → `nx-blog-content` (the articles). Leave it **private**:
    no custom domain, no public URL.
 4. R2 → **Manage API tokens → Create API token** → permission **Object Read &
