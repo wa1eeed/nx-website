@@ -309,6 +309,71 @@ function noticeLayout({ ar = true, badge, title, intro, time, customer, stats, s
 </html>`;
 }
 
+// Customer email (owner 6.55): the same branded frame as team notices, for every email a customer
+// receives from the team (request replies, single emails, campaigns). Email-safe: tables, inline
+// styles, every value escaped; the body is the team's plain text split into paragraphs.
+function customerLayout({ ar = true, title, greeting, body, cta, ref, refLabel, unsubscribeUrl, site = 'https://nx.sa', contact = {}, logo }) {
+  const dir = ar ? 'rtl' : 'ltr'; const al = ar ? 'right' : 'left';
+  const F = "Tajawal,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif";
+  const t = (w, size, c, extra = '') => `font-family:${F};font-weight:${w};font-size:${size}px;color:${c};direction:${dir};text-align:${al};${extra}`;
+  const iso = (v) => `<span dir="ltr" style="unicode-bidi:isolate;direction:ltr">${esc(v)}</span>`;
+  const paras = String(body || '').trim().split(/\n{2,}/).map(p => `<p style="margin:0 0 16px;${t(500, 16, '#33475B', 'line-height:1.95')}">${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+  const pill = (href, label) => `<a href="${esc(href)}" style="display:inline-block;margin:0 0 6px 6px;padding:7px 13px;border-radius:999px;background:#F1F5FB;color:#144272;text-decoration:none;font-family:${F};font-weight:700;font-size:12px">${label}</a>`;
+  const wa = contact.whatsapp ? String(contact.whatsapp).replace(/[^\d]/g, '') : '';
+  const host = String(site).replace(/^https?:\/\//, '');
+  return `<!doctype html>
+<html lang="${ar ? 'ar' : 'en'}" dir="${dir}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet"><title>${esc(title)}</title></head>
+<body style="margin:0;padding:0;background:#EEF2F7">
+  <div style="display:none;max-height:0;overflow:hidden">${esc(String(body || '').slice(0, 140))}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2F7;padding:28px 10px">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(11,37,69,.08)">
+        <tr><td style="height:6px;line-height:6px;font-size:0;background:#205295;background-image:linear-gradient(90deg,#0B2545,#205295,#2C74B3)">&nbsp;</td></tr>
+        <tr><td style="padding:24px 30px 4px">${logo ? `<img src="${esc(logo)}" alt="NX Solutions" height="40" style="display:block;height:40px;width:auto;border:0">` : `<div style="${t(800, 18, '#0A1A2F')}">NX Solutions</div>`}</td></tr>
+        <tr><td style="padding:14px 30px 6px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0B2545;background-image:linear-gradient(135deg,#0B2545 0%,#144272 60%,#205295 100%);border-radius:16px">
+            <tr><td style="padding:22px 22px 20px">
+              <h1 style="margin:0;${t(800, 21, '#FFFFFF', 'line-height:1.5')}">${esc(title)}</h1>
+              ${ref ? `<p style="margin:8px 0 0;${t(500, 13, '#C9D8EA')}">${esc(refLabel || (ar ? 'رقم الطلب' : 'Reference'))}: ${iso(ref)}</p>` : ''}
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:22px 30px 4px">
+          ${greeting ? `<p style="margin:0 0 14px;${t(800, 17, '#0A1A2F')}">${esc(greeting)}</p>` : ''}
+          ${paras}
+        </td></tr>
+        ${cta && cta.url ? `<tr><td style="padding:4px 30px 10px" align="center">
+          <a href="${esc(cta.url)}" style="display:inline-block;background:#205295;color:#FFFFFF;text-decoration:none;font-family:${F};font-weight:800;font-size:15px;padding:14px 30px;border-radius:12px">${esc(cta.label || (ar ? 'افتح الرابط' : 'Open'))}</a>
+        </td></tr>` : ''}
+        <tr><td style="padding:16px 30px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F9FC;border:1px solid #E6EAF0;border-radius:14px">
+            <tr><td style="padding:16px 18px 10px">
+              <div style="${t(800, 15, '#0A1A2F')}">${ar ? 'فريق NX Solutions' : 'The NX Solutions team'}</div>
+              <div style="${t(500, 13, '#6B7888', 'margin-top:3px')}">${ar ? 'نبني المنصات والأنظمة للشركات السعودية' : 'We build platforms and systems for Saudi businesses'}</div>
+            </td></tr>
+            <tr><td style="padding:0 12px 10px;direction:${dir};text-align:${al}">
+              ${pill(site, iso(host))}
+              ${contact.email ? pill(`mailto:${contact.email}`, iso(contact.email)) : ''}
+              ${wa ? pill(`https://wa.me/${wa}`, ar ? 'واتساب' : 'WhatsApp') : ''}
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:18px 30px 24px">
+          <div style="border-top:1px solid #E7EBF0;padding-top:12px;${t(400, 12, '#9AA6B6', 'line-height:1.8')}">
+            ${ar ? 'يمكنك الرد على هذه الرسالة مباشرة ويصل ردك لفريقنا.' : 'You can reply to this email directly and it reaches our team.'}
+            ${unsubscribeUrl ? `<br><a href="${esc(unsubscribeUrl)}" style="color:#8A96A6">${ar ? 'إلغاء الاشتراك في رسائلنا' : 'Unsubscribe from our emails'}</a>` : ''}
+          </div>
+        </td></tr>
+      </table>
+      <div style="font-family:${F};font-size:11px;color:#9AA6B6;padding:14px 0 0">NX Solutions · ${esc(host)}</div>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
 const textOf = ({ title, intro, rows, sections, quote, ctaUrl, footer }) => [
   title, '', intro, '',
   ...(sections && sections.length ? sections.flatMap(s => [s.title ? `\n${s.title}` : '', ...(s.rows || []).filter(r => r && r[1]).map(([k, v]) => `${k}: ${v}`)]) : (rows || []).filter(r => r && r[1]).map(([k, v]) => `${k}: ${v}`)),
@@ -390,4 +455,4 @@ function commissionMail({ lang, partner, clientName, service, amount, portalUrl 
   };
 }
 
-module.exports = { brandFrom, noticeLayout, infoLayout, textOf, send, getReceived, status, effective, invalidate, passwordResetMail, newLeadMail, leadDecisionMail, commissionMail };
+module.exports = { brandFrom, noticeLayout, customerLayout, infoLayout, textOf, send, getReceived, status, effective, invalidate, passwordResetMail, newLeadMail, leadDecisionMail, commissionMail };

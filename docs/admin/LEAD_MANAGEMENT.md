@@ -70,3 +70,14 @@ dropped). Code: `backend/src/modules/requests/`.
   `channel` in words (campaign, ads, link, search, social, referral, direct).
 - **Forms behave the same:** landing forms, the contact page and the wizard all play the success
   chime and show the request number.
+
+## Email center (owner 6.55)
+
+`/admin#/emails` lists every email sent to customers: request replies (`request_messages`) and messages
+from the email center (`outbound_emails`, grouped by `email_campaigns`). Resend webhook events update
+each message's `delivery` JSON and are logged in `email_events`, so the page shows sent, delivered,
+opened, clicked, bounced, complained and replied counts and a per-message timeline. New messages go to
+one contact, a segment (status, source, form, converted, marketer, created between) or everyone; bulk
+messages are sent one by one through the outbox (`email.outbound`) and carry an unsubscribe link.
+`{{name}}` in the subject or body is replaced with the contact's name.
+

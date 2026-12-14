@@ -86,6 +86,18 @@ and document them. Every control below is enforced in code and covered by automa
 - Admin notification emails carry the customer's details by owner decision (6.49); they go only
   to staff addresses from the notification rules, never to the customer.
 
+### Email center (owner 6.55)
+
+- Sending needs `leads.write`; reading needs `leads.read`. Every send is audited (`email.send`) in the
+  same transaction as the campaign and message rows.
+- Audiences always exclude contacts without email, opted out, spam or duplicates, are de-duplicated by
+  address and capped at 5,000. Button links must be `https://`.
+- Unsubscribe tokens are `<lead id>.<HMAC-SHA256(session secret, "unsub:"+id)>`; a wrong token is
+  rejected. The GET page only shows a confirm form (mail scanners cannot unsubscribe anyone); POST is
+  rate limited and also serves RFC 8058 one-click. A spam complaint unsubscribes the contact.
+- Email previews are served as raw HTML with their own CSP: `default-src 'none'`, no scripts,
+  `frame-ancestors 'self'` and `sandbox`, and are shown in a sandboxed iframe in /admin.
+
 ## 5. Secrets and keys
 
 - Reveal (owner 6.52): a saved key can be shown in `/admin` only to a signed-in person with

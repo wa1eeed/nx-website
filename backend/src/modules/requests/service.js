@@ -265,16 +265,6 @@ async function addNote(actor, ref, body) {
 
 // ---------- email to the customer (Resend) ----------
 const escH = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-function customerHtml(body, lang, ref) {
-  const rtl = lang !== 'en';
-  const paras = escH(body).split(/\n{2,}/).map(p => `<p style="margin:0 0 14px">${p.replace(/\n/g, '<br>')}</p>`).join('');
-  return `<!doctype html><html lang="${rtl ? 'ar' : 'en'}" dir="${rtl ? 'rtl' : 'ltr'}"><body style="margin:0;background:#F4F7FB;padding:24px 12px;font-family:Tahoma,Arial,sans-serif">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #E3E9F2">
-<tr><td style="background:#fff;padding:20px 28px;border-bottom:3px solid #2563EB"><img src="${siteUrl()}/assets/images/logo.png" alt="NX Solutions" height="36" style="display:block;height:36px"></td></tr>
-<tr><td style="padding:28px;color:#0A1A2F;font-size:15px;line-height:1.8;text-align:${rtl ? 'right' : 'left'}">${paras}</td></tr>
-<tr><td style="padding:16px 28px;border-top:1px solid #E3E9F2;color:#6B7A90;font-size:12px;text-align:${rtl ? 'right' : 'left'}">NX Solutions · <a href="${siteUrl()}" style="color:#2563EB">nx.sa</a> · ${rtl ? 'رقم الطلب' : 'Request'} ${escH(ref)}</td></tr>
-</table></body></html>`;
-}
 async function mailSettings() { return (await getSetting({ query }, 'mail')) || {}; }
 
 async function sendEmail(actor, ref, x = {}) {
@@ -288,7 +278,9 @@ async function sendEmail(actor, ref, x = {}) {
   if (!subject.includes(r.ref_code)) subject = `${subject} [${r.ref_code}]`;
   const m = await mailSettings();
   const from = m.customer_from || undefined; const replyTo = m.inbound_address || undefined;
-  const res = await mailer.send({ to, subject, text: body, html: customerHtml(body, lang, r.ref_code), from, replyTo, headers: { 'X-NX-Request': r.ref_code } });
+  // the branded customer template (owner 6.55), same frame as the team notices
+  const tpl = await require('../email/service').render({ lang, subject: subject.replace(` [${r.ref_code}]`, ''), body, ref: r.ref_code });
+  const res = await mailer.send({ to, subject, text: body, html: tpl.html, from, replyTo, headers: { 'X-NX-Request': r.ref_code } });
   await tx(async (db) => {
     await db.query(`INSERT INTO request_messages(submission_id, direction, from_addr, to_addr, subject, body_text, provider_id, status, error, sent_by) VALUES ($1,'out',$2,$3,$4,$5,$6,$7,$8,$9)`,
       [r.id, mailer.brandFrom(from || mailer.status().from), to, subject, body, res.id || null, res.ok ? 'sent' : 'failed', res.ok ? null : String(res.error || res.status || (res.skipped ? 'email is not configured' : 'failed')).slice(0, 300), actor.label]);
@@ -321,11 +313,13 @@ async function trackEvent(ev, svixId) {
     failed: d.failed ? { reason: clean(d.failed.reason, 300) } : undefined, tags: d.tags && typeof d.tags === 'object' ? d.tags : undefined };
   return tx(async (db) => {
     const m = emailId ? (await db.query(`SELECT id, submission_id, delivery FROM request_messages WHERE provider_id=$1 AND direction='out' FOR UPDATE`, [emailId])).rows[0] : null;
-    const ins = await db.query(`INSERT INTO email_events(svix_id, type, email_id, recipient, subject, submission_id, message_id, data, occurred_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-      ON CONFLICT (svix_id) DO NOTHING RETURNING id`, [svixId, type, emailId, clean(Array.isArray(d.to) ? d.to.join(', ') : d.to, 300), clean(d.subject, 300), m ? m.submission_id : null, m ? m.id : null, keep, at]);
+    // emails from the email center (owner 6.55) are tracked the same way, in outbound_emails
+    const ob = !m && emailId ? (await db.query(`SELECT id, delivery, lead_id FROM outbound_emails WHERE provider_id=$1 FOR UPDATE`, [emailId])).rows[0] : null;
+    const ins = await db.query(`INSERT INTO email_events(svix_id, type, email_id, recipient, subject, submission_id, message_id, outbound_id, data, occurred_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+      ON CONFLICT (svix_id) DO NOTHING RETURNING id`, [svixId, type, emailId, clean(Array.isArray(d.to) ? d.to.join(', ') : d.to, 300), clean(d.subject, 300), m ? m.submission_id : null, m ? m.id : null, ob ? ob.id : null, keep, at]);
     if (!ins.rows[0]) return { status: 200, outcome: 'duplicate' };
-    if (!m) return { status: 200, outcome: 'logged' };
-    const dl = { ...(m.delivery || {}) }; const iso = at.toISOString(); let first = false;
+    if (!m && !ob) return { status: 200, outcome: 'logged' };
+    const dl = { ...((m || ob).delivery || {}) }; const iso = at.toISOString(); let first = false;
     const once = (k) => { if (!dl[k]) { dl[k] = iso; first = true; } };
     if (type === 'email.sent') once('sent_at');
     else if (type === 'email.delivered') once('delivered_at');
@@ -339,6 +333,13 @@ async function trackEvent(ev, svixId) {
     else if (type === 'email.suppressed') once('suppressed_at');
     else if (type === 'email.scheduled') once('scheduled_at');
     const failedNow = ['email.bounced', 'email.failed', 'email.suppressed'].includes(type);
+    if (ob) {
+      await db.query(`UPDATE outbound_emails SET delivery=$2, last_event=$3${failedNow ? ", status='failed', error=COALESCE($4, error)" : ''} WHERE id=$1`,
+        failedNow ? [ob.id, dl, type, (keep.bounce && keep.bounce.message) || (keep.failed && keep.failed.reason) || EV_AR[type]] : [ob.id, dl, type]);
+      // a complaint is an unsubscribe: no more team emails to that address
+      if (type === 'email.complained' && ob.lead_id) await db.query(`UPDATE hub_leads SET email_opt_out_at=COALESCE(email_opt_out_at, now()) WHERE id=$1`, [ob.lead_id]);
+      return { status: 200, outcome: 'tracked' };
+    }
     await db.query(`UPDATE request_messages SET delivery=$2, last_event=$3${failedNow ? ", status='failed', error=COALESCE($4, error)" : ''} WHERE id=$1`,
       failedNow ? [m.id, dl, type, (keep.bounce && keep.bounce.message) || (keep.failed && keep.failed.reason) || EV_AR[type]] : [m.id, dl, type]);
     if (first && EV_AR[type]) {
@@ -459,7 +460,9 @@ async function forLead(actor, leadRef) {
   const ids = (await query(`SELECT id FROM form_submissions WHERE lead_id=$1 ORDER BY created_at DESC LIMIT 20`, [l.id])).rows;
   const requests = [];
   for (const x of ids) requests.push(await get(actor, String(x.id)));
-  const messages = requests.flatMap(r => r.messages.map(m => ({ ...m, request: { id: r.id, ref_code: r.ref_code } })))
+  const center = (await query(`SELECT * FROM outbound_emails WHERE lead_id=$1 ORDER BY created_at DESC LIMIT 50`, [l.id])).rows
+    .map(o => ({ id: Number(o.id), key: `e${o.id}`, direction: 'out', to: o.to_addr, subject: o.subject, body: o.body_text, status: o.status === 'sent' ? 'sent' : o.status, error: o.error, by: o.sent_by, at: o.sent_at || o.created_at, delivery: o.delivery || {}, last_event: o.last_event, request: null }));
+  const messages = [...requests.flatMap(r => r.messages.map(m => ({ ...m, key: m.direction === 'out' ? `r${m.id}` : null, request: { id: r.id, ref_code: r.ref_code } }))), ...center]
     .sort((a, b) => (new Date(b.at) - new Date(a.at)) || (b.id - a.id));
   const vids = (await query(`SELECT DISTINCT visitor_id FROM form_submissions WHERE lead_id=$1 AND visitor_id IS NOT NULL`, [l.id])).rows.map(v => v.visitor_id);
   const visits = vids.length ? (await query(`SELECT v.*, t.name AS link_name, (SELECT count(*)::int FROM tracking_events e WHERE e.visit_id=v.id AND e.type='page_view') AS views

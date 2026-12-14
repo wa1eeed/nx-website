@@ -12,6 +12,27 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Email center (owner 6.55).** New `/admin#/emails` page ("المراسلات"): KPIs for sent, delivered,
+  opened, clicked, bounced, complaints, replies and unsubscribes with a 14-day chart; a list of every
+  customer email (request replies and direct/bulk messages) with filters; campaigns; and a details page
+  per message (`#/emails/e<id>` or `r<id>`) with the customer card, every Resend event on a timeline and
+  a preview of the email as sent. `#/emails/new` sends to one customer, a segment (status, source, form,
+  converted, marketer, dates) or all customers, with a live recipient count and preview. Bulk sends go
+  through the outbox one email at a time. The customer profile gains a "مراسلة بالبريد" button.
+  Migration `022_email_center.sql` (tables `email_campaigns`, `outbound_emails`,
+  `hub_leads.email_opt_out_at`, `email_events.outbound_id`).
+- **Branded customer email.** `mailer.customerLayout` gives every customer email (request replies and
+  the email center) the same frame as the team notice: hero with subject and reference, paragraphs,
+  optional button, NX Solutions signature with site, email and WhatsApp.
+- **Unsubscribe.** Bulk emails carry `List-Unsubscribe` / `List-Unsubscribe-Post` (RFC 8058) and a
+  footer link to `/t/u/<token>` (HMAC-signed). Opted-out, spam, duplicate and no-email contacts are
+  never in an audience; a complaint unsubscribes the contact.
+
+### Fixed
+- Inner scrolling lists on the request and customer pages no longer trap the mouse wheel: when the list
+  ends, the page keeps scrolling.
+
+### Added
 - **Journey test fixes (owner 6.54).** The marketer portal overview gains "General referral links":
   ready `?ref=CODE` links to the main pages, plus a field that turns any nx.sa page into the
   marketer's link. A request that came through a marketer now shows "مسوق بالعمولة: name" as its
