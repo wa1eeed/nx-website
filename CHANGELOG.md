@@ -12,6 +12,20 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Customer profile (owner 6.53).** `/admin#/leads/:id` is now a profile modelled on the request
+  page. It has a hero card (contact, counts, last activity, device) and tabs for every request
+  (message, answers and full visit card), the conversation across all requests with delivery status,
+  recent visits, the activity log and opportunities. The data comes from the new
+  `GET /api/hub/admin/leads/:ref/profile` (`requests.forLead`).
+- **Accurate device type (owner 6.53).** The browser sends its User-Agent and the `mobile` hint with
+  the visit context. iPadOS (Mac UA plus touch) is shown as a tablet, and the screen size decides when
+  there is no UA. Requests without a context take the device of the tracked visit. nx.js v143 and
+  landing.js v17.
+
+### Changed
+- Request page: pages browsed are shown newest first. Long lists (pages, conversation, timeline,
+  other requests) scroll inside their card so the page stays short.
+
 - **Every Resend event on the request (owner 6.52).** The Resend webhook (all events) now records
   `email.sent`, `delivered`, `opened`, `clicked`, `bounced`, `complained`, `delivery_delayed`,
   `failed`, `suppressed` and `scheduled` as well as `received`. Each event is logged once by its

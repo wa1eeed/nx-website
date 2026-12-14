@@ -197,3 +197,28 @@ test('saved keys are revealed only to a signed-in person after a password check,
   const a = (await pool.query(`SELECT action FROM audit_logs WHERE action LIKE 'settings.secret_reveal%' ORDER BY id`)).rows.map(x => x.action);
   assert.deepEqual(a, ['settings.secret_reveal_denied', 'settings.secret_reveal']);
 });
+
+test('device is always known (owner 6.53): iPad desktop-mode UA, missing UA, and older requests fall back to the tracked visit', async () => {
+  const VC = require('../src/core/visit-context');
+  const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15';
+  assert.equal(VC.build({ touch: true, screen: '820x1180' }, mac).device.type, 'tablet', 'iPadOS sends a Mac UA');
+  assert.equal(VC.build({ screen: '390x844', touch: true }, '').device.type, 'mobile', 'no UA: screen decides');
+  assert.equal(VC.build({ ua: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36' }, '').device.os, 'Android 14', 'browser copy of the UA');
+  // a request saved before the context existed: device comes from the visit
+  require('../src/config').proxySecret = 'test-proxy-secret';   // a fresh visitor address, past the per-IP form limit
+  const r = await post('/landing/_form/site-request', { name: 'قديم', email: 'old@device.example', site_form: 'contact-page', _path: '/ar/contact/', _lang: 'ar' }, { 'x-nx-proxy-secret': 'test-proxy-secret', 'x-nx-client-ip': '203.0.113.53' });
+  assert.equal(r.status, 200, r.text);
+  const s = (await pool.query(`SELECT id, lead_id FROM form_submissions WHERE ref_code=$1`, [r.json.ref])).rows[0];
+  const vid = crypto.randomUUID();
+  await pool.query(`INSERT INTO visitors(id) VALUES ($1)`, [vid]);
+  const v = (await pool.query(`INSERT INTO visits(visitor_id, landing_path, ua, started_at) VALUES ($1,'/ar/',$2, now() - interval '1 minute') RETURNING id`, [vid, 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) Version/17.4 Mobile/15E148 Safari/604.1'])).rows[0];
+  await pool.query(`UPDATE form_submissions SET context='{}'::jsonb, visitor_id=$2, visit_id=$3 WHERE id=$1`, [s.id, vid, v.id]);
+  const x = await RQ.get(admin(), r.json.ref);
+  assert.equal(x.visit.device.type, 'mobile'); assert.equal(x.visit.device.os, 'iOS 17.4');
+  // the customer profile gathers the requests, conversation and visits
+  const p = await RQ.forLead(admin(), String(s.lead_id));
+  assert.equal(p.requests[0].ref_code, r.json.ref); assert.ok(p.requests[0].visit);
+  assert.equal(p.visits.length, 1); assert.equal(p.visits[0].device.type, 'mobile'); assert.equal(p.visits[0].landing_path, '/ar/');
+  assert.ok(Array.isArray(p.messages));
+  await assert.rejects(RQ.forLead({ type: 'user', userId: 999, roles: ['affiliate'], perms: new Set() }, String(s.lead_id)));
+});

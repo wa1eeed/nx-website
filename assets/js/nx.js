@@ -24,7 +24,8 @@
     window.NXJourney = function () {
       var scr = window.screen || {};
       var c = { lang: navigator.language || '', tz: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '', screen: (scr.width || 0) + 'x' + (scr.height || 0),
-        viewport: window.innerWidth + 'x' + window.innerHeight, touch: ('ontouchstart' in window) || navigator.maxTouchPoints > 0 };
+        viewport: window.innerWidth + 'x' + window.innerHeight, touch: ('ontouchstart' in window) || navigator.maxTouchPoints > 0,
+        ua: navigator.userAgent || '', mobile: !!(navigator.userAgentData && navigator.userAgentData.mobile) };
       if (j) { tick(); c.started = j.s; c.referrer = j.ref.slice(0, 300); c.landing = j.land.slice(0, 300); c.pages = j.p.map(function (x) { return { u: x.u, t: x.t, at: x.at, s: x.s }; }); }
       return c;
     };

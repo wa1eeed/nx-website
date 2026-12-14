@@ -448,3 +448,24 @@ pre.codes{direction:ltr;text-align:left;font-size:1.05rem;line-height:1.9;letter
 .dl .icon{width:13px;height:13px}.dl em{font-style:normal;font-weight:500;opacity:.8}
 .dl.ok{background:#E4F5EC;color:var(--nx-ok)}.dl.seen{background:#EAF0FF;color:#2F55C8}
 .dl.warn{background:#FFF3DC;color:var(--nx-warn)}.dl.bad{background:#FDECEA;color:var(--nx-bad)}
+/* owner 6.53: long lists scroll inside their card; customer profile */
+.rq-scroll{max-height:420px;overflow-y:auto;overscroll-behavior:contain;padding-inline-end:.35rem;scrollbar-width:thin}
+.rq-scroll.sm{max-height:260px}
+.rq-thread{max-height:520px}
+.cp-stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+.cp-stats em{display:block;font-style:normal;font-size:.72rem;opacity:.7;margin-top:.1rem}
+.cp-tabs{background:#fff;border:1px solid var(--nx-line);border-radius:14px;padding:.25rem .5rem 0;margin-bottom:1rem}
+.cp-n{display:inline-block;margin-inline-start:.4rem;min-width:1.4rem;padding:0 .35rem;border-radius:999px;background:var(--nx-soft,#eef2f7);font-size:.75rem;text-align:center;color:var(--nx-ink)}
+.cp-req{padding:0;margin-bottom:.8rem}
+.cp-req>summary{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;padding:1rem 1.2rem;cursor:pointer;list-style:none}
+.cp-req>summary::-webkit-details-marker{display:none}
+.cp-req[open]>summary{border-bottom:1px solid var(--nx-line)}
+.cp-ref{color:var(--nx-brand);font-weight:700}
+.cp-req-body{padding:1rem 1.2rem;display:grid;gap:1rem}
+.cp-req-body .card{box-shadow:none;border:1px solid var(--nx-line);margin:0}
+.cp-refb{background:var(--nx-soft,#eef2f7);color:var(--nx-brand);text-decoration:none;font-size:.7rem}
+.cp-visits{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+.cp-visits li{display:flex;gap:.7rem;align-items:flex-start;padding-bottom:.7rem;border-bottom:1px dashed var(--nx-line)}
+.cp-visits .rq-channel{display:inline-block;margin-inline-start:.4rem}
+@media (max-width:900px){.cp-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.cp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-tabs{overflow-x:auto;flex-wrap:nowrap}}

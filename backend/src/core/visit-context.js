@@ -25,12 +25,26 @@ function device(ua) {
   return { type, os, browser: browser.trim(), in_app: inApp };
 }
 
+/** Fill a missing or desktop-looking device type from what the browser reported (owner 6.53):
+ * iPadOS Safari sends a Mac User-Agent, so a "macOS" device with touch is an iPad; with no
+ * User-Agent at all the screen size decides. */
+function refine(d, c) {
+  const out = { ...d }; const ctx = c || {};
+  const w = Math.min(...String(ctx.screen || '').split('x').map(Number).filter(n => n > 0));
+  if (out.type === 'desktop' && /^macOS/.test(out.os || '') && ctx.touch === true) { out.type = 'tablet'; out.os = 'iPadOS'; }
+  if (!out.type && ctx.mobile === true) out.type = 'mobile';
+  if (!out.type && Number.isFinite(w)) out.type = w < 600 ? 'mobile' : (w < 1100 && ctx.touch === true) ? 'tablet' : 'desktop';
+  return out;
+}
+
 function build(raw, ua, acceptLanguage, now = Date.now()) {
   const c = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const out = { device: device(ua) };
+  // the form post's User-Agent first; the browser's own copy (`_ctx.ua`) when a proxy dropped it
+  const out = { device: device(ua || str(c.ua, 400)) };
   out.device.screen = /^\d{2,5}x\d{2,5}$/.test(str(c.screen, 12)) ? str(c.screen, 12) : '';
   out.device.viewport = /^\d{2,5}x\d{2,5}$/.test(str(c.viewport, 12)) ? str(c.viewport, 12) : '';
   out.device.touch = c.touch === true;
+  out.device = refine(out.device, { screen: out.device.screen, touch: out.device.touch, mobile: c.mobile === true });
   out.lang = str(c.lang, 20) || str(String(acceptLanguage || '').split(',')[0], 20);
   out.tz = /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(str(c.tz, 60)) ? str(c.tz, 60) : '';
   const pages = Array.isArray(c.pages) ? c.pages.slice(-30) : [];
@@ -46,4 +60,4 @@ function build(raw, ua, acceptLanguage, now = Date.now()) {
   };
   return out;
 }
-module.exports = { build, device };
+module.exports = { build, device, refine };
