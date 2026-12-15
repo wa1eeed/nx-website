@@ -240,6 +240,18 @@ function formField(f, L) {
     }
   }
 }
+// The one success confirmation every landing form uses (owner 6.61, taken from the first landing page):
+// it replaces the fields inside the same white card, with an animated check, a title, the form's
+// success_message and the request number, and plays a short notification chime (landing.js).
+function successPanel(st, L) {
+  const en = L === 'en';
+  return `<div class="lp-done" hidden tabindex="-1">
+<span class="lp-done-ic" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L37 19"/></svg></span>
+<h3 class="lp-done-t">${esc(st.success_title || (en ? 'Request received' : 'تم استلام طلبك'))}</h3>
+<p class="lp-done-m">${esc(st.success_message || (en ? 'Thank you. We will contact you soon.' : 'شكراً لك، سنتواصل معك قريباً.'))}</p>
+<p class="lp-done-ref" hidden><span>${en ? 'Request number' : 'رقم الطلب'}</span> <b dir="ltr"></b></p>
+</div>`;
+}
 def({
   type: 'lead_form', category: 'conversion', variants: ['inline', 'split', 'multi_step'],
   description: 'Lead capture form bound to a Form from the Dynamic Forms module (create it with create_form; reference it by form_key). Submissions are validated and stored server-side, create or update a lead and lock the affiliate referral. Variants: inline, split (copy beside the form), multi_step (fields in steps of three).',
@@ -250,11 +262,13 @@ def({
     const L = form.lang || ctx.lang;
     const st = form.settings || {};
     const copy = `<div class="lp-form-copy"><h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}${p.points && p.points.length ? pointsList(p.points) : ''}</div>`;
-    const html = `<form class="lp-form${s.variant === 'multi_step' ? ' lp-form-multi' : ''}" method="post" action="/landing/_form/${esc(form.key)}" data-lp-form="${esc(form.key)}" accept-charset="utf-8">
+    const sound = !(ctx.formStd && ctx.formStd.success_sound === false);
+    const html = `<form class="lp-form${s.variant === 'multi_step' ? ' lp-form-multi' : ''}" method="post" action="/landing/_form/${esc(form.key)}" data-lp-form="${esc(form.key)}" data-lp-sound="${sound ? 1 : 0}" accept-charset="utf-8">
 <input type="hidden" name="_page" value="${ctx.pageId || ''}"><input type="hidden" name="_lang" value="${L}"><input type="hidden" name="_path" value="${esc(ctx.pagePath || '')}"><input type="hidden" name="_t" value="">
 <div class="lp-hp" aria-hidden="true"><label>Website<input type="text" name="_hp" tabindex="-1" autocomplete="off"></label></div>
 <div class="lp-fields">${form.fields.map(f => formField(f, L)).join('')}</div>
 <p class="lp-form-msg" role="status" aria-live="polite"></p>
+${successPanel(st, L)}
 <button class="btn btn-primary" type="submit" data-lp-cta="form_submit" data-lp-goal="lead_submission">${esc(st.submit_label || (L === 'en' ? 'Send' : 'إرسال'))}</button>
 ${p.privacy_note ? `<p class="lp-form-privacy">${inline(p.privacy_note)}</p>` : ''}
 </form>`;

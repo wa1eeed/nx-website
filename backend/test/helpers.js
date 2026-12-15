@@ -17,4 +17,14 @@ async function dropDb() {
   const c = new Client({ connectionString: ADMIN_URL }); await c.connect();
   await c.query(`DROP DATABASE IF EXISTS ${NAME} WITH (FORCE)`); await c.end();
 }
-module.exports = { createDb, dropDb, NAME };
+// A form that meets the NX request form standard of the landing design guide (owner 6.61).
+function standardForm(key, extra = {}) {
+  return { key, name: 'Demo', lang: 'ar', fields: [
+    { key: 'name', type: 'text', label: 'الاسم', required: true, width: 'half' },
+    { key: 'phone', type: 'phone', label: 'رقم الجوال', required: true, width: 'half' },
+    { key: 'email', type: 'email', label: 'البريد الإلكتروني', required: true },
+    { key: 'business', type: 'select', label: 'نوع النشاط', options: [{ value: 'retail', label: 'تجزئة' }, { value: 'other', label: 'آخر' }] }],
+  settings: { submit_label: 'اطلب العرض', success_message: 'وصلنا طلبك. سيتواصل معك مختص خلال يوم عمل.', interest: 'عرض توضيحي' }, ...extra };
+}
+const PRIVACY = 'بياناتك للتواصل بشأن طلبك فقط. [سياسة الخصوصية](/ar/legal/privacy/)';
+module.exports = { createDb, dropDb, NAME, standardForm, PRIVACY };

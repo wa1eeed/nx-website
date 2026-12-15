@@ -17,6 +17,7 @@ const { audit } = require('../../core/audit');
 const { getSetting, putSetting } = require('../../core/settings');
 const { HttpError } = require('../../lib/http');
 const DEFAULT = require('./default');
+const ID = require('./identity');
 
 const LEVELS = ['must', 'should', 'never'];
 const LEVEL_EN = { must: 'MUST', should: 'SHOULD', never: 'NEVER' };
@@ -58,8 +59,25 @@ function normalize(input) {
     }
     out.sections.push({ key, title, summary: clean(s.summary, LIMITS.summary), rules: outRules });
   });
+  // Structured blocks (owner 6.61): exact identity tokens that drive the design system, and the form standard.
+  out.identity = ID.normalizeIdentity(input.identity, bad);
+  out.form = ID.normalizeForm(input.form, bad);
   return out;
 }
+// Versions saved before 6.61 have no identity/form block: they read as the defaults.
+const withBlocks = (c) => ({ ...c, identity: ID.normalizeIdentity(c.identity, bad), form: ID.normalizeForm(c.form, bad) });
+
+// Rendering cache stamp: changes whenever the live guide changes, so identity.css and the cached pages refresh.
+let stamp = Date.now().toString(36);
+const touch = () => { stamp = Date.now().toString(36); try { require('../landing/service').bumpCache(); } catch (e) { /* landing not loaded */ } };
+let live = null; // { stamp, identity, form }
+async function liveBlocks() {
+  if (live && live.stamp === stamp) return live;
+  const cur = await current();
+  live = { stamp, version: cur.version, identity: cur.content.identity, form: cur.content.form };
+  return live;
+}
+const cssStamp = () => stamp;
 
 // What changed between two contents, by rule id and section key (shown in the version history).
 function diff(prev, next) {
@@ -75,7 +93,9 @@ function diff(prev, next) {
     removed: [...sa.keys()].filter(k => !sb.has(k)).map(k => sa.get(k).title),
     changed: [...sb.keys()].filter(k => sa.has(k) && (sa.get(k).title !== sb.get(k).title || sa.get(k).summary !== sb.get(k).summary)).map(k => sb.get(k).title),
   };
+  const changedKeys = (a2, b2) => Object.keys({ ...(a2 || {}), ...(b2 || {}) }).filter(k => (a2 || {})[k] !== (b2 || {})[k]);
   return { added, removed, edited, sections, intro_changed: prev.intro !== next.intro,
+    identity: changedKeys(prev.identity, next.identity), form: changedKeys(prev.form, next.form),
     order_changed: JSON.stringify(prev.sections.map(s => [s.key, s.rules.map(r => r.id)])) !== JSON.stringify(next.sections.map(s => [s.key, s.rules.map(r => r.id)])) };
 }
 
@@ -100,13 +120,14 @@ function markdown(c, meta = {}) {
     for (const r of rs) lines.push(`- [${LEVEL_EN[r.level]} · ${LEVEL_AR[r.level]}] ${r.text}`);
     lines.push('');
   }
+  lines.push(ID.markdown(c.identity, c.form), '');
   return lines.join('\n').trim() + '\n';
 }
 
 async function current(db = { query }) {
   const row = (await db.query('SELECT * FROM landing_guide_versions ORDER BY version DESC LIMIT 1')).rows[0];
   if (!row) return { version: 0, content: normalize(DEFAULT), note: null, created_by: null, created_at: null, restored_from: null, builtin: true };
-  return { ...row, builtin: false };
+  return { ...row, content: withBlocks(row.content), builtin: false };
 }
 async function guideSettings(db = { query }) { return { ...SETTING_DEFAULTS, ...(await getSetting(db, 'landing_guide')) }; }
 
@@ -119,7 +140,8 @@ function requireEditor(actor) {
 
 function present(cur, set, actor) {
   return { version: cur.version, builtin: cur.builtin, content: cur.content, note: cur.note, updated_by: cur.created_by, updated_at: cur.created_at,
-    restored_from: cur.restored_from, stats: stats(cur.content), settings: set, levels: LEVELS, limits: LIMITS, hours: HOURS, editable: canEdit(actor) };
+    restored_from: cur.restored_from, stats: stats(cur.content), settings: set, levels: LEVELS, limits: LIMITS, hours: HOURS, editable: canEdit(actor),
+    tokens: ID.TOKENS, fonts: ID.FONTS, base_fields: ID.BASE_FIELDS, form_limits: ID.FORM_LIMITS, defaults: { identity: ID.DEFAULT_IDENTITY, form: ID.DEFAULT_FORM } };
 }
 
 async function get(actor) {
@@ -149,6 +171,7 @@ async function save(actor, { content, note, expected_version } = {}) {
     if (JSON.stringify(cur.content) === JSON.stringify(next)) throw bad('nothing changed');
     await insertVersion(db, actor, cur, next, { note: clean(note, LIMITS.note) });
   });
+  touch();
   return get(actor);
 }
 
@@ -166,7 +189,7 @@ async function versionContent(db, v) {
   if (n === 0) return { version: 0, content: normalize(DEFAULT), created_by: 'NX', created_at: null, note: null };
   const row = (await db.query('SELECT * FROM landing_guide_versions WHERE version=$1', [n])).rows[0];
   if (!row) throw new HttpError(404, `guide version ${n} not found`, 'not_found');
-  return row;
+  return { ...row, content: withBlocks(row.content) };
 }
 
 async function getVersion(actor, v) {
@@ -185,6 +208,7 @@ async function restore(actor, v, { note } = {}) {
     if (old.version === cur.version) throw bad('this version is already the live guide');
     await insertVersion(db, actor, cur, old.content, { note: clean(note, LIMITS.note) || `استرجاع الإصدار ${old.version}`, restored_from: old.version });
   });
+  touch();
   return get(actor);
 }
 
@@ -210,7 +234,11 @@ async function forAI(actor) {
   const active = cur.content.sections.map(s => ({ title: s.title, summary: s.summary, rules: s.rules.filter(r => r.on).map(({ level, text }) => ({ level, text })) })).filter(s => s.rules.length);
   return { name: 'LANDING_DESIGN_GUIDE', mandatory: true, version: cur.version, updated_at: cur.created_at, updated_by: cur.created_by,
     how_to: 'Follow every MUST and NEVER rule. Apply SHOULD rules unless you state a reason. This guide overrides the general standards where they differ. Mention in your summary which guide version you followed.',
-    text: markdown(cur.content, { version: cur.version, updated_at: cur.created_at, updated_by: cur.created_by }), sections: active };
+    text: markdown(cur.content, { version: cur.version, updated_at: cur.created_at, updated_by: cur.created_by }), sections: active,
+    identity: { tokens: ID.TOKENS.map(t => ({ key: t.key, css_var: t.css, value: t.kind === 'number' ? `${cur.content.identity[t.key]}${t.unit}` : cur.content.identity[t.key], use: t.note })), fonts: ID.FONTS,
+      note: 'These values drive the campaign design system (CSS variables on .lpx). Use the variables; never add yellow or off-brand colours.' },
+    form_standard: { ...cur.content.form, base_fields: ID.BASE_FIELDS.map(b => ({ key: b.key, type: b.type, required: b.key !== 'email' || cur.content.form.email_required })),
+      note: 'create_form, update_form and attach_form_to_landing_page refuse forms that miss the standard; the success confirmation is the shared component.' } };
 }
 
 // Gate for AI page creation over MCP (create_landing_page, duplicate_landing_page): the caller must have read the current guide recently.
@@ -228,4 +256,9 @@ async function assertRead(actor) {
   }
 }
 
-module.exports = { get, save, listVersions, getVersion, restore, updateSettings, forAI, assertRead, current, markdown, normalize, diff, LEVELS };
+// The form standard of the live guide applied to one form definition (used by MCP, the admin form builder and quality checks).
+async function formIssues(form, lang) { return ID.formIssues(form, (await liveBlocks()).form, lang); }
+async function identityCss() { return ID.css((await liveBlocks()).identity); }
+
+module.exports = { get, save, listVersions, getVersion, restore, updateSettings, forAI, assertRead, current, markdown, normalize, diff, LEVELS,
+  liveBlocks, formIssues, identityCss, cssStamp };

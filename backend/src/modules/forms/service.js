@@ -37,6 +37,7 @@ const SETTINGS = {
   properties: {
     submit_label: T(40, 2),
     success_message: T(300, 5),
+    success_title: { ...T(80, 2), description: 'Title of the success confirmation (default: "تم استلام طلبك" / "Request received").' },
     thank_you_path: { type: 'string', format: 'link', maxLength: 300, description: 'Site path of a thank-you page (optional).' },
     interest: T(160, 2),
     notify_emails: { type: 'array', maxItems: 10, items: { type: 'string', format: 'email' } },
@@ -63,16 +64,37 @@ function checkDefinition(fields, settings = {}) {
 const present = (f) => ({ id: Number(f.id), key: f.key, name: f.name, lang: f.lang, fields: f.fields, settings: f.settings, status: f.status, version: f.version, updated_at: f.updated_at,
   ...(f.submissions != null ? { submissions: Number(f.submissions) } : {}) });
 
+// The main site's shared form is not a landing page form, so the landing form standard does not apply to it.
+const SITE_FORM_KEY = 'site-request';
+// Landing page form standard (owner 6.61), kept in the landing design guide. Returns { ok, issues } or null for the site form.
+async function landingStandard(form) {
+  if (!form || form.key === SITE_FORM_KEY) return null;
+  const G = require('../guide/service');
+  const issues = await G.formIssues(form);
+  return { ok: !issues.length, issues, issues_ar: issues.length ? await G.formIssues(form, 'ar') : [] };
+}
+/** Refuse a form that misses the standard (MCP create/update, attach to a landing page). */
+async function assertLandingStandard(form) {
+  const st = await landingStandard(form);
+  if (st && !st.ok) {
+    const e = new HttpError(422, `This form does not meet the NX request form standard (landing design guide, section «نموذج الطلب أو الحجز»): ${st.issues.join('; ')}.`, 'form_standard');
+    e.details = { issues: st.issues };
+    throw e;
+  }
+}
 async function listForms(actor) {
   requirePerm(actor, 'forms.read');
   const { rows } = await query(`SELECT f.*, (SELECT count(*) FROM form_submissions s WHERE s.form_id=f.id AND NOT s.is_spam) AS submissions FROM forms f ORDER BY f.updated_at DESC`);
-  return { items: rows.map(present), field_types: TYPES, lead_keys: LEAD_KEYS, field_schema: FIELD, settings_schema: SETTINGS };
+  const items = [];
+  for (const r of rows) { const p = present(r); const st = await landingStandard(p); items.push(st ? { ...p, landing_standard: st } : p); }
+  return { items, field_types: TYPES, lead_keys: LEAD_KEYS, field_schema: FIELD, settings_schema: SETTINGS };
 }
 async function getForm(actor, key) {
   requirePerm(actor, 'forms.read');
   const f = (await query('SELECT * FROM forms WHERE key=$1 OR id::text=$1', [String(key)])).rows[0];
   if (!f) fail(404, 'form not found', 'not_found');
-  return present(f);
+  const p = present(f); const st = await landingStandard(p);
+  return st ? { ...p, landing_standard: st } : p;
 }
 async function saveForm(actor, input = {}) {
   requirePerm(actor, 'forms.write');
@@ -160,4 +182,4 @@ async function formsByKeys(db, keys) {
   return new Map(rows.map(r => [r.key, r]));
 }
 
-module.exports = { TYPES, LEAD_KEYS, FIELD, SETTINGS, listForms, getForm, saveForm, archiveForm, validateSubmission, formsByKeys, checkDefinition };
+module.exports = { TYPES, LEAD_KEYS, FIELD, SETTINGS, SITE_FORM_KEY, landingStandard, assertLandingStandard, listForms, getForm, saveForm, archiveForm, validateSubmission, formsByKeys, checkDefinition };

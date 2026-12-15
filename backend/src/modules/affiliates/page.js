@@ -7,7 +7,7 @@
 const { query } = require('../../db/pool');
 const { getSetting } = require('../../core/settings');
 const { REGISTRY } = require('../landing/components/library');
-const { headTags, ASSET_V, organization, LPX_FONTS, themeClasses } = require('../landing/render');
+const { headTags, ASSET_V, organization, LPX_FONTS, themeClasses, pageCss } = require('../landing/render');
 const { icon } = require('../landing/html');
 const { esc } = require('../landing/html');
 const siteShell = require('../../core/site-shell');
@@ -357,7 +357,7 @@ function shell(L, { title, description, canonical, alternates = [], ld = [], bod
 <html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}">
 <head>
 ${headTags({ ctx, title, description, canonical, robots, og: { title, description, ...(image ? { image } : {}) }, alternates, ld,
-    chromeHead: [site.head, LPX_FONTS].filter(Boolean).join('\n'), extraCss: `\n<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}">` })}
+    chromeHead: [site.head, LPX_FONTS].filter(Boolean).join('\n'), extraCss: pageCss() })}
 </head>
 <body class="${themeClasses({})} lpx lpx-aff lpx-sitechrome${dark ? ' lpx-darktop' : ''}" data-lp-lang="${L}">
 ${site.bodyOpen}

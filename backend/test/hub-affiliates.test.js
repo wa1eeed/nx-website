@@ -51,8 +51,8 @@ test.before(async () => {
     card: { summary: 'نظام متكامل لإدارة شركات الشحن والطرود في السعودية.' }, affiliate: { enabled, marketing_notes: 'ركّز على شركات الشحن المتوسطة.' },
     sections: [
       { id: 'hero', type: 'hero', purpose: 'attention', props: { headline: `عنوان صفحة ${slug} للاختبار`, subheadline: 'وصف.', primary_cta: { label: 'اطلب عرضا توضيحيا للمنصة', action: 'form', href: 'demo', goal: 'book_demo' } } },
-      { id: 'demo', type: 'lead_form', purpose: 'conversion', props: { heading: 'اطلب عرضا توضيحيا', form_key: 'demo' } }] });
-  await admin('POST', '/forms', { key: 'demo', name: 'Demo', lang: 'ar', fields: [{ key: 'name', type: 'text', label: 'الاسم', required: true }, { key: 'email', type: 'email', label: 'البريد', required: true }] });
+      { id: 'demo', type: 'lead_form', purpose: 'conversion', props: { heading: 'اطلب عرضا توضيحيا', form_key: 'demo', privacy_note: H.PRIVACY } }] });
+  await admin('POST', '/forms', H.standardForm('demo'));
   for (const [slug, en] of [['shipping', true], ['internal-only', false]]) {
     const p = await L.createPage(actorMgr, { slug, lang: 'ar', page_type: 'saas', internal_name: slug, doc: doc(slug, en) });
     await L.submitQualityReview(actorMgr, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
@@ -163,7 +163,7 @@ test('S61 Affiliate: link visit → lead → referral visible in the portal with
   const code = (await pool.query(`SELECT code FROM affiliate_codes WHERE status='active'`)).rows[0].code;
   const v = client();
   await v.get(`/landing/shipping/?ref=${code}`);
-  const sub = await v.post('/landing/_form/demo', { name: 'خالد العمري', email: 'khalid@corp.example', _page: String((await pool.query(`SELECT id FROM landing_pages WHERE slug='shipping'`)).rows[0].id) }, { accept: 'application/json' });
+  const sub = await v.post('/landing/_form/demo', { name: 'خالد العمري', phone: '0551000102', email: 'khalid@corp.example', _page: String((await pool.query(`SELECT id FROM landing_pages WHERE slug='shipping'`)).rows[0].id) }, { accept: 'application/json' });
   assert.equal(sub.status, 200, sub.text);
   const c = client();
   await c.post('/api/aff/login', { email: REG.email, password: REG.password });

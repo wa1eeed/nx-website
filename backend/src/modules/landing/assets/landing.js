@@ -243,6 +243,19 @@
       });
     } catch (e) { /* audio blocked */ }
   }
+  // The shared success confirmation (owner 6.61): check mark, title, message, request number, chime.
+  function showDone(form, body) {
+    form.classList.add('is-done');
+    if (form.getAttribute('data-lp-sound') !== '0') chime();
+    try { document.dispatchEvent(new CustomEvent('lp:lead', { detail: { form: form.getAttribute('data-lp-form') } })); } catch (e) {}
+    var done = form.querySelector('.lp-done'); var msg = form.querySelector('.lp-form-msg');
+    if (!done) { msg.textContent = body.message + (body.ref ? ' ' + body.ref : ''); return; }
+    if (body.message) done.querySelector('.lp-done-m').textContent = body.message;
+    var ref = done.querySelector('.lp-done-ref');
+    if (body.ref) { ref.querySelector('b').textContent = body.ref; ref.hidden = false; }
+    msg.textContent = ''; done.hidden = false;
+    try { done.focus({ preventScroll: true }); var y = form.getBoundingClientRect().top; if (y < 0 || y > innerHeight * .6) form.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
   document.querySelectorAll('form[data-lp-form]').forEach(function (form) {
     applyConditions(form);
     form.addEventListener('change', function () { applyConditions(form); });
@@ -268,7 +281,7 @@
           btn.disabled = false;
           if (r.status === 200 && r.body.ok) {
             if (r.body.redirect) { location.href = r.body.redirect; return; }
-            form.classList.add('is-done'); chime(); try { document.dispatchEvent(new CustomEvent('lp:lead', { detail: { form: form.getAttribute('data-lp-form') } })); } catch (e) {} msg.textContent = r.body.message + (r.body.ref ? (document.documentElement.lang === 'en' ? ' Request number: ' : ' رقم الطلب: ') + r.body.ref : ''); msg.focus && msg.setAttribute('tabindex', '-1'); msg.focus && msg.focus();
+            showDone(form, r.body);
             return;
           }
           msg.className = 'lp-form-msg is-bad'; msg.textContent = r.body.error || 'Error';

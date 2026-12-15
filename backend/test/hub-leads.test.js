@@ -40,8 +40,8 @@ const FORM = {
   key: 'demo-request', name: 'Demo request', lang: 'ar',
   fields: [
     { key: 'name', type: 'text', label: 'الاسم', required: true },
+    { key: 'phone', type: 'phone', label: 'الجوال', required: true, width: 'half' },
     { key: 'email', type: 'email', label: 'البريد', required: true, width: 'half' },
-    { key: 'phone', type: 'phone', label: 'الجوال', width: 'half' },
     { key: 'company', type: 'text', label: 'الشركة' },
     { key: 'size', type: 'select', label: 'حجم الشركة', options: [{ value: 'small', label: 'صغيرة' }, { value: 'large', label: 'كبيرة' }] },
     { key: 'branches', type: 'number', label: 'عدد الفروع', min: 1, max: 500, show_if: { field: 'size', equals: 'large' }, required: true },
@@ -87,7 +87,7 @@ test('S61 Forms: form builder validates definitions; a page with lead_form is bl
     strategy: { objective: 'حجز عروض', icp: 'شركات', awareness_level: 'solution_aware', primary_conversion_goal: 'book_demo', traffic_source: 'affiliate', copy_framework: 'PAS', pain_points: ['x'], value_proposition: 'y' },
     sections: [
       { id: 'hero', type: 'hero', purpose: 'attention', props: { headline: 'عنوان صفحة اختبار النماذج', subheadline: 'وصف.', primary_cta: { label: 'اطلب عرضا توضيحيا للمنصة', action: 'form', href: 'demo', goal: 'book_demo' } } },
-      { id: 'demo', type: 'lead_form', variant: 'split', purpose: 'conversion', props: { heading: 'اطلب عرضا توضيحيا', form_key: 'demo-request' } },
+      { id: 'demo', type: 'lead_form', variant: 'split', purpose: 'conversion', props: { heading: 'اطلب عرضا توضيحيا', form_key: 'demo-request', privacy_note: H.PRIVACY } },
       { id: 'wa', type: 'whatsapp_cta', purpose: 'conversion', props: { heading: 'تحدث معنا', label: 'تواصل عبر واتساب الآن', message: 'السلام عليكم، أرغب في الاستفسار عن نظام إدارة الشحن.' } }] };
   const p = await L.createPage(actorMgr, { slug: 'forms-page', lang: 'ar', page_type: 'saas', internal_name: 'Forms', doc });
   pageId = p.id;
@@ -156,23 +156,23 @@ test('S61 Lead Conversion: valid submission is stored, creates a lead, locks the
 
 test('S61 Forms: server-side validation, conditional fields, consent, honeypot spam, duplicates, no-JS fallback and cross-origin block', async () => {
   const b = browser();
-  const v = await b.submit('demo-request', { name: '', email: 'not-an-email', size: 'large' });
+  const v = await b.submit('demo-request', { phone: '0552000201', name: '', email: 'not-an-email', size: 'large' });
   assert.equal(v.status, 422);
   assert.equal(v.json.code, 'invalid_submission');
   assert.ok(v.json.details.fields.name && v.json.details.fields.email && v.json.details.fields.agree, 'required + consent');
   assert.ok(v.json.details.fields.branches, 'conditional field required when shown');
-  const hidden = await b.submit('demo-request', { name: 'ب', email: 'cond@example.com', size: 'small', branches: '', agree: 'on' });
+  const hidden = await b.submit('demo-request', { phone: '0552000202', name: 'ب', email: 'cond@example.com', size: 'small', branches: '', agree: 'on' });
   assert.equal(hidden.status, 200, 'hidden conditional field is not required');
 
-  const spam = await b.submit('demo-request', { name: 'bot', email: 'spam@example.com', agree: 'on', _hp: 'http://spam' });
+  const spam = await b.submit('demo-request', { phone: '0552000203', name: 'bot', email: 'spam@example.com', agree: 'on', _hp: 'http://spam' });
   assert.equal(spam.status, 200, 'spam gets the same answer');
   assert.equal((await leadByEmail('spam@example.com')).length, 0, 'no lead from spam');
   assert.equal((await pool.query(`SELECT count(*)::int AS n FROM form_submissions WHERE is_spam AND spam_reason='honeypot'`)).rows[0].n, 1);
-  const fast = await b.submit('demo-request', { name: 'x', email: 'fast@example.com', agree: 'on', _t: '300' });
+  const fast = await b.submit('demo-request', { phone: '0552000204', name: 'x', email: 'fast@example.com', agree: 'on', _t: '300' });
   assert.equal(fast.status, 200);
   assert.equal((await leadByEmail('fast@example.com')).length, 0, 'filled too fast');
 
-  const again = await b.submit('demo-request', { name: 'سارة', email: 'sara@example.com', agree: 'on' });
+  const again = await b.submit('demo-request', { phone: '0551234567', name: 'سارة', email: 'sara@example.com', agree: 'on' });
   assert.equal(again.status, 200);
   const rows = await leadByEmail('sara@example.com');
   assert.equal(rows.length, 1, 'duplicate attaches to the open lead');
@@ -180,12 +180,12 @@ test('S61 Forms: server-side validation, conditional fields, consent, honeypot s
   assert.ok(acts.includes('duplicate'));
 
   const plain = await fetch(`${base}/landing/_form/demo-request`, { method: 'POST', redirect: 'manual', headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded', 'sec-fetch-site': 'same-origin' },
-    body: new URLSearchParams({ name: 'خالد', email: 'khalid@example.com', agree: 'on', _lang: 'ar', _path: '/landing/forms-page/' }).toString() });
+    body: new URLSearchParams({ name: 'خالد', phone: '0553000111', email: 'khalid@example.com', agree: 'on', _lang: 'ar', _path: '/landing/forms-page/' }).toString() });
   assert.equal(plain.status, 200);
   assert.match(await plain.text(), /تم استلام طلبك/);
   assert.equal((await leadByEmail('khalid@example.com')).length, 1, 'works without JavaScript');
 
-  const cross = await b.submit('demo-request', { name: 'x', email: 'cross@example.com', agree: 'on' }, { 'sec-fetch-site': 'cross-site' });
+  const cross = await b.submit('demo-request', { phone: '0552000205', name: 'x', email: 'cross@example.com', agree: 'on' }, { 'sec-fetch-site': 'cross-site' });
   assert.equal(cross.status, 403);
   const missing = await b.submit('nope', { email: 'a@b.co' });
   assert.equal(missing.status, 404);
@@ -204,7 +204,7 @@ test('S61 Attribution: a locked lead keeps its affiliate after the window ends; 
   const free = (await pool.query('SELECT status FROM affiliate_attributions WHERE visitor_id=$1', [other.jar.nx_vid])).rows[0];
   assert.equal(free.status, 'expired');
   // a lead after expiry gets no referral
-  const late = await other.submit('demo-request', { name: 'متأخر', email: 'late@example.com', agree: 'on' });
+  const late = await other.submit('demo-request', { phone: '0552000206', name: 'متأخر', email: 'late@example.com', agree: 'on' });
   assert.equal(late.status, 200);
   const [lateLead] = await leadByEmail('late@example.com');
   assert.equal(await referralOf(lateLead.id), undefined, 'no referral outside the window');
@@ -268,7 +268,7 @@ test('S61 Lead Conversion: status, assignment, notes, convert to customer + oppo
   // same customer comes back through another affiliate: the first referral stands
   const b = browser();
   await b.get('/landing/forms-page/?ref=NX-A2002');
-  const r = await b.submit('demo-request', { name: 'سارة', email: 'sara@example.com', agree: 'on' });
+  const r = await b.submit('demo-request', { phone: '0551234567', name: 'سارة', email: 'sara@example.com', agree: 'on' });
   assert.equal(r.status, 200);
   const rows = await leadByEmail('sara@example.com');
   assert.equal(rows.length, 2, 'converted lead is closed, so a new lead is opened');
@@ -312,6 +312,6 @@ test('Leads: export is CSV with formula-injection guard; MCP tools follow permis
 
   await req('PUT', '/api/hub/leads/settings', { max_submissions_per_10min: 2 });
   const b = browser();
-  const r = await b.submit('demo-request', { name: 'x', email: 'rate@example.com', agree: 'on' });
+  const r = await b.submit('demo-request', { phone: '0552000207', name: 'x', email: 'rate@example.com', agree: 'on' });
   assert.equal(r.status, 429, 'per-IP submission limit');
 });

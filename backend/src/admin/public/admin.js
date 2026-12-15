@@ -1871,6 +1871,8 @@
     if (c.sections && c.sections.removed && c.sections.removed.length) p.push(`حُذف قسم: ${c.sections.removed.join('، ')}`);
     if (c.sections && c.sections.changed && c.sections.changed.length) p.push(`تعديل عنوان أو وصف: ${c.sections.changed.join('، ')}`);
     if (c.intro_changed) p.push('تعديل المقدمة');
+    if (c.identity && c.identity.length) p.push(`قيم الهوية البصرية: ${num(c.identity.length)}`);
+    if (c.form && c.form.length) p.push('معيار النموذج');
     if (!p.length && c.order_changed) p.push('إعادة ترتيب');
     return p.join(' · ') || '—';
   }
@@ -1896,6 +1898,76 @@
       }, 'استرجاع هذا الإصدار');
     } else dialog(`الإصدار ${num(v.version)}`, body, async () => true, 'إغلاق');
   }
+  // Visual identity (owner 6.61): the exact tokens of the campaign design system. Saved with the guide; they
+  // generate /landing/_a/identity.css, so a change here changes every landing page, the /landing hub and /affiliate.
+  const GD_GROUPS = [['هوية NX', ['brand', 'brand_2', 'accent', 'highlight', 'sky']], ['تدرج الأزرار والكلمة المميزة', ['grad_1', 'grad_2', 'grad_3']],
+    ['النصوص والحدود', ['ink', 'ink_2', 'muted', 'line']], ['الخلفيات', ['canvas', 'surface', 'stage', 'stage_2']], ['ألوان الحالات', ['success', 'danger', 'warning']],
+    ['أحجام العناوين والنص', ['h1_min', 'h1_max', 'h2_min', 'h2_max', 'body_size']], ['تباعد الأسطر', ['lh_h1_ar', 'lh_h2_ar', 'lh_body_ar', 'lh_h1_en', 'lh_body']], ['الاستدارة', ['radius', 'radius_sm']]];
+  const GD_UNIT = { rem: 'rem', px: 'بكسل', '': '' };
+  function guideIdentityCard(g, st, ro) {
+    const T = new Map(g.tokens.map(t => [t.key, t]));
+    st.identity = st.identity || clone(g.defaults.identity);
+    const id = st.identity;
+    // live preview: CSS custom properties set through the CSSOM (allowed by the panel CSP)
+    const pv = h('div', { class: 'gd-pv', 'aria-hidden': 'true' },
+      h('div', { class: 'gd-pv-stage' }, h('span', { class: 'gd-pv-eb' }, 'معاينة الهوية'), h('div', { class: 'gd-pv-h1' }, 'عنوان الواجهة ', h('span', { class: 'gd-pv-hl' }, 'بألوان NX')),
+        h('p', null, 'هكذا تبدو العناوين والأزرار وبطاقة النموذج بالقيم الحالية.'), h('span', { class: 'gd-pv-btn' }, 'احجز العرض التوضيحي')),
+      h('div', { class: 'gd-pv-card' }, h('div', { class: 'gd-pv-in' }, 'اسم العميل'), h('div', { class: 'gd-pv-in on' }, 'رقم الجوال'), h('div', { class: 'gd-pv-ok' }, h('span', null, '✓'), 'تم استلام طلبك')));
+    const paint = () => { for (const t of g.tokens) pv.style.setProperty(t.css, t.kind === 'color' ? id[t.key] : id[t.key] + t.unit); };
+    const input = (t) => {
+      if (t.kind === 'color') {
+        const txt = h('input', { type: 'text', class: 'ltr gd-hex', maxlength: 7, value: id[t.key], disabled: ro, 'aria-label': t.label });
+        const pick = h('input', { type: 'color', class: 'gd-pick', value: id[t.key].toLowerCase(), disabled: ro, 'aria-label': t.label });
+        pick.addEventListener('input', () => { id[t.key] = pick.value.toUpperCase(); txt.value = id[t.key]; paint(); });
+        txt.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(txt.value)) { id[t.key] = txt.value.toUpperCase(); pick.value = txt.value.toLowerCase(); paint(); } });
+        return h('div', { class: 'gd-tok' }, h('div', { class: 'gd-tok-l' }, h('b', null, t.label), h('small', { class: 'muted mono' }, t.css)), h('div', { class: 'gd-tok-i' }, pick, txt));
+      }
+      const n = h('input', { type: 'number', class: 'ltr', step: t.unit === 'px' ? 1 : 0.01, min: t.min, max: t.max, value: id[t.key], disabled: ro, 'aria-label': t.label,
+        oninput: (e) => { id[t.key] = e.target.value === '' ? '' : Number(e.target.value); paint(); } });
+      return h('div', { class: 'gd-tok' }, h('div', { class: 'gd-tok-l' }, h('b', null, t.label), h('small', { class: 'muted' }, `من ${t.min} إلى ${t.max} ${GD_UNIT[t.unit]}`)), h('div', { class: 'gd-tok-i' }, n));
+    };
+    const card = h('section', { class: 'card gd-idc', id: 'gd-identity' },
+      h('div', { class: 'gd-sec-head' }, h('span', { class: 'gd-num' }, icon('adjustments')), h('h2', { class: 'gd-title' }, 'الهوية البصرية: القيم الدقيقة')),
+      h('p', { class: 'small muted' }, 'هذه القيم تبني تصميم كل صفحات الهبوط وصفحة /landing وصفحة المسوقين مباشرة، ويقرؤها Claude كما هي. أي تعديل يُحفظ مع الدليل كإصدار جديد ويظهر في الصفحات المنشورة خلال دقائق. اللون الأصفر وما يشبهه مرفوض تلقائياً.'),
+      h('div', { class: 'gd-idg' }, h('div', { class: 'gd-toks' }, GD_GROUPS.map(([label, keys]) => h('div', { class: 'gd-tgrp' }, h('h3', null, label), keys.map(k => input(T.get(k)))))), pv),
+      ro ? null : h('button', { class: 'btn sm', type: 'button', onclick: () => { if (confirm('إرجاع كل القيم إلى قيم التصميم الأصلية؟ لن تُحفظ حتى تضغط «حفظ كإصدار جديد».')) { Object.assign(id, clone(g.defaults.identity)); const n = guideIdentityCard(g, st, ro); card.replaceWith(n); } } }, icon('refresh'), 'إرجاع القيم الأصلية'));
+    paint();
+    return card;
+  }
+  // Request / booking form standard (owner 6.61): checked by the platform when Claude creates or attaches a form and before publishing.
+  function guideFormCard(g, st, ro) {
+    st.form = st.form || clone(g.defaults.form);
+    const f = st.form; const L = g.form_limits;
+    const sw = (k, label, hint) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: f[k], disabled: ro, onchange: (e) => { f[k] = e.target.checked; if (k === 'email_required') emailTag.textContent = f[k] ? 'إلزامي' : 'اختياري'; } }),
+      h('span', null, h('b', null, label), hint ? h('div', { class: 'small text-secondary' }, hint) : null));
+    const num2 = (k, rng, label, hint) => fld(label, h('input', { type: 'number', class: 'ltr', min: rng[0], max: rng[1], value: f[k], disabled: ro, oninput: (e) => { f[k] = Number(e.target.value); } }), hint);
+    const emailTag = h('span', { class: 'gd-tag must' }, f.email_required ? 'إلزامي' : 'اختياري');
+    return h('section', { class: 'card gd-idc', id: 'gd-form' },
+      h('div', { class: 'gd-sec-head' }, h('span', { class: 'gd-num' }, icon('forms')), h('h2', { class: 'gd-title' }, 'معيار نموذج الطلب أو الحجز')),
+      h('p', { class: 'small muted' }, 'لكل صفحة هبوط نموذج خاص بها. المنصة تفحص كل نموذج بهذا المعيار: Claude لا يستطيع إنشاء أو ربط نموذج مخالف، ولا تُنشر صفحة نموذجها مخالف. التفاصيل المكتوبة في قسم «نموذج الطلب أو الحجز» أدناه.'),
+      h('h3', { class: 'gd-sub' }, 'الحقول الأساسية (أول النموذج وبهذا الترتيب)'),
+      h('ol', { class: 'gd-base' }, g.base_fields.map(b => h('li', null, h('b', null, b.ar), h('small', { class: 'muted mono' }, b.key), b.key === 'email' ? emailTag : h('span', { class: 'gd-tag must' }, 'إلزامي')))),
+      h('p', { class: 'small muted' }, 'ثم حقول مخصصة تناسب الخدمة، مثل نوع النشاط أو النظام الحالي أو عدد الفروع، وحقل «التفاصيل» الاختياري في الآخر.'),
+      sw('email_required', 'البريد الإلكتروني إلزامي', 'إذا أوقفته يبقى حقل البريد في النموذج لكن اختيارياً.'),
+      h('div', { class: 'nx-grid2' }, num2('min_custom_fields', L.min_custom, 'أقل عدد للحقول المخصصة', `من ${L.min_custom[0]} إلى ${L.min_custom[1]}.`), num2('max_fields', L.max_fields, 'أقصى عدد لكل الحقول', `من ${L.max_fields[0]} إلى ${L.max_fields[1]}. الأقل أفضل للتحويل.`)),
+      sw('require_privacy_note', 'ملاحظة الخصوصية إلزامية تحت النموذج', 'سطر قصير برابط سياسة الخصوصية.'),
+      h('h3', { class: 'gd-sub' }, 'تأكيد الإرسال'),
+      h('div', { class: 'gd-done' }, h('span', { class: 'gd-done-ic' }, '✓'), h('b', null, 'تم استلام طلبك'), h('span', { class: 'small muted' }, 'رسالة النجاح الخاصة بالنموذج'), h('span', { class: 'gd-done-ref mono' }, 'رقم الطلب  NX-R-1042')),
+      h('p', { class: 'small muted' }, 'مكوّن واحد لكل الصفحات، مأخوذ من أول صفحة هبوط (الربط مع فاتورة): علامة صح متحركة، عنوان، رسالة النجاح، رقم الطلب، داخل نفس بطاقة النموذج.'),
+      h('div', { class: 'nx-row' }, sw('success_sound', 'صوت تنبيه عند نجاح الإرسال', 'نغمة قصيرة من ثلاث نوتات، بلا ملف صوتي.'),
+        h('button', { class: 'btn sm', type: 'button', onclick: guideChime }, icon('player-play'), 'استمع للصوت')));
+  }
+  // the same chime as landing.js (Web Audio API)
+  function guideChime() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)(); const now = ctx.currentTime;
+      [[587.33, 0, 0.35], [880.00, 0.10, 0.45], [1174.66, 0.22, 0.55]].forEach(([fq, at, len]) => {
+        const o = ctx.createOscillator(); const gn = ctx.createGain(); o.type = 'sine'; o.frequency.value = fq; o.connect(gn); gn.connect(ctx.destination);
+        gn.gain.setValueAtTime(0, now + at); gn.gain.linearRampToValueAtTime(0.18, now + at + 0.02); gn.gain.exponentialRampToValueAtTime(0.001, now + at + len);
+        o.start(now + at); o.stop(now + at + len);
+      });
+    } catch (e) { /* audio blocked */ }
+  }
   async function settingsGuide(main) {
     const g = await api('GET', '/landing-guide');
     const ed = g.editable; const L = g.limits;
@@ -1915,6 +1987,8 @@
 
     if (!ed) {
       main.appendChild(h('div', { class: 'card' }, h('p', { class: 'small muted' }, 'للعرض فقط: التعديل لمن يملك صلاحية إدارة الإعدادات.'), guideReadOnly(st)));
+      main.appendChild(guideIdentityCard(g, st, true));
+      main.appendChild(guideFormCard(g, st, true));
     } else {
       // 2. the editor: intro, then one card per section
       // grow each rule box to its text (CSSOM style, allowed by the panel CSP)
@@ -1922,6 +1996,9 @@
       const intro = h('textarea', { rows: 3, class: 'gd-intro-ta', maxlength: L.intro, value: st.intro, oninput: (e) => { st.intro = e.target.value; fit(e.target); } });
       main.appendChild(h('div', { class: 'card' }, h('h2', null, 'المقدمة'), fld('ماذا يجب أن يعرف Claude قبل أي شيء؟', intro, 'تظهر في أعلى الدليل.')));
       requestAnimationFrame(() => fit(intro));
+      // 2b. the structured blocks (owner 6.61): exact identity values that build every page, and the request form standard
+      main.appendChild(guideIdentityCard(g, st));
+      main.appendChild(guideFormCard(g, st));
       const secsBox = h('div');
       const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return false; [arr[i], arr[j]] = [arr[j], arr[i]]; return true; };
       const ib = (ic, label, fn, cls) => h('button', { class: 'btn sm gd-ib' + (cls ? ' ' + cls : ''), type: 'button', title: label, 'aria-label': label, onclick: fn }, icon(ic));
@@ -2922,9 +2999,12 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         async () => {
           const ar = lang.value === 'ar';
           const r = await api('POST', '/forms', { key: key.value, name: name.value, lang: lang.value, fields: [
+            // the NX request form standard (landing design guide): name, phone, email first, then the page's own fields
             { key: 'name', type: 'text', label: ar ? 'الاسم' : 'Name', required: true, width: 'half' },
-            { key: 'phone', type: 'phone', label: ar ? 'رقم الجوال' : 'Mobile number', required: true, width: 'half' },
-            { key: 'company', type: 'text', label: ar ? 'اسم الشركة' : 'Company' }] });
+            { key: 'phone', type: 'phone', label: ar ? 'رقم الجوال' : 'Mobile number', required: true, width: 'half', placeholder: '05XXXXXXXX' },
+            { key: 'email', type: 'email', label: ar ? 'البريد الإلكتروني' : 'Email', required: true, width: 'full' },
+            { key: 'company', type: 'text', label: ar ? 'اسم المنشأة' : 'Business name', width: 'half' }],
+            settings: { submit_label: ar ? 'أرسل الطلب' : 'Send the request', success_message: ar ? 'وصلنا طلبك. سيتواصل معك مختص من NX خلال يوم عمل.' : 'We have your request. An NX specialist will contact you within one business day.', interest: name.value } });
           location.hash = `#/forms/${r.key}`; return r;
         }, 'إنشاء');
     } }, icon('plus'), 'نموذج جديد')] : null);
@@ -2943,7 +3023,12 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const main = shell(`النموذج: ${f.name}`, can('forms.write') ? [
       h('button', { class: 'btn primary', type: 'button', onclick: save }, 'حفظ'),
       f.status === 'active' ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('أرشفة النموذج؟ سيختفي من الصفحات التي تستخدمه.') && await act(() => api('POST', `/forms/${key}/archive`), 'أُرشف', out)) { dirtyCheck = null; viewForm(key); } } }, 'أرشفة') : null] : null);
-    main.append(out, h('p', { class: 'small muted' }, `المفتاح ${f.key} · الإصدار ${f.version} · `, badge(f.status), ' · حقول name و email و phone و company و message و interest تملأ بيانات العميل المحتمل مباشرة، وأي حقل آخر يُحفظ مع الإرسال. يلزم حقل بريد أو جوال إلزامي.'));
+    main.append(out, h('p', { class: 'small muted' }, `المفتاح ${f.key} · الإصدار ${f.version} · `, badge(f.status), ' · حقول name و email و phone و company و message و interest تملأ بيانات العميل المحتمل مباشرة، وأي حقل آخر يُحفظ مع الإرسال. نماذج صفحات الهبوط تبدأ بالاسم والجوال والبريد ثم حقول تناسب الخدمة.'));
+    // NX request form standard (landing design guide, owner 6.61): what this form still misses before a landing page can use it
+    if (f.landing_standard) main.appendChild(f.landing_standard.ok
+      ? h('div', { class: 'msg ok' }, icon('check'), ' يطابق معيار نموذج الطلب في دليل تصميم صفحات الهبوط.')
+      : h('div', { class: 'notice' }, h('b', null, 'لا يطابق معيار نموذج الطلب بعد'), h('span', { class: 'small' }, ' (لن تُنشر صفحة هبوط بهذا النموذج حتى يُصحَّح):'),
+        h('ul', { class: 'small' }, f.landing_standard.issues_ar.map(t => h('li', null, t))), h('a', { class: 'small', href: '#/settings/landing-guide' }, 'المعيار في دليل التصميم')));
     const name = h('input', { type: 'text', value: state.name, oninput: () => { state.name = name.value; } });
     const lang = h('select', { onchange: () => { state.lang = lang.value; } }, h('option', { value: 'ar' }, 'عربي'), h('option', { value: 'en' }, 'English')); lang.value = state.lang;
     main.appendChild(h('div', { class: 'card' }, h('label', { class: 'f' }, h('span', null, 'الاسم'), name), h('label', { class: 'f' }, h('span', null, 'اللغة'), lang)));

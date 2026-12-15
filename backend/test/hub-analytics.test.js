@@ -38,7 +38,7 @@ const doc = (title) => ({ summary: 'صفحة اختبار للتحليلات ت�
   card: { summary: 'نظام متكامل لإدارة شركات الشحن والطرود في السعودية.' },
   sections: [
     { id: 'hero', type: 'hero', purpose: 'attention', props: { headline: `عنوان ${title} للاختبار`, subheadline: 'وصف.', primary_cta: { label: 'اطلب عرضا توضيحيا للمنصة', action: 'form', href: 'demo', goal: 'book_demo' } } },
-    { id: 'demo', type: 'lead_form', purpose: 'conversion', props: { heading: 'اطلب عرضا توضيحيا', form_key: 'demo' } }] });
+    { id: 'demo', type: 'lead_form', purpose: 'conversion', props: { heading: 'اطلب عرضا توضيحيا', form_key: 'demo', privacy_note: H.PRIVACY } }] });
 async function publish(slug) {
   const p = await L.createPage(sys, { slug, lang: 'ar', page_type: 'saas', internal_name: slug, doc: doc(slug) });
   await L.submitQualityReview(sys, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
@@ -64,7 +64,7 @@ test.before(async () => {
   await users.createUser({ email: 'sales@nx.test', full_name: 'Sales', password: 'sales-pass-1234', roles: ['sales_agent'] });
   await pool.query(`UPDATE users SET status='active'`);
   await login('owner', 'owner@nx.test', 'owner-pass-123'); await login('mkt', 'mkt@nx.test', 'mkt-pass-1234'); await login('sales', 'sales@nx.test', 'sales-pass-1234');
-  await owner('POST', '/forms', { key: 'demo', name: 'Demo', lang: 'ar', fields: [{ key: 'name', type: 'text', label: 'الاسم', required: true }, { key: 'email', type: 'email', label: 'البريد', required: true }] });
+  await owner('POST', '/forms', H.standardForm('demo'));
   pageId = await publish('analytics-a');
   page2 = await publish('analytics-b');
 });
@@ -78,13 +78,13 @@ test('§54 funnel: real counts from visits, events, leads and confirmed payments
   assert.equal((await v1.beacon({ type: 'form_start', page_id: pageId, form: 'demo' })).status, 204);
   assert.equal((await v1.beacon({ type: 'scroll_depth', page_id: pageId, depth: 75 })).status, 204);
   assert.equal((await v1.beacon({ type: 'scroll_depth', page_id: pageId, depth: 33 })).status, 400, 'only 25/50/75/100 milestones');
-  const sub = await v1.post('/landing/_form/demo', { name: 'عميل', email: 'a1@corp.example', _page: String(pageId) }, { accept: 'application/json' });
+  const sub = await v1.post('/landing/_form/demo', { name: 'عميل', phone: '0551000103', email: 'a1@corp.example', _page: String(pageId) }, { accept: 'application/json' });
   assert.equal(sub.status, 200, sub.text);
   const v2 = client(MOBILE); await v2.get('/landing/analytics-a/');
   await v2.beacon({ type: 'page_view', page_id: pageId, path: '/landing/analytics-a/' });
   await v2.beacon({ type: 'form_start', page_id: pageId, form: 'demo' }); // abandons
   const v3 = client(); await v3.get('/landing/analytics-a/'); await v3.beacon({ type: 'page_view', page_id: pageId, path: '/landing/analytics-a/' });
-  await v3.post('/landing/_form/demo', { name: 'مزعج', email: 'spam@corp.example', _page: String(pageId) }, { accept: 'application/json' });
+  await v3.post('/landing/_form/demo', { name: 'مزعج', phone: '0551000104', email: 'spam@corp.example', _page: String(pageId) }, { accept: 'application/json' });
   await pool.query(`UPDATE hub_leads SET status='spam' WHERE email='spam@corp.example'`);
   const bot = client('Googlebot/2.1 (+http://www.google.com/bot.html)'); await bot.get('/landing/analytics-a/?utm_source=google');
   await bot.beacon({ type: 'page_view', page_id: pageId, path: '/landing/analytics-a/' });
@@ -186,7 +186,7 @@ test('§53 outbound webhooks: signed, deduplicated, retried; SSRF and secrets gu
   await pool.query(`UPDATE domain_events SET status='done' WHERE status='pending'`); // ignore earlier events
 
   const v = client(); await v.get('/landing/analytics-b/');
-  await v.post('/landing/_form/demo', { name: 'جديد', email: 'hook@corp.example', _page: String(page2) }, { accept: 'application/json' });
+  await v.post('/landing/_form/demo', { name: 'جديد', phone: '0551000105', email: 'hook@corp.example', _page: String(page2) }, { accept: 'application/json' });
   const { runOnce } = require('../src/core/events');
   await runOnce(pool);
   assert.equal(got.length, 1, 'first attempt'); 

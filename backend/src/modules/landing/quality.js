@@ -90,6 +90,13 @@ function programmaticChecks(page, doc, ctx) {
     const f = ctx.forms && ctx.forms.get(s.props && s.props.form_key);
     check(`form:${s.id}`, !!f && f.status === 'active', `Section "${s.id}" uses form "${s.props && s.props.form_key}", which does not exist or is archived (create it with create_form).`);
     if (f && f.lang !== page.lang) check(`form_lang:${s.id}`, false, `Form "${f.key}" is in ${f.lang} but the page is ${page.lang}.`, 'warning');
+    // NX request form standard from the landing design guide (owner 6.61): base fields, custom fields, settings, privacy note.
+    if (f && f.key !== 'site-request') {
+      const std = ctx.formStd || require('../guide/identity').DEFAULT_FORM;
+      const issues = require('../guide/identity').formIssues(f, std);
+      check(`form_standard:${s.id}`, !issues.length, `Form "${f.key}" does not meet the NX request form standard (landing design guide): ${issues.join('; ')}. Fix it with update_form.`);
+      if (std.require_privacy_note) check(`form_privacy:${s.id}`, !!(s.props && s.props.privacy_note), `Section "${s.id}" needs a privacy_note with a link to the privacy policy (form standard).`);
+    }
   }
 
   // Claims must come from approved knowledge (Spec §10, §23, §25)
