@@ -16,6 +16,23 @@ are named here.
   "تشغيل الصوت / Sound on" button in its corner (`assets/js/home-v2.js`, `assets/css/home-v2.css`). The
   film still autoplays muted as browsers require; one tap turns on the voice and music and, the first
   time, restarts the film from the top. Icon-only on small screens, keyboard and screen-reader labelled.
+- **Landing conversion kit (owner 6.70).** For every landing page:
+  - Hero `agent`: an AI assistant under the hero visual, with an animated NX orb (or our own character
+    image) and a pill that cycles what the assistant does (a booking, an answer, a reminder, a
+    complaint routed to the owner).
+  - New `path_picker` section: the visitor says where they stand, and the sections for the other paths
+    step aside. Their choice and the matching quiz answer fill the form.
+  - `demo_video.preview`: the video plays muted with its captions once on screen, with a
+    "شغّل بالصوت" button that restarts it with sound.
+  - `before_after` `toggle`: a before/after switch.
+  - `logos` `badges`: round client badges in a marquee.
+  - The quality gate blocks a path choice that hides a missing section, the hero or the form.
+  - `pricing`: a plan entry with `from: true` shows "يبدأ من" / "Starts at" before the price, and a price
+    with no digits ("حسب النطاق") is shown as words without a currency mark.
+- **Landing forms follow the site's contact form (owner 6.70).** Option chips, a fixed `+966` phone
+  prefix (a 9-digit mobile typed after it is stored as `+9665…`), a text counter, a "جارٍ الإرسال…"
+  busy label, and home and work buttons in the shared success card. Supersedes PR #76.
+  Landing asset version 19.
 
 ### Changed
 - **New homepage company film (owner 6.68).** The film under «تعرّف على NX» is replaced by a new

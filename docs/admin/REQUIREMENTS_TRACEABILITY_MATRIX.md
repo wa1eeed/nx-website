@@ -157,7 +157,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-08-34 | Sticky mobile CTA | landing | M2 | AT-LP-COMP | Done | page design option |
 | R-08-35 | Pricing cards (approved prices only) | landing | M2 | AT-LP-COMP | Done | |
 | R-08-36 | Offer section | landing | M2 | AT-LP-COMP | Done | |
-| R-08-37 | Lead capture form | landing, forms | M4 | AT-LEAD (hub-leads.test.js) | Done | lead_form renders the real form; works with and without JS |
+| R-08-37 | Lead capture form | landing, forms | M4 | AT-LEAD (hub-leads.test.js) | Done | lead_form renders the real form; works with and without JS. Owner 6.70: contact form experience (chips, +966 prefix, counter, busy label, success card buttons); path picker and quiz answers prefill it |
 | R-08-38 | Multi-step form | forms | M4 | AT-LEAD (hub-leads.test.js) | Done | variant multi_step (steps of three fields, per-step validation) |
 | R-08-39 | WhatsApp CTA | landing, forms | M4 | AT-LEAD (hub-leads.test.js) | Done | WhatsApp CTA adds an NX-WA reference via /t/wa |
 | R-08-40 | Book a demo / request a quote / book a consultation / free trial | landing | M2 | AT-LP-COMP | Done | Form CTAs (action form) now validated and live |

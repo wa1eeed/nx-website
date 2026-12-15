@@ -121,7 +121,7 @@ html[lang=ar] .lp,html[lang=ar] .lp h1,html[lang=ar] .lp h2,html[lang=ar] .lp h3
 .lp-cta-minimal{background:none;border:0;border-top:1px solid var(--lp-line);border-radius:0}
 .lp-pricing{display:grid;gap:1.25rem}@media(min-width:900px){.lp-pricing{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
 .lp-plan{background:var(--lp-surf);border:1px solid var(--lp-line);border-radius:var(--lp-r);padding:1.75rem;display:flex;flex-direction:column;gap:.5rem}
-.lp-plan.is-hi{border:2px solid var(--lp-acc)}.lp-price{font-size:1.8rem;margin:0}.lp-price small{font-size:.9rem;color:var(--lp-ink2)}
+.lp-plan.is-hi{border:2px solid var(--lp-acc)}.lp-price{font-size:1.8rem;margin:0}.lp-price small{font-size:.9rem;color:var(--lp-ink2)}.lp-price-from{display:block;font-size:.85rem;font-weight:600}.lp-price-custom{font-size:1.5rem;font-weight:700}
 .lp-offer{border:1px solid color-mix(in srgb,var(--gold) 50%,var(--lp-line));border-radius:var(--lp-r);padding:clamp(1.75rem,4vw,3rem);background:var(--lp-surf)}
 .lp-offer-band{background:color-mix(in srgb,var(--gold) 8%,var(--lp-surf))}
 .lp-deadline{display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--gold)}.lp-deadline .lp-ic{color:var(--gold);width:18px}
@@ -197,6 +197,35 @@ html[lang=ar] .lp,html[lang=ar] .lp h1,html[lang=ar] .lp h2,html[lang=ar] .lp h3
 @keyframes lpDoneDraw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.lp-done,.lp-done-ic circle,.lp-done-ic path{animation:none;stroke-dashoffset:0}}
 .lp-fsteps{display:flex;gap:.6rem;align-items:center;font-size:.85rem;color:var(--lp-ink2)}
+.lp-done-a{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:1.1rem}
+.lp-done-a a{padding:.65rem 1.1rem;border-radius:12px;border:1px solid var(--lp-line);font-weight:600;font-size:.9rem;color:var(--lp-ink);text-decoration:none;background:var(--lp-surf,#fff)}
+.lp-done-a a:first-child{background:var(--lp-acc);border-color:var(--lp-acc);color:#fff}
+/* Form controls in the site's contact form style (owner 6.70): option chips, +966 phone, counter, busy submit */
+.lp-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lp-chip{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--lp-line);border-radius:12px;background:var(--lp-surf,#fff);cursor:pointer;font-weight:600;font-size:.88rem;line-height:1.35;transition:border-color .2s,background .2s,transform .2s,box-shadow .2s}
+.lp-chip:hover{border-color:color-mix(in srgb,var(--lp-acc) 45%,var(--lp-line));transform:translateY(-1px)}
+.lp-chip input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.lp-chip-ic{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--lp-acc) 8%,var(--lp-bg));color:transparent;border:1.5px solid var(--lp-line);transition:.2s}
+.lp-chip-svg{width:15px;height:15px;stroke-width:2.6}
+.lp-chip:has(input:checked){border-color:var(--lp-acc);background:color-mix(in srgb,var(--lp-acc) 6%,var(--lp-surf,#fff));box-shadow:0 0 0 3px color-mix(in srgb,var(--lp-acc) 14%,transparent)}
+.lp-chip:has(input:checked) .lp-chip-ic{background:var(--lp-acc);border-color:var(--lp-acc);color:#fff}
+.lp-chip:has(input:focus-visible){outline:2px solid var(--lp-acc);outline-offset:2px}
+.lp-field.is-bad .lp-chip{border-color:#F1B8AF}
+.lp-phone{display:flex;border:1.5px solid var(--lp-line);border-radius:12px;background:var(--lp-bg);overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.lp-phone>span{display:grid;place-items:center;padding:0 .85rem;font-size:.92rem;color:var(--lp-ink2);background:color-mix(in srgb,var(--lp-ink) 5%,var(--lp-bg));border-inline-end:1px solid var(--lp-line)}
+.lp-field .lp-phone input:not([type=checkbox]):not([type=radio]){border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;outline:0 !important;flex:1;min-width:0}
+.lp-phone:focus-within{border-color:var(--lp-acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--lp-acc) 14%,transparent)}
+.lp-field.is-bad .lp-phone{border-color:#C0392B}
+.lp-count{direction:ltr;align-self:flex-end;font-size:.72rem;color:var(--lp-ink2);opacity:.8;margin-top:-.15rem}
+.lp-field.is-prefilled .lp-chip:has(input:checked){animation:lpPre 1.2s ease}
+@keyframes lpPre{30%{box-shadow:0 0 0 7px color-mix(in srgb,var(--lp-acc) 22%,transparent)}}
+.lp-submit{display:inline-flex;align-items:center;justify-content:center;gap:.6rem}
+.lp-submit-ic{width:18px;height:18px;flex:none;transition:transform .25s}
+html[dir="rtl"] .lp-submit-ic{transform:scaleX(-1)}
+.lp-form.is-busy .lp-submit-ic{animation:lpNudge .9s ease-in-out infinite}
+@keyframes lpNudge{50%{opacity:.35}}
+@media(max-width:420px){.lp-chips{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.lp-chip{transition:none}.lp-form.is-busy .lp-submit-ic,.lp-field.is-prefilled .lp-chip:has(input:checked){animation:none}}
 .lp-form button[disabled]{opacity:.6;cursor:progress}
 .lp-consent{position:fixed;inset-inline:1rem;bottom:1rem;z-index:60;max-width:560px;margin-inline:auto;background:#fff;color:var(--lp-ink,#0A1A2F);border:1px solid #E2E8F0;border-radius:14px;box-shadow:0 10px 30px rgba(10,26,47,.15);padding:1rem 1.1rem}.lp-consent p{margin:0 0 .7rem;font-size:.9rem;color:var(--lp-ink2,#3A4A5C)}.lp-consent-row{display:flex;gap:.5rem;flex-wrap:wrap}.lp-consent .btn{min-height:44px}
 /* Pages inside the main site (the /landing hub, /affiliate): the site's own fixed nav.bar sits on top */

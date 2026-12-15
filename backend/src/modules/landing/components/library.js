@@ -20,6 +20,20 @@ def({
   render: (p, s, ctx) => `<div class="lp-announce lp-announce-${s.variant || 'info'}"><div class="wrap"><p>${inline(p.text)}</p>${p.cta ? S.button(p.cta, ctx, 'ghost') : ''}</div></div>`,
 });
 const heroJourney = (title, steps) => `<figure class="lp-journey" aria-label="${esc(title || '')}">${title ? `<figcaption class="eyebrow">${esc(title)}</figcaption>` : ''}<ol>${steps.map((x, i) => `<li><span class="lp-journey-n mono" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span><strong>${esc(x.title)}</strong>${x.text ? `<small>${esc(x.text)}</small>` : ''}</span></li>`).join('')}</ol></figure>`;
+// Hero AI assistant (owner 6.70): an avatar (our own character, or an animated orb) above a dark pill that
+// shows one event at a time: what an AI assistant on the customer's site does for them. Events cycle in
+// landing.js; without JS or with reduced motion the first event stays.
+const TONE_IC = { ai: 'chat', ok: 'check', warn: 'bolt', info: 'clock' };
+function agentPill(a, ctx) {
+  const ev = a.events.slice(0, 8);
+  const av = a.avatar && a.avatar.src
+    ? `<img src="${esc(a.avatar.src)}" alt="${esc(a.avatar.alt || a.name || '')}" width="160" height="160" loading="eager" decoding="async">`
+    : '<span class="lpx-orb" aria-hidden="true"><i></i><i></i><i></i><b></b></span>';
+  return `<div class="lpx-agent" data-lpx-agent aria-label="${esc(a.name || (ctx.lang === 'en' ? 'AI assistant' : 'المساعد الذكي'))}">
+<div class="lpx-agent-av${a.avatar && a.avatar.src ? ' has-img' : ''}">${av}<span class="lpx-agent-live" aria-hidden="true"></span></div>
+<div class="lpx-agent-pill" aria-live="polite">${ev.map((e, i) => `<p class="lpx-agent-ev lpx-tone-${e.tone || 'ai'}${i === 0 ? ' is-on' : ''}"${i ? ' hidden' : ''}><span class="lpx-agent-tag">${icon(TONE_IC[e.tone || 'ai'] || 'chat', 'lpx-agent-ic')}${esc(e.tag)}</span>${e.who ? `<b>${esc(e.who)}</b>` : ''}<span class="lpx-agent-tx" data-text="${esc(e.text)}">${esc(e.text)}</span></p>`).join('')}</div>
+${a.name ? `<p class="lpx-agent-name">${esc(a.name)}</p>` : ''}</div>`;
+}
 def({
   type: 'hero', category: 'attention', variants: ['cinematic', 'centered', 'split', 'problem', 'offer', 'video', 'showcase'],
   description: 'Opening section. Holds the page\'s only H1 (headline), the supporting subheadline, the unique value proposition and the primary CTA above the fold. Variants: centered (message-led), split (text + visual: an image, or visual_steps when there is no real image), problem (opens on the pain), offer (offer-led, needs offer props), video (video hero), showcase (large product visual under the text), cinematic (recommended: dark animated stage, headline with a highlighted phrase, and an animated visual: visual_flow, a looping video or an image). A split or showcase hero with no visual falls back to the centered layout.',
@@ -32,6 +46,9 @@ def({
     visual_steps: list({ type: 'object', required: ['title'], properties: { title: T(60, 2), text: T(120, 1) } }, 5, 2),
     visual_title: T(60, 2, { description: 'Caption above visual_steps.' }),
     visual_flow: { ...M.FLOW, description: 'Animated integration stage beside the text (variant cinematic or split).' },
+    agent: { type: 'object', required: ['events'], description: 'AI assistant under the hero visual: an avatar with a live notification pill that cycles through what the assistant does for the business (owner 6.70). Illustrative events in the customer\'s world; never present them as real customer data or results.',
+      properties: { name: T(40, 2, { description: 'Assistant label, e.g. "مساعدك الذكي".' }), avatar: { ...IMAGE, description: 'Optional character image (square, transparent PNG, our own artwork). Without it an animated AI orb is shown.' },
+        events: list({ type: 'object', required: ['tag', 'text'], properties: { tag: T(30, 2), tone: { type: 'string', enum: ['ai', 'ok', 'warn', 'info'] }, who: T(40, 2), text: T(90, 2) } }, 8, 2) } },
   } },
   render: (p, s, ctx) => {
     let v = s.variant || 'centered';
@@ -52,7 +69,9 @@ def({
       ${pointsList(p.value_points)}
       ${buttons([p.primary_cta, p.secondary_cta], ctx)}
       ${p.trust_note ? `<p class="lp-trust-note">${inline(p.trust_note)}</p>` : ''}</div>`;
-    return `<div class="wrap lp-hero lp-hero-${v}">${text}${media ? `<div class="lp-hero-media">${media}</div>` : ''}</div>`;
+    const agent = p.agent && p.agent.events && p.agent.events.length ? agentPill(p.agent, ctx) : '';
+    if (!media && agent) media = '';
+    return `<div class="wrap lp-hero lp-hero-${v}">${text}${media || agent ? `<div class="lp-hero-media">${media || ''}${agent}</div>` : ''}</div>`;
   },
 });
 def({
@@ -86,12 +105,18 @@ gridComp('benefits', 'Business benefits (what the customer gains), not features.
 gridComp('features', 'Capabilities, each translated into its business benefit. Variant bento = asymmetric spotlight cards (first card large).', ['grid', 'bento', 'list', 'rail']);
 gridComp('outcomes', 'Business outcomes. Do not put numbers here unless they come from a verified statistic (use the stats component).', ['cards', 'rail']);
 def({
-  type: 'before_after', category: 'persuasion', variants: ['split'],
-  description: 'Before vs after the solution (BAB).',
+  type: 'before_after', category: 'persuasion', variants: ['split', 'toggle'],
+  description: 'Before vs after the solution (BAB). Variant toggle: one card with a before/after switch the visitor flips (owner 6.70).',
   schema: { type: 'object', required: ['before', 'after'], properties: { ...headProps,
     before: { type: 'object', required: ['title', 'points'], properties: { title: T(90), points: list(RICH(200), 6) } },
     after: { type: 'object', required: ['title', 'points'], properties: { title: T(90), points: list(RICH(200), 6) } } } },
-  render: (p) => `<div class="wrap">${head(p)}<div class="lp-duo lp-ba"><div class="lp-duo-a"><h3>${esc(p.before.title)}</h3>${pointsList(p.before.points, 'clock')}</div><div class="lp-duo-b"><h3>${esc(p.after.title)}</h3>${pointsList(p.after.points)}</div></div></div>`,
+  render: (p, s, ctx) => {
+    if (s.variant !== 'toggle') return `<div class="wrap">${head(p)}<div class="lp-duo lp-ba"><div class="lp-duo-a"><h3>${esc(p.before.title)}</h3>${pointsList(p.before.points, 'clock')}</div><div class="lp-duo-b"><h3>${esc(p.after.title)}</h3>${pointsList(p.after.points)}</div></div></div>`;
+    const en = ctx.lang === 'en';
+    return `<div class="wrap lp-narrow">${head(p)}<div class="lpx-flip" data-lpx-flip data-side="after">
+<div class="lpx-flip-sw" role="group" aria-label="${en ? 'Before or after' : 'قبل أو بعد'}"><button type="button" data-side="before" aria-pressed="false">${en ? 'Before' : 'قبل'}</button><button type="button" data-side="after" aria-pressed="true">${en ? 'After' : 'بعد'}</button><span class="lpx-flip-ink" aria-hidden="true"></span></div>
+<div class="lpx-flip-cards"><div class="lpx-flip-card lp-duo-a" data-card="before"><h3>${esc(p.before.title)}</h3>${pointsList(p.before.points, 'clock')}</div><div class="lpx-flip-card lp-duo-b" data-card="after"><h3>${esc(p.after.title)}</h3>${pointsList(p.after.points)}</div></div></div></div>`;
+  },
 });
 def({
   type: 'how_it_works', category: 'persuasion', variants: ['steps', 'timeline'],
@@ -108,8 +133,15 @@ def({
 def({
   type: 'demo_video', category: 'persuasion', variants: ['framed'],
   description: 'Product demonstration video.',
-  schema: { type: 'object', required: ['video'], properties: { ...headProps, video: VIDEO, cta: CTA } },
-  render: (p, s, ctx) => `<div class="wrap">${head(p)}<div class="lp-demo">${video(p.video)}</div>${p.cta ? buttons([p.cta], ctx) : ''}</div>`,
+  schema: { type: 'object', required: ['video'], properties: { ...headProps, video: VIDEO, cta: CTA,
+    preview: { type: 'boolean', description: 'Play muted with captions as soon as the video is on screen, with a "play with sound" button that restarts it with sound (owner 6.70). For videos whose captions carry the message.' } } },
+  render: (p, s, ctx) => {
+    const en = ctx.lang === 'en';
+    if (!p.preview) return `<div class="wrap">${head(p)}<div class="lp-demo">${video(p.video)}</div>${p.cta ? buttons([p.cta], ctx) : ''}</div>`;
+    const v = p.video;
+    return `<div class="wrap">${head(p)}<div class="lp-demo lpx-vprev" data-lpx-vprev><video class="lp-video" muted playsinline preload="none"${v.poster ? ` poster="${esc(v.poster)}"` : ''} title="${esc(v.title)}"><source src="${esc(v.src)}" type="${/\.webm(\?|$)/i.test(v.src) ? 'video/webm' : 'video/mp4'}"></video>
+<button type="button" class="lpx-vprev-snd" data-lpx-sound><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><span>${en ? 'Play with sound' : 'شغّل بالصوت'}</span></button></div>${p.cta ? buttons([p.cta], ctx) : ''}</div>`;
+  },
 });
 def({
   type: 'use_cases', category: 'persuasion', variants: ['cards', 'list'],
@@ -136,19 +168,27 @@ const localized = (d, lang) => {
   for (const k of Object.keys(d)) { const v = d[`${k}_${lang}`]; if (!/_(ar|en)$/.test(k) && typeof v === 'string' && v.trim()) out[k] = v; }
   return out;
 };
+// First letters of a name for a badge without a logo: two Latin initials, or the first Arabic word's first letter.
+const monogram = (name = '') => { const w = String(name).replace(/[^\p{L}\p{N}\s.]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return '·'; if (/^[A-Z]{2,3}$/.test(w[0])) return w[0];
+  return /^[A-Za-z0-9]/.test(w[0]) ? w[0].replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() : w[0][0]; };
 const sourced = (type, kind, description, variants, renderItem, max = 9) => def({
   type, category: 'trust', variants, description, claims: kind,
   schema: { type: 'object', required: ['items'], properties: { ...headProps, items: list(SOURCED(kind), max) } },
   render: (p, s, ctx) => {
     const items = p.items.map(i => ctx.knowledge.get(i.source)).filter(Boolean);
     if (!items.length) return '';
-    return `<div class="wrap">${head(p)}<div class="lp-grid lp-${type} lp-${s.variant || variants[0]}">${items.map(e => renderItem(localized(e.data || {}, ctx.lang), e)).join('')}</div></div>`;
+    const html = items.map(e => renderItem(localized(e.data || {}, ctx.lang), e, s.variant)).join('');
+    if (type === 'logos' && s.variant === 'badges') return `<div class="wrap">${head(p)}</div><div class="lpx-badges"><div class="lpx-badges-track">${html}<div class="lpx-badges-dup" aria-hidden="true">${html}</div></div></div>`;
+    return `<div class="wrap">${head(p)}<div class="lp-grid lp-${type} lp-${s.variant || variants[0]}">${html}</div></div>`;
   },
 });
 sourced('testimonials', 'testimonial', 'Verified testimonials only (knowledge kind testimonial).', ['grid', 'single'],
   (d) => `<figure class="lp-quote"><blockquote>${esc(d.quote)}</blockquote><figcaption><strong>${esc(d.author)}</strong>${d.role ? `<span>${esc(d.role)}${d.company ? ' · ' + esc(d.company) : ''}</span>` : ''}</figcaption></figure>`, 6);
-sourced('logos', 'customer_logo', 'Customer logos with permission (knowledge kind customer_logo).', ['strip'],
-  (d) => `<div class="lp-logo">${d.logo ? `<img src="${esc(d.logo)}" alt="${esc(d.name)}" loading="lazy">` : `<span>${esc(d.name)}</span>`}</div>`, 16);
+sourced('logos', 'customer_logo', 'Customer logos with permission (knowledge kind customer_logo). Variant badges: round badges with the logo or a monogram, the name and an optional one-line note, moving as a marquee (owner 6.70).', ['strip', 'badges'],
+  (d, e, v) => v === 'badges'
+    ? `<div class="lpx-badge">${d.logo ? `<span class="lpx-badge-c"><img src="${esc(d.logo)}" alt="" loading="lazy"></span>` : `<span class="lpx-badge-c lpx-badge-m" aria-hidden="true">${esc(monogram(d.name))}</span>`}<span class="lpx-badge-t"><b>${esc(d.name)}</b>${d.note ? `<small>${esc(d.note)}</small>` : ''}</span></div>`
+    : `<div class="lp-logo">${d.logo ? `<img src="${esc(d.logo)}" alt="${esc(d.name)}" loading="lazy">` : `<span>${esc(d.name)}</span>`}</div>`, 16);
 sourced('case_studies', 'case_study', 'Case studies (knowledge kind case_study).', ['cards'],
   (d) => `<article class="lp-item lp-case"><p class="lp-tag mono">${esc(d.client)}</p><h3>${esc(d.title || d.result)}</h3><p>${esc(d.summary || d.solution || '')}</p>${d.link && S.esc(d.link) ? `<a class="lp-more" href="${esc(d.link)}">${icon('arrow')}</a>` : ''}</article>`, 6);
 sourced('stats', 'statistic', 'Verified statistics with their source (knowledge kind statistic).', ['band', 'inline'],
@@ -193,7 +233,7 @@ def({
   render: (p, s, ctx) => `<div class="wrap">${head(p)}<div class="lp-pricing">${p.plans.map(pl => {
     const e = ctx.knowledge.get(pl.source); if (!e) return '';
     const d = e.data || {};
-    return `<article class="lp-plan${pl.highlight ? ' is-hi' : ''}"><h3>${esc(d.plan || e.title)}</h3><p class="lp-price"><span class="mono">${esc(d.price)}</span> ${currencyMark(d.currency, ctx.lang)}${d.period ? ` <small>/ ${esc(d.period)}</small>` : ''}</p>${pointsList(d.features || [])}${button(pl.cta, ctx, pl.highlight ? 'primary' : 'ghost')}${d.note ? `<p class="lp-note">${esc(d.note)}</p>` : ''}</article>`;
+    return `<article class="lp-plan${pl.highlight ? ' is-hi' : ''}"><h3>${esc(d.plan || e.title)}</h3>${priceLine(d, ctx.lang)}${pointsList(d.features || [])}${button(pl.cta, ctx, pl.highlight ? 'primary' : 'ghost')}${d.note ? `<p class="lp-note">${esc(d.note)}</p>` : ''}</article>`;
   }).join('')}</div>${p.note ? `<p class="lp-note">${inline(p.note)}</p>` : ''}</div>`,
 });
 def({
@@ -211,6 +251,14 @@ def({
 // Lead form markup. Works without JS (plain POST); landing.js adds inline submit,
 // conditional fields and multi-step. The server re-validates everything (Spec §45).
 const RIYAL_SVG = '<svg class="lp-sar" viewBox="40 0 1150 1270" role="img" aria-label="%LABEL%"><path fill="currentColor" d="M0,0M750,1119 C730,1163,716,1211,711,1262 C711,1262,1136,1172,1136,1172 C1156,1127,1169,1079,1174,1028 C1174,1028,750,1119,750,1119Z M1136,901 C1136,901,1136,901,1136,901 C1156,857,1169,809,1174,758 C1174,758,843,828,843,828 C843,828,843,693,843,693 C843,693,1136,631,1136,631 C1156,587,1169,538,1174,488 C1174,488,843,558,843,558 C843,558,843,72,843,72 C793,100,748,138,711,183 C711,183,711,586,711,586 C711,586,579,614,579,614 C579,614,579,6,579,6 C528,34,483,72,447,117 C447,117,447,642,447,642 C447,642,151,705,151,705 C131,750,117,798,112,849 C112,849,447,777,447,777 C447,777,447,948,447,948 C447,948,88,1024,88,1024 C68,1068,55,1117,50,1167 C50,1167,425,1088,425,1088 C456,1081,482,1063,499,1038 C499,1038,568,936,568,936 C568,936,568,936,568,936 C575,926,579,913,579,899 C579,899,579,749,579,749 C579,749,711,721,711,721 C711,721,711,992,711,992 C711,992,1136,901,1136,901Z "/></svg>';
+// A plan price: "starts at" when the entry says from:true (owner 6.70); a price with no digits ("حسب النطاق",
+// "Custom") is shown as words, without a currency mark.
+function priceLine(d, lang) {
+  const en = lang === 'en';
+  const from = d.from === true || d.from === 'true' ? `<small class="lp-price-from">${en ? 'Starts at' : 'يبدأ من'}</small> ` : '';
+  if (!/\d/.test(String(d.price || ''))) return `<p class="lp-price lp-price-custom">${esc(d.price)}</p>`;
+  return `<p class="lp-price">${from}<span class="mono">${esc(d.price)}</span> ${currencyMark(d.currency, lang)}${d.period ? ` <small>/ ${esc(d.period)}</small>` : ''}</p>`;
+}
 function currencyMark(c, lang) { const v = String(c || '').trim(); return /^(SAR|ر\.?س\.?|ريال|riyal|SR)$/i.test(v) ? RIYAL_SVG.replace('%LABEL%', lang === 'en' ? 'Saudi riyal' : 'ريال سعودي') : esc(v); }
 function formField(f, L) {
   const id = `f-${f.key}`;
@@ -224,11 +272,12 @@ function formField(f, L) {
   const opts = f.options || [];
   switch (f.type) {
     case 'textarea':
-      return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><textarea id="${id}" name="${esc(f.key)}" rows="4"${ph}${req}${desc} maxlength="${f.max_length || 2000}"></textarea>${help}`);
+      return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><textarea id="${id}" name="${esc(f.key)}" rows="4"${ph}${req}${desc} maxlength="${f.max_length || 2000}"></textarea><span class="lp-count" data-count aria-hidden="true">0 / ${f.max_length || 2000}</span>${help}`);
     case 'select':
       return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><select id="${id}" name="${esc(f.key)}"${req}${desc}><option value="">${L === 'en' ? 'Choose…' : 'اختر…'}</option>${opts.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}</select>${help}`);
     case 'radio': case 'multi_select':
-      return wrap(`<fieldset${desc}><legend>${esc(f.label)}${reqMark}</legend>${opts.map((o, i) => `<label class="lp-opt"><input type="${f.type === 'radio' ? 'radio' : 'checkbox'}" name="${esc(f.key)}" value="${esc(o.value)}"${f.type === 'radio' && f.required && i === 0 ? ' required' : ''}> ${esc(o.label)}</label>`).join('')}${help}</fieldset>`, ' lp-field-group');
+      // option chips, same look and behaviour as the site's contact form topics (owner 6.70)
+      return wrap(`<fieldset${desc}><legend>${esc(f.label)}${reqMark}</legend><div class="lp-chips">${opts.map((o, i) => `<label class="lp-chip"><input type="${f.type === 'radio' ? 'radio' : 'checkbox'}" name="${esc(f.key)}" value="${esc(o.value)}"${f.type === 'radio' && f.required && i === 0 ? ' required' : ''}><span class="lp-chip-ic">${icon('check', 'lp-chip-svg')}</span><span class="lp-chip-t">${esc(o.label)}</span></label>`).join('')}</div>${help}</fieldset>`, ' lp-field-group');
     case 'checkbox': case 'consent':
       return wrap(`<label class="lp-opt"><input type="checkbox" id="${id}" name="${esc(f.key)}" value="on"${req}${desc}> ${esc(f.type === 'consent' ? f.consent_text : f.label)}${reqMark}</label>${help}`, ' lp-field-check');
     default: {
@@ -236,7 +285,10 @@ function formField(f, L) {
       const extra = f.type === 'phone' ? ' inputmode="tel" autocomplete="tel" dir="ltr"' : f.type === 'email' ? ' autocomplete="email" dir="ltr"'
         : f.key === 'name' ? ' autocomplete="name"' : f.key === 'company' ? ' autocomplete="organization"' : '';
       const mm = f.type === 'number' ? `${f.min != null ? ` min="${f.min}"` : ''}${f.max != null ? ` max="${f.max}"` : ''}` : ` maxlength="${f.max_length || 200}"`;
-      return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><input id="${id}" type="${type}" name="${esc(f.key)}"${ph}${req}${desc}${extra}${mm}>${help}`);
+      const input = `<input id="${id}" type="${type}" name="${esc(f.key)}"${ph}${req}${desc}${extra}${mm}>`;
+      // Saudi mobile with a fixed +966 prefix, like the site's contact form; the server accepts 5XXXXXXXX after it
+      if (f.type === 'phone') return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><div class="lp-phone" dir="ltr"><span>+966</span>${input}</div>${help}`);
+      return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label>${input}${help}`);
     }
   }
 }
@@ -250,6 +302,7 @@ function successPanel(st, L) {
 <h3 class="lp-done-t">${esc(st.success_title || (en ? 'Request received' : 'تم استلام طلبك'))}</h3>
 <p class="lp-done-m">${esc(st.success_message || (en ? 'Thank you. We will contact you soon.' : 'شكراً لك، سنتواصل معك قريباً.'))}</p>
 <p class="lp-done-ref" hidden><span>${en ? 'Request number' : 'رقم الطلب'}</span> <b dir="ltr"></b></p>
+<div class="lp-done-a"><a href="/${en ? 'en' : 'ar'}/">${en ? 'Back to home' : 'العودة للرئيسية'}</a><a href="/${en ? 'en' : 'ar'}/work/">${en ? 'See our work' : 'تصفّح أعمالنا'}</a></div>
 </div>`;
 }
 def({
@@ -269,7 +322,7 @@ def({
 <div class="lp-fields">${form.fields.map(f => formField(f, L)).join('')}</div>
 <p class="lp-form-msg" role="status" aria-live="polite"></p>
 ${successPanel(st, L)}
-<button class="btn btn-primary" type="submit" data-lp-cta="form_submit" data-lp-goal="lead_submission">${esc(st.submit_label || (L === 'en' ? 'Send' : 'إرسال'))}</button>
+<button class="btn btn-primary lp-submit" type="submit" data-lp-cta="form_submit" data-lp-goal="lead_submission" data-sending="${L === 'en' ? 'Sending…' : 'جارٍ الإرسال…'}"><span data-label>${esc(st.submit_label || (L === 'en' ? 'Send' : 'إرسال'))}</span>${icon('arrow', 'lp-submit-ic')}</button>
 ${p.privacy_note ? `<p class="lp-form-privacy">${inline(p.privacy_note)}</p>` : ''}
 </form>`;
     return `<div class="wrap"><div class="lp-form-box lp-form-${s.variant || 'inline'}">${copy}${html}</div></div>`;

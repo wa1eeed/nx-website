@@ -85,6 +85,15 @@ function programmaticChecks(page, doc, ctx) {
   if (sticky && sticky.action === 'whatsapp') check('sticky_cta', !!contact.whatsapp, 'Sticky WhatsApp CTA has no approved number.');
   if (sticky && (sticky.action === 'anchor' || sticky.action === 'form')) check('sticky_cta', ids.has(String(sticky.href || '').replace(/^#/, '')), 'Sticky CTA target section does not exist.');
 
+  // Path picker (owner 6.70): every hidden section must exist, and no choice may hide the form or the hero
+  for (const s of sections.filter(x => x.type === 'path_picker')) {
+    for (const o of (s.props && s.props.options) || []) {
+      const bad = (o.hide || []).filter(id => !ids.has(id));
+      check(`path:${s.id}:${o.label}`, !bad.length, `Path choice "${o.label}" hides sections that do not exist: ${bad.join(', ')}.`);
+      const vital = (o.hide || []).filter(id => { const t = sections.find(x => x.id === id); return t && (t.type === 'lead_form' || t.type === 'hero' || t.id === s.id); });
+      check(`path_vital:${s.id}:${o.label}`, !vital.length, `Path choice "${o.label}" must not hide the hero, the form or itself: ${vital.join(', ')}.`);
+    }
+  }
   // Forms (Spec §45): every lead_form must point to an active form in the same language
   for (const s of sections.filter(x => x.type === 'lead_form')) {
     const f = ctx.forms && ctx.forms.get(s.props && s.props.form_key);

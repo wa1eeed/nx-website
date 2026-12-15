@@ -1,12 +1,12 @@
 # Landing Page Components
-Version: 1.1 · Spec §08 · Live list: MCP `list_landing_components`, schemas: `get_component_schema`
+Version: 1.2 · Spec §08 · Live list: MCP `list_landing_components`, schemas: `get_component_schema`
 
 | Category | Components (variants) |
 |---|---|
 | Attention & hook | announcement_bar (info, offer) · hero (**cinematic**, centered, split, problem, offer, video, showcase) · product_showcase (device, plain) · **ticker** (marquee, static) · **countdown** (band, card) |
-| Persuasion | pain_points (list, cards) · problem_solution (split, stacked) · benefits (grid, rail, numbered) · features (grid, **bento**, list, rail) · outcomes (cards, rail) · before_after · how_it_works (steps, timeline) · screenshots (gallery, single) · demo_video · use_cases (cards, list) · comparison_table · **flow** (stage) · **tabs** (pills, side) |
-| Trust (proof from approved knowledge only) | testimonials · logos · case_studies · stats · certifications · integrations · security_compliance · objections · faq (accordion, open) |
-| Conversion | **qualifier** (quiz) · cta_banner (primary, split, minimal) · pricing · offer (card, band) · whatsapp_cta (band, card) · lead_form (inline, split, multi_step — needs Dynamic Forms, M4) · page-level sticky mobile CTA and header CTA |
+| Persuasion | pain_points (list, cards) · problem_solution (split, stacked) · benefits (grid, rail, numbered) · features (grid, **bento**, list, rail) · outcomes (cards, rail) · before_after (split, **toggle**) · how_it_works (steps, timeline) · screenshots (gallery, single) · demo_video (`preview`) · use_cases (cards, list) · comparison_table · **flow** (stage) · **tabs** (pills, side) |
+| Trust (proof from approved knowledge only) | testimonials · logos (strip, **badges**) · case_studies · stats · certifications · integrations · security_compliance · objections · faq (accordion, open) |
+| Conversion | **path_picker** (cards) · **qualifier** (quiz) · cta_banner (primary, split, minimal) · pricing · offer (card, band) · whatsapp_cta (band, card) · lead_form (inline, split, multi_step — needs Dynamic Forms, M4) · page-level sticky mobile CTA and header CTA |
 | Content | rich_text (narrow, wide) |
 
 Rules
@@ -36,4 +36,25 @@ Rules
 - Pricing shows only approved pricing entries. Offers with deadlines require a real `expires_at`.
 - Section `style`: background (canvas, surface, ink, brand, muted), align (start, center), spacing
   (sm, md, lg), hide_on (mobile | desktop).
+- **Conversion kit (owner 6.70).**
+  - Hero `agent`: an AI assistant under the hero visual, an avatar (our own character image, or an
+    animated orb when none is given) above a pill that cycles 2 to 8 short events (`tag`, `tone`
+    ai/ok/warn/info, `who`, `text`). Events are illustrative scenes from the customer's business,
+    never presented as real customer data or results. Never use another company's character art.
+  - `path_picker`: right after the hero, 2 or 3 choices ("where are you today?"). Each choice hides the
+    sections meant for the other paths (`hide`: section ids) and can fill the page form (`prefill`:
+    `{field: value}`). Before a choice, and without JS, everything stays visible. The gate blocks a
+    choice that hides a missing section, the hero, the form or the picker itself.
+  - `qualifier` options can `prefill` the form too, so the visitor never types an answer twice.
+  - `demo_video.preview`: for videos whose burned-in captions carry the message. Plays muted while on
+    screen (nothing loads before), with a "play with sound" button that restarts it with sound.
+  - `before_after` `toggle`: one card with a before/after switch; it shows "before", then flips once.
+  - `logos` `badges`: round badges (logo, or a monogram when there is none) with the name and an optional
+    `note`, moving as a marquee. Same rule as every proof component: approved `customer_logo` entries,
+    with permission to show the name.
+  - `pricing`: each plan points to its own approved `pricing` entry by key, so every service keeps its own
+    prices. `from: true` in the entry shows "starts at"; a price with no digits ("حسب النطاق") shows as words.
+  - Lead forms follow the site's contact form: option chips for radio and multi-select fields, a fixed
+    `+966` phone prefix, a counter on long text, a busy submit label, and the shared success card with
+    buttons to the home page and our work.
 - Phase 2 (Spec §28): interactive product showcase, ROI calculator, cost-saving calculator.
