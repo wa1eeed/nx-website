@@ -53,7 +53,7 @@ by step, so `/admin` becomes the control panel for the whole site. The code live
 |---|---|
 | Control panel | [ADMIN_PORTAL_ARCHITECTURE.md](ADMIN_PORTAL_ARCHITECTURE.md) |
 | Main site pages | [SITE_PAGES.md](SITE_PAGES.md) |
-| Landing pages and conversion | [LANDING_DESIGN_GUIDE.md](LANDING_DESIGN_GUIDE.md) (the owner's binding rules, edited in /admin), [CONVERSION_ENGINE.md](CONVERSION_ENGINE.md), standards in [`backend/standards/`](../../backend/standards) |
+| Landing pages and conversion | [LANDING_DESIGN_GUIDE.md](LANDING_DESIGN_GUIDE.md) (the owner's binding rules, edited in /admin), [KNOWLEDGE_BASE.md](KNOWLEDGE_BASE.md) (the approved facts about NX), [CONVERSION_ENGINE.md](CONVERSION_ENGINE.md), standards in [`backend/standards/`](../../backend/standards) |
 | Analytics | [ANALYTICS.md](ANALYTICS.md) (360 view, definitions, channels, filters) |
 | Tracking and attribution | [TRACKING_ENGINE.md](TRACKING_ENGINE.md), [TRACKING_PARAMETER_STANDARDS.md](TRACKING_PARAMETER_STANDARDS.md), [AFFILIATE_ATTRIBUTION_RULES.md](AFFILIATE_ATTRIBUTION_RULES.md) |
 | Leads and notifications | [LEAD_MANAGEMENT.md](LEAD_MANAGEMENT.md), [NOTIFICATION_ENGINE.md](NOTIFICATION_ENGINE.md) |

@@ -245,7 +245,7 @@
   const NAV = [
     [null, [['#/', 'نظرة عامة', 'layout-dashboard', null]]],
     ['المحتوى', [['#/site', 'صفحات الموقع', 'world', 'site.read'], ['#/pages', 'صفحات الهبوط', 'file-text', 'landing.read'], ['#/hub', 'واجهة الصفحات والتصنيفات', 'layout-grid', 'landing.read'],
-      ['#/knowledge', 'قاعدة المعرفة', 'book', 'knowledge.read'], ['#/media', 'مكتبة الوسائط', 'photo', 'landing.read']]],
+      ['#/media', 'مكتبة الوسائط', 'photo', 'landing.read']]],
     ['التسويق', [['#/links', 'روابط التتبع', 'link', 'tracking.read'], ['#/campaigns', 'الحملات', 'speakerphone', 'campaigns.read'], ['#/analytics', 'التحليلات', 'chart-bar', 'analytics.read']]],
     ['المبيعات', [['#/requests', 'الطلبات', 'inbox', 'leads.read'], ['#/leads', 'العملاء المحتملون', 'user-search', 'leads.read'], ['#/emails', 'المراسلات', 'mail', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
     ['الشركاء', [['#/affiliates', 'المسوقون', 'users-group', 'affiliates.read'], ['#/referrals', 'الإحالات', 'arrows-split-2', 'referrals.read'], ['#/affiliate-program', 'برنامج التسويق بالعمولة', 'award', 'affiliates.read']]],
@@ -259,8 +259,9 @@
       ['leads', 'استقبال العملاء المحتملين', 'user-search', 'leads.read', 'الحماية من التكرار والإرسال الآلي'],
       ['email', 'البريد الإلكتروني', 'mail', 'settings.manage', 'مزوّد الإرسال، مراسلة العملاء وردودهم، ونسخة Zoho CRM'],
       ['storage', 'التخزين والوسائط', 'cloud-upload', 'settings.manage', 'رفع الملفات إلى Cloudflare R2 (نفس تخزين المدونة)']]],
-    ['الذكاء الاصطناعي', [['landing-guide', 'دليل تصميم صفحات الهبوط', 'clipboard-list', 'landing.read', 'القواعد الملزمة لكل صفحة هبوط يكتبها Claude'],
-      ['claude', 'ربط Claude', 'sparkles', 'settings.manage', 'MCP وClaude API لإنشاء صفحات الهبوط'],
+    ['مراجع Claude', [['landing-guide', 'دليل تصميم صفحات الهبوط', 'clipboard-list', 'landing.read', 'كيف يكتب Claude ويصمم: القواعد الملزمة لكل صفحة'],
+      ['knowledge', 'قاعدة المعرفة', 'book', 'knowledge.read', 'ماذا يقول عن NX: الحقائق المعتمدة فقط']]],
+    ['الذكاء الاصطناعي', [['claude', 'ربط Claude', 'sparkles', 'settings.manage', 'MCP وClaude API لإنشاء صفحات الهبوط'],
       ['tokens', 'مفاتيح الوصول', 'key', 'users.manage', 'مفاتيح MCP والـ API وصلاحياتها']]],
     ['المالية', [['payments', 'الدفع الإلكتروني (Tap)', 'credit-card', 'settings.manage', 'المفاتيح، البيئة التجريبية والحقيقية، وقواعد المالية'],
       ['commission-rules', 'قواعد العمولة', 'percentage', 'commissions.read', 'كيف تُحتسب عمولة المسوقين']]],
@@ -394,7 +395,7 @@
 
   const ROUTES = [
     [/^#\/?$/, viewOverview], [/^#\/account$/, viewAccount], [/^#\/pages$/, viewPages], [/^#\/pages\/(\d+)$/, viewPage], [/^#\/hub$/, viewHub], [/^#\/site$/, viewSite], [/^#\/site\/(\d+)$/, viewSitePage],
-    [/^#\/knowledge$/, viewKnowledge], [/^#\/media$/, viewMedia], 
+    [/^#\/media$/, viewMedia], 
     [/^#\/settings(?:\/([a-z-]+))?$/, viewSettings], [/^#\/audit$/, viewAudit], [/^#\/links$/, viewLinks], [/^#\/links\/(\d+)$/, viewLink], 
     [/^#\/affiliates$/, viewAffiliates], [/^#\/affiliates\/(\d+)$/, viewAffiliate], [/^#\/referrals$/, viewReferrals], [/^#\/affiliate-program$/, viewProgram],
     [/^#\/emails$/, viewEmails], [/^#\/emails\/new$/, viewEmailNew], [/^#\/emails\/campaigns\/(\d+)$/, viewEmailCampaign], [/^#\/emails\/([er]\d+)$/, viewEmail],
@@ -458,9 +459,9 @@
     S.frame = null;
     let hash = (location.hash || '#/').split('?')[0];
     if (S.me.mfa && S.me.mfa.enrol_required && hash !== '#/account') { location.replace('#/account'); return; }
-    const LEGACY = { '#/users': 'users', '#/tokens': 'tokens', '#/tracking': 'tracking', '#/commission-rules': 'commission-rules', '#/integrations': 'integrations' };
+    const LEGACY = { '#/knowledge': 'knowledge', '#/users': 'users', '#/tokens': 'tokens', '#/tracking': 'tracking', '#/commission-rules': 'commission-rules', '#/integrations': 'integrations' };
     const tab = hash === '#/settings' && new URLSearchParams(location.hash.split('?')[1] || '').get('tab');
-    if (LEGACY[hash] || tab) { location.replace(`#/settings/${LEGACY[hash] || tab}`); return; }
+    if (LEGACY[hash] || tab) { const q = LEGACY[hash] && location.hash.includes("?") ? "?" + location.hash.split("?")[1] : ""; location.replace(`#/settings/${LEGACY[hash] || tab}${q}`); return; }
     const prevPath = lastScreen; const same = screenOf(hash) === screenOf(prevPath || '');
     const saved = history.state && Number.isFinite(history.state.nxY) ? history.state.nxY : null;
     lastScreen = hash;
@@ -542,7 +543,7 @@
       cards.push(kpi({ title: 'صفحات الهبوط', ic: 'file-text', href: '#/pages', value: num(by.published || 0), foot: `منشورة من أصل ${num(total)}`,
         rows: [['مسودات', num(by.draft || 0)], ['مجدولة', num(by.scheduled || 0)], ['منتهية', num(by.expired || 0), by.expired ? 'warn' : ''], ['مؤرشفة', num(by.archived || 0)]] }));
     }
-    if (o.knowledge_pending) main.appendChild(h('a', { class: 'attn-bar', href: '#/knowledge' }, icon('alert-triangle'), h('span', null, h('b', null, `${num(o.knowledge_pending)} عنصر في قاعدة المعرفة بانتظار الاعتماد. `),
+    if (o.knowledge_pending) main.appendChild(h('a', { class: 'attn-bar', href: '#/settings/knowledge?status=needs_confirmation' }, icon('alert-triangle'), h('span', null, h('b', null, `${num(o.knowledge_pending)} عنصر في قاعدة المعرفة بانتظار الاعتماد. `),
       'الأرقام والشهادات والأسعار لا تظهر في أي صفحة قبل اعتمادها.'), h('span', { class: 'spacer' }), h('span', { class: 'btn sm' }, 'راجعها')));
     main.appendChild(h('div', { class: 'kpi-grid' }, cards));
     if (o.series) main.appendChild(h('div', { class: 'nx-grid2 charts' },
@@ -971,43 +972,249 @@
     }
   }
 
-  // ---------- knowledge ----------
-  async function viewKnowledge() {
-    dirtyCheck = null;
-    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
-    const meta = await cached('kmeta', '/knowledge-meta');
-    const f = { kind: qs.get('kind') || '', status: qs.get('status') || '' };
-    const list = await api('GET', '/knowledge?' + new URLSearchParams(Object.entries(f).filter(([, v]) => v)));
-    const main = shell('قاعدة المعرفة', can('knowledge.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: () => entryDialog() }, icon('plus'), 'عنصر جديد')] : null);
-    main.appendChild(h('p', { class: 'small muted' }, 'المصدر الوحيد للأسعار والشهادات والأرقام وشعارات العملاء ودراسات الحالة. أي عنصر لا يُعرض في الصفحات حتى يُعتمد.'));
-    const kind = h('select', null, h('option', { value: '' }, 'كل الأنواع'), meta.kinds.map(k => h('option', { value: k }, k)));
-    const status = h('select', null, h('option', { value: '' }, 'الحالي'), ['needs_confirmation', 'approved', 'retired'].map(s => h('option', { value: s }, T.status[s])));
-    kind.value = f.kind; status.value = f.status;
-    main.appendChild(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); location.hash = '#/knowledge?' + new URLSearchParams(Object.entries({ kind: kind.value, status: status.value }).filter(([, v]) => v)); } }, kind, status, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
-    const out = h('div'); main.appendChild(out);
-    const items = list.items || list;
-    main.appendChild(h('table', null, h('thead', null, h('tr', null, ['المفتاح', 'النوع', 'العنوان', 'الحالة', ''].map(t => h('th', null, t)))),
-      h('tbody', null, items.map(e => h('tr', null, h('td', { class: 'mono' }, e.key), h('td', null, e.kind), h('td', null, e.title, e.source ? h('div', { class: 'small muted' }, `المصدر: ${e.source}`) : null),
-        h('td', null, badge(e.status), e.approved_by ? h('div', { class: 'small muted' }, e.approved_by) : null),
-        h('td', null, can('knowledge.write') ? h('button', { class: 'btn sm', type: 'button', onclick: () => entryDialog(e) }, 'تعديل') : null, ' ',
-          can('knowledge.approve') && e.status !== 'approved' ? h('button', { class: 'btn sm', type: 'button', onclick: async () => { if (await act(() => api('POST', `/knowledge/${encodeURIComponent(e.key)}/status`, { status: 'approved' }), 'اعتُمد', out)) viewKnowledge(); } }, 'اعتماد') : null, ' ',
-          can('knowledge.approve') && e.status !== 'retired' ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm('إيقاف استخدام هذا العنصر؟ سيختفي من الصفحات.') && await act(() => api('POST', `/knowledge/${encodeURIComponent(e.key)}/status`, { status: 'retired' }), 'أُوقف', out)) viewKnowledge(); } }, 'إيقاف') : null))))));
+  // ---------- marketing knowledge base (Settings → مراجع Claude, owner 6.60) ----------
+  // Facts about NX that Claude may state on pages. Grouped by kind, edited in plain Arabic fields (no JSON),
+  // each entry approved / needs confirmation / excluded, with a revision history per entry.
+  const KST = { approved: 'معتمدة', needs_confirmation: 'بانتظار التأكيد', retired: 'مستبعدة' };
+  const KST_HINT = { approved: 'يستخدمها Claude كحقيقة في الصفحات', needs_confirmation: 'لا تظهر كحقيقة حتى تعتمدها', retired: 'لا تُستخدم أبداً، وتبقى في السجل' };
+  const KKIND = { company_profile: 'نبذة الشركة', brand_guidelines: 'صوت العلامة', contact: 'التواصل', service: 'خدمة', product: 'منتج أو حل', feature: 'ميزة',
+    pricing: 'سعر', offer: 'عرض', industry: 'قطاع', persona: 'شريحة عملاء', integration: 'تكامل', certification: 'شهادة', case_study: 'من أعمالنا',
+    customer_logo: 'شعار عميل', testimonial: 'رأي عميل', statistic: 'رقم', claim: 'تعهد أو حقيقة', faq: 'أسئلة شائعة', media_asset: 'وسائط' };
+  const KSECTIONS = [
+    ['company', 'الشركة والهوية والتواصل', 'من نحن، صوت العلامة، وقنوات التواصل الرسمية.', ['company_profile', 'brand_guidelines', 'contact']],
+    ['services', 'الخدمات والحلول', 'ما تقدمه NX: الخدمات الخمس، الحلول الجاهزة ومزاياها.', ['service', 'product', 'feature']],
+    ['offers', 'الأسعار والعروض', 'أي سعر أو عرض يظهر في صفحة يجب أن يكون هنا ومعتمداً.', ['pricing', 'offer']],
+    ['industries', 'القطاعات والجمهور', 'القطاعات التي نخدمها وشرائح العملاء.', ['industry', 'persona']],
+    ['integrations', 'التكاملات والشهادات', 'الجهات والأنظمة التي نربط بها، وأي شهادة رسمية.', ['integration', 'certification']],
+    ['work', 'أعمالنا وآراء العملاء', 'دراسات الحالة وشعارات العملاء وآراؤهم. لا تُذكر إلا بإذن.', ['case_study', 'customer_logo', 'testimonial']],
+    ['stats', 'الأرقام والإحصاءات', 'كل رقم يظهر في صفحة يجب أن يكون معتمداً هنا مع تاريخه.', ['statistic']],
+    ['claims', 'التعهدات والحقائق', 'ما نعد به العميل، وحقائق تنظيمية نستند إليها.', ['claim']],
+    ['faq', 'الأسئلة الشائعة', 'إجابات معتمدة لأسئلة العملاء المتكررة.', ['faq']],
+    ['media', 'الوسائط المعتمدة', 'صور وفيديوهات مسموح استخدامها.', ['media_asset']],
+  ];
+  // Arabic labels for the detail fields Claude and the team use. Unknown fields still show, by their own name.
+  const KLBL = { quote: 'نص الرأي', author: 'صاحب الرأي', role: 'المنصب', company: 'الجهة', permission: 'إذن النشر', value: 'الرقم', label: 'ماذا يقيس (عربي)', label_en: 'ماذا يقيس (إنجليزي)',
+    as_of: 'حتى تاريخ / طريقة القياس', name: 'الاسم', logo: 'الشعار (رابط صورة)', client: 'العميل', title: 'العنوان', summary: 'الملخص (عربي)', summary_en: 'الملخص (إنجليزي)', link: 'رابط الصفحة',
+    sector: 'القطاع', issuer: 'الجهة المانحة', text: 'وصف قصير (عربي)', text_en: 'وصف قصير (إنجليزي)', plan: 'الباقة', price: 'السعر', currency: 'العملة', period: 'المدة', features: 'ما تشمله (سطر لكل بند)',
+    note: 'ملاحظة', url: 'رابط الصفحة', service: 'اسم الخدمة', hq: 'المقر', tagline: 'الشعار النصي', website: 'الموقع', services: 'الخدمات (سطر لكل خدمة)', positioning: 'الفكرة المحورية',
+    email: 'البريد', phone: 'الهاتف', whatsapp: 'واتساب', city: 'المدينة', country: 'الدولة', hours_ar: 'ساعات العمل (عربي)', hours_en: 'ساعات العمل (إنجليزي)', response_time_ar: 'مدة الرد (عربي)',
+    response_time_en: 'مدة الرد (إنجليزي)', contact_page_ar: 'صفحة التواصل (عربي)', contact_page_en: 'صفحة التواصل (إنجليزي)', audience: 'الجمهور', deliverables: 'المخرجات (سطر لكل بند)', pricing: 'التسعير',
+    typical_duration: 'المدة المعتادة', engines: 'المحركات (سطر لكل بند)', gateways: 'الجهات (سطر لكل جهة)', sectors: 'القطاعات (سطر لكل قطاع)', base_url: 'رابط القسم', deadline: 'الموعد النهائي',
+    deadline_type: 'نوع الموعد', threshold_sar: 'الحد بالريال', years: 'السنوات (سطر لكل سنة)', source_ar: 'المصدر (عربي)', window_days: 'المدة بالأيام', reply_sla: 'مدة الرد', stage_ar: 'المرحلة',
+    permission_to_name_client: 'إذن ذكر اسم العميل', legal_name_needs_confirmation: 'الاسم القانوني يحتاج تأكيداً', commerce_url: 'رابط حلول التجارة', delivery_url: 'رابط منصة التوصيل',
+    solutions_url: 'رابط الحلول', plate_market_url: 'رابط سوق اللوحات', items: 'الأسئلة' };
+  // The main detail fields shown first for each kind (the rest appear under «تفاصيل أخرى»).
+  const KFIELDS = { testimonial: ['quote', 'author', 'role', 'company', 'permission'], statistic: ['value', 'label', 'label_en', 'as_of'], customer_logo: ['name', 'logo'],
+    case_study: ['client', 'title', 'summary', 'summary_en', 'sector', 'link'], certification: ['name', 'issuer'], integration: ['name', 'text', 'text_en', 'logo'],
+    pricing: ['plan', 'price', 'currency', 'period', 'features', 'note'], offer: ['price'], service: ['service', 'url'], product: [], company_profile: ['name', 'tagline', 'positioning', 'hq', 'website', 'services'],
+    contact: ['email', 'phone', 'whatsapp', 'city', 'hours_ar', 'hours_en'], faq: ['items'] };
+  const KLONG = new Set(['quote', 'summary', 'summary_en', 'text', 'text_en', 'note']);
+  const kindSection = (k) => (KSECTIONS.find(s => s[3].includes(k)) || KSECTIONS[0]);
+  const kbPreview = (e) => String(e.body || (e.data && (e.data.summary || e.data.text || e.data.label)) || '').replace(/\s+/g, ' ').trim();
 
-    function entryDialog(e = {}) {
-      const st = { key: e.key, kind: e.kind || meta.kinds[0], lang: e.lang || undefined, title: e.title, body: e.body || undefined, source: e.source || undefined };
-      let data = clone(e.data || {});
-      const dataBox = h('div');
-      const drawData = () => { clear(dataBox); dataBox.appendChild(meta.data_schemas[st.kind] ? field(meta.data_schemas[st.kind], 'data', () => data, (v) => { data = v || {}; }) : jsonField('data', () => data, (v) => { data = v || {}; }, h('small', null, 'بيانات إضافية اختيارية (JSON).'), 'البيانات')); };
-      const S3 = { type: 'object', required: ['key', 'kind', 'title'], properties: {
-        key: { type: 'string', maxLength: 120, format: 'slug', description: 'مثال: product.nx-logistic أو testimonial.client-name' },
-        kind: { type: 'string', enum: meta.kinds }, lang: { type: 'string', enum: ['ar', 'en'], description: 'اتركه فارغاً إن كان للغتين.' },
-        title: { type: 'string', maxLength: 200 }, body: { type: 'string', maxLength: 4000 }, source: { type: 'string', maxLength: 300, description: 'من أين جاءت المعلومة (عقد، موقع رسمي، موافقة العميل…).' } } };
-      const approve = h('input', { type: 'checkbox' });
-      const form = field(S3, 'entry', () => st, (v) => { const k = st.kind; Object.keys(st).forEach(x => delete st[x]); Object.assign(st, v || {}); if (st.kind !== k) drawData(); });
-      drawData();
-      dialog(e.key ? 'تعديل عنصر' : 'عنصر معرفة جديد', [form, dataBox, can('knowledge.approve') ? h('label', { class: 'check' }, approve, h('span', null, 'اعتماده مباشرة (أتحقق من صحته)')) : h('p', { class: 'small muted' }, 'سيُحفظ بحالة "بانتظار التأكيد".')],
-        async () => { const r = await api('POST', '/knowledge', { ...st, data, approve: approve.checked }); toast('حُفظ'); viewKnowledge(); return r; });
+  async function settingsKnowledge(main) {
+    const [meta, list] = await Promise.all([api('GET', '/knowledge-meta'), api('GET', '/knowledge?status=all&limit=500')]);
+    S.cache.kmeta = meta;
+    const items = list.items || [];
+    const canW = can('knowledge.write'); const canA = can('knowledge.approve');
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const f = { status: qs.get('status') || '', q: '' };
+    const c = meta.counts || {};
+    // 1. what this is, and where things stand
+    main.appendChild(h('div', { class: 'card gd-status' },
+      h('div', { class: 'gd-status-top' }, h('div', null, h('div', { class: 'small muted' }, 'قاعدة المعرفة التسويقية'), h('div', { class: 'gd-ver' }, `${num(items.length)} معلومة عن NX`),
+        h('div', { class: 'small muted' }, 'يقرؤها Claude قبل كتابة أي صفحة، مع دليل التصميم.')),
+        h('div', { class: 'gd-counts' }, h('div', { class: 'gd-count kb-ok' }, h('b', null, num(c.approved || 0)), h('span', null, KST.approved)),
+          h('div', { class: 'gd-count kb-wait' }, h('b', null, num(c.needs_confirmation || 0)), h('span', null, KST.needs_confirmation)),
+          c.retired ? h('div', { class: 'gd-count off' }, h('b', null, num(c.retired)), h('span', null, KST.retired)) : null)),
+      h('div', { class: 'kb-explain' },
+        h('a', { class: 'kb-x', href: '#/settings/landing-guide' }, icon('clipboard-list'), h('span', null, h('b', null, 'دليل التصميم'), h('small', null, 'كيف يكتب Claude ويصمم الصفحة: القواعد والأسلوب.'))),
+        h('div', { class: 'kb-x on' }, icon('book'), h('span', null, h('b', null, 'قاعدة المعرفة (هنا)'), h('small', null, 'ماذا يقول عن NX: الخدمات والأعمال والأرقام والأسعار.')))),
+      h('p', null, 'فقط المعلومات ', h('b', null, 'المعتمدة'), ' تُستخدم كحقائق في الصفحات. أي رقم أو سعر أو رأي عميل أو اسم عميل غير معتمد هنا لا يظهر في أي صفحة. Claude يقترح معلومات جديدة، وتبقى بانتظار تأكيدك حتى تعتمدها.'),
+      h('ul', { class: 'gd-legend small' }, Object.keys(KST).map(k => h('li', null, h('span', { class: 'kb-tag ' + k }, KST[k]), ' ', KST_HINT[k])))));
+    // 2. filter bar
+    const search = h('input', { type: 'search', placeholder: 'ابحث في العناوين والنصوص…', 'aria-label': 'بحث', oninput: (e) => { f.q = e.target.value.trim().toLowerCase(); draw(); } });
+    const chips = h('div', { class: 'kb-chips', role: 'group', 'aria-label': 'تصفية حسب الحالة' });
+    const drawChips = () => {
+      clear(chips);
+      [['', 'الكل', items.length], ['needs_confirmation', KST.needs_confirmation, c.needs_confirmation || 0], ['approved', KST.approved, c.approved || 0], ['retired', KST.retired, c.retired || 0]].forEach(([v, l, n]) =>
+        chips.appendChild(h('button', { type: 'button', class: 'kb-chip' + (f.status === v ? ' on' : ''), 'aria-pressed': String(f.status === v), onclick: () => { f.status = v; drawChips(); draw(); } }, l, h('span', null, num(n)))));
+    };
+    drawChips();
+    main.appendChild(h('div', { class: 'card kb-bar' }, chips, h('div', { class: 'kb-bar-r' }, search,
+      canW ? h('button', { class: 'btn primary', type: 'button', onclick: () => kbEdit({}, meta) }, icon('plus'), 'إضافة معلومة') : null)));
+    const jump = h('nav', { class: 'kb-jump', 'aria-label': 'أقسام المعرفة' });
+    main.appendChild(jump);
+    const box = h('div'); main.appendChild(box);
+    const out = h('div'); main.prepend(out);
+    const bulk = async (keys, status, label) => {
+      if (!confirm(`${label} (${num(keys.length)})؟`)) return;
+      const r = await act(() => api('POST', '/knowledge-bulk/status', { keys, status }), null, out);
+      if (r) { toast(status === 'approved' ? `اعتُمدت ${num(r.changed)} معلومة` : 'حُفظ'); route(); }
+    };
+    const setSt = async (e, status, msg) => { if (await act(() => api('POST', `/knowledge/${encodeURIComponent(e.key)}/status`, { status }), msg, out)) route(); };
+
+    function entryRow(e) {
+      const prev = kbPreview(e);
+      const more = h('div', { class: 'kb-more' });
+      return h('article', { class: 'kb-e kb-' + e.status },
+        h('div', { class: 'kb-e-main' },
+          h('div', { class: 'kb-e-top' }, h('span', { class: 'kb-tag ' + e.status }, KST[e.status]), h('span', { class: 'kb-kind' }, KKIND[e.kind] || e.kind),
+            e.lang ? h('span', { class: 'kb-kind' }, e.lang === 'ar' ? 'عربي' : 'English') : null),
+          h('h3', { class: 'kb-e-t', dir: 'auto' }, e.title),
+          prev ? h('p', { class: 'kb-e-p', dir: 'auto' }, prev.length > 220 ? prev.slice(0, 220) + '…' : prev) : null,
+          h('div', { class: 'kb-e-meta small muted' },
+            e.source ? h('span', null, 'المصدر: ', /^https?:\/\//.test(e.source) ? h('a', { href: e.source, target: '_blank', rel: 'noopener', class: 'ltr', dir: 'ltr' }, e.source.replace(/^https?:\/\//, '').slice(0, 60)) : h('bdi', null, e.source)) : h('span', { class: 'kb-warn' }, 'بلا مصدر'),
+            e.status === 'approved' && e.approved_by ? h('span', null, 'اعتمدها ', h('bdi', null, e.approved_by), ' · ', h('bdi', null, fmtDate(e.approved_at))) : h('span', null, 'آخر تعديل ', h('bdi', null, fmtDate(e.updated_at)))),
+          more),
+        h('div', { class: 'kb-e-act' },
+          canA && e.status !== 'approved' ? h('button', { class: 'btn sm primary', type: 'button', onclick: () => setSt(e, 'approved', 'اعتُمدت') }, icon('check'), 'اعتماد') : null,
+          canW ? h('button', { class: 'btn sm', type: 'button', onclick: () => kbEdit(e, meta) }, icon('pencil'), 'تعديل') : h('button', { class: 'btn sm', type: 'button', onclick: () => kbEdit(e, meta, true) }, icon('eye'), 'عرض'),
+          h('button', { class: 'btn sm', type: 'button', onclick: () => kbHistory(e) }, icon('history'), 'السجل'),
+          canA && e.status === 'approved' ? h('button', { class: 'btn sm', type: 'button', title: 'تعود بانتظار التأكيد ولا تُستخدم حتى تعتمدها مجدداً', onclick: () => setSt(e, 'needs_confirmation', 'أُعيدت للمراجعة') }, icon('refresh'), 'إعادة للمراجعة') : null,
+          canA && e.status !== 'retired' ? h('button', { class: 'btn sm danger', type: 'button', onclick: () => { if (confirm(`استبعاد «${e.title}»؟ لن يستخدمها Claude ولن تظهر في الصفحات، وتبقى في السجل.`)) setSt(e, 'retired', 'استُبعدت'); } }, icon('eye-off'), 'استبعاد') : null));
     }
+    function draw() {
+      clear(box); clear(jump);
+      const match = (e) => (!f.status || e.status === f.status) && (!f.q || [e.key, e.title, e.body, JSON.stringify(e.data || {})].join(' ').toLowerCase().includes(f.q));
+      let shown = 0;
+      KSECTIONS.forEach(([id, title, desc, kinds], si) => {
+        const all = items.filter(e => kinds.includes(e.kind));
+        const list = all.filter(match);
+        if (!list.length) return;
+        shown += list.length;
+        const pending = all.filter(e => e.status === 'needs_confirmation');
+        const ok = all.filter(e => e.status === 'approved').length;
+        jump.appendChild(h('a', { href: '#kb-' + id, class: 'kb-jl', onclick: (ev) => { ev.preventDefault(); document.getElementById('kb-' + id).scrollIntoView({ behavior: 'smooth' }); } }, title, pending.length ? h('span', { class: 'kb-dot' }, num(pending.length)) : null));
+        box.appendChild(h('section', { class: 'card gd-sec kb-sec', id: 'kb-' + id },
+          h('div', { class: 'gd-sec-head' }, h('span', { class: 'gd-num' }, num(si + 1)), h('div', { class: 'kb-sec-t' }, h('h2', null, title), h('p', { class: 'small muted' }, desc)),
+            h('div', { class: 'kb-sec-c small' }, h('span', { class: 'kb-tag approved' }, `${num(ok)} ${KST.approved}`), pending.length ? h('span', { class: 'kb-tag needs_confirmation' }, `${num(pending.length)} بالانتظار`) : null)),
+          canA && pending.length ? h('div', { class: 'kb-sec-bulk' }, h('span', { class: 'small' }, `في هذا القسم ${num(pending.length)} معلومة بانتظار تأكيدك. راجعها، ثم اعتمدها دفعة واحدة إن كانت صحيحة.`),
+            h('button', { class: 'btn sm primary', type: 'button', onclick: () => bulk(pending.map(e => e.key), 'approved', `اعتماد كل ما ينتظر في «${title}»`) }, icon('checks'), `اعتماد الكل (${num(pending.length)})`)) : null,
+          h('div', { class: 'kb-list' }, list.map(entryRow)),
+          canW ? h('button', { class: 'btn sm gd-add', type: 'button', onclick: () => kbEdit({ kind: kinds[0] }, meta) }, icon('plus'), `إضافة إلى «${title}»`) : null));
+      });
+      if (!shown) box.appendChild(h('div', { class: 'card muted' }, items.length ? 'لا نتائج بهذه التصفية.' : 'قاعدة المعرفة فارغة. أضف أول معلومة، أو اطلب من Claude اقتراح معلومات من موقع nx.sa.'));
+    }
+    draw();
+  }
+
+  // One editor for every kind: plain fields, lists as one item per line, FAQ as question/answer pairs.
+  function kbEdit(e, meta, readOnly) {
+    const isNew = !e.key;
+    const st = { key: e.key || '', kind: e.kind || 'service', lang: e.lang || '', title: e.title || '', body: e.body || '', source: e.source || '' };
+    const orig = clone(e.data || {});
+    const data = clone(orig);
+    const ro = !!readOnly;
+    const dataBox = h('div', { class: 'kb-data' });
+    const schema = () => (meta.data_schemas || {})[st.kind] || null;
+    const req = () => new Set((schema() && schema().required) || []);
+    const lblOf = (k) => KLBL[k] || k.replace(/_/g, ' ');
+    const setVal = (k, v) => { if (v === '' || v == null || (Array.isArray(v) && !v.length)) { if (orig[k] === null) data[k] = null; else delete data[k]; } else data[k] = v; };
+    function input(k) {
+      const v = data[k];
+      if (k === 'items' && (Array.isArray(v) || st.kind === 'faq') && (!v || v.every(x => x && typeof x === 'object' && ('q' in x || 'a' in x)))) return qaEditor(k);
+      if (typeof v === 'boolean') { const cb = h('input', { type: 'checkbox', checked: v, disabled: ro, onchange: (ev) => { data[k] = ev.target.checked; } }); return h('label', { class: 'check' }, cb, h('span', null, lblOf(k))); }
+      if (v && typeof v === 'object' && !Array.isArray(v)) return fld(lblOf(k), h('pre', { class: 'gd-md ltr', dir: 'ltr' }, JSON.stringify(v, null, 2)), 'محفوظة كما هي (تُعدّل عبر Claude).');
+      if (Array.isArray(v) && v.some(x => x && typeof x === 'object')) return fld(lblOf(k), h('pre', { class: 'gd-md ltr', dir: 'ltr' }, JSON.stringify(v, null, 2)), 'محفوظة كما هي (تُعدّل عبر Claude).');
+      const isList = Array.isArray(v) || /\(سطر لكل/.test(KLBL[k] || '');
+      const isNum = typeof v === 'number';
+      const long = KLONG.has(k) || (typeof v === 'string' && v.length > 90);
+      const ltr = /(_en$|^url$|link|logo|email|phone|whatsapp|website|_url$|^contact_page)/.test(k);
+      const p = schema() && schema().properties && schema().properties[k];
+      const attrs = { disabled: ro, dir: ltr ? 'ltr' : 'auto', maxlength: p && p.maxLength ? p.maxLength : undefined, class: ltr ? 'ltr' : undefined };
+      let el;
+      if (isList) el = h('textarea', { ...attrs, rows: Math.min(8, Math.max(3, (v || []).length + 1)), value: (v || []).join('\n'), oninput: (ev) => setVal(k, ev.target.value.split('\n').map(x => x.trim()).filter(Boolean)) });
+      else if (long) el = h('textarea', { ...attrs, rows: 3, value: v == null ? '' : String(v), oninput: (ev) => setVal(k, ev.target.value) });
+      else el = h('input', { ...attrs, type: isNum ? 'number' : 'text', value: v == null ? '' : String(v), oninput: (ev) => setVal(k, isNum && ev.target.value !== '' ? Number(ev.target.value) : ev.target.value) });
+      const row = fld(lblOf(k), el, KLBL[k] ? null : h('span', { class: 'mono ltr' }, k), req().has(k));
+      if (!ro && !KFIELDS[st.kind]?.includes(k) && !req().has(k)) row.appendChild(h('button', { class: 'btn sm gd-ib danger kb-rm', type: 'button', title: 'حذف هذا الحقل', 'aria-label': 'حذف هذا الحقل', onclick: () => { delete data[k]; drawData(); } }, icon('trash')));
+      return row;
+    }
+    function qaEditor(k) {
+      if (!Array.isArray(data[k])) data[k] = [];
+      const arr = data[k];
+      const wrap = h('div', { class: 'kb-qa' }, h('b', { class: 'small' }, 'الأسئلة والإجابات'));
+      arr.forEach((it, i) => wrap.appendChild(h('div', { class: 'kb-qa-i' },
+        h('input', { type: 'text', disabled: ro, value: it.q || '', placeholder: 'السؤال', 'aria-label': 'السؤال', dir: 'auto', oninput: (ev) => { it.q = ev.target.value; } }),
+        h('textarea', { rows: 2, disabled: ro, value: it.a || '', placeholder: 'الإجابة', 'aria-label': 'الإجابة', dir: 'auto', oninput: (ev) => { it.a = ev.target.value; } }),
+        ro ? null : h('button', { class: 'btn sm gd-ib danger', type: 'button', title: 'حذف السؤال', 'aria-label': 'حذف السؤال', onclick: () => { arr.splice(i, 1); drawData(); } }, icon('trash')))));
+      if (!ro) wrap.appendChild(h('button', { class: 'btn sm gd-add', type: 'button', onclick: () => { arr.push({ q: '', a: '' }); drawData(); } }, icon('plus'), 'إضافة سؤال'));
+      return wrap;
+    }
+    function drawData() {
+      clear(dataBox);
+      const main = [...new Set([...(KFIELDS[st.kind] || []), ...req()])];
+      main.forEach(k => { if (!(k in data)) data[k] = k === 'items' ? [] : (KLBL[k] && /\(سطر لكل/.test(KLBL[k]) ? [] : ''); });
+      if (main.length) dataBox.appendChild(h('div', { class: 'kb-fields' }, h('h3', { class: 'kb-h' }, 'تفاصيل ' + (KKIND[st.kind] || '')), main.map(input)));
+      const rest = Object.keys(data).filter(k => !main.includes(k));
+      const restBox = h('div', { class: 'kb-fields' }, h('h3', { class: 'kb-h' }, 'تفاصيل أخرى'), rest.map(input));
+      if (!ro) {
+        const nk = h('input', { type: 'text', class: 'ltr', dir: 'ltr', placeholder: 'field_name', pattern: '[a-z][a-z0-9_]*', 'aria-label': 'اسم الحقل بالإنجليزية' });
+        restBox.appendChild(h('div', { class: 'row kb-addf' }, nk, h('button', { class: 'btn sm', type: 'button', onclick: () => { const k = nk.value.trim(); if (!/^[a-z][a-z0-9_]{0,40}$/.test(k)) { toast('اسم الحقل بالإنجليزية الصغيرة، مثل: launch_date', true); return; } if (!(k in data)) data[k] = ''; drawData(); } }, icon('plus'), 'إضافة حقل')));
+      }
+      if (rest.length || !ro) dataBox.appendChild(restBox);
+    }
+    // core fields
+    const kindSel = h('select', { disabled: ro, onchange: (ev) => { st.kind = ev.target.value; drawData(); } }, KSECTIONS.map(([, t, , kinds]) => h('optgroup', { label: t }, kinds.map(k => h('option', { value: k }, KKIND[k])))));
+    kindSel.value = st.kind;
+    const langSel = h('select', { disabled: ro, onchange: (ev) => { st.lang = ev.target.value; } }, h('option', { value: '' }, 'اللغتين (أو بلا لغة)'), h('option', { value: 'ar' }, 'عربي فقط'), h('option', { value: 'en' }, 'English فقط'));
+    langSel.value = st.lang;
+    const keyIn = h('input', { type: 'text', class: 'ltr', dir: 'ltr', required: true, maxlength: 120, pattern: '[a-z0-9]+([._\\-][a-z0-9]+)*', placeholder: 'service.nx-connect', value: st.key, oninput: (ev) => { st.key = ev.target.value.trim(); } });
+    const fit = (ta) => { if (!ta.isConnected) return; ta.style.height = 'auto'; ta.style.height = `${Math.min(ta.scrollHeight + 2, 420)}px`; };
+    const bodyTa = h('textarea', { rows: 5, disabled: ro, maxlength: 4000, dir: 'auto', value: st.body, class: 'kb-body', oninput: (ev) => { st.body = ev.target.value; fit(ev.target); } });
+    const approve = h('input', { type: 'checkbox', checked: isNew ? false : e.status === 'approved' });
+    const note = h('input', { type: 'text', maxlength: 300, placeholder: 'ما الذي غيّرته؟ (اختياري، يظهر في السجل)' });
+    drawData();
+    const body = [
+      ro ? null : h('p', { class: 'small muted' }, 'اكتب كما تتكلم. ما تكتبه هنا يقرؤه Claude حرفياً قبل كتابة أي صفحة.'),
+      h('div', { class: 'kb-grid' }, fld('نوع المعلومة', kindSel, null, true), fld('اللغة', langSel)),
+      fld('العنوان', h('input', { type: 'text', required: true, disabled: ro, maxlength: 200, dir: 'auto', value: st.title, oninput: (ev) => { st.title = ev.target.value; } }), 'جملة تلخص المعلومة، مثل: ملكية الكود للعميل بالكامل.', true),
+      fld('النص الكامل', bodyTa, 'التفاصيل كما يجب أن يفهمها Claude. لا تكتب أرقاماً أو وعوداً غير مؤكدة.'),
+      dataBox,
+      fld('المصدر', h('input', { type: 'text', disabled: ro, maxlength: 300, dir: 'auto', value: st.source, oninput: (ev) => { st.source = ev.target.value; } }), 'من أين جاءت؟ رابط صفحة، عقد، موافقة عميل…'),
+      isNew ? fld('المعرّف', keyIn, 'بالإنجليزية الصغيرة، لا يتغير بعد الحفظ. يستخدمه Claude للإشارة إلى المعلومة.', true) : h('p', { class: 'small muted' }, 'المعرّف: ', h('span', { class: 'mono ltr', dir: 'ltr' }, st.key)),
+      ro ? null : (can('knowledge.approve') ? h('label', { class: 'check kb-approve' }, approve, h('span', null, h('b', null, 'معتمدة كحقيقة'), h('small', { class: 'muted' }, ' تحققت من صحتها، ويستخدمها Claude في الصفحات فوراً. إن ألغيت التحديد تُحفظ بانتظار التأكيد.')))
+        : h('p', { class: 'small muted' }, 'ستُحفظ بانتظار التأكيد حتى يعتمدها من يملك الصلاحية.')),
+      ro ? null : fld('ملاحظة التعديل', note),
+    ];
+    requestAnimationFrame(() => fit(bodyTa));
+    if (isNew && !st.key) { const pre = { company_profile: 'company', brand_guidelines: 'brand', case_study: 'case', statistic: 'stat', customer_logo: 'logo' }; keyIn.value = st.key = (pre[st.kind] || st.kind.replace(/_/g, '-')) + '.'; kindSel.addEventListener('change', () => { if (/^[a-z-]+\.$/.test(keyIn.value)) keyIn.value = st.key = (pre[st.kind] || st.kind.replace(/_/g, '-')) + '.'; }); }
+    if (ro) return dialog(e.title, body, async () => true, 'إغلاق');
+    const dlg = dialog(isNew ? 'معلومة جديدة' : 'تعديل معلومة', body, async () => {
+      const clean = {};
+      Object.entries(data).forEach(([k, v]) => {
+        if (k === 'items' && Array.isArray(v)) { const q = v.filter(x => !(x && typeof x === 'object' && 'q' in x && !String(x.q || '').trim() && !String(x.a || '').trim())); if (q.length || orig[k]) clean[k] = q; return; }
+        if (v === '' || (Array.isArray(v) && !v.length && !Array.isArray(orig[k]))) return;
+        clean[k] = v;
+      });
+      const r = await api('POST', '/knowledge', { key: st.key, kind: st.kind, lang: st.lang || undefined, title: st.title, body: st.body || undefined, source: st.source || undefined, data: clean, approve: approve.checked, note: note.value || undefined });
+      toast(r.status === 'approved' ? 'حُفظت ومعتمدة' : 'حُفظت بانتظار التأكيد'); route(); return r;
+    }, 'حفظ');
+    dlg.classList.add('kb-dlg');
+    return dlg;
+  }
+
+  const KACT = { import: 'نقطة البداية', create: 'أُضيفت', update: 'عُدّلت', approved: 'اعتُمدت', needs_confirmation: 'أُعيدت للمراجعة', retired: 'استُبعدت', restore: 'استُرجعت' };
+  async function kbHistory(e) {
+    const x = await act(() => api('GET', `/knowledge/${encodeURIComponent(e.key)}/history`)); if (!x) return;
+    const canRestore = can('knowledge.write');
+    const view = (s) => h('div', { class: 'kb-snap' }, h('div', null, h('span', { class: 'kb-tag ' + s.status }, KST[s.status]), ' ', h('span', { class: 'kb-kind' }, KKIND[s.kind] || s.kind)),
+      h('b', { dir: 'auto' }, s.title), s.body ? h('p', { class: 'small', dir: 'auto' }, s.body) : null,
+      Object.keys(s.data || {}).length ? h('ul', { class: 'small kb-snap-d' }, Object.entries(s.data).map(([k, v]) => h('li', null, h('b', null, KLBL[k] || k, ': '), h('span', { dir: 'auto' }, Array.isArray(v) ? v.map(i => (i && typeof i === 'object' ? (i.q ? `${i.q} ← ${i.a || ''}` : JSON.stringify(i)) : i)).join('، ') : (v && typeof v === 'object' ? JSON.stringify(v) : String(v)))))) : null,
+      s.source ? h('div', { class: 'small muted' }, 'المصدر: ', h('bdi', null, s.source)) : null);
+    dialog(`سجل التغييرات: ${e.title}`, [
+      h('p', { class: 'small muted' }, 'كل تعديل أو اعتماد أو استبعاد يُحفظ هنا ولا يُحذف. الاسترجاع يحفظ نسخة جديدة ولا يمسح ما قبلها.'),
+      h('ol', { class: 'kb-hist' }, x.revisions.map((r, i) => h('li', null,
+        h('div', { class: 'kb-hist-h' }, h('span', { class: 'gd-num' }, num(r.rev)), h('b', null, KACT[r.action] || r.action), h('span', { class: 'small muted' }, h('bdi', null, r.created_by), ' · ', h('bdi', null, fmtDate(r.created_at))),
+          i === 0 ? h('span', { class: 'kb-tag approved' }, 'الحالية') : null),
+        r.note ? h('div', { class: 'small muted' }, r.note) : null,
+        h('details', null, h('summary', { class: 'small' }, 'عرض المحتوى'), view(r.snapshot),
+          canRestore && i > 0 ? h('button', { class: 'btn sm', type: 'button', onclick: async () => {
+            if (!confirm(`استرجاع النسخة ${r.rev}؟ تُحفظ كنسخة جديدة${r.snapshot.status === 'approved' && can('knowledge.approve') ? '' : '، بانتظار التأكيد'}.`)) return;
+            if (await act(() => api('POST', `/knowledge/${encodeURIComponent(e.key)}/revisions/${r.rev}/restore`, {}), `استُرجعت النسخة ${r.rev}`)) { document.querySelectorAll('dialog').forEach(d => d.close()); route(); }
+          } }, icon('refresh'), 'استرجاع هذه النسخة') : null)))),
+    ], async () => true, 'إغلاق');
   }
 
   // ---------- media ----------
@@ -1396,7 +1603,7 @@
     if (!key || sec[0] !== key) { location.replace(`#/settings/${sec[0]}`); return; }
     S.frame = sec[0];
     const inline = (fn) => async () => { const m = shell(sec[1]); await fn(m); };
-    const fns = { general: inline(settingsGeneral), claude: inline(settingsClaude), payments: inline(settingsPayments), leads: inline(settingsLeads), notifications: inline(settingsNotifications), email: inline(settingsEmail), storage: inline(settingsStorage), security: inline(settingsSecurity), 'landing-guide': inline(settingsGuide),
+    const fns = { general: inline(settingsGeneral), claude: inline(settingsClaude), payments: inline(settingsPayments), leads: inline(settingsLeads), notifications: inline(settingsNotifications), email: inline(settingsEmail), storage: inline(settingsStorage), security: inline(settingsSecurity), 'landing-guide': inline(settingsGuide), knowledge: inline(settingsKnowledge),
       tokens: viewTokens, users: viewUsers, tracking: viewTracking, 'commission-rules': viewRules, integrations: viewIntegrations };
     await fns[sec[0]]();
   }

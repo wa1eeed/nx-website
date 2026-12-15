@@ -12,6 +12,18 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Marketing knowledge base moved into Settings (owner 6.60).** `/admin` → الإعدادات → مراجع Claude →
+  قاعدة المعرفة, next to the landing design guide and in the same style. A header explains guide = how
+  Claude writes, knowledge = what it may say about NX, and that only approved entries are facts.
+  Entries are grouped in sections by kind (company, services, prices and offers, industries,
+  integrations, work and testimonials, statistics, claims, FAQ, media) with status chips, search and
+  jump links; each entry shows status, source and approver with approve, edit, history, send back and
+  exclude. Plain Arabic editor without JSON (main fields per kind, FAQ as question/answer pairs, lists
+  one item per line, other details with Arabic labels). Bulk approve per section
+  (`POST /api/hub/knowledge-bulk/status`, all or nothing). Every change is an append-only revision
+  with history and restore (`GET /knowledge/:key/history`, `POST /knowledge/:key/revisions/:rev/restore`,
+  migration `025_knowledge_revisions.sql`). `GET /knowledge?status=all` lists excluded entries too.
+  The old `#/knowledge` route redirects. MCP tools unchanged. Docs: `docs/admin/KNOWLEDGE_BASE.md`.
 - **Analytics 360 (owner 6.58).** `/admin#/analytics` rebuilt as a full view of nx.sa traffic: period
   presets and custom dates with comparison to the previous period; filters for channel, page type,
   device and language; every page, source, medium, campaign, content, device and country is a

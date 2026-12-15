@@ -7,7 +7,7 @@ read and change it easily from the control panel, in Arabic, without JSON.
 
 | | |
 |---|---|
-| Panel | `/admin` → الإعدادات → الذكاء الاصطناعي → **دليل تصميم صفحات الهبوط** (`#/settings/landing-guide`) |
+| Panel | `/admin` → الإعدادات → مراجع Claude → **دليل تصميم صفحات الهبوط** (`#/settings/landing-guide`), next to the [knowledge base](KNOWLEDGE_BASE.md) |
 | Code | `backend/src/modules/guide/service.js`, built-in first version in `guide/default.js` |
 | Tables | `landing_guide_versions`, `landing_guide_reads` (migration `023_landing_guide.sql`); setting `landing_guide` |
 | MCP | tool `get_landing_design_guide`, also inside `get_landing_standards`; resource `nx://guide/landing-design` |

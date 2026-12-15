@@ -91,7 +91,7 @@ previews, caching on public pages). Session cookies are `HttpOnly`, `Secure`,
   pass the quality gate without it).
 - Review the affiliate program texts and terms in `/admin/#/affiliate-program`
   (commission and payout text stay empty until you fill them).
-- Approve knowledge entries (prices, testimonials, statistics) in `/admin/#/knowledge`.
+- Approve knowledge entries (prices, testimonials, statistics) in `/admin` → الإعدادات → قاعدة المعرفة (`/admin/#/settings/knowledge`).
 
 ## Rollback
 
