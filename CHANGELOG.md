@@ -11,6 +11,24 @@ are named here.
 
 ## [Unreleased]
 
+### Added
+- **Visual identity and request form standard in the landing design guide (owner 6.61).** Two new
+  guide sections (Arabic rules) plus two structured blocks edited in the same page:
+  - *Identity values*: 31 exact tokens (brand blues, interaction colour, gradient, text, borders,
+    backgrounds, state colours, H1/H2 sizes, line heights, radii) with colour pickers and a live
+    preview. They generate `GET /landing/_a/identity.css`, loaded after `page.css` on every landing
+    page, the `/landing` hub and `/affiliate`, so the guide drives the design system. Yellow tones
+    are refused, the H1 has a 4.4rem ceiling, and the default H1 is now 3.6rem (was 4.4rem).
+    `page.css` now reads its colours and type scale from these variables; `--gold` maps to brand blue.
+  - *Form standard*: base fields name, phone, email first (email required by default), at least one
+    custom field, at most 8 fields, required submit label / success message / interest, privacy
+    note. MCP `create_form`, `update_form` and `attach_form_to_landing_page` refuse non-conforming
+    forms (`form_standard`); the quality gate blocks publishing; `/admin` forms show what is missing
+    (`landing_standard`).
+  - *One success confirmation*: animated check, title (`success_title`), success message, request
+    number and the chime (switchable in the guide), inside the same form card, as on the first
+    landing page. `get_landing_design_guide` also returns `identity` and `form_standard`.
+
 ### Fixed
 - **Request details page error "Cannot read properties of undefined (reading 'utm')".** Analytics 360
   (6.58) added a second `visitCard` function to `admin.js`; inside the panel's single closure the later

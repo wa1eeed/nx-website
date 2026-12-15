@@ -37,6 +37,12 @@ const send = (res, { status = 200, html, headers = {} }) => {
   res.status(status).send(MU.rewrite(html));
 };
 
+// Identity tokens generated from the landing design guide (owner 6.61). Versioned URL (stamp), so it can be cached.
+router.get('/_a/identity.css', asyncH(async (req, res) => {
+  const text = await require('../guide/service').identityCss();
+  res.set({ 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': req.query.v ? 'public, max-age=86400' : 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' });
+  res.send(text);
+}));
 router.get('/_a/:file', (req, res) => {
   const f = { 'landing.css': 'text/css; charset=utf-8', 'page.css': 'text/css; charset=utf-8', 'landing.js': 'text/javascript; charset=utf-8' }[req.params.file];
   if (!f) return res.status(404).end();

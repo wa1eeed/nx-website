@@ -188,6 +188,12 @@ MCP identity never has ([KNOWLEDGE_BASE.md](KNOWLEDGE_BASE.md)).
   with `textContent`, never as HTML.
 - Enforcement gate: MCP `create_landing_page` is refused (428 `design_guide_not_read`) until the
   calling identity read the current version within `read_valid_hours`.
+- Identity values (owner 6.61) are validated server side before they reach CSS: colours only as
+  `#RRGGBB`, numbers only inside fixed ranges, so `/landing/_a/identity.css` can never carry
+  injected CSS. The file is served as `text/css` with `nosniff`. The admin preview sets the values
+  through the CSSOM, which the strict panel CSP allows (no inline style attributes).
+- Form standard: MCP form tools are checked in the service (`forms.assertLandingStandard`), not in
+  prompts, and publishing is blocked by the quality gate.
 
 ## 10. Money safety
 

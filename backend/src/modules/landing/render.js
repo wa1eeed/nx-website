@@ -8,7 +8,10 @@ const { ctaHref } = require('./components/shared');
 const siteShell = require('../../core/site-shell');
 const M = require('./components/motion');
 
-const ASSET_V = '17';
+const ASSET_V = '18';
+// The campaign design system plus the identity tokens generated from the landing design guide (owner 6.61).
+// The stamp changes whenever the guide is saved, and saving also clears the page cache, so pages pick it up.
+const pageCss = () => `\n<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}">\n<link rel="stylesheet" href="/landing/_a/identity.css?v=${ASSET_V}.${require('../guide/service').cssStamp()}">`;
 // Landing pages have their own type system (owner 6.18): Arabic display Alexandria + IBM Plex Sans Arabic,
 // Latin Sora + Inter, mono JetBrains Mono. The site stylesheet (nx.css) is not loaded on campaign pages.
 const LPX_FONTS = '<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">';
@@ -188,7 +191,7 @@ ${headTags({ ctx, title, description, canonical: ctx.preview ? null : canonical,
     robots: indexable ? 'index, follow, max-image-preview:large' : 'noindex, nofollow',
     og: { title: social.og_title || title, description: social.og_description || description, image: social.image || (doc.card && doc.card.cover), imageAlt: social.image_alt, card: social.x_card },
     alternates, ld: ctx.preview ? [] : [pageJsonLd(page, doc, ctx, canonical)],
-    chromeHead: LPX_FONTS, extraCss: `\n<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}">` })}
+    chromeHead: LPX_FONTS, extraCss: pageCss() })}
 </head>
 <body class="${themeClasses(design)} lpx${darkTop(doc) ? ' lpx-darktop' : ''}" data-lp-page="${page.id}" data-lp-lang="${L}"${pixelAttr(ctx)}>
 <div class="lpx-progress" aria-hidden="true"><span></span></div>
@@ -265,7 +268,7 @@ ${headTags({ ctx, title: hub.seo_title || hub.title, description: hub.seo_descri
     robots: q ? 'noindex, follow' : 'index, follow, max-image-preview:large',
     og: { title: hub.seo_title || hub.title, description: hub.seo_description || hub.intro, image: hub.og_image || `${ctx.siteUrl}/assets/images/og-cover.png` },
     alternates: filtered ? [] : [{ lang, href: `${ctx.siteUrl}${base}` }, { lang: other, href: `${ctx.siteUrl}${hubPath(other)}` }, { lang: 'x-default', href: `${ctx.siteUrl}/landing/` }],
-    ld: [ld], chromeHead: [site.head, LPX_FONTS].filter(Boolean).join('\n'), extraCss: `\n<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}">` })}
+    ld: [ld], chromeHead: [site.head, LPX_FONTS].filter(Boolean).join('\n'), extraCss: pageCss() })}
 </head>
 <body class="${themeClasses({})} lpx lpx-darktop lpx-hub lpx-sitechrome" data-lp-lang="${lang}">
 <a class="lp-skip" href="#main">${t.skip}</a>
@@ -318,4 +321,4 @@ ${urls.map(u => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.last
 </urlset>`;
 }
 
-module.exports = { LPX_FONTS, themeClasses, darkTop, partnerBand, organization, renderPage, renderHub, renderSitemap, pageJsonLd, pagePath, hubPath, I18N, ASSET_V, headTags, siteHeader };
+module.exports = { pageCss, LPX_FONTS, themeClasses, darkTop, partnerBand, organization, renderPage, renderHub, renderSitemap, pageJsonLd, pagePath, hubPath, I18N, ASSET_V, headTags, siteHeader };

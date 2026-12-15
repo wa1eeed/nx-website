@@ -37,12 +37,12 @@ async function affiliate(email, code) {
   await pool.query(`INSERT INTO affiliate_codes(profile_id, code) VALUES ($1,$2)`, [p.id, code]);
   return Number(p.id);
 }
-let pageId;
+let pageId; let phoneSeq = 1000100;
 // visitor clicks an affiliate link, submits the form, sales converts the lead → { customer, opportunity, referral }
 async function referredDeal(code, email) {
   const v = client();
   await v.get(`/landing/finance-page/?ref=${code}`);
-  const sub = await v.post('/landing/_form/demo', { name: 'عميل تجريبي', email, _page: String(pageId) }, { accept: 'application/json' });
+  const sub = await v.post('/landing/_form/demo', { name: 'عميل تجريبي', phone: `055${++phoneSeq}`, email, _page: String(pageId) }, { accept: 'application/json' });
   assert.equal(sub.status, 200, sub.text);
   const lead = (await pool.query(`SELECT id, ref_code FROM hub_leads WHERE email=$1`, [email])).rows[0];
   const cv = await owner('POST', `/leads/${lead.ref_code}/convert`, { title: 'صفقة' });
@@ -74,14 +74,14 @@ test.before(async () => {
   await pool.query(`UPDATE users SET status='active' WHERE email IN ('owner@nx.test','fin@nx.test','view@nx.test','mkt@nx.test')`);
   await login('owner', 'owner@nx.test', 'owner-pass-123'); await login('fin', 'fin@nx.test', 'fin-pass-1234');
   await login('view', 'view@nx.test', 'view-pass-1234'); await login('mkt', 'mkt@nx.test', 'mkt-pass-1234');
-  await owner('POST', '/forms', { key: 'demo', name: 'Demo', lang: 'ar', fields: [{ key: 'name', type: 'text', label: 'الاسم', required: true }, { key: 'email', type: 'email', label: 'البريد', required: true }] });
+  await owner('POST', '/forms', H.standardForm('demo'));
   const doc = { summary: 'صفحة اختبار للمدفوعات والعمولات تشرح الخدمة ولمن هي والقيمة التي تقدمها بوضوح للعميل في السعودية.', conversion: { primary_goal: 'book_demo' },
     seo: { title: 'صفحة المدفوعات | NX', description: 'صفحة اختبار للمدفوعات والعمولات في منصة NX، تشرح الخدمة ولمن هي والقيمة التي تقدمها، مع دعوة واضحة لحجز عرض توضيحي.', primary_keyword: 'اختبار المدفوعات' },
     strategy: { objective: 'حجز عروض', icp: 'شركات', awareness_level: 'solution_aware', primary_conversion_goal: 'book_demo', traffic_source: 'affiliate', copy_framework: 'PAS', pain_points: ['x'], value_proposition: 'y' },
     card: { summary: 'نظام متكامل لإدارة شركات الشحن والطرود في السعودية.' }, affiliate: { enabled: true },
     sections: [
       { id: 'hero', type: 'hero', purpose: 'attention', props: { headline: 'عنوان صفحة المدفوعات للاختبار', subheadline: 'وصف.', primary_cta: { label: 'اطلب عرضا توضيحيا للمنصة', action: 'form', href: 'demo', goal: 'book_demo' } } },
-      { id: 'demo', type: 'lead_form', purpose: 'conversion', props: { heading: 'اطلب عرضا توضيحيا', form_key: 'demo' } }] };
+      { id: 'demo', type: 'lead_form', purpose: 'conversion', props: { heading: 'اطلب عرضا توضيحيا', form_key: 'demo', privacy_note: H.PRIVACY } }] };
   const p = await L.createPage(sys, { slug: 'finance-page', lang: 'ar', page_type: 'saas', internal_name: 'finance', doc });
   await L.submitQualityReview(sys, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
   await L.publishPage(sys, p.id, {});

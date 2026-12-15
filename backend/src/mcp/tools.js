@@ -88,8 +88,8 @@ tool('get_component_schema', 'landing.read', 'JSON schema of a component\'s prop
     if (!c) throw new HttpError(404, `unknown component ${x.type}`, 'not_found');
     return { type: c.type, variants: c.variants, description: c.description, props_schema: c.schema };
   });
-const opTool = (name, desc, schema, build) => tool(name, 'landing.write', desc, obj({ page: REF, expected_version: VER, ...schema.properties }, ['page', ...(schema.required || [])]),
-  (a, x) => L.updatePage(a, x.page, { expected_version: x.expected_version, operations: build(x) }));
+const opTool = (name, desc, schema, build, before) => tool(name, 'landing.write', desc, obj({ page: REF, expected_version: VER, ...schema.properties }, ['page', ...(schema.required || [])]),
+  async (a, x) => { if (before) await before(a, x); return L.updatePage(a, x.page, { expected_version: x.expected_version, operations: build(x) }); });
 opTool('add_landing_section', 'Add one section ({id, type, variant, purpose, props, style}) after/before a section id or at a position.',
   { properties: { section: { type: 'object' }, after: { type: 'string' }, before: { type: 'string' }, position: { type: 'integer' } }, required: ['section'] },
   (x) => [{ op: 'add_section', section: x.section, after: x.after, before: x.before, position: x.position }]);
@@ -186,20 +186,22 @@ tool('get_landing_standards', 'landing.read', 'Permanent NX standards (Spec §26
 // Lead tools are gated by leads.read / leads.write like the admin API. The default
 // ai_agent role can read leads but not change them; every call is audited.
 const FORM_SCHEMA = obj({ key: { type: 'string', description: 'Lowercase-hyphenated id used by lead_form sections, e.g. demo-request.' }, name: { type: 'string' }, lang: { type: 'string', enum: ['ar', 'en'] },
-  fields: { type: 'array', items: FM.FIELD, description: 'Typed fields. Use keys name, email, phone, company, message, interest to fill the lead record. At least one of email/phone must be required. Ask for the minimum (Spec §12).' },
+  fields: { type: 'array', items: FM.FIELD, description: 'Typed fields. NX form standard (landing design guide, enforced): the first three fields are name (text, required), phone (phone, required), email (email, required unless the guide says otherwise), in that order; then custom fields that fit the page\'s service (select/radio where possible); an optional message textarea last; no more than the guide\'s maximum. settings.submit_label, success_message and interest are required.' },
   settings: FM.SETTINGS, expected_version: { type: 'integer' } }, ['key', 'name', 'fields']);
 tool('list_forms', 'forms.read', 'List lead forms with their fields and valid-submission counts.', obj({}), (a) => FM.listForms(a));
 tool('get_form', 'forms.read', 'Read one form definition (fields, validation, conditional logic, success message, thank-you path).', obj({ form: { type: 'string' } }, ['form']), (a, x) => FM.getForm(a, x.form));
-tool('create_form', 'forms.write', 'Create a lead form (Dynamic Forms, Spec §45). Field types: text, email, phone, number, select, multi_select, checkbox, radio, textarea, consent. Reference it from a lead_form section with form_key.',
-  FORM_SCHEMA, async (a, x) => { const ex = await FM.listForms(a); if (ex.items.some(f => f.key === x.key)) throw new HttpError(409, `form ${x.key} exists; use update_form`, 'conflict'); return FM.saveForm(a, x); });
-tool('update_form', 'forms.write', 'Replace a form definition (new version; past submissions keep the version they were made with). Live pages using it refresh automatically.',
-  FORM_SCHEMA, async (a, x) => { await FM.getForm(a, x.key); return FM.saveForm(a, x); });
+tool('create_form', 'forms.write', 'Create the request/booking form of a landing page (Dynamic Forms, Spec §45). It must meet the NX form standard in the landing design guide (base fields name, phone, email first; custom fields for the service; required settings); a form that misses it is refused with the list of problems. Field types: text, email, phone, number, select, multi_select, checkbox, radio, textarea, consent. Reference it from a lead_form section with form_key.',
+  FORM_SCHEMA, async (a, x) => { const ex = await FM.listForms(a); if (ex.items.some(f => f.key === x.key)) throw new HttpError(409, `form ${x.key} exists; use update_form`, 'conflict'); await FM.assertLandingStandard(x); return FM.saveForm(a, x); });
+tool('update_form', 'forms.write', 'Replace a form definition (new version; past submissions keep the version they were made with). Live pages using it refresh automatically. Landing forms must meet the NX form standard (see create_form).',
+  FORM_SCHEMA, async (a, x) => { await FM.getForm(a, x.key); await FM.assertLandingStandard(x); return FM.saveForm(a, x); });
 tool('get_lead_stats', 'analytics.read', 'Aggregate lead numbers (by status, source, page), form submissions vs spam, WhatsApp clicks and referrals registered over N days. No personal data.',
   obj({ days: { type: 'integer' }, page: REF }), (a, x) => LD.leadStats(a, x));
-opTool('attach_form_to_landing_page', 'Add a lead_form section bound to an existing form (draft change; publishing stays a separate, permissioned step).',
+opTool('attach_form_to_landing_page', 'Add a lead_form section bound to an existing form (draft change; publishing stays a separate, permissioned step). The form must meet the NX form standard (refused otherwise). Use variant split with points and a privacy_note, like the first landing page.',
   { properties: { form_key: { type: 'string' }, heading: { type: 'string' }, text: { type: 'string' }, id: { type: 'string', description: 'Section id, e.g. demo (CTAs with action form point to it).' },
-    variant: { type: 'string', enum: ['inline', 'split', 'multi_step'] }, after: { type: 'string' }, position: { type: 'integer' } }, required: ['form_key', 'heading'] },
-  (x) => [{ op: 'add_section', section: { id: x.id || 'lead-form', type: 'lead_form', variant: x.variant || 'inline', purpose: 'conversion', props: { heading: x.heading, form_key: x.form_key, ...(x.text ? { text: x.text } : {}) } }, after: x.after, position: x.position }]);
+    variant: { type: 'string', enum: ['inline', 'split', 'multi_step'] }, points: { type: 'array', items: { type: 'string' }, description: 'Up to 4 short reassurance points shown beside the form.' },
+    privacy_note: { type: 'string', description: 'Short privacy line with a link to the privacy policy (required by the form standard).' }, after: { type: 'string' }, position: { type: 'integer' } }, required: ['form_key', 'heading'] },
+  (x) => [{ op: 'add_section', section: { id: x.id || 'lead-form', type: 'lead_form', variant: x.variant || 'split', purpose: 'conversion', props: { heading: x.heading, form_key: x.form_key, ...(x.text ? { text: x.text } : {}), ...(x.points ? { points: x.points } : {}), ...(x.privacy_note ? { privacy_note: x.privacy_note } : {}) } }, after: x.after, position: x.position }],
+  async (a, x) => FM.assertLandingStandard(await FM.getForm(a, x.form_key)));
 const LEADF = { status: { type: 'string', description: 'new|contacted|qualified|unqualified|converted|lost|spam|open' }, source: { type: 'string' }, page: { type: ['string', 'integer'] }, q: { type: 'string' },
   assigned: { type: 'string', enum: ['me', 'none'] }, affiliate: { type: 'string', enum: ['yes'] }, from: { type: 'string' }, to: { type: 'string' }, limit: { type: 'integer' }, offset: { type: 'integer' } };
 // Requests inbox (owner 6.49): every form submission is a request with status, notes and an email thread.

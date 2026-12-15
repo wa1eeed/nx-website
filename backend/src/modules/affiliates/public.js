@@ -55,7 +55,7 @@ router.get('/affiliate/_a/:file', (req, res) => {
 const TITLES = { register: ['التقديم على برنامج التسويق بالعمولة', 'Apply to the affiliate program'], login: ['دخول المسوقين', 'Affiliate sign in'],
   forgot: ['استعادة كلمة المرور', 'Forgot password'], reset: ['كلمة مرور جديدة', 'New password'], dashboard: ['لوحة المسوق', 'Affiliate dashboard'],
   verify: ['تأكيد البريد الإلكتروني', 'Email confirmation'] };
-const { LPX_FONTS, ASSET_V } = require('../landing/render');
+const { LPX_FONTS, pageCss } = require('../landing/render');
 const AUTH_V = '11';
 // Account pages (register, sign in, recovery) use the campaign design system in a split layout
 // (owner 6.24); the dashboard keeps the site header and footer.
@@ -68,7 +68,7 @@ function appPage(view, L, extra = '') {
   const root = `<div id="aff" data-view="${view}" data-lang="${L}"${extra}><p class="aff-boot">${L === 'en' ? 'Loading…' : 'جار التحميل…'}</p></div>
 <noscript><p class="aff-boot">${L === 'en' ? 'Please enable JavaScript to use the affiliate portal.' : 'فعّل JavaScript لاستخدام بوابة المسوقين.'}</p></noscript>`;
   if (view !== 'dashboard') {
-    return `${head}${LPX_FONTS}<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}"><link rel="stylesheet" href="/affiliate/_a/affiliate.css?v=${AUTH_V}"><link rel="icon" type="image/png" href="/assets/images/favicon.png"></head>
+    return `${head}${LPX_FONTS}${pageCss()}<link rel="stylesheet" href="/affiliate/_a/affiliate.css?v=${AUTH_V}"><link rel="icon" type="image/png" href="/assets/images/favicon.png"></head>
 <body class="lpx lp-anim lpx-auth">${root}
 <script src="/affiliate/_a/affiliate.js?v=${AUTH_V}" defer></script></body></html>`;
   }

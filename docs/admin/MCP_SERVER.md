@@ -47,6 +47,11 @@ While enforcement is on, `create_landing_page` is refused (`design_guide_not_rea
 calling identity has read the current version within the configured hours. No MCP tool can edit
 the guide.
 
+Since owner 6.61 the guide also returns `identity` (the exact design tokens that build every page)
+and `form_standard` (base fields name, phone, email; custom fields; limits). `create_form`,
+`update_form` and `attach_form_to_landing_page` refuse a landing form that misses the standard
+(HTTP 422 `form_standard`, `details.issues`), and the publishing quality gate blocks it.
+
 The panel page الإعدادات → ربط Claude shows the same steps with copy buttons.
 
 ## Tokens and permissions
