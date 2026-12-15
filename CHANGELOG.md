@@ -27,6 +27,8 @@ are named here.
   - `before_after` `toggle`: a before/after switch.
   - `logos` `badges`: round client badges in a marquee.
   - The quality gate blocks a path choice that hides a missing section, the hero or the form.
+  - `pricing`: a plan entry with `from: true` shows "يبدأ من" / "Starts at" before the price, and a price
+    with no digits ("حسب النطاق") is shown as words without a currency mark.
 - **Landing forms follow the site's contact form (owner 6.70).** Option chips, a fixed `+966` phone
   prefix (a 9-digit mobile typed after it is stored as `+9665…`), a text counter, a "جارٍ الإرسال…"
   busy label, and home and work buttons in the shared success card. Supersedes PR #76.

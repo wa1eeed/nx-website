@@ -162,3 +162,12 @@ test('before/after toggle and client badges marquee', () => {
   assert.match(strip, /<div class="lp-logo"><span>IBP Insure<\/span><\/div>/);
   assert.doesNotMatch(strip, /lpx-badge/);
 });
+
+test('pricing: "starts at" label and a worded price without a currency mark (owner 6.69)', () => {
+  const knowledge = new Map([
+    ['pricing.a', { title: 'أ', data: { plan: 'الحضور الذكي', price: '5,900', currency: 'SAR', from: true, features: ['تصميم مخصص'] } }],
+    ['pricing.b', { title: 'ب', data: { plan: 'الشركات', price: 'حسب النطاق', currency: 'SAR' } }]]);
+  const html = REGISTRY.get('pricing').render({ plans: [{ source: 'pricing.a', cta }, { source: 'pricing.b', cta }] }, {}, { lang: 'ar', knowledge });
+  assert.match(html, /<small class="lp-price-from">يبدأ من<\/small> <span class="mono">5,900<\/span>/);
+  assert.match(html, /<p class="lp-price lp-price-custom">حسب النطاق<\/p>/);
+});
