@@ -1071,6 +1071,7 @@
           canA && e.status !== 'approved' ? h('button', { class: 'btn sm primary', type: 'button', onclick: () => setSt(e, 'approved', 'اعتُمدت') }, icon('check'), 'اعتماد') : null,
           canW ? h('button', { class: 'btn sm', type: 'button', onclick: () => kbEdit(e, meta) }, icon('pencil'), 'تعديل') : h('button', { class: 'btn sm', type: 'button', onclick: () => kbEdit(e, meta, true) }, icon('eye'), 'عرض'),
           h('button', { class: 'btn sm', type: 'button', onclick: () => kbHistory(e) }, icon('history'), 'السجل'),
+          h('span', { class: 'kb-sp' }),
           canA && e.status === 'approved' ? h('button', { class: 'btn sm', type: 'button', title: 'تعود بانتظار التأكيد ولا تُستخدم حتى تعتمدها مجدداً', onclick: () => setSt(e, 'needs_confirmation', 'أُعيدت للمراجعة') }, icon('refresh'), 'إعادة للمراجعة') : null,
           canA && e.status !== 'retired' ? h('button', { class: 'btn sm danger', type: 'button', onclick: () => { if (confirm(`استبعاد «${e.title}»؟ لن يستخدمها Claude ولن تظهر في الصفحات، وتبقى في السجل.`)) setSt(e, 'retired', 'استُبعدت'); } }, icon('eye-off'), 'استبعاد') : null));
     }
