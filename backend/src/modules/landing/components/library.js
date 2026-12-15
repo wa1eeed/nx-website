@@ -212,6 +212,11 @@ def({
 // conditional fields and multi-step. The server re-validates everything (Spec §45).
 const RIYAL_SVG = '<svg class="lp-sar" viewBox="40 0 1150 1270" role="img" aria-label="%LABEL%"><path fill="currentColor" d="M0,0M750,1119 C730,1163,716,1211,711,1262 C711,1262,1136,1172,1136,1172 C1156,1127,1169,1079,1174,1028 C1174,1028,750,1119,750,1119Z M1136,901 C1136,901,1136,901,1136,901 C1156,857,1169,809,1174,758 C1174,758,843,828,843,828 C843,828,843,693,843,693 C843,693,1136,631,1136,631 C1156,587,1169,538,1174,488 C1174,488,843,558,843,558 C843,558,843,72,843,72 C793,100,748,138,711,183 C711,183,711,586,711,586 C711,586,579,614,579,614 C579,614,579,6,579,6 C528,34,483,72,447,117 C447,117,447,642,447,642 C447,642,151,705,151,705 C131,750,117,798,112,849 C112,849,447,777,447,777 C447,777,447,948,447,948 C447,948,88,1024,88,1024 C68,1068,55,1117,50,1167 C50,1167,425,1088,425,1088 C456,1081,482,1063,499,1038 C499,1038,568,936,568,936 C568,936,568,936,568,936 C575,926,579,913,579,899 C579,899,579,749,579,749 C579,749,711,721,711,721 C711,721,711,992,711,992 C711,992,1136,901,1136,901Z "/></svg>';
 function currencyMark(c, lang) { const v = String(c || '').trim(); return /^(SAR|ر\.?س\.?|ريال|riyal|SR)$/i.test(v) ? RIYAL_SVG.replace('%LABEL%', lang === 'en' ? 'Saudi riyal' : 'ريال سعودي') : esc(v); }
+// Form texts shared by every lead form; wording follows the site's contact form (owner 6.61).
+const FT = {
+  ar: { req: 'الحقول المعلّمة بـ * مطلوبة.', sending: 'جارٍ الإرسال…', doneH: 'وصل طلبك، شكراً لك', ref: 'رقم طلبك:', home: 'العودة للرئيسية', work: 'تصفّح أعمالنا' },
+  en: { req: 'Fields marked * are required.', sending: 'Sending…', doneH: 'Request received, thank you', ref: 'Your request number:', home: 'Back to home', work: 'See our work' },
+};
 function formField(f, L) {
   const id = `f-${f.key}`;
   const req = f.required ? ' required' : '';
@@ -224,11 +229,12 @@ function formField(f, L) {
   const opts = f.options || [];
   switch (f.type) {
     case 'textarea':
-      return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><textarea id="${id}" name="${esc(f.key)}" rows="4"${ph}${req}${desc} maxlength="${f.max_length || 2000}"></textarea>${help}`);
+      return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><textarea id="${id}" name="${esc(f.key)}" rows="4"${ph}${req}${desc} maxlength="${f.max_length || 2000}"></textarea><span class="lp-count" data-count aria-hidden="true">0 / ${f.max_length || 2000}</span>${help}`);
     case 'select':
       return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><select id="${id}" name="${esc(f.key)}"${req}${desc}><option value="">${L === 'en' ? 'Choose…' : 'اختر…'}</option>${opts.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}</select>${help}`);
     case 'radio': case 'multi_select':
-      return wrap(`<fieldset${desc}><legend>${esc(f.label)}${reqMark}</legend>${opts.map((o, i) => `<label class="lp-opt"><input type="${f.type === 'radio' ? 'radio' : 'checkbox'}" name="${esc(f.key)}" value="${esc(o.value)}"${f.type === 'radio' && f.required && i === 0 ? ' required' : ''}> ${esc(o.label)}</label>`).join('')}${help}</fieldset>`, ' lp-field-group');
+      // option chips, same look and behaviour as the site's contact form topics (owner 6.61)
+      return wrap(`<fieldset${desc}><legend>${esc(f.label)}${reqMark}</legend><div class="lp-chips">${opts.map((o, i) => `<label class="lp-chip"><input type="${f.type === 'radio' ? 'radio' : 'checkbox'}" name="${esc(f.key)}" value="${esc(o.value)}"${f.type === 'radio' && f.required && i === 0 ? ' required' : ''}><span class="lp-chip-ic">${icon('check', 'lp-chip-svg')}</span><span class="lp-chip-t">${esc(o.label)}</span></label>`).join('')}</div>${help}</fieldset>`, ' lp-field-group');
     case 'checkbox': case 'consent':
       return wrap(`<label class="lp-opt"><input type="checkbox" id="${id}" name="${esc(f.key)}" value="on"${req}${desc}> ${esc(f.type === 'consent' ? f.consent_text : f.label)}${reqMark}</label>${help}`, ' lp-field-check');
     default: {
@@ -236,7 +242,10 @@ function formField(f, L) {
       const extra = f.type === 'phone' ? ' inputmode="tel" autocomplete="tel" dir="ltr"' : f.type === 'email' ? ' autocomplete="email" dir="ltr"'
         : f.key === 'name' ? ' autocomplete="name"' : f.key === 'company' ? ' autocomplete="organization"' : '';
       const mm = f.type === 'number' ? `${f.min != null ? ` min="${f.min}"` : ''}${f.max != null ? ` max="${f.max}"` : ''}` : ` maxlength="${f.max_length || 200}"`;
-      return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><input id="${id}" type="${type}" name="${esc(f.key)}"${ph}${req}${desc}${extra}${mm}>${help}`);
+      const input = `<input id="${id}" type="${type}" name="${esc(f.key)}"${ph}${req}${desc}${extra}${mm}>`;
+      // Saudi mobile with a fixed +966 prefix, like the site's contact form; landing.js sends it as +9665XXXXXXXX
+      if (f.type === 'phone') return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><div class="lp-phone" dir="ltr"><span>+966</span>${input}</div>${help}`);
+      return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label>${input}${help}`);
     }
   }
 }
@@ -253,10 +262,12 @@ def({
     const html = `<form class="lp-form${s.variant === 'multi_step' ? ' lp-form-multi' : ''}" method="post" action="/landing/_form/${esc(form.key)}" data-lp-form="${esc(form.key)}" accept-charset="utf-8">
 <input type="hidden" name="_page" value="${ctx.pageId || ''}"><input type="hidden" name="_lang" value="${L}"><input type="hidden" name="_path" value="${esc(ctx.pagePath || '')}"><input type="hidden" name="_t" value="">
 <div class="lp-hp" aria-hidden="true"><label>Website<input type="text" name="_hp" tabindex="-1" autocomplete="off"></label></div>
+<p class="lp-fsub">${FT[L].req}</p>
 <div class="lp-fields">${form.fields.map(f => formField(f, L)).join('')}</div>
 <p class="lp-form-msg" role="status" aria-live="polite"></p>
-<button class="btn btn-primary" type="submit" data-lp-cta="form_submit" data-lp-goal="lead_submission">${esc(st.submit_label || (L === 'en' ? 'Send' : 'إرسال'))}</button>
+<button class="btn btn-primary lp-submit" type="submit" data-lp-cta="form_submit" data-lp-goal="lead_submission" data-sending="${FT[L].sending}"><span data-label>${esc(st.submit_label || (L === 'en' ? 'Send' : 'إرسال'))}</span>${icon('arrow', 'lp-submit-ic')}</button>
 ${p.privacy_note ? `<p class="lp-form-privacy">${inline(p.privacy_note)}</p>` : ''}
+<div class="lp-done" data-lp-done hidden tabindex="-1" role="status"><span class="lp-done-ic">${icon('check', 'lp-done-svg')}</span><h3>${FT[L].doneH}</h3><p data-done-msg>${esc(st.success_message || (L === 'en' ? 'Thank you. We will contact you soon.' : 'شكرا لك، سنتواصل معك قريبا.'))}</p><p class="lp-done-ref" data-done-refline hidden>${FT[L].ref} <b data-done-ref dir="ltr"></b></p><div class="lp-done-a"><a href="/${L}/">${FT[L].home}</a><a href="/${L}/work/">${FT[L].work}</a></div></div>
 </form>`;
     return `<div class="wrap"><div class="lp-form-box lp-form-${s.variant || 'inline'}">${copy}${html}</div></div>`;
   },

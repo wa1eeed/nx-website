@@ -140,6 +140,7 @@ function validateSubmission(form, raw = {}) {
     if (f.type === 'phone') {
       let p = s.replace(/[\s()-]/g, '').replace(/^00/, '+');
       if (/^05\d{8}$/.test(p)) p = '+966' + p.slice(1);           // Saudi mobile, local format
+      else if (/^5\d{8}$/.test(p)) p = '+966' + p;                // typed after the form's fixed +966 prefix
       if (!FORMATS.phone(p)) { errors[f.key] = msg.phone; continue; }
       s = p;
     }

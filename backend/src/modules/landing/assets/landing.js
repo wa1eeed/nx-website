@@ -249,6 +249,27 @@
     var steps = setupSteps(form);
     var msg = form.querySelector('.lp-form-msg');
     var btn = form.querySelector('button[type=submit]');
+    var btnLabel = btn.querySelector('[data-label]'); var idleLabel = btnLabel ? btnLabel.textContent : '';
+    function busy(on) { btn.disabled = on; form.classList.toggle('is-busy', on); if (btnLabel) btnLabel.textContent = on ? (btn.getAttribute('data-sending') || idleLabel) : idleLabel; }
+    // character counter on long text, like the site's contact form
+    form.querySelectorAll('textarea').forEach(function (ta) {
+      var c = ta.parentNode.querySelector('[data-count]'); if (!c) return;
+      var max = ta.getAttribute('maxlength') || '';
+      var upd = function () { c.textContent = ta.value.length + (max ? ' / ' + max : ''); };
+      ta.addEventListener('input', upd); upd();
+    });
+    // success card, same experience as the site's contact form (owner 6.61)
+    function showDone(r) {
+      var done = form.querySelector('[data-lp-done]');
+      form.classList.add('is-done'); chime();
+      try { document.dispatchEvent(new CustomEvent('lp:lead', { detail: { form: form.getAttribute('data-lp-form') } })); } catch (e) {}
+      if (!done) { msg.textContent = r.message + (r.ref ? (document.documentElement.lang === 'en' ? ' Request number: ' : ' رقم الطلب: ') + r.ref : ''); return; }
+      if (r.message) done.querySelector('[data-done-msg]').textContent = r.message;
+      if (r.ref) { done.querySelector('[data-done-ref]').textContent = r.ref; done.querySelector('[data-done-refline]').hidden = false; }
+      done.hidden = false;
+      try { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      done.focus({ preventScroll: true });
+    }
     var p = form.querySelector('[name=_path]'); if (p) p.value = location.pathname + location.search;
     form.addEventListener('submit', function (ev) {
       var t = form.querySelector('[name=_t]'); if (t) t.value = String(Date.now() - started);
@@ -261,14 +282,14 @@
       });
       try { data._ctx = window.NXJourney(); } catch (e) {}
       form.querySelectorAll('.lp-field').forEach(function (f) { f.classList.remove('is-bad'); var e = f.querySelector('.lp-err'); if (e) e.textContent = ''; });
-      btn.disabled = true; msg.className = 'lp-form-msg'; msg.textContent = '';
+      busy(true); msg.className = 'lp-form-msg'; msg.textContent = '';
       fetch(form.getAttribute('action'), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
         .then(function (r) {
-          btn.disabled = false;
+          busy(false);
           if (r.status === 200 && r.body.ok) {
             if (r.body.redirect) { location.href = r.body.redirect; return; }
-            form.classList.add('is-done'); chime(); try { document.dispatchEvent(new CustomEvent('lp:lead', { detail: { form: form.getAttribute('data-lp-form') } })); } catch (e) {} msg.textContent = r.body.message + (r.body.ref ? (document.documentElement.lang === 'en' ? ' Request number: ' : ' رقم الطلب: ') + r.body.ref : ''); msg.focus && msg.setAttribute('tabindex', '-1'); msg.focus && msg.focus();
+            showDone(r.body);
             return;
           }
           msg.className = 'lp-form-msg is-bad'; msg.textContent = r.body.error || 'Error';
@@ -279,7 +300,7 @@
           });
           if (first && steps) steps.goTo(first);
         })
-        .catch(function () { btn.disabled = false; msg.className = 'lp-form-msg is-bad'; msg.textContent = document.documentElement.lang === 'en' ? 'Could not send. Check your connection and try again.' : 'تعذر الإرسال، تحقق من الاتصال وحاول مرة أخرى.'; });
+        .catch(function () { busy(false); msg.className = 'lp-form-msg is-bad'; msg.textContent = document.documentElement.lang === 'en' ? 'Could not send. Check your connection and try again.' : 'تعذر الإرسال، تحقق من الاتصال وحاول مرة أخرى.'; });
     });
   });
 

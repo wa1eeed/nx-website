@@ -12,6 +12,13 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Landing forms match the site's contact form (owner 6.61).** Every `lead_form` now has the design
+  and experience of `/ar/contact` and `/en/contact`: radio and multi-select options as selectable chips,
+  a fixed `+966` prefix on the phone field (a 9-digit mobile typed after it is stored as `+9665…`), a
+  character counter on long text, a submit button with an arrow and a "جارٍ الإرسال…" / "Sending…"
+  busy label, and after sending a success card in place of the form (green check, heading, the form's
+  success message, the request number, buttons to the home page and our work) with the same chime.
+  Fields themselves are unchanged. Landing asset version 18.
 - **Marketing knowledge base moved into Settings (owner 6.60).** `/admin` → الإعدادات → مراجع Claude →
   قاعدة المعرفة, next to the landing design guide and in the same style. A header explains guide = how
   Claude writes, knowledge = what it may say about NX, and that only approved entries are facts.
