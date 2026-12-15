@@ -321,7 +321,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 
 | ID | Requirement | Module | MS | Test | Status | Notes |
 |---|---|---|---|---|---|---|
-| R-23-01 | Company profile, brand guidelines, products, services, features, approved pricing, offers, integrations, industries, personas, approved claims, verified testimonials, case studies, FAQs, contacts, approved media | knowledge | M2 | AT-KB | Partial | `knowledge_entries` + seed from site content; Knowledge base with kinds + approval workflow; content must be entered and approved by NX |
+| R-23-01 | Company profile, brand guidelines, products, services, features, approved pricing, offers, integrations, industries, personas, approved claims, verified testimonials, case studies, FAQs, contacts, approved media | knowledge | M2 | AT-KB | Partial | `knowledge_entries` + seed from site content; Knowledge base with kinds + approval workflow; content must be entered and approved by NX. Owner 6.60: moved to Settings → مراجع Claude with sections by kind, plain Arabic editor, bulk approve and append-only revisions (`knowledge_revisions`) |
 | R-23-02 | Exposed as MCP resources / retrieval tools | mcp | M2 | AT-KB | Done | |
 | R-23-03 | AI must not invent facts; mark "needs confirmation" or omit | gate, docs | M2 | AT-LP-CLAIMS | Done | |
 

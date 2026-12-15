@@ -99,7 +99,7 @@ at الإعدادات → ربط Claude (`GET /api/hub/mcp-catalog`).
 | Notifications, webhooks, non-secret settings, audit | manage / read | |
 | Payments and commissions | **read only** | record, confirm, refund, commission rules, approve, pay |
 | Users, roles, API tokens | | all |
-| Knowledge base | read, propose | approve (the human check behind "never invent claims") |
+| Knowledge base | read, propose | approve, bulk approve, restore revisions in `/admin` → الإعدادات → قاعدة المعرفة ([KNOWLEDGE_BASE.md](KNOWLEDGE_BASE.md)) |
 | Secret settings (mail, storage, Tap, Claude API, security policy) | | all (no MCP tool exists) |
 
 ### The `/affiliate` page workflow

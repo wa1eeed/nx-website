@@ -169,6 +169,12 @@ did what, from which channel, with before and after values. Security events reco
 `auth.password_change`, `auth.sessions_end`, `auth.unlock`, `auth.break_glass_reset`, and
 every `settings.*` change. They are visible in `/admin` → سجل التدقيق.
 
+Knowledge entries (the facts pages may state) also keep their own append-only revision table,
+`knowledge_revisions`: every create, edit, approval, send-back, exclusion and restore is a numbered
+snapshot written in the same transaction as the change and its `knowledge.*` audit row. Approving
+(one entry or a whole section via `POST /knowledge-bulk/status`) needs `knowledge.approve`, which the
+MCP identity never has ([KNOWLEDGE_BASE.md](KNOWLEDGE_BASE.md)).
+
 ## 9a. Landing design guide (owner 6.56)
 
 - The guide that every AI client must follow is edited only by a signed-in person with

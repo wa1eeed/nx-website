@@ -10,7 +10,7 @@
 | Group | Screens |
 |---|---|
 | Home | Overview: pages by status, pending payments, commissions to review |
-| Landing pages | Pages (editor tabs: sections, design, strategy, SEO, social, hub card, conversion, settings, quality & publishing, tracking and analytics, revisions), `/landing` hub and categories, knowledge base, media library |
+| Landing pages | Pages (editor tabs: sections, design, strategy, SEO, social, hub card, conversion, settings, quality & publishing, tracking and analytics, revisions), `/landing` hub and categories, media library |
 | Tracking | Tracking links and short links, URL builder, attribution policy and parameters |
 | Leads | Leads inbox, forms builder, notifications |
 | Affiliates | Marketers (applications, codes, status, finance), referrals, program settings and the `/affiliate` page, groups |
@@ -44,5 +44,6 @@ scrolled into view. Views must not call `window.scrollTo` themselves.
 - Legacy class names in the views map onto Tabler classes in one place, `mapCls()` in `admin.js`. Fields, tables and checkboxes get their Tabler classes automatically in `h()`.
 - Navigation:
   - The sidebar is grouped by workflow: المحتوى، التسويق، المبيعات، الشركاء، المالية، النظام.
-  - All settings live under **/admin → الإعدادات** (`#/settings/<section>`), with a grouped side menu. The old routes (`#/tokens`, `#/users`, `#/tracking`, `#/commission-rules`, `#/integrations`) redirect there.
+  - All settings live under **/admin → الإعدادات** (`#/settings/<section>`), with a grouped side menu. The old routes (`#/tokens`, `#/users`, `#/tracking`, `#/commission-rules`, `#/integrations`, `#/knowledge`) redirect there.
+  - The settings group **مراجع Claude** holds the two references every AI client reads before writing a page: the landing design guide (how) and the marketing knowledge base (what; [KNOWLEDGE_BASE.md](KNOWLEDGE_BASE.md)).
 - The overview has KPI cards (a headline number, its trend against the previous 30 days, and a breakdown) and daily bar charts. The data comes from `GET /api/hub/overview`.

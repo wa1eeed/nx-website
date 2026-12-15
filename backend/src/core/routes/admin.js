@@ -110,11 +110,14 @@ router.put('/landing/hub/:lang', A((a, r) => L.updateHub(a, r.params.lang, r.bod
 router.post('/landing/categories', A((a, r) => L.manageCategories(a, r.body)));
 router.post('/landing/featured/order', A((a, r) => L.reorderFeatured(a, r.body)));
 // knowledge
-router.get('/knowledge-meta', A((a) => { requirePerm(a, 'knowledge.read'); return { kinds: K.KINDS, data_schemas: K.DATA_SCHEMAS }; }));
+router.get('/knowledge-meta', A(async (a) => { requirePerm(a, 'knowledge.read'); return { kinds: K.KINDS, data_schemas: K.DATA_SCHEMAS, counts: await K.summary(a) }; }));
 router.get('/knowledge', A((a, r) => K.list(a, r.query)));
 router.post('/knowledge', A((a, r) => K.upsert(a, r.body)));
+router.post('/knowledge-bulk/status', A((a, r) => K.bulkStatus(a, r.body || {})));
 router.get('/knowledge/:key', A((a, r) => K.get(a, r.params.key)));
 router.post('/knowledge/:key/status', A((a, r) => K.setStatus(a, r.params.key, (r.body || {}).status)));
+router.get('/knowledge/:key/history', A((a, r) => K.history(a, r.params.key)));
+router.post('/knowledge/:key/revisions/:rev/restore', A((a, r) => K.restore(a, r.params.key, r.params.rev)));
 // audit
 router.get('/audit', A(async (a, r) => {
   requirePerm(a, 'audit.read');
