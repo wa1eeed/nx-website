@@ -237,6 +237,37 @@ test('short links: /go keeps params + affiliate code, one click = one visit, ope
   assert.equal((await browser().get('/go/ZZZZZZ')).status, 404);
 });
 
+test('link destinations: sections of the site + published landing pages; site page links work end to end (owner 6.57)', async () => {
+  const d = await req('GET', '/api/hub/tracking/destinations');
+  assert.equal(d.status, 200, JSON.stringify(d.json));
+  const keys = d.json.groups.map(g => g.key);
+  assert.equal(keys[0], 'landing', 'landing pages first');
+  for (const k of ['home', 'services', 'solutions', 'sectors', 'contact', 'hub']) assert.ok(keys.includes(k), k);
+  const group = (k) => d.json.groups.find(g => g.key === k);
+  assert.deepEqual(group('landing').pages.find(p => p.page === 'tracked-page'), { path: '/landing/tracked-page/', name: group('landing').pages.find(p => p.page === 'tracked-page').name, lang: 'ar', page: 'tracked-page' });
+  assert.ok(group('sectors').pages.some(p => p.path === '/ar/sectors/fintech/' && p.lang === 'ar'));
+  assert.ok(group('sectors').pages.every(p => /^\/(ar|en)\/sectors\//.test(p.path)));
+  const en = await req('GET', '/api/hub/tracking/destinations?lang=en');
+  assert.ok(en.json.groups.every(g => g.pages.every(p => p.lang === 'en')), 'lang filter');
+  assert.ok(!en.json.groups.some(g => g.key === 'landing'), 'no English landing page published yet');
+  // the MCP identity can read the list too
+  const rpc = await (await fetch(`${base}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${aiToken}` },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_tracking_destinations', arguments: { lang: 'ar' } } }) })).json();
+  assert.ok(!rpc.result.isError, JSON.stringify(rpc));
+  assert.ok(JSON.parse(rpc.result.content[0].text).groups.some(g => g.key === 'sectors'));
+  // a link to a sector page redirects there with its params
+  const link = await req('POST', '/api/hub/tracking/links', { name: 'Fintech sector, LinkedIn', destination: '/ar/sectors/fintech/', channel: 'linkedin', params: { utm_source: 'linkedin', utm_campaign: 'sectors_fintech' } });
+  assert.equal(link.status, 200, JSON.stringify(link.json));
+  assert.equal(link.json.page_id, null);
+  const r = await browser().get(`/go/${link.json.code}`);
+  assert.equal(r.status, 302);
+  const loc = new URL(r.headers.get('location'), base);
+  assert.equal(loc.pathname, '/ar/sectors/fintech/'); assert.equal(loc.searchParams.get('utm_campaign'), 'sectors_fintech');
+  // a landing URL given as destination is tied to its page (per-page stats)
+  const viaPath = await req('POST', '/api/hub/tracking/links', { name: 'by path', destination: '/landing/tracked-page/' });
+  assert.equal(viaPath.json.page_id, Number(pageId));
+});
+
 test('beacon: same-origin only, records page views and CTA clicks; WhatsApp click is not a lead', async () => {
   const b = browser();
   assert.equal((await b.beacon({ type: 'page_view', page_id: pageId, path: '/landing/tracked-page/' }, { 'sec-fetch-site': 'cross-site' })).status, 403);

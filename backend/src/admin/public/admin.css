@@ -535,3 +535,12 @@ pre.codes{direction:ltr;text-align:left;font-size:1.05rem;line-height:1.9;letter
 @media (max-width:992px){.em-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.em-compose{grid-template-columns:1fr}.em-preview{position:static}.em-camps{grid-template-columns:1fr}}
 @media (max-width:560px){.em-hero{padding:1.1rem}.em-camp-k{grid-template-columns:repeat(3,minmax(0,1fr))}.em-frame{min-height:480px}}
 .em-cust dd{word-break:break-all}
+/* Tracking-link destination picker (owner 6.57): section, language, then page */
+.dest-pick{border:1px solid var(--nx-line);border-radius:12px;padding:.75rem .9rem .25rem;margin:0 0 1rem;min-width:0;max-height:none;overflow:visible}
+.dest-pick .dest-top{display:grid;grid-template-columns:minmax(0,1fr) 7.5rem;gap:.6rem;align-items:start}
+.dest-pick legend{float:none;width:auto;font-size:.9rem;font-weight:700;padding:0 .35rem;margin:0}
+.dest-pick [hidden]{display:none!important}
+.dest-pick select{max-width:100%;text-overflow:ellipsis;padding-inline-end:2.4rem}
+.dest-pick small .ltr{display:inline-block;direction:ltr}
+.card.dest-pick{padding:1rem 1.1rem}
+@media (max-width:480px){.dest-pick{padding:.6rem .7rem .2rem}.dest-pick .dest-top{grid-template-columns:minmax(0,1fr) 7.25rem}}
