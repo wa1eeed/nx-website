@@ -1,5 +1,9 @@
 # Marketing knowledge base
 
+> **Prices moved (owner 6.71):** prices and packages are no longer knowledge entries. They live in
+> /admin → الإعدادات → الأسعار والباقات, one record per service ([PRICING.md](PRICING.md)). The `pricing`
+> kind stays only for history; pages do not read it.
+
 The knowledge base holds the **facts about NX** that a page may state: company profile, services and
 solutions, prices and offers, industries, integrations, case studies, testimonials, statistics,
 claims, FAQs and contact channels (Spec §23). Only entries with status **approved** are facts. The

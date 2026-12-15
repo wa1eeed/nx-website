@@ -12,7 +12,7 @@ and document them. Every control below is enforced in code and covered by automa
 
 - **Roles:** `super_admin`, `marketing_manager`, `marketing_editor` (no publishing),
   `sales_agent`, `finance_manager`, `finance_viewer`, `ai_agent` (the default MCP identity, D-23:
-  everything except money, users/tokens and knowledge approval; finance read-only), `affiliate`, `customer` (reserved).
+  everything except money, users/tokens, knowledge approval and publishing prices; finance read-only), `affiliate`, `customer` (reserved).
 - **Permissions:** dotted keys such as `landing.publish`, `site.publish`, `payments.confirm` and
   `commissions.approve`, granted to roles in `role_permissions`.
 - **Where they are checked:** in the module services (`requirePerm`), not in the routes. The
@@ -174,6 +174,12 @@ Knowledge entries (the facts pages may state) also keep their own append-only re
 snapshot written in the same transaction as the change and its `knowledge.*` audit row. Approving
 (one entry or a whole section via `POST /knowledge-bulk/status`) needs `knowledge.approve`, which the
 MCP identity never has ([KNOWLEDGE_BASE.md](KNOWLEDGE_BASE.md)).
+
+Prices (owner 6.71) live in `pricing_services` with their own append-only `pricing_revisions`; every
+save, proposal, publish, rejection and archive writes a `pricing.*` audit row in the same
+transaction. `pricing.publish` (super admin, marketing manager) makes prices live; `pricing.write`
+alone (marketing editor, the MCP identity) only saves a draft, so Claude can never put a price on a
+page ([PRICING.md](PRICING.md)).
 
 ## 9a. Landing design guide (owner 6.56)
 

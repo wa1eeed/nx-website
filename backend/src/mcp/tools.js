@@ -26,6 +26,7 @@ const { requirePerm } = require('../core/actor');
 const { HttpError } = require('../lib/http');
 const standards = require('./standards');
 const GUIDE = require('../modules/guide/service');
+const PRICING = require('../modules/pricing/service');
 
 const REF = { type: ['string', 'integer'], description: 'Landing page id or slug.' };
 const VER = { type: 'integer', description: 'Optimistic concurrency: the page version you read. The call fails with version_conflict if someone changed it since.' };
@@ -167,12 +168,18 @@ tool('update_campaign_visibility', 'landing.write', 'Hub visibility (public | un
 tool('reorder_featured_campaigns', 'hub.manage', 'Set the order of featured campaigns (ids or slugs, first = top).', obj({ lang: { type: 'string', enum: ['ar', 'en'] }, order: { type: 'array', items: REF } }, ['order']), (a, x) => L.reorderFeatured(a, x));
 
 // ---------------- Knowledge & standards ----------------
-tool('get_marketing_knowledge', 'knowledge.read', 'Approved company knowledge (Spec §23): company profile, products, services, pricing, offers, integrations, industries, personas, claims, testimonials, case studies, statistics, certifications, logos, FAQs, contacts. ONLY status=approved entries are facts; never invent what is missing — mark it as needing confirmation or leave it out.',
+tool('get_marketing_knowledge', 'knowledge.read', 'Approved company knowledge (Spec §23): company profile, products, services, offers, integrations, industries, personas, claims, testimonials, case studies, statistics, certifications, logos, FAQs, contacts. ONLY status=approved entries are facts; never invent what is missing — mark it as needing confirmation or leave it out. Prices are not here: use get_pricing.',
   obj({ kind: { type: 'string', enum: K.KINDS }, status: { type: 'string', enum: ['approved', 'needs_confirmation', 'retired'] }, lang: { type: 'string', enum: ['ar', 'en'] }, q: { type: 'string' }, key: { type: 'string' } }),
   (a, x) => (x.key ? K.get(a, x.key) : K.list(a, x)));
 tool('propose_knowledge_entry', 'knowledge.write', 'Add or edit a knowledge entry. It is saved as needs_confirmation until a person approves it; it cannot back claims on a page before that.',
   obj({ key: { type: 'string' }, kind: { type: 'string', enum: K.KINDS }, lang: { type: 'string', enum: ['ar', 'en'] }, title: { type: 'string' }, body: { type: 'string' }, data: { type: 'object' }, source: { type: 'string' } }, ['key', 'kind', 'title']),
   (a, x) => K.upsert(a, { ...x, approve: false }));
+tool('get_pricing', 'pricing.read', 'Prices and packages per service (owner 6.71), kept in /admin → الإعدادات → الأسعار والباقات, not in the knowledge base. A pricing section on a page names one service (props.service) and shows its LIVE packages only. Never write a price anywhere else on a page; if a service has no live prices, leave prices out.',
+  obj({ key: { type: 'string', description: 'Service key, e.g. smart-website. Omit to list every service.' } }), (a, x) => (x.key ? PRICING.getService(a, x.key) : PRICING.listServices(a)));
+tool('propose_pricing', 'pricing.write', 'Propose prices and packages for a service. Always saved as a DRAFT that the owner publishes (or discards) in /admin; drafts never show on pages. Prices exclude VAT; give price as digits ("5,900") with from:true for "starts at", or custom:true for "by scope". Ask the owner for real prices; never invent them.',
+  obj({ key: { type: 'string', description: 'lowercase-hyphenated service key' }, name: { type: 'string' }, name_en: { type: 'string' }, note: { type: 'string' }, note_en: { type: 'string' },
+    plans: { type: 'array', items: PRICING.PLAN } }, ['key', 'name', 'plans']),
+  (a, x) => PRICING.saveService(a, { ...x, publish: false }));
 tool('get_landing_design_guide', 'landing.read', 'MANDATORY before creating or redesigning any landing page: the owner\'s binding landing design guide (topic and scope, design and brand colours, typography, copy, funnel, affiliate angle, SEO/AEO/GEO, media, workflow), edited by the owner in /admin. MUST and NEVER rules are binding; it overrides the general standards where they differ. create_landing_page is refused until you have read the current version.',
   obj({}), (a) => GUIDE.forAI(a));
 tool('get_landing_standards', 'landing.read', 'Permanent NX standards (Spec §26). Call with no name for the index (it also returns the owner\'s mandatory landing design guide); name LANDING_DESIGN_GUIDE returns the guide alone. Read the relevant ones before creating or editing a page.',

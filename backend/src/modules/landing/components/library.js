@@ -226,15 +226,26 @@ def({
   render: (p, s, ctx) => `<div class="wrap"><div class="lp-cta lp-cta-${s.variant || 'primary'}"><div><h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}</div>${buttons([p.primary_cta, p.secondary_cta], ctx)}${p.reassurance ? `<p class="lp-trust-note">${inline(p.reassurance)}</p>` : ''}</div></div>`,
 });
 def({
-  type: 'pricing', category: 'conversion', variants: ['cards'], claims: 'pricing',
-  description: 'Pricing plans. Prices come only from APPROVED pricing entries in the knowledge base.',
-  schema: { type: 'object', required: ['plans'], properties: { ...headProps, note: RICH(300),
-    plans: list({ type: 'object', required: ['source', 'cta'], properties: { source: T(120, 2), highlight: { type: 'boolean' }, cta: CTA } }, 4) } },
-  render: (p, s, ctx) => `<div class="wrap">${head(p)}<div class="lp-pricing">${p.plans.map(pl => {
-    const e = ctx.knowledge.get(pl.source); if (!e) return '';
-    const d = e.data || {};
-    return `<article class="lp-plan${pl.highlight ? ' is-hi' : ''}"><h3>${esc(d.plan || e.title)}</h3>${priceLine(d, ctx.lang)}${pointsList(d.features || [])}${button(pl.cta, ctx, pl.highlight ? 'primary' : 'ghost')}${d.note ? `<p class="lp-note">${esc(d.note)}</p>` : ''}</article>`;
-  }).join('')}</div>${p.note ? `<p class="lp-note">${inline(p.note)}</p>` : ''}</div>`,
+  type: 'pricing', category: 'conversion', variants: ['cards'],
+  description: 'Packages of one priced service (owner 6.71). Prices live in /admin → الإعدادات → الأسعار والباقات (MCP get_pricing), never in page text: name the service key and the page shows its LIVE packages. A service with no live packages blocks publishing.',
+  schema: { type: 'object', required: ['service', 'cta'], properties: { ...headProps, note: RICH(300),
+    service: { type: 'string', pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 60, description: 'Priced service key from get_pricing, e.g. smart-website.' },
+    cta: { ...CTA, description: 'Button under every package with a price.' },
+    custom_cta: { ...CTA, description: 'Button under a "by scope" package (custom price), e.g. book a meeting. Defaults to cta.' } } },
+  render: (p, s, ctx) => {
+    const svc = ctx.pricing && ctx.pricing.get(p.service);
+    if (!svc || !(svc.plans || []).length) return '';
+    const en = ctx.lang === 'en';
+    const L = (o, k) => (en && o[k + '_en']) || o[k];
+    const plans = svc.plans.map(pl => {
+      const feats = (en && pl.features_en && pl.features_en.length) ? pl.features_en : (pl.features || []);
+      const price = pl.custom ? { price: en ? 'By scope' : 'حسب النطاق' } : { price: pl.price, from: pl.from, currency: svc.currency || 'SAR', period: L(pl, 'period') };
+      const note = L(pl, 'note');
+      return `<article class="lp-plan${pl.highlight ? ' is-hi' : ''}">${pl.highlight ? `<p class="lp-plan-badge">${en ? 'Recommended' : 'الأنسب لأغلب الأنشطة'}</p>` : ''}<h3>${esc(L(pl, 'name'))}</h3>${priceLine(price, ctx.lang)}${pointsList(feats)}${button(pl.custom ? (p.custom_cta || p.cta) : p.cta, ctx, pl.highlight ? 'primary' : 'ghost')}${note ? `<p class="lp-note">${esc(note)}</p>` : ''}</article>`;
+    }).join('');
+    const svcNote = L(svc, 'note');
+    return `<div class="wrap">${head(p)}<div class="lp-pricing lp-pricing-${svc.plans.length}">${plans}</div>${p.note ? `<p class="lp-note">${inline(p.note)}</p>` : ''}${svcNote ? `<p class="lp-note lp-pricing-terms">${esc(svcNote)}</p>` : ''}</div>`;
+  },
 });
 def({
   type: 'offer', category: 'conversion', variants: ['card', 'band'],

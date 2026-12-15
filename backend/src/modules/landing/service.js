@@ -228,7 +228,6 @@ function knowledgeKeys(doc) {
   const keys = new Set();
   for (const s of doc.sections || []) {
     for (const i of (s.props && s.props.items) || []) if (i && i.source) keys.add(i.source);
-    for (const p of (s.props && s.props.plans) || []) if (p && p.source) keys.add(p.source);
   }
   return [...keys];
 }
@@ -245,7 +244,9 @@ async function renderContext(db, page, doc, extra = {}) {
   const formKeys = [...new Set((doc.sections || []).filter(s => s.type === 'lead_form' && s.props && s.props.form_key).map(s => s.props.form_key))];
   const forms = await require('../forms/service').formsByKeys(db, formKeys);
   const formStd = (await require('../guide/service').liveBlocks()).form; // request form standard (owner 6.61)
-  return { formStd, siteUrl: siteUrl(), lang: page.lang, knowledge: approvedOnly(all), knowledgeAll: all, contact: await getSetting(db, 'hub_contact'), translations,
+  const priceKeys = [...new Set((doc.sections || []).filter(s => s.type === 'pricing' && s.props && s.props.service).map(s => s.props.service))];
+  const pricing = await require('../pricing/service').liveMap(db, priceKeys); // owner 6.71: live packages only
+  return { formStd, siteUrl: siteUrl(), lang: page.lang, knowledge: approvedOnly(all), knowledgeAll: all, pricing, contact: await getSetting(db, 'hub_contact'), translations,
     pixels: await getSetting(db, 'hub_pixels'), forms, pageId: Number(page.id), pagePath: `/landing/${page.slug}/`, ...extra };
 }
 
