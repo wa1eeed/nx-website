@@ -713,3 +713,17 @@ html[dir=rtl] .lpx .lp-plan-badge{transform:translateX(50%)}
 .lpx .lp-plan .lp-points li{font-size:.93rem;line-height:1.6}
 .lpx .lp-plan .btn{width:100%;justify-content:center}
 .lpx .lp-pricing-terms{text-align:center;margin-top:1.4rem;color:var(--muted);font-size:.85rem}
+
+/* Lead form layout (owner 6.72) */
+@media(min-width:900px){
+  .lpx .lp-s-lead_form .lp-form-multi_step{grid-template-columns:.95fr 1.05fr;align-items:center}
+  .lpx .lp-s-lead_form .lp-form-inline{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .lpx .lp-s-lead_form .lp-form-inline .lp-form-copy .lp-points{justify-content:center}
+  .lpx .lp-s-lead_form .lp-form-inline .lp-form{width:100%;max-width:640px;text-align:start}
+  .lpx .lp-s-lead_form .lp-form-multi_step .lp-form,.lpx .lp-s-lead_form .lp-form-split .lp-form{max-width:560px;width:100%;justify-self:end}
+  html[dir=ltr] .lpx .lp-s-lead_form .lp-form-multi_step .lp-form{justify-self:start}
+}
+.lpx .lp-s-lead_form .lp-form{gap:1.1rem}
+.lpx .lp-s-lead_form .lp-form .lp-fnav>.btn{width:auto;min-width:0;min-height:56px;font-size:1.02rem;border-radius:14px}
+.lpx .lp-s-lead_form .lp-form .lp-fnav>.lp-fback{background:#F1F5F9;color:var(--ink);border:1px solid #E2E8F0}
+.lpx .lp-s-lead_form .lp-form-copy h2{margin-top:0}

@@ -35,9 +35,12 @@
   var sticky = document.querySelector('.lp-sticky');
   if (sticky) {
     var hero = document.querySelector('.lp-s-hero');
+    var forms = Array.prototype.slice.call(document.querySelectorAll('.lp-s-lead_form'));
     var onScroll = function () {
       var past = hero ? hero.getBoundingClientRect().bottom < 0 : window.scrollY > 400;
-      sticky.classList.toggle('is-on', past);
+      // the bar steps aside while a form is on screen, so it never covers the form's buttons (owner 6.72)
+      var atForm = forms.some(function (f) { var r = f.getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0; });
+      sticky.classList.toggle('is-on', past && !atForm);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
@@ -290,36 +293,46 @@
       w.querySelectorAll('input,select,textarea').forEach(function (i) { i.disabled = !on; });
     });
   }
+  // Multi-step form (owner 6.72): a progress header ("الخطوة 1 من 3" + bar) at the top of the card and one
+  // button row at the bottom (back + next, or back + submit on the last step), in the contact form's style.
   function setupSteps(form) {
     if (!form.classList.contains('lp-form-multi')) return null;
     var fields = Array.prototype.slice.call(form.querySelectorAll('.lp-field'));
     if (fields.length <= 3) return null;
+    var en = document.documentElement.lang === 'en';
     var steps = []; for (var i = 0; i < fields.length; i += 3) steps.push(fields.slice(i, i + 3));
     var cur = 0;
     var submit = form.querySelector('button[type=submit]');
-    var bar = document.createElement('div'); bar.className = 'lp-fsteps';
-    var label = document.createElement('span');
-    var next = document.createElement('button'); next.type = 'button'; next.className = 'btn btn-primary';
-    next.textContent = document.documentElement.lang === 'en' ? 'Next' : 'التالي';
-    var back = document.createElement('button'); back.type = 'button'; back.className = 'btn btn-ghost';
-    back.textContent = document.documentElement.lang === 'en' ? 'Back' : 'السابق';
-    bar.appendChild(back); bar.appendChild(next); bar.appendChild(label);
-    submit.parentNode.insertBefore(bar, submit);
-    function show() {
-      steps.forEach(function (g, n) { g.forEach(function (f) { f.classList.toggle('lp-step-hidden', n !== cur); }); });
+    var prog = document.createElement('div'); prog.className = 'lp-fprog'; prog.setAttribute('aria-live', 'polite');
+    var label = document.createElement('span'); label.className = 'lp-fprog-t';
+    var bar = document.createElement('span'); bar.className = 'lp-fprog-bar';
+    steps.forEach(function () { bar.appendChild(document.createElement('i')); });
+    prog.appendChild(label); prog.appendChild(bar);
+    var box = form.querySelector('.lp-fields'); box.parentNode.insertBefore(prog, box);
+    var nav = document.createElement('div'); nav.className = 'lp-fnav lp-fsteps';
+    var back = document.createElement('button'); back.type = 'button'; back.className = 'btn btn-ghost lp-fback';
+    back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>' + (en ? 'Back' : 'السابق') + '</span>';
+    var next = document.createElement('button'); next.type = 'button'; next.className = 'btn btn-primary lp-fnext';
+    next.innerHTML = '<span>' + (en ? 'Next' : 'التالي') + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    submit.parentNode.insertBefore(nav, submit);
+    nav.appendChild(back); nav.appendChild(next); nav.appendChild(submit);
+    function show(focus) {
+      steps.forEach(function (g, n) { g.forEach(function (f) { f.classList.toggle('lp-step-hidden', n !== cur); if (n === cur) { f.classList.remove('lp-step-in'); void f.offsetWidth; f.classList.add('lp-step-in'); } }); });
       var last = cur === steps.length - 1;
       submit.style.display = last ? '' : 'none'; next.style.display = last ? 'none' : ''; back.style.display = cur ? '' : 'none';
-      label.textContent = (cur + 1) + ' / ' + steps.length;
+      label.textContent = en ? 'Step ' + (cur + 1) + ' of ' + steps.length : 'الخطوة ' + (cur + 1) + ' من ' + steps.length;
+      Array.prototype.forEach.call(bar.children, function (el, n) { el.className = n < cur ? 'is-done' : n === cur ? 'is-on' : ''; });
+      if (focus) { var f = steps[cur][0] && steps[cur][0].querySelector('input,select,textarea'); if (f) f.focus({ preventScroll: true }); }
     }
     next.addEventListener('click', function () {
       var ok = true;
       steps[cur].forEach(function (f) { f.querySelectorAll('input,select,textarea').forEach(function (i) { if (ok && !i.disabled && !i.checkValidity()) { i.reportValidity(); ok = false; } }); });
-      if (ok) { cur++; show(); }
+      if (ok) { cur++; show(true); }
     });
-    back.addEventListener('click', function () { cur--; show(); });
-    show();
-    return { reset: function () { cur = 0; show(); }, goTo: function (key) {
-      steps.forEach(function (g, n) { g.forEach(function (f) { if (f.getAttribute('data-field') === key) cur = n; }); }); show(); } };
+    back.addEventListener('click', function () { cur--; show(true); });
+    show(false);
+    return { reset: function () { cur = 0; show(false); }, goTo: function (key) {
+      steps.forEach(function (g, n) { g.forEach(function (f) { if (f.getAttribute('data-field') === key) cur = n; }); }); show(true); } };
   }
   // success chime, same as the site's "start your project" form (Web Audio API, no asset)
   var audioCtx;

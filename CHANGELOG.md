@@ -12,6 +12,11 @@ are named here.
 ## [Unreleased]
 
 ### Fixed
+- **Landing request form layout (owner 6.72).** On wide screens a multi-step form sits beside its copy in a
+  card no wider than 560px (an inline form is centred, 640px), instead of stretching across the page. The
+  steps get a progress header ("الخطوة 1 من 3" with a bar) and one button row (back + next, or back + send);
+  the mobile sticky bar steps aside while a form is on screen; a local "05…" phone placeholder shows as
+  "5…" after the +966 prefix. Landing asset version 22.
 - **Path picker lands on the chosen path (owner 6.70).** A choice now scrolls to the first section of that
   path (one another choice would hide), wherever it sits on the page, below the fixed header, instead of
   the next section. Landing asset version 21.
