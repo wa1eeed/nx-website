@@ -12,6 +12,14 @@ are named here.
 ## [Unreleased]
 
 ### Changed
+- **New homepage company film (owner 6.68).** The film under «تعرّف على NX» is replaced by a new
+  61-second film (ar + en) with no client screenshots: each capability is an animated simulation
+  (building a platform, modernizing a legacy system, an automated workflow with its run log, a
+  compliance-ready onboarding flow with Nafath, KYC, KYB, AML and open banking through a
+  SAMA-authorized provider, and investment and scale readiness), followed by the ten sectors and a
+  closing CTA. Files on R2 under `blog/2026/12/nx-company-film-v2-*`; the home `film` block (Hub site
+  pages 1 and 2, v19) has a new heading, intro and duration badge. The old film files are no longer
+  used and are listed for the owner to delete.
 - **Homepage About paragraph (owner 6.65).** The paragraph under «ما هي NX Solutions؟» no longer
   repeats the five service names listed just below it. It now says NX works with the client at every
   stage and, for regulated businesses, builds compliance capabilities into the client's own platform:
