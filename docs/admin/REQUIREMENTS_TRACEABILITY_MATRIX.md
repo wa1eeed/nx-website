@@ -281,7 +281,8 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-19-03 | Conversion APIs (server-side) | tracking | P2 | — | P2 | §28 Phase 2 |
 | R-19-04 | Separate CTA click vs conversion vs qualified vs closed deal; WhatsApp click ≠ deal | analytics | M3 | S61-L7 | Done | cta_click, whatsapp_click, form_start, form_submit, qualified, customer and successful referral are separate (CONVERSION_ENGINE.md) |
 | R-19-05 | Event deduplication browser vs server (event_id) | tracking | M3 | AT-TRK-DEDUP | Partial | Browser events are deduped per visit/form (form_start once, scroll milestones once); server-side conversion APIs are P2 (R-19-03), so browser/server event_id dedupe ships with them |
-| R-19-06 | AI reads/compares results via MCP and suggests improvements | mcp | M7 | AT-AN (hub-analytics.test.js) | Done | get_campaign_analytics, get_conversion_funnel, get_analytics_breakdown, get_traffic_sources, get_page_engagement, compare_landing_pages |
+| R-19-06 | AI reads/compares results via MCP and suggests improvements | mcp | M7 | AT-AN (hub-analytics.test.js) | Done | get_campaign_analytics, get_conversion_funnel, get_analytics_breakdown, get_traffic_sources, get_page_engagement, compare_landing_pages; owner 6.58: get_site_analytics, list_recent_visits, get_visitor_journey |
+| R-19-07 | Owner 6.58: 360 analytics of the whole site: which page/URL was visited, full UTM drill-down incl. utm_content, visit trail, channels, devices/geo, compare periods | analytics | 6.58 | AT-AN 6.58 (hub-analytics.test.js) | Done | Every site/blog page view recorded with path and title (nx.js); country/city per visit (local GeoLite, no IP stored); /admin#/analytics redesigned with tabs, drill-down filters, visit feed and visitor journey ([ANALYTICS.md](ANALYTICS.md)) |
 
 ### §20 A/B testing
 

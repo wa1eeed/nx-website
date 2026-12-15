@@ -1218,6 +1218,8 @@
 | `is_bot` | boolean | no | `false` |  |
 | `ip_hash` | text | yes |  |  |
 | `ua` | text | yes |  |  |
+| `country` | text | yes |  |  |
+| `city` | text | yes |  |  |
 
 ## webhook_deliveries
 

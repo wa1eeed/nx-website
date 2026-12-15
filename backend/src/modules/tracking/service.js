@@ -19,6 +19,7 @@ const { requirePerm } = require('../../core/actor');
 const { audit } = require('../../core/audit');
 const { getSetting, putSetting } = require('../../core/settings');
 const { HttpError } = require('../../lib/http');
+const { geoOf } = require('../../core/geo');
 
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
 const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'];
@@ -74,7 +75,7 @@ async function currentVisit(db, visitorId, minutes) {
   return rows[0] || null;
 }
 /** A new marketing source (utm / click id / link) starts a new visit; otherwise the open visit continues. */
-async function touchVisit(db, { visitorId, params, path, refHost, linkId, pageId, bot, ipH, ua, minutes }) {
+async function touchVisit(db, { visitorId, params, path, refHost, linkId, pageId, bot, ipH, ua, minutes, ip }) {
   const open = visitorId ? await currentVisit(db, visitorId, minutes) : null;
   const newSource = Object.keys(params.utm).length || Object.keys(params.clickIds).length;
   const sameSource = open && (!newSource || UTM.every(k => (params.utm[k] || null) === (open[k] || null)));
@@ -82,9 +83,12 @@ async function touchVisit(db, { visitorId, params, path, refHost, linkId, pageId
     await db.query(`UPDATE visits SET last_activity_at=now(), link_id=COALESCE(link_id,$2), page_id=COALESCE(page_id,$3) WHERE id=$1`, [open.id, linkId || null, pageId || null]);
     return { visit: open, created: false };
   }
-  const { rows } = await db.query(`INSERT INTO visits(visitor_id, landing_path, referrer_host, ${UTM.join(', ')}, click_ids, custom_params, link_id, page_id, is_bot, ip_hash, ua)
-    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
-  [visitorId || null, clean(path, 300), refHost, ...UTM.map(k => params.utm[k] || null), params.clickIds, params.custom, linkId || null, pageId || null, !!bot, ipH, clean(ua, 300)]);
+  // coarse location for analytics, from the bundled local database (no external call; the IP is not stored)
+  const geo = bot ? null : await geoOf(ip);
+  const { rows } = await db.query(`INSERT INTO visits(visitor_id, landing_path, referrer_host, ${UTM.join(', ')}, click_ids, custom_params, link_id, page_id, is_bot, ip_hash, ua, country, city)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING *`,
+  [visitorId || null, clean(path, 300), refHost, ...UTM.map(k => params.utm[k] || null), params.clickIds, params.custom, linkId || null, pageId || null, !!bot, ipH, clean(ua, 300),
+    geo && geo.country ? clean(geo.country, 2) : null, geo && geo.city ? clean(geo.city, 80) : null]);
   if (visitorId) {
     const src = sourceOf(params, refHost);
     if (src) await db.query(`UPDATE visitors SET first_source=COALESCE(first_source,$2), last_source=$2 WHERE id=$1`, [visitorId, src]);
@@ -180,7 +184,7 @@ async function record(input) {
   return tx(async (db) => {
     let visitorId = null;
     if (!input.optedOut && !bot) visitorId = await ensureVisitor(db, input.visitorId);
-    const { visit } = await touchVisit(db, { visitorId, params, path: input.path, refHost, linkId: input.linkId, pageId: input.pageId, bot, ipH, ua: input.ua, minutes: st.session_minutes });
+    const { visit } = await touchVisit(db, { visitorId, params, path: input.path, refHost, linkId: input.linkId, pageId: input.pageId, bot, ipH, ua: input.ua, minutes: st.session_minutes, ip: input.ip });
     let affiliate = null;
     if (code && input.navigation !== false) {
       const suspicious = await suspiciousBurst(db, ipH, code, st.suspicious_clicks_per_hour);
