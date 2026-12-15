@@ -11,6 +11,12 @@ are named here.
 
 ## [Unreleased]
 
+### Added
+- **Sound toggle on the homepage film (owner 6.69).** A film whose `<video>` carries `data-sound` gets a
+  "تشغيل الصوت / Sound on" button in its corner (`assets/js/home-v2.js`, `assets/css/home-v2.css`). The
+  film still autoplays muted as browsers require; one tap turns on the voice and music and, the first
+  time, restarts the film from the top. Icon-only on small screens, keyboard and screen-reader labelled.
+
 ### Changed
 - **New homepage company film (owner 6.68).** The film under «تعرّف على NX» is replaced by a new
   61-second film (ar + en) with no client screenshots: each capability is an animated simulation

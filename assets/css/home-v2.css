@@ -339,6 +339,16 @@ body.hv2 .x-film-frame.playing .x-film-play .ic-play{display:none}
 body.hv2 .x-film-frame.playing .x-film-play .ic-pause{display:block}
 body.hv2 .x-film-badge{position:absolute;top:18px;inset-inline-start:18px;font-family:var(--mono);font-size:.74rem;color:#fff;background:rgba(5,14,26,.6);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:.4rem .7rem;border-radius:10px;display:inline-flex;align-items:center;gap:.45rem}
 body.hv2 .x-film-badge i{width:7px;height:7px;border-radius:50%;background:#E5484D;animation:liveBlink 1.2s ease-in-out infinite}
+/* sound toggle (owner 6.69), added by home-v2.js: the film starts muted, one tap plays voice and music */
+body.hv2 .x-film-sound{position:absolute;bottom:18px;inset-inline-end:18px;display:flex;align-items:center;gap:.5rem;padding:.55rem .9rem;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(5,14,26,.62);backdrop-filter:blur(8px);color:#fff;font:600 .85rem/1 var(--fb);cursor:pointer;transition:background .2s,border-color .2s}
+body.hv2 .x-film-sound:hover,body.hv2 .x-film-sound:focus-visible{background:rgba(44,116,179,.85);border-color:rgba(91,200,232,.8)}
+body.hv2 .x-film-sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.hv2 .x-film-sound .ic-on{display:none}
+body.hv2 .x-film-frame.sound .x-film-sound .ic-on{display:block}
+body.hv2 .x-film-frame.sound .x-film-sound .ic-off{display:none}
+body.hv2 .x-film-sound::after{content:"";position:absolute;inset:-1px;border-radius:999px;border:2px solid rgba(91,200,232,.7);opacity:0;pointer-events:none}
+body.hv2 .x-film-frame.playing:not(.sound) .x-film-sound::after{animation:storyPulse 2.4s ease-out infinite}
+@media (max-width:720px){body.hv2 .x-film-sound{bottom:10px;inset-inline-end:10px;padding:.5rem}body.hv2 .x-film-sound span{display:none}}
 @media (max-width:720px){body.hv2 .x-film-frame,body.hv2 .x-film-frame video{border-radius:18px}body.hv2 .x-film-play{width:64px;height:64px;margin:-32px 0 0 -32px}}
 
 /* ---------------- OFFERS ---------------- */
