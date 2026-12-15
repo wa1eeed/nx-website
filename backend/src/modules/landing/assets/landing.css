@@ -180,7 +180,7 @@ html[lang=ar] .lp,html[lang=ar] .lp h1,html[lang=ar] .lp h2,html[lang=ar] .lp h3
 .lp-form-msg:empty{display:none}.lp-form-msg{margin:0;padding:.8rem 1rem;border-radius:calc(var(--lp-r)*.6);background:color-mix(in srgb,var(--lp-acc) 10%,var(--lp-bg))}
 .lp-form-msg.is-bad{background:#FDECEA;color:#8E2B20}
 .lp-form-privacy{font-size:.8rem;color:var(--lp-ink2);margin:0}
-.lp-form.is-done .lp-fields,.lp-form.is-done .btn,.lp-form.is-done .lp-fsteps{display:none}
+.lp-form.is-done .lp-fields,.lp-form.is-done .btn,.lp-form.is-done .lp-fsteps,.lp-form.is-done .lp-fprog{display:none}
 .lp-form.is-done .lp-form-privacy{display:none}
 /* Shared success confirmation (owner 6.61): one component for every landing form */
 .lp-done[hidden]{display:none}
@@ -232,3 +232,20 @@ html[dir="rtl"] .lp-submit-ic{transform:scaleX(-1)}
 body.lp-site{padding-top:68px}
 .lp-hub-cta{margin-top:1.2rem}
 .lp-sar{display:inline-block;width:.85em;height:.95em;vertical-align:-.08em;margin-inline-start:.15em}
+
+/* Lead form layout (owner 6.72): copy beside the card on wide screens, a progress header and one button row */
+.lp-fprog{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.2rem}
+.lp-fprog-t{font-size:.85rem;font-weight:700;color:var(--lp-ink2)}
+.lp-fprog-bar{display:flex;gap:6px;flex:0 1 160px}
+.lp-fprog-bar i{flex:1;height:6px;border-radius:99px;background:var(--lp-line);transition:background .35s}
+.lp-fprog-bar i.is-on,.lp-fprog-bar i.is-done{background:var(--lp-acc)}
+.lp-fprog-bar i.is-on{background:linear-gradient(90deg,var(--lp-acc),color-mix(in srgb,var(--lp-acc) 55%,#7C3AED))}
+.lp-fnav{display:flex;gap:10px;align-items:stretch}
+.lp-fnav>.btn{flex:1;justify-content:center;display:inline-flex;align-items:center;gap:.5rem}
+.lp-fnav>.lp-fback{flex:0 0 auto;padding-inline:1.1rem}
+.lp-fnav svg{width:18px;height:18px;flex:none}
+html[dir=rtl] .lp-fnext svg{transform:scaleX(-1)}
+html:not([dir=rtl]) .lp-fback svg{transform:scaleX(-1)}
+.lp-step-in{animation:lpStepIn .35s ease both}
+@keyframes lpStepIn{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.lp-step-in{animation:none}}

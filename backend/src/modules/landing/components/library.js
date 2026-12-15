@@ -296,7 +296,9 @@ function formField(f, L) {
       const extra = f.type === 'phone' ? ' inputmode="tel" autocomplete="tel" dir="ltr"' : f.type === 'email' ? ' autocomplete="email" dir="ltr"'
         : f.key === 'name' ? ' autocomplete="name"' : f.key === 'company' ? ' autocomplete="organization"' : '';
       const mm = f.type === 'number' ? `${f.min != null ? ` min="${f.min}"` : ''}${f.max != null ? ` max="${f.max}"` : ''}` : ` maxlength="${f.max_length || 200}"`;
-      const input = `<input id="${id}" type="${type}" name="${esc(f.key)}"${ph}${req}${desc}${extra}${mm}>`;
+      // after the fixed +966 prefix a local "05…" placeholder reads wrong: show "5…" (owner 6.72)
+      const phPhone = f.type === 'phone' && f.placeholder ? ` placeholder="${esc(String(f.placeholder).replace(/^\+?966\s*/, '').replace(/^0(?=5)/, ''))}"` : ph;
+      const input = `<input id="${id}" type="${type}" name="${esc(f.key)}"${f.type === 'phone' ? phPhone : ph}${req}${desc}${extra}${mm}>`;
       // Saudi mobile with a fixed +966 prefix, like the site's contact form; the server accepts 5XXXXXXXX after it
       if (f.type === 'phone') return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label><div class="lp-phone" dir="ltr"><span>+966</span>${input}</div>${help}`);
       return wrap(`<label for="${id}">${esc(f.label)}${reqMark}</label>${input}${help}`);
