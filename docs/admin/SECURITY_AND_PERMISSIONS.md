@@ -151,6 +151,7 @@ credentials. They are checked again at send time against DNS rebinding (SSRF).
 ## 8. Data protection
 
 - Visitor IPs are stored only as salted one-way hashes.
+- Analytics location (owner 6.58): when a visit starts, its country and city come from the same local GeoLite lookup and are stored on `visits`; the IP is never stored or sent anywhere (only the existing salted hash), bots are skipped, and opted-out / GPC visitors still get no visitor id. Analytics routes and MCP tools need `analytics.read`; the visitor journey shows lead ids only with `leads.read`.
 - Sign-up location hints (country, city) come from a local GeoLite lookup (`core/geo.js`, `fast-geoip`): the IP never leaves the server, private ranges are skipped, and the lookup result is only a default the applicant can change.
 - No personal data in URLs, tracking events or webhook payloads.
 - Customer names are masked in the affiliate portal.

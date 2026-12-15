@@ -12,6 +12,27 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Analytics 360 (owner 6.58).** `/admin#/analytics` rebuilt as a full view of nx.sa traffic: period
+  presets and custom dates with comparison to the previous period; filters for channel, page type,
+  device and language; every page, source, medium, campaign, content, device and country is a
+  drill-down link (removable filter chips, state kept in the URL). KPI cards (visits, page views,
+  engagement, leads, customers and collected money) with trends and breakdowns. Tabs: overview (daily
+  trend, channels, top pages, top sources, latest visits), pages (every page viewed with its full
+  path, views, visitors, entries, leads; entry pages with bounce and duration; CSV), sources (channels,
+  referrers, UTM tree source → medium → campaign → content with term and entry page; CSV), live visits
+  (source, UTM, marketer code, tracking link, ordered page trail, duration, device, country/city,
+  new or returning, actions and leads; visitor journey dialog), audience (devices, browsers, OS,
+  languages, countries, cities, day × hour heatmap in Riyadh time) and funnel. New routes
+  `GET /api/hub/analytics/overview`, `/analytics/visits`, `/analytics/visitors/:id` and MCP tools
+  `get_site_analytics`, `list_recent_visits`, `get_visitor_journey` (`analytics.read`). Channels:
+  affiliate, paid, email, AI assistants, social, campaign, organic, referral, direct. Docs:
+  `docs/admin/ANALYTICS.md`.
+- **Every site page view is recorded (owner 6.58).** `assets/js/nx.js` (v144) sends a first-party
+  `page_view` with path and title on every site and blog page, not only when the URL carries
+  `ref`/UTM/click ids, so the panel shows which page was visited and the trail of each visit. Each
+  new visit stores country and city from the bundled GeoLite database (the IP is not stored).
+  Migration `024_analytics_360.sql` (`visits.country`, `visits.city`, indexes). The site and the blog
+  must be redeployed for the new `nx.js` to load.
 - **Landing design guide (owner 6.56).** One owner-edited place for every landing-page rule:
   `/admin` → الإعدادات → دليل تصميم صفحات الهبوط. Sections of plain Arabic rules, each with a level
   (إلزامي / موصى به / ممنوع), an on/off switch and move/delete controls; a sticky save bar with a

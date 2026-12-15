@@ -2972,7 +2972,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     attribution_models: 'تقارير الصفحة والمصدر تنسب العميل المحتمل لمكان تحويله. تقارير المسوقين تعتمد الإحالة المقفلة (أول لمسة صحيحة خلال 90 يوما).',
     product_payments_only: 'فلتر المنتج يطبَّق على المدفوعات فقط، لأن الزيارات والعملاء المحتملين غير مرتبطين بمنتج.' };
   const pctTxt = (v) => (v == null ? '—' : `${v}%`);
-  const BY = { page: 'الصفحة', source: 'المصدر', device: 'الجهاز', affiliate: 'المسوق', campaign: 'الحملة', day: 'اليوم' };
+  const BY = { page: 'صفحة الهبوط', source: 'المصدر', device: 'الجهاز', affiliate: 'المسوق', campaign: 'الحملة', day: 'اليوم' };
   const DEV = { mobile: 'جوال', desktop: 'كمبيوتر', tablet: 'جهاز لوحي' };
   function filtersForm(qs, base, extra = []) {
     const from = h('input', { type: 'date', value: qs.get('from') || '' }); const to = h('input', { type: 'date', value: qs.get('to') || '' });
@@ -3003,29 +3003,333 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   }
   function breakdownTable(b) {
     const hasCom = b.items.some(i => i.commissions !== undefined); const hasCost = b.by === 'campaign';
-    const lbl = (i) => b.by === 'device' ? (DEV[i.label] || i.label) : b.by === 'page' && i.key ? h('a', { href: `#/pages/${i.key}` }, i.label) : b.by === 'affiliate' && i.key ? h('a', { href: `#/affiliates/${i.key}` }, i.label)
+    const lbl = (i) => b.by === 'page' && !i.key ? h('span', { class: 'muted' }, 'صفحات الموقع والمدونة (خارج /landing)') : b.by === 'device' ? (DEV[i.label] || i.label) : b.by === 'page' && i.key ? h('a', { href: `#/pages/${i.key}` }, i.label) : b.by === 'affiliate' && i.key ? h('a', { href: `#/affiliates/${i.key}` }, i.label)
       : b.by === 'campaign' && i.key ? h('a', { href: `#/campaigns/${i.key}` }, i.label) : i.label === 'direct' ? 'مباشر' : i.label;
     return h('table', null, h('thead', null, h('tr', null, [BY[b.by], 'زيارات', 'زوار', 'عملاء محتملون', 'تحويل', 'عملاء', 'المحصّل', ...(hasCom ? ['العمولات'] : []), ...(hasCost ? ['التكلفة'] : [])].map(t => h('th', null, t)))),
       h('tbody', null, b.items.length ? b.items.map(i => h('tr', null, h('td', null, lbl(i)), h('td', null, i.visits), h('td', null, i.unique_visitors), h('td', null, i.leads), h('td', null, pctTxt(i.visitor_to_lead)),
         h('td', null, i.customers), h('td', null, i.collected == null ? '—' : money(i.collected)), hasCom ? h('td', null, i.commissions == null ? '—' : money(i.commissions)) : null, hasCost ? h('td', null, i.cost == null ? '—' : money(i.cost)) : null))
         : h('tr', null, h('td', { colspan: 9, class: 'muted' }, 'لا توجد بيانات في هذه الفترة.'))));
   }
+  // ---------------- Analytics 360 (owner 6.58) ----------------
+  // One request (/analytics/overview) feeds every tab; a click on any page, source, campaign, device or
+  // country adds it as a filter (drill-down). Filters, period and tab live in the URL hash, so a view can be shared.
+  const CH = { direct: ['مباشر', 'arrow-up-right'], organic: ['بحث طبيعي', 'search'], ai: ['مساعدات الذكاء الاصطناعي', 'sparkles'], social: ['تواصل اجتماعي', 'messages'],
+    email: ['بريد إلكتروني', 'mail'], paid: ['إعلانات مدفوعة', 'speakerphone'], campaign: ['حملات UTM أخرى', 'target'], affiliate: ['المسوقون', 'users-group'], referral: ['مواقع محيلة', 'link'] };
+  const KINDS = { site: 'صفحات الموقع', landing: 'صفحات الهبوط', affiliate: 'صفحة المسوقين', blog: 'المدونة' };
+  const FIL_AR = { source: 'المصدر', medium: 'الوسيط', campaign: 'الحملة', content: 'المحتوى', term: 'الكلمة', channel: 'القناة', path: 'صفحة تمت زيارتها', entry: 'صفحة الدخول',
+    device: 'الجهاز', country: 'الدولة', kind: 'نوع الصفحة', lang: 'اللغة', visitor: 'زائر' };
+  const AN_TABS = [['overview', 'نظرة شاملة', 'layout-dashboard'], ['pages', 'الصفحات', 'file-text'], ['sources', 'المصادر والحملات', 'target'], ['visits', 'الزيارات لحظة بلحظة', 'route'],
+    ['audience', 'الجمهور والأجهزة', 'users'], ['conversion', 'القمع والتحويل', 'filter']];
+  const AN_KEYS = ['from', 'to', 'compare', 'source', 'medium', 'campaign', 'content', 'term', 'channel', 'path', 'entry', 'device', 'country', 'kind', 'lang', 'visitor'];
+  const regionAr = (() => { try { return new Intl.DisplayNames(['ar'], { type: 'region' }); } catch (_) { return null; } })();
+  const countryName = (c) => (!c || c === '(none)' ? 'غير معروفة' : (regionAr && regionAr.of(c)) || c);
+  const flag = (c) => (c && /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(x => 0x1F1A5 + x.charCodeAt(0))) + ' ' : '');
+  const fmtDur = (s) => { s = Math.max(0, Math.round(s || 0)); if (s < 60) return `${s} ث`; const m = Math.floor(s / 60); if (m < 60) return `${m} د ${s % 60 ? (s % 60) + ' ث' : ''}`.trim(); return `${Math.floor(m / 60)} س ${m % 60} د`; };
+  const noneTxt = (v) => (v == null || v === '(none)' || v === '' ? '—' : v);
+  const srcTxt = (s) => (s === 'direct' ? 'مباشر' : s);
+  const anHash = (qs, patch) => { const p = new URLSearchParams(qs); for (const [k, v] of Object.entries(patch)) { if (v == null || v === '') p.delete(k); else p.set(k, v); } return '#/analytics?' + p; };
+  // a value that drills down: click = filter by it
+  const drill = (qs, key, value, text, cls) => h('a', { class: 'drill' + (cls ? ' ' + cls : ''), href: anHash(qs, { [key]: value }), title: `تصفية حسب ${FIL_AR[key] || key}` }, text);
+  function trendPill(now, prev, invert) {
+    if (prev == null || (now == null)) return null;
+    if (!prev && !now) return null;
+    const p = prev ? Math.round(((now - prev) / prev) * 100) : null;
+    const good = invert ? now <= prev : now >= prev;
+    return h('span', { class: 'kpi-trend ' + (good ? 'up' : 'down'), title: `الفترة السابقة: ${typeof prev === 'number' ? num(prev) : prev}` }, icon(now >= prev ? 'trending-up' : 'trending-down'), p == null ? 'جديد' : `${p > 0 ? '+' : ''}${p}%`);
+  }
+  function anKpi({ title, ic, value, now, prev, invert, rows, foot }) {
+    const card = kpi({ title, ic, value, rows, foot });
+    const tr = trendPill(now, prev, invert); if (tr) card.querySelector('.kpi-top').appendChild(tr);
+    return card;
+  }
+  // Horizontal bar list: label (drillable), value, share of the top value. One hue (magnitude).
+  function barList(items, { max, value = (i) => i.visits, label, sub, total } = {}) {
+    const top = max || Math.max(1, ...items.map(value));
+    const sum = total || items.reduce((a, i) => a + value(i), 0);
+    if (!items.length) return h('div', { class: 'empty an-empty' }, icon('database'), h('span', null, 'لا توجد بيانات في هذه الفترة'));
+    return h('ul', { class: 'an-bars' }, items.map(i => h('li', null,
+      h('div', { class: 'an-bar-t' }, h('span', { class: 'an-bar-l' }, label(i), sub ? h('small', null, sub(i)) : null), h('b', null, num(value(i)), sum ? h('small', null, ` ${Math.round(value(i) / sum * 100)}%`) : null)),
+      h('progress', { class: 'an-bar', value: value(i), max: top, 'aria-label': String(value(i)) }))));
+  }
+  const card = (title, ic, body, extra) => h('div', { class: 'card raw an-card' }, h('div', { class: 'card-header' }, ic ? h('span', { class: 'an-ic' }, icon(ic)) : null, h('h3', { class: 'card-title' }, title), h('span', { class: 'spacer' }), extra || null), h('div', { class: 'card-body' }, body));
+  // Line chart of one measure per day; the previous period (same length) is drawn dashed on the same axis.
+  function lineChart(series, key, label, withPrev) {
+    const W = 760, H = 210, padT = 16, padB = 26, padX = 8, n = series.length;
+    const vals = series.map(d => d[key]); const prev = withPrev ? series.map(d => d.prev_visits) : [];
+    const max = Math.max(1, ...vals, ...prev.filter(v => v != null));
+    const x = (i) => n === 1 ? W / 2 : W - padX - i * ((W - 2 * padX) / (n - 1));   // RTL: newest on the left
+    const y = (v) => padT + (H - padT - padB) * (1 - v / max);
+    const mk = (t, a) => { const e = document.createElementNS(SVGNS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); return e; };
+    const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart an-line', role: 'img', 'aria-label': label });
+    [0, 0.5, 1].forEach(f => { svg.appendChild(mk('line', { x1: 0, x2: W, y1: y(max * f), y2: y(max * f), class: 'grid-l' }));
+      const t = mk('text', { x: W - 2, y: y(max * f) - 4, class: 'ax', 'text-anchor': 'start' }); t.textContent = num(Math.round(max * f)); svg.appendChild(t); });
+    const path = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v || 0).toFixed(1)}`).join(' ');
+    if (withPrev && prev.some(v => v != null)) svg.appendChild(mk('path', { d: path(prev), class: 'ln prev' }));
+    svg.appendChild(mk('path', { d: `${path(vals)} L${x(n - 1).toFixed(1)},${H - padB} L${x(0).toFixed(1)},${H - padB} Z`, class: 'area' }));
+    svg.appendChild(mk('path', { d: path(vals), class: 'ln' }));
+    const step = Math.ceil(n / 8);
+    series.forEach((d, i) => {
+      const g = mk('g', { class: 'pt-g' });
+      const bw = n === 1 ? W : (W - 2 * padX) / (n - 1);
+      g.appendChild(mk('rect', { x: x(i) - bw / 2, y: 0, width: bw, height: H - padB, class: 'hit' }));
+      g.appendChild(mk('line', { x1: x(i), x2: x(i), y1: padT, y2: H - padB, class: 'xh' }));
+      g.appendChild(mk('circle', { cx: x(i), cy: y(d[key] || 0), r: 4.5, class: 'dot' }));
+      const t = mk('title', {}); t.textContent = `${d.day}: ${num(d[key])} ${label}${withPrev && d.prev_visits != null ? ` · الفترة السابقة (${d.prev_day}): ${num(d.prev_visits)}` : ''}`; g.appendChild(t);
+      if (i % step === 0) { const tx = mk('text', { x: x(i), y: H - 8, class: 'ax' }); tx.textContent = d.day.slice(8) + '/' + d.day.slice(5, 7); g.appendChild(tx); }
+      svg.appendChild(g);
+    });
+    return svg;
+  }
+  // Day × hour heatmap (Riyadh time), one hue: darker = more visits.
+  function heatmap(cells) {
+    const DAYS = ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+    const m = new Map(cells.map(c => [`${c.dow}-${c.hour}`, c.visits])); const max = Math.max(1, ...cells.map(c => c.visits));
+    const cw = 26, ch = 22, lx = 62, W = lx + 24 * cw, H = 7 * ch + 22;
+    const mk = (t, a) => { const e = document.createElementNS(SVGNS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); return e; };
+    const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart an-heat', role: 'img', 'aria-label': 'الزيارات حسب اليوم والساعة' });
+    DAYS.forEach((d, r) => { const t = mk('text', { x: W - 4, y: r * ch + 15, class: 'ax', 'text-anchor': 'start' }); t.textContent = d; svg.appendChild(t);
+      for (let hr = 0; hr < 24; hr++) { const v = m.get(`${r + 1}-${hr}`) || 0;
+        const rc = mk('rect', { x: W - lx - (hr + 1) * cw + 2, y: r * ch + 2, width: cw - 3, height: ch - 3, rx: 4, class: 'cell' + (v ? '' : ' zero'), 'fill-opacity': v ? (0.15 + 0.85 * v / max).toFixed(2) : 1 });
+        const t2 = mk('title', {}); t2.textContent = `${d} ${String(hr).padStart(2, '0')}:00 · ${num(v)} زيارة`; rc.appendChild(t2); svg.appendChild(rc); } });
+    for (let hr = 0; hr < 24; hr += 3) { const t = mk('text', { x: W - lx - hr * cw - cw / 2, y: H - 4, class: 'ax' }); t.textContent = String(hr).padStart(2, '0'); svg.appendChild(t); }
+    return svg;
+  }
+  function csvButton(name, head, rows) {
+    return h('button', { class: 'btn sm', type: 'button', title: 'تنزيل CSV', onclick: () => {
+      const esc = (v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+      const blob = new Blob(['﻿' + [head, ...rows].map(r => r.map(esc).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+      const a = h('a', { href: URL.createObjectURL(blob), download: `nx-${name}.csv` }); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    } }, icon('download'), 'CSV');
+  }
+  const pageCell = (qs, p, label) => h('div', { class: 'an-page' }, drill(qs, 'path', p, label || p, 'an-page-l'),
+    h('span', { class: 'an-path' }, h('bdi', null, p), h('a', { href: p, target: '_blank', rel: 'noopener', title: 'فتح الصفحة', class: 'an-open' }, icon('external-link'))));
+  const kindBadge = (k) => h('span', { class: 'badge an-kind ' + k }, KINDS[k] || k);
+  const chBadge = (k) => h('span', { class: 'an-ch ' + k }, icon((CH[k] || [])[1] || 'point'), (CH[k] || [k])[0]);
+
+  function anToolbar(qs, d) {
+    const presets = [['today', 'اليوم', 0], ['7', '7 أيام', 6], ['30', '30 يوماً', 29], ['90', '90 يوماً', 89], ['365', '12 شهراً', 364]];
+    const riyadhToday = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+    const minus = (n) => new Date(Date.parse(riyadhToday) - n * 864e5).toISOString().slice(0, 10);
+    const on = (n) => d.range.to === riyadhToday && d.range.from === minus(n);
+    const from = h('input', { type: 'date', value: d.range.from, 'aria-label': 'من' }); const to = h('input', { type: 'date', value: d.range.to, 'aria-label': 'إلى' });
+    const cmp = h('input', { type: 'checkbox', checked: qs.get('compare') !== 'none', onchange: () => { location.hash = anHash(qs, { compare: cmp.checked ? '' : 'none' }); } });
+    const sel = (key, opts, all) => { const s = h('select', { 'aria-label': FIL_AR[key], onchange: () => { location.hash = anHash(qs, { [key]: s.value }); } },
+      h('option', { value: '' }, all), opts.map(([v, l]) => h('option', { value: v, selected: qs.get(key) === v }, l))); return s; };
+    return h('div', { class: 'an-toolbar card raw' },
+      h('div', { class: 'an-presets', role: 'group', 'aria-label': 'الفترة' }, presets.map(([k, l, n]) => h('a', { class: 'chip' + (on(n) ? ' on' : ''), href: anHash(qs, { from: minus(n), to: riyadhToday }) }, l))),
+      h('form', { class: 'an-range', onsubmit: (e) => { e.preventDefault(); location.hash = anHash(qs, { from: from.value, to: to.value }); } },
+        icon('calendar'), from, h('span', { class: 'text-secondary' }, '←'), to, h('button', { class: 'btn sm', type: 'submit' }, 'تطبيق')),
+      h('label', { class: 'an-cmp' }, cmp, h('span', null, 'مقارنة بالفترة السابقة')),
+      h('div', { class: 'an-sels' }, sel('channel', Object.entries(CH).map(([k, [l]]) => [k, l]), 'كل القنوات'), sel('kind', Object.entries(KINDS), 'كل الصفحات'),
+        sel('device', Object.entries(DEV), 'كل الأجهزة'), sel('lang', [['ar', 'العربية'], ['en', 'English']], 'كل اللغات')));
+  }
+  function anChips(qs, d) {
+    const act = Object.entries(d.filters || {});
+    if (!act.length) return null;
+    const show = (k, v) => k === 'channel' ? (CH[v] || [v])[0] : k === 'kind' ? KINDS[v] || v : k === 'device' ? DEV[v] || v : k === 'country' ? countryName(v) : k === 'lang' ? T.lang[v] || v : k === 'visitor' ? v.slice(0, 8) : srcTxt(v);
+    return h('div', { class: 'an-chips' }, icon('filter'), act.map(([k, v]) => h('a', { class: 'an-chip', href: anHash(qs, { [k]: '' }), title: 'إزالة الفلتر' }, h('small', null, FIL_AR[k] || k), h('bdi', null, show(k, v)), icon('x'))),
+      h('a', { class: 'btn sm', href: anHash(new URLSearchParams([...qs].filter(([k]) => ['from', 'to', 'compare', 'tab'].includes(k))), {}) }, 'مسح الكل'));
+  }
+  function anKpis(d) {
+    const k = d.kpis; const p = d.previous || {};
+    const has = !!d.previous;
+    const mob = (d.devices.find(x => x.key === 'mobile') || {}).visits || 0;
+    return h('div', { class: 'kpi-grid an-kpis' },
+      anKpi({ title: 'الزيارات', ic: 'chart-bar', value: num(k.visits), now: k.visits, prev: has ? p.visits : null,
+        rows: [['زوار فريدون', num(k.visitors)], ['منهم جدد', num(k.new_visitors)], ['منهم عائدون', num(k.returning_visitors)], ['من الجوال', k.visits ? `${Math.round(mob / k.visits * 100)}%` : '—']] }),
+      anKpi({ title: 'مشاهدات الصفحات', ic: 'eye', value: num(k.page_views), now: k.page_views, prev: has ? p.page_views : null,
+        rows: [['صفحات لكل زيارة', k.pages_per_visit == null ? '—' : String(k.pages_per_visit)], ['متوسط مدة الزيارة', fmtDur(k.avg_duration_seconds)],
+          ['معدل الارتداد', pctTxt(k.bounce_rate), k.bounce_rate > 70 ? 'warn' : '']] }),
+      anKpi({ title: 'التفاعل', ic: 'hand-click', value: num(k.cta_clicks + k.whatsapp_clicks + k.form_starts), foot: 'نقرات وأفعال داخل الصفحات',
+        now: k.cta_clicks + k.whatsapp_clicks + k.form_starts, prev: has ? p.cta_clicks + p.whatsapp_clicks + p.form_starts : null,
+        rows: [['نقرات الأزرار', num(k.cta_clicks)], ['نقرات واتساب', num(k.whatsapp_clicks)], ['بدء تعبئة نموذج', num(k.form_starts)], ['إرسال نموذج', num(k.form_submits), k.form_submits ? 'good' : '']] }),
+      anKpi({ title: 'العملاء المحتملون', ic: 'user-search', value: num(k.leads), now: k.leads, prev: has ? p.leads : null,
+        rows: [['تحويل الزائر', pctTxt(k.visitor_to_lead), k.visitor_to_lead ? 'good' : ''], ['من النماذج', num(k.form_leads)], ['من واتساب', num(k.whatsapp_leads)], ['عبر المسوقين', num(k.affiliate_leads)], ['مؤهلون', num(k.qualified)]] }),
+      anKpi({ title: 'العملاء والمحصّل', ic: 'wallet', value: moneyEl(k.collected, 'SAR'), foot: 'المحصّل فعلاً في الفترة',
+        rows: [['عملاء جدد', num(k.customers), k.customers ? 'good' : ''], ['دفعات مؤكدة', num(k.payments)], ['عميل محتمل ← عميل', pctTxt(k.lead_to_customer)]] }));
+  }
+  function anTrend(d) {
+    const metrics = [['visits', 'الزيارات', 'زيارة'], ['visitors', 'الزوار', 'زائر'], ['page_views', 'المشاهدات', 'مشاهدة'], ['leads', 'العملاء المحتملون', 'عميل محتمل']];
+    const box = h('div', { class: 'an-chart-box' }); let cur = 'visits';
+    const legend = h('div', { class: 'an-legend' });
+    const draw = () => { clear(box); const m = metrics.find(x => x[0] === cur); const withPrev = cur === 'visits' && !!d.compare_range;
+      box.appendChild(lineChart(d.series, cur, m[2], withPrev));
+      add(clear(legend), [h('span', { class: 'lg cur' }, `${d.range.from} ← ${d.range.to}`), withPrev ? h('span', { class: 'lg prev' }, `الفترة السابقة ${d.compare_range.from} ← ${d.compare_range.to}`) : null]);
+      seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === cur)); };
+    const seg = h('div', { class: 'an-seg', role: 'group' }, metrics.map(([k, l]) => h('button', { type: 'button', 'data-k': k, onclick: () => { cur = k; draw(); } }, l)));
+    draw();
+    return card('الاتجاه اليومي', 'trending-up', [legend, box], seg);
+  }
+  function anChannels(qs, d, limit) {
+    const total = d.channels.reduce((a, c) => a + c.visits, 0);
+    return card('القنوات', 'arrows-split-2', barList(d.channels.slice(0, limit || 20), { total, label: (c) => drill(qs, 'channel', c.key, chBadge(c.key)),
+      sub: (c) => `${num(c.visitors)} زائر · ${num(c.leads)} عميل محتمل` }));
+  }
+  function anTopPages(qs, d, limit) {
+    return card('أكثر الصفحات زيارة', 'file-text', barList(d.pages.slice(0, limit), { value: (p) => p.views, label: (p) => pageCell(qs, p.path, p.label),
+      sub: (p) => `${num(p.visitors)} زائر · دخول ${num(p.entries)}${p.leads ? ` · ${num(p.leads)} عميل محتمل` : ''}` }), h('a', { class: 'btn sm', href: anHash(qs, { tab: 'pages' }) }, 'كل الصفحات', icon('chevron-left')));
+  }
+  function anTopSources(qs, d, limit) {
+    const by = new Map(); for (const s of d.sources) { const k = s.source; const o = by.get(k) || { source: k, visits: 0, visitors: 0, leads: 0, combos: 0 }; o.visits += s.visits; o.visitors += s.visitors; o.leads += s.leads; o.combos++; by.set(k, o); }
+    const items = [...by.values()].sort((a, b) => b.visits - a.visits).slice(0, limit);
+    return card('أهم المصادر', 'target', barList(items, { label: (s) => drill(qs, 'source', s.source, h('bdi', null, srcTxt(s.source))),
+      sub: (s) => `${num(s.visitors)} زائر · ${num(s.leads)} عميل محتمل${s.combos > 1 ? ` · ${s.combos} تركيبات حملة` : ''}` }), h('a', { class: 'btn sm', href: anHash(qs, { tab: 'sources' }) }, 'التفاصيل', icon('chevron-left')));
+  }
+  function visitCard(qs, v) {
+    const u = v.utm || {};
+    const tags = [u.medium && ['medium', u.medium], u.campaign && ['campaign', u.campaign], u.content && ['content', u.content], u.term && ['term', u.term]].filter(Boolean);
+    const actions = Object.entries(v.actions || {}).filter(([k]) => ['cta_click', 'whatsapp_click', 'form_start', 'form_submit', 'short_link_click'].includes(k));
+    const ACT = { cta_click: 'نقرة زر', whatsapp_click: 'واتساب', form_start: 'بدء نموذج', form_submit: 'إرسال نموذج', short_link_click: 'رابط مختصر' };
+    return h('li', { class: 'an-visit' },
+      h('div', { class: 'an-v-time' }, h('b', null, ago(v.started_at)), h('small', null, fmtDate(v.started_at))),
+      h('div', { class: 'an-v-main' },
+        h('div', { class: 'an-v-src' }, chBadge(v.channel), drill(qs, 'source', v.source, h('bdi', { class: 'an-v-s' }, srcTxt(v.source))),
+          tags.map(([k, val]) => drill(qs, k, val, h('span', { class: 'an-tag' }, h('small', null, FIL_AR[k]), h('bdi', null, val)))),
+          v.affiliate_code ? h('span', { class: 'an-tag aff' }, h('small', null, 'كود مسوق'), h('bdi', null, v.affiliate_code)) : null,
+          v.link_code ? h('span', { class: 'an-tag' }, h('small', null, 'رابط تتبع'), h('bdi', null, '/go/' + v.link_code)) : null),
+        h('ol', { class: 'an-trail' }, v.pages.slice(0, 12).map((p, i) => h('li', { class: i === 0 ? 'entry' : '' }, drill(qs, 'path', p.path, h('span', null, p.label || p.path)), h('small', null, h('bdi', null, p.path)))),
+          v.pages.length > 12 ? h('li', { class: 'more' }, `+${v.pages.length - 12}`) : null),
+        h('div', { class: 'an-v-meta' },
+          h('span', null, icon('clock'), fmtDur(v.duration_seconds)), h('span', null, icon('file-text'), `${num(v.page_count)} صفحة`),
+          h('span', null, icon(v.device === 'mobile' ? 'device-mobile' : v.device === 'tablet' ? 'device-tablet' : 'device-desktop'), `${DEV[v.device] || v.device} · ${v.browser} · ${v.os}`),
+          v.country ? h('span', null, flag(v.country), countryName(v.country), v.city ? ` · ${v.city}` : '') : null,
+          h('span', { class: v.returning ? 'ret' : 'new' }, v.returning ? 'زائر عائد' : 'زائر جديد'),
+          actions.map(([k, n]) => h('span', { class: 'act' }, icon('hand-click'), `${ACT[k]} ×${n}`)),
+          (v.leads || []).map(l => l.id ? h('a', { class: 'lead', href: `#/leads/${l.id}` }, icon('user-check'), `عميل محتمل #${l.id}`) : h('span', { class: 'lead' }, icon('user-check'), 'أصبح عميلاً محتملاً')))),
+      v.visitor_id ? h('button', { class: 'btn sm an-v-btn', type: 'button', onclick: () => journeyDialog(v.visitor_id) }, icon('route-2'), 'رحلة الزائر') : null);
+  }
+  async function journeyDialog(id) {
+    const body = h('div', { class: 'an-journey' }, h('p', { class: 'muted' }, 'جار التحميل…'));
+    const dlg = dialog('رحلة الزائر', body, async () => true, 'إغلاق');
+    dlg.classList.add('wide'); const cancel = dlg.querySelector('.dlg-foot .btn:not(.btn-primary)'); if (cancel) cancel.remove();
+    try {
+      const j = await api('GET', `/analytics/visitors/${id}`);
+      const EV = { page_view: 'شاهد', cta_click: 'نقر زر', scroll_depth: 'تمرير', form_start: 'بدأ نموذج', form_submit: 'أرسل نموذج', whatsapp_click: 'نقر واتساب', short_link_click: 'فتح رابط مختصر', outbound_click: 'خرج لرابط' };
+      add(clear(body), [
+        h('div', { class: 'an-j-head' }, h('div', null, h('small', null, 'أول ظهور'), h('b', null, fmtDate(j.visitor.first_seen_at))), h('div', null, h('small', null, 'آخر ظهور'), h('b', null, fmtDate(j.visitor.last_seen_at))),
+          h('div', null, h('small', null, 'الزيارات'), h('b', null, num(j.visitor.visits))), h('div', null, h('small', null, 'المعرّف'), h('b', { class: 'mono' }, j.visitor.id.slice(0, 8)))),
+        j.leads.length ? h('div', { class: 'msg ok' }, 'تحوّل إلى عميل محتمل: ', j.leads.map((l, i) => [i ? '، ' : null, h('a', { href: `#/leads/${l.id}`, onclick: () => dlg.close() }, `#${l.id}`), ` (${T.status[l.status] || l.status})`])) : null,
+        h('ol', { class: 'an-j-visits' }, j.visits.map(v => h('li', null,
+          h('div', { class: 'an-j-v' }, h('b', null, fmtDate(v.started_at)), chBadge(v.channel), h('bdi', { class: 'mono small' }, [srcTxt(v.source), v.utm.medium, v.utm.campaign, v.utm.content].filter(Boolean).join(' / ')),
+            h('span', { class: 'small muted' }, `${fmtDur(v.duration_seconds)} · ${DEV[v.device] || v.device}${v.country ? ' · ' + flag(v.country) + countryName(v.country) : ''}${v.city ? ' · ' + v.city : ''}`)),
+          h('ul', { class: 'an-j-ev' }, v.events.length ? v.events.map(e => h('li', { class: e.type }, h('span', { class: 'tm' }, new Date(e.at).toLocaleTimeString('ar-SA-u-nu-latn', { hour: '2-digit', minute: '2-digit', second: '2-digit' })),
+            h('span', null, EV[e.type] || e.type, ' '), e.label ? h('b', null, e.label + ' ') : null, e.path ? h('bdi', { class: 'mono small' }, e.path) : null, e.detail ? h('span', { class: 'small muted' }, ' · ' + e.detail) : null))
+            : h('li', { class: 'muted' }, `دخل إلى ${v.entry || '—'}`)))))]);
+    } catch (e) { clear(body).appendChild(errBox(e)); }
+  }
+  async function visitsFeed(qs, d, first) {
+    const list = h('ol', { class: 'an-visits' }, first.map(v => visitCard(qs, v)));
+    let next = first.length >= 12 ? first[first.length - 1].id : null;
+    const more = h('button', { class: 'btn', type: 'button', onclick: async () => {
+      more.disabled = true;
+      const p = new URLSearchParams([...qs].filter(([k]) => AN_KEYS.includes(k))); p.set('limit', '30'); if (next) p.set('before', next);
+      const r = await act(() => api('GET', '/analytics/visits?' + p));
+      if (r) { r.items.forEach(v => list.appendChild(visitCard(qs, v))); next = r.next_before; }
+      more.disabled = false; more.hidden = !next;
+    } }, icon('refresh'), 'عرض المزيد');
+    more.hidden = !next;
+    return h('div', null, first.length ? list : h('div', { class: 'empty an-empty' }, icon('route'), h('span', null, 'لا زيارات في هذه الفترة')), h('div', { class: 'an-more' }, more));
+  }
+  function pagesTab(qs, d) {
+    const q = h('input', { type: 'search', placeholder: 'ابحث في الصفحات أو الروابط…', 'aria-label': 'بحث' });
+    let kind = '';
+    const tbody = h('tbody');
+    const draw = () => { clear(tbody); const t = q.value.trim().toLowerCase();
+      const rows = d.pages.filter(p => (!kind || p.kind === kind) && (!t || p.path.toLowerCase().includes(t) || String(p.label || '').toLowerCase().includes(t)));
+      rows.forEach(p => tbody.appendChild(h('tr', null, h('td', null, pageCell(qs, p.path, p.label)), h('td', null, kindBadge(p.kind)), h('td', { class: 'num' }, num(p.views)),
+        h('td', { class: 'num' }, num(p.visitors)), h('td', { class: 'num' }, num(p.entries)), h('td', { class: 'num' }, p.leads ? h('b', { class: 'text-success' }, num(p.leads)) : '0'), h('td', { class: 'small' }, p.last_at ? ago(p.last_at) : '—'))));
+      if (!rows.length) tbody.appendChild(h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا نتائج.')));
+      segK.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === kind)); };
+    const counts = d.pages.reduce((a, p) => { a[p.kind] = (a[p.kind] || 0) + 1; return a; }, {});
+    const segK = h('div', { class: 'an-seg' }, [['', `الكل (${d.pages.length})`], ...Object.entries(KINDS).filter(([k]) => counts[k]).map(([k, l]) => [k, `${l} (${counts[k]})`])].map(([k, l]) =>
+      h('button', { type: 'button', 'data-k': k, onclick: () => { kind = k; draw(); } }, l)));
+    q.addEventListener('input', draw); draw();
+    const csv = csvButton('pages', ['path', 'label', 'kind', 'views', 'visitors', 'entries', 'leads'], d.pages.map(p => [p.path, p.label, p.kind, p.views, p.visitors, p.entries, p.leads]));
+    const ent = d.entry_pages;
+    return [card('كل الصفحات التي تمت زيارتها', 'file-text', [h('div', { class: 'an-filterbar' }, segK, q),
+      h('table', null, h('thead', null, h('tr', null, ['الصفحة والرابط', 'النوع', 'مشاهدات', 'زوار', 'دخول منها', 'عملاء محتملون', 'آخر زيارة'].map(x => h('th', null, x)))), tbody)], csv),
+    card('صفحات الدخول', 'arrow-up-right', h('table', null, h('thead', null, h('tr', null, ['الصفحة', 'زيارات بدأت منها', 'ارتداد', 'متوسط المدة', 'عملاء محتملون'].map(x => h('th', null, x)))),
+      h('tbody', null, ent.map(p => h('tr', null, h('td', null, h('div', { class: 'an-page' }, drill(qs, 'entry', p.path, p.label || p.path, 'an-page-l'), h('span', { class: 'an-path' }, h('bdi', null, p.path)))),
+        h('td', { class: 'num' }, num(p.visits)), h('td', null, pctTxt(p.bounce_rate)), h('td', null, fmtDur(p.avg_duration)), h('td', { class: 'num' }, num(p.leads)))))),
+    csvButton('entry-pages', ['path', 'visits', 'bounce_rate', 'avg_duration_s', 'leads'], ent.map(p => [p.path, p.visits, p.bounce_rate, p.avg_duration, p.leads])))];
+  }
+  function sourcesTab(qs, d) {
+    // tree: source → medium → campaign → content (utm_term shown on the leaf)
+    const tree = new Map();
+    const node = (m, k) => { if (!m.has(k)) m.set(k, { k, visits: 0, visitors: 0, leads: 0, page_views: 0, kids: new Map(), rows: [] }); return m.get(k); };
+    for (const s of d.sources) { const path = [s.source, s.medium, s.campaign, s.content]; let m = tree; let n;
+      for (const k of path) { n = node(m, k); n.visits += s.visits; n.visitors += s.visitors; n.leads += s.leads; n.page_views += s.page_views; m = n.kids; } n.rows.push(s); }
+    const LV = [['source', 'المصدر'], ['medium', 'الوسيط'], ['campaign', 'الحملة'], ['content', 'المحتوى']];
+    const visitsLink = (p) => h('a', { class: 'btn sm', href: anHash(qs, { ...p, tab: 'visits' }) }, icon('route'), 'الزيارات');
+    const render = (m, depth, prefix) => [...m.values()].sort((a, b) => b.visits - a.visits).map(n => {
+      const patch = { ...prefix, [LV[depth][0]]: n.k };
+      const stats = h('span', { class: 'an-tree-s' }, h('span', null, h('b', null, num(n.visits)), ' زيارة'), h('span', null, h('b', null, num(n.visitors)), ' زائر'), h('span', null, h('b', null, num(n.page_views)), ' مشاهدة'),
+        h('span', { class: n.leads ? 'good' : '' }, h('b', null, num(n.leads)), ' عميل محتمل'));
+      const name = h('span', { class: 'an-tree-n' }, h('small', null, LV[depth][1]), h('bdi', null, depth === 0 ? srcTxt(n.k) : noneTxt(n.k)));
+      if (depth === 3) return h('div', { class: 'an-tree-leaf' }, name, stats,
+        h('div', { class: 'an-tree-x' }, n.rows.map(r => [r.term !== '(none)' ? h('span', { class: 'an-tag' }, h('small', null, 'الكلمة'), h('bdi', null, r.term)) : null,
+          r.top_entry ? h('span', { class: 'an-tag' }, h('small', null, 'صفحة الدخول'), h('bdi', null, r.top_entry)) : null, h('span', { class: 'small muted' }, 'آخر زيارة ' + ago(r.last_at))]),
+        h('a', { class: 'btn sm', href: anHash(qs, patch) }, icon('filter'), 'تصفية'), visitsLink(patch)));
+      return h('details', { class: 'an-tree d' + depth, open: depth === 0 && m.size <= 3 ? true : null }, h('summary', null, icon('chevron-left', 'an-caret'), name, stats), h('div', { class: 'an-tree-kids' }, render(n.kids, depth + 1, patch)));
+    });
+    const totalCh = d.channels.reduce((a, c) => a + c.visits, 0);
+    return [h('div', { class: 'nx-grid2' }, card('القنوات', 'arrows-split-2', h('table', null, h('thead', null, h('tr', null, ['القناة', 'زيارات', 'الحصة', 'زوار', 'عملاء محتملون', 'تحويل'].map(x => h('th', null, x)))),
+      h('tbody', null, d.channels.map(c => h('tr', null, h('td', null, drill(qs, 'channel', c.key, chBadge(c.key))), h('td', { class: 'num' }, num(c.visits)), h('td', null, pctTxt(totalCh ? Math.round(c.visits / totalCh * 1000) / 10 : null)),
+        h('td', { class: 'num' }, num(c.visitors)), h('td', { class: 'num' }, num(c.leads)), h('td', null, pctTxt(c.visitors ? Math.round(c.leads / c.visitors * 1000) / 10 : null))))))),
+    card('المواقع المحيلة', 'link', barList(d.referrers.slice(0, 15), { label: (r) => drill(qs, 'source', r.host, h('bdi', null, r.host)), sub: (r) => `${num(r.visitors)} زائر` }))),
+    card('المصادر والحملات بالتفصيل (UTM)', 'target', [h('p', { class: 'small muted' }, 'افتح أي مصدر لترى الوسيط ثم الحملة ثم المحتوى (utm_content)، مع صفحة الدخول وعدد الزيارات والعملاء المحتملين في كل مستوى.'),
+      d.sources.length ? h('div', { class: 'an-tree-root' }, render(tree, 0, {})) : h('div', { class: 'empty an-empty' }, icon('database'), h('span', null, 'لا مصادر في هذه الفترة'))],
+    csvButton('sources', ['source', 'medium', 'campaign', 'content', 'term', 'visits', 'visitors', 'page_views', 'leads', 'top_entry'], d.sources.map(s => [s.source, s.medium, s.campaign, s.content, s.term, s.visits, s.visitors, s.page_views, s.leads, s.top_entry])))];
+  }
+  function audienceTab(qs, d) {
+    const k = d.kpis;
+    const LANG = { ar: 'العربية', en: 'English', other: 'أخرى' };
+    return [h('div', { class: 'nx-grid3' },
+      card('الأجهزة', 'device-mobile', barList(d.devices, { label: (x) => drill(qs, 'device', x.key, DEV[x.key] || x.key) })),
+      card('زوار جدد وعائدون', 'repeat', barList([{ key: 'new', visits: k.new_visitors }, { key: 'ret', visits: k.returning_visitors }], { label: (x) => x.key === 'new' ? 'زوار جدد' : 'زوار عائدون' })),
+      card('لغة الصفحات', 'language', barList(d.languages, { label: (x) => x.key === 'other' ? LANG.other : drill(qs, 'lang', x.key, LANG[x.key] || x.key) })),
+      card('المتصفحات', 'world', barList(d.browsers, { label: (x) => x.key === 'Other' ? 'أخرى' : x.key })),
+      card('أنظمة التشغيل', 'device-desktop', barList(d.os, { label: (x) => x.key === 'Other' ? 'أخرى' : x.key })),
+      card('الدول', 'flag-3', barList(d.countries.slice(0, 12), { label: (x) => drill(qs, 'country', x.key, flag(x.key) + countryName(x.key)), sub: (x) => `${num(x.visitors)} زائر` }))),
+    h('div', { class: 'nx-grid2' }, card('المدن', 'building', barList(d.cities.slice(0, 15), { label: (x) => `${flag(x.country)}${x.key}` })),
+      card('أوقات الزيارة (بتوقيت الرياض)', 'clock', heatmap(d.heatmap)))];
+  }
+  async function conversionTab(qs, d) {
+    const by = qs.get('by') || 'page';
+    const base = { from: d.range.from, to: d.range.to }; if (qs.get('source')) base.source = qs.get('source');
+    const [fun, br] = await Promise.all([api('GET', '/analytics/funnel?' + new URLSearchParams(base)), api('GET', '/analytics/breakdown?' + new URLSearchParams({ ...base, by }))]);
+    return [h('p', { class: 'small muted' }, 'القمع يربط الزيارات بالعملاء المحتملين ثم العملاء والمدفوعات المؤكدة، ويطبَّق عليه فلتر الفترة والمصدر فقط.'), funnelBlock(fun),
+      h('div', { class: 'card raw an-card' }, h('div', { class: 'card-header' }, h('h3', { class: 'card-title' }, 'مقارنة حسب'), h('span', { class: 'spacer' }),
+        h('div', { class: 'an-seg' }, Object.entries(BY).map(([k, l]) => h('a', { class: k === by ? 'on' : '', href: anHash(qs, { by: k }) }, l)))), h('div', { class: 'card-body' }, breakdownTable(br)))];
+  }
   async function viewAnalytics() {
     dirtyCheck = null;
     const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
-    const by = qs.get('by') || 'page';
-    const f = Object.fromEntries([...qs].filter(([k]) => k !== 'by'));
-    const [fun, br, camps] = await Promise.all([api('GET', '/analytics/funnel?' + new URLSearchParams(f)), api('GET', '/analytics/breakdown?' + new URLSearchParams({ ...f, by })),
-      can('campaigns.read') ? api('GET', '/campaigns') : { items: [] }]);
-    const main = shell('التحليلات');
-    const camp = h('select', null, h('option', { value: '' }, 'كل الحملات'), camps.items.map(c => h('option', { value: c.id, selected: String(c.id) === qs.get('campaign') }, c.name)));
-    const src = h('input', { type: 'text', class: 'ltr', placeholder: 'google, linkedin, direct…', value: qs.get('source') || '' });
-    main.append(filtersForm(qs, '#/analytics', [['campaign', camp, 'الحملة'], ['source', src, 'المصدر']]),
-      h('p', { class: 'small muted' }, `الفترة ${fun.range.from} إلى ${fun.range.to}${fun.filters.page ? ` · صفحة #${fun.filters.page}` : ''}${fun.filters.affiliate ? ` · مسوق #${fun.filters.affiliate}` : ''}`),
-      funnelBlock(fun),
-      h('div', { class: 'row' }, h('h2', null, 'مقارنة حسب'), Object.entries(BY).map(([k, l]) => { const p = new URLSearchParams(qs); p.set('by', k);
-        return h('a', { class: 'btn sm' + (k === by ? ' primary' : ''), href: '#/analytics?' + p }, l); })),
-      breakdownTable(br));
+    const tab = AN_TABS.some(t => t[0] === qs.get('tab')) ? qs.get('tab') : 'overview';
+    const f = Object.fromEntries([...qs].filter(([k]) => AN_KEYS.includes(k)));
+    const d = await api('GET', '/analytics/overview?' + new URLSearchParams(f));
+    const live = d.recent[0];
+    const main = shell('التحليلات', [live ? h('span', { class: 'an-live' }, h('i'), 'آخر زيارة ', ago(live.started_at)) : null,
+      h('a', { class: 'btn', href: anHash(qs, {}), title: 'تحديث', onclick: (e) => { e.preventDefault(); route(); } }, icon('refresh'), 'تحديث')]);
+    main.querySelector('.page-pretitle').textContent = `نظرة 360° على nx.sa · ${d.range.from} إلى ${d.range.to} · بتوقيت الرياض`;
+    main.append(anToolbar(qs, d), anChips(qs, d) || '', anKpis(d),
+      h('nav', { class: 'tabs an-tabs', role: 'tablist' }, AN_TABS.map(([k, l, ic]) => h('a', { class: k === tab ? 'on' : '', role: 'tab', 'aria-selected': k === tab ? 'true' : 'false', href: anHash(qs, { tab: k === 'overview' ? '' : k }) }, icon(ic), l))));
+    const body = h('div', { class: 'an-body' }); main.appendChild(body);
+    if (tab === 'overview') body.append(
+      h('div', { class: 'an-split' }, anTrend(d), anChannels(qs, d, 9)),
+      h('div', { class: 'nx-grid2' }, anTopPages(qs, d, 8), anTopSources(qs, d, 8)),
+      h('div', { class: 'an-split rev' }, card('آخر الزيارات', 'route', await visitsFeed(qs, d, d.recent.slice(0, 6)), h('a', { class: 'btn sm', href: anHash(qs, { tab: 'visits' }) }, 'كل الزيارات', icon('chevron-left'))),
+        h('div', null, card('الأجهزة', 'device-mobile', barList(d.devices, { label: (x) => drill(qs, 'device', x.key, DEV[x.key] || x.key) })),
+          card('الدول', 'flag-3', barList(d.countries.slice(0, 6), { label: (x) => drill(qs, 'country', x.key, flag(x.key) + countryName(x.key)) })))));
+    else if (tab === 'pages') body.append(...pagesTab(qs, d));
+    else if (tab === 'sources') body.append(...sourcesTab(qs, d));
+    else if (tab === 'visits') body.append(card('الزيارات لحظة بلحظة', 'route', [h('p', { class: 'small muted' }, 'كل زيارة بمصدرها وحملتها والصفحات التي تنقل بينها بالترتيب. اضغط أي قيمة لتصفية التقرير بها، أو «رحلة الزائر» لكل زياراته وأفعاله.'),
+      await visitsFeed(qs, d, d.recent)]));
+    else if (tab === 'audience') body.append(...audienceTab(qs, d));
+    else if (tab === 'conversion') body.append(...(await conversionTab(qs, d)));
+    body.appendChild(h('ul', { class: 'small muted an-notes' }, h('li', null, 'الأيام بتوقيت الرياض، والزيارات الآلية مستبعدة. الزيارة جلسة واحدة، والارتداد زيارة بصفحة واحدة دون أي نقرة أو بدء نموذج.'),
+      h('li', null, 'صفحات الموقع تسجّل كل مشاهدة بمسارها منذ 15 ديسمبر 2026. قبل ذلك كانت تُسجَّل فقط الزيارات التي تحمل معاملات حملة أو كود مسوق.'),
+      h('li', null, 'عند تطبيق فلتر على الزيارات، يُحسب العميل المحتمل والمحصّل فقط إذا كانت زيارته نفسها مطابقة للفلتر.')));
   }
   async function pageAnalyticsBlock(id) {
     const [fun, eng] = await Promise.all([api('GET', `/analytics/funnel?page=${id}`), api('GET', `/analytics/page?page=${id}`)]);

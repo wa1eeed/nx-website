@@ -242,3 +242,45 @@ test('§22 MCP analytics and campaign tools follow the same permissions', async 
   const bad = await call('create_campaign', { slug: 'ai-camp', name: 'AI', cost_amount: 12.5 });
   assert.ok(bad.isError, 'money must be a decimal string');
 });
+
+test('owner 6.58 analytics 360: every site page view keeps its path; UTM drill-down, trail, journey and filters', async () => {
+  // the owner's case: an email from iSales opens a service page with full UTM, then the visitor browses on
+  const v = client(MOBILE);
+  const q = 'utm_source=isales&utm_medium=email&utm_campaign=muqawil&utm_content=first';
+  assert.equal((await v.beacon({ type: 'page_view', path: '/ar/services/launch/', query: q, referrer: '', title: 'NX Launch' })).status, 204);
+  await v.beacon({ type: 'page_view', path: '/ar/contact/', query: '', referrer: 'https://nx.sa/ar/services/launch/', title: 'تواصل' });
+  // a plain visit (no campaign parameters) on the site is recorded too
+  const p = client();
+  await p.beacon({ type: 'page_view', path: '/en/', query: '', referrer: 'https://www.google.com/', title: 'Home' });
+  const o = await owner('GET', '/analytics/overview');
+  assert.equal(o.status, 200, JSON.stringify(o.json));
+  const page = o.json.pages.find(x => x.path === '/ar/services/launch/');
+  assert.ok(page, 'the visited service page is listed with its full path');
+  assert.equal(page.kind, 'site'); assert.match(page.label, /NX Launch/); assert.equal(page.entries, 1);
+  const src = o.json.sources.find(x => x.source === 'isales');
+  assert.deepEqual([src.medium, src.campaign, src.content, src.visits, src.top_entry], ['email', 'muqawil', 'first', 1, '/ar/services/launch/']);
+  assert.ok(o.json.channels.find(c => c.key === 'email'), 'utm_medium=email is the email channel');
+  assert.ok(o.json.channels.find(c => c.key === 'organic'), 'google referrer is organic search');
+  assert.ok(o.json.kpis.page_views >= 3); assert.ok(o.json.previous, 'previous period for comparison');
+  assert.ok(o.json.series.length === 30 && o.json.range.timezone === 'Asia/Riyadh');
+  // filtered: only the iSales visit, with its ordered trail
+  const f = await owner('GET', '/analytics/visits?source=ISALES&content=first');
+  assert.equal(f.json.items.length, 1);
+  const it = f.json.items[0];
+  assert.deepEqual(it.pages.map(x => x.path), ['/ar/services/launch/', '/ar/contact/']);
+  assert.equal(it.channel, 'email'); assert.equal(it.device, 'mobile'); assert.equal(it.utm.campaign, 'muqawil');
+  const byPath = await owner('GET', '/analytics/overview?path=/ar/contact/&compare=none');
+  assert.equal(byPath.json.kpis.visits, 1); assert.equal(byPath.json.previous, null);
+  const j = await owner('GET', `/analytics/visitors/${it.visitor_id}`);
+  assert.equal(j.status, 200); assert.equal(j.json.visits[0].events.filter(e => e.type === 'page_view').length, 2);
+  assert.equal((await owner('GET', '/analytics/overview?channel=nope')).status, 400);
+  assert.equal((await as('sales', 'GET', '/analytics/visitors/' + it.visitor_id)).status, 200, 'sales agents have analytics.read');
+  // MCP
+  const ai = (await pool.query(`SELECT id FROM users WHERE email='ai@nx.test'`)).rows[0];
+  const token = (await users.createToken({ userId: ai.id, name: 'ai2' })).token;
+  const rpc = async (method, params) => (await (await fetch(`${base}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json());
+  const r = (await rpc('tools/call', { name: 'list_recent_visits', arguments: { campaign: 'muqawil' } })).result;
+  assert.ok(!r.isError, JSON.stringify(r)); assert.equal(r.structuredContent.items[0].entry, '/ar/services/launch/');
+  const s = (await rpc('tools/call', { name: 'get_site_analytics', arguments: { kind: 'site' } })).result;
+  assert.ok(!s.isError, JSON.stringify(s));
+});

@@ -13,6 +13,7 @@ const NT = require('../modules/notifications/service');
 const AF = require('../modules/affiliates/service');
 const FN = require('../modules/finance/service');
 const AN = require('../modules/analytics/service');
+const EX = require('../modules/analytics/explorer');
 const CP = require('../modules/campaigns/service');
 const CU = require('../modules/customers/service');
 const IG = require('../modules/integrations/service');
@@ -282,6 +283,18 @@ tool('get_page_engagement', 'analytics.read', 'Per-page engagement: scroll depth
 tool('compare_landing_pages', 'analytics.read', 'Compare two or more pages over the same period (funnel per page).',
   obj({ pages: { type: 'array', items: { type: ['string', 'integer'] }, minItems: 2, maxItems: 6 }, from: FILTERS.from, to: FILTERS.to }, ['pages']),
   async (a, x) => ({ items: await Promise.all(x.pages.map(async (p) => ({ page: p, ...(await AN.funnel(a, { from: x.from, to: x.to, page: p })) }))) }));
+const EXPLORE = { from: FILTERS.from, to: FILTERS.to, compare: { type: 'string', enum: ['previous', 'none'], description: 'Compare with the previous period of the same length (default previous).' },
+  source: { type: 'string', description: 'utm_source, referrer host or "direct" (case-insensitive).' }, medium: { type: 'string', description: 'utm_medium; "(none)" for visits without one.' },
+  campaign: { type: 'string', description: 'utm_campaign value (not a Hub campaign id).' }, content: { type: 'string', description: 'utm_content value.' }, term: { type: 'string' },
+  channel: { type: 'string', enum: EX.CHANNELS }, path: { type: 'string', description: 'Visits that viewed this page path, e.g. /ar/services/launch/' },
+  entry: { type: 'string', description: 'Visits that started on this path.' }, device: { type: 'string', enum: ['mobile', 'desktop', 'tablet'] },
+  country: { type: 'string', description: 'ISO country code, e.g. SA.' }, kind: { type: 'string', enum: ['site', 'landing', 'affiliate', 'blog'] }, lang: { type: 'string', enum: ['ar', 'en'] } };
+tool('get_site_analytics', 'analytics.read', 'The 360 analytics view of nx.sa (site pages, /landing, /affiliate, blog) for a period: KPIs with the previous period, daily series, channels, every page viewed (full path, views, visitors, entries, leads), entry pages (bounce, duration), full UTM breakdown (source/medium/campaign/content/term), referrers, devices, browsers, OS, countries, cities, languages, day-by-hour heatmap and the latest visits with their page trail. Riyadh days, bots excluded.',
+  obj(EXPLORE), (a, x) => EX.overview(a, x));
+tool('list_recent_visits', 'analytics.read', 'Visit feed, newest first: when, where from (channel, source, utm, referrer, tracking link, marketer code), which pages in order, duration, device, country/city, returning or new, actions and leads. Same filters as get_site_analytics; page with before.',
+  obj({ ...EXPLORE, limit: { type: 'integer', minimum: 1, maximum: 100 }, before: { type: 'integer', description: 'next_before from the previous call.' } }), (a, x) => EX.visits(a, x));
+tool('get_visitor_journey', 'analytics.read', 'Every visit and event of one visitor (pseudonymous id from list_recent_visits), with the leads it produced when you may read leads.',
+  obj({ visitor: { type: 'string' } }, ['visitor']), (a, x) => EX.journey(a, x.visitor));
 tool('list_campaigns', 'campaigns.read', 'Campaigns (objective, status, period, cost, pages).', obj({ status: { type: 'string', enum: CP.STATUSES } }), (a, x) => CP.listCampaigns(a, x));
 tool('get_campaign', 'campaigns.read', 'One campaign with its pages and products.', obj({ campaign: { type: ['string', 'integer'] } }, ['campaign']), (a, x) => CP.getCampaign(a, x.campaign));
 const CAMPAIGN = { name: { type: 'string' }, objective: { type: 'string' }, status: { type: 'string', enum: CP.STATUSES }, starts_at: { type: 'string', format: 'date-time' }, ends_at: { type: 'string', format: 'date-time' },

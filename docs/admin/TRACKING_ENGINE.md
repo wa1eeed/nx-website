@@ -6,7 +6,9 @@
   - `/t/e` beacon (page_view, cta_click, scroll_depth 25/50/75/100, form_start, outbound_click)
   - `/t/wa` for WhatsApp reference codes
   - `/t/consent` for opt-out
-- **Static site:** `nx.js` sends one `/t/e` page_view when a page opens with `?ref=`, UTM or click ids.
+- **Static site and blog:** `nx.js` sends one `/t/e` page_view on every page with its path, title, query and
+  referrer (owner 6.58; before that only when the page opened with `?ref=`, UTM or click ids). Reports: [ANALYTICS.md](ANALYTICS.md).
+- **Location:** a new visit stores country and city from the bundled GeoLite database (`core/geo.js`); the IP is not stored.
 - **Records:**
   - `visitors`: first-party `nx_vid` cookie, default 180 days
   - `visits`: a session window of 30 minutes, configurable

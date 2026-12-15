@@ -85,6 +85,7 @@ router.post('/t/e', rateLimit({ windowMs: 60e3, max: 90, standardHeaders: true, 
     const data = {};
     if (b.type === 'cta_click') { data.cta = String(b.cta || '').slice(0, 40); data.goal = String(b.goal || '').slice(0, 40); data.action = String(b.action || '').slice(0, 20); }
     if (b.type === 'scroll_depth') { const d = parseInt(b.depth, 10); if (![25, 50, 75, 100].includes(d)) return res.status(400).end(); data.depth = d; }
+    if (b.type === 'page_view' && b.title) data.title = String(b.title).replace(/[\u0000-\u001f<>"'`]/g, '').trim().slice(0, 140);
     if (b.type === 'form_start') data.form = String(b.form || '').replace(/[^a-z0-9-]/g, '').slice(0, 60);
     const pv = privacy(req);
     const out = await T.record({
