@@ -139,6 +139,28 @@
     }
   });
 
+  // film sound toggle (owner 6.69): a film with a sound track (video[data-sound]) starts muted
+  // (autoplay rule); one tap turns the voice and music on and restarts it from the top the first time.
+  function addSound(fr, v) {
+    var play = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+    var ar = (document.documentElement.lang || '').indexOf('ar') === 0;
+    var snd = document.createElement('button');
+    snd.type = 'button'; snd.className = 'x-film-sound';
+    snd.innerHTML = '<svg class="ic-off" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg><svg class="ic-on" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span></span>';
+    var setSnd = function () {
+      fr.classList.toggle('sound', !v.muted);
+      snd.setAttribute('aria-pressed', v.muted ? 'false' : 'true');
+      var t = v.muted ? (ar ? 'تشغيل الصوت' : 'Sound on') : (ar ? 'كتم الصوت' : 'Mute');
+      snd.setAttribute('aria-label', t); snd.querySelector('span').textContent = t;
+    };
+    snd.addEventListener('click', function () {
+      v.muted = !v.muted;
+      if (!v.muted) { if (v.currentTime > 1 && v.dataset.heard !== '1') v.currentTime = 0; v.dataset.heard = '1'; play(); }
+      setSnd();
+    });
+    v.addEventListener('volumechange', setSnd);
+    fr.appendChild(snd); setSnd();
+  }
   // company film: muted autoplay while on screen (never with reduced motion), button pauses/resumes
   document.querySelectorAll('[data-x-film]').forEach(function (fr) {
     var v = fr.querySelector('video'), btn = fr.querySelector('.x-film-play');
@@ -148,6 +170,7 @@
     v.addEventListener('playing', set); v.addEventListener('pause', set); v.addEventListener('ended', set);
     var play = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
     if (btn) btn.addEventListener('click', function () { if (v.paused) { userPaused = false; play(); } else { userPaused = true; v.pause(); } });
+    if (v.hasAttribute('data-sound')) addSound(fr, v);
     if (!reduce && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (es) {
         if (es[0].isIntersecting) { if (!userPaused) { v.preload = 'auto'; play(); } } else if (!v.paused) v.pause();
