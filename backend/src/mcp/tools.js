@@ -124,7 +124,7 @@ tool('list_campaign_media', 'landing.read', 'List registered campaign media (opt
 // ---------------- Tracking (Spec §39, §40, §56) ----------------
 const PARAMS = { type: 'object', description: 'utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id, click ids, or admin-allowlisted custom parameters. Never personal data; never ref (use affiliate_code).' };
 tool('create_tracking_link', 'tracking.write',
-  'Create a branded short link https://nx.sa/go/<code> (and tracking record) for a landing page or any site path, per campaign / channel / ad / post. Destination must be a path on nx.sa (no external redirects). affiliate_code ties the link to a marketer.',
+  'Create a branded short link https://nx.sa/go/<code> (and tracking record) for a landing page or any site page (sectors, solutions, services, home, contact...; see list_tracking_destinations), per campaign / channel / ad / post. Destination must be a path on nx.sa (no external redirects). affiliate_code ties the link to a marketer.',
   obj({ name: { type: 'string' }, page: REF, destination: { type: 'string', description: 'Site path, e.g. /landing/my-page/. Defaults to the page URL.' }, params: PARAMS,
     channel: { type: 'string', description: 'Marketing channel, e.g. linkedin, google_ads, whatsapp, email.' }, affiliate_code: { type: 'string' }, expires_at: { type: 'string' }, code: { type: 'string', description: 'Optional custom short code (4-16 letters/digits).' } }, ['name']),
   (a, x) => TR.createLink(a, x));
@@ -133,6 +133,8 @@ tool('list_tracking_links', 'tracking.read', 'List tracking/short links with cli
 tool('update_tracking_link', 'tracking.write', 'Change a link name, destination, params, status (active|paused|archived) or expiry. History is kept; past clicks stay counted.',
   obj({ link: { type: ['string', 'integer'] }, name: { type: 'string' }, destination: { type: 'string' }, params: PARAMS, status: { type: 'string', enum: ['active', 'paused', 'archived'] }, expires_at: { type: ['string', 'null'] }, channel: { type: 'string' } }, ['link']),
   (a, x) => TR.updateLink(a, x.link, x));
+tool('list_tracking_destinations', 'tracking.read', 'List every page a tracking link can point to, grouped by section: published landing pages, the main site sections (home, services, solutions, sectors, work, contact, legal) and other public pages. Use a landing page as page, any other path as destination, in create_tracking_link or build_tracking_url.',
+  obj({ lang: { type: 'string', enum: ['ar', 'en'] } }), (a, x) => TR.linkDestinations(a, x));
 tool('build_tracking_url', 'tracking.read', 'Build a full tracking URL (canonical page URL + utm/custom params, optional ?ref=affiliate code) without creating a short link.',
   obj({ page: REF, destination: { type: 'string' }, params: PARAMS, affiliate_code: { type: 'string' } }), (a, x) => TR.buildUrl(a, x));
 tool('get_tracking_stats', 'tracking.read', 'Visits, unique visitors, events (page views, CTA clicks), top sources and affiliate touch outcomes for a page or link over N days. Real data only.',

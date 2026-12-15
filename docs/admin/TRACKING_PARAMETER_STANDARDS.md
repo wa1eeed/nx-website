@@ -29,4 +29,5 @@ Rules:
   | Direct outreach | `outreach` | `direct` |
 
 - Never put personal data (names, emails, phones) in a parameter.
+- Pick the destination from the site's sections (landing pages, sectors, solutions, services, home, contact...) in the link dialog, or MCP `list_tracking_destinations`.
 - Build links with the URL builder or MCP `build_tracking_url`. Use a short link (`create_tracking_link`) for every ad, post or message, so clicks are counted per channel.

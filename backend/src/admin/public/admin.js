@@ -520,7 +520,7 @@
     const cfg = can('settings.manage') ? await api('GET', '/settings/claude').catch(() => null) : null;
     if (cfg && !cfg.enabled) return dialog('إنشاء بمساعدة Claude', [h('p', null, 'Claude API غير مفعّل بعد.'), h('p', null, h('a', { href: '#/settings/claude' }, 'فعّله من الإعدادات ← ربط Claude'))], async () => true, 'حسناً');
     const brief = h('textarea', { required: true, minlength: 20, maxlength: 6000, rows: 6, placeholder: 'مثال: صفحة لنظام إدارة الشحن للشركات اللوجستية الصغيرة والمتوسطة في السعودية. الجمهور: مدراء العمليات. الميزة الأهم: ربط المتاجر بشركات الشحن وتتبع الشحنات من لوحة واحدة. الحملة على لينكدإن وإعلانات Google.' });
-    const lang = h('select', null, h('option', { value: 'ar' }, 'العربية'), h('option', { value: 'en' }, 'English'));
+    const lang = h('select', null, h('option', { value: 'ar' }, 'عربي'), h('option', { value: 'en' }, 'English'));
     const goal = h('select', null, GOALS.map(([k, l]) => h('option', { value: k }, l)));
     const type = h('select', null, h('option', { value: '' }, 'يختاره Claude'), meta.page_types.map(t => h('option', { value: t }, t)));
     const slug = h('input', { type: 'text', class: 'ltr', pattern: '[a-z0-9]+(-[a-z0-9]+)*', placeholder: 'shipping-management-system' });
@@ -565,7 +565,7 @@
       badge(j.status), h('span', { class: 'spacer small' }, j.input.brief.slice(0, 120)), j.page_id ? h('a', { class: 'btn sm', href: `#/pages/${j.page_id}` }, 'فتح المسودة') : null,
       h('a', { class: 'btn sm', href: `#/ai-jobs/${j.id}` }, 'التفاصيل')))));
     const status = h('select', null, h('option', { value: '' }, 'كل الحالات'), Object.keys(T.status).slice(0, 5).map(s => h('option', { value: s }, T.status[s])));
-    const lang = h('select', null, h('option', { value: '' }, 'كل اللغات'), h('option', { value: 'ar' }, 'العربية'), h('option', { value: 'en' }, 'English'));
+    const lang = h('select', null, h('option', { value: '' }, 'كل اللغات'), h('option', { value: 'ar' }, 'عربي'), h('option', { value: 'en' }, 'English'));
     const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو الرابط أو المحتوى', value: f.q });
     status.value = f.status; lang.value = f.lang;
     main.appendChild(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); location.hash = '#/pages?' + new URLSearchParams(Object.entries({ status: status.value, lang: lang.value, q: q.value }).filter(([, v]) => v)); } },
@@ -591,7 +591,7 @@
   function newPageDialog(meta) {
     const name = h('input', { type: 'text', required: true, maxlength: 160 });
     const slug = h('input', { type: 'text', required: true, class: 'ltr', pattern: '[a-z0-9]+(-[a-z0-9]+)*', placeholder: 'logistics-management-system' });
-    const lang = h('select', null, h('option', { value: 'ar' }, 'العربية'), h('option', { value: 'en' }, 'English'));
+    const lang = h('select', null, h('option', { value: 'ar' }, 'عربي'), h('option', { value: 'en' }, 'English'));
     const type = h('select', null, meta.page_types.map(t => h('option', { value: t }, t)));
     dialog('صفحة هبوط جديدة', [
       h('label', { class: 'f' }, h('span', null, 'اسم داخلي'), name),
@@ -1149,16 +1149,75 @@
     });
   }
   function fld(label, input, hint, req) { return h('label', { class: 'f' }, h('span', null, label, req ? h('b', { class: 'req', 'aria-hidden': 'true' }, ' *') : null), input, hint ? h('small', null, hint) : null); }
+  // Destination picker (owner 6.57): choose a section (landing pages, home, services, solutions,
+  // sectors, work, contact, legal, other public pages), then one of its pages, in Arabic or English;
+  // or type any other nx.sa path. .value() is { page } for a landing page (keeps per-page stats) or
+  // { destination } for any other path; .path() is the URL path for the preview.
+  function destPicker(dest, pre = {}, onChange = () => {}) {
+    const groups = dest.groups || [];
+    const CUSTOM = '_custom';
+    const preLang = /^\/(affiliate\/)?en\//.test(pre.path || '') ? 'en' : 'ar';
+    const langOk = (p, l) => p.lang === l;
+    const section = h('select', { required: true, 'aria-label': 'القسم' });
+    const lang = h('select', { 'aria-label': 'لغة الصفحة' }, h('option', { value: 'ar' }, 'عربي'), h('option', { value: 'en' }, 'English'));
+    const page = h('select', { required: true, 'aria-label': 'الصفحة' });
+    const custom = h('input', { type: 'text', class: 'ltr', maxlength: 500, placeholder: '/ar/contact/', pattern: '/[^\\s]*', autocomplete: 'off', spellcheck: 'false' });
+    const count = h('span');
+    const fillSections = () => {
+      const l = lang.value;
+      const keep = section.value;
+      section.replaceChildren(h('option', { value: '' }, 'اختر القسم…'),
+        ...groups.map(g => { const n = g.pages.filter(p => langOk(p, l)).length; return h('option', { value: g.key, disabled: !n }, `${g.name} (${n})`); }),
+        h('option', { value: CUSTOM }, 'رابط مخصص (مسار آخر في nx.sa)'));
+      if (keep) section.value = keep;
+    };
+    const fillPages = () => {
+      const g = groups.find(x => x.key === section.value);
+      const list = g ? g.pages.filter(p => langOk(p, lang.value)) : [];
+      const keep = page.value;
+      page.replaceChildren(h('option', { value: '' }, g ? (list.length ? 'اختر الصفحة…' : 'لا توجد صفحات بهذه اللغة') : 'اختر القسم أولاً'),
+        ...list.map(p => h('option', { value: p.path, title: p.path }, p.name)));
+      page.disabled = !g || !list.length;
+      if (keep && list.some(p => p.path === keep)) page.value = keep;
+      hint();
+    };
+    // under the page: its path once chosen, else how many pages the section has
+    const hint = () => {
+      const g = groups.find(x => x.key === section.value);
+      const n = g ? g.pages.filter(p => langOk(p, lang.value)).length : 0;
+      count.textContent = page.value ? `nx.sa${page.value}` : (g ? (g.key === 'landing' ? 'صفحات /landing المنشورة فقط' : `${n} صفحة في هذا القسم`) : '');
+      count.className = page.value ? 'ltr mono' : '';
+    };
+    const isCustom = () => section.value === CUSTOM;
+    const pageRow = fld('الصفحة', page, count, true);
+    const customRow = fld('المسار', custom, 'مسار داخل nx.sa يبدأ بـ / (لا روابط خارجية)', true);
+    const sync = () => { pageRow.hidden = isCustom(); customRow.hidden = !isCustom(); page.required = !isCustom(); custom.required = isCustom(); };
+    section.addEventListener('change', () => { page.value = ''; fillPages(); sync(); onChange(); });
+    lang.addEventListener('change', () => { fillSections(); fillPages(); onChange(); });
+    page.addEventListener('change', () => { hint(); onChange(); }); custom.addEventListener('input', onChange);
+    // preselect: a landing slug, or an existing path
+    const prePath = pre.page ? `/landing/${pre.page}/` : pre.path;
+    const found = prePath && groups.find(g => g.pages.some(p => p.path === prePath));
+    if (found) { const pg = found.pages.find(p => p.path === prePath); lang.value = pg.lang === 'en' ? 'en' : 'ar'; } else lang.value = preLang;
+    fillSections();
+    if (found) section.value = found.key; else if (prePath) { section.value = CUSTOM; custom.value = prePath; }
+    fillPages(); if (found) page.value = prePath; hint(); sync();
+    const selected = () => { const g = groups.find(x => x.key === section.value); return g && g.pages.find(p => p.path === page.value); };
+    return {
+      el: h('div', null, h('div', { class: 'dest-top' }, fld('القسم', section, null, true), fld('اللغة', lang)), pageRow, customRow),
+      path: () => (isCustom() ? custom.value.trim() : page.value),
+      value: () => { if (isCustom()) return { destination: custom.value.trim() }; const p = selected(); return p && p.page ? { page: p.page } : { destination: page.value }; },
+      // default utm_campaign from the page: landing slug, else the path without the language
+      campaignKey: () => { const p = selected(); if (p && p.page) return slugify(p.page); const v = isCustom() ? custom.value : page.value; return slugify(String(v || '').replace(/^\/(ar|en)\//, '/').replace(/^\/affiliate\/en\//, '/affiliate/')) || (v === '/ar/' || v === '/en/' ? 'home' : ''); },
+      focus: () => section.focus(),
+    };
+  }
   async function linkDialog(pre = {}, onDone) {
-    const [cfg, pages, affs] = await Promise.all([cached('trackingConfig', '/tracking/config'), api('GET', '/landing/pages?status=published&limit=100'),
+    const [cfg, dests, affs] = await Promise.all([cached('trackingConfig', '/tracking/config'), api('GET', '/tracking/destinations'),
       can('affiliates.read') ? api('GET', '/affiliates?status=active').catch(() => ({ items: [] })) : Promise.resolve({ items: [] })]);
-    if (!pages.items.length) {
-      return dialog('رابط تتبع جديد', [h('p', null, 'لا توجد صفحات هبوط منشورة بعد. روابط التتبع تُنشأ لصفحات /landing المنشورة.'),
-        h('p', null, h('a', { href: '#/pages' }, 'اذهب إلى صفحات الهبوط'))], async () => true, 'حسناً');
-    }
     const name = h('input', { type: 'text', required: true, maxlength: 160, placeholder: 'مثال: منشور لينكدإن - إطلاق نظام الشحن', autocomplete: 'off' });
-    const page = h('select', { required: true }, h('option', { value: '' }, 'اختر صفحة الهبوط…'),
-      pages.items.map(p => h('option', { value: p.slug }, `${p.title} — /landing/${p.slug}/ (${p.lang === 'en' ? 'EN' : 'ع'})`)));
+    let refresh = () => {};
+    const dp = destPicker(dests, { page: pre.page, path: pre.destination }, () => refresh());
     const channel = h('select', { required: true }, h('option', { value: '' }, 'اختر القناة…'), CHANNELS.map(([k, l]) => h('option', { value: k }, l)));
     const campaign = h('input', { type: 'text', class: 'ltr', maxlength: 100, pattern: '[a-z0-9_\\-]+', placeholder: 'shipping_launch_2026' });
     const aff = h('select', null, h('option', { value: '' }, 'بدون مسوق'), affs.items.filter(a => a.code).map(a => h('option', { value: a.code }, `${a.display_name} — ${a.code}`)));
@@ -1169,21 +1228,21 @@
     const preview = h('div', { class: 'mono small preview', dir: 'ltr' });
     let campaignTouched = false; let srcTouched = false;
     if (pre.affiliate_code) aff.value = pre.affiliate_code;
-    if (pre.page) page.value = pre.page;
     const params = () => {
       const o = {}; const set = (k, v) => { v = String(v || '').trim(); if (v) o[k] = v; };
       set('utm_source', src.value); set('utm_medium', med.value); set('utm_campaign', campaign.value); set('utm_content', content.value); set('utm_term', term.value);
       for (const [k, el] of custom) set(k, el.value);
       return o;
     };
-    const refresh = () => {
+    refresh = () => {
       const ch = CHANNELS.find(c => c[0] === channel.value);
       if (ch && !srcTouched) { src.value = ch[2]; med.value = ch[3]; }
-      if (!campaignTouched) campaign.value = page.value ? slugify(page.value) : '';
+      if (!campaignTouched) campaign.value = dp.campaignKey();
       const q = new URLSearchParams(params()); if (aff.value) q.set('ref', aff.value);
-      preview.textContent = page.value ? `${location.origin}/landing/${page.value}/${q.toString() ? '?' + q : ''}` : '—';
+      const path = dp.path();
+      preview.textContent = /^\/(?![\/\\])/.test(path) ? `${location.origin}${path}${q.toString() ? '?' + q : ''}` : '—';
     };
-    page.addEventListener('change', refresh); channel.addEventListener('change', () => { srcTouched = false; refresh(); }); aff.addEventListener('change', refresh);
+    channel.addEventListener('change', () => { srcTouched = false; refresh(); }); aff.addEventListener('change', refresh);
     campaign.addEventListener('input', () => { campaignTouched = true; refresh(); });
     for (const el of [src, med]) el.addEventListener('input', () => { srcTouched = true; refresh(); });
     for (const el of [content, term, ...custom.map(c => c[1])]) el.addEventListener('input', refresh);
@@ -1194,15 +1253,15 @@
         fld('المحتوى utm_content', content, 'لتمييز منشورين أو إعلانين على نفس القناة'), fld('الكلمة utm_term', term, 'للإعلانات البحثية'),
         custom.map(([k, el, d]) => fld(k, el, d))));
     dialog('رابط تتبع جديد', [
-      h('p', { class: 'small muted' }, 'ينشئ رابطاً مختصراً على nx.sa/go/… يوجّه لصفحة الهبوط مع معاملات التتبع. النقرات الآلية والمشبوهة لا تُحتسب.'),
+      h('p', { class: 'small muted' }, 'ينشئ رابطاً مختصراً على nx.sa/go/… يوجّه لأي صفحة في الموقع (صفحة هبوط، قطاع، حل، خدمة…) مع معاملات التتبع. النقرات الآلية والمشبوهة لا تُحتسب.'),
       fld('اسم الرابط', name, 'اسم داخلي يساعدك تعرف الرابط في التقارير', true),
-      fld('صفحة الهبوط', page, 'الصفحات المنشورة في /landing فقط', true),
+      h('fieldset', { class: 'dest-pick' }, h('legend', null, 'وجهة الرابط'), dp.el),
       h('div', { class: 'grid2' }, fld('القناة', channel, 'أين ستنشر الرابط', true), fld('اسم الحملة utm_campaign', campaign, 'بالإنجليزية الصغيرة وشرطة سفلية')),
       h('div', { class: 'grid2' }, fld('المسوق (اختياري)', aff, 'يُضاف كوده للرابط، ولا يتغير بعد الإنشاء'), fld('ينتهي في (اختياري)', exp, 'بعده يُحوَّل الزائر للصفحة بدون تتبع الحملة')),
       adv, h('div', { class: 'f' }, h('span', null, 'الرابط النهائي'), preview)],
     async () => {
       const ch = CHANNELS.find(c => c[0] === channel.value);
-      const r = await api('POST', '/tracking/links', { name: name.value.trim(), page: page.value, channel: ch ? ch[0] : null, affiliate_code: aff.value || null,
+      const r = await api('POST', '/tracking/links', { name: name.value.trim(), ...dp.value(), channel: ch ? ch[0] : null, affiliate_code: aff.value || null,
         expires_at: exp.value ? new Date(exp.value + 'T23:59:59').toISOString() : null, params: params() });
       toast('أُنشئ الرابط: ' + r.short_url); if (onDone) onDone(r); else route(); return r;
     }, 'إنشاء الرابط');
@@ -1215,7 +1274,8 @@
     const main = shell('روابط التتبع والروابط المختصرة', can('tracking.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: () => linkDialog() }, icon('plus'), 'رابط جديد')] : null);
     main.appendChild(h('p', { class: 'small muted' }, 'كل رابط مختصر على nx.sa/go/… يوجّه لمسار داخل الموقع فقط، ويحافظ على معاملات UTM وكود المسوق. النقرات الآلية والمشبوهة لا تُحتسب.'));
     main.appendChild(linksTable(list.items));
-    if (qs.get('new') && can('tracking.write')) linkDialog();
+    // open once: drop ?new so re-rendering the list after creating a link does not reopen the dialog
+    if (qs.get('new') && can('tracking.write')) { history.replaceState(null, '', '#/links'); linkDialog(); }
   }
   async function viewLink(id) {
     dirtyCheck = null;
@@ -1230,9 +1290,14 @@
       l.affiliate_code ? h('div', null, 'المسوق: ', h('span', { class: 'mono' }, l.affiliate_code)) : null,
       Object.keys(l.params).length ? h('div', { class: 'mono small' }, new URLSearchParams(l.params).toString()) : null));
     if (can('tracking.write')) {
-      const dest = h('input', { type: 'text', class: 'ltr', value: l.destination });
-      main.appendChild(h('div', { class: 'card row' }, h('label', { class: 'f spacer' }, h('span', null, 'تغيير الوجهة (يحفظ السجل والإحصاءات)'), dest),
-        h('button', { class: 'btn', type: 'button', onclick: async () => { if (await act(() => api('PATCH', `/tracking/links/${id}`, { destination: dest.value }), 'حُدّثت الوجهة', out)) viewLink(id); } }, 'حفظ')));
+      const dests = await api('GET', '/tracking/destinations').catch(() => ({ groups: [] }));
+      const dp = destPicker(dests, { path: l.destination });
+      main.appendChild(h('div', { class: 'card dest-pick' }, h('h3', { class: 'card-title' }, 'تغيير الوجهة'), h('p', { class: 'small muted' }, 'يُحفظ سجل التغيير، وتبقى النقرات والإحصاءات السابقة محسوبة.'), dp.el,
+        h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+          const path = dp.path(); if (!path) return toast('اختر الصفحة أولاً');
+          if (path === l.destination) return toast('هذه هي الوجهة الحالية');
+          if (await act(() => api('PATCH', `/tracking/links/${id}`, { destination: path }), 'حُدّثت الوجهة', out)) viewLink(id);
+        } }, 'حفظ الوجهة'))));
     }
     main.appendChild(statsBlock(st));
     if (l.history.length) main.append(h('h2', null, 'سجل التغييرات'), h('table', null, h('tbody', null, l.history.map(x => h('tr', null, h('td', { class: 'small' }, fmtDate(x.changed_at)), h('td', { class: 'mono' }, x.changed_by),
@@ -2457,7 +2522,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const main = shell('النماذج', can('forms.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: () => {
       const key = h('input', { type: 'text', class: 'ltr', required: true, pattern: '[a-z0-9]+(-[a-z0-9]+)*', placeholder: 'demo-request' });
       const name = h('input', { type: 'text', required: true });
-      const lang = h('select', null, h('option', { value: 'ar' }, 'العربية'), h('option', { value: 'en' }, 'English'));
+      const lang = h('select', null, h('option', { value: 'ar' }, 'عربي'), h('option', { value: 'en' }, 'English'));
       dialog('نموذج جديد', [h('label', { class: 'f' }, h('span', null, 'المفتاح'), key, h('small', null, 'يُستخدم في قسم lead_form داخل الصفحة.')), h('label', { class: 'f' }, h('span', null, 'الاسم'), name), h('label', { class: 'f' }, h('span', null, 'اللغة'), lang)],
         async () => {
           const ar = lang.value === 'ar';
@@ -2485,7 +2550,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       f.status === 'active' ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('أرشفة النموذج؟ سيختفي من الصفحات التي تستخدمه.') && await act(() => api('POST', `/forms/${key}/archive`), 'أُرشف', out)) { dirtyCheck = null; viewForm(key); } } }, 'أرشفة') : null] : null);
     main.append(out, h('p', { class: 'small muted' }, `المفتاح ${f.key} · الإصدار ${f.version} · `, badge(f.status), ' · حقول name و email و phone و company و message و interest تملأ بيانات العميل المحتمل مباشرة، وأي حقل آخر يُحفظ مع الإرسال. يلزم حقل بريد أو جوال إلزامي.'));
     const name = h('input', { type: 'text', value: state.name, oninput: () => { state.name = name.value; } });
-    const lang = h('select', { onchange: () => { state.lang = lang.value; } }, h('option', { value: 'ar' }, 'العربية'), h('option', { value: 'en' }, 'English')); lang.value = state.lang;
+    const lang = h('select', { onchange: () => { state.lang = lang.value; } }, h('option', { value: 'ar' }, 'عربي'), h('option', { value: 'en' }, 'English')); lang.value = state.lang;
     main.appendChild(h('div', { class: 'card' }, h('label', { class: 'f' }, h('span', null, 'الاسم'), name), h('label', { class: 'f' }, h('span', null, 'اللغة'), lang)));
     main.appendChild(h('div', { class: 'card' }, h('h2', null, 'الحقول'), field({ type: 'array', maxItems: 30, items: meta.field_schema }, 'fields', () => state.fields, (v) => { state.fields = v || []; })));
     main.appendChild(h('div', { class: 'card' }, h('h2', null, 'بعد الإرسال'), field(meta.settings_schema, 'settings', () => state.settings, (v) => { state.settings = v || {}; })));
@@ -2582,7 +2647,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     }
     if (p.status === 'pending' && can('payments.record')) {
       acts.unshift(h('button', { class: 'btn', type: 'button', onclick: async () => {
-        const lang = h('select', null, h('option', { value: 'ar' }, 'العربية'), h('option', { value: 'en' }, 'English'));
+        const lang = h('select', null, h('option', { value: 'ar' }, 'عربي'), h('option', { value: 'en' }, 'English'));
         dialog('رابط دفع Tap', [h('p', null, 'ينشئ رابط دفع آمن على Tap بمبلغ ', money(p.amount, p.currency), ` باسم ${p.customer_name}. ترسله للعميل، وعند اكتمال الدفع تتأكد الدفعة تلقائياً.`),
           fld('لغة صفحة الرجوع', lang)], async () => {
           const r = await api('POST', `/payments/${p.id}/tap-charge`, { lang: lang.value });
