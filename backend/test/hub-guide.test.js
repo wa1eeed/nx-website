@@ -56,6 +56,8 @@ test('MCP: create_landing_page is refused until the current guide is read; readi
   const refused = await call('create_landing_page', NEW_PAGE);
   assert.equal(refused.isError, true); assert.equal(refused.data.code, 'design_guide_not_read');
   assert.equal(refused.data.details.current_version, 0);
+  assert.match(refused.data.error, /get_landing_standards/);
+  assert.equal((await call('duplicate_landing_page', { page: 1, slug: 'guide-gate-copy' })).data.code, 'design_guide_not_read');
 
   const guide = await call('get_landing_design_guide');
   assert.equal(guide.isError, false); assert.equal(guide.data.mandatory, true); assert.equal(guide.data.version, 0);

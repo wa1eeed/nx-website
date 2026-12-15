@@ -213,7 +213,7 @@ async function forAI(actor) {
     text: markdown(cur.content, { version: cur.version, updated_at: cur.created_at, updated_by: cur.created_by }), sections: active };
 }
 
-// Gate for AI page creation over MCP: the caller must have read the current guide recently.
+// Gate for AI page creation over MCP (create_landing_page, duplicate_landing_page): the caller must have read the current guide recently.
 async function assertRead(actor) {
   if (!actor || actor.channel !== 'mcp') return;
   const set = await guideSettings();
@@ -222,7 +222,7 @@ async function assertRead(actor) {
   const r = (await query('SELECT version, read_at FROM landing_guide_reads WHERE actor_key=$1', [actorKey(actor)])).rows[0];
   const fresh = r && r.version === cur.version && Date.now() - new Date(r.read_at).getTime() <= set.read_valid_hours * 3600e3;
   if (!fresh) {
-    const e = new HttpError(428, `Read the NX landing design guide first: call get_landing_design_guide (current version ${cur.version}), follow every MUST and NEVER rule, then call this tool again.`, 'design_guide_not_read');
+    const e = new HttpError(428, `Read the NX landing design guide first: call get_landing_design_guide (or get_landing_standards with no name, which includes it; current version ${cur.version}), follow every MUST and NEVER rule, then call this tool again.`, 'design_guide_not_read');
     e.details = { current_version: cur.version, read_version: r ? r.version : null };
     throw e;
   }

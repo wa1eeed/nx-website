@@ -76,6 +76,12 @@ are named here.
   landing.js v17.
 
 ### Changed
+- **Landing design guide review (owner 6.56).** `duplicate_landing_page` over MCP now needs the same
+  fresh guide read as `create_landing_page`; the refusal message also names `get_landing_standards`
+  for clients with a cached tool list; built-in guide: rich, detailed content is a MUST and a NEVER
+  rule for live client platform links and unapproved client names or logos; a "دليل التصميم" button
+  on the landing pages screen; the save bar appears only with unsaved edits; editor names and dates
+  keep their order in right-to-left text.
 - Request page: pages browsed are shown newest first. Long lists (pages, conversation, timeline,
   other requests) scroll inside their card so the page stays short.
 
