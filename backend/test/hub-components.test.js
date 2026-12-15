@@ -163,7 +163,7 @@ test('before/after toggle and client badges marquee', () => {
   assert.doesNotMatch(strip, /lpx-badge/);
 });
 
-test('pricing: "starts at" label and a worded price without a currency mark (owner 6.69)', () => {
+test('pricing: "starts at" label and a worded price without a currency mark (owner 6.70)', () => {
   const knowledge = new Map([
     ['pricing.a', { title: 'أ', data: { plan: 'الحضور الذكي', price: '5,900', currency: 'SAR', from: true, features: ['تصميم مخصص'] } }],
     ['pricing.b', { title: 'ب', data: { plan: 'الشركات', price: 'حسب النطاق', currency: 'SAR' } }]]);
