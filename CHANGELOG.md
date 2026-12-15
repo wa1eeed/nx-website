@@ -12,6 +12,11 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **VAT logo in the site footer (owner 6.62).** The footer bottom bar shows the VAT
+  (ضريبة القيمة المضافة) logo beside the copyright on all 92 static pages, the blog shell and the
+  Hub shell (`/landing`, `/affiliate`, Hub-served site pages). Optimized WebP
+  `assets/images/vat-ksa.webp` (3.6 KB, 2x for 44px), alt text in Arabic and English, lazy loaded,
+  white tile on the dark footer, stacks on mobile. `nx.css` cache key bumped to `v=143`.
 - **Visual identity and request form standard in the landing design guide (owner 6.61).** Two new
   guide sections (Arabic rules) plus two structured blocks edited in the same page:
   - *Identity values*: 31 exact tokens (brand blues, interaction colour, gradient, text, borders,

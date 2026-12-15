@@ -782,6 +782,8 @@ html[dir="rtl"] .sft-btn svg{transform:scaleX(-1)}
 /* bottom bar */
 .sft-bar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:22px;border-top:1px solid var(--f-line);font-size:.8rem;color:var(--f-3)}
 .sft-copy{margin:0}
+.sft-id{display:flex;align-items:center;gap:14px}
+.sft-vat{display:block;flex:none;box-sizing:border-box;width:52px;height:auto;padding:4px;background:#fff;border-radius:8px;box-shadow:0 0 0 1px var(--f-line)}
 .sft-cr{margin-inline-start:.6rem;padding-inline-start:.6rem;border-inline-start:1px solid var(--f-line)}
 .sft-legal{display:flex;flex-wrap:wrap;gap:6px 20px}
 .sft-legal a:hover{color:#fff}
