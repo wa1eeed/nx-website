@@ -70,6 +70,14 @@ are named here.
   never in an audience; a complaint unsubscribes the contact.
 
 ### Fixed
+- **Control panel keeps your place when you click (owner 6.59).** Every tab, filter, refresh and
+  action in `/admin` re-rendered the page and jumped back to the top. `route()` now keeps the scroll
+  position when you stay on the same screen (same path, any query: tabs, filters, saves, approvals),
+  starts a different screen at the top, returns Back/Forward to where you were on that entry
+  (`history.state.nxY`), and treats settings sections as one screen (the new section opens at its top,
+  the menu stays). The page height is held while a view rebuilds so the browser cannot clamp the scroll
+  to 0, and on phones the active tab of a horizontal tab strip is scrolled into view. Works under the
+  strict `/admin` CSP (CSSOM only, no inline styles). `admin.js?v=30`.
 - Inner scrolling lists on the request and customer pages no longer trap the mouse wheel: when the list
   ends, the page keeps scrolling.
 

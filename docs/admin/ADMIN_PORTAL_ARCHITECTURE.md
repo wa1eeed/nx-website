@@ -20,6 +20,23 @@
 
 Navigation hides what the user's permissions do not allow, and the API enforces the same checks. A screen never assumes that a hidden button means an allowed action.
 
+## Scroll position
+
+`/admin` is a hash-routed single page; each view rebuilds the page. `route()` decides where the page
+sits after a render (owner 6.59):
+
+| Navigation | Result |
+|---|---|
+| Same screen: same hash path, any query (tab, filter, refresh, save, approve, delete) | Position kept |
+| Another screen (link to a different path) | Top of the page |
+| Back / Forward | Position saved on that history entry (`history.state.nxY`, written while scrolling) |
+| Another settings section (`#/settings/*`) | Settings frame kept; the new section opens at its top |
+
+While a view clears and rebuilds, `<html>` keeps a temporary `min-height` (set through CSSOM, allowed
+by the strict CSP) until the new content is tall enough or 2 s pass, so the browser never clamps the
+scroll to 0. On phones the active item of horizontal tab strips (`.tabs`, `.set-nav`, `.an-seg`) is
+scrolled into view. Views must not call `window.scrollTo` themselves.
+
 ## Design system (2026-12-12, owner request)
 
 - The UI is built on **Tabler 1.8.2** (MIT, RTL build, served locally from `src/admin/public/vendor/`), with **Tabler Icons** (MIT, local SVG sprite) and the **Tajawal** typeface (OFL, self-hosted). There is no CDN, so the CSP stays `'self'`.
