@@ -11,6 +11,11 @@ are named here.
 
 ## [Unreleased]
 
+### Fixed
+- **Path picker lands on the chosen path (owner 6.70).** A choice now scrolls to the first section of that
+  path (one another choice would hide), wherever it sits on the page, below the fixed header, instead of
+  the next section. Landing asset version 21.
+
 ### Added
 - **Prices and packages in Settings (owner 6.71).** /admin → الإعدادات → الأسعار والباقات keeps every
   priced service with its packages (price, "starts at", "by scope", features, recommended package),

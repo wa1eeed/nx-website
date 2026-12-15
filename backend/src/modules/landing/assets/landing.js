@@ -208,9 +208,16 @@
         box.classList.add('is-chosen');
         prefill(b.getAttribute('data-prefill'));
         var note = box.querySelector('[data-path-note]'); if (note) { note.textContent = b.getAttribute('data-note') || ''; note.hidden = !note.textContent; }
-        var nxt = box.closest('section'); nxt = nxt && nxt.nextElementSibling;
-        while (nxt && (nxt.classList.contains('lpx-path-off') || nxt.offsetParent === null)) nxt = nxt.nextElementSibling;
-        if (nxt) setTimeout(function () { nxt.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); }, 380);
+        // Land on the first section of the chosen path (one another choice would hide), not just the next one.
+        var nxt = null;
+        all.forEach(function (id) { if (hide.indexOf(id) >= 0) return; var sec = document.getElementById(id);
+          if (sec && sec.offsetParent !== null && (!nxt || (nxt.compareDocumentPosition(sec) & 2))) nxt = sec; });
+        if (!nxt) { nxt = box.closest('section'); nxt = nxt && nxt.nextElementSibling;
+          while (nxt && (nxt.classList.contains('lpx-path-off') || nxt.offsetParent === null)) nxt = nxt.nextElementSibling; }
+        if (nxt) setTimeout(function () {
+          var hd = document.querySelector('.lpx-nav, header'); var off = hd && getComputedStyle(hd).position === 'fixed' ? hd.offsetHeight + 8 : 8;
+          window.scrollTo({ top: nxt.getBoundingClientRect().top + window.pageYOffset - off, behavior: RM ? 'auto' : 'smooth' });
+        }, 380);
         if (window.fetch && !isPreview) { try { fetch('/t/e', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'cta_click', action: 'path_choice', goal: 'learn_more', cta: (b.querySelector('b') || b).textContent.trim().slice(0, 40), page_id: parseInt(B.getAttribute('data-lp-page') || '', 10) || null, path: location.pathname }) }).catch(function () {}); } catch (err) {} }
       });
     });

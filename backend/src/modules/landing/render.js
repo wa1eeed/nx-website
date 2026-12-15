@@ -8,7 +8,7 @@ const { ctaHref } = require('./components/shared');
 const siteShell = require('../../core/site-shell');
 const M = require('./components/motion');
 
-const ASSET_V = '20';
+const ASSET_V = '21';
 // The campaign design system plus the identity tokens generated from the landing design guide (owner 6.61).
 // The stamp changes whenever the guide is saved, and saving also clears the page cache, so pages pick it up.
 const pageCss = () => `\n<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}">\n<link rel="stylesheet" href="/landing/_a/identity.css?v=${ASSET_V}.${require('../guide/service').cssStamp()}">`;
