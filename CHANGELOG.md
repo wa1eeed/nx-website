@@ -11,6 +11,10 @@ are named here.
 
 ## [Unreleased]
 
+### Changed
+- **Footer CR label (owner 6.63).** The commercial registration in the footer bottom bar now reads
+  `C.R: 7053481185` in both languages (was «سجل تجاري» / `CR`), isolated as LTR on Arabic pages.
+
 ### Added
 - **VAT logo in the site footer (owner 6.62).** The footer bottom bar shows the VAT
   (ضريبة القيمة المضافة) logo beside the copyright on all 92 static pages, the blog shell and the
