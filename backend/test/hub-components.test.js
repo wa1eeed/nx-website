@@ -141,6 +141,20 @@ test('quality gate: a path choice may not hide a missing section, the form or th
   assert.match(msgs, /must not hide the hero, the form or itself: hero/);
 });
 
+test('stories: circles carry the video, poster, CTA and prefill; the thumb falls back to the poster', () => {
+  const R = 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/';
+  const item = (label, extra = {}) => ({ label, title: 'موقع ' + label, video: { src: R + label + '.mp4', poster: R + label + '-p.jpg', title: 'قصة ' + label }, cta: { label: 'أبي موقع مثله', action: 'form', href: 'consult' }, ...extra });
+  const html = REGISTRY.get('stories').render({ heading: 'شوف مواقع جاهزة', note: 'نماذج توضيحية', items: [item('clinic', { thumb: R + 'clinic-t.jpg', prefill: { business: 'health' } }), item('salon')] }, { id: 'stories' }, { lang: 'ar' });
+  assert.match(html, /data-lpx-stories data-close="إغلاق"/);
+  assert.match(html, /data-src="https:\/\/pub-[^"]+\/clinic\.mp4" data-poster="[^"]+clinic-p\.jpg"/);
+  assert.match(html, /data-href="#consult" data-cta="أبي موقع مثله" data-prefill="\{&quot;business&quot;:&quot;health&quot;\}"/);
+  assert.match(html, /<img src="[^"]+clinic-t\.jpg"/, 'thumb used for the circle');
+  assert.match(html, /<img src="[^"]+salon-p\.jpg"/, 'poster used when there is no thumb');
+  assert.match(html, /class="lpx-st-note">نماذج توضيحية/);
+  assert.equal((html.match(/class="lpx-st"/g) || []).length, 2);
+  assert.ok(REGISTRY.get('stories').schema.properties.items.minItems === 2, 'at least two stories');
+});
+
 test('demo video preview: muted inline player that loads nothing until seen, with a sound button', () => {
   const html = REGISTRY.get('demo_video').render({ heading: 'فيديو', video: { src: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/v.mp4', title: 'v', poster: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/p.jpg' }, preview: true }, {}, { lang: 'ar' });
   assert.match(html, /data-lpx-vprev><video class="lp-video" muted playsinline preload="none"/);

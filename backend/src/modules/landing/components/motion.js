@@ -6,6 +6,7 @@
  * dates need a source, quiz outcomes are the page's own copy. */
 const S = require('./shared');
 const { T, RICH, ICON, IMAGE, VIDEO, CTA, HEADING, list, buttons, img, video, head, pointsList, esc, inline, icon } = S;
+const { ctaHref } = S;
 
 const headProps = { eyebrow: T(60), heading: HEADING, intro: RICH(400) };
 // Values a visitor's choice writes into the page form: { field_key: option value }.
@@ -125,6 +126,20 @@ ${p.cta ? `<div class="lpx-count-cta">${buttons([p.cta], ctx)}</div>` : ''}</div
     render: (p) => `<div class="wrap lp-narrow"><div class="lpx-path" data-lpx-path>${head(p)}
 <div class="lpx-path-opts">${p.options.map(o => `<button type="button" class="lpx-path-o" aria-pressed="false" data-hide="${esc((o.hide || []).join(' '))}"${o.prefill ? ` data-prefill="${esc(JSON.stringify(o.prefill))}"` : ''}${o.note ? ` data-note="${esc(o.note)}"` : ''}>${o.icon ? `<span class="lpx-path-ic">${icon(o.icon)}</span>` : ''}<span class="lpx-path-t"><b>${esc(o.label)}</b>${o.text ? `<small>${esc(o.text)}</small>` : ''}</span>${icon('arrow', 'lp-ic lpx-path-go')}</button>`).join('')}</div>
 <p class="lpx-path-note" data-path-note hidden></p></div></div>`,
+  });
+  def({
+    type: 'stories', category: 'persuasion', variants: ['rings'],
+    description: 'Story circles (owner 6.73): round thumbnails with an animated ring like a new story; a tap opens a full-screen 9:16 story player with progress bars, tap or swipe to move, a sound switch and a CTA that can prefill the page form. Use short vertical videos (about 20 to 30 s) that show one thing each, e.g. a sector demo. Label illustrative content as such (note).',
+    schema: { type: 'object', required: ['items'], properties: { ...headProps,
+      note: T(140, 2, { description: 'Small line under the circles, e.g. "نماذج توضيحية".' }),
+      items: list({ type: 'object', required: ['label', 'video', 'cta'], properties: {
+        label: T(24, 2), title: T(80, 2, { description: 'Shown at the top of the story.' }), video: VIDEO,
+        thumb: T(500, 1, { format: 'media', description: 'Square image for the circle (R2). Defaults to the video poster.' }), cta: CTA, prefill: PREFILL } }, 10, 2) } },
+    render: (p, s, ctx) => {
+      const en = ctx.lang === 'en';
+      const items = p.items.map((it, i) => `<button type="button" class="lpx-st" data-i="${i}" data-src="${esc(it.video.src)}"${it.video.poster ? ` data-poster="${esc(it.video.poster)}"` : ''} data-title="${esc(it.title || it.label)}" data-label="${esc(it.label)}" data-href="${esc(ctaHref(it.cta, ctx) || '#')}" data-cta="${esc(it.cta.label)}"${it.prefill ? ` data-prefill="${esc(JSON.stringify(it.prefill))}"` : ''} aria-label="${esc((en ? 'Watch: ' : 'شاهد: ') + (it.title || it.label))}"><span class="lpx-st-ring"><span class="lpx-st-img">${it.thumb || it.video.poster ? `<img src="${esc(it.thumb || it.video.poster)}" alt="" loading="lazy" decoding="async">` : ''}</span></span><span class="lpx-st-l">${esc(it.label)}</span></button>`).join('');
+      return `<div class="wrap">${head(p)}<div class="lpx-stories" data-lpx-stories data-close="${en ? 'Close' : 'إغلاق'}" data-sound="${en ? 'Sound' : 'الصوت'}"><div class="lpx-st-row">${items}</div>${p.note ? `<p class="lpx-st-note">${esc(p.note)}</p>` : ''}</div></div>`;
+    },
   });
 }
 
