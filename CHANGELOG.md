@@ -12,6 +12,12 @@ are named here.
 ## [Unreleased]
 
 ### Changed
+- **No unconditional code ownership claim on the homepage (owner 6.67).** NX also sells subscription
+  services, so the About fact «ملكية كاملة لك» is replaced by «امتثال من اليوم الأول / ربط وتحقق مدمجان
+  داخل منصتك» (EN "Compliance from day one"), the contact proof line by «استشارة مجانية بلا التزام», and
+  the FAQ answers on code ownership and after launch are scoped to build projects (visible text and
+  FAQPage schema in sync). Organization schema description updated. Service, sector and solution pages
+  keep ownership wording only where it is scoped to projects built for the client.
 - **Homepage About paragraph (owner 6.65).** The paragraph under «ما هي NX Solutions؟» no longer
   repeats the five service names listed just below it. It now says NX works with the client at every
   stage and, for regulated businesses, builds compliance capabilities into the client's own platform:
