@@ -108,6 +108,10 @@ test('S61 Forms: form builder validates definitions; a page with lead_form is bl
   assert.match(html, /data-show-if="size" data-show-equals="large"/, 'conditional logic');
   assert.match(html, /أوافق على تواصل NX معي/);
   assert.match(html, /اطلب العرض/);
+  // owner 6.70: contact form experience (+966 prefix, busy label, home and work buttons in the success card)
+  assert.match(html, /<div class="lp-phone" dir="ltr"><span>\+966<\/span><input id="f-phone" type="tel" name="phone"/);
+  assert.match(html, /data-sending="جارٍ الإرسال…"><span data-label>/);
+  assert.match(html, /<div class="lp-done-a"><a href="\/ar\/">العودة للرئيسية<\/a><a href="\/ar\/work\/">تصفّح أعمالنا<\/a><\/div>/);
 });
 
 test('S61 Lead Conversion: valid submission is stored, creates a lead, locks the affiliate referral and notifies the team', async () => {
@@ -314,4 +318,12 @@ test('Leads: export is CSV with formula-injection guard; MCP tools follow permis
   const b = browser();
   const r = await b.submit('demo-request', { phone: '0552000207', name: 'x', email: 'rate@example.com', agree: 'on' });
   assert.equal(r.status, 429, 'per-IP submission limit');
+});
+
+test('Owner 6.70: a mobile typed after the form\'s fixed +966 prefix is stored in full international form', () => {
+  const Fs = require('../src/modules/forms/service');
+  const form = { lang: 'ar', fields: [{ key: 'phone', type: 'phone', label: 'الجوال', required: true }] };
+  assert.equal(Fs.validateSubmission(form, { phone: '551234567' }).data.phone, '+966551234567');
+  assert.equal(Fs.validateSubmission(form, { phone: '0551234567' }).data.phone, '+966551234567');
+  assert.equal(Fs.validateSubmission(form, { phone: '+971501234567' }).data.phone, '+971501234567');
 });

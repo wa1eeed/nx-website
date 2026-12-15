@@ -179,6 +179,94 @@
     });
     show();
   });
+  // Carry what the visitor already told us (path picker, quiz) into the page's forms (owner 6.70).
+  function prefill(map) {
+    if (!map) return; try { map = typeof map === 'string' ? JSON.parse(map) : map; } catch (e) { return; }
+    document.querySelectorAll('form[data-lp-form]').forEach(function (form) {
+      Object.keys(map).forEach(function (k) {
+        if (!/^[a-z][a-z0-9_]{0,39}$/.test(k)) return;
+        var v = String(map[k]); var els = form.querySelectorAll('[name="' + k + '"]');
+        els.forEach(function (el) {
+          if (el.type === 'radio' || el.type === 'checkbox') { if (el.value === v) el.checked = true; }
+          else if (el.tagName === 'SELECT') { if ([].some.call(el.options, function (op) { return op.value === v; })) el.value = v; }
+          else if (!el.value) el.value = v;
+        });
+        if (els.length) { var w = form.querySelector('.lp-field[data-field="' + k + '"]'); if (w) w.classList.add('is-prefilled'); }
+      });
+      form.dispatchEvent(new Event('change'));
+    });
+  }
+  // Path picker: the visitor says where they stand; sections for the other path step aside.
+  document.querySelectorAll('[data-lpx-path]').forEach(function (box) {
+    var btns = Array.prototype.slice.call(box.querySelectorAll('[data-hide]'));
+    var all = []; btns.forEach(function (b) { b.getAttribute('data-hide').split(' ').forEach(function (id) { if (id && all.indexOf(id) < 0) all.push(id); }); });
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var hide = b.getAttribute('data-hide').split(' ');
+        all.forEach(function (id) { var sec = document.getElementById(id); if (sec) sec.classList.toggle('lpx-path-off', hide.indexOf(id) >= 0); });
+        btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        box.classList.add('is-chosen');
+        prefill(b.getAttribute('data-prefill'));
+        var note = box.querySelector('[data-path-note]'); if (note) { note.textContent = b.getAttribute('data-note') || ''; note.hidden = !note.textContent; }
+        var nxt = box.closest('section'); nxt = nxt && nxt.nextElementSibling;
+        while (nxt && (nxt.classList.contains('lpx-path-off') || nxt.offsetParent === null)) nxt = nxt.nextElementSibling;
+        if (nxt) setTimeout(function () { nxt.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); }, 380);
+        if (window.fetch && !isPreview) { try { fetch('/t/e', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'cta_click', action: 'path_choice', goal: 'learn_more', cta: (b.querySelector('b') || b).textContent.trim().slice(0, 40), page_id: parseInt(B.getAttribute('data-lp-page') || '', 10) || null, path: location.pathname }) }).catch(function () {}); } catch (err) {} }
+      });
+    });
+  });
+  // Quiz answers that map to form fields are carried into the form when the result shows.
+  document.querySelectorAll('[data-lpx-quiz]').forEach(function (q) {
+    q.addEventListener('change', function (e) { if (e.target && e.target.getAttribute('data-prefill')) prefill(e.target.getAttribute('data-prefill')); });
+  });
+  // Hero AI assistant: one event at a time, typed in, then the next (owner 6.70).
+  document.querySelectorAll('[data-lpx-agent]').forEach(function (ag) {
+    var evs = Array.prototype.slice.call(ag.querySelectorAll('.lpx-agent-ev'));
+    if (evs.length < 2 || RM) return;
+    var i = 0, timer = null;
+    function type(el, txt, k) { if (k > txt.length) return; el.textContent = txt.slice(0, k); timer = setTimeout(function () { type(el, txt, k + 1); }, 26); }
+    function next() {
+      var cur = evs[i]; cur.classList.add('is-out');
+      setTimeout(function () {
+        cur.classList.remove('is-on', 'is-out'); cur.hidden = true;
+        i = (i + 1) % evs.length; var n = evs[i]; n.hidden = false; void n.offsetWidth; n.classList.add('is-on');
+        var tx = n.querySelector('.lpx-agent-tx'); clearTimeout(timer); type(tx, tx.getAttribute('data-text') || tx.textContent, 0);
+        ag.classList.remove('is-ping'); void ag.offsetWidth; ag.classList.add('is-ping');
+      }, 320);
+    }
+    var iv = null;
+    function run(on) { clearInterval(iv); if (on) iv = setInterval(next, 3600); }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { run(es[0].isIntersecting && !document.hidden); }, { threshold: 0.2 }).observe(ag); else run(true);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) run(false); else run(true); });
+  });
+  // Demo video preview: muted with captions while on screen; "play with sound" restarts it with sound.
+  document.querySelectorAll('[data-lpx-vprev]').forEach(function (box) {
+    var v = box.querySelector('video'), snd = box.querySelector('[data-lpx-sound]'), live = false;
+    snd.addEventListener('click', function () {
+      live = true; box.classList.add('is-live'); v.muted = false; v.controls = true; v.loop = false;
+      try { v.currentTime = 0; } catch (e) {} var p = v.play(); if (p && p.catch) p.catch(function () {});
+      if (window.fetch && !isPreview) { try { fetch('/t/e', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'cta_click', action: 'video_sound', goal: 'learn_more', cta: (v.getAttribute('title') || 'video').slice(0, 40), page_id: parseInt(B.getAttribute('data-lp-page') || '', 10) || null, path: location.pathname }) }).catch(function () {}); } catch (err) {} }
+    });
+    if (RM || !('IntersectionObserver' in window)) { v.controls = true; return; }
+    v.loop = true;
+    new IntersectionObserver(function (es) {
+      var e = es[0];
+      if (e.isIntersecting) { if (!live) { v.preload = 'auto'; var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
+      else if (!v.paused) v.pause();
+    }, { threshold: 0.45 }).observe(v);
+  });
+  // Before / after switch
+  document.querySelectorAll('[data-lpx-flip]').forEach(function (f) {
+    f.classList.add('is-js');
+    var bs = f.querySelectorAll('[data-side]');
+    function set(side) { f.setAttribute('data-side', side); f.querySelectorAll('button[data-side]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-side') === side); }); }
+    f.querySelectorAll('button[data-side]').forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-side')); }); });
+    set('before');
+    if (MOTION && 'IntersectionObserver' in window) {                // shows "before" first, then flips once to "after"
+      var once = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { once.disconnect(); setTimeout(function () { set('after'); }, 1400); } }, { threshold: 0.6 });
+      once.observe(f);
+    } else set('after');
+  });
   var started = Date.now();
   function fieldValue(form, key) {
     var els = form.querySelectorAll('[name="' + key + '"]');
@@ -262,6 +350,12 @@
     var steps = setupSteps(form);
     var msg = form.querySelector('.lp-form-msg');
     var btn = form.querySelector('button[type=submit]');
+    var btnLabel = btn.querySelector('[data-label]'); var idleLabel = btnLabel ? btnLabel.textContent : '';
+    function busy(on) { btn.disabled = on; form.classList.toggle('is-busy', on); if (btnLabel) btnLabel.textContent = on ? (btn.getAttribute('data-sending') || idleLabel) : idleLabel; }
+    form.querySelectorAll('textarea').forEach(function (ta) {           // character counter, like the site's contact form
+      var c = ta.parentNode.querySelector('[data-count]'); if (!c) return; var max = ta.getAttribute('maxlength') || '';
+      var upd = function () { c.textContent = ta.value.length + (max ? ' / ' + max : ''); }; ta.addEventListener('input', upd); upd();
+    });
     var p = form.querySelector('[name=_path]'); if (p) p.value = location.pathname + location.search;
     form.addEventListener('submit', function (ev) {
       var t = form.querySelector('[name=_t]'); if (t) t.value = String(Date.now() - started);
@@ -274,11 +368,11 @@
       });
       try { data._ctx = window.NXJourney(); } catch (e) {}
       form.querySelectorAll('.lp-field').forEach(function (f) { f.classList.remove('is-bad'); var e = f.querySelector('.lp-err'); if (e) e.textContent = ''; });
-      btn.disabled = true; msg.className = 'lp-form-msg'; msg.textContent = '';
+      busy(true); msg.className = 'lp-form-msg'; msg.textContent = '';
       fetch(form.getAttribute('action'), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
         .then(function (r) {
-          btn.disabled = false;
+          busy(false);
           if (r.status === 200 && r.body.ok) {
             if (r.body.redirect) { location.href = r.body.redirect; return; }
             showDone(form, r.body);
@@ -292,7 +386,7 @@
           });
           if (first && steps) steps.goTo(first);
         })
-        .catch(function () { btn.disabled = false; msg.className = 'lp-form-msg is-bad'; msg.textContent = document.documentElement.lang === 'en' ? 'Could not send. Check your connection and try again.' : 'تعذر الإرسال، تحقق من الاتصال وحاول مرة أخرى.'; });
+        .catch(function () { busy(false); msg.className = 'lp-form-msg is-bad'; msg.textContent = document.documentElement.lang === 'en' ? 'Could not send. Check your connection and try again.' : 'تعذر الإرسال، تحقق من الاتصال وحاول مرة أخرى.'; });
     });
   });
 

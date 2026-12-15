@@ -8,6 +8,9 @@ const S = require('./shared');
 const { T, RICH, ICON, IMAGE, VIDEO, CTA, HEADING, list, buttons, img, video, head, pointsList, esc, inline, icon } = S;
 
 const headProps = { eyebrow: T(60), heading: HEADING, intro: RICH(400) };
+// Values a visitor's choice writes into the page form: { field_key: option value }.
+const PREFILL = { type: 'object', description: 'Form field key to value, applied to the page form when chosen, e.g. {"current_site": "none"}.', maxProperties: 4,
+  propertyNames: { pattern: '^[a-z][a-z0-9_]{0,39}$' }, additionalProperties: { type: 'string', maxLength: 60 } };
 const node = { type: 'object', required: ['title'], properties: { title: T(60, 2), caption: T(80, 1), items: list(T(40, 1), 4, 0) } };
 const FLOW = {
   type: 'object', required: ['source', 'core', 'target'],
@@ -100,7 +103,7 @@ ${p.cta ? `<div class="lpx-count-cta">${buttons([p.cta], ctx)}</div>` : ''}</div
     type: 'qualifier', category: 'conversion', variants: ['quiz'],
     description: 'Interactive self-check (2 to 5 questions). Each option carries points; the highest outcome whose min is reached is shown with its CTA. Works as a lead qualifier ("Are you in scope?"). Outcomes are your own honest copy, never a promise.',
     schema: { type: 'object', required: ['questions', 'outcomes'], properties: { ...headProps,
-      questions: list({ type: 'object', required: ['q', 'options'], properties: { q: T(160, 4), help: T(200, 2), options: list({ type: 'object', required: ['label', 'points'], properties: { label: T(80, 1), points: { type: 'integer', minimum: -10, maximum: 10 } } }, 5, 2) } }, 5, 2),
+      questions: list({ type: 'object', required: ['q', 'options'], properties: { q: T(160, 4), help: T(200, 2), options: list({ type: 'object', required: ['label', 'points'], properties: { label: T(80, 1), points: { type: 'integer', minimum: -10, maximum: 10 }, prefill: PREFILL } }, 5, 2) } }, 5, 2),
       outcomes: list({ type: 'object', required: ['min', 'title', 'text'], properties: { min: { type: 'integer', minimum: -50, maximum: 50 }, title: T(100, 2), text: RICH(400), cta: CTA } }, 4, 2),
       start_label: T(40, 2), restart_label: T(40, 2) } },
     render: (p, s, ctx) => {
@@ -108,10 +111,20 @@ ${p.cta ? `<div class="lpx-count-cta">${buttons([p.cta], ctx)}</div>` : ''}</div
       const outs = [...p.outcomes].sort((a, b) => b.min - a.min);
       return `<div class="wrap lp-narrow"><div class="lpx-quiz" data-lpx-quiz>${head(p)}
 <div class="lpx-quiz-bar" aria-hidden="true"><span></span></div>
-<ol class="lpx-quiz-qs">${p.questions.map((q, i) => `<li class="lpx-q${i === 0 ? ' is-on' : ''}" data-q="${i}"><fieldset><legend><span class="lpx-q-n mono">${String(i + 1).padStart(2, '0')} / ${String(p.questions.length).padStart(2, '0')}</span>${esc(q.q)}</legend>${q.help ? `<p class="lpx-q-h">${esc(q.help)}</p>` : ''}<div class="lpx-opts">${q.options.map((o, j) => `<label class="lpx-opt"><input type="radio" name="${esc(s.id)}-q${i}" value="${o.points}"><span>${esc(o.label)}</span>${icon('arrow', 'lp-ic lp-ic-arrow')}</label>`).join('')}</div></fieldset></li>`).join('')}</ol>
+<ol class="lpx-quiz-qs">${p.questions.map((q, i) => `<li class="lpx-q${i === 0 ? ' is-on' : ''}" data-q="${i}"><fieldset><legend><span class="lpx-q-n mono">${String(i + 1).padStart(2, '0')} / ${String(p.questions.length).padStart(2, '0')}</span>${esc(q.q)}</legend>${q.help ? `<p class="lpx-q-h">${esc(q.help)}</p>` : ''}<div class="lpx-opts">${q.options.map((o, j) => `<label class="lpx-opt"><input type="radio" name="${esc(s.id)}-q${i}" value="${o.points}"${o.prefill ? ` data-prefill="${esc(JSON.stringify(o.prefill))}"` : ''}><span>${esc(o.label)}</span>${icon('arrow', 'lp-ic lp-ic-arrow')}</label>`).join('')}</div></fieldset></li>`).join('')}</ol>
 <div class="lpx-outs" aria-live="polite">${outs.map(o => `<div class="lpx-out" data-min="${o.min}" hidden><p class="lpx-out-k mono">${L ? 'Your result' : 'نتيجتك'}</p><h3>${esc(o.title)}</h3><p>${inline(o.text)}</p>${o.cta ? buttons([o.cta], ctx) : ''}<button type="button" class="lpx-restart" data-lpx-restart>${esc(p.restart_label || (L ? 'Start again' : 'أعد الاختبار'))}</button></div>`).join('')}</div>
 </div></div>`;
     },
+  });
+  def({
+    type: 'path_picker', category: 'conversion', variants: ['cards'],
+    description: 'Ask the visitor where they stand (2 or 3 choices) right after the hero. Each choice hides the sections meant for the other paths (hide: section ids) and can prefill the page form (prefill: {field: value}). Without JS or before a choice every section stays visible (owner 6.70).',
+    schema: { type: 'object', required: ['heading', 'options'], properties: { ...headProps,
+      options: list({ type: 'object', required: ['label'], properties: { label: T(50, 2), text: T(120, 2), icon: ICON,
+        hide: list({ type: 'string', pattern: '^[a-z0-9][a-z0-9-]{0,59}$' }, 12, 0), prefill: PREFILL, note: T(140, 2, { description: 'Shown after the choice, e.g. what the next video covers.' }) } }, 3, 2) } },
+    render: (p) => `<div class="wrap lp-narrow"><div class="lpx-path" data-lpx-path>${head(p)}
+<div class="lpx-path-opts">${p.options.map(o => `<button type="button" class="lpx-path-o" aria-pressed="false" data-hide="${esc((o.hide || []).join(' '))}"${o.prefill ? ` data-prefill="${esc(JSON.stringify(o.prefill))}"` : ''}${o.note ? ` data-note="${esc(o.note)}"` : ''}>${o.icon ? `<span class="lpx-path-ic">${icon(o.icon)}</span>` : ''}<span class="lpx-path-t"><b>${esc(o.label)}</b>${o.text ? `<small>${esc(o.text)}</small>` : ''}</span>${icon('arrow', 'lp-ic lpx-path-go')}</button>`).join('')}</div>
+<p class="lpx-path-note" data-path-note hidden></p></div></div>`,
   });
 }
 

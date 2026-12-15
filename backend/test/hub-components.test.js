@@ -109,3 +109,56 @@ test('affiliate share kit: the partner link is filled in or appended', () => {
   assert.equal(k.email_subject, 'عنوان');
   assert.equal(shareKit({ x: 'a' }, null), null);
 });
+
+// ---- owner 6.70: conversion kit ----
+test('hero agent: avatar orb (or our own image) with a live pill, first event visible, rest hidden', () => {
+  const agent = { name: 'مساعدك الذكي', events: [{ tag: 'حجز جديد', tone: 'ok', who: 'سلمان', text: 'حجز صيانة بكرة' }, { tag: 'استفسار', text: 'سأل عن السعر' }] };
+  const html = hero('cinematic', { agent, visual_flow: { source: { title: 'أ' }, core: { title: 'ب' }, target: { title: 'ج' } } });
+  assert.match(html, /<div class="lp-hero-media">.*lpx-stage.*data-lpx-agent/s, 'agent sits under the hero visual');
+  assert.match(html, /lpx-orb/);
+  assert.match(html, /class="lpx-agent-ev lpx-tone-ok is-on"><span class="lpx-agent-tag">.*حجز جديد.*<b>سلمان<\/b>/s);
+  assert.match(html, /lpx-tone-ai"\s*hidden/);
+  const withImg = hero('cinematic', { agent: { ...agent, avatar: { src: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/a.png', alt: 'المساعد' } } });
+  assert.match(withImg, /lpx-agent-av has-img"><img src="https:\/\/pub-/);
+  assert.doesNotMatch(withImg, /lpx-orb/);
+});
+
+test('path picker: each choice carries the sections it hides and the form values it fills', () => {
+  const html = REGISTRY.get('path_picker').render({ heading: 'وين وضعك؟', options: [{ label: 'ما عندي موقع', hide: ['smart'], prefill: { current_site: 'social_only' }, note: 'الفيديو الجاي لك' }, { label: 'عندي موقع', hide: ['social'] }] }, { id: 'path' }, { lang: 'ar' });
+  assert.match(html, /data-lpx-path/);
+  assert.match(html, /data-hide="smart" data-prefill="\{&quot;current_site&quot;:&quot;social_only&quot;\}" data-note="الفيديو الجاي لك"/);
+  assert.match(html, /aria-pressed="false" data-hide="social"/);
+});
+
+test('quality gate: a path choice may not hide a missing section, the form or the hero', () => {
+  const { programmaticChecks } = require('../src/modules/landing/quality');
+  const doc = { sections: [
+    { id: 'hero', type: 'hero', props: { headline: 'عنوان الصفحة الرئيسي', subheadline: 'سطر داعم', primary_cta: cta } },
+    { id: 'path', type: 'path_picker', props: { heading: 'وين وضعك؟', options: [{ label: 'أ', hide: ['ghost'] }, { label: 'ب', hide: ['hero'] }] } }] };
+  const r = programmaticChecks({ slug: 'x', lang: 'ar' }, doc, { knowledgeAll: new Map(), contact: {}, siteUrl: 'https://nx.sa', publishedSlugs: new Set(), otherKeywords: new Map(), forms: new Map() });
+  const msgs = r.blocking.map(b => b.message).join('\n');
+  assert.match(msgs, /hides sections that do not exist: ghost/);
+  assert.match(msgs, /must not hide the hero, the form or itself: hero/);
+});
+
+test('demo video preview: muted inline player that loads nothing until seen, with a sound button', () => {
+  const html = REGISTRY.get('demo_video').render({ heading: 'فيديو', video: { src: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/v.mp4', title: 'v', poster: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/p.jpg' }, preview: true }, {}, { lang: 'ar' });
+  assert.match(html, /data-lpx-vprev><video class="lp-video" muted playsinline preload="none"/);
+  assert.match(html, /data-lpx-sound>.*شغّل بالصوت/s);
+  const plain = REGISTRY.get('demo_video').render({ video: { src: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/v.mp4', title: 'v' } }, {}, { lang: 'ar' });
+  assert.match(plain, /controls preload="none"/, 'without preview the video is unchanged');
+});
+
+test('before/after toggle and client badges marquee', () => {
+  const ba = REGISTRY.get('before_after').render({ before: { title: 'قبل', points: ['ضياع'] }, after: { title: 'بعد', points: ['ترتيب'] } }, { variant: 'toggle' }, { lang: 'ar' });
+  assert.match(ba, /data-lpx-flip data-side="after"/);
+  assert.match(ba, /data-card="before".*data-card="after"/s);
+  const knowledge = new Map([['logo.a', { data: { name: 'IBP Insure', note: 'منصة وساطة تأمين' } }], ['logo.b', { data: { name: 'نقلة لوجستيك' } }]]);
+  const lg = REGISTRY.get('logos').render({ heading: 'منصات بنيناها', items: [{ source: 'logo.a' }, { source: 'logo.b' }] }, { variant: 'badges' }, { lang: 'ar', knowledge });
+  assert.match(lg, /lpx-badges-track/);
+  assert.match(lg, /lpx-badge-m" aria-hidden="true">IBP<.*<b>IBP Insure<\/b><small>منصة وساطة تأمين<\/small>/s);
+  assert.match(lg, /lpx-badges-dup" aria-hidden="true"/, 'second copy for a seamless loop is hidden from screen readers');
+  const strip = REGISTRY.get('logos').render({ items: [{ source: 'logo.a' }] }, { variant: 'strip' }, { lang: 'ar', knowledge });
+  assert.match(strip, /<div class="lp-logo"><span>IBP Insure<\/span><\/div>/);
+  assert.doesNotMatch(strip, /lpx-badge/);
+});
