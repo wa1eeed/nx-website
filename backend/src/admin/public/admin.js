@@ -314,8 +314,7 @@
     api('GET', '/notifications?unread=1').then(n => { if (n.unread) bell.appendChild(h('span', { class: 'tb-count' }, n.unread > 99 ? '99+' : n.unread)); }).catch(() => {});
     closeNav();
     clear($app).appendChild(h('div', { class: 'layout' }, side, h('div', { class: 'scrim', onclick: closeNav }), h('div', { class: 'page' }, top, main)));
-    window.scrollTo(0, 0);
-    return main;
+    return main; // scroll position is decided by route() (keepScroll), never reset here
   }
   // shell(): a normal page, or, while a settings section is open, that section inside the settings frame.
   function shell(title, actions, ...content) {
@@ -405,6 +404,53 @@
     [/^#\/analytics$/, viewAnalytics], [/^#\/campaigns$/, viewCampaigns], [/^#\/campaigns\/(\d+)$/, viewCampaign], [/^#\/customers$/, viewCustomers], [/^#\/customers\/(\d+)$/, viewCustomer],
      [/^#\/ai-jobs\/(\d+)$/, viewAiJob],
   ];
+  // ---- scroll position (owner 6.59) ----
+  // Every view re-renders the whole page, so without care each tab, filter or action
+  // jumped back to the top. Rules: the same screen (an action, a tab, a filter or a
+  // refresh: same path, any query) keeps its position; a different screen starts at
+  // the top; Back/Forward returns to where you were on that entry. Settings sections
+  // count as one screen: switching keeps the frame and shows the new section's top.
+  const screenOf = (path) => (path.startsWith('#/settings') ? '#/settings' : path);
+  let lastScreen = null; let hold = null; let saveT = 0;
+  try { history.scrollRestoration = 'manual'; } catch (_) { /* old browsers */ }
+  window.addEventListener('scroll', () => {
+    if (hold || saveT) return;
+    saveT = setTimeout(() => { saveT = 0; if (!hold) try { history.replaceState(Object.assign({}, history.state, { nxY: Math.round(window.scrollY) }), ''); } catch (_) { /* quota */ } }, 150);
+  }, { passive: true });
+  function releaseHold() {
+    if (!hold) return;
+    if (hold.ro) hold.ro.disconnect(); clearTimeout(hold.timer);
+    document.documentElement.style.minHeight = ''; hold = null;
+  }
+  // Keep the page at least as tall as before while the view clears and rebuilds it,
+  // so the browser never clamps the scroll to 0 in between.
+  function holdScroll(y) {
+    releaseHold();
+    if (y > 0) document.documentElement.style.minHeight = `${Math.ceil(y + window.innerHeight)}px`;
+    hold = { y }; return hold;
+  }
+  function settleScroll(path, prevPath, hd) {
+    if (!hd || hold !== hd) return; // a newer navigation owns the scroll now
+    let y = hd.y;
+    const wrap = prevPath !== path && path.startsWith('#/settings') && document.querySelector('.set-wrap');
+    if (wrap) { const top = wrap.getBoundingClientRect().top + window.scrollY - 76; y = Math.min(y, Math.max(0, top)); }
+    window.scrollTo(0, y);
+    revealActiveTabs();
+    if (y <= 0) { releaseHold(); return; }
+    // content may still arrive after the view returns (charts, feeds): release once tall enough
+    const done = () => { if (hold !== hd) return; const h0 = $app.getBoundingClientRect().bottom + window.scrollY; if (h0 >= y + window.innerHeight - 2 || hd.late) { window.scrollTo(0, Math.min(y, window.scrollY || y)); releaseHold(); } };
+    if (window.ResizeObserver) { hd.ro = new ResizeObserver(done); hd.ro.observe($app); }
+    hd.timer = setTimeout(() => { hd.late = true; done(); }, 2000);
+    done();
+  }
+  // Horizontal tab strips (phones) are rebuilt scrolled to their start: bring the active tab into view.
+  function revealActiveTabs() {
+    document.querySelectorAll('.tabs .on, .set-nav .on, .an-seg .on').forEach(el => {
+      const box = el.parentElement; if (!box || box.scrollWidth <= box.clientWidth) return;
+      const b = box.getBoundingClientRect(); const r = el.getBoundingClientRect();
+      if (r.left < b.left || r.right > b.right) box.scrollLeft += (r.left + r.width / 2) - (b.left + b.width / 2);
+    });
+  }
   async function route() {
     if (!S.me) {
       try { const me = await api('GET', '/auth/me'); S.me = me.user; S.site = me.site_url; S.mcpUrl = me.mcp_url; } catch (_) { return; }
@@ -415,10 +461,15 @@
     const LEGACY = { '#/users': 'users', '#/tokens': 'tokens', '#/tracking': 'tracking', '#/commission-rules': 'commission-rules', '#/integrations': 'integrations' };
     const tab = hash === '#/settings' && new URLSearchParams(location.hash.split('?')[1] || '').get('tab');
     if (LEGACY[hash] || tab) { location.replace(`#/settings/${LEGACY[hash] || tab}`); return; }
+    const prevPath = lastScreen; const same = screenOf(hash) === screenOf(prevPath || '');
+    const saved = history.state && Number.isFinite(history.state.nxY) ? history.state.nxY : null;
+    lastScreen = hash;
+    const hd = holdScroll(same ? window.scrollY : (saved != null ? saved : 0));
     for (const [re, fn] of ROUTES) {
       const m = re.exec(hash);
-      if (m) { try { await fn(...m.slice(1)); } catch (e) { if (e.status !== 401) shell('خطأ', null, errBox(e)); } return; }
+      if (m) { try { await fn(...m.slice(1)); } catch (e) { if (e.status !== 401) shell('خطأ', null, errBox(e)); } settleScroll(hash, prevPath, hd); return; }
     }
+    if (hold === hd) releaseHold();
     location.hash = '#/';
   }
   window.addEventListener('hashchange', () => { if (!confirmLeave()) return; route(); });

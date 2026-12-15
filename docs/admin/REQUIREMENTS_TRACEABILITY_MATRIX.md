@@ -416,6 +416,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-32-04 | Works without MCP/AI | web/admin | M2b–M7 | AT-ADMIN | Partial | Landing pages can be created, edited, reviewed and published entirely from /admin without MCP/AI (AT-ADMIN flow test). Later modules same rule. |
 | R-32-05 | Landing page tabs: Content, Design & Layout, Components, Conversion Goals, CTA Settings, Forms, SEO, Social Sharing, Tracking, Affiliate Settings, Notifications, Analytics, Revisions, Publishing Settings | web/admin | M2/M7 | AT-ADMIN | Done | Analytics shown in the page Tracking tab (funnel, scroll depth, CTA clicks, referrers, UTM) |
 | R-32-06 | Practical section/content/design editor with live preview (no drag & drop required) | web/admin | M2b | AT-ADMIN + Playwright | Done | Schema-driven section/content/design editor (forms generated from the component schemas, JSON mode for experts), add/reorder/remove sections, live draft preview (desktop/mobile), optimistic concurrency. Verified with tests and a Playwright run. |
+| R-32-07 | Owner 6.59: admin clicks (tabs, filters, actions) keep the page position; no jump to the top | web/admin | 6.59 | Playwright (desktop 1366, phone 390) | Done | `route()` scroll keeper: same screen keeps position, new screen at top, Back/Forward restores, settings sections open at frame top ([ADMIN_PORTAL_ARCHITECTURE.md](ADMIN_PORTAL_ARCHITECTURE.md#scroll-position)) |
 
 ### §33 Replace existing affiliate program
 
