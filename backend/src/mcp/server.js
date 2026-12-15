@@ -15,7 +15,8 @@ const K = require('../modules/knowledge/service');
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const SERVER_INFO = { name: 'nx-business-hub', title: 'NX Business Hub', version: require('../../package.json').version };
 const INSTRUCTIONS = `NX Business Hub manages NX Solutions marketing landing pages at nx.sa/landing.
-Workflow: get_landing_standards (start with LANDING_PAGE_PUBLISHING_WORKFLOW) → get_marketing_knowledge → prepare the campaign strategy → create_landing_page (draft) → preview_landing_page → validate_landing_page → submit_quality_review → publish only when allowed and asked.
+MANDATORY: before creating or redesigning any landing page, call get_landing_design_guide and follow it. It is the owner's binding design guide, edited in /admin; its MUST and NEVER rules override any default style, and create_landing_page is refused until you have read the current version.
+Workflow: get_landing_design_guide → get_landing_standards (start with LANDING_PAGE_PUBLISHING_WORKFLOW) → get_marketing_knowledge → prepare the campaign strategy → create_landing_page (draft) → preview_landing_page → validate_landing_page → submit_quality_review → publish only when allowed and asked.
 The /affiliate program page works the same way: get_affiliate_page → update_affiliate_page (draft) → preview_affiliate_page → publish_affiliate_page.
 The main site's own pages (home, services, solutions, sectors, work, contact, legal) work the same way: list_site_pages → import_site_page (once) → get_site_page → update_site_page (draft; keep the site's markup and classes) → preview_site_page → publish_site_page only when the owner asks.
 You can also manage leads, customers, affiliates, referrals, forms, campaigns, tracking, notifications, webhooks and non-secret settings. Finance is read-only for the default identity: never record, confirm or refund payments or approve commissions.
@@ -32,16 +33,17 @@ const PROMPTS = [
 function promptText(name, args = {}) {
   if (name === 'create_landing_campaign') {
     return `Brief: ${args.brief}\nLanguage: ${args.lang || 'ar'}\n\nFollow LANDING_PAGE_PUBLISHING_WORKFLOW exactly:
+0. get_landing_design_guide: the owner's mandatory design guide. Every MUST and NEVER rule is binding for this page.
 1. get_landing_standards(LANDING_PAGE_PUBLISHING_WORKFLOW), then MARKETING_PLAYBOOK, CAMPAIGN_STRATEGY_STANDARDS, COPYWRITING_STANDARDS, CRO_STANDARDS, ART_DIRECTION_STANDARDS, SEO_AEO_GEO_STANDARDS.
 2. get_marketing_knowledge for the company, the product/service, pricing, proof. List what is missing as open questions; do not invent it.
 3. search_landing_pages to avoid duplicates and keyword cannibalization.
 4. Write the campaign strategy (all §09 fields), the SEO strategy, the art direction and the section plan; each section must have a funnel purpose.
 5. create_landing_page with the complete document in one call (draft), then preview_landing_page.
 6. validate_landing_page, fix every blocking issue and the warnings that matter, then submit_quality_review with an honest score.
-7. Do not publish unless the user asked to and you hold landing.publish. Return: preview URL, final URL (after publishing), the strategy summary, open questions, and suggested tracking links per channel.`;
+7. Do not publish unless the user asked to and you hold landing.publish. Return: preview URL, final URL (after publishing), the design guide version you followed (and any SHOULD rule you skipped, with the reason), the strategy summary, open questions, and suggested tracking links per channel.`;
   }
   if (name === 'improve_landing_page') {
-    return `Page: ${args.page}\n1. get_landing_page and validate_landing_page.\n2. Read the standards relevant to the issues.\n3. Apply improvements with ONE update_landing_page call (operations[]), passing expected_version.\n4. validate again and submit_quality_review. Report what changed and why.`;
+    return `Page: ${args.page}\n0. get_landing_design_guide: the owner's mandatory design guide; the page must follow it.\n1. get_landing_page and validate_landing_page.\n2. Read the standards relevant to the issues.\n3. Apply improvements with ONE update_landing_page call (operations[]), passing expected_version.\n4. validate again and submit_quality_review. Report what changed and why.`;
   }
   return null;
 }
@@ -121,6 +123,7 @@ async function handleOne(msg, actor) {
       }
       case 'resources/list': {
         const res = standards.index().standards.map(s => ({ uri: s.uri, name: s.name, title: s.title, mimeType: 'text/markdown', description: `NX standard v${s.version}` }));
+        if (can(actor, 'landing.read')) res.unshift({ uri: 'nx://guide/landing-design', name: 'landing-design-guide', title: 'NX landing design guide (mandatory)', mimeType: 'text/markdown', description: 'The owner\'s binding rules for every landing page, edited in /admin.' });
         if (can(actor, 'knowledge.read')) res.push({ uri: 'nx://knowledge/approved', name: 'approved-knowledge', title: 'Approved marketing knowledge', mimeType: 'application/json' });
         return ok(id, { resources: res });
       }
@@ -128,6 +131,10 @@ async function handleOne(msg, actor) {
         const uri = String(params.uri || '');
         let m = /^nx:\/\/standards\/([A-Z0-9_]+)$/.exec(uri);
         if (m) { const s = standards.read(m[1]); return ok(id, { contents: [{ uri, mimeType: 'text/markdown', text: s.text }] }); }
+        if (uri === 'nx://guide/landing-design') {
+          const g = await require('../modules/guide/service').forAI(actor);
+          return ok(id, { contents: [{ uri, mimeType: 'text/markdown', text: g.text }] });
+        }
         if (uri === 'nx://knowledge/approved') {
           const k = await K.list(actor, { status: 'approved', limit: 300 });
           return ok(id, { contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(k, null, 2) }] });

@@ -12,6 +12,18 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Landing design guide (owner 6.56).** One owner-edited place for every landing-page rule:
+  `/admin` → الإعدادات → دليل تصميم صفحات الهبوط. Sections of plain Arabic rules, each with a level
+  (إلزامي / موصى به / ممنوع), an on/off switch and move/delete controls; a sticky save bar with a
+  change note; a preview of exactly what Claude reads; append-only versions with a change summary,
+  restore (as a new version) and audit. Seeded with every earlier owner rule for landing pages.
+  MCP: new tool `get_landing_design_guide`, the guide inside `get_landing_standards` (index and
+  `LANDING_DESIGN_GUIDE`), resource `nx://guide/landing-design`, a MANDATORY line in the server
+  instructions and both prompts. `create_landing_page` over MCP is refused (`design_guide_not_read`)
+  until the calling identity has read the current version within `read_valid_hours` (setting
+  `landing_guide`, enforce on by default). The in-panel Claude writer gets the guide in its system
+  prompt. Only a signed-in person can edit the guide. Migration `023_landing_guide.sql` (tables
+  `landing_guide_versions`, `landing_guide_reads`). Docs: `docs/admin/LANDING_DESIGN_GUIDE.md`.
 - **Email center (owner 6.55).** New `/admin#/emails` page ("المراسلات"): KPIs for sent, delivered,
   opened, clicked, bounced, complaints, replies and unsubscribes with a 14-day chart; a list of every
   customer email (request replies and direct/bulk messages) with filters; campaigns; and a details page
