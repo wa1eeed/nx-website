@@ -36,11 +36,12 @@ Text is stored as plain text (control characters stripped) and rendered as text,
 - Each section is a card: title, description, then its rules. Every rule row has a level selector,
   a text box, an on/off switch, move up / down and delete. "إضافة قاعدة" and "إضافة قسم جديد" add
   lines; sections move and delete the same way.
-- A sticky save bar takes an optional note ("what changed") and saves a **new version**. Unsaved
+- A sticky save bar (shown only while there are unsaved edits, so it never covers the page on a phone) takes an optional note ("what changed") and saves a **new version**. Unsaved
   edits are guarded when leaving the page. Saving uses optimistic concurrency: if someone else saved
   in the meantime the save is refused with `version_conflict` and nothing is lost.
 - "معاينة ما يقرؤه Claude" shows the exact text MCP clients receive.
 - People with `landing.read` but without `settings.manage` see the guide read-only.
+- The landing pages screen (`#/pages`) has a "دليل التصميم" button that opens the guide.
 
 ## Versions, restore and audit
 
@@ -74,7 +75,7 @@ Text is stored as plain text (control characters stripped) and rendered as text,
 ## Enforcement
 
 Every read through MCP records `(identity, version, time)` in `landing_guide_reads`. While the
-setting **enforce** is on (default), `create_landing_page` over MCP is refused with HTTP 428 /
+setting **enforce** is on (default), `create_landing_page` and `duplicate_landing_page` over MCP are refused with HTTP 428 /
 code `design_guide_not_read` unless the calling identity has read the **current** version within
 `read_valid_hours` (default 24, range 1 to 168). After the owner saves a new version every client
 must read it again before creating another page. The error text tells the client exactly what to

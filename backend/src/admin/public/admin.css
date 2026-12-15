@@ -571,6 +571,8 @@ pre.codes{direction:ltr;text-align:left;font-size:1.05rem;line-height:1.9;letter
 .gd-add-sec{width:100%;justify-content:center;border-style:dashed;margin-bottom:1rem;padding:.8rem}
 .gd-bar{position:sticky;bottom:0;z-index:15;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border:1px solid var(--nx-line);border-radius:14px;padding:.7rem;margin-bottom:1rem;box-shadow:0 -6px 24px rgba(11,37,69,.08)}
 .gd-bar-in{display:flex;gap:.5rem;align-items:center}
+.gd-bar.gd-idle{display:none}
+.gd-bar-t{display:inline-flex;align-items:center;gap:.3rem;color:var(--nx-warn);font-weight:700;white-space:nowrap}
 .gd-bar-in .form-control{flex:1}
 .gd-intro-ta{overflow:hidden;line-height:1.7}
 .gd-intro{font-size:.95rem;color:var(--nx-ink-2)}

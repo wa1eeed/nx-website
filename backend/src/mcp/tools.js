@@ -55,8 +55,8 @@ tool('update_landing_page', 'landing.write',
   obj({ page: REF, expected_version: VER, settings: { type: 'object', description: 'slug, internal_name, page_type, visibility, indexable, priority, category, expires_at, expiry_behavior (unlist_and_notice|redirect|archive), expiry_redirect.' },
     operations: { type: 'array', items: { type: 'object' } }, doc: { type: 'object', description: 'Full replacement of the document (rarely needed).' }, note: { type: 'string' } }, ['page']),
   (a, x) => L.updatePage(a, x.page, x));
-tool('duplicate_landing_page', 'landing.write', 'Copy a page into a new draft (optionally as the translation in the other language).',
-  obj({ page: REF, slug: { type: 'string' }, internal_name: { type: 'string' }, lang: { type: 'string', enum: ['ar', 'en'] } }, ['page', 'slug']), (a, x) => L.duplicatePage(a, x.page, x));
+tool('duplicate_landing_page', 'landing.write', 'Copy a page into a new draft (optionally as the translation in the other language). Like create_landing_page, it needs a fresh read of get_landing_design_guide.',
+  obj({ page: REF, slug: { type: 'string' }, internal_name: { type: 'string' }, lang: { type: 'string', enum: ['ar', 'en'] } }, ['page', 'slug']), async (a, x) => { await GUIDE.assertRead(a); return L.duplicatePage(a, x.page, x); });
 tool('preview_landing_page', 'landing.read', 'Create a private, unguessable, noindex preview link of the current working copy (default 7 days).',
   obj({ page: REF, hours: { type: 'integer', minimum: 1, maximum: 720 } }, ['page']), (a, x) => L.createPreviewLink(a, x.page, x));
 tool('validate_landing_page', 'landing.read', 'Run the Quality Gate: programmatic checks (blocking issues + warnings) and the latest editorial review for this exact version. Returns the full quality report and publishing readiness.',

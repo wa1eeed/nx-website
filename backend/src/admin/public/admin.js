@@ -559,7 +559,7 @@
     const f = { status: qs.get('status') || '', lang: qs.get('lang') || '', q: qs.get('q') || '' };
     const list = await api('GET', '/landing/pages?' + new URLSearchParams({ ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)), limit: 100 }));
     const main = shell('صفحات الهبوط', can('landing.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: () => claudeDialog(meta) }, icon('sparkles'), 'إنشاء بمساعدة Claude'),
-      h('button', { class: 'btn', type: 'button', onclick: () => newPageDialog(meta) }, icon('plus'), 'صفحة فارغة')] : null);
+      h('button', { class: 'btn', type: 'button', onclick: () => newPageDialog(meta) }, icon('plus'), 'صفحة فارغة'), h('a', { class: 'btn', href: '#/settings/landing-guide' }, icon('clipboard-list'), 'دليل التصميم')] : [h('a', { class: 'btn', href: '#/settings/landing-guide' }, icon('clipboard-list'), 'دليل التصميم')]);
     const jobs = await api('GET', '/ai/jobs').catch(() => ({ items: [] }));
     const recent = jobs.items.filter(j => j.status === 'running' || j.status === 'queued' || Date.now() - new Date(j.created_at) < 864e5).slice(0, 5);
     if (recent.length) main.appendChild(h('div', { class: 'card' }, h('h2', null, 'طلبات Claude الأخيرة'), recent.map(j => h('div', { class: 'row rule' },
@@ -1625,7 +1625,7 @@
     const c = v.changes || {};
     const list = (arr, label) => (arr && arr.length ? h('div', null, h('b', { class: 'small' }, label), h('ul', { class: 'small' }, arr.map(r => h('li', null, h('span', { class: 'gd-tag ' + r.level }, GLV[r.level]), ' ', r.text, h('span', { class: 'muted' }, ` (${r.section})`))))) : null);
     const body = [
-      h('p', { class: 'small muted' }, v.version === 0 ? 'النسخة الأصلية المدمجة في المنصة.' : `حُفظ بواسطة ${v.created_by} · ${fmtDate(v.created_at)}`, v.note ? h('span', null, ` · ${v.note}`) : null),
+      h('p', { class: 'small muted' }, v.version === 0 ? 'النسخة الأصلية المدمجة في المنصة.' : ['حُفظ بواسطة ', h('bdi', null, v.created_by), ' · ', h('bdi', null, fmtDate(v.created_at))], v.note ? h('span', null, ` · ${v.note}`) : null),
       v.version ? h('div', { class: 'gd-changes' }, list(c.added, 'قواعد أُضيفت'), list(c.edited, 'قواعد عُدّلت'), list(c.removed, 'قواعد حُذفت')) : null,
       guideReadOnly(x.content),
       h('details', null, h('summary', { class: 'small' }, 'النص الكامل كما يقرؤه Claude'), h('pre', { class: 'gd-md', dir: 'auto' }, x.markdown)),
@@ -1646,7 +1646,7 @@
     // 1. status and how it works
     main.appendChild(h('div', { class: 'card gd-status' },
       h('div', { class: 'gd-status-top' }, h('div', null, h('div', { class: 'small muted' }, 'الإصدار المعتمد الآن'), h('div', { class: 'gd-ver' }, `الإصدار ${num(g.version)}`),
-        h('div', { class: 'small muted' }, g.builtin ? 'النسخة الأصلية: لم يُعدَّل الدليل بعد' : `آخر تعديل: ${g.updated_by} · ${fmtDate(g.updated_at)}`)),
+        h('div', { class: 'small muted' }, g.builtin ? 'النسخة الأصلية: لم يُعدَّل الدليل بعد' : ['آخر تعديل: ', h('bdi', null, g.updated_by), ' · ', h('bdi', null, fmtDate(g.updated_at))])),
         h('div', { class: 'gd-counts' }, ['must', 'never', 'should'].map(k => h('div', { class: 'gd-count ' + k }, h('b', null, num(s[k])), h('span', null, GLV[k]))),
           s.rules > s.active ? h('div', { class: 'gd-count off' }, h('b', null, num(s.rules - s.active)), h('span', null, 'معطّلة')) : null)),
       h('p', null, 'هذا الدليل هو المرجع الوحيد لتصميم وكتابة صفحات الهبوط. أي محادثة Claude متصلة بالمنصة (داخل المشروع أو خارجه) تقرؤه إلزامياً قبل إنشاء صفحة، و«إنشاء بمساعدة Claude» داخل اللوحة يقرؤه تلقائياً. أي تعديل تحفظه يصل لـ Claude فوراً.'),
@@ -1701,11 +1701,15 @@
       // 3. sticky save bar
       const note = h('input', { type: 'text', maxlength: 300, placeholder: 'ما الذي غيّرته؟ (اختياري، يظهر في السجل)', 'aria-label': 'ملاحظة التعديل' });
       const out = h('div');
-      main.appendChild(h('div', { class: 'gd-bar' }, out, h('div', { class: 'gd-bar-in' }, note,
+      // the save bar appears only while there are unsaved edits, so it never hides the page on a phone
+      const bar = h('div', { class: 'gd-bar gd-idle', role: 'region', 'aria-label': 'حفظ التعديلات' });
+      const syncBar = () => bar.classList.toggle('gd-idle', !(dirtyCheck && dirtyCheck()));
+      main.addEventListener('input', syncBar); main.addEventListener('change', syncBar); main.addEventListener('click', () => setTimeout(syncBar));
+      main.appendChild(add(bar, [out, h('div', { class: 'gd-bar-in' }, h('span', { class: 'gd-bar-t small' }, icon('alert-triangle'), 'تعديلات غير محفوظة'), note,
         h('button', { class: 'btn', type: 'button', onclick: () => { if (!dirtyCheck() || confirm('تجاهل كل التعديلات غير المحفوظة؟')) { dirtyCheck = null; route(); } } }, 'تراجع'),
         h('button', { class: 'btn primary', type: 'button', onclick: async () => {
           const r = await act(() => api('PUT', '/landing-guide', { content: st, note: note.value, expected_version: g.version }), null, out);
-          if (r) { toast(`حُفظ الدليل: الإصدار ${r.version}، ويقرؤه Claude من الآن`); dirtyCheck = null; route(); } } }, icon('check'), 'حفظ كإصدار جديد'))));
+          if (r) { toast(`حُفظ الدليل: الإصدار ${r.version}، ويقرؤه Claude من الآن`); dirtyCheck = null; route(); } } }, icon('check'), 'حفظ كإصدار جديد'))]));
       // 4. enforcement
       const enf = h('input', { type: 'checkbox', checked: g.settings.enforce });
       const hrs = h('input', { type: 'number', class: 'ltr', min: g.hours[0], max: g.hours[1], value: g.settings.read_valid_hours });
