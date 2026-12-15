@@ -11,6 +11,13 @@ are named here.
 
 ## [Unreleased]
 
+### Added
+- **Story circles (`stories`, owner 6.73).** A landing section of 2 to 10 round thumbnails with an animated
+  ring, like a new Instagram story; a tap opens a full-screen 9:16 player with progress bars, tap or swipe
+  to move (RTL aware), hold to pause, swipe down or Esc to close, a sound switch and a CTA that closes the
+  player, scrolls to the form and prefills it (`prefill`). Watched stories turn grey (kept in the visitor's
+  browser only); `story_view` and `story_cta` are tracked. Landing asset version 23.
+
 ### Fixed
 - **Landing request form layout (owner 6.72).** On wide screens a multi-step form sits beside its copy in a
   card no wider than 560px (an inline form is centred, 640px), instead of stretching across the page. The

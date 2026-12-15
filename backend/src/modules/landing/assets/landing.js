@@ -277,6 +277,67 @@
       once.observe(f);
     } else set('after');
   });
+  // Story circles and full-screen story player (owner 6.73)
+  document.querySelectorAll('[data-lpx-stories]').forEach(function (box) {
+    var items = Array.prototype.slice.call(box.querySelectorAll('.lpx-st'));
+    var seenKey = 'lpx-seen-stories';
+    var seen = {}; try { seen = JSON.parse(localStorage.getItem(seenKey) || '{}') || {}; } catch (e) {}
+    items.forEach(function (b) { if (seen[b.getAttribute('data-src')]) b.classList.add('is-seen'); });
+    var rtl = document.documentElement.dir === 'rtl';
+    var V = null, vid, bars, ttl, cta, mute, cur = -1, held = false, raf = 0;
+    function track(action, label) {
+      if (!window.fetch || isPreview) return;
+      try { fetch('/t/e', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'cta_click', action: action, goal: 'learn_more', cta: String(label || '').slice(0, 40), page_id: parseInt(B.getAttribute('data-lp-page') || '', 10) || null, path: location.pathname }) }).catch(function () {}); } catch (e) {}
+    }
+    function build() {
+      V = document.createElement('div'); V.className = 'lpx-sv'; V.setAttribute('role', 'dialog'); V.setAttribute('aria-modal', 'true'); V.hidden = true;
+      V.innerHTML = '<div class="lpx-sv-frame"><div class="lpx-sv-bars"></div><div class="lpx-sv-top"><span class="lpx-sv-ttl"></span>' +
+        '<button type="button" class="lpx-sv-mute" aria-pressed="false"></button><button type="button" class="lpx-sv-x" aria-label="' + box.getAttribute('data-close') + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+        '<video playsinline preload="auto"></video><button type="button" class="lpx-sv-tap lpx-sv-prev" tabindex="-1" aria-hidden="true"></button><button type="button" class="lpx-sv-tap lpx-sv-next" tabindex="-1" aria-hidden="true"></button>' +
+        '<a class="lpx-sv-cta btn btn-primary" href="#"></a></div>';
+      document.body.appendChild(V);
+      vid = V.querySelector('video'); bars = V.querySelector('.lpx-sv-bars'); ttl = V.querySelector('.lpx-sv-ttl'); cta = V.querySelector('.lpx-sv-cta'); mute = V.querySelector('.lpx-sv-mute');
+      items.forEach(function () { var i = document.createElement('i'); i.appendChild(document.createElement('b')); bars.appendChild(i); });
+      var setMute = function () { mute.setAttribute('aria-pressed', String(vid.muted)); mute.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>' + (vid.muted ? '<path d="M17 9l4 6M21 9l-4 6"/>' : '<path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>') + '</svg><span class="lp-sr">' + box.getAttribute('data-sound') + '</span>'; };
+      mute.addEventListener('click', function (e) { e.stopPropagation(); vid.muted = !vid.muted; setMute(); });
+      setMute();
+      V.querySelector('.lpx-sv-x').addEventListener('click', close);
+      V.querySelector('.lpx-sv-prev').addEventListener('click', function () { go(cur - 1); });
+      V.querySelector('.lpx-sv-next').addEventListener('click', function () { go(cur + 1); });
+      vid.addEventListener('ended', function () { go(cur + 1); });
+      // hold to pause, swipe down to close
+      var y0 = null;
+      V.addEventListener('pointerdown', function (e) { if (e.target.closest('a,.lpx-sv-top')) return; y0 = e.clientY; held = true; setTimeout(function () { if (held) vid.pause(); }, 180); });
+      V.addEventListener('pointerup', function (e) { var dy = y0 == null ? 0 : e.clientY - y0; held = false; y0 = null; if (dy > 90) { close(); return; } if (vid.paused && !vid.ended) { var pp = vid.play(); if (pp && pp.catch) pp.catch(function () {}); } });
+      V.addEventListener('click', function (e) { if (e.target === V) close(); });
+      document.addEventListener('keydown', function (e) { if (V.hidden) return; if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') go(cur + (rtl ? 1 : -1)); else if (e.key === 'ArrowRight') go(cur + (rtl ? -1 : 1)); });
+      cta.addEventListener('click', function () {
+        var b = items[cur]; var pf = b && b.getAttribute('data-prefill'); track('story_cta', b && b.getAttribute('data-label'));
+        close(); if (pf) setTimeout(function () { prefill(pf); }, 50);
+      });
+    }
+    function tick() {
+      if (V.hidden) return;
+      var d = vid.duration || 0, p = d ? Math.min(1, vid.currentTime / d) : 0;
+      Array.prototype.forEach.call(bars.children, function (el, n) { el.firstChild.style.width = (n < cur ? 100 : n === cur ? p * 100 : 0) + '%'; });
+      raf = requestAnimationFrame(tick);
+    }
+    function go(i) {
+      if (i < 0) i = 0;
+      if (i >= items.length) { close(); return; }
+      cur = i; var b = items[i];
+      vid.src = b.getAttribute('data-src'); if (b.getAttribute('data-poster')) vid.poster = b.getAttribute('data-poster');
+      ttl.textContent = b.getAttribute('data-title'); cta.textContent = b.getAttribute('data-cta'); cta.href = b.getAttribute('data-href');
+      var p = vid.play(); if (p && p.catch) p.catch(function () { vid.muted = true; mute.setAttribute('aria-pressed', 'true'); var q = vid.play(); if (q && q.catch) q.catch(function () {}); });
+      b.classList.add('is-seen'); seen[b.getAttribute('data-src')] = 1; try { localStorage.setItem(seenKey, JSON.stringify(seen)); } catch (e) {}
+      track('story_view', b.getAttribute('data-label'));
+    }
+    var lastFocus = null;
+    function open(i) { if (!V) build(); lastFocus = document.activeElement; V.hidden = false; document.documentElement.classList.add('lpx-sv-open'); go(i); cancelAnimationFrame(raf); tick(); V.querySelector('.lpx-sv-x').focus({ preventScroll: true }); }
+    function close() { if (!V || V.hidden) return; vid.pause(); V.hidden = true; document.documentElement.classList.remove('lpx-sv-open'); cancelAnimationFrame(raf); if (lastFocus) lastFocus.focus({ preventScroll: true }); }
+    items.forEach(function (b, i) { b.addEventListener('click', function () { open(i); }); });
+  });
   var started = Date.now();
   function fieldValue(form, key) {
     var els = form.querySelectorAll('[name="' + key + '"]');
