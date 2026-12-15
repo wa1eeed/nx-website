@@ -12,6 +12,14 @@ are named here.
 ## [Unreleased]
 
 ### Changed
+- **Footer tagline and homepage hero copy (owner 6.64).** The footer description on every page
+  (92 static pages, blog shell, Hub shell for `/landing`, `/affiliate` and Hub-served site pages)
+  now reads «شريكك التقني في بناء المنصات الرقمية وتطويرها وربطها بالجهات التنظيمية في المملكة، من
+  الفكرة حتى التوسّع.» / "Your technology partner for building, evolving and integrating digital
+  platforms with the Kingdom's regulators, from idea to scale." The homepage hero (Hub site pages
+  1 and 2) leads with growth, not delivery terms: «التقنية التي تنمو بها أعمالك.» / "The technology
+  your business grows on."; the code handover and support contract wording left the hero (it stays
+  in the About facts and FAQ), and regulator names live in the chips and the logo strip under it.
 - **Footer CR label (owner 6.63).** The commercial registration in the footer bottom bar now reads
   `C.R: 7053481185` in both languages (was «سجل تجاري» / `CR`), isolated as LTR on Arabic pages.
 
