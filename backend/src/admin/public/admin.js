@@ -259,6 +259,7 @@
       ['leads', 'استقبال العملاء المحتملين', 'user-search', 'leads.read', 'الحماية من التكرار والإرسال الآلي'],
       ['email', 'البريد الإلكتروني', 'mail', 'settings.manage', 'مزوّد الإرسال، مراسلة العملاء وردودهم، ونسخة Zoho CRM'],
       ['storage', 'التخزين والوسائط', 'cloud-upload', 'settings.manage', 'رفع الملفات إلى Cloudflare R2 (نفس تخزين المدونة)']]],
+    ['التسعير', [['pricing', 'الأسعار والباقات', 'tag', 'pricing.read', 'أسعار كل خدمة وباقاتها، وتنعكس في صفحاتها مباشرة']]],
     ['مراجع Claude', [['landing-guide', 'دليل تصميم صفحات الهبوط', 'clipboard-list', 'landing.read', 'كيف يكتب Claude ويصمم: القواعد الملزمة لكل صفحة'],
       ['knowledge', 'قاعدة المعرفة', 'book', 'knowledge.read', 'ماذا يقول عن NX: الحقائق المعتمدة فقط']]],
     ['الذكاء الاصطناعي', [['claude', 'ربط Claude', 'sparkles', 'settings.manage', 'MCP وClaude API لإنشاء صفحات الهبوط'],
@@ -1604,9 +1605,119 @@
     if (!key || sec[0] !== key) { location.replace(`#/settings/${sec[0]}`); return; }
     S.frame = sec[0];
     const inline = (fn) => async () => { const m = shell(sec[1]); await fn(m); };
-    const fns = { general: inline(settingsGeneral), claude: inline(settingsClaude), payments: inline(settingsPayments), leads: inline(settingsLeads), notifications: inline(settingsNotifications), email: inline(settingsEmail), storage: inline(settingsStorage), security: inline(settingsSecurity), 'landing-guide': inline(settingsGuide), knowledge: inline(settingsKnowledge),
+    const fns = { general: inline(settingsGeneral), claude: inline(settingsClaude), payments: inline(settingsPayments), leads: inline(settingsLeads), notifications: inline(settingsNotifications), email: inline(settingsEmail), storage: inline(settingsStorage), security: inline(settingsSecurity), 'landing-guide': inline(settingsGuide), knowledge: inline(settingsKnowledge), pricing: inline(settingsPricing),
       tokens: viewTokens, users: viewUsers, tracking: viewTracking, 'commission-rules': viewRules, integrations: viewIntegrations };
     await fns[sec[0]]();
+  }
+  // ---------------- Prices and packages (owner 6.71) ----------------
+  // One record per priced service. The owner types the prices and they are live at once; Claude can only
+  // propose a draft, shown here with "نشر المقترح" / "رفض". Pages show the live packages of the service
+  // their pricing section names.
+  const PR_ACT = { seed: 'الإعداد الأول', publish: 'نُشر', propose: 'مقترح', discard: 'رُفض المقترح', archive: 'أُرشف', activate: 'أُعيد تفعيله' };
+  const groupPrice = (v) => { const d = String(v || '').replace(/[^0-9.]/g, ''); if (!d) return ''; const [a, b] = d.split('.'); return Number(a).toLocaleString('en-US') + (b ? '.' + b : ''); };
+  function prPlanView(pl) {
+    const price = pl.custom ? h('b', { class: 'pr-price' }, 'حسب النطاق')
+      : h('b', { class: 'pr-price' }, pl.from ? h('small', null, 'يبدأ من ') : null, h('bdi', { class: 'ltr' }, pl.price), ' ', icon('riyal', 'pr-sar'), pl.period ? h('small', null, ' / ' + pl.period) : null);
+    return h('div', { class: 'pr-plan' + (pl.highlight ? ' hi' : '') },
+      pl.highlight ? h('span', { class: 'kb-tag approved pr-star' }, 'الموصى بها') : null,
+      h('div', { class: 'pr-plan-n' }, pl.name), price,
+      (pl.features || []).length ? h('ul', { class: 'pr-feats small' }, pl.features.slice(0, 5).map(f => h('li', { dir: 'auto' }, f)), pl.features.length > 5 ? h('li', { class: 'muted' }, `+ ${num(pl.features.length - 5)} ميزة أخرى`) : null) : null);
+  }
+  async function settingsPricing(main) {
+    const list = await api('GET', '/pricing?status=all');
+    const items = list.items || [];
+    const canW = can('pricing.write'); const canP = can('pricing.publish');
+    const out = h('div'); main.appendChild(out);
+    main.appendChild(h('div', { class: 'card gd-status' },
+      h('div', { class: 'gd-status-top' }, h('div', null, h('div', { class: 'small muted' }, 'الأسعار والباقات'), h('div', { class: 'gd-ver' }, `${num(items.length)} خدمة مسعّرة`),
+        h('div', { class: 'small muted' }, 'لكل خدمة باقاتها، وأي صفحة فيها قسم أسعار تعرض باقات خدمتها من هنا.'))),
+      h('p', null, canP ? 'اكتب السعر واحفظ، ويتحدث في كل الصفحات اللي تعرض هذي الخدمة مباشرة. ' : 'تعديلاتك تُحفظ كمقترح بانتظار من يملك صلاحية النشر. ',
+        'Claude ما ينشر أسعار: يقترحها فقط، وتظهر هنا بانتظار نشرك أو رفضك. الأسعار غير شاملة ضريبة القيمة المضافة ما لم تذكر غير ذلك في الملاحظة.'),
+      canW ? h('div', { class: 'row end' }, h('button', { class: 'btn primary', type: 'button', onclick: () => prEdit(null) }, icon('plus'), 'خدمة جديدة')) : null));
+    const call = async (fn, msg) => { if (await act(fn, msg, out)) route(); };
+    for (const svc of items) {
+      const v = svc.live || svc.draft || { plans: [] };
+      const pages = svc.pages || [];
+      main.appendChild(h('section', { class: 'card gd-sec pr-svc' + (svc.status === 'archived' ? ' off' : '') },
+        h('div', { class: 'gd-sec-head' }, h('div', { class: 'kb-sec-t' }, h('h2', null, v.name || svc.key), h('p', { class: 'small muted' }, h('span', { class: 'mono ltr' }, svc.key),
+          svc.published_at ? [' · آخر نشر ', h('bdi', null, fmtDate(svc.published_at)), svc.published_by ? [' بواسطة ', h('bdi', null, svc.published_by)] : null] : ' · لم تُنشر بعد')),
+          h('div', { class: 'kb-sec-c small' }, svc.status === 'archived' ? h('span', { class: 'kb-tag retired' }, 'مؤرشفة') : svc.live ? h('span', { class: 'kb-tag approved' }, 'منشورة') : null,
+            svc.draft ? h('span', { class: 'kb-tag needs_confirmation' }, 'مقترح بانتظار النشر') : null)),
+        svc.draft ? h('div', { class: 'kb-sec-bulk pr-draft' },
+          h('div', null, h('b', null, 'مقترح جديد'), h('span', { class: 'small' }, ' من ', h('bdi', null, svc.draft_by || '—'), ' · ', h('bdi', null, fmtDate(svc.draft_at)), '. لا يظهر في الصفحات حتى تنشره.'),
+            h('div', { class: 'pr-plans' }, (svc.draft.plans || []).map(prPlanView))),
+          canP ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', type: 'button', onclick: () => { if (confirm('نشر المقترح؟ يحل محل الأسعار الحالية في كل الصفحات.')) call(() => api('POST', `/pricing/${svc.key}/publish`), 'نُشرت الأسعار'); } }, icon('check'), 'نشر المقترح'),
+            h('button', { class: 'btn sm', type: 'button', onclick: () => prEdit(svc, true) }, icon('pencil'), 'عدّل ثم انشر'),
+            h('button', { class: 'btn sm danger', type: 'button', onclick: () => { if (confirm('رفض المقترح؟ تبقى الأسعار الحالية كما هي.')) call(() => api('POST', `/pricing/${svc.key}/discard`), 'رُفض المقترح'); } }, icon('x'), 'رفض')) : null) : null,
+        svc.live ? h('div', { class: 'pr-plans' }, (svc.live.plans || []).map(prPlanView)) : null,
+        svc.live && svc.live.note ? h('p', { class: 'small muted' }, svc.live.note) : null,
+        h('div', { class: 'pr-pages small' }, h('b', null, 'الصفحات اللي تعرضها: '), pages.length
+          ? pages.map(p => h('a', { href: `#/pages/${p.id}`, class: 'pr-page' }, h('bdi', null, p.internal_name || p.slug), ' ', h('span', { class: 'muted' }, p.status === 'published' ? '(منشورة)' : '(مسودة)')))
+          : h('span', { class: 'muted' }, 'لا توجد صفحة بعد. أضف قسم أسعار في أي صفحة واختر هذي الخدمة.')),
+        h('div', { class: 'row' },
+          canW ? h('button', { class: 'btn sm', type: 'button', onclick: () => prEdit(svc) }, icon('pencil'), canP ? 'تعديل الأسعار' : 'اقتراح تعديل') : null,
+          h('button', { class: 'btn sm', type: 'button', onclick: () => prHistory(svc) }, icon('history'), 'السجل'),
+          h('span', { class: 'kb-sp' }),
+          canP && svc.live ? (svc.status === 'archived'
+            ? h('button', { class: 'btn sm', type: 'button', onclick: () => call(() => api('POST', `/pricing/${svc.key}/status`, { status: 'active' }), 'أُعيد تفعيلها') }, icon('refresh'), 'إعادة تفعيل')
+            : h('button', { class: 'btn sm danger', type: 'button', onclick: () => { if (confirm('أرشفة هذي الخدمة؟ ما تقدر تؤرشفها وفيه صفحة منشورة تعرض أسعارها.')) call(() => api('POST', `/pricing/${svc.key}/status`, { status: 'archived' }), 'أُرشفت'); } }, icon('eye-off'), 'أرشفة')) : null)));
+    }
+    if (!items.length) main.appendChild(h('div', { class: 'card muted' }, 'ما فيه خدمات مسعّرة بعد. أضف أول خدمة وباقاتها.'));
+  }
+  function prEdit(svc, fromDraft) {
+    const base = clone((svc && ((fromDraft && svc.draft) || svc.live || svc.draft)) || { name: '', plans: [{ key: 'basic', name: '', price: '', from: true, features: [] }] });
+    const st = { key: svc ? svc.key : '', name: base.name || '', name_en: base.name_en || '', note: base.note || '', note_en: base.note_en || '', plans: base.plans || [] };
+    const box = h('div', { class: 'pr-ed' });
+    const txt = (o, k, attrs = {}) => h('input', { type: 'text', value: o[k] || '', dir: /_en$/.test(k) ? 'ltr' : 'auto', oninput: (e) => { o[k] = e.target.value; }, ...attrs });
+    const area = (o, k, rows, hint) => h('textarea', { rows, dir: /_en$/.test(k) ? 'ltr' : 'auto', placeholder: hint || '', value: Array.isArray(o[k]) ? o[k].join('\n') : (o[k] || ''),
+      oninput: (e) => { o[k] = /features/.test(k) ? e.target.value.split('\n').map(x => x.trim()).filter(Boolean) : e.target.value; } });
+    const chk = (o, k, label, after) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!o[k], onchange: (e) => { o[k] = e.target.checked; if (after) after(); } }), h('span', null, label));
+    function draw() {
+      clear(box);
+      if (!svc) box.appendChild(fld('مفتاح الخدمة', txt(st, 'key', { class: 'ltr', dir: 'ltr', required: true, pattern: '[a-z0-9]+(-[a-z0-9]+)*', placeholder: 'booking-system' }), 'بالإنجليزية وبشرطات. تختاره الصفحات في قسم الأسعار.', true));
+      box.appendChild(h('div', { class: 'grid2' }, fld('اسم الخدمة', txt(st, 'name', { required: true }), null, true), fld('الاسم بالإنجليزية', txt(st, 'name_en', { class: 'ltr' }))));
+      box.appendChild(fld('ملاحظة تحت الباقات', area(st, 'note', 2, 'مثلاً: الأسعار غير شاملة ضريبة القيمة المضافة…')));
+      st.plans.forEach((pl, i) => {
+        const priceIn = h('input', { type: 'text', class: 'ltr', dir: 'ltr', inputmode: 'decimal', value: pl.price || '', disabled: !!pl.custom, placeholder: '5,900',
+          oninput: (e) => { pl.price = e.target.value; }, onblur: (e) => { pl.price = groupPrice(e.target.value); e.target.value = pl.price; } });
+        const move = (d) => { const j = i + d; if (j < 0 || j >= st.plans.length) return; [st.plans[i], st.plans[j]] = [st.plans[j], st.plans[i]]; draw(); };
+        box.appendChild(h('fieldset', { class: 'pr-ed-plan' },
+          h('legend', null, `الباقة ${num(i + 1)}`, h('span', { class: 'pr-ed-tools' },
+            h('button', { class: 'btn sm gd-ib', type: 'button', title: 'لأعلى', 'aria-label': 'لأعلى', onclick: () => move(-1) }, icon('chevron-up')),
+            h('button', { class: 'btn sm gd-ib', type: 'button', title: 'لأسفل', 'aria-label': 'لأسفل', onclick: () => move(1) }, icon('chevron-down')),
+            st.plans.length > 1 ? h('button', { class: 'btn sm gd-ib danger', type: 'button', title: 'حذف الباقة', 'aria-label': 'حذف الباقة', onclick: () => { if (confirm('حذف هذي الباقة؟')) { st.plans.splice(i, 1); draw(); } } }, icon('trash')) : null)),
+          h('div', { class: 'grid2' }, fld('اسم الباقة', txt(pl, 'name', { required: true }), null, true), fld('الاسم بالإنجليزية', txt(pl, 'name_en', { class: 'ltr' }))),
+          h('div', { class: 'grid2' }, fld('السعر (ريال)', priceIn, pl.custom ? 'السعر حسب النطاق، يظهر بدون رقم.' : 'أرقام فقط، بدون الضريبة.'), fld('المدة (اختياري)', txt(pl, 'period', { placeholder: 'شهرياً' }))),
+          h('div', { class: 'pr-ed-checks' }, chk(pl, 'from', 'يبدأ من'), chk(pl, 'custom', 'السعر حسب النطاق', draw),
+            chk(pl, 'highlight', 'الباقة الموصى بها', () => { if (pl.highlight) st.plans.forEach(o => { if (o !== pl) o.highlight = false; }); draw(); })),
+          fld('الميزات (سطر لكل ميزة)', area(pl, 'features', Math.min(12, Math.max(4, (pl.features || []).length + 1)))),
+          h('details', null, h('summary', { class: 'small' }, 'بالإنجليزية وملاحظة الباقة'),
+            fld('Features (one per line)', area(pl, 'features_en', 4)), fld('ملاحظة تحت الباقة', area(pl, 'note', 2)), fld('Note', area(pl, 'note_en', 2)))));
+      });
+      if (st.plans.length < 6) box.appendChild(h('button', { class: 'btn sm gd-add', type: 'button', onclick: () => { st.plans.push({ key: '', name: '', price: '', from: true, features: [] }); draw(); } }, icon('plus'), 'إضافة باقة'));
+    }
+    draw();
+    const slug = (t, i) => (String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `plan-${i + 1}`).slice(0, 40);
+    dialog(svc ? `أسعار «${st.name || svc.key}»` : 'خدمة مسعّرة جديدة', box, async () => {
+      const used = new Set();
+      const plans = st.plans.map((p, i) => { let k = p.key || slug(p.name_en, i); while (used.has(k)) k = `${k}-${i + 1}`; used.add(k);
+        return { ...p, key: k, price: p.custom ? undefined : groupPrice(p.price) }; });
+      const r = await api('POST', '/pricing', { key: st.key, name: st.name, name_en: st.name_en, note: st.note, note_en: st.note_en, plans });
+      toast(r.draft && !canP ? 'حُفظ كمقترح بانتظار النشر' : 'حُفظت ونُشرت الأسعار');
+      route();
+      return r;
+    }, can('pricing.publish') ? 'حفظ ونشر' : 'حفظ كمقترح');
+  }
+  async function prHistory(svc) {
+    const r = await api('GET', `/pricing/${svc.key}/history`);
+    const body = h('div', { class: 'kb-hist' }, (r.items || []).map(x => h('div', { class: 'kb-hist-i' },
+      h('div', null, h('b', null, `#${num(x.rev)} ${PR_ACT[x.action] || x.action}`), ' ', h('span', { class: 'small muted' }, h('bdi', null, x.created_by), ' · ', h('bdi', null, fmtDate(x.created_at)))),
+      x.snapshot ? h('div', { class: 'pr-plans sm' }, (x.snapshot.plans || []).map(prPlanView)) : null,
+      x.snapshot && can('pricing.write') && x.action !== 'discard' ? h('button', { class: 'btn sm', type: 'button', onclick: async () => {
+        if (!confirm(`استرجاع النسخة ${num(x.rev)}؟`)) return;
+        if (await act(() => api('POST', '/pricing', { key: svc.key, ...x.snapshot }), 'استُرجعت')) { document.querySelector('dialog') && document.querySelector('dialog').close(); route(); }
+      } }, icon('refresh'), 'استرجاع') : null)));
+    dialog(`سجل «${(svc.live || svc.draft || {}).name || svc.key}»`, body, async () => true, 'إغلاق');
   }
   async function settingsSecurity(main) {
     const s = await api('GET', '/settings/security'); const p = s.policy; const out = h('div');

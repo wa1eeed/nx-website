@@ -10,6 +10,7 @@ const { userActor, requirePerm } = require('../actor');
 const users = require('../users');
 const L = require('../../modules/landing/service');
 const K = require('../../modules/knowledge/service');
+const PR = require('../../modules/pricing/service');
 const M = require('../../modules/media/service');
 const TR = require('../../modules/tracking/service');
 const FM = require('../../modules/forms/service');
@@ -117,6 +118,14 @@ router.post('/knowledge-bulk/status', A((a, r) => K.bulkStatus(a, r.body || {}))
 router.get('/knowledge/:key', A((a, r) => K.get(a, r.params.key)));
 router.post('/knowledge/:key/status', A((a, r) => K.setStatus(a, r.params.key, (r.body || {}).status)));
 router.get('/knowledge/:key/history', A((a, r) => K.history(a, r.params.key)));
+// prices and packages (owner 6.71)
+router.get('/pricing', A((a, r) => PR.listServices(a, r.query)));
+router.post('/pricing', A((a, r) => PR.saveService(a, r.body || {})));
+router.get('/pricing/:key', A((a, r) => PR.getService(a, r.params.key)));
+router.post('/pricing/:key/publish', A((a, r) => PR.publishDraft(a, r.params.key)));
+router.post('/pricing/:key/discard', A((a, r) => PR.discardDraft(a, r.params.key)));
+router.post('/pricing/:key/status', A((a, r) => PR.setStatus(a, r.params.key, (r.body || {}).status)));
+router.get('/pricing/:key/history', A((a, r) => PR.history(a, r.params.key)));
 router.post('/knowledge/:key/revisions/:rev/restore', A((a, r) => K.restore(a, r.params.key, r.params.rev)));
 // audit
 router.get('/audit', A(async (a, r) => {

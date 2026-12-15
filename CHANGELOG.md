@@ -12,6 +12,13 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Prices and packages in Settings (owner 6.71).** /admin → الإعدادات → الأسعار والباقات keeps every
+  priced service with its packages (price, "starts at", "by scope", features, recommended package),
+  the pages that show it, a draft proposal and its history. The owner's save is live at once; Claude
+  (`propose_pricing`) and editors only propose drafts. Landing `pricing` sections now name a service
+  (`service`, `cta`, `custom_cta`) instead of knowledge entries, and the quality gate blocks a service
+  with no live prices. Migration `026_pricing` adds `pricing_services`, `pricing_revisions` and the `pricing.*`
+  permissions (`026_pricing`), and seeds the smart-website packages agreed on 2026-12-15. Landing asset version 20.
 - **Sound toggle on the homepage film (owner 6.69).** A film whose `<video>` carries `data-sound` gets a
   "تشغيل الصوت / Sound on" button in its corner (`assets/js/home-v2.js`, `assets/css/home-v2.css`). The
   film still autoplays muted as browsers require; one tap turns on the voice and music and, the first

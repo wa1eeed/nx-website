@@ -173,13 +173,12 @@ test('served pages rewrite old media.nx.sa links to the bucket public URL; migra
   assert.equal(left, 0, 'no stored link left on media.nx.sa');
 });
 
-test('landing pricing shows the official riyal symbol for SAR, the code otherwise', () => {
+test('landing pricing shows the official riyal symbol for SAR, never the code (owner 6.71: prices from /admin pricing)', () => {
   const { REGISTRY } = require('../src/modules/landing/components/library');
   const pricing = REGISTRY.get('pricing');
-  const knowledge = new Map([['p1', { title: 'Basic', data: { plan: 'أساسي', price: '1,150', currency: 'SAR', period: 'شهرياً' } }], ['p2', { title: 'Intl', data: { price: '300', currency: 'USD' } }]]);
-  const ctx = { lang: 'ar', knowledge, siteUrl: 'https://nx.sa' };
-  const html = pricing.render({ plans: [{ source: 'p1', cta: { label: 'اطلب', action: 'anchor', href: 'form' } }, { source: 'p2', cta: { label: 'Go', action: 'anchor', href: 'form' } }] }, {}, ctx);
+  const svc = new Map([['svc', { name: 'خدمة', currency: 'SAR', plans: [{ key: 'basic', name: 'أساسي', price: '1,150', period: 'شهرياً' }] }]]);
+  const html = pricing.render({ service: 'svc', cta: { label: 'اطلب', action: 'anchor', href: 'form' } }, {}, { lang: 'ar', pricing: svc, siteUrl: 'https://nx.sa' });
   assert.match(html, /<svg class="lp-sar"[^>]*aria-label="ريال سعودي"/);
   assert.ok(!/\bSAR\b/.test(html), 'no SAR text');
-  assert.match(html, /300<\/span> USD/);
+  assert.match(html, /1,150<\/span>/);
 });

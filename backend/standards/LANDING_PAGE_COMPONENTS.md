@@ -52,8 +52,9 @@ Rules
   - `logos` `badges`: round badges (logo, or a monogram when there is none) with the name and an optional
     `note`, moving as a marquee. Same rule as every proof component: approved `customer_logo` entries,
     with permission to show the name.
-  - `pricing`: each plan points to its own approved `pricing` entry by key, so every service keeps its own
-    prices. `from: true` in the entry shows "starts at"; a price with no digits ("حسب النطاق") shows as words.
+  - `pricing` (owner 6.71): name one priced service (`service`, from `get_pricing`) and the section shows its
+    live packages from /admin → الأسعار والباقات; `custom_cta` is the button of a "by scope" package. Never
+    write prices in any other section. Claude proposes prices with `propose_pricing` (a draft for the owner).
   - Lead forms follow the site's contact form: option chips for radio and multi-select fields, a fixed
     `+966` phone prefix, a counter on long text, a busy submit label, and the shared success card with
     buttons to the home page and our work.

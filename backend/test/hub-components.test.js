@@ -163,11 +163,16 @@ test('before/after toggle and client badges marquee', () => {
   assert.doesNotMatch(strip, /lpx-badge/);
 });
 
-test('pricing: "starts at" label and a worded price without a currency mark (owner 6.70)', () => {
-  const knowledge = new Map([
-    ['pricing.a', { title: 'أ', data: { plan: 'الحضور الذكي', price: '5,900', currency: 'SAR', from: true, features: ['تصميم مخصص'] } }],
-    ['pricing.b', { title: 'ب', data: { plan: 'الشركات', price: 'حسب النطاق', currency: 'SAR' } }]]);
-  const html = REGISTRY.get('pricing').render({ plans: [{ source: 'pricing.a', cta }, { source: 'pricing.b', cta }] }, {}, { lang: 'ar', knowledge });
+test('pricing: one service\'s live packages, "starts at" label, a by-scope package without a currency (owner 6.71)', () => {
+  const pricing = new Map([['smart-website', { name: 'الموقع الذكي', currency: 'SAR', note: 'غير شاملة الضريبة', plans: [
+    { key: 'presence', name: 'الحضور الذكي', price: '5,900', from: true, features: ['تصميم مخصص'] },
+    { key: 'smart', name: 'الموقع الذكي', price: '14,900', from: true, highlight: true },
+    { key: 'enterprise', name: 'الشركات', custom: true }] }]]);
+  const meet = { label: 'احجز اجتماعاً مع فريقنا', action: 'form', href: 'consult' };
+  const html = REGISTRY.get('pricing').render({ service: 'smart-website', cta, custom_cta: meet }, {}, { lang: 'ar', pricing });
   assert.match(html, /<small class="lp-price-from">يبدأ من<\/small> <span class="mono">5,900<\/span>/);
-  assert.match(html, /<p class="lp-price lp-price-custom">حسب النطاق<\/p>/);
+  assert.match(html, /lp-plan is-hi"><p class="lp-plan-badge">/);
+  assert.match(html, /<p class="lp-price lp-price-custom">حسب النطاق<\/p>.*احجز اجتماعاً مع فريقنا/s);
+  assert.match(html, /lp-pricing-terms">غير شاملة الضريبة/);
+  assert.equal(REGISTRY.get('pricing').render({ service: 'missing', cta }, {}, { lang: 'ar', pricing }), '', 'no live prices: nothing rendered');
 });

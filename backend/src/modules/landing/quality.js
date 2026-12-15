@@ -112,12 +112,17 @@ function programmaticChecks(page, doc, ctx) {
   for (const s of sections) {
     const c = REGISTRY.get(s.type);
     if (!c || !c.claims) continue;
-    const refs = s.type === 'pricing' ? (s.props.plans || []).map(p => p.source) : (s.props.items || []).map(i => i.source);
+    const refs = (s.props.items || []).map(i => i.source);
     for (const key of refs) {
       const e = ctx.knowledgeAll.get(key);
       const ok = e && e.status === 'approved' && e.kind === c.claims;
       check(`claim:${s.id}:${key}`, ok, `Unsupported claim in ${s.id}: "${key}" is ${!e ? 'not in the knowledge base' : e.kind !== c.claims ? `a ${e.kind}, expected ${c.claims}` : `"${e.status}", not approved`}.`);
     }
+  }
+  // Prices come only from the live packages in /admin → الأسعار والباقات (owner 6.71)
+  for (const s of sections.filter(x => x.type === 'pricing')) {
+    const svc = ctx.pricing && ctx.pricing.get(s.props && s.props.service);
+    check(`pricing:${s.id}`, !!(svc && (svc.plans || []).length), `Pricing section ${s.id}: service "${s.props && s.props.service}" has no live prices. Prices are set in /admin → الإعدادات → الأسعار والباقات (propose_pricing saves a draft for the owner).`);
   }
   // Real urgency only (Spec §10)
   const needsExpiry = page.page_type === 'limited_time' || sections.some(s => (s.type === 'offer' && s.props.deadline_label) || (s.type === 'announcement_bar' && s.variant === 'offer')) || URGENCY.test(textOf(doc));
@@ -151,7 +156,7 @@ function programmaticChecks(page, doc, ctx) {
   // Rendering (critical rendering issues)
   let html = '';
   try {
-    html = renderPage({ ...page, updated_at: new Date() }, doc, { siteUrl: ctx.siteUrl, lang: page.lang, knowledge: approvedOnly(ctx.knowledgeAll), contact, translations: [] });
+    html = renderPage({ ...page, updated_at: new Date() }, doc, { siteUrl: ctx.siteUrl, lang: page.lang, knowledge: approvedOnly(ctx.knowledgeAll), pricing: ctx.pricing, contact, translations: [] });
     check('render', true, '');
   } catch (e) { check('render', false, `Rendering failed: ${e.message}`); }
   if (html) {

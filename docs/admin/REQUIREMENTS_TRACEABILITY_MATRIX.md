@@ -155,7 +155,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-08-32 | FAQ (+ FAQPage JSON-LD when appropriate) | landing | M2 | AT-LP-COMP | Done | |
 | R-08-33 | Primary / secondary CTA | landing | M2 | AT-LP-COMP | Done | |
 | R-08-34 | Sticky mobile CTA | landing | M2 | AT-LP-COMP | Done | page design option |
-| R-08-35 | Pricing cards (approved prices only) | landing | M2 | AT-LP-COMP | Done | |
+| R-08-35 | Pricing cards (approved prices only) | landing | M2 | AT-LP-COMP | Done | Owner 6.71: approved = live in /admin → الأسعار والباقات (pricing.publish); Claude proposes drafts only (hub-pricing.test.js) |
 | R-08-36 | Offer section | landing | M2 | AT-LP-COMP | Done | |
 | R-08-37 | Lead capture form | landing, forms | M4 | AT-LEAD (hub-leads.test.js) | Done | lead_form renders the real form; works with and without JS. Owner 6.70: contact form experience (chips, +966 prefix, counter, busy label, success card buttons); path picker and quiz answers prefill it |
 | R-08-38 | Multi-step form | forms | M4 | AT-LEAD (hub-leads.test.js) | Done | variant multi_step (steps of three fields, per-step validation) |
