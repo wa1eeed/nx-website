@@ -3434,7 +3434,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     return card('أهم المصادر', 'target', barList(items, { label: (s) => drill(qs, 'source', s.source, h('bdi', null, srcTxt(s.source))),
       sub: (s) => `${num(s.visitors)} زائر · ${num(s.leads)} عميل محتمل${s.combos > 1 ? ` · ${s.combos} تركيبات حملة` : ''}` }), h('a', { class: 'btn sm', href: anHash(qs, { tab: 'sources' }) }, 'التفاصيل', icon('chevron-left')));
   }
-  function visitCard(qs, v) {
+  function anVisitCard(qs, v) {
     const u = v.utm || {};
     const tags = [u.medium && ['medium', u.medium], u.campaign && ['campaign', u.campaign], u.content && ['content', u.content], u.term && ['term', u.term]].filter(Boolean);
     const actions = Object.entries(v.actions || {}).filter(([k]) => ['cta_click', 'whatsapp_click', 'form_start', 'form_submit', 'short_link_click'].includes(k));
@@ -3477,13 +3477,13 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     } catch (e) { clear(body).appendChild(errBox(e)); }
   }
   async function visitsFeed(qs, d, first) {
-    const list = h('ol', { class: 'an-visits' }, first.map(v => visitCard(qs, v)));
+    const list = h('ol', { class: 'an-visits' }, first.map(v => anVisitCard(qs, v)));
     let next = first.length >= 12 ? first[first.length - 1].id : null;
     const more = h('button', { class: 'btn', type: 'button', onclick: async () => {
       more.disabled = true;
       const p = new URLSearchParams([...qs].filter(([k]) => AN_KEYS.includes(k))); p.set('limit', '30'); if (next) p.set('before', next);
       const r = await act(() => api('GET', '/analytics/visits?' + p));
-      if (r) { r.items.forEach(v => list.appendChild(visitCard(qs, v))); next = r.next_before; }
+      if (r) { r.items.forEach(v => list.appendChild(anVisitCard(qs, v))); next = r.next_before; }
       more.disabled = false; more.hidden = !next;
     } }, icon('refresh'), 'عرض المزيد');
     more.hidden = !next;
