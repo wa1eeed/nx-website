@@ -258,6 +258,7 @@ router.get('/tracking/links/:ref', A((a, r) => TR.getLink(a, r.params.ref)));
 router.patch('/tracking/links/:ref', A((a, r) => TR.updateLink(a, r.params.ref, r.body || {})));
 router.post('/tracking/build-url', A((a, r) => TR.buildUrl(a, r.body || {})));
 router.get('/tracking/stats', A((a, r) => TR.stats(a, r.query)));
+router.get('/tracking/destinations', A((a, r) => TR.linkDestinations(a, r.query)));
 router.get('/tracking/config', A((a) => TR.getTrackingConfig(a)));
 router.post('/tracking/policy', A((a, r) => TR.setPolicy(a, r.body || {})));
 router.post('/tracking/parameters', A((a, r) => TR.manageParameter(a, r.body || {})));

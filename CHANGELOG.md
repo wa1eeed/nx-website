@@ -24,6 +24,14 @@ are named here.
   `landing_guide`, enforce on by default). The in-panel Claude writer gets the guide in its system
   prompt. Only a signed-in person can edit the guide. Migration `023_landing_guide.sql` (tables
   `landing_guide_versions`, `landing_guide_reads`). Docs: `docs/admin/LANDING_DESIGN_GUIDE.md`.
+- **Tracking links to any site page (owner 6.57).** The new-link dialog in `/admin#/links` (and the
+  "change destination" card on a link's page) now picks the destination in two steps: the section
+  (landing pages, home, services, solutions, sectors, work, contact, legal, other public pages) and
+  the language, then a dropdown of that section's pages. A custom nx.sa path is still possible. New
+  route `GET /api/hub/tracking/destinations` and MCP tool `list_tracking_destinations`
+  (`tracking.read`). A link whose destination is `/landing/<slug>/` is tied to that landing page so it
+  counts in the page's stats. The dialog no longer needs a published landing page to open, and
+  `#/links?new=1` opens it once (it no longer reopens after the link is created).
 - **Email center (owner 6.55).** New `/admin#/emails` page ("المراسلات"): KPIs for sent, delivered,
   opened, clicked, bounced, complaints, replies and unsubscribes with a 14-day chart; a list of every
   customer email (request replies and direct/bulk messages) with filters; campaigns; and a details page

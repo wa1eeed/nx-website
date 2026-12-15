@@ -272,8 +272,10 @@ async function createLink(actor, input = {}) {
   requirePerm(actor, 'tracking.write');
   if (!input.name) fail(400, 'name is required', 'bad_request');
   return tx(async (db) => {
-    const page = await resolvePage(db, input.page);
+    let page = await resolvePage(db, input.page);
     const destination = checkDestination(input.destination || (page ? `/landing/${page.slug}/` : null));
+    // A destination that is a landing page's own URL links to that page, so its stats include the link.
+    if (!page) { const m = /^\/landing\/([a-z0-9-]+)\/$/.exec(destination); if (m) page = (await db.query('SELECT id, slug, lang FROM landing_pages WHERE slug=$1', [m[1]])).rows[0] || null; }
     const aff = await resolveAffiliateCode(db, input.affiliate_code);
     const params = await checkLinkParams(input.params);
     // A link to a campaign page is named after the campaign key unless told otherwise (owner 6.22).
@@ -343,6 +345,35 @@ async function buildUrl(actor, input = {}) {
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   if (input.affiliate_code) u.searchParams.set('ref', (await resolveAffiliateCode({ query }, input.affiliate_code)).code);
   return { url: u.toString(), canonical: siteUrl() + dest, note: 'Tracking parameters never change the page content or its canonical URL.' };
+}
+
+/**
+ * Pages a tracking link can point to, grouped by site section (owner 6.57): published landing (offer)
+ * pages first, then every section of the main site (home, services, solutions, sectors, work,
+ * contact, legal) from the site catalog plus any imported page outside it, then other public Hub
+ * pages. The static site serves every catalog page today, so all of them are valid destinations
+ * whether or not they were imported into the Hub. Optional lang = ar | en.
+ */
+async function linkDestinations(actor, { lang } = {}) {
+  requirePerm(actor, 'tracking.read');
+  const L = ['ar', 'en'].includes(lang) ? lang : null;
+  const { CATALOG } = require('../site/catalog');
+  const landing = (await query(`SELECT slug, lang, COALESCE(NULLIF(published_snapshot->'seo'->>'title', ''), internal_name) AS title FROM landing_pages WHERE status='published' ${L ? 'AND lang=$1' : ''} ORDER BY published_at DESC NULLS LAST, id DESC LIMIT 500`, L ? [L] : [])).rows;
+  const sections = (await query('SELECT key, name_ar, name_en FROM site_sections ORDER BY position')).rows;
+  const imported = (await query('SELECT path, section_key AS section, name FROM site_pages')).rows;
+  const known = new Set(CATALOG.map(c => c.path));
+  const site = [...CATALOG, ...imported.filter(r => !known.has(r.path))].filter(c => !L || c.path.startsWith(`/${L}/`));
+  const groups = [{ key: 'landing', name: 'صفحات الهبوط (العروض)', name_en: 'Landing pages (offers)',
+    pages: landing.map(p => ({ path: `/landing/${p.slug}/`, name: p.title, lang: p.lang, page: p.slug })) }];
+  for (const s of sections) {
+    groups.push({ key: s.key, name: s.name_ar, name_en: s.name_en,
+      pages: site.filter(c => c.section === s.key).map(c => ({ path: c.path, name: c.name, lang: c.path.slice(1, 3) })) });
+  }
+  const other = [{ path: '/landing/', name: 'فهرس العروض', lang: 'ar' }, { path: '/affiliate/', name: 'برنامج التسويق بالعمولة', lang: 'ar' },
+    { path: '/affiliate/en/', name: 'Affiliate program', lang: 'en' }].filter(p => !L || p.lang === L);
+  groups.push({ key: 'hub', name: 'صفحات عامة أخرى', name_en: 'Other public pages', pages: other });
+  return { groups: groups.filter(g => g.pages.length),
+    note: 'Pass a landing page as page (keeps per-page stats) or any other path as destination to create_tracking_link / build_tracking_url.' };
 }
 
 /** Stats for a page or link over a period (human traffic only unless include_bots). */
@@ -424,6 +455,6 @@ async function visitorTrail(actor, visitorId) {
 
 module.exports = {
   UTM, CLICK_IDS, parseParams, hasTracking, isBot, ipHash, isUuid, record, codeIsValid, expireAttributions, activeAttribution, currentPolicy,
-  createLink, getLink, listLinks, updateLink, buildUrl, stats, getTrackingConfig, setPolicy, manageParameter, updateTrackingSettings,
+  createLink, getLink, listLinks, updateLink, buildUrl, linkDestinations, stats, getTrackingConfig, setPolicy, manageParameter, updateTrackingSettings,
   visitorTrail, checkDestination, trackingSettings,
 };
