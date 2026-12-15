@@ -57,7 +57,8 @@ test.before(async () => {
   managerToken = (await users.createToken({ userId: mgr.id, name: 'mgr' })).token;
   const ed = await users.createUser({ email: 'ed@test', full_name: 'Editor', roles: ['marketing_editor'] });
   editorToken = (await users.createToken({ userId: ed.id, name: 'ed', scopes: ['landing.read', 'landing.write', 'landing.publish'] })).token;
-  await pool.query(`INSERT INTO settings(key, value) VALUES ('hub_contact', '{"whatsapp":"966500000000","email":"hello@nx.sa"}')`);
+  await pool.query(`INSERT INTO settings(key, value) VALUES ('hub_contact', '{"whatsapp":"966500000000","email":"hello@nx.sa"}')`);  // owner 6.56: an MCP identity reads the landing design guide before it may create pages
+  for (const t of [aiToken, managerToken]) assert.equal((await call(t, 'get_landing_design_guide', {})).isError, false);
 });
 test.after(async () => { server && server.close(); events.stopWorker(); await pool.end(); await H.dropDb(); });
 

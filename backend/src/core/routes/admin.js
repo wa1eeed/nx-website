@@ -380,6 +380,14 @@ router.post('/payments/:id/confirm', A((a, r) => FN.confirmPayment(a, r.params.i
 router.post('/payments/:id/fail', A((a, r) => FN.failPayment(a, r.params.id, r.body || {})));
 router.get('/payments/:id/gateway-charges', A((a, r) => TAP.listCharges(a, r.params.id)));
 router.post('/payments/:id/tap-charge', A((a, r) => TAP.createCharge(a, r.params.id, r.body || {})));
+// Landing design guide (owner 6.56): versioned, edited by a person only, read by every AI client.
+const GUIDE = require('../../modules/guide/service');
+router.get('/landing-guide', A((a) => GUIDE.get(a)));
+router.put('/landing-guide', A((a, r) => GUIDE.save(a, r.body || {})));
+router.put('/landing-guide/settings', A((a, r) => GUIDE.updateSettings(a, r.body || {})));
+router.get('/landing-guide/versions', A((a) => GUIDE.listVersions(a)));
+router.get('/landing-guide/versions/:v', A((a, r) => GUIDE.getVersion(a, r.params.v)));
+router.post('/landing-guide/versions/:v/restore', A((a, r) => GUIDE.restore(a, r.params.v, r.body || {})));
 router.get('/settings/claude', A((a) => AI.getConfig(a)));
 router.put('/settings/claude', A((a, r) => AI.saveConfig(a, r.body || {})));
 router.post('/settings/claude/test', A((a) => AI.testKey(a)));

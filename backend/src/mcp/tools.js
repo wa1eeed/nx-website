@@ -24,6 +24,7 @@ const { DESIGN, STRATEGY, SEO, SOCIAL, SECTION, PAGE_TYPES, CARD } = require('..
 const { requirePerm } = require('../core/actor');
 const { HttpError } = require('../lib/http');
 const standards = require('./standards');
+const GUIDE = require('../modules/guide/service');
 
 const REF = { type: ['string', 'integer'], description: 'Landing page id or slug.' };
 const VER = { type: 'integer', description: 'Optimistic concurrency: the page version you read. The call fails with version_conflict if someone changed it since.' };
@@ -33,7 +34,7 @@ const tool = (name, permission, description, inputSchema, handler) => t.push({ n
 
 // ---------------- Campaign management ----------------
 tool('create_landing_page', 'landing.write',
-  'Create a landing page as a DRAFT. Read get_landing_standards and get_marketing_knowledge first, and prepare the campaign strategy (Spec §09) before writing. You may pass the whole document (sections, design, strategy, seo, social, card, conversion) in one call. Returns the page with its version.',
+  'Create a landing page as a DRAFT. MANDATORY first: get_landing_design_guide (the owner\'s binding design rules; this call is refused until you have read the current version). Then read get_landing_standards and get_marketing_knowledge, and prepare the campaign strategy (Spec §09) before writing. You may pass the whole document (sections, design, strategy, seo, social, card, conversion) in one call. Returns the page with its version.',
   obj({ slug: { type: 'string', description: 'Campaign URL key: 2 to 5 English keywords from the campaign title, lowercase-hyphenated, no years or filler words (e.g. zatca-fatoora-integration). An English translation takes <key>-en; omit slug with translation_of and it is set for you. The key is the campaign name in tracking (utm_campaign).' }, lang: { type: 'string', enum: ['ar', 'en'] },
     page_type: { type: 'string', enum: PAGE_TYPES }, internal_name: { type: 'string' }, visibility: { type: 'string', enum: ['public', 'unlisted'] },
     indexable: { type: 'boolean' }, category: { type: 'string', description: 'Category slug (manage_campaign_categories).' }, priority: { type: 'integer' },
@@ -41,7 +42,7 @@ tool('create_landing_page', 'landing.write',
     doc: { type: 'object', description: 'Page document: { summary, sections[], design, strategy, seo, social, card, conversion, affiliate }. See get_component_schema.' },
     idempotency_key: { type: 'string', description: 'Retry-safe key: the same key returns the first result instead of creating twice.' } },
   ['lang', 'page_type', 'internal_name']),
-  (a, x) => L.createPage(a, x));
+  async (a, x) => { await GUIDE.assertRead(a); return L.createPage(a, x); });
 tool('get_landing_page', 'landing.read', 'Full page: settings, status, version, URLs and the working document.', obj({ page: REF }, ['page']), (a, x) => L.getPage(a, x.page));
 tool('list_landing_pages', 'landing.read', 'List pages (summary fields), filterable, paginated with offset/next_offset.',
   obj({ status: { type: 'string', enum: ['draft', 'scheduled', 'published', 'archived', 'expired'] }, lang: { type: 'string', enum: ['ar', 'en'] },
@@ -171,8 +172,14 @@ tool('get_marketing_knowledge', 'knowledge.read', 'Approved company knowledge (S
 tool('propose_knowledge_entry', 'knowledge.write', 'Add or edit a knowledge entry. It is saved as needs_confirmation until a person approves it; it cannot back claims on a page before that.',
   obj({ key: { type: 'string' }, kind: { type: 'string', enum: K.KINDS }, lang: { type: 'string', enum: ['ar', 'en'] }, title: { type: 'string' }, body: { type: 'string' }, data: { type: 'object' }, source: { type: 'string' } }, ['key', 'kind', 'title']),
   (a, x) => K.upsert(a, { ...x, approve: false }));
-tool('get_landing_standards', 'landing.read', 'Permanent NX standards (Spec §26). Call with no name for the index; read the relevant ones before creating or editing a page.',
-  obj({ name: { type: 'string' } }), (a, x) => (x.name ? standards.read(x.name) : standards.index()));
+tool('get_landing_design_guide', 'landing.read', 'MANDATORY before creating or redesigning any landing page: the owner\'s binding landing design guide (topic and scope, design and brand colours, typography, copy, funnel, affiliate angle, SEO/AEO/GEO, media, workflow), edited by the owner in /admin. MUST and NEVER rules are binding; it overrides the general standards where they differ. create_landing_page is refused until you have read the current version.',
+  obj({}), (a) => GUIDE.forAI(a));
+tool('get_landing_standards', 'landing.read', 'Permanent NX standards (Spec §26). Call with no name for the index (it also returns the owner\'s mandatory landing design guide); name LANDING_DESIGN_GUIDE returns the guide alone. Read the relevant ones before creating or editing a page.',
+  obj({ name: { type: 'string' } }), async (a, x) => {
+    if (x.name && String(x.name).toUpperCase().replace(/\.MD$/, '') === 'LANDING_DESIGN_GUIDE') return GUIDE.forAI(a);
+    if (x.name) return standards.read(x.name);
+    return { ...standards.index(), design_guide: await GUIDE.forAI(a), how_to: 'Read design_guide (mandatory, the owner\'s rules) first, then LANDING_PAGE_PUBLISHING_WORKFLOW, then the standards relevant to the task.' };
+  });
 
 // ---------------- Forms & leads (Spec §44, §45, §56) ----------------
 // Lead tools are gated by leads.read / leads.write like the admin API. The default

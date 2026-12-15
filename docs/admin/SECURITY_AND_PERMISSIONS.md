@@ -168,6 +168,20 @@ did what, from which channel, with before and after values. Security events reco
 `auth.password_change`, `auth.sessions_end`, `auth.unlock`, `auth.break_glass_reset`, and
 every `settings.*` change. They are visible in `/admin` → سجل التدقيق.
 
+## 9a. Landing design guide (owner 6.56)
+
+- The guide that every AI client must follow is edited only by a signed-in person with
+  `settings.manage` (`actor.type === 'user'`). API tokens and MCP identities are refused even when
+  they hold `settings.manage`, and there is no MCP tool that writes it, so an AI client cannot
+  change its own rules.
+- Versions are append-only (`landing_guide_versions`); restore creates a new version. Saves,
+  restores and enforcement changes are audited in the same transaction.
+- Saves use optimistic concurrency (`expected_version`, `version_conflict`) and an advisory lock.
+- Rule text is plain text with control characters stripped and length limits; the panel renders it
+  with `textContent`, never as HTML.
+- Enforcement gate: MCP `create_landing_page` is refused (428 `design_guide_not_read`) until the
+  calling identity read the current version within `read_valid_hours`.
+
 ## 10. Money safety
 
 - Optional four-eyes rule on finance actions.

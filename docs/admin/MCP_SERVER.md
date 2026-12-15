@@ -36,7 +36,16 @@ The full, generated list of tools is in [reference/MCP_TOOLS.md](reference/MCP_T
 2. In Claude (claude.ai → Settings → Connectors → Add custom connector), add
    `https://nx.sa/mcp/<token>`.
 3. Ask Claude to start with the prompt **create_landing_campaign**, or with any request; the
-   server instructions tell it to read the standards first.
+   server instructions tell it to read the owner's landing design guide and the standards first.
+
+### Landing design guide (mandatory, owner 6.56)
+
+The owner keeps the binding rules for every landing page in /admin → الإعدادات → دليل تصميم صفحات
+الهبوط ([LANDING_DESIGN_GUIDE.md](LANDING_DESIGN_GUIDE.md)). Every client gets them through
+`get_landing_design_guide` (also inside `get_landing_standards` and as `nx://guide/landing-design`).
+While enforcement is on, `create_landing_page` is refused (`design_guide_not_read`) until the
+calling identity has read the current version within the configured hours. No MCP tool can edit
+the guide.
 
 The panel page الإعدادات → ربط Claude shows the same steps with copy buttons.
 
@@ -64,7 +73,7 @@ The panel page الإعدادات → ربط Claude shows the same steps with co
 | Media on R2 (`<public URL>/hub/...`, the blog's r2.dev URL) | `get_media_info`, `upload_media_base64` (≤4 MB), `import_media_from_url` (≤25 MB), `get_media_upload_url` (signed PUT, ≤100 MB), `upload_campaign_media` (register by URL), `list_campaign_media` | `media.write` (list: `landing.read`) |
 | Tracking | `list_tracking_destinations`, `create_tracking_link`, `build_tracking_url`, `create_short_link`, `get_tracking_analytics`, `get_attribution_report` | `tracking.*` |
 | Landing hub | `get_landing_hub`, `update_landing_hub`, `set_featured_campaign`, `manage_campaign_categories` | `hub.manage` |
-| Knowledge and standards | `get_marketing_knowledge`, `propose_knowledge_entry`, `get_landing_standards` | `knowledge.*` |
+| Knowledge, standards and design guide | `get_landing_design_guide` (mandatory before `create_landing_page`), `get_marketing_knowledge`, `propose_knowledge_entry`, `get_landing_standards` | `landing.read`, `knowledge.*` |
 | Forms and leads | `create_form`, `attach_form_to_landing_page`, `list_leads`, `assign_lead`, `add_lead_note` | `forms.*`, `leads.*` |
 | Requests (owner 6.49) | `list_requests`, `get_request`, `update_request` (status, assignee), `add_request_note`. Emailing a customer is kept to people in /admin: no MCP tool | `leads.read`, `leads.write` |
 | Notifications | `list_notification_rules`, `update_notification_rule` | `notifications.manage` |
@@ -108,6 +117,7 @@ facts (no testimonials, statistics, logos, pricing or forms).
 
 | URI | Content |
 |---|---|
+| `nx://guide/landing-design` | The owner's landing design guide (Markdown, active rules only). Needs `landing.read` |
 | `nx://standards/<NAME>` | The 15 permanent standards in `backend/standards/` (Spec §26), for example `nx://standards/LANDING_PAGE_PUBLISHING_WORKFLOW` |
 | `nx://knowledge/approved` | Approved marketing knowledge (prices, proof, claims) as JSON. Needs `knowledge.read` |
 
@@ -115,7 +125,7 @@ facts (no testimonials, statistics, logos, pricing or forms).
 
 | Name | Arguments | What it runs |
 |---|---|---|
-| `create_landing_campaign` | `brief` (required), `lang` | The full campaign workflow of Spec §24: standards, knowledge, duplicate check, strategy, draft, preview, validation, quality review. Publishing only when asked and allowed. |
+| `create_landing_campaign` | `brief` (required), `lang` | The full campaign workflow of Spec §24: design guide, standards, knowledge, duplicate check, strategy, draft, preview, validation, quality review. Publishing only when asked and allowed. |
 | `improve_landing_page` | `page` (required) | Quality gate on an existing page, then one batched update with `expected_version`, then a new review. |
 
 ## Guard rails that apply to AI

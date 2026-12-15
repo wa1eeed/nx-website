@@ -56,7 +56,7 @@
   const SVGNS = 'http://www.w3.org/2000/svg';
   function icon(name, cls) {
     const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'icon ' + (cls || '')); s.setAttribute('aria-hidden', 'true');
-    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', `/admin/_a/vendor/icons.svg?v=8#${name}`); s.appendChild(u); return s;
+    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', `/admin/_a/vendor/icons.svg?v=9#${name}`); s.appendChild(u); return s;
   }
   // Saudi riyal: the official SAMA symbol (vendor sprite #riyal), never the letters "SAR".
   const sar = () => icon('riyal', 'sar');
@@ -259,7 +259,8 @@
       ['leads', 'استقبال العملاء المحتملين', 'user-search', 'leads.read', 'الحماية من التكرار والإرسال الآلي'],
       ['email', 'البريد الإلكتروني', 'mail', 'settings.manage', 'مزوّد الإرسال، مراسلة العملاء وردودهم، ونسخة Zoho CRM'],
       ['storage', 'التخزين والوسائط', 'cloud-upload', 'settings.manage', 'رفع الملفات إلى Cloudflare R2 (نفس تخزين المدونة)']]],
-    ['الذكاء الاصطناعي', [['claude', 'ربط Claude', 'sparkles', 'settings.manage', 'MCP وClaude API لإنشاء صفحات الهبوط'],
+    ['الذكاء الاصطناعي', [['landing-guide', 'دليل تصميم صفحات الهبوط', 'clipboard-list', 'landing.read', 'القواعد الملزمة لكل صفحة هبوط يكتبها Claude'],
+      ['claude', 'ربط Claude', 'sparkles', 'settings.manage', 'MCP وClaude API لإنشاء صفحات الهبوط'],
       ['tokens', 'مفاتيح الوصول', 'key', 'users.manage', 'مفاتيح MCP والـ API وصلاحياتها']]],
     ['المالية', [['payments', 'الدفع الإلكتروني (Tap)', 'credit-card', 'settings.manage', 'المفاتيح، البيئة التجريبية والحقيقية، وقواعد المالية'],
       ['commission-rules', 'قواعد العمولة', 'percentage', 'commissions.read', 'كيف تُحتسب عمولة المسوقين']]],
@@ -534,7 +535,7 @@
       location.hash = `#/ai-jobs/${j.id}`; return j;
     }, 'ابدأ');
   }
-  const TOOL_AR = { get_landing_standards: 'قراءة معايير NX', get_marketing_knowledge: 'قراءة المعرفة المعتمدة', search_landing_pages: 'البحث في الصفحات الحالية', list_landing_pages: 'استعراض الصفحات',
+  const TOOL_AR = { get_landing_design_guide: 'قراءة دليل التصميم', get_landing_standards: 'قراءة معايير NX', get_marketing_knowledge: 'قراءة المعرفة المعتمدة', search_landing_pages: 'البحث في الصفحات الحالية', list_landing_pages: 'استعراض الصفحات',
     get_landing_page: 'قراءة الصفحة', list_landing_components: 'استعراض المكونات', get_component_schema: 'قراءة مواصفات المكونات', list_campaign_media: 'استعراض الوسائط', list_forms: 'استعراض النماذج', get_form: 'قراءة النموذج',
     create_landing_page: 'إنشاء المسودة', update_landing_page: 'تعديل المسودة', validate_landing_page: 'فحص الجودة', submit_quality_review: 'تسجيل تقييم الجودة', preview_landing_page: 'إنشاء رابط معاينة',
     propose_knowledge_entry: 'اقتراح معلومة للمعرفة', manage_campaign_categories: 'التصنيفات' };
@@ -1344,7 +1345,7 @@
     if (!key || sec[0] !== key) { location.replace(`#/settings/${sec[0]}`); return; }
     S.frame = sec[0];
     const inline = (fn) => async () => { const m = shell(sec[1]); await fn(m); };
-    const fns = { general: inline(settingsGeneral), claude: inline(settingsClaude), payments: inline(settingsPayments), leads: inline(settingsLeads), notifications: inline(settingsNotifications), email: inline(settingsEmail), storage: inline(settingsStorage), security: inline(settingsSecurity),
+    const fns = { general: inline(settingsGeneral), claude: inline(settingsClaude), payments: inline(settingsPayments), leads: inline(settingsLeads), notifications: inline(settingsNotifications), email: inline(settingsEmail), storage: inline(settingsStorage), security: inline(settingsSecurity), 'landing-guide': inline(settingsGuide),
       tokens: viewTokens, users: viewUsers, tracking: viewTracking, 'commission-rules': viewRules, integrations: viewIntegrations };
     await fns[sec[0]]();
   }
@@ -1595,6 +1596,137 @@
         c.api_key.set ? h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/settings/claude/test', {}), null, out); if (r) toast(`الاتصال يعمل: ${r.name || r.model}`); } }, 'اختبار الاتصال') : null,
         c.api_key.set ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('حذف مفتاح Claude API وإيقاف الميزة؟') && await act(() => api('PUT', '/settings/claude', { clear_api_key: true, enabled: false }), 'حُذف المفتاح', out)) route(); } }, 'حذف المفتاح') : null),
       c.updated_by ? h('p', { class: 'small muted' }, `آخر تعديل: ${c.updated_by} · ${fmtDate(c.updated_at)}`) : null));
+  }
+  // ---------- landing design guide (owner 6.56) ----------
+  // The owner's binding rules for every landing page: plain-language rules grouped in sections, each a
+  // line with a level (إلزامي / موصى به / ممنوع) and an on/off switch. Every save is a new version.
+  const GLV = { must: 'إلزامي', should: 'موصى به', never: 'ممنوع' };
+  const GLV_HINT = { must: 'يجب تطبيقها في كل صفحة', should: 'تُطبَّق إلا لسبب يذكره Claude في ملخصه', never: 'لا تحدث أبداً' };
+  function guideChangeText(c) {
+    if (!c || !Object.keys(c).length) return '—';
+    const p = [];
+    if (c.added && c.added.length) p.push(`أُضيفت ${num(c.added.length)} قاعدة`);
+    if (c.edited && c.edited.length) p.push(`عُدّلت ${num(c.edited.length)}`);
+    if (c.removed && c.removed.length) p.push(`حُذفت ${num(c.removed.length)}`);
+    if (c.sections && c.sections.added && c.sections.added.length) p.push(`قسم جديد: ${c.sections.added.join('، ')}`);
+    if (c.sections && c.sections.removed && c.sections.removed.length) p.push(`حُذف قسم: ${c.sections.removed.join('، ')}`);
+    if (c.sections && c.sections.changed && c.sections.changed.length) p.push(`تعديل عنوان أو وصف: ${c.sections.changed.join('، ')}`);
+    if (c.intro_changed) p.push('تعديل المقدمة');
+    if (!p.length && c.order_changed) p.push('إعادة ترتيب');
+    return p.join(' · ') || '—';
+  }
+  function guideReadOnly(content) {
+    return h('div', { class: 'gd-view' }, content.intro ? h('p', { class: 'gd-intro' }, content.intro) : null,
+      content.sections.map((s, i) => h('div', { class: 'gd-vsec' }, h('h3', null, h('span', { class: 'gd-num' }, num(i + 1)), s.title), s.summary ? h('p', { class: 'small muted' }, s.summary) : null,
+        h('ul', { class: 'gd-vlist' }, s.rules.map(r => h('li', { class: 'gd-lv-' + r.level + (r.on ? '' : ' gd-off') }, h('span', { class: 'gd-tag ' + r.level }, GLV[r.level]), h('span', null, r.text), r.on ? null : h('small', { class: 'muted' }, ' (معطّلة)')))))));
+  }
+  async function guideVersionDialog(v, current, editable) {
+    const x = await act(() => api('GET', `/landing-guide/versions/${v.version}`)); if (!x) return;
+    const c = v.changes || {};
+    const list = (arr, label) => (arr && arr.length ? h('div', null, h('b', { class: 'small' }, label), h('ul', { class: 'small' }, arr.map(r => h('li', null, h('span', { class: 'gd-tag ' + r.level }, GLV[r.level]), ' ', r.text, h('span', { class: 'muted' }, ` (${r.section})`))))) : null);
+    const body = [
+      h('p', { class: 'small muted' }, v.version === 0 ? 'النسخة الأصلية المدمجة في المنصة.' : `حُفظ بواسطة ${v.created_by} · ${fmtDate(v.created_at)}`, v.note ? h('span', null, ` · ${v.note}`) : null),
+      v.version ? h('div', { class: 'gd-changes' }, list(c.added, 'قواعد أُضيفت'), list(c.edited, 'قواعد عُدّلت'), list(c.removed, 'قواعد حُذفت')) : null,
+      guideReadOnly(x.content),
+      h('details', null, h('summary', { class: 'small' }, 'النص الكامل كما يقرؤه Claude'), h('pre', { class: 'gd-md', dir: 'auto' }, x.markdown)),
+    ];
+    if (editable && v.version !== current) {
+      dialog(`الإصدار ${num(v.version)}`, body, async () => {
+        if (!confirm(`استرجاع الإصدار ${v.version}؟ سيُحفظ كإصدار جديد، ويبقى كل ما قبله في السجل.`)) return null;
+        const r = await api('POST', `/landing-guide/versions/${v.version}/restore`, {}); toast(`استُرجع الإصدار ${v.version}`); dirtyCheck = null; route(); return r;
+      }, 'استرجاع هذا الإصدار');
+    } else dialog(`الإصدار ${num(v.version)}`, body, async () => true, 'إغلاق');
+  }
+  async function settingsGuide(main) {
+    const g = await api('GET', '/landing-guide');
+    const ed = g.editable; const L = g.limits;
+    const st = clone(g.content); const base = JSON.stringify(st);
+    dirtyCheck = () => JSON.stringify(st) !== base;
+    const s = g.stats;
+    // 1. status and how it works
+    main.appendChild(h('div', { class: 'card gd-status' },
+      h('div', { class: 'gd-status-top' }, h('div', null, h('div', { class: 'small muted' }, 'الإصدار المعتمد الآن'), h('div', { class: 'gd-ver' }, `الإصدار ${num(g.version)}`),
+        h('div', { class: 'small muted' }, g.builtin ? 'النسخة الأصلية: لم يُعدَّل الدليل بعد' : `آخر تعديل: ${g.updated_by} · ${fmtDate(g.updated_at)}`)),
+        h('div', { class: 'gd-counts' }, ['must', 'never', 'should'].map(k => h('div', { class: 'gd-count ' + k }, h('b', null, num(s[k])), h('span', null, GLV[k]))),
+          s.rules > s.active ? h('div', { class: 'gd-count off' }, h('b', null, num(s.rules - s.active)), h('span', null, 'معطّلة')) : null)),
+      h('p', null, 'هذا الدليل هو المرجع الوحيد لتصميم وكتابة صفحات الهبوط. أي محادثة Claude متصلة بالمنصة (داخل المشروع أو خارجه) تقرؤه إلزامياً قبل إنشاء صفحة، و«إنشاء بمساعدة Claude» داخل اللوحة يقرؤه تلقائياً. أي تعديل تحفظه يصل لـ Claude فوراً.'),
+      h('ul', { class: 'gd-legend small' }, ['must', 'should', 'never'].map(k => h('li', null, h('span', { class: 'gd-tag ' + k }, GLV[k]), ' ', GLV_HINT[k]))),
+      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: async () => { const x = await act(() => api('GET', `/landing-guide/versions/${g.version}`)); if (x) dialog('ما يقرؤه Claude الآن', [h('p', { class: 'small muted' }, 'القواعد المعطّلة لا تظهر لـ Claude.'), h('pre', { class: 'gd-md', dir: 'auto' }, x.markdown)], async () => true, 'إغلاق'); } }, icon('eye'), 'معاينة ما يقرؤه Claude'),
+        h('a', { class: 'btn', href: '#gd-history', onclick: (e) => { e.preventDefault(); document.getElementById('gd-history').scrollIntoView({ behavior: 'smooth' }); } }, icon('history'), 'سجل الإصدارات'))));
+
+    if (!ed) {
+      main.appendChild(h('div', { class: 'card' }, h('p', { class: 'small muted' }, 'للعرض فقط: التعديل لمن يملك صلاحية إدارة الإعدادات.'), guideReadOnly(st)));
+    } else {
+      // 2. the editor: intro, then one card per section
+      // grow each rule box to its text (CSSOM style, allowed by the panel CSP)
+      const fit = (ta) => { if (!ta.isConnected) return; ta.style.height = 'auto'; ta.style.height = `${ta.scrollHeight + 2}px`; };
+      const intro = h('textarea', { rows: 3, class: 'gd-intro-ta', maxlength: L.intro, value: st.intro, oninput: (e) => { st.intro = e.target.value; fit(e.target); } });
+      main.appendChild(h('div', { class: 'card' }, h('h2', null, 'المقدمة'), fld('ماذا يجب أن يعرف Claude قبل أي شيء؟', intro, 'تظهر في أعلى الدليل.')));
+      requestAnimationFrame(() => fit(intro));
+      const secsBox = h('div');
+      const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return false; [arr[i], arr[j]] = [arr[j], arr[i]]; return true; };
+      const ib = (ic, label, fn, cls) => h('button', { class: 'btn sm gd-ib' + (cls ? ' ' + cls : ''), type: 'button', title: label, 'aria-label': label, onclick: fn }, icon(ic));
+      const draw = (focus) => {
+        clear(secsBox);
+        st.sections.forEach((sec, si) => {
+          const rulesBox = h('div', { class: 'gd-rules' });
+          sec.rules.forEach((r, ri) => {
+            const lv = h('select', { class: 'gd-lv', 'aria-label': 'نوع القاعدة', onchange: (e) => { r.level = e.target.value; row.className = `gd-rule gd-lv-${r.level}${r.on ? '' : ' gd-off'}`; } },
+              Object.entries(GLV).map(([k, l]) => h('option', { value: k }, l))); lv.value = r.level;
+            const ta = h('textarea', { rows: 2, maxlength: L.text, value: r.text, placeholder: 'اكتب القاعدة بجملة واضحة، مثل: لا تستخدم اللون الأصفر.', 'aria-label': 'نص القاعدة', oninput: (e) => { r.text = e.target.value; fit(e.target); } });
+            const on = h('input', { type: 'checkbox', checked: r.on, onchange: (e) => { r.on = e.target.checked; row.className = `gd-rule gd-lv-${r.level}${r.on ? '' : ' gd-off'}`; } });
+            const row = h('div', { class: `gd-rule gd-lv-${r.level}${r.on ? '' : ' gd-off'}` },
+              h('div', { class: 'gd-rule-side' }, lv, h('label', { class: 'gd-on small' }, on, h('span', null, 'مفعّلة'))),
+              ta,
+              h('div', { class: 'gd-tools' }, ib('chevron-up', 'لأعلى', () => { if (move(sec.rules, ri, -1)) draw(); }), ib('chevron-down', 'لأسفل', () => { if (move(sec.rules, ri, 1)) draw(); }),
+                ib('trash', 'حذف القاعدة', () => { if (!r.text.trim() || confirm(`حذف القاعدة؟\n\n${r.text}`)) { sec.rules.splice(ri, 1); draw(); } }, 'danger')));
+            rulesBox.appendChild(row); requestAnimationFrame(() => fit(ta));
+            if (focus && focus === r) setTimeout(() => ta.focus());
+          });
+          const title = h('input', { type: 'text', class: 'gd-title', maxlength: L.title, value: sec.title, 'aria-label': 'عنوان القسم', oninput: (e) => { sec.title = e.target.value; } });
+          const sum = h('input', { type: 'text', maxlength: L.summary, value: sec.summary, placeholder: 'وصف قصير للقسم (اختياري)', 'aria-label': 'وصف القسم', oninput: (e) => { sec.summary = e.target.value; } });
+          secsBox.appendChild(h('section', { class: 'card gd-sec' },
+            h('div', { class: 'gd-sec-head' }, h('span', { class: 'gd-num' }, num(si + 1)), title,
+              h('div', { class: 'gd-tools' }, ib('chevron-up', 'نقل القسم لأعلى', () => { if (move(st.sections, si, -1)) draw(); }), ib('chevron-down', 'نقل القسم لأسفل', () => { if (move(st.sections, si, 1)) draw(); }),
+                ib('trash', 'حذف القسم', () => { if (confirm(`حذف قسم «${sec.title}» وكل قواعده (${sec.rules.length})؟ يمكنك استرجاعه لاحقاً من سجل الإصدارات.`)) { st.sections.splice(si, 1); draw(); } }, 'danger'))),
+            sum, rulesBox,
+            h('button', { class: 'btn sm gd-add', type: 'button', onclick: () => { const r = { id: '', level: 'must', text: '', on: true }; sec.rules.push(r); draw(r); } }, icon('plus'), 'إضافة قاعدة')));
+          if (focus && focus === sec) setTimeout(() => title.focus());
+        });
+      };
+      draw();
+      main.appendChild(secsBox);
+      addEventListener('resize', () => { fit(intro); secsBox.querySelectorAll('.gd-rule textarea').forEach(fit); });
+      main.appendChild(h('button', { class: 'btn gd-add-sec', type: 'button', onclick: () => { const sec = { key: '', title: 'قسم جديد', summary: '', rules: [{ id: '', level: 'must', text: '', on: true }] }; st.sections.push(sec); draw(sec); } }, icon('plus'), 'إضافة قسم جديد'));
+      // 3. sticky save bar
+      const note = h('input', { type: 'text', maxlength: 300, placeholder: 'ما الذي غيّرته؟ (اختياري، يظهر في السجل)', 'aria-label': 'ملاحظة التعديل' });
+      const out = h('div');
+      main.appendChild(h('div', { class: 'gd-bar' }, out, h('div', { class: 'gd-bar-in' }, note,
+        h('button', { class: 'btn', type: 'button', onclick: () => { if (!dirtyCheck() || confirm('تجاهل كل التعديلات غير المحفوظة؟')) { dirtyCheck = null; route(); } } }, 'تراجع'),
+        h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+          const r = await act(() => api('PUT', '/landing-guide', { content: st, note: note.value, expected_version: g.version }), null, out);
+          if (r) { toast(`حُفظ الدليل: الإصدار ${r.version}، ويقرؤه Claude من الآن`); dirtyCheck = null; route(); } } }, icon('check'), 'حفظ كإصدار جديد'))));
+      // 4. enforcement
+      const enf = h('input', { type: 'checkbox', checked: g.settings.enforce });
+      const hrs = h('input', { type: 'number', class: 'ltr', min: g.hours[0], max: g.hours[1], value: g.settings.read_valid_hours });
+      const out2 = h('div');
+      main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault(); await act(() => api('PUT', '/landing-guide/settings', { enforce: enf.checked, read_valid_hours: Number(hrs.value) }), 'حُفظ', out2); } },
+        h('h2', null, 'الإلزام'), out2,
+        h('label', { class: 'check' }, enf, h('span', null, h('b', null, 'منع إنشاء أي صفحة هبوط عبر MCP قبل قراءة الإصدار الحالي من الدليل'),
+          h('div', { class: 'small text-secondary' }, 'إذا حاول Claude الإنشاء دون قراءة الدليل يُرفض الطلب برسالة تطلب منه قراءته أولاً. يُنصح بإبقائه مفعّلاً.'))),
+        h('div', { class: 'nx-grid2' }, fld('صلاحية القراءة (بالساعات)', hrs, `بعدها يجب على Claude قراءة الدليل من جديد. الافتراضي 24، من ${g.hours[0]} إلى ${g.hours[1]}.`), h('div')),
+        h('button', { class: 'btn primary', type: 'submit' }, 'حفظ')));
+    }
+    // 5. history
+    const hist = await api('GET', '/landing-guide/versions');
+    main.appendChild(h('div', { class: 'card raw', id: 'gd-history' }, h('div', { class: 'card-header' }, h('h2', { class: 'card-title' }, 'سجل الإصدارات')),
+      h('div', { class: 'table-responsive' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, 'الإصدار'), h('th', null, 'متى ومن'), h('th', null, 'ما تغيّر'), h('th', null, ''))),
+        h('tbody', null, hist.items.map(v => h('tr', null,
+          h('td', null, h('b', null, num(v.version)), v.version === hist.current ? h('div', null, badge('active', 'المعتمد')) : null),
+          h('td', { class: 'small' }, v.version === 0 ? 'مدمجة في المنصة' : [h('div', null, fmtDate(v.created_at)), h('div', { class: 'muted' }, v.created_by)]),
+          h('td', { class: 'small' }, v.restored_from != null ? h('div', null, badge('scheduled', `استرجاع الإصدار ${v.restored_from}`)) : null, v.version ? guideChangeText(v.changes) : 'نقطة البداية', v.note && v.restored_from == null ? h('div', { class: 'muted' }, v.note) : null),
+          h('td', null, h('button', { class: 'btn sm', type: 'button', onclick: () => guideVersionDialog(v, hist.current, ed) }, icon('eye'), ed && v.version !== hist.current ? 'عرض واسترجاع' : 'عرض'))))))),
+      h('p', { class: 'small muted gd-foot' }, 'لا يُحذف أي إصدار. الاسترجاع يحفظ نسخة جديدة، وكل حفظ مسجّل في سجل التدقيق.')));
   }
   // What Claude can do through MCP: every permission, whether the default identity has it, and its tools.
   const PERM_AR = { 'site.read': 'قراءة صفحات الموقع ومسوداتها وسجل نسخها', 'site.write': 'استيراد صفحات الموقع وتعديل مسوداتها', 'site.publish': 'نشر صفحات الموقع', 'landing.read': 'قراءة صفحات الهبوط والمعاينة وفحص الجودة', 'landing.write': 'إنشاء وتعديل مسودات صفحات الهبوط', 'landing.publish': 'نشر وجدولة وإيقاف وأرشفة الصفحات، ونشر صفحة المسوقين',

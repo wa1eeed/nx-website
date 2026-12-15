@@ -18,7 +18,7 @@ const MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2'];
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 const DEFAULTS = { enabled: false, model: 'claude-opus-5-5', effort: 'high' };
 // Draft-only toolset: read standards/knowledge, write and validate drafts. No publish tools.
-const ALLOWED = ['get_landing_standards', 'get_marketing_knowledge', 'search_landing_pages', 'list_landing_pages', 'get_landing_page', 'list_landing_components',
+const ALLOWED = ['get_landing_design_guide', 'get_landing_standards', 'get_marketing_knowledge', 'search_landing_pages', 'list_landing_pages', 'get_landing_page', 'list_landing_components',
   'get_component_schema', 'list_campaign_media', 'list_forms', 'get_form', 'create_landing_page', 'update_landing_page', 'validate_landing_page',
   'submit_quality_review', 'preview_landing_page', 'propose_knowledge_entry', 'manage_campaign_categories'];
 const MAX_TURNS = 40;
@@ -53,6 +53,7 @@ async function testKey(actor) {
 
 const SYSTEM = `You are the NX Solutions landing page writer, working inside the NX Business Hub through its tools.
 Rules that are never negotiable:
+- Follow the owner's landing design guide (below, also get_landing_design_guide): every MUST and NEVER rule is binding.
 - Read the standards (get_landing_standards) and the approved marketing knowledge (get_marketing_knowledge) before writing.
 - Never invent prices, discounts, commission rates, testimonials, statistics, client names, certifications or guarantees. Use only approved knowledge; list anything missing as an open question.
 - Create the page as a draft with create_landing_page (one call with the full document), then validate_landing_page, fix every blocking issue, and submit_quality_review with an honest score.
@@ -102,6 +103,8 @@ async function runJob(jobId, actor, { client: injected } = {}) {
   const s = await settings();
   const client = injected || new Anthropic({ apiKey: open(s.api_key), maxRetries: 2 });
   const scoped = scopedActor(actor);
+  // The owner's design guide travels in the system prompt, so the in-panel writer always has the live version.
+  const system = `${SYSTEM}\n\n${(await require('../guide/service').forAI(scoped)).text}`;
   const tools = TOOLS.filter(t => ALLOWED.includes(t.name) && (scoped.permissions.has(t.permission))).map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
   const x = job.input;
   const ask = x.page ? promptText('improve_landing_page', { page: x.page }) + `\n\nWhat to improve: ${x.brief}`
@@ -113,7 +116,7 @@ async function runJob(jobId, actor, { client: injected } = {}) {
   try {
     for (let turn = 0; turn < MAX_TURNS; turn++) {
       const stream = client.beta.messages.stream({
-        model: s.model, max_tokens: 64000, system: SYSTEM, tools, messages,
+        model: s.model, max_tokens: 64000, system, tools, messages,
         thinking: { type: 'adaptive' }, output_config: { effort: s.effort }, cache_control: { type: 'ephemeral' },
         betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
       });
