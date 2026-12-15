@@ -12,6 +12,16 @@ are named here.
 ## [Unreleased]
 
 ### Changed
+- **Homepage About paragraph (owner 6.65).** The paragraph under «ما هي NX Solutions؟» no longer
+  repeats the five service names listed just below it. It now says NX works with the client at every
+  stage and, for regulated businesses, builds compliance capabilities into the client's own platform:
+  integrations with regulators and government systems for data verification, Nafath, open banking
+  through SAMA-authorized providers, and KYC, KYB and AML screening for the client's customers.
+  Published on Hub site pages 1 and 2 (ar + en).
+- **Company one-liner without the city (owner 6.66).** The «ما هي NX Solutions؟» answer, the homepage
+  meta description and the blog's About box now read «NX Solutions شركة تقنية سعودية، شريك المنشآت
+  والشركات الناشئة في بناء منصاتها الرقمية وتطويرها وتجهيزها للامتثال التنظيمي، لتنمو أعمالها بثقة.»
+  (EN equivalent), with no «مقرّها الرياض». The schema.org address keeps Riyadh.
 - **Footer tagline and homepage hero copy (owner 6.64).** The footer description on every page
   (92 static pages, blog shell, Hub shell for `/landing`, `/affiliate` and Hub-served site pages)
   now reads «شريكك التقني في بناء المنصات الرقمية وتطويرها وربطها بالجهات التنظيمية في المملكة، من
