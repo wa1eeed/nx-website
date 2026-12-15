@@ -11,6 +11,12 @@ are named here.
 
 ## [Unreleased]
 
+### Fixed
+- **Request details page error "Cannot read properties of undefined (reading 'utm')".** Analytics 360
+  (6.58) added a second `visitCard` function to `admin.js`; inside the panel's single closure the later
+  declaration replaced the request page's own visit card. The analytics one is now `anVisitCard`, and
+  `backend/test/admin-static.test.js` fails on any duplicate top-level function name in `admin.js`.
+
 ### Added
 - **Marketing knowledge base moved into Settings (owner 6.60).** `/admin` → الإعدادات → مراجع Claude →
   قاعدة المعرفة, next to the landing design guide and in the same style. A header explains guide = how
