@@ -18,6 +18,21 @@ import { submit as indexNow } from './indexnow.js';
 
 const GUIDE = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'guide.md'), 'utf8');
 
+// The writing guide is edited in nx.sa/admin (المدونة → التعليمات). This app reads the live version with
+// its own MCP key and keeps it for five minutes; the bundled guide.md is used when the Hub has none or
+// cannot be reached, so the blog never depends on it.
+let live = { at: 0, guide: null, version: null };
+async function currentGuide() {
+  if (Date.now() - live.at < 5 * 60_000) return live;
+  let next = { at: Date.now(), guide: live.guide, version: live.version };
+  try {
+    const r = await fetch(`${config.siteUrl}/api/hub/content/blog-guide`, { redirect: 'error', headers: { authorization: `Bearer ${config.mcpToken}` }, signal: AbortSignal.timeout(6000) });
+    if (r.ok) { const b = await r.json(); if (b && typeof b.guide === 'string' && b.guide.trim()) next = { at: Date.now(), guide: b.guide, version: b.version }; } else if (r.status === 404) next = { at: Date.now(), guide: null, version: null };
+  } catch { /* keep the last known guide */ }
+  live = next;
+  return live;
+}
+
 const CAT_KEYS = Object.keys(CATEGORIES);
 const LANG = { type: 'string', enum: ['ar', 'en'], description: 'Article language: "ar" (Arabic) or "en" (English).' };
 const SLUG = { type: 'string', description: 'URL slug in English: lowercase words joined by hyphens, e.g. "saudi-open-banking-guide". The Arabic and English versions of one article share the same slug.' };
@@ -107,13 +122,13 @@ export const tools = [
     name: 'get_blog_guide',
     description: 'Read this first. Returns the NX blog editorial guide (voice, structure, SEO, accuracy, workflow), the category keys, the brand tokens for cover designs, and setup status.',
     inputSchema: { type: 'object', properties: {} },
-    run: async () => ({
-      guide: GUIDE,
+    run: async () => { const g = config.dev ? live : await currentGuide(); return {
+      guide: g.guide || GUIDE, guideVersion: g.guide ? `nx.sa/admin version ${g.version}` : 'bundled with the blog',
       categories: Object.fromEntries(CAT_KEYS.map((k) => [k, CATEGORIES[k]])),
       brand: BRAND,
       blogUrls: { ar: `${config.siteUrl}/ar/blog/`, en: `${config.siteUrl}/en/blog/` },
       setup: ready(),
-    }),
+    }; },
   },
   {
     name: 'list_site_pages',

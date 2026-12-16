@@ -201,6 +201,24 @@ page ([PRICING.md](PRICING.md)).
 - Form standard: MCP form tools are checked in the service (`forms.assertLandingStandard`), not in
   prompts, and publishing is blocked by the quality gate.
 
+## 9b. Content engine (owner 6.74)
+
+- **Permissions:** `content.read`, `content.write` (plan, timing, submit, propose instructions), `content.approve`,
+  `content.manage` (live instructions, connections). `ai_agent` has the first three. Live instructions, connections,
+  the approval mode, forbidden words, sizes and minimums are changed only by a signed-in person, so an AI client
+  cannot loosen the rules it works under.
+- **Approval:** an AI client can pass on an approval only when the owner allowed it for that section, and never while
+  the run that produced the content is open.
+- **Runs:** one claim per run (random token, stored hashed). A second session gets nothing. A scheduled time starts
+  at most once. Submitting is refused until every part of the live instructions was read in that run.
+- **Outbound calls:** fixed hosts only (`api.anthropic.com`, `blog.nx.sa`, `api.buffer.com`, `uploads.buffer.com`),
+  no redirects, timeouts. Media is opened only from the NX media bucket. Keys are sealed, shown as last four
+  characters, and revealed only after a password check.
+- **No double posting:** a post is marked before it is sent; when Buffer's answer is lost the Hub looks for the post
+  there and reports it if missing. Only a person can send a failed post again.
+- **Instructions are not in the repository,** which is public. `GET /api/hub/content/blog-guide` gives the blog app
+  the writing guide and needs the blog's own key (constant-time comparison, rate limited).
+
 ## 10. Money safety
 
 - Optional four-eyes rule on finance actions.

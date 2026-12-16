@@ -12,6 +12,18 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Content engine: the blog and social media in the panel (owner 6.74).** Two pages under المحتوى:
+  **المدونة** (plan, approval, published articles; a tab that shares articles on social media; instructions,
+  run log, settings) and **السوشال ميديا** (the calendar of everything scheduled in Buffer with its send time;
+  instructions, run log, settings). Claude comes to the Hub at fixed times (or is started at the exact minute
+  with an optional link), takes one run,
+  and the Hub checks the result in code (sizes read from the files, sources, length, wording, free times), asks for
+  approval where wanted, publishes through the blog and Buffer, and reports a run that did not finish. The
+  same controls work from chat through 16 MCP tools. Instructions are versioned in the database, with
+  comparison, approval and restore; they are never in the repository. All three sections start switched off.
+  Migration `027_content_engine.sql`; see `docs/admin/CONTENT_ENGINE.md`.
+- **Blog:** `get_blog_guide` returns the live guide from the panel (cached five minutes), with the bundled
+  `guide.md` as fallback.
 - **Story circles (`stories`, owner 6.73).** A landing section of 2 to 10 round thumbnails with an animated
   ring, like a new Instagram story; a tap opens a full-screen 9:16 player with progress bars, tap or swipe
   to move (RTL aware), hold to pause, swipe down or Esc to close, a sound switch and a CTA that closes the

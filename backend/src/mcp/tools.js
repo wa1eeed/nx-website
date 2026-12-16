@@ -409,6 +409,40 @@ tool('delete_webhook', 'integrations.manage', 'Delete a webhook endpoint.', obj(
 tool('list_webhook_deliveries', 'integrations.manage', 'Recent deliveries of one endpoint with status and last error.', obj({ id: { type: 'integer' } }, ['id']), (a, x) => IG.listDeliveries(a, x.id));
 tool('test_webhook', 'integrations.manage', 'Send a signed test event to one endpoint.', obj({ id: { type: 'integer' } }, ['id']), (a, x) => IG.sendTest(a, x.id));
 
+// ---------------- Content engine: blog and social (owner 6.74) ----------------
+const CT = require('../modules/content/service');
+const STREAM = { type: 'string', enum: CT.STREAMS, description: 'blog = the daily article; blog_social = sharing articles on social media; social = the social media channels.' };
+const RUN = { run_id: { type: 'integer' }, claim: { type: 'string', description: 'The claim value claim_content_run returned. It proves the run is yours.' } };
+tool('get_content_overview', 'content.read', 'Blog and social at a glance: each section on/off, its timing and settings, the next and the last run, how many items wait for approval or are scheduled, and what setup is missing.',
+  obj({ stream: STREAM }), (a, x) => CT.overview(a, x.stream));
+tool('list_content_items', 'content.read', 'The content plan and calendar: articles (planned, in_progress, changes, review, scheduled, published) and social posts (review, approved, scheduled, published, failed) with their time in UTC, channel and link. Dates are Riyadh days.',
+  obj({ stream: { type: 'string', description: 'One section or several, comma separated.' }, kind: { type: 'string', enum: ['article', 'post'] }, status: { type: 'string', description: 'One or several, comma separated.' }, channel: { type: 'string' }, from: { type: 'string', format: 'date' }, to: { type: 'string', format: 'date' }, q: { type: 'string' }, order: { type: 'string', enum: ['asc', 'desc'] }, limit: { type: 'integer' } }),
+  (a, x) => CT.listItems(a, x));
+tool('add_article_topics', 'content.write', 'Add topics to the article plan. The earliest planned_for is written first.',
+  obj({ items: { type: 'array', items: { type: 'object' }, description: '[{title, title_en, keyword, category, angle, internal_link, planned_for: YYYY-MM-DD, publish_at?}]' } }, ['items']), (a, x) => CT.addTopics(a, x.items));
+tool('update_content_item', 'content.write', 'Change a planned topic, move an article or post to another time, or edit the text of a post. A scheduled item is changed in the blog or Buffer too.',
+  obj({ item: { type: 'integer' }, title: { type: 'string' }, title_en: { type: 'string' }, keyword: { type: 'string' }, category: { type: 'string' }, angle: { type: 'string' }, internal_link: { type: 'string' }, planned_for: { type: 'string' },
+    publish_at: { type: 'string', description: 'With time zone, e.g. 2026-12-17T09:00:00+03:00' }, text: { type: 'string' } }, ['item']), (a, { item, ...x }) => CT.updateItem(a, item, x));
+tool('cancel_content_item', 'content.write', 'Remove a topic from the plan, or cancel an article or post that did not go out yet (also in the blog or Buffer). Only when the owner asks.', obj({ item: { type: 'integer' } }, ['item']), (a, x) => CT.cancelItem(a, x.item));
+tool('approve_content_item', 'content.approve', 'Pass on the owner\'s explicit approval of an item that waits for review. Only after the owner said yes to this item in the chat, never on your own judgement. Works only when the owner allowed approval from chat for this section.', obj({ item: { type: 'integer' } }, ['item']), (a, x) => CT.approveItem(a, x.item));
+tool('return_content_item', 'content.approve', 'Send an item that waits for review back with the owner\'s note. An article is rewritten in the next run; a post is cancelled.', obj({ item: { type: 'integer' }, note: { type: 'string' } }, ['item', 'note']), (a, x) => CT.returnItem(a, x.item, x));
+tool('update_content_schedule', 'content.write', 'Switch a section on or off, or change its timing when the owner asks. Times are HH:MM in Riyadh, days 0 (Sunday) to 6 (Saturday). blog: days, run_times, publish_time, alert_after_minutes. blog_social: days, run_times, min_gap_minutes, excluded_slugs. social: days, run_times, horizon_days, min_gap_minutes, slots {channel: {week: [], weekend: []}}.',
+  obj({ stream: STREAM, enabled: { type: 'boolean' }, settings: { type: 'object' } }, ['stream']), (a, x) => CT.updateStream(a, x.stream, x));
+tool('run_content_now', 'content.write', 'Queue a section now, outside its schedule, when the owner asks. With a start link Claude begins in a new session; otherwise it waits for the next pass, or you do it in this chat: call claim_content_run with the returned id.', obj({ stream: STREAM }, ['stream']), (a, x) => CT.runNow(a, x.stream));
+tool('list_content_runs', 'content.read', 'The run log: when each run started, its state, report and errors.', obj({ stream: STREAM }), (a, x) => CT.listRuns(a, x));
+tool('get_content_instructions', 'content.read', 'Read the owner\'s live instructions, one part at a time: blog-guide, blog-run, blog-social-run, social-playbook, social-run. Inside a run pass run_id and claim and read EVERY part; submitting is refused until you did.',
+  obj({ key: { type: 'string', enum: Object.keys(CT.GUIDES) }, part: { type: 'integer', minimum: 1 }, ...RUN }, ['key']), (a, x) => CT.readGuide(a, x));
+tool('propose_content_instructions', 'content.write', 'Propose new full text for one of the instructions. It waits until the owner compares and approves it in /admin; the live text does not change. Send the complete text, word for word, not a summary.',
+  obj({ key: { type: 'string', enum: Object.keys(CT.GUIDES) }, body: { type: 'string' }, note: { type: 'string', description: 'What changed and why, in Arabic.' } }, ['key', 'body']), (a, x) => CT.proposeGuide(a, x.key, x));
+tool('claim_content_run', 'content.write', 'For a run the Hub started: take ONE waiting run. Returns the work, the rules, the guides to read and the exact steps, plus run_id and claim for the other calls. If claimed is false, stop: there is nothing to do or another session has it.',
+  obj({ run_id: { type: 'integer', description: 'The number in the message that started this session, if there is one.' }, stream: STREAM }), (a, x) => CT.claimRun(a, x));
+tool('submit_blog_article', 'content.write', 'Hand over the finished article of your run (both languages already saved as drafts in the blog under one slug). The Hub checks it, then publishes it at its time or sends it to the owner for approval. Returns the list of issues when a check fails.',
+  obj({ ...RUN, slug: { type: 'string' } }, ['run_id', 'claim', 'slug']), (a, x) => CT.submitArticle(a, x));
+tool('submit_social_posts', 'content.write', 'Hand over finished posts of your run. The Hub checks text length, sizes, times and wording, then schedules them in Buffer or sends them for approval. All or nothing: on issues nothing is saved.',
+  obj({ ...RUN, posts: { type: 'array', items: { type: 'object' }, description: '[{channel, publish_at (one of free_slots; not for blog_social), text, media: [{url, alt, thumbnail_ms?}], thread?: [{text, media}] (X only), pillar, concept, sound, promotional}]. Media are files on the NX media storage (NX Blog render_image or get_media_upload_url); the Hub reads the real size of each file.' } }, ['run_id', 'claim', 'posts']), (a, x) => CT.submitPosts(a, x));
+tool('complete_content_run', 'content.write', 'Close your run with a short Arabic report. Use status failed, with the reason, when the work could not be finished.',
+  obj({ ...RUN, status: { type: 'string', enum: ['done', 'failed'] }, report: { type: 'string' } }, ['run_id', 'claim', 'status', 'report']), (a, x) => CT.completeRun(a, x));
+
 // ---------------- Audit ----------------
 tool('list_audit_log', 'audit.read', 'The latest 200 audit entries (who did what, before and after), optionally for one entity type and id.',
   obj({ entity_type: { type: 'string' }, entity_id: { type: 'string' } }), async (a, x) => {

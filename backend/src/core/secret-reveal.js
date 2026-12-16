@@ -15,6 +15,9 @@ const SECRETS = {
   'mail.inbound_secret': ['mail', ['inbound_secret']],
   'storage.secret_access_key': ['storage', ['secret_access_key']],
   'ai_claude.api_key': ['ai_claude', ['api_key']],
+  'content.claude.token': ['content_connections', ['claude', 'token']],
+  'content.buffer.api_key': ['content_connections', ['buffer', 'api_key']],
+  'content.blog.token': ['content_connections', ['blog', 'token']],
   'tap.test.secret_key': ['tap', ['test', 'secret_key']],
   'tap.live.secret_key': ['tap', ['live', 'secret_key']],
 };

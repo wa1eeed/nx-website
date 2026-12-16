@@ -7,6 +7,7 @@ const events = require('./core/events');
 const landing = require('./modules/landing/service');
 const tracking = require('./modules/tracking/service');
 const finance = require('./modules/finance/service');
+const content = require('./modules/content/engine');
 
 let server;
 let lifecycle;
@@ -30,6 +31,7 @@ function shutdown(sig) {
     landing.runLifecycle().then(c => c.length && console.log('[landing] lifecycle:', c.join(', '))).catch(e => console.error('[landing] lifecycle', e.message));
     tracking.expireAttributions().then(n => n && console.log('[tracking] expired attributions:', n)).catch(e => console.error('[tracking] expiry', e.message));
     // commission holding periods (§49): approved → payable when the hold ends
+    content.tick(); // content engine: start due runs, deliver posts, watch and sync (owner 6.74)
     finance.releaseDue().then(n => n && console.log('[finance] commissions now payable:', n)).catch(e => console.error('[finance] release', e.message));
   };
   lifecycle = setInterval(tick, 60e3); lifecycle.unref(); tick();

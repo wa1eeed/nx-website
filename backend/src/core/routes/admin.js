@@ -32,6 +32,9 @@ const { getSetting, putSetting } = require('../settings');
 const { audit } = require('../audit');
 const { FORMATS } = require('../schema');
 const SEC = require('../security');
+const CT = require('../../modules/content/service');
+const CTC = require('../../modules/content/connections');
+const CTE = require('../../modules/content/engine');
 
 const COOKIE = 'nx_hub';
 const router = express.Router();
@@ -457,5 +460,29 @@ router.delete('/integrations/webhooks/:id', A((a, r) => IG.deleteEndpoint(a, r.p
 router.get('/integrations/webhooks/:id/deliveries', A((a, r) => IG.listDeliveries(a, r.params.id)));
 router.post('/integrations/webhooks/:id/test', A((a, r) => IG.sendTest(a, r.params.id)));
 router.get('/integrations/events', A((a) => { requirePerm(a, 'integrations.manage'); return { items: IG.EVENTS }; }));
+
+// ---- content engine: blog, blog-to-social, social (owner 6.74) ----
+router.get('/content/overview', A((a, r) => CT.overview(a, r.query.stream)));
+router.put('/content/streams/:key', A((a, r) => CT.updateStream(a, r.params.key, r.body || {})));
+router.post('/content/streams/:key/run', A((a, r) => CT.runNow(a, r.params.key)));
+router.get('/content/runs', A((a, r) => CT.listRuns(a, r.query)));
+router.post('/content/runs/:id/stop', A((a, r) => CT.stopRun(a, r.params.id)));
+router.get('/content/items', A((a, r) => CT.listItems(a, r.query)));
+router.post('/content/topics', A((a, r) => CT.addTopics(a, (r.body || {}).items || [r.body || {}])));
+router.patch('/content/items/:id', A((a, r) => CT.updateItem(a, r.params.id, r.body || {})));
+router.post('/content/items/:id/approve', A((a, r) => CT.approveItem(a, r.params.id)));
+router.post('/content/items/:id/return', A((a, r) => CT.returnItem(a, r.params.id, r.body || {})));
+router.post('/content/items/:id/cancel', A((a, r) => CT.cancelItem(a, r.params.id)));
+router.post('/content/items/:id/retry', A((a, r) => CT.retryItem(a, r.params.id)));
+router.post('/content/items/:id/shared', A((a, r) => CT.setShared(a, r.params.id, r.body || {})));
+router.post('/content/sync', A((a) => CTE.syncNow(a)));
+router.get('/content/guides', A((a, r) => CT.listGuides(a, r.query.stream)));
+router.put('/content/guides/:key', A((a, r) => CT.saveGuide(a, r.params.key, r.body || {})));
+router.post('/content/guides/:key/decide', A((a, r) => CT.decideGuide(a, r.params.key, r.body || {})));
+router.get('/content/guides/:key/versions', A((a, r) => CT.guideVersions(a, r.params.key)));
+router.post('/content/guides/:key/restore', A((a, r) => CT.restoreGuide(a, r.params.key, (r.body || {}).version)));
+router.get('/content/connections', A((a) => CTC.get(a)));
+router.put('/content/connections', A((a, r) => CTC.save(a, r.body || {})));
+router.post('/content/connections/:what/test', A((a, r) => CTC.test(a, r.params.what)));
 
 module.exports = router;
