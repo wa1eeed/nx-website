@@ -35,6 +35,7 @@ const SEC = require('../security');
 const CT = require('../../modules/content/service');
 const CTC = require('../../modules/content/connections');
 const CTE = require('../../modules/content/engine');
+const CMD = require('../../modules/content/commands');
 
 const COOKIE = 'nx_hub';
 const router = express.Router();
@@ -404,7 +405,7 @@ router.put('/landing-guide/settings', A((a, r) => GUIDE.updateSettings(a, r.body
 router.get('/landing-guide/versions', A((a) => GUIDE.listVersions(a)));
 router.get('/landing-guide/versions/:v', A((a, r) => GUIDE.getVersion(a, r.params.v)));
 router.post('/landing-guide/versions/:v/restore', A((a, r) => GUIDE.restore(a, r.params.v, r.body || {})));
-router.get('/settings/claude', A((a) => AI.getConfig(a)));
+router.get('/settings/claude', A((a, r) => AI.getConfig(a, { refresh: r.query.refresh === '1' })));
 router.put('/settings/claude', A((a, r) => AI.saveConfig(a, r.body || {})));
 router.post('/settings/claude/test', A((a) => AI.testKey(a)));
 router.get('/ai/jobs', A((a) => AI.listJobs(a)));
@@ -481,6 +482,10 @@ router.put('/content/guides/:key', A((a, r) => CT.saveGuide(a, r.params.key, r.b
 router.post('/content/guides/:key/decide', A((a, r) => CT.decideGuide(a, r.params.key, r.body || {})));
 router.get('/content/guides/:key/versions', A((a, r) => CT.guideVersions(a, r.params.key)));
 router.post('/content/guides/:key/restore', A((a, r) => CT.restoreGuide(a, r.params.key, (r.body || {}).version)));
+router.get('/content/status', A((a) => require('../../modules/content/status').get(a)));
+router.get('/commands', A((a) => CMD.list(a)));
+router.post('/commands', A((a, r) => CMD.create(a, r.body || {})));
+router.post('/commands/:id/cancel', A((a, r) => CMD.cancel(a, r.params.id)));
 router.get('/content/connections', A((a) => CTC.get(a)));
 router.put('/content/connections', A((a, r) => CTC.save(a, r.body || {})));
 router.post('/content/connections/:what/test', A((a, r) => CTC.test(a, r.params.what)));

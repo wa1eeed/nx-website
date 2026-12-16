@@ -185,4 +185,4 @@ async function test(actor) {
   const r = await client(c).fetch(`${c.endpoint || `https://${c.accountId}.r2.cloudflarestorage.com`}/${c.bucket}?list-type=2&max-keys=1`, { method: 'GET' });
   return { ok: r.ok, status: r.status };
 }
-module.exports = { get, save, status, upload, uploadBase64, importFromUrl, signedUpload, objectBytes, test, unsafeSvg, canonicalUrl, oldPublicUrls, blockedHost, effective, TYPES, MAX_BYTES, MAX_BASE64, MAX_SIGNED };
+module.exports = { get, save, status, isReady: async () => ready(await effective()), upload, uploadBase64, importFromUrl, signedUpload, objectBytes, test, unsafeSvg, canonicalUrl, oldPublicUrls, blockedHost, effective, TYPES, MAX_BYTES, MAX_BASE64, MAX_SIGNED };

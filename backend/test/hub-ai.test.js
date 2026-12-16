@@ -11,12 +11,16 @@ async function as(method, path, body) {
   const r = await fetch(base + '/api/hub' + path, { method, headers: { 'content-type': 'application/json', cookie: cookies.owner }, body: body ? JSON.stringify(body) : undefined });
   return { status: r.status, json: await r.json().catch(() => null) };
 }
+const M = (id, created_at, o = {}) => ({ id, display_name: id.toUpperCase(), created_at, lifecycle: 'active', capabilities: { effort: { supported: true } }, ...o });
+const list = [M('claude-opus-5-5', '2026-09-01'), M('claude-new-9', '2027-01-01'), M('claude-old-1', '2024-01-01', { lifecycle: 'retired' }), M('claude-basic-3', '2025-01-01', { capabilities: { effort: { supported: false } } })];
+let LIST = async function* () { yield* list; };
 test.before(async () => {
   await H.createDb();
   const { migrate } = require('../src/db/migrate');
   ({ pool } = require('../src/db/pool'));
   await migrate(pool, { log: () => {} });
   users = require('../src/core/users'); AI = require('../src/modules/ai/service');
+  AI.setClient(() => ({ models: { list: () => LIST() } }));
   server = require('../src/app').listen(0);
   base = `http://127.0.0.1:${server.address().port}`;
   owner = await users.createUser({ email: 'owner@nx.test', full_name: 'Owner', password: 'owner-pass-123', roles: ['super_admin'] });
@@ -59,4 +63,11 @@ test('a job writes a draft through the MCP tools, never with publish tools', asy
   assert.equal(j.summary, 'أنشأت المسودة claude-draft-test.');
   assert.equal(j.usage.input_tokens, 150);
   assert.deepEqual(j.steps.map(s => [s.tool, s.ok]), [['create_landing_page', true], ['publish_landing_page', false]].filter(x => x[0] !== 'publish_landing_page'));
+});
+
+test('the model list comes from Anthropic: a new model shows by itself, unusable ones do not, an outage keeps the last list', async () => {
+  let c = (await as('GET', '/settings/claude?refresh=1')).json; assert.equal(c.models_live, true); assert.deepEqual(c.models.map(m => m.id), ['claude-new-9', 'claude-opus-5-5']);
+  assert.equal((await as('PUT', '/settings/claude', { model: 'claude-old-1' })).status, 400); assert.equal((await as('PUT', '/settings/claude', { model: 'claude-new-9' })).json.model, 'claude-new-9');
+  LIST = async function* () { throw new Error('down'); }; c = (await as('GET', '/settings/claude?refresh=1')).json; assert.equal(c.models_live, false); assert.match(c.models_error, /down/); assert.ok(c.models.some(m => m.id === 'claude-new-9'));
+  assert.equal(c.usage_month[0].input_tokens, 150); assert.equal(c.usage_month[0].jobs, 1);
 });

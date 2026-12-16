@@ -201,3 +201,50 @@ test('watchdog: a refused start and a run that never finishes are reported once,
   await pool.query(`UPDATE content_runs SET alert_at=now() WHERE id=$1`, [r.id]); await E.watch(); await E.watch(); assert.equal((await q1('SELECT status FROM content_runs WHERE id=$1', [r.id])).status, 'missed'); assert.equal((await call('claim_content_run', { run_id: r.id })).data.claimed, false);
   for (let i = 0; i < 6; i++) await require('../src/core/events').runOnce(pool); const n2 = (await pool.query(`SELECT title FROM notifications WHERE type='content.problem' AND title LIKE 'محتوى السوشال%'`)).rows.map(x => x.title); assert.equal(n2.length, 2, n2.join()); assert.ok(n2.some(t => /لم يكتمل في وقته/.test(t)) && n2.some(t => /تعذر تشغيل Claude/.test(t)));
 });
+
+// ---------------- Commands page and connection status (owner 6.75) ----------------
+async function cmd(method, path = '', body, cookie = admin) {
+  const r = await fetch(`${base}/api/hub/commands${path}`, { method, headers: { 'content-type': 'application/json', cookie }, body: body ? JSON.stringify(body) : undefined }); return { status: r.status, json: await r.json() };
+}
+test('commands: several requests wait together, each is one run; an article request never mixes with the daily plan', async () => {
+  ok(await ui('PUT', '/streams/blog', { settings: { review_categories: [] } })); await pool.query(`UPDATE content_items SET status='cancelled' WHERE kind='article' AND status='planned'`);
+  assert.equal((await cmd('POST', '', { kind: 'article', text: 'x' })).status, 400); assert.equal((await cmd('POST', '', { kind: 'nope', text: 'كلام كافي' })).status, 400);
+  const a = ok(await cmd('POST', '', { kind: 'article', text: 'كيف تختار بوابة دفع لمتجرك\nركز على الرسوم' })); const b = ok(await cmd('POST', '', { kind: 'article', text: 'طلب ثانٍ يُلغى' }));
+  ok(await ui('POST', '/streams/blog/run')); const daily = good(await call('claim_content_run', { stream: 'blog' })); assert.equal(daily.work.topic, null, 'the daily run does not take the topic of a request'); good(await call('complete_content_run', { run_id: daily.run_id, claim: daily.claim, status: 'failed', report: 'x' }));
+  ok(await cmd('POST', `/${b.id}/cancel`)); assert.equal((await q1('SELECT status FROM content_items WHERE run_id=$1', [b.id])).status, 'cancelled'); assert.equal((await cmd('POST', `/${b.id}/cancel`)).status, 400);
+  const w = good(await call('claim_content_run', { run_id: a.id })); assert.equal(w.stream, 'command'); assert.match(w.work.request, /الرسوم/); assert.equal(w.work.topic.title, 'كيف تختار بوابة دفع لمتجرك'); assert.deepEqual(w.guides.map(g => g.key).sort(), ['blog-guide', 'blog-run']);
+  for (const l of ['ar', 'en']) W.blog.set(`gateway/${l}`, article(l, { slug: 'gateway' })); const me = { run_id: w.run_id, claim: w.claim };
+  assert.equal((await call('submit_blog_article', { ...me, slug: 'gateway' })).data.code, 'guide_not_read'); await readAll(w); assert.equal(good(await call('submit_blog_article', { ...me, slug: 'gateway' })).status, 'published', 'asked for now, so it goes out now');
+  good(await call('complete_content_run', { ...me, status: 'done', report: 'نُشر المقال' }));
+  const l = ok(await cmd('GET')); const x = l.items.find(i => i.id === a.id); assert.equal(x.status, 'done'); assert.equal(x.results[0].status, 'published'); assert.equal(l.items.find(i => i.id === b.id).status, 'cancelled');
+  for (let i = 0; i < 6; i++) await require('../src/core/events').runOnce(pool); assert.equal((await q1(`SELECT count(*)::int n FROM notifications WHERE type='command.done'`)).n, 1);
+});
+test('commands: a post for the chosen channels goes out with the section off, once, with the media that was asked for', async () => {
+  ok(await ui('PUT', '/streams/social', { enabled: false })); assert.equal((await cmd('POST', '', { kind: 'social', text: 'منشور عن الدفع', channels: ['googlebusiness'] })).status, 400);
+  const when = new Date(Date.now() + 30 * 3600e3).toISOString(); const c = ok(await cmd('POST', '', { kind: 'social', text: 'فيديو عن الدفع', channels: ['tiktok'], media: 'video', publish_at: when }));
+  const w = good(await call('claim_content_run', {})); assert.equal(w.run_id, c.id); assert.deepEqual(w.work.channels, ['tiktok']); await readAll(w); const me = { run_id: w.run_id, claim: w.claim };
+  const bad = await call('submit_social_posts', { ...me, posts: [{ channel: 'tiktok', text: 'نص', media: [{ url: `${R2}/blog/1080x1920.png`, alt: 'x' }] }] }); assert.match(bad.data.details.join(), /asks for a video/);
+  assert.match((await call('submit_social_posts', { ...me, posts: [{ channel: 'twitter', text: 'نص' }] })).data.details.join(), /channel must be one of tiktok/);
+  const posts = [{ channel: 'tiktok', text: 'فيديو مطلوب', media: [{ url: `${R2}/blog/1080x1920.mp4` }] }]; const s = good(await call('submit_social_posts', { ...me, posts })); assert.equal(new Date(s.saved[0].publish_at).toISOString(), when);
+  assert.ok((await call('submit_social_posts', { ...me, posts })).isError, 'one set of posts per request'); good(await call('complete_content_run', { ...me, status: 'done', report: 'جاهز' }));
+  const held = (await q1(`INSERT INTO content_items(stream, kind, status, title, publish_at, channel, text, created_by) VALUES ('social','post','approved','x',now() + interval '3 days','twitter','من الجدول اليومي','t') RETURNING id`)).id;
+  await E.deliver(); assert.equal((await q1('SELECT status FROM content_items WHERE id=$1', [s.saved[0].id])).status, 'scheduled'); assert.equal((await q1('SELECT status FROM content_items WHERE id=$1', [held])).status, 'approved', 'the daily posts of a section that is off still wait');
+});
+test('commands: sharing a chosen article again, and a free request that ends with a report', async () => {
+  assert.equal((await cmd('POST', '', { kind: 'share', slug: 'not-there' })).status, 400);
+  const sh = ok(await cmd('POST', '', { kind: 'share', slug: 'old-one' })); const w = good(await call('claim_content_run', { run_id: sh.id })); assert.equal(w.work.article.slug, 'old-one', 'also when it was shared before'); good(await call('complete_content_run', { run_id: w.run_id, claim: w.claim, status: 'failed', report: 'تجربة' }));
+  const f = ok(await cmd('POST', '', { kind: 'free', text: 'اقترح 10 مواضيع للمدونة' })); const g = good(await call('claim_content_run', { run_id: f.id })); assert.equal(g.work.request, 'اقترح 10 مواضيع للمدونة'); assert.deepEqual(g.guides, []);
+  assert.ok((await call('submit_social_posts', { run_id: g.run_id, claim: g.claim, posts: [{ channel: 'twitter', text: 'x' }] })).isError); good(await call('complete_content_run', { run_id: g.run_id, claim: g.claim, status: 'done', report: '1. ...' }));
+  assert.equal(good(await call('list_content_runs', { stream: 'command' })).items[0].report, '1. ...');
+});
+test('commands: an editor may ask for content, but a free request needs its own permission; the AI can send none', async () => {
+  await require('../src/core/users').createUser({ email: 'ed@nx.test', full_name: 'Editor', password: 'Maple-grove-6612', roles: ['marketing_editor'] });
+  const r = await fetch(`${base}/api/hub/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'ed@nx.test', password: 'Maple-grove-6612' }) }); const ed = r.headers.get('set-cookie').split(';')[0];
+  assert.equal((await cmd('POST', '', { kind: 'free', text: 'غيّر إعدادات التتبع' }, ed)).status, 403); const a = ok(await cmd('POST', '', { kind: 'article', text: 'مقال من المحرر' }, ed)); ok(await cmd('POST', `/${a.id}/cancel`, {}, ed)); assert.equal(ok(await cmd('GET', '', undefined, ed)).can_free, false);
+  const h = { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${aiToken}` }, body: JSON.stringify({ kind: 'article', text: 'من الآلة نفسها' }) }; assert.ok([401, 403].includes((await fetch(`${base}/api/hub/commands`, h)).status));
+});
+test('connection status: facts only, no secrets, and it says when Claude did not come', async () => {
+  let s = ok(await ui('GET', '/status')); assert.equal(s.blog.state, 'ok'); assert.equal(s.buffer.state, 'ok'); assert.equal(s.guides.state, 'ok'); assert.equal(s.worker.state, 'ok'); assert.equal(s.key.state, 'ok'); assert.ok(s.worker.last_pass_at); assert.ok(!/sk-ant|secret-key|buffer-key/.test(JSON.stringify(s)));
+  await pool.query(`UPDATE settings SET value=$1 WHERE key='content_worker'`, [{ last_pass_at: new Date(Date.now() - 3 * 864e5).toISOString() }]); s = ok(await ui('GET', '/status')); assert.equal(s.worker.state, 'warn');
+  const L = require('../src/modules/content/status').lastPass; assert.equal(+L(C.POLL_TIMES, S.at('2030-02-05', '06:10')), +S.at('2030-02-04', '23:58'), 'a pass gets 45 minutes to arrive'); assert.equal(+L(C.POLL_TIMES, S.at('2030-02-05', '11:50')), +S.at('2030-02-05', '10:58'));
+});

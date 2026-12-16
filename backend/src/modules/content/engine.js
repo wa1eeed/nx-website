@@ -104,7 +104,8 @@ async function deliver() {
     const ch = channels.find(c => c.service === it.channel); const left = it.publish_at - Date.now();
     if (!ch) { if (left < 0) await failItem(it, 'القناة غير مفعّلة في Buffer'); continue; }
     // Stream switched off: hold its posts. They go out when it is switched on again and their time has not passed.
-    if (!(await S.stream(it.stream)).enabled) continue;
+    // A post a person asked for on the Commands page goes out either way.
+    if (!it.data.command && !(await S.stream(it.stream)).enabled) continue;
     if (left < -3600e3) { await failItem(it, 'فات موعد المنشور بأكثر من ساعة ولم يُرسل'); continue; }
     const room = (queued[it.channel] || 0) < (conf.queue_limit || 10); const now = left <= 60e3;
     if (!room && left > 20 * 60e3) continue; // wait for room; files are prepared in the last 20 minutes
