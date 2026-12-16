@@ -412,6 +412,7 @@ tool('test_webhook', 'integrations.manage', 'Send a signed test event to one end
 // ---------------- Content engine: blog and social (owner 6.74) ----------------
 const CT = require('../modules/content/service');
 const STREAM = { type: 'string', enum: CT.STREAMS, description: 'blog = the daily article; blog_social = sharing articles on social media; social = the social media channels.' };
+const RUN_STREAM = { ...STREAM, enum: [...CT.STREAMS, 'command'], description: `${STREAM.description} command = requests from the Commands page of /admin.` };
 const RUN = { run_id: { type: 'integer' }, claim: { type: 'string', description: 'The claim value claim_content_run returned. It proves the run is yours.' } };
 tool('get_content_overview', 'content.read', 'Blog and social at a glance: each section on/off, its timing and settings, the next and the last run, how many items wait for approval or are scheduled, and what setup is missing.',
   obj({ stream: STREAM }), (a, x) => CT.overview(a, x.stream));
@@ -429,7 +430,7 @@ tool('return_content_item', 'content.approve', 'Send an item that waits for revi
 tool('update_content_schedule', 'content.write', 'Switch a section on or off, or change its timing when the owner asks. Times are HH:MM in Riyadh, days 0 (Sunday) to 6 (Saturday). blog: days, run_times, publish_time, alert_after_minutes. blog_social: days, run_times, min_gap_minutes, excluded_slugs. social: days, run_times, horizon_days, min_gap_minutes, slots {channel: {week: [], weekend: []}}.',
   obj({ stream: STREAM, enabled: { type: 'boolean' }, settings: { type: 'object' } }, ['stream']), (a, x) => CT.updateStream(a, x.stream, x));
 tool('run_content_now', 'content.write', 'Queue a section now, outside its schedule, when the owner asks. With a start link Claude begins in a new session; otherwise it waits for the next pass, or you do it in this chat: call claim_content_run with the returned id.', obj({ stream: STREAM }, ['stream']), (a, x) => CT.runNow(a, x.stream));
-tool('list_content_runs', 'content.read', 'The run log: when each run started, its state, report and errors.', obj({ stream: STREAM }), (a, x) => CT.listRuns(a, x));
+tool('list_content_runs', 'content.read', 'The run log: when each run started, its state, report and errors. stream command lists the requests a person sent from /admin.', obj({ stream: RUN_STREAM }), (a, x) => CT.listRuns(a, x));
 tool('get_content_instructions', 'content.read', 'Read the owner\'s live instructions, one part at a time: blog-guide, blog-run, blog-social-run, social-playbook, social-run. Inside a run pass run_id and claim and read EVERY part; submitting is refused until you did.',
   obj({ key: { type: 'string', enum: Object.keys(CT.GUIDES) }, part: { type: 'integer', minimum: 1 }, ...RUN }, ['key']), (a, x) => CT.readGuide(a, x));
 tool('propose_content_instructions', 'content.write', 'Propose new full text for one of the instructions. It waits until the owner compares and approves it in /admin; the live text does not change. Send the complete text, word for word, not a summary.',

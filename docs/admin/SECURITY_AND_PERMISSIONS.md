@@ -219,6 +219,12 @@ page ([PRICING.md](PRICING.md)).
 - **Instructions are not in the repository,** which is public. `GET /api/hub/content/blog-guide` gives the blog app
   the writing guide and needs the blog's own key (constant-time comparison, rate limited).
 
+**Requests from the Commands page (owner 6.75).** A free request is carried out with the permissions of the MCP agent, which
+are wider than an editor's, so it needs `commands.send` (system manager only until the owner gives it to another role).
+Article, post and share requests need `content.write` and pass the same checks and approval as scheduled work. Only a
+signed-in person can send a request, never an API token, and every request and cancellation is in the audit log. Finance, users
+and secret settings stay out of reach because the MCP agent has no permission for them.
+
 ## 10. Money safety
 
 - Optional four-eyes rule on finance actions.

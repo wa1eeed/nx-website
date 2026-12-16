@@ -14,7 +14,8 @@ const { seal, open, describe } = require('../../core/secrets');
 const { HttpError } = require('../../lib/http');
 
 const fail = (s, m, c = 'bad_request') => { throw new HttpError(s, m, c); };
-const MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2'];
+// Shown until a key is saved. With a key the list comes from Anthropic, so a new model appears by itself.
+const KNOWN = [{ id: 'claude-opus-5-5', name: 'Claude Opus 5.5' }, { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5' }, { id: 'claude-fable-5-2', name: 'Claude Fable 5.2' }];
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 const DEFAULTS = { enabled: false, model: 'claude-opus-5-5', effort: 'high' };
 // Draft-only toolset: read standards/knowledge, write and validate drafts. No publish tools.
@@ -24,14 +25,37 @@ const ALLOWED = ['get_landing_design_guide', 'get_landing_standards', 'get_marke
 const MAX_TURNS = 40;
 
 async function settings(db = { query }) { return { ...DEFAULTS, ...(await getSetting(db, 'ai_claude')) }; }
-const present = (s) => ({ enabled: !!s.enabled, model: s.model, effort: s.effort, api_key: describe(s.api_key), models: MODELS, efforts: EFFORTS,
-  updated_at: s.updated_at || null, updated_by: s.updated_by || null });
-async function getConfig(actor) { requirePerm(actor, 'settings.manage'); return present(await settings()); }
+const keyError = (e) => (e instanceof Anthropic.AuthenticationError ? 'the API key was rejected' : `Claude API: ${e.message}`);
+/** The models this key can use, newest first, from Anthropic; kept for an hour. Only models that take an effort level, which every job here sends. */
+let cache = { key: null, at: 0, items: null }; let makeClient = (key) => new Anthropic({ apiKey: key, maxRetries: 1, timeout: 15000 });
+async function models(s, { refresh = false } = {}) {
+  const key = open(s.api_key); if (!key) return { items: KNOWN, live: false, at: null, error: null };
+  if (!refresh && cache.key === key && Date.now() - cache.at < 3600e3) return { items: cache.items, live: true, at: new Date(cache.at).toISOString(), error: null };
+  try {
+    const all = []; for await (const m of makeClient(key).models.list({ limit: 100 })) all.push(m);
+    const items = all.filter(m => (!m.lifecycle || m.lifecycle === 'active') && (!m.capabilities || !m.capabilities.effort || m.capabilities.effort.supported))
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).map(m => ({ id: m.id, name: m.display_name || m.id }));
+    if (!items.length) throw new Error('no usable model in the list');
+    cache = { key, at: Date.now(), items }; return { items, live: true, at: new Date(cache.at).toISOString(), error: null };
+  } catch (e) { return { items: cache.key === key && cache.items ? cache.items : KNOWN, live: false, at: null, error: keyError(e) }; }
+}
+/** What the jobs started from this panel used this month (Riyadh). Not the whole account: that is in Claude Console. */
+const usage = async () => (await query(`SELECT model, count(*)::int AS jobs, coalesce(sum((usage->>'input_tokens')::bigint + coalesce((usage->>'cache_read_input_tokens')::bigint, 0)), 0)::float8 AS input_tokens, coalesce(sum((usage->>'output_tokens')::bigint), 0)::float8 AS output_tokens
+  FROM ai_jobs WHERE created_at >= date_trunc('month', now() AT TIME ZONE 'Asia/Riyadh') AT TIME ZONE 'Asia/Riyadh' GROUP BY model ORDER BY jobs DESC`)).rows;
+const state = async () => { const s = await settings(); return { enabled: !!s.enabled, key_set: !!open(s.api_key), model: s.model }; };
+async function present(s, opts) {
+  const m = await models(s, opts); const items = m.items.some(x => x.id === s.model) ? m.items : [{ id: s.model, name: s.model }, ...m.items];
+  return { enabled: !!s.enabled, model: s.model, effort: s.effort, api_key: describe(s.api_key), models: items, models_live: m.live, models_at: m.at, models_error: m.error, efforts: EFFORTS, usage_month: await usage(),
+    updated_at: s.updated_at || null, updated_by: s.updated_by || null };
+}
+async function getConfig(actor, { refresh = false } = {}) { requirePerm(actor, 'settings.manage'); return present(await settings(), { refresh }); }
 async function saveConfig(actor, input = {}) {
   requirePerm(actor, 'settings.manage');
-  return tx(async (db) => {
+  const before = await settings();
+  if (input.model !== undefined && input.model !== before.model) { const ok = (await models(before)).items.map(m => m.id); if (!ok.includes(input.model)) fail(400, `model must be one of ${ok.join(', ')}`); }
+  const saved = await tx(async (db) => {
     const cur = await settings(db); const next = { ...cur };
-    if (input.model !== undefined) { if (!MODELS.includes(input.model)) fail(400, `model must be one of ${MODELS.join(', ')}`); next.model = input.model; }
+    if (input.model !== undefined) next.model = input.model;
     if (input.effort !== undefined) { if (!EFFORTS.includes(input.effort)) fail(400, `effort must be one of ${EFFORTS.join(', ')}`); next.effort = input.effort; }
     if (input.api_key) { const k = String(input.api_key).trim(); if (!/^sk-ant-[A-Za-z0-9_\-]{20,300}$/.test(k)) fail(400, 'the API key should start with sk-ant-'); next.api_key = seal(k); }
     if (input.clear_api_key) next.api_key = null;
@@ -40,15 +64,15 @@ async function saveConfig(actor, input = {}) {
     next.updated_at = new Date().toISOString(); next.updated_by = actor.label;
     await putSetting(db, 'ai_claude', next);
     await audit(db, actor, 'settings.ai_claude', { entityType: 'settings', entityId: 'ai_claude', after: { enabled: next.enabled, model: next.model, effort: next.effort, key_changed: !!(input.api_key || input.clear_api_key) } });
-    return present(next);
+    return next;
   });
+  return present(saved);
 }
 async function testKey(actor) {
   requirePerm(actor, 'settings.manage');
   const s = await settings(); const key = open(s.api_key); if (!key) fail(400, 'no API key saved');
-  const client = new Anthropic({ apiKey: key, maxRetries: 1, timeout: 20000 });
-  try { const m = await client.models.retrieve(s.model); return { ok: true, model: m.id, name: m.display_name }; }
-  catch (e) { fail(400, e instanceof Anthropic.AuthenticationError ? 'the API key was rejected' : `Claude API: ${e.message}`); }
+  try { const m = await makeClient(key).models.retrieve(s.model); return { ok: true, model: m.id, name: m.display_name }; }
+  catch (e) { fail(400, keyError(e)); }
 }
 
 const SYSTEM = `You are the NX Solutions landing page writer, working inside the NX Business Hub through its tools.
@@ -146,4 +170,4 @@ async function runJob(jobId, actor, { client: injected } = {}) {
   }
 }
 
-module.exports = { getConfig, saveConfig, testKey, startJob, getJob, listJobs, runJob, scopedActor, ALLOWED, MODELS };
+module.exports = { getConfig, saveConfig, testKey, startJob, getJob, listJobs, runJob, scopedActor, state, ALLOWED, KNOWN, setClient: (fn) => { makeClient = fn; cache = { key: null, at: 0, items: null }; } };

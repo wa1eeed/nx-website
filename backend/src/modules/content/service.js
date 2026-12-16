@@ -8,6 +8,7 @@ const { query, tx } = require('../../db/pool');
 const { requirePerm, can } = require('../../core/actor');
 const { audit } = require('../../core/audit');
 const { emit } = require('../../core/events');
+const { putSetting } = require('../../core/settings');
 const { HttpError } = require('../../lib/http');
 const C = require('./connections');
 const G = require('./gates');
@@ -39,6 +40,9 @@ const DEFAULTS = {
 const GUIDES = { 'blog-guide': 'دليل كتابة المقالات وتصميمها', 'blog-run': 'خطوات المقال اليومي', 'blog-social-run': 'تحويل المقال إلى منشورات', 'social-playbook': 'دليل محتوى السوشال ميديا', 'social-run': 'خطوات إنتاج السوشال اليومي' };
 const STREAM_GUIDES = { blog: ['blog-guide', 'blog-run'], blog_social: ['social-playbook', 'blog-social-run'], social: ['social-playbook', 'social-run'] };
 const OPEN_RUN = ['queued', 'fired', 'claimed'];
+// A request from the Commands page is a run of the stream `command`; its kind says which section's rules apply.
+const flowOf = (run) => (run.stream === 'command' ? require('./commands').FLOW[run.request.kind] || null : run.stream);
+const isFree = (run) => run.stream === 'command' && !flowOf(run);
 
 const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
 function cleanSettings(key, patch, cur) {
@@ -363,7 +367,7 @@ async function stopRun(actor, id) {
     return presentRun(r);
   });
 }
-const releaseItems = (db, runId) => db.query(`UPDATE content_items SET status=CASE WHEN note IS NULL THEN 'planned' ELSE 'changes' END, updated_at=now() WHERE run_id=$1 AND status='in_progress'`, [runId]);
+const releaseItems = (db, runId) => db.query(`UPDATE content_items SET status=CASE WHEN note IS NOT NULL THEN 'changes' WHEN data->>'command'='true' THEN 'cancelled' ELSE 'planned' END, updated_at=now() WHERE run_id=$1 AND status='in_progress'`, [runId]);
 
 async function claimed(db, runId, claim) {
   const r = (await db.query('SELECT * FROM content_runs WHERE id=$1 FOR UPDATE', [Number(runId) || 0])).rows[0];
@@ -390,17 +394,32 @@ const CONTRACT = {
 };
 const CONTRACT_NOTE = 'These steps and the timing come from the Hub. Where a guide describes an older way to schedule, read rules or upload files through Google Drive, publish through Buffer or the blog, or log the run, these steps replace it. Everything the guides say about writing, design, sources, sound and quality stays binding.';
 
+/** Steps for a request from the Commands page: the steps of the section it belongs to, for this request only. */
+const COMMAND_STEPS = (run, flow) => {
+  const q = run.request; const close = 'complete_content_run with a short Arabic report for the person who asked: the result first, then links and anything they must do.';
+  if (!flow) return ['`work.request` is a request a signed-in manager of NX Solutions typed in /admin. Carry out this request only, with the tools of this connector (and the NX Blog connector for articles).',
+    'Read what applies first: get_marketing_knowledge for facts, get_landing_design_guide for landing pages, get_content_instructions for articles and posts. Never invent facts, prices, clients or numbers.',
+    'New content stays a draft. Publish, delete, cancel, send a message to a customer or change a setting only when the request itself says so in clear words; otherwise prepare it and say in the report what waits for a decision.',
+    'A social post is made with the button «منشور» of the Commands page, where the Hub checks and schedules it. If this request needs one, write the ideas or texts in the report and say so.',
+    `${close} When the request is a question or asks for ideas, the full answer goes in the report (up to 6000 characters). Use status failed, with the reason, when it could not be done.`];
+  const extra = flow === 'blog' ? 'This article was asked for in /admin: `work.request` is the brief. Follow it inside the rules of the guides.'
+    : flow === 'social' ? `This was asked for in /admin: \`work.request\` is the brief. Make exactly one post for each channel in \`work.channels\`${q.media === 'video' ? ', each with a video' : q.media === 'image' ? ', each with an image, no video' : ''}. Do not fill other times. Leave publish_at out: the Hub sets the time.`
+      : 'This was asked for in /admin: share the article of `work.article`, also when it was shared before (then take a new angle).';
+  return [extra, ...CONTRACT[flow].slice(0, -1).filter(x => !x.startsWith('Plan and produce one post')), close];
+};
+
 /** Hand one waiting run to the calling client. Only one caller can ever get it. */
 async function claimRun(actor, { run_id, stream: key } = {}) {
   requirePerm(actor, 'content.write');
   const token = crypto.randomBytes(18).toString('base64url');
+  if (!run_id && !key) await tx((db) => putSetting(db, 'content_worker', { last_pass_at: new Date().toISOString(), by: actor.label })); // proof that Claude came by
   const run = await tx(async (db) => {
     const a = [['queued', 'fired']]; let w = 'status = ANY($1)';
     if (run_id) { a.push(Number(run_id) || 0); w += ` AND id=$${a.length}`; }
     if (key) { a.push(key); w += ` AND stream=$${a.length}`; }
     const r = (await db.query(`SELECT * FROM content_runs WHERE ${w} ORDER BY due_at, id LIMIT 1 FOR UPDATE SKIP LOCKED`, a)).rows[0];
     if (!r) return null;
-    const mins = (await stream(r.stream, db)).settings.alert_after_minutes; // full working time from the moment it is taken
+    const mins = r.stream === 'command' ? require('./commands').MINUTES : (await stream(r.stream, db)).settings.alert_after_minutes; // full working time from the moment it is taken
     return (await db.query(`UPDATE content_runs SET status='claimed', claim_hash=$2, claimed_by=$3, claimed_at=now(), alert_at=GREATEST(alert_at, now() + make_interval(mins => $4)) WHERE id=$1 RETURNING *`, [r.id, sha(token), actor.label, mins])).rows[0];
   });
   if (!run) return { claimed: false, message: 'Nothing is waiting. Stop here and do no work.' };
@@ -408,31 +427,35 @@ async function claimRun(actor, { run_id, stream: key } = {}) {
     await finish(run.id, 'failed', { error: `could not prepare the work: ${e.message}` }); throw new HttpError(502, e.message, 'upstream');
   }
   if (!work) { await finish(run.id, 'skipped', { report: 'لا يوجد ما يحتاج إلى عمل الآن.' }); return { claimed: false, run_id: Number(run.id), message: 'Nothing to do for this run; it was closed. Stop here.' }; }
-  const s = await stream(run.stream);
-  const guides = (await query('SELECT v.key, v.version, v.body FROM content_guides g JOIN content_guide_versions v ON v.key=g.key AND v.version=g.live_version WHERE g.key = ANY($1)', [STREAM_GUIDES[run.stream]])).rows
+  const flow = flowOf(run); const s = flow ? (await stream(flow)).settings : {};
+  const guides = (await query('SELECT v.key, v.version, v.body FROM content_guides g JOIN content_guide_versions v ON v.key=g.key AND v.version=g.live_version WHERE g.key = ANY($1)', [STREAM_GUIDES[flow] || []])).rows
     .map(g => ({ key: g.key, title: GUIDES[g.key], version: g.version, parts: partsOf(g.body) }));
   return { claimed: true, run_id: Number(run.id), claim: token, stream: run.stream, now: new Date().toISOString(), today_riyadh: day(new Date()), finish_before: run.alert_at, work,
-    rules: { sizes: s.settings.sizes, min_words: s.settings.min_words, min_sources: s.settings.min_sources }, guides, steps: CONTRACT[run.stream], note: CONTRACT_NOTE };
+    rules: flow ? { sizes: s.sizes, min_words: s.min_words, min_sources: s.min_sources } : undefined, guides, steps: run.stream === 'command' ? COMMAND_STEPS(run, flow) : CONTRACT[run.stream], note: flow ? CONTRACT_NOTE : undefined };
 }
 async function workFor(run) {
-  if (run.stream === 'blog') return tx(async (db) => {
-    const r = (await db.query(`SELECT * FROM content_items WHERE kind='article' AND status IN ('changes','planned') ORDER BY (status='changes') DESC, planned_for NULLS LAST, id LIMIT 1 FOR UPDATE SKIP LOCKED`)).rows[0];
+  const flow = flowOf(run); const q = run.request || {};
+  if (isFree(run)) return { request: q.text, asked_by: q.by };
+  if (flow === 'blog') return tx(async (db) => {
+    const r = run.stream === 'command' ? (await db.query(`SELECT * FROM content_items WHERE run_id=$1 AND status='in_progress' FOR UPDATE`, [run.id])).rows[0] : (await db.query(`SELECT * FROM content_items WHERE kind='article' AND status IN ('changes','planned') ORDER BY (status='changes') DESC, planned_for NULLS LAST, id LIMIT 1 FOR UPDATE SKIP LOCKED`)).rows[0];
     const published = (await db.query(`SELECT slug, title, status FROM content_items WHERE kind='article' AND slug IS NOT NULL AND status <> 'cancelled' ORDER BY publish_at DESC NULLS LAST LIMIT 120`)).rows;
+    if (run.stream === 'command' && !r) throw new Error('the topic of this request is gone');
     let it = r;
     if (it) await db.query(`UPDATE content_items SET status='in_progress', run_id=$2, updated_at=now() WHERE id=$1`, [it.id, run.id]);
     else it = (await db.query(`INSERT INTO content_items(stream, kind, status, title, run_id, created_by) VALUES ('blog','article','in_progress','',$1,'engine') RETURNING *`, [run.id])).rows[0];
-    return { item_id: Number(it.id), topic: it.title ? { title: it.title, ...planOf(it) } : null, slug: it.slug, reviewer_note: it.note || undefined,
+    return { item_id: Number(it.id), topic: it.title ? { title: it.title, ...planOf(it) } : null, slug: it.slug, reviewer_note: it.note || undefined, request: q.text,
       instructions: it.title ? undefined : 'The plan is empty: choose a topic Saudi business owners search for that is not in existing_articles.', existing_articles: published };
   });
   const channels = (await C.enabledChannels()).map(c => c.service); if (!channels.length) throw new Error('no Buffer channel is enabled');
-  if (run.stream === 'blog_social') {
+  if (flow === 'blog_social') {
     await require('./engine').syncBlog();
-    const a = await nextToShare(); if (!a) return null;
-    return { article: { slug: a.slug, title: a.title, url: `${siteUrl()}/ar/blog/${a.slug}/` }, channels };
+    const a = await toShare(run); if (!a) return null;
+    return { article: { slug: a.slug, title: a.title, url: `${siteUrl()}/ar/blog/${a.slug}/` }, channels, request: q.text || undefined };
   }
-  const free = await freeSlots(); if (!free.length) return null;
+  const free = run.stream === 'command' ? [] : await freeSlots(); if (!free.length && run.stream !== 'command') return null;
   const recent = (await query(`SELECT channel, publish_at, left(text, 160) AS text, data->>'pillar' AS pillar, data->>'concept' AS concept, data->>'sound' AS sound, status FROM content_items
     WHERE kind='post' AND status <> 'cancelled' AND publish_at > now() - interval '14 days' ORDER BY publish_at DESC LIMIT 150`)).rows;
+  if (run.stream === 'command') return { request: q.text, channels: q.channels.filter(c => channels.includes(c)), media: q.media, goes_out: q.publish_at || 'as soon as it is ready', recent };
   return { free_slots: free, channels, recent };
 }
 const planOf = (it) => Object.fromEntries(PLAN_FIELDS.filter(k => it.data[k]).map(k => [k, it.data[k]]));
@@ -442,6 +465,7 @@ async function nextToShare(db = { query }) {
   return (await db.query(`SELECT a.slug, a.title FROM content_items a WHERE a.kind='article' AND a.status='published' AND a.publish_at <= now() AND NOT (a.slug = ANY($1)) AND coalesce((a.data->>'shared_before')::boolean, false) = false
     AND NOT EXISTS (SELECT 1 FROM content_items p WHERE p.kind='post' AND p.slug=a.slug AND p.status <> 'cancelled') ORDER BY a.publish_at, a.id LIMIT 1`, [s.settings.excluded_slugs])).rows[0] || null;
 }
+const toShare = async (run) => (run.stream === 'command' ? (await query(`SELECT slug, title FROM content_items WHERE kind='article' AND status='published' AND slug=$1`, [run.request.slug])).rows[0] || null : nextToShare());
 /** Posting times of the coming days that no post has taken yet. */
 async function freeSlots(now = new Date()) {
   const s = (await stream('social')).settings; const channels = (await C.enabledChannels()).map(c => c.service); const out = [];
@@ -456,7 +480,7 @@ async function freeSlots(now = new Date()) {
   return out.sort((a, b) => a.publish_at.localeCompare(b.publish_at));
 }
 async function assertRead(r) {
-  const live = (await query('SELECT v.key, v.version, v.body FROM content_guides g JOIN content_guide_versions v ON v.key=g.key AND v.version=g.live_version WHERE g.key = ANY($1)', [STREAM_GUIDES[r.stream]])).rows;
+  const live = (await query('SELECT v.key, v.version, v.body FROM content_guides g JOIN content_guide_versions v ON v.key=g.key AND v.version=g.live_version WHERE g.key = ANY($1)', [STREAM_GUIDES[flowOf(r)] || []])).rows;
   const left = live.flatMap(g => { const seen = r.guide_reads[g.key]; const n = partsOf(g.body); const miss = [];
     for (let i = 1; i <= n; i++) if (!seen || seen.version !== g.version || !seen.parts.includes(i)) miss.push(`${g.key} part ${i}`); return miss; });
   if (left.length) throw bad(`read the instructions first (get_content_instructions with run_id and claim): ${left.join(', ')}`, 'guide_not_read', left);
@@ -464,7 +488,7 @@ async function assertRead(r) {
 
 async function submitArticle(actor, { run_id, claim, slug } = {}) {
   requirePerm(actor, 'content.write');
-  const run = await tx((db) => claimed(db, run_id, claim)); if (run.stream !== 'blog') throw bad('this run is not a blog run');
+  const run = await tx((db) => claimed(db, run_id, claim)); if (flowOf(run) !== 'blog') throw bad('this run is not a blog run');
   await assertRead(run);
   const it = (await query(`SELECT * FROM content_items WHERE run_id=$1 AND kind='article' AND status='in_progress'`, [run.id])).rows[0]; if (!it) throw bad('this run already submitted its article');
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(slug || ''))) throw bad('slug is missing or invalid');
@@ -473,7 +497,7 @@ async function submitArticle(actor, { run_id, claim, slug } = {}) {
   if (it.slug !== slug && (posts.ar.live || posts.en.live)) throw bad('this slug is already live; choose a new one');
   const issues = [...G.article(posts.ar, 'ar', s), ...G.article(posts.en, 'en', s)];
   if (issues.length) throw bad('the article did not pass the checks; fix these and submit again', 'checks_failed', issues);
-  const f = posts.ar.fields; const now = new Date(); const planned = it.publish_at && it.publish_at > now ? it.publish_at : at(day(now), s.publish_time);
+  const f = posts.ar.fields; const now = new Date(); const planned = it.publish_at && it.publish_at > now ? it.publish_at : run.stream === 'command' ? now : at(day(now), s.publish_time);
   const review = s.review === 'review' || s.review_categories.includes(f.category);
   let r;
   try {
@@ -507,19 +531,21 @@ async function publishArticle(actor, it) {
 
 async function submitPosts(actor, { run_id, claim, posts } = {}) {
   requirePerm(actor, 'content.write');
-  const run = await tx((db) => claimed(db, run_id, claim)); if (run.stream === 'blog') throw bad('this run is a blog run');
+  const run = await tx((db) => claimed(db, run_id, claim)); const flow = flowOf(run); if (!['social', 'blog_social'].includes(flow)) throw bad('this run does not take social posts');
+  const asked = run.stream === 'command';
   await assertRead(run);
   if (!Array.isArray(posts) || !posts.length || posts.length > 40) throw bad('send 1 to 40 posts');
-  const s = (await stream(run.stream)).settings; const on = new Set((await C.enabledChannels()).map(c => c.service)); const issues = []; const ready = [];
-  const article = run.stream === 'blog_social' ? await nextToShare() : null;
-  if (run.stream === 'blog_social' && !article) throw bad('this run already shared its article');
-  const free = run.stream === 'social' ? await freeSlots() : [];
+  const s = (await stream(flow)).settings; const on = new Set((await C.enabledChannels()).map(c => c.service).filter(c => !asked || flow !== 'social' || run.request.channels.includes(c))); const issues = []; const ready = [];
+  if (asked && (await query(`SELECT 1 FROM content_items WHERE run_id=$1 AND kind='post' LIMIT 1`, [run.id])).rows[0]) throw bad('this request already has its posts; complete the run');
+  const article = flow === 'blog_social' ? await toShare(run) : null;
+  if (flow === 'blog_social' && !article) throw bad('this run already shared its article');
+  const free = flow === 'social' && !asked ? await freeSlots() : [];
   const cache = new Map(); const probe = async (m) => { if (!cache.has(m.url)) cache.set(m.url, await G.probe(m.url)); return { ...cache.get(m.url), ...(m.alt ? { alt: String(m.alt).slice(0, 1000) } : {}), ...(Number.isInteger(m.thumbnail_ms) ? { thumbnail_ms: m.thumbnail_ms } : {}) }; };
   for (const [i, p] of posts.entries()) {
     const tag = `post ${i + 1} (${p && p.channel})`;
     try {
       if (!p || !on.has(p.channel)) throw new Error(`channel must be one of ${[...on].join(', ')}`);
-      const x = { channel: p.channel, text: String(p.text || (p.thread && p.thread[0] && p.thread[0].text) || '').trim(), media: [], thread: [], data: {} };
+      const x = { channel: p.channel, data: asked ? { command: true } : {}, text: String(p.text || (p.thread && p.thread[0] && p.thread[0].text) || '').trim(), media: [], thread: [] };
       for (const m of p.media || []) x.media.push(await probe(m));
       for (const t of p.thread || []) { const ms = []; for (const m of t.media || []) ms.push(await probe(m)); x.thread.push({ text: String(t.text || '').trim(), media: ms }); }
       for (const k of ['pillar', 'concept', 'sound']) if (p[k]) x.data[k] = String(p[k]).slice(0, 400);
@@ -527,28 +553,30 @@ async function submitPosts(actor, { run_id, claim, posts } = {}) {
       if (x.thread.length) x.data.thread = x.thread;
       const bads = G.post(x, s);
       if (article && !x.text.includes(`/ar/blog/${article.slug}/`)) bads.push(`the text must include ${siteUrl()}/ar/blog/${article.slug}/`);
-      if (run.stream === 'social') {
+      if (asked && flow === 'social' && run.request.media !== 'auto' && !(x.thread.length ? x.thread[0].media : x.media).some(m => m.type === run.request.media)) bads.push(`the request asks for ${run.request.media === 'video' ? 'a video' : 'an image'}`);
+      if (flow === 'social' && !asked) {
         const when = checkTime(p.publish_at); const k = free.findIndex(f => when && f.channel === x.channel && +new Date(f.publish_at) === +when);
         if (k < 0) bads.push('publish_at must be one of the free slots of this run'); else { free.splice(k, 1); x.when = when; }
       } else if (ready.some(r => r.channel === x.channel)) bads.push('one post per channel');
       if (bads.length) issues.push(...bads.map(b => `${tag}: ${b}`)); else ready.push(x);
     } catch (e) { issues.push(`${tag}: ${e.message}`); }
   }
-  if (article) for (const c of on) if (!posts.some(p => p && p.channel === c)) issues.push(`a post for ${c} is missing`);
+  if (article || asked) for (const c of on) if (!posts.some(p => p && p.channel === c)) issues.push(`a post for ${c} is missing`);
   if (issues.length) throw bad('nothing was saved; fix these and submit again', 'checks_failed', issues);
   const review = s.review === 'review';
   return tx(async (db) => {
     await db.query('SELECT pg_advisory_xact_lock(7746074)'); // one submission at a time picks times
     const out = [];
     for (const x of ready) {
-      const when = x.when || await gapAfter(db, x.channel, new Date(Date.now() + 10 * 60e3), s.min_gap_minutes);
+      const wish = asked && run.request.publish_at ? new Date(run.request.publish_at) : null; const soon = new Date(Date.now() + 10 * 60e3);
+      const when = x.when || (wish && wish > soon ? wish : await gapAfter(db, x.channel, soon, s.min_gap_minutes));
       const r = (await db.query(`INSERT INTO content_items(stream, kind, status, title, publish_at, slug, channel, text, media, data, run_id, created_by, approved_by, approved_at) VALUES ($1,'post',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
-        [run.stream, review ? 'review' : 'approved', x.text.split('\n')[0].slice(0, 120), when, article ? article.slug : null, x.channel, x.text, JSON.stringify(x.media), x.data, run.id, actor.label, review ? null : 'automatic', review ? null : new Date()])).rows[0];
+        [flow, review ? 'review' : 'approved', x.text.split('\n')[0].slice(0, 120), when, article ? article.slug : null, x.channel, x.text, JSON.stringify(x.media), x.data, run.id, actor.label, review ? null : 'automatic', review ? null : new Date()])).rows[0];
       out.push({ id: Number(r.id), channel: r.channel, status: r.status, publish_at: r.publish_at });
     }
     await audit(db, actor, 'content.submit', { entityType: 'content_run', entityId: run.id, after: { posts: out.map(o => o.id), review } });
     if (review) await emit(db, 'content.review', { aggregateType: 'content_run', aggregateId: run.id, payload: { run_id: Number(run.id), posts: out.length }, idempotencyKey: `content.review:run:${run.id}` });
-    return { ok: true, saved: out, free_slots_left: run.stream === 'social' ? free.length : undefined };
+    return { ok: true, saved: out, free_slots_left: flow === 'social' && !asked ? free.length : undefined };
   });
 }
 async function gapAfter(db, channel, from, gap) {
@@ -562,6 +590,7 @@ async function finish(id, status, { report, error } = {}) {
     const r = (await db.query(`UPDATE content_runs SET status=$2, report=$3, error=$4, finished_at=now() WHERE id=$1 RETURNING *`, [id, status, report || null, error || null])).rows[0];
     await releaseItems(db, id);
     await db.query(`DELETE FROM content_items WHERE run_id=$1 AND title='' AND slug IS NULL AND kind='article'`, [id]);
+    if (status === 'done' && r.stream === 'command') await emit(db, 'command.done', { aggregateType: 'content_run', aggregateId: id, payload: { run_id: Number(id) }, idempotencyKey: `command.done:${id}` });
     if (status === 'failed') await emit(db, 'content.problem', { aggregateType: 'content_run', aggregateId: id, payload: { run_id: Number(id), what: 'failed' }, idempotencyKey: `content.problem:run:${id}` });
     return r;
   });
@@ -571,7 +600,7 @@ async function completeRun(actor, { run_id, claim, status, report } = {}) {
   if (!['done', 'failed'].includes(status)) throw bad('status must be done or failed');
   const text = String(report || '').trim().slice(0, 6000); if (!text) throw bad('write a short report');
   const r = await tx((db) => claimed(db, run_id, claim));
-  if (status === 'done') {
+  if (status === 'done' && !isFree(r)) {
     const n = Number((await query(`SELECT count(*) FROM content_items WHERE run_id=$1 AND status <> 'in_progress'`, [r.id])).rows[0].count);
     if (!n) throw bad('nothing was submitted in this run; submit the work, or finish with status failed and say why', 'nothing_submitted');
   }
@@ -592,7 +621,7 @@ async function overview(actor, key) {
   }
   const c = await C.raw();
   const result = { streams: out, guides_waiting: (await query('SELECT key FROM content_guides WHERE draft_body IS NOT NULL')).rows.map(r => r.key), channels: (c.buffer.channels || []).filter(x => x.enabled).map(({ id, name, service, disconnected }) => ({ id, name, service, disconnected })),
-    queue_limit: c.buffer.queue_limit || 10, claude: { linked: C.linked(c), next_pass: C.linked(c) ? null : nextPass(c.claude.poll_times || C.POLL_TIMES, new Date()) }, synced_at: require('./engine').state.syncedAt, sync_error: require('./engine').state.syncError };
+    queue_limit: c.buffer.queue_limit || 10, claude: { linked: C.linked(c), pass_times: c.claude.poll_times || C.POLL_TIMES, next_pass: C.linked(c) ? null : nextPass(c.claude.poll_times || C.POLL_TIMES, new Date()) }, synced_at: require('./engine').state.syncedAt, sync_error: require('./engine').state.syncError };
   if (!key || key === 'blog_social') { const a = await nextToShare(); result.next_share = a; }
   return result;
 }
@@ -607,4 +636,4 @@ async function setShared(actor, id, b = {}) { // an article that was shared befo
 }
 
 module.exports = { STREAMS, GUIDES, STREAM_GUIDES, DEFAULTS, OPEN_RUN, stream, updateStream, setupGaps, nextRun, overview, listGuides, saveGuide, proposeGuide, decideGuide, guideVersions, restoreGuide, readGuide, blogGuide,
-  listItems, addTopics, updateItem, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, runNow, stopRun, claimRun, submitArticle, submitPosts, completeRun, finish, freeSlots, nextToShare, releaseItems, alertAt, nextPass, day, at, weekday, addDays, siteUrl };
+  listItems, addTopics, updateItem, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, presentRun, flowOf, runNow, stopRun, claimRun, submitArticle, submitPosts, completeRun, finish, freeSlots, nextToShare, releaseItems, alertAt, nextPass, day, at, weekday, addDays, siteUrl };
