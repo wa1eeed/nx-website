@@ -12,6 +12,12 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Content calendar (owner 6.77).** `#/content/calendar`: blog and social in one week or month, with filters; drag an item
+  to another day and it keeps its hour (the blog or Buffer follows), open it to edit, see the posting times nobody has
+  taken and ask for a post in one tap, and topics that have no day yet.
+- **Countdowns (owner 6.78).** A publishing room on the calendar with a live clock to the next item, a ring for each section,
+  a publishing streak and a 28-day strip; rings per channel on the social page, per section on the blog page and the
+  overview, and a chip on every scheduled item. Clocks follow the server's time and the page moves on when an item goes out.
 - **Commands page and one connection page (owner 6.75).** **الأوامر** (`#/commands`): ask for an article, a post or
   video, the sharing of a chosen article, or anything else in free text. Each request is one tracked run with its
   status, results and report; it starts at Claude's next pass, at once with a start link, or immediately from any

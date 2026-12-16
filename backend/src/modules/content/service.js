@@ -483,10 +483,10 @@ async function nextToShare(db = { query }) {
 }
 const toShare = async (run) => (run.stream === 'command' ? (await query(`SELECT slug, title FROM content_items WHERE kind='article' AND status='published' AND slug=$1`, [run.request.slug])).rows[0] || null : nextToShare());
 /** Posting times of the coming days that no post has taken yet. */
-async function freeSlots(now = new Date()) {
+async function freeSlots(now = new Date(), days) {
   const s = (await stream('social')).settings; const channels = (await C.enabledChannels()).map(c => c.service); const out = [];
   const busy = (await query(`SELECT channel, publish_at FROM content_items WHERE kind='post' AND status IN ('review','approved','sending','scheduled','published') AND publish_at > now()`)).rows;
-  for (let i = 0; i <= s.horizon_days; i++) {
+  for (let i = 0; i <= (days == null ? s.horizon_days : days); i++) {
     const d = addDays(day(now), i); const part = [5, 6].includes(weekday(d)) ? 'weekend' : 'week';
     for (const ch of channels) for (const t of ((s.slots[ch] || {})[part] || [])) {
       const when = at(d, t); if (when - now < (i === 0 ? 4 * 3600e3 : 0)) continue;
@@ -494,6 +494,49 @@ async function freeSlots(now = new Date()) {
     }
   }
   return out.sort((a, b) => a.publish_at.localeCompare(b.publish_at));
+}
+/** Everything with a place in time between two Riyadh days, for the calendar page (owner 6.77): articles, posts, the
+ * posting times nobody has taken, and the topics that have no day (or whose day passed) yet. */
+async function calendar(actor, { from, to } = {}) {
+  requirePerm(actor, 'content.read');
+  const a = checkDate(from); const b = checkDate(to); const span = a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) : -1;
+  if (span < 0 || span > 45) throw bad('from and to: dates as YYYY-MM-DD, at most 45 days apart');
+  const now = new Date(); const today = day(now); const blogS = (await stream('blog')).settings; const socialS = (await stream('social')).settings;
+  const rows = (await query(`SELECT * FROM content_items WHERE status <> 'cancelled' AND ((publish_at >= $1 AND publish_at < $2) OR (publish_at IS NULL AND planned_for BETWEEN $3::date AND $4::date)) ORDER BY publish_at NULLS LAST, id LIMIT 1500`,
+    [at(a, '00:00'), at(addDays(b, 1), '00:00'), a, b])).rows;
+  const loose = (await query(`SELECT * FROM content_items WHERE kind='article' AND status IN ('planned','changes') AND publish_at IS NULL AND (planned_for IS NULL OR planned_for < $1::date) ORDER BY planned_for NULLS LAST, id LIMIT 60`, [today])).rows;
+  const isLoose = new Set(loose.map(r => r.id)); const ahead = Math.round((Date.parse(b) - Date.parse(today)) / 864e5);
+  return { from: a, to: b, today, items: rows.filter(r => !isLoose.has(r.id)).map(r => { const x = present(r); // a planned article is expected at the daily publishing time
+    return { ...x, day: r.publish_at ? day(r.publish_at) : x.planned_for, expected_at: r.publish_at ? null : iso(at(x.planned_for, blogS.publish_time)) }; }),
+    loose: loose.map(present), free: ahead < 0 ? [] : (await freeSlots(now, ahead)).filter(f => f.publish_at.slice(0, 10) >= a), min_gap_minutes: socialS.min_gap_minutes };
+}
+/** What goes live next: one answer for each section and each channel, with the time before it (the countdowns), and how
+ * steady publishing has been. `expected` is worked out from the schedule; `scheduled` already has its place. */
+async function nextUp(actor) {
+  requirePerm(actor, 'content.read');
+  const now = new Date(); const pick = (r) => { const x = present(r); return { id: x.id, kind: x.kind, stream: x.stream, status: x.status, title: x.title, text: x.text, channel: x.channel, slug: x.slug, url: x.url, cover: x.data.cover || null, media: x.media.slice(0, 1), publish_at: x.publish_at }; };
+  const one = async (where, args = []) => {
+    const n = (await query(`SELECT * FROM content_items WHERE ${where} AND status IN ('scheduled','approved','sending') AND publish_at > now() - interval '3 minutes' ORDER BY publish_at, id LIMIT 1`, args)).rows[0];
+    const p = (await query(`SELECT max(publish_at) AS at FROM content_items WHERE ${where} AND status='published' AND publish_at <= now()`, args)).rows[0].at;
+    return n ? { state: 'scheduled', at: iso(n.publish_at), prev_at: iso(p), item: pick(n) } : { state: 'empty', at: null, prev_at: iso(p), item: null };
+  };
+  const passes = (await C.raw()).claude.poll_times || C.POLL_TIMES; const linked = C.linked(await C.raw()); const flows = {};
+  for (const key of STREAMS) {
+    const f = await one(key === 'blog' ? `kind='article'` : `kind='post' AND stream='${key}'`); const s = await stream(key); f.enabled = s.enabled;
+    if (f.state === 'empty' && !s.enabled) f.state = 'off';
+    else if (f.state === 'empty' && key !== 'social') {
+      const run = nextRun(s, now); const start = run && (linked ? run : nextPass(passes, run));
+      const t = key === 'blog' ? (await query(`SELECT * FROM content_items WHERE kind='article' AND status IN ('changes','planned') ORDER BY (status='changes') DESC, planned_for NULLS LAST, id LIMIT 1`)).rows[0] : null; const a = key === 'blog_social' ? await nextToShare() : null;
+      if (start && (key === 'blog' || a)) { const p = key === 'blog' ? at(day(start), s.settings.publish_time) : start; // a share goes out soon after Claude starts
+        Object.assign(f, { state: 'expected', at: iso(p > start ? p : start), item: t ? pick(t) : a ? { kind: 'article', title: a.title, slug: a.slug, media: [] } : null }); }
+    }
+    flows[key] = f;
+  }
+  const channels = {}; for (const c of await C.enabledChannels()) channels[c.service] = await one(`kind='post' AND channel=$1`, [c.service]);
+  const per = new Map((await query(`SELECT to_char(publish_at AT TIME ZONE 'Asia/Riyadh', 'YYYY-MM-DD') AS d, count(*)::int AS n FROM content_items WHERE status='published' AND publish_at > now() - interval '90 days' AND publish_at <= now() GROUP BY 1`)).rows.map(r => [r.d, r.n]));
+  const today = day(now); const days = []; for (let i = 27; i >= 0; i--) { const d = addDays(today, -i); days.push({ day: d, n: per.get(d) || 0 }); }
+  let streak = 0; for (let d = per.get(today) ? today : addDays(today, -1); per.get(d); d = addDays(d, -1)) streak++; // today still counts as open
+  return { now: now.toISOString(), flows, channels, pulse: { days, streak, week: days.slice(-7).reduce((n, x) => n + x.n, 0) } };
 }
 async function assertRead(r) {
   const live = (await query('SELECT v.key, v.version, v.body FROM content_guides g JOIN content_guide_versions v ON v.key=g.key AND v.version=g.live_version WHERE g.key = ANY($1)', [STREAM_GUIDES[flowOf(r)] || []])).rows;
@@ -652,4 +695,4 @@ async function setShared(actor, id, b = {}) { // an article that was shared befo
 }
 
 module.exports = { STREAMS, GUIDES, STREAM_GUIDES, DEFAULTS, OPEN_RUN, stream, updateStream, setupGaps, nextRun, overview, listGuides, saveGuide, proposeGuide, decideGuide, guideVersions, restoreGuide, readGuide, blogGuide,
-  listItems, addTopics, updateItem, notePosts, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, presentRun, flowOf, runNow, stopRun, claimRun, submitArticle, submitPosts, completeRun, finish, freeSlots, nextToShare, releaseItems, alertAt, nextPass, day, at, weekday, addDays, siteUrl };
+  listItems, addTopics, updateItem, notePosts, calendar, nextUp, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, presentRun, flowOf, runNow, stopRun, claimRun, submitArticle, submitPosts, completeRun, finish, freeSlots, nextToShare, releaseItems, alertAt, nextPass, day, at, weekday, addDays, siteUrl };

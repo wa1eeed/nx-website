@@ -65,6 +65,15 @@ claim, the checks, the approval rules, the alert and the log are the ones above.
   chat with the line behind «ابدأه الآن»; whoever claims it first is the only one to do it.
 - A cancelled or failed article request is not added to the plan; «أعد الطلب» sends it again.
 
+## Calendar and countdowns (owner 6.77, 6.78)
+
+- `GET /content/calendar?from&to` (45 days at most, Riyadh days): items with their `day`, `expected_at` for a planned article
+  (its day at the daily publishing time), `free` posting times, and `loose` topics without a day or whose day passed.
+- Moving uses `PATCH /content/items/:id`: `planned_for` for a topic, `publish_at` for anything with a time. A scheduled item is
+  moved in the blog or Buffer too. Published items do not move. The page asks before two posts of a channel come close.
+- `GET /content/next`: for each section and channel `state` (`scheduled`, `expected` from the schedule, `empty`, `off`), the time,
+  the one before it (the ring's start), the item, plus `pulse`: 28 days, the streak, the last 7 days.
+
 ## Connection page (owner 6.75)
 
 `/admin#/ai` (needs `content.manage`; the Claude API tab `settings.manage`, creating keys `users.manage`). The state comes
