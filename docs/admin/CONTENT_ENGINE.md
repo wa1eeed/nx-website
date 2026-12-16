@@ -57,6 +57,7 @@ claim, the checks, the approval rules, the alert and the log are the ones above.
 | `article` | `content.write` | The topic belongs to the request from the start, so the daily run never takes it. Goes live when it passes, or at the chosen time |
 | `social` | `content.write` | Exactly one post per chosen channel, with a picture or a video when asked. The Hub sets the time, or uses the chosen one |
 | `share` | `content.write` | Shares the chosen article, also when it was shared before |
+| `edit` | `content.write` | From the article editor: Claude returns a proposal for one article; a person accepts it |
 | `free` | `commands.send` (system manager only by default) | Any work the MCP agent may do; the answer is the report. New content stays a draft, and nothing is published, deleted or changed unless the request says so |
 
 - Posts of a request go out even when the section is switched off: a person asked for that one post.
@@ -73,6 +74,29 @@ claim, the checks, the approval rules, the alert and the log are the ones above.
   moved in the blog or Buffer too. Published items do not move. The page asks before two posts of a channel come close.
 - `GET /content/next`: for each section and channel `state` (`scheduled`, `expected` from the schedule, `empty`, `off`), the time,
   the one before it (the ring's start), the item, plus `pulse`: 28 days, the streak, the last 7 days.
+
+## Article editor (owner 6.77)
+
+`content/articles.js` is the only door; the blog app stays the only store and keeps the version before every save.
+
+| Action | Route (`/api/hub/content/articles`) | Permission |
+|---|---|---|
+| Read | `GET /:slug` | `content.read` |
+| New article (draft) | `POST /` | `content.write` |
+| Save one language | `PUT /:slug/:lang` with `base` | `content.write`; `content.approve` when it is published or scheduled |
+| Preview unsaved text | `POST /:slug/:lang/preview` | `content.write` |
+| Publish, schedule, withdraw | `POST /:slug/publish`, `/withdraw` | `content.approve` |
+| Previous versions | `GET /:slug/:lang/versions[/:version]` | `content.read` |
+| Decide on Claude's proposal | `POST /:slug/proposals/:run/decide` | `content.write` |
+
+- `base` names the text the save started from; if the article changed meanwhile the save is refused (409), never merged.
+- While Claude writes an article (`in_progress`) it cannot be edited. A person's draft waits as `review` with `manual`.
+- A request of kind `edit` gives Claude the article and takes back a proposal (`content_runs.result`). Nothing changes on the
+  blog until a person accepts it in the editor and saves.
+- Publishing needs a description, summary, cover and text. The readiness score is advice and does not block a person.
+- The editor splits Markdown into blocks; only a touched block is written again, and a block it cannot show exactly is
+  edited as text. Unsaved work is kept in the browser until it is saved or dismissed.
+- Preview and reading a previous version need the blog app of the same release.
 
 ## Connection page (owner 6.75)
 

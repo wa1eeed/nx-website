@@ -2,7 +2,7 @@
 /* Commands (owner 6.75): a person asks for one piece of work from /admin. Each request becomes one run in the
  * stream `command`; Claude takes it with claim_content_run like every other run, so checks, approval, the log
  * and the alert are the same. Kinds: article, share (an article on social media), social (one post per chosen
- * channel) and free (anything the MCP agent may do, answered with a report). */
+ * channel), edit (a change to an article, returned as a proposal a person accepts) and free (anything the MCP agent may do, answered with a report). */
 const { query, tx } = require('../../db/pool');
 const { requirePerm, can } = require('../../core/actor');
 const { audit } = require('../../core/audit');
@@ -10,8 +10,8 @@ const { HttpError } = require('../../lib/http');
 const C = require('./connections');
 const S = require('./service');
 
-const KINDS = ['article', 'share', 'social', 'free'];
-const FLOW = { article: 'blog', share: 'blog_social', social: 'social' };
+const KINDS = ['article', 'share', 'social', 'edit', 'free'];
+const FLOW = { article: 'blog', share: 'blog_social', social: 'social', edit: 'edit' };
 const MAX_OPEN = 20; const MINUTES = 180;
 const bad = (m, c = 'bad_request', d) => { const e = new HttpError(400, m, c); if (d) e.details = d; return e; };
 const person = (a) => { if (a.type !== 'user') throw new HttpError(403, 'requests are sent by a signed-in person in /admin', 'forbidden'); };
@@ -42,6 +42,11 @@ async function create(actor, b = {}) {
     const on = (await C.enabledChannels()).map(c => c.service); const ch = [...new Set(Array.isArray(b.channels) ? b.channels.map(String) : [])];
     if (!ch.length || ch.some(c => !on.includes(c))) throw bad(`choose from the enabled channels: ${on.join(', ')}`);
     req.channels = ch; req.media = ['image', 'video'].includes(b.media) ? b.media : 'auto';
+  }
+  if (kind === 'edit') {
+    const a = (await query(`SELECT slug, title FROM content_items WHERE kind='article' AND slug=$1 AND status <> 'in_progress'`, [String(b.slug || '')])).rows[0]; if (!a) throw bad('choose an article');
+    req.slug = a.slug; req.title = a.title; req.langs = ['ar', 'en'].filter(l => !Array.isArray(b.langs) || !b.langs.length || b.langs.includes(l)); if (!req.langs.length) throw bad('langs: ar or en');
+    if ((await query(`SELECT 1 FROM content_runs WHERE stream='command' AND request->>'kind'='edit' AND request->>'slug'=$1 AND status = ANY($2)`, [a.slug, S.OPEN_RUN])).rows[0]) throw new HttpError(409, 'an edit of this article is already waiting', 'already_running');
   }
   if (kind === 'share') {
     const a = (await query(`SELECT slug, title FROM content_items WHERE kind='article' AND status='published' AND slug=$1`, [String(b.slug || '')])).rows[0];

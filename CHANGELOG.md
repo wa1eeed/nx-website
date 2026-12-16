@@ -12,6 +12,12 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Article editor (owner 6.77).** `#/content/article/{slug}`: write or edit any blog article in Arabic and English without
+  AI: text, headings, pictures, tables, quotes, video, cover, Google appearance, takeaways, FAQ. Live readiness score,
+  preview of unsaved text in the site's own design, publish now or at a time, previous versions with a comparison, withdraw,
+  recovery of unsaved work. Untouched blocks are saved letter for letter. "Ask Claude" returns a proposal to compare and
+  accept; it never changes the article itself (`edit` requests, MCP `submit_article_edit`). Migration `029_article_edits.sql`.
+- **Blog MCP:** `preview_post` (unsaved preview) and `get_version` (read a previous version). The blog needs a deploy for both.
 - **Content calendar (owner 6.77).** `#/content/calendar`: blog and social in one week or month, with filters; drag an item
   to another day and it keeps its hour (the blog or Buffer follows), open it to edit, see the posting times nobody has
   taken and ask for a post in one tap, and topics that have no day yet.

@@ -102,6 +102,22 @@ function llmsTxt(lang, posts) {
     ''].join('\n');
 }
 
+// A private page of text that is not saved yet (the article editor in nx.sa/admin). It lives at a random address in
+// the built site and is gone with the next build.
+export function previewUnsaved(slug, lang, data, body) {
+  const css = fs.readFileSync(path.join(APP_DIR, 'assets', 'blog.css'));
+  const js = fs.readFileSync(path.join(APP_DIR, 'assets', 'blog.js'));
+  const assetsV = crypto.createHash('md5').update(css).update(js).digest('hex').slice(0, 8);
+  const all = listPosts(); const rendered = renderMarkdown(body, { lang });
+  const post = { slug, lang, data, body, rendered, minutes: rendered.minutes };
+  const related = all.filter((p) => p.lang === lang && p.slug !== slug && isLive(p)).sort(byDateDesc).slice(0, 3)
+    .map((p) => ({ ...p, minutes: renderMarkdown(p.body, { lang }).minutes }));
+  const html = postPage({ lang, shell: loadShell(lang), post, rendered, translation: all.find((p) => p.slug === slug && p.lang !== lang), related, assetsV, preview: true });
+  const rel = `/${lang}/blog/_preview/${crypto.randomBytes(12).toString('hex')}/${slug}/`;
+  write(config.distDir, `${rel.slice(1)}index.html`, html);
+  return rel;
+}
+
 export const lastBuild = { at: null, live: 0, drafts: 0, scheduled: 0, nextScheduled: null, error: null };
 
 export function build() {

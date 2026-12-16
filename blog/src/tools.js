@@ -8,7 +8,7 @@ import {
 } from './content.js';
 import * as storage from './storage.js';
 import { serialize, parse } from './content.js';
-import { build, lastBuild, previewPath } from './build.js';
+import { build, lastBuild, previewPath, previewUnsaved } from './build.js';
 import { postUrl } from './templates.js';
 import { ensureOg } from './og.js';
 import { queueAudio, status as ttsStatus } from './tts.js';
@@ -368,6 +368,27 @@ export const tools = [
     run: async ({ refresh }) => {
       if (refresh) { await storage.init(); build(); }
       return { setup: ready(), storage: storage.status, lastBuild, audio: ttsStatus };
+    },
+  },
+  {
+    name: 'preview_post',
+    description: 'Shows how an article would look with the given text WITHOUT saving anything: returns a private link that works until the next change on the blog. Fields left out come from the saved article.',
+    inputSchema: { type: 'object', properties: { slug: SLUG, lang: LANG, ...POST_FIELDS }, required: ['slug', 'lang'] },
+    run: async (a) => {
+      checkSlug(a.slug); checkLang(a.lang); if (a.category) checkCategory(a.category);
+      const p = readPost(a.slug, a.lang); const data = { category: CAT_KEYS[0], ...(p ? p.data : {}) };
+      for (const k of Object.keys(POST_FIELDS)) if (k !== 'body' && a[k] !== undefined) data[k] = a[k];
+      return { ok: true, previewUrl: `${config.siteUrl}${previewUnsaved(a.slug, a.lang, data, a.body !== undefined ? a.body : (p ? p.body : ''))}` };
+    },
+  },
+  {
+    name: 'get_version',
+    description: 'Returns the fields and text of one previous version from list_versions, without restoring it.',
+    inputSchema: { type: 'object', properties: { slug: SLUG, lang: LANG, version: { type: 'string', description: 'Version id from list_versions.' } }, required: ['slug', 'lang', 'version'] },
+    run: async ({ slug, lang, version }) => {
+      checkSlug(slug); checkLang(lang);
+      const { data, body } = parse(await storage.readVersion(slug, lang, version));
+      return { slug, lang, version, fields: data, body };
     },
   },
   {
