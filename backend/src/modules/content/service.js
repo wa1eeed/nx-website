@@ -621,7 +621,7 @@ async function overview(actor, key) {
   }
   const c = await C.raw();
   const result = { streams: out, guides_waiting: (await query('SELECT key FROM content_guides WHERE draft_body IS NOT NULL')).rows.map(r => r.key), channels: (c.buffer.channels || []).filter(x => x.enabled).map(({ id, name, service, disconnected }) => ({ id, name, service, disconnected })),
-    queue_limit: c.buffer.queue_limit || 10, claude: { linked: C.linked(c), next_pass: C.linked(c) ? null : nextPass(c.claude.poll_times || C.POLL_TIMES, new Date()) }, synced_at: require('./engine').state.syncedAt, sync_error: require('./engine').state.syncError };
+    queue_limit: c.buffer.queue_limit || 10, claude: { linked: C.linked(c), pass_times: c.claude.poll_times || C.POLL_TIMES, next_pass: C.linked(c) ? null : nextPass(c.claude.poll_times || C.POLL_TIMES, new Date()) }, synced_at: require('./engine').state.syncedAt, sync_error: require('./engine').state.syncError };
   if (!key || key === 'blog_social') { const a = await nextToShare(); result.next_share = a; }
   return result;
 }

@@ -891,3 +891,5 @@ dialog.wide{max-width:900px}
 @media (max-width:1150px){.cmd-kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.cmd-kinds{gap:.5rem}.cmd-kind{grid-template-columns:1fr;padding:.7rem}.cmd-kind .icon{grid-row:auto}.ai-step-b{padding-inline-start:0}}
 .cmd-go .mono{direction:rtl;text-align:right;font-family:inherit;word-break:normal}
+.ct-help{display:flex;gap:.8rem;background:var(--tblr-primary-lt);border:1px solid #CFDDEC;border-radius:12px;padding:.95rem 1.1rem;margin:0 0 1rem;font-size:.9rem;line-height:1.8}
+.ct-help ul{margin:.3rem 0 0;padding-inline-start:1.1rem}.ct-help li{margin:.2rem 0}.ct-help-i{flex:none;color:var(--nx-brand)}

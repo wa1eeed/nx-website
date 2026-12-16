@@ -20,6 +20,8 @@ are named here.
   pass), the blog and Buffer keys, Claude API, and how to connect another assistant. The Claude model list comes from
   Anthropic, so a new model appears by itself; the page shows the tokens used this month by jobs of the panel.
   New permission `commands.send` (free requests), event `command.done`. Migration `028_commands.sql`.
+- **Notes beside the content settings (owner 6.76):** how preparation, publishing and Claude's passes relate, with an
+  example from the saved times; how instructions apply; and which times must be changed in Claude too.
 - **Content engine: the blog and social media in the panel (owner 6.74).** Two pages under المحتوى:
   **المدونة** (plan, approval, published articles; a tab that shares articles on social media; instructions,
   run log, settings) and **السوشال ميديا** (the calendar of everything scheduled in Buffer with its send time;
