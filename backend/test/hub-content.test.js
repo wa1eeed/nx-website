@@ -1,0 +1,194 @@
+'use strict';
+/* Content engine (owner 6.74): real database and HTTP; Claude, the blog and Buffer are a local stand-in. */
+const H = require('./helpers');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const zlib = require('node:zlib');
+
+const R2 = 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev';
+let pool, server, base, out, aiToken, admin, S, E, C;
+const W = { fires: [], fireStatus: 200, blog: new Map(), buffer: new Map(), uploads: 0, lose: false, calls: [] };
+let n = 0; const oid = () => (++n).toString(16).padStart(24, '0');
+
+function png(w, h) { const b = Buffer.alloc(33); b.writeUInt32BE(0x89504E47, 0); b.writeUInt32BE(0x0D0A1A0A, 4); b.writeUInt32BE(13, 8); b.write('IHDR', 12, 'latin1'); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); return b; }
+function mp4(w, h) { const t = Buffer.alloc(92); t.writeUInt32BE(92, 0); t.write('tkhd', 4, 'latin1'); t.writeUInt32BE(w * 65536, 84); t.writeUInt32BE(h * 65536, 88); const f = Buffer.alloc(16); f.writeUInt32BE(16, 0); f.write('ftyp', 4, 'latin1'); return Buffer.concat([f, t]); }
+const article = (lang, extra = {}) => { const L = `/${lang}/`; const word = lang === 'ar' ? 'كلمة ' : 'word ';
+  return { slug: 'bnpl-saudi', lang, title: lang === 'ar' ? 'اشتر الآن وادفع لاحقاً' : 'Buy now pay later', status: 'draft', live: false, date: null, category: 'fintech', url: `https://nx.sa${L}blog/bnpl-saudi/`, previewUrl: `https://nx.sa${L}blog/_preview/x/bnpl-saudi/`,
+    fields: { title: 'T', description: 'D', summary: 'S', category: 'fintech', cover: `${R2}/c.png`, coverAlt: 'a', takeaways: ['1', '2', '3'], faq: [{ q: 'q', a: 'a' }, { q: 'q', a: 'a' }, { q: 'q', a: 'a' }] },
+    body: `${word.repeat(720)}\n![a](${R2}/1.png "c") ![b](${R2}/2.png "c")\n[s](https://sama.gov.sa/a) [z](https://zatca.gov.sa/b) [x](${L}services/connect/) [y](${L}sectors/fintech/)`, ...extra }; };
+
+function outside(req, res) {
+  let b = []; req.on('data', c => b.push(c)); req.on('end', () => {
+    b = Buffer.concat(b).toString(); const J = (s, o) => { res.writeHead(s, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+    if (req.url.startsWith('/claude/')) { W.fires.push({ text: JSON.parse(b).text, auth: req.headers.authorization }); return W.fireStatus === 200 ? J(200, { claude_code_session_url: 'https://claude.ai/code/session_1' }) : J(W.fireStatus, { error: { message: 'no' } }); }
+    if (req.url.startsWith('/media/')) { const m = /(\d+)x(\d+)\.(png|mp4)/.exec(req.url); if (!m) { res.writeHead(404); return res.end(); } res.writeHead(206); return res.end((m[3] === 'png' ? png : mp4)(+m[1], +m[2])); }
+    if (req.url === '/buffer-upload') { W.uploads++; return J(200, { id: `asset${W.uploads}`, status: 'ready' }); }
+    if (req.url.startsWith('/blog/')) {
+      if (req.url !== '/blog/blog-secret-key-1') return J(403, {});
+      const { name, arguments: a } = JSON.parse(b).params; W.calls.push(name); const ok = (o) => J(200, { result: { content: [{ type: 'text', text: JSON.stringify(o) }] } });
+      const k = `${a.slug}/${a.lang}`; const p = W.blog.get(k);
+      if (name === 'list_posts') return ok({ posts: [...W.blog.values()] });
+      if (!p) return J(200, { result: { isError: true, content: [{ type: 'text', text: 'Error: No article' }] } });
+      if (name === 'get_post') return ok(p);
+      if (name === 'publish_post') { p.status = 'published'; p.date = a.publishAt || new Date().toISOString(); p.live = new Date(p.date) <= new Date(); return ok({ ok: true }); }
+      if (name === 'unpublish_post') { p.status = 'draft'; p.live = false; return ok({ ok: true }); }
+    }
+    if (req.url === '/buffer') {
+      if (req.headers.authorization !== 'Bearer buffer-key-123456789') return J(401, {});
+      const { query: q, variables: v } = JSON.parse(b); const D = (data) => J(200, { data });
+      if (q.includes('account{')) return D({ account: { organizations: [{ id: 'org1', name: 'NX' }] } });
+      if (q.includes('channels(')) return D({ channels: [['tw', 'twitter'], ['ig', 'instagram'], ['tt', 'tiktok'], ['gb', 'googlebusiness']].map(([id, service]) => ({ id, name: id, displayName: null, service, isDisconnected: false })) });
+      if (q.includes('posts(')) { const want = v.input.filter.status; return D({ posts: { edges: [...W.buffer.values()].filter(p => want.includes(p.status)).map(node => ({ node })), pageInfo: { hasNextPage: false } } }); }
+      if (q.includes('createPost(')) { const p = { id: oid(), text: v.input.text, channelId: v.input.channelId, status: v.input.mode === 'shareNow' ? 'sent' : 'scheduled', dueAt: v.input.dueAt || new Date().toISOString(), input: v.input }; W.buffer.set(p.id, p); if (W.lose) return req.socket.destroy(); return D({ createPost: { post: p } }); }
+      if (q.includes('editPost(')) { const p = W.buffer.get(v.input.id); Object.assign(p, { text: v.input.text, dueAt: v.input.dueAt || p.dueAt }); return D({ editPost: { post: p } }); }
+      if (q.includes('deletePost(')) { W.buffer.delete(v.input.id); return D({ deletePost: { id: v.input.id } }); }
+    }
+    J(404, {});
+  });
+}
+async function call(name, args = {}) {
+  const r = await fetch(`${base}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${aiToken}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) });
+  const res = (await r.json()).result; return { isError: !!res.isError, data: res.structuredContent || JSON.parse(res.content[0].text) };
+}
+async function ui(method, path, body) {
+  const r = await fetch(`${base}/api/hub/content${path}`, { method, headers: { 'content-type': 'application/json', cookie: admin }, body: body ? JSON.stringify(body) : undefined });
+  return { status: r.status, json: await r.json() };
+}
+const ok = (r) => { assert.equal(r.status, 200, JSON.stringify(r.json)); return r.json; };
+const good = (r) => { assert.equal(r.isError, false, JSON.stringify(r.data)); return r.data; };
+const q1 = async (sql, a) => (await pool.query(sql, a)).rows[0];
+async function readAll(run) { for (const g of run.guides) for (let i = 1; i <= g.parts; i++) good(await call('get_content_instructions', { key: g.key, part: i, run_id: run.run_id, claim: run.claim })); }
+
+test.before(async () => {
+  await H.createDb();
+  out = http.createServer(outside).listen(0); await new Promise(r => out.once('listening', r));
+  process.env.CONTENT_TEST_ORIGIN = `http://127.0.0.1:${out.address().port}`;
+  const { migrate } = require('../src/db/migrate'); ({ pool } = require('../src/db/pool')); await migrate(pool, { log: () => {} });
+  const users = require('../src/core/users'); S = require('../src/modules/content/service'); E = require('../src/modules/content/engine'); C = require('../src/modules/content/connections');
+  server = require('../src/app').listen(0); base = `http://127.0.0.1:${server.address().port}`;
+  const ai = await users.createUser({ email: 'ai@nx.test', full_name: 'AI', roles: ['ai_agent'], is_system: true }); aiToken = (await users.createToken({ userId: ai.id, name: 'claude' })).token;
+  await users.createUser({ email: 'owner@nx.test', full_name: 'Owner', password: 'Maple-grove-6612', roles: ['super_admin'] });
+  const r = await fetch(`${base}/api/hub/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'owner@nx.test', password: 'Maple-grove-6612' }) }); admin = r.headers.get('set-cookie').split(';')[0];
+});
+test.after(async () => { server.close(); out.close(); out.closeAllConnections(); require('../src/core/events').stopWorker(); await pool.end(); await H.dropDb(); });
+
+test('everything starts off; a section cannot be switched on before its setup is complete', async () => {
+  const o = ok(await ui('GET', '/overview')); assert.equal(o.streams.length, 3); assert.ok(o.streams.every(s => !s.enabled && s.next_run_at === null && s.setup.length));
+  const r = await ui('PUT', '/streams/blog', { enabled: true }); assert.equal(r.status, 400); assert.equal(r.json.code, 'setup_incomplete');
+  await E.schedule(S.at('2026-12-17', '05:38')); assert.equal((await q1('SELECT count(*)::int n FROM content_runs')).n, 0);
+});
+
+test('connections: secrets are sealed and never returned, hosts are fixed, Google Business is never offered', async () => {
+  assert.equal((await ui('PUT', '/connections', { claude: { url: 'https://evil.example/v1/claude_code/routines/trig_0123456789ab/fire' } })).status, 400);
+  assert.equal((await ui('PUT', '/connections', { buffer: { api_key: 'wrong-key-000000000000' } })).status, 400);
+  const c = ok(await ui('PUT', '/connections', { claude: { url: 'https://api.anthropic.com/v1/claude_code/routines/trig_0123456789ab/fire', token: 'sk-ant-oat01-abcdefghijklmnop' },
+    blog: { token: 'https://blog.nx.sa/mcp/blog-secret-key-1' }, buffer: { api_key: 'buffer-key-123456789' } }));
+  assert.deepEqual(c.buffer.channels.map(x => [x.service, x.enabled]), [['twitter', true], ['instagram', true], ['tiktok', true]]);
+  const raw = JSON.stringify([c, (await q1(`SELECT value FROM settings WHERE key='content_connections'`)).value, (await pool.query('SELECT * FROM audit_logs')).rows]);
+  for (const s of ['sk-ant-oat01', 'blog-secret-key', 'buffer-key']) assert.ok(!raw.includes(s), s);
+  assert.equal(ok(await ui('POST', '/connections/buffer/test')).ok, true);
+  const t = await call('get_content_overview'); assert.ok(!JSON.stringify(t.data).includes('token'));
+});
+
+test('instructions: a proposal from chat is kept word for word and goes live only when a person approves it', async () => {
+  const text = 'قواعد الكتابة\r\n  سطر بمسافات   \n' + 'س'.repeat(30000) + '\n—نص أصلي—';
+  const p = good(await call('propose_content_instructions', { key: 'blog-guide', body: text, note: 'النقل الحرفي' }));
+  let g = ok(await ui('GET', '/guides')).items.find(x => x.key === 'blog-guide'); assert.equal(g.version, 0); assert.equal(g.draft.body, text.replace('\r\n', '\n')); assert.equal(g.draft.sha256, p.sha256);
+  assert.equal((await ui('POST', '/guides/blog-guide/decide', { accept: true, expected_sha256: 'x' })).status, 409);
+  g = ok(await ui('POST', '/guides/blog-guide/decide', { accept: true, expected_sha256: p.sha256 })).items.find(x => x.key === 'blog-guide'); assert.equal(g.version, 1); assert.equal(g.sha256, p.sha256); assert.equal(g.draft, null);
+  for (const k of ['blog-run', 'blog-social-run', 'social-playbook', 'social-run']) ok(await ui('PUT', `/guides/${k}`, { body: `تعليمات ${k}` }));
+  ok(await ui('PUT', '/guides/blog-run', { body: 'نسخة ثانية' })); ok(await ui('POST', '/guides/blog-run/restore', { version: 1 }));
+  const v = ok(await ui('GET', '/guides/blog-run/versions')).items; assert.deepEqual(v.map(x => x.version), [3, 2, 1]); assert.equal(v[0].body, v[2].body);
+  const one = good(await call('get_content_instructions', { key: 'blog-guide' })); const two = good(await call('get_content_instructions', { key: 'blog-guide', part: 2 })); assert.equal(one.parts, 2); assert.equal(one.text + two.text, text.replace('\r\n', '\n'));
+  const pub = (t) => fetch(`${base}/api/hub/content/blog-guide`, { headers: t ? { authorization: `Bearer ${t}` } : {} });
+  assert.equal((await pub()).status, 403); assert.equal((await pub('nope')).status, 403); assert.equal((await (await pub('blog-secret-key-1')).json()).guide, text.replace('\r\n', '\n'));
+});
+
+test('timing: changed from the panel or from chat, starts once per slot, at Riyadh time', async () => {
+  ok(await ui('PUT', '/streams/blog', { enabled: true }));
+  const c = good(await call('update_content_schedule', { stream: 'blog', settings: { run_times: ['09:00'], publish_time: '10:30' } })); assert.deepEqual(c.streams[0].settings.run_times, ['09:00']);
+  assert.ok((await call('update_content_schedule', { stream: 'blog', settings: { review: 'auto' } })).isError, 'the AI cannot switch off its own review'); assert.ok((await call('update_content_schedule', { stream: 'blog', settings: { run_times: ['25:00'] } })).isError);
+  assert.equal(S.nextRun(await S.stream('blog'), S.at('2030-01-03', '08:00')).toISOString(), '2030-01-03T06:00:00.000Z');
+  await E.schedule(S.at('2030-01-03', '08:59')); assert.equal((await q1('SELECT count(*)::int n FROM content_runs')).n, 0);
+  await E.schedule(S.at('2030-01-03', '09:01')); await E.schedule(S.at('2030-01-03', '09:02')); const r = await q1('SELECT * FROM content_runs'); assert.equal(r.slot_key, '2030-01-03T09:00'); assert.equal((await q1('SELECT count(*)::int n FROM content_runs')).n, 1);
+  ok(await ui('POST', `/runs/${r.id}/stop`)); await E.schedule(S.at('2030-01-03', '09:03')); assert.equal((await q1('SELECT count(*)::int n FROM content_runs')).n, 1, 'a stopped slot does not start again');
+  await E.schedule(S.at('2030-01-04', '11:00')); assert.equal((await q1('SELECT count(*)::int n FROM content_runs')).n, 1, 'too late to catch up');
+});
+
+test('an article goes from the plan to the blog: one claim, instructions read, checks, scheduled', async () => {
+  good(await call('add_article_topics', { items: [{ title: 'موضوع لاحق', planned_for: '2026-12-20' }, { title: 'اشتر الآن وادفع لاحقاً', planned_for: '2026-12-15', keyword: 'ادفع لاحقاً' }] }));
+  const run = ok(await ui('POST', '/streams/blog/run')); assert.equal(run.status, 'fired'); assert.equal(W.fires.at(-1).text, `NX content run ${run.id} (blog)`); assert.equal(W.fires.at(-1).auth, 'Bearer sk-ant-oat01-abcdefghijklmnop');
+  assert.equal((await ui('POST', '/streams/blog/run')).status, 409);
+  const [a, b] = await Promise.all([call('claim_content_run', { run_id: run.id }), call('claim_content_run', { run_id: run.id })]); const win = [a, b].filter(x => x.data.claimed); assert.equal(win.length, 1, 'two sessions, one worker');
+  const w = win[0].data; assert.equal(w.work.topic.title, 'اشتر الآن وادفع لاحقاً', 'earliest date first'); const me = { run_id: w.run_id, claim: w.claim };
+  W.blog.set('bnpl-saudi/ar', article('ar')); W.blog.set('bnpl-saudi/en', article('en', { body: 'short — text' }));
+  assert.equal((await call('submit_blog_article', { ...me, slug: 'bnpl-saudi' })).data.code, 'guide_not_read');
+  await readAll(w); assert.equal((await call('submit_blog_article', { run_id: w.run_id, claim: 'x', slug: 'bnpl-saudi' })).data.code, 'not_yours');
+  const bad = await call('submit_blog_article', { ...me, slug: 'bnpl-saudi' }); assert.equal(bad.data.code, 'checks_failed'); assert.ok(bad.data.details.every(d => d.startsWith('English'))); assert.ok(bad.data.details.some(d => /dash/.test(d))); assert.equal(W.blog.get('bnpl-saudi/ar').status, 'draft');
+  assert.equal((await call('complete_content_run', { ...me, status: 'done', report: 'x' })).data.code, 'nothing_submitted');
+  const at = new Date(Date.now() + 3 * 3600e3).toISOString(); await pool.query('UPDATE content_items SET publish_at=$1 WHERE id=$2', [at, w.work.item_id]);
+  W.blog.set('bnpl-saudi/en', article('en')); const r = good(await call('submit_blog_article', { ...me, slug: 'bnpl-saudi' })); assert.equal(r.status, 'scheduled'); assert.equal(W.blog.get('bnpl-saudi/en').date, at);
+  good(await call('complete_content_run', { ...me, status: 'done', report: 'تم' })); assert.equal((await q1('SELECT status FROM content_runs WHERE id=$1', [run.id])).status, 'done');
+  const later = new Date(Date.now() + 5 * 3600e3).toISOString(); ok(await ui('PATCH', `/items/${w.work.item_id}`, { publish_at: later })); assert.equal(W.blog.get('bnpl-saudi/ar').date, later, 'a new time in the panel moves the article in the blog');
+});
+
+test('review: an article waits for the owner; the AI cannot approve it unless allowed, and never its own open run', async () => {
+  ok(await ui('PUT', '/streams/blog', { settings: { review_categories: ['fintech'] } }));
+  const run = ok(await ui('POST', '/streams/blog/run')); const w = good(await call('claim_content_run', {})); await readAll(w); const me = { run_id: w.run_id, claim: w.claim };
+  W.blog.set('second/ar', article('ar', { slug: 'second' })); W.blog.set('second/en', article('en', { slug: 'second' }));
+  const r = good(await call('submit_blog_article', { ...me, slug: 'second' })); assert.equal(r.status, 'review'); assert.equal(W.blog.get('second/ar').status, 'draft'); const id = w.work.item_id;
+  assert.ok((await call('approve_content_item', { item: id })).isError); ok(await ui('PUT', '/streams/blog', { settings: { chat_approval: true } }));
+  assert.match((await call('approve_content_item', { item: id })).data.error, /own content/); good(await call('complete_content_run', { ...me, status: 'done', report: 'تم' }));
+  ok(await ui('POST', `/items/${id}/return`, { note: 'غيّر المقدمة' })); ok(await ui('POST', '/streams/blog/run')); const w2 = good(await call('claim_content_run', {})); assert.equal(w2.work.item_id, id); assert.equal(w2.work.reviewer_note, 'غيّر المقدمة'); assert.equal(w2.work.slug, 'second');
+  await readAll(w2); good(await call('submit_blog_article', { run_id: w2.run_id, claim: w2.claim, slug: 'second' })); good(await call('complete_content_run', { run_id: w2.run_id, claim: w2.claim, status: 'done', report: 'تم' }));
+  await pool.query(`UPDATE content_items SET publish_at=now() - interval '1 hour' WHERE id=$1`, [id]); assert.equal(good(await call('approve_content_item', { item: id })).status, 'published'); assert.equal(W.blog.get('second/en').live, true);
+  assert.ok(run.id);
+});
+
+test('social: free slots, real file sizes, Buffer queue limit, edits and cancels reach Buffer', async () => {
+  ok(await ui('PUT', '/streams/social', { enabled: true })); ok(await ui('PUT', '/connections', { buffer: { queue_limit: 1 } }));
+  ok(await ui('POST', '/streams/social/run')); const w = good(await call('claim_content_run', { stream: 'social' })); await readAll(w); const me = { run_id: w.run_id, claim: w.claim };
+  const tw = w.work.free_slots.filter(s => s.channel === 'twitter'); const ig = w.work.free_slots.filter(s => s.channel === 'instagram'); assert.ok(tw.length >= 8);
+  const img = (s) => ({ url: `${R2}/blog/2026/${s}.png`, alt: 'وصف' });
+  const bad = await call('submit_social_posts', { ...me, posts: [{ channel: 'instagram', publish_at: ig[0].publish_at, text: 'نص', media: [img('1200x630')] }, { channel: 'twitter', publish_at: '2031-01-01T10:00:00+03:00', text: 'س'.repeat(300) },
+    { channel: 'googlebusiness', text: 'x' }, { channel: 'twitter', publish_at: tw[0].publish_at, text: 'ok', media: [{ url: 'http://169.254.169.254/latest/1080x1350.png', alt: 'x' }] }] });
+  assert.equal(bad.data.code, 'checks_failed'); const d = bad.data.details.join('\n'); for (const re of [/must be 1080x1350, this one is 1200x630/, /X limit is 280/, /one of the free slots/, /channel must be one of/, /NX media storage first/]) assert.match(d, re); assert.equal((await q1(`SELECT count(*)::int n FROM content_items WHERE kind='post'`)).n, 0);
+  const r = good(await call('submit_social_posts', { ...me, posts: [{ channel: 'twitter', publish_at: tw[0].publish_at, text: 'الأول', media: [img('1080x1350')] }, { channel: 'twitter', publish_at: tw[1].publish_at, text: 'الثاني' },
+    { channel: 'instagram', publish_at: ig[0].publish_at, text: 'ريل', concept: 'خريطة', media: [{ url: `${R2}/blog/2026/1080x1920.mp4`, thumbnail_ms: 1000 }] }] })); assert.equal(r.saved.length, 3);
+  assert.equal((await call('submit_social_posts', { ...me, posts: [{ channel: 'twitter', publish_at: tw[0].publish_at, text: 'نفس الوقت' }] })).data.code, 'checks_failed'); good(await call('complete_content_run', { ...me, status: 'done', report: 'تم' }));
+  await E.deliver(); await E.deliver(); const st = (await pool.query(`SELECT text, status, buffer_id, id FROM content_items WHERE kind='post' ORDER BY id`)).rows; assert.deepEqual(st.map(x => x.status), ['scheduled', 'approved', 'scheduled'], 'the second X post waits for room');
+  const reel = W.buffer.get(st[2].buffer_id); assert.equal(reel.input.metadata.instagram.type, 'reel'); assert.equal(reel.input.assets[0].video.metadata.thumbnailOffset, 1000);
+  ok(await ui('PATCH', `/items/${st[0].id}`, { text: 'نص معدل' })); assert.equal(W.buffer.get(st[0].buffer_id).text, 'نص معدل'); ok(await ui('POST', `/items/${st[0].id}/cancel`)); assert.ok(!W.buffer.has(st[0].buffer_id));
+  await E.deliver(); assert.equal((await q1('SELECT status FROM content_items WHERE id=$1', [st[1].id])).status, 'scheduled', 'room again');
+  ok(await ui('PUT', '/connections', { buffer: { queue_limit: 10 } }));
+});
+
+test('a lost answer from Buffer never posts twice', async () => {
+  const id = (await q1(`INSERT INTO content_items(stream, kind, status, title, publish_at, channel, text, created_by) VALUES ('social','post','approved','x',now() + interval '2 days','twitter','منشور الرد الضائع','t') RETURNING id`)).id;
+  W.lose = true; await E.deliver(); W.lose = false; assert.equal((await q1('SELECT status FROM content_items WHERE id=$1', [id])).status, 'sending'); await E.deliver();
+  assert.equal([...W.buffer.values()].filter(p => p.text === 'منشور الرد الضائع').length, 1); await E.sync(true); const r = await q1('SELECT * FROM content_items WHERE id=$1', [id]); assert.equal(r.status, 'scheduled'); assert.ok(r.buffer_id);
+  const ghost = (await q1(`INSERT INTO content_items(stream, kind, status, title, publish_at, channel, text, sending_at, created_by) VALUES ('social','post','sending','x',now() + interval '2 days','twitter','لم يصل',now() - interval '5 minutes','t') RETURNING id`)).id;
+  await E.sync(true); assert.equal((await q1('SELECT status FROM content_items WHERE id=$1', [ghost])).status, 'failed', 'reported, not sent again');
+});
+
+test('sync: posts added or removed in Buffer by hand show in the calendar; sent posts get their link', async () => {
+  const p = { id: oid(), text: 'من جوال وليد', channelId: 'ig', status: 'scheduled', dueAt: new Date(Date.now() + 864e5).toISOString() }; W.buffer.set(p.id, p); await E.sync(true);
+  let r = await q1('SELECT * FROM content_items WHERE buffer_id=$1', [p.id]); assert.equal(r.origin, 'import'); assert.equal(r.channel, 'instagram'); assert.ok(!(await S.freeSlots()).some(f => f.channel === 'instagram' && Math.abs(new Date(f.publish_at) - new Date(p.dueAt)) < 30 * 60e3));
+  Object.assign(p, { status: 'sent', sentAt: new Date().toISOString(), externalLink: 'https://instagram.com/p/1' }); await E.sync(true); r = await q1('SELECT * FROM content_items WHERE buffer_id=$1', [p.id]); assert.equal(r.status, 'published'); assert.equal(r.external_url, 'https://instagram.com/p/1');
+});
+
+test('sharing articles: oldest first, excluded ones never, one post per channel with the link, times keep their distance', async () => {
+  for (const [s, d] of [['old-one', 5], ['excluded-one', 9]]) for (const lang of ['ar', 'en']) W.blog.set(`${s}/${lang}`, article(lang, { slug: s, title: s, status: 'published', live: true, date: new Date(Date.now() - d * 864e5).toISOString() }));
+  ok(await ui('PUT', '/streams/blog_social', { enabled: true, settings: { excluded_slugs: ['excluded-one'] } })); ok(await ui('POST', '/streams/blog_social/run')); const w = good(await call('claim_content_run', {})); assert.equal(w.work.article.slug, 'old-one'); await readAll(w);
+  const url = w.work.article.url; const im = (s) => [{ url: `${R2}/blog/${s}.png`, alt: 'وصف' }]; const me = { run_id: w.run_id, claim: w.claim };
+  const bad = await call('submit_social_posts', { ...me, posts: [{ channel: 'twitter', text: 'بلا رابط' }] }); assert.match(bad.data.details.join(), /must include https:\/\/nx\.sa\/ar\/blog\/old-one\//); assert.match(bad.data.details.join(), /a post for tiktok is missing/);
+  good(await call('submit_social_posts', { ...me, posts: [{ channel: 'twitter', text: `اقرأ ${url}` }, { channel: 'instagram', text: `اقرأ ${url}`, media: im('1080x1350') }, { channel: 'tiktok', text: `اقرأ ${url}`, media: im('1080x1920') }] })); good(await call('complete_content_run', { ...me, status: 'done', report: 'تم' }));
+  assert.equal((await S.nextToShare()).slug, 'second'); const x = (await pool.query(`SELECT channel, publish_at FROM content_items WHERE kind='post' AND status IN ('approved','scheduled','published') ORDER BY channel, publish_at`)).rows; for (let i = 1; i < x.length; i++) if (x[i].channel === x[i - 1].channel) assert.ok(x[i].publish_at - x[i - 1].publish_at >= 30 * 60e3, 'at least 30 minutes apart');
+});
+
+test('watchdog: a refused start and a run that never finishes are reported once, to the owner', async () => {
+  W.fireStatus = 400; const r = ok(await ui('POST', '/streams/social/run')); assert.equal(r.status, 'queued'); assert.match(r.fire_error, /400/); W.fireStatus = 200;
+  await pool.query(`UPDATE content_runs SET alert_at=now() WHERE id=$1`, [r.id]); await E.watch(); await E.watch(); assert.equal((await q1('SELECT status FROM content_runs WHERE id=$1', [r.id])).status, 'missed'); assert.equal((await call('claim_content_run', { run_id: r.id })).data.claimed, false);
+  for (let i = 0; i < 6; i++) await require('../src/core/events').runOnce(pool); const n2 = (await pool.query(`SELECT title FROM notifications WHERE type='content.problem' AND title LIKE 'محتوى السوشال%'`)).rows.map(x => x.title); assert.equal(n2.length, 2, n2.join()); assert.ok(n2.some(t => /لم يكتمل في وقته/.test(t)) && n2.some(t => /تعذر تشغيل Claude/.test(t)));
+});

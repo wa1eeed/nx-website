@@ -1,0 +1,179 @@
+'use strict';
+/* Outside services of the content engine (owner 6.74): Claude scheduled task (starts the work), the blog
+ * app (publishes articles) and Buffer (publishes social posts). One settings key, `content_connections`;
+ * every secret is sealed and never returned. Hosts are fixed here, so a saved value can never point the
+ * Hub at another server. CONTENT_TEST_ORIGIN (tests only, ignored in production) redirects them. */
+const { query, tx } = require('../../db/pool');
+const { requirePerm } = require('../../core/actor');
+const { audit } = require('../../core/audit');
+const { getSetting, putSetting } = require('../../core/settings');
+const { seal, open, describe } = require('../../core/secrets');
+const { HttpError } = require('../../lib/http');
+
+const bad = (m, c = 'bad_request') => new HttpError(400, m, c);
+const testOrigin = () => (process.env.NODE_ENV === 'test' && process.env.CONTENT_TEST_ORIGIN) || null;
+const at = (prod, name) => (testOrigin() ? `${testOrigin()}/${name}` : prod);
+const FIRE_URL = /^https:\/\/api\.anthropic\.com\/v1\/claude_code\/routines\/(trig_[A-Za-z0-9]{10,60})\/fire$/;
+const CHANNELS = ['twitter', 'instagram', 'tiktok', 'linkedin', 'facebook', 'threads'];
+
+const raw = async (db = { query }) => ({ claude: {}, buffer: {}, blog: {}, ...(await getSetting(db, 'content_connections')) });
+
+async function http(url, opts, { timeout = 20000 } = {}) {
+  let r;
+  try { r = await fetch(url, { redirect: 'error', ...opts, signal: AbortSignal.timeout(timeout) }); } catch (e) {
+    const err = new Error(e.name === 'TimeoutError' ? 'timed out' : 'could not connect'); err.ambiguous = true; throw err; // the other side may have received it
+  }
+  const text = await r.text(); let json = null; try { json = JSON.parse(text); } catch (_) { /* not JSON */ }
+  return { status: r.status, json, text, headers: r.headers };
+}
+
+// ---------------- Claude: start a run ----------------
+async function fireClaude(text) {
+  const c = (await raw()).claude; const token = open(c.token);
+  if (!c.url || !token) { const e = new Error('Claude start link is not set'); e.config = true; throw e; }
+  const m = FIRE_URL.exec(c.url);
+  const r = await http(at(c.url, `claude/${m[1]}/fire`), { method: 'POST', body: JSON.stringify({ text }),
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', 'anthropic-version': '2023-06-01', 'anthropic-beta': 'experimental-cc-routine-2026-04-01' } });
+  if (r.status >= 200 && r.status < 300) return { session_url: (r.json && r.json.claude_code_session_url) || null };
+  const e = new Error(`Claude answered ${r.status}${r.json && r.json.error && r.json.error.message ? `: ${r.json.error.message}` : ''}`);
+  e.retry = r.status === 429 || r.status >= 500; throw e;
+}
+
+// ---------------- Blog: its MCP endpoint ----------------
+async function blog(tool, args = {}) {
+  const token = open((await raw()).blog.token);
+  if (!token) { const e = new Error('the blog key is not set'); e.config = true; throw e; }
+  const r = await http(`${at('https://blog.nx.sa/mcp', 'blog')}/${encodeURIComponent(token)}`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool, arguments: args } }) }, { timeout: 45000 });
+  if (r.status === 403) throw new Error('the blog refused the key');
+  const res = r.json && r.json.result;
+  if (!res) throw new Error(`the blog answered ${r.status}${r.json && r.json.error ? `: ${r.json.error.message}` : ''}`);
+  const body = (res.content && res.content[0] && res.content[0].text) || '';
+  if (res.isError) throw new Error(body.replace(/^Error:\s*/, '').slice(0, 400));
+  try { return JSON.parse(body); } catch (_) { throw new Error('the blog sent an unreadable answer'); }
+}
+const blogReady = async () => !!open((await raw()).blog.token);
+
+// ---------------- Buffer: GraphQL and the upload service ----------------
+async function bufferKey() { const k = open((await raw()).buffer.api_key); if (!k) { const e = new Error('the Buffer key is not set'); e.config = true; throw e; } return k; }
+async function gql(q, variables, key) {
+  const r = await http(at('https://api.buffer.com', 'buffer'), { method: 'POST', headers: { authorization: `Bearer ${key || await bufferKey()}`, 'content-type': 'application/json' }, body: JSON.stringify({ query: q, variables }) });
+  if (r.status === 401 || r.status === 403) throw new Error('Buffer refused the key');
+  if (r.status === 429) { const e = new Error('Buffer request limit reached'); e.retry = true; throw e; }
+  if (r.status >= 500) { const e = new Error(`Buffer answered ${r.status}`); e.ambiguous = true; throw e; }
+  if (!r.json || (r.json.errors && r.json.errors.length)) throw new Error(`Buffer: ${(r.json && r.json.errors[0].message) || `answered ${r.status}`}`.slice(0, 400));
+  return r.json.data;
+}
+async function bufferAccount(key) {
+  const orgs = (await gql('query{account{organizations{id name}}}', {}, key)).account.organizations || [];
+  const out = [];
+  for (const o of orgs) {
+    const ch = (await gql('query($o:OrganizationId!){channels(input:{organizationId:$o}){id name displayName service isDisconnected}}', { o: o.id }, key)).channels || [];
+    out.push({ id: o.id, name: o.name, channels: ch.map(c => ({ id: c.id, name: c.displayName || c.name, service: c.service, disconnected: !!c.isDisconnected })) });
+  }
+  return out;
+}
+const enabledChannels = async () => ((await raw()).buffer.channels || []).filter(c => c.enabled && !c.disconnected);
+
+async function listPosts({ status, since }) {
+  const b = (await raw()).buffer; const out = []; let after = null;
+  const ids = (b.channels || []).filter(c => c.enabled).map(c => c.id);
+  if (!ids.length) return out;
+  for (let i = 0; i < 6; i++) {
+    const d = await gql(`query($first:Int,$after:String,$input:PostsInput!){posts(first:$first,after:$after,input:$input){edges{node{id text status dueAt sentAt channelId externalLink error{message}}}pageInfo{hasNextPage endCursor}}}`,
+      { first: 100, after, input: { organizationId: b.organization_id, filter: { status, channelIds: ids, ...(since ? { dueAt: { start: since.toISOString() } } : {}) } } });
+    out.push(...d.posts.edges.map(e => e.node));
+    if (!d.posts.pageInfo.hasNextPage) break;
+    after = d.posts.pageInfo.endCursor;
+  }
+  return out;
+}
+// Copy a public file to Buffer. → { id, status: ready | processing | failed }
+async function uploadByUrl(url, name) {
+  const b = (await raw()).buffer;
+  const r = await http(at('https://uploads.buffer.com/uploads/url', 'buffer-upload'), { method: 'POST', headers: { authorization: `Bearer ${await bufferKey()}`, 'content-type': 'application/json', prefer: 'wait=30' },
+    body: JSON.stringify({ url, metadata: { name, organizationId: b.organization_id } }) }, { timeout: 45000 });
+  if ((r.status === 200 || r.status === 202) && r.json && r.json.id) return { id: r.json.id, status: r.json.status || 'ready' };
+  const e = new Error(`Buffer could not take the file ${name} (${r.status})`); e.retry = r.status === 429 || r.status >= 500; throw e;
+}
+async function assetStatus(ids) {
+  const b = (await raw()).buffer;
+  const d = await gql('query($i:AssetsInput!){assets(input:$i){edges{node{id status}}}}', { i: { organizationId: b.organization_id, ids } });
+  return new Map(d.assets.edges.map(e => [e.node.id, e.node.status]));
+}
+const RESULT = '__typename ... on PostActionSuccess{post{id status dueAt}} ... on MutationError{message}';
+async function mutate(name, type, input) {
+  const d = (await gql(`mutation($input:${type}!){${name}(input:$input){${RESULT}}}`, { input }))[name];
+  if (!d.post) throw new Error(`Buffer: ${d.message || 'the post was refused'}`);
+  return d.post;
+}
+const createPost = (input) => mutate('createPost', 'CreatePostInput', input);
+const editPost = (input) => mutate('editPost', 'EditPostInput', input);
+async function deletePost(id) {
+  const d = (await gql('mutation($input:DeletePostInput!){deletePost(input:$input){__typename ... on DeletePostSuccess{id} ... on MutationError{message}}}', { input: { id } })).deletePost;
+  if (!d.id) throw new Error(`Buffer: ${d.message || 'the post was not deleted'}`);
+}
+
+// ---------------- settings ----------------
+function present(c) {
+  return { claude: { url: c.claude.url || '', token: describe(c.claude.token) }, blog: { token: describe(c.blog.token), checked_at: c.blog.checked_at || null },
+    buffer: { api_key: describe(c.buffer.api_key), organization_id: c.buffer.organization_id || null, organization: c.buffer.organization || null, organizations: c.buffer.organizations || [],
+      channels: c.buffer.channels || [], queue_limit: c.buffer.queue_limit || 10, checked_at: c.buffer.checked_at || null } };
+}
+async function get(actor) { requirePerm(actor, 'content.manage'); return present(await raw()); }
+
+async function save(actor, b = {}) {
+  requirePerm(actor, 'content.manage');
+  if (actor.type !== 'user') throw new HttpError(403, 'connections are edited by a signed-in person in /admin only', 'forbidden');
+  const cur = await raw(); const next = JSON.parse(JSON.stringify(cur)); const changed = [];
+  if (b.claude) {
+    if (b.claude.url !== undefined) { const u = String(b.claude.url || '').trim(); if (u && !FIRE_URL.test(u)) throw bad('the link must look like https://api.anthropic.com/v1/claude_code/routines/trig_.../fire'); next.claude.url = u || null; changed.push('claude.url'); }
+    if (b.claude.token) { const t = String(b.claude.token).trim(); if (!/^sk-ant-[A-Za-z0-9_-]{16,400}$/.test(t)) throw bad('the Claude token should start with sk-ant-'); next.claude.token = seal(t); changed.push('claude.token'); }
+    if (b.claude.clear) { next.claude = {}; changed.push('claude.clear'); }
+  }
+  if (b.blog) {
+    if (b.blog.clear) { next.blog = {}; changed.push('blog.clear'); } else if (b.blog.token) {
+      const t = String(b.blog.token).trim().replace(/^https:\/\/blog\.nx\.sa\/mcp\//, '').replace(/\/$/, '');
+      if (!/^[A-Za-z0-9_\-.~%]{12,200}$/.test(t)) throw bad('paste the blog connector link or its key');
+      next.blog = { token: seal(decodeURIComponent(t)) }; changed.push('blog.token');
+    }
+  }
+  if (b.buffer) {
+    if (b.buffer.clear) { next.buffer = {}; changed.push('buffer.clear'); } else {
+      let key = null;
+      if (b.buffer.api_key) { key = String(b.buffer.api_key).trim(); if (key.length < 16 || /\s/.test(key)) throw bad('the Buffer key looks incomplete'); next.buffer.api_key = seal(key); changed.push('buffer.api_key'); }
+      if (key || b.buffer.refresh || b.buffer.organization_id) {
+        let orgs; try { orgs = await bufferAccount(key || open(next.buffer.api_key)); } catch (e) { throw bad(e.message); }
+        const want = b.buffer.organization_id || next.buffer.organization_id; const org = orgs.find(o => o.id === want) || orgs[0];
+        if (!org) throw bad('this Buffer account has no organization');
+        const was = new Map((next.buffer.channels || []).map(c => [c.id, c]));
+        // New channels start enabled only for the three NX social accounts; never Google Business.
+        Object.assign(next.buffer, { organization_id: org.id, organization: org.name, organizations: orgs.map(o => ({ id: o.id, name: o.name })), checked_at: new Date().toISOString(),
+          channels: org.channels.filter(c => CHANNELS.includes(c.service)).map(c => ({ ...c, enabled: was.has(c.id) ? !!was.get(c.id).enabled : ['twitter', 'instagram', 'tiktok'].includes(c.service) })) });
+        changed.push('buffer.account');
+      }
+      if (Array.isArray(b.buffer.enabled)) {
+        const on = new Set(b.buffer.enabled.map(String)); const seen = new Set();
+        for (const c of next.buffer.channels || []) { c.enabled = on.has(c.id); if (c.enabled) { if (seen.has(c.service)) throw bad(`choose one ${c.service} account`); seen.add(c.service); } }
+        changed.push('buffer.channels');
+      }
+      if (b.buffer.queue_limit !== undefined) { const n = Number(b.buffer.queue_limit); if (!Number.isInteger(n) || n < 1 || n > 2000) throw bad('queue_limit must be 1 to 2000'); next.buffer.queue_limit = n; changed.push('buffer.queue_limit'); }
+    }
+  }
+  if (!changed.length) return present(cur);
+  await tx(async (db) => {
+    await putSetting(db, 'content_connections', next);
+    await audit(db, actor, 'settings.content_connections', { entityType: 'settings', entityId: 'content_connections', after: { changed } });
+  });
+  return present(next);
+}
+async function test(actor, what) {
+  requirePerm(actor, 'content.manage');
+  try {
+    if (what === 'blog') { const s = await blog('blog_status'); return { ok: true, live: s.lastBuild && s.lastBuild.live, scheduled: s.lastBuild && s.lastBuild.scheduled }; }
+    if (what === 'buffer') { const o = await bufferAccount(await bufferKey()); return { ok: true, organizations: o.length, channels: o.reduce((n, x) => n + x.channels.length, 0) }; }
+  } catch (e) { return { ok: false, error: e.message }; }
+  throw bad('what must be blog or buffer');
+}
+
+module.exports = { raw, get, save, test, fireClaude, blog, blogReady, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };

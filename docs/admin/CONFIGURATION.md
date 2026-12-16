@@ -67,6 +67,9 @@ The server refuses to start in production when a secret is left at its developme
 | `TAP_API_BASE` | `https://api.tap.company/v2` | Overrides the Tap API base (tests use a local fake). |
 | `PAYMENT_WEBHOOK_SECRET_<PROVIDER>` | none | HMAC secret for a generic payment provider webhook (`/api/hub/payments/webhooks/<provider>`). No secret means the provider is disabled. Tap does not use it: Tap webhooks are verified with the Tap secret key from the panel. |
 
+`CONTENT_TEST_ORIGIN` is read only when `NODE_ENV=test`: it points the content engine at a local stand-in for Claude,
+the blog and Buffer. Never set it on a server.
+
 ## Settings in the control panel
 
 Every row below is a key in the `settings` table, edited from `/admin` → الإعدادات, with a
@@ -83,6 +86,7 @@ permission check and an audit record on every change.
 | دليل تصميم صفحات الهبوط | `landing_guide`, tables `landing_guide_versions`, `landing_guide_reads` | The owner's binding landing rules (versioned, restorable) and enforcement: `enforce` (default on: MCP `create_landing_page` needs a fresh read of the current version), `read_valid_hours` (default 24, 1 to 168). See [LANDING_DESIGN_GUIDE.md](LANDING_DESIGN_GUIDE.md) | `landing.read` to view; editing by a signed-in person with `settings.manage` only |
 | الأسعار والباقات | tables `pricing_services`, `pricing_revisions` | Each priced service and its packages (price, "starts at", "by scope", features, recommended package); live version shown on pages, plus a draft proposal; append-only history ([PRICING.md](PRICING.md)) | `pricing.read` to view, `pricing.write` to propose, `pricing.publish` to make live |
 | ربط Claude | `ai_claude` | Claude API key (sealed), model, limits; MCP connection guide | `settings.manage` |
+| المدونة / السوشال ميديا (tab الإعدادات of each page) | `content_connections` | Claude start link and token, blog key, Buffer key (sealed); Buffer channels and queue limit. Timing and rules of each section are in table `content_streams` | `content.manage` (timing: `content.write`) |
 | مفاتيح الوصول | table `api_tokens` | MCP and API tokens (stored as SHA-256 hashes), scopes, rate limits | `users.manage` |
 | الدفع الإلكتروني (Tap) | `tap`, `hub_finance` | Test and live keys (sealed), active mode, finance rules (four-eyes, VAT) | `settings.manage` |
 | قواعد العمولة | table `commission_rules` | Commission rules; no rate is ever seeded | `commissions.read` |
