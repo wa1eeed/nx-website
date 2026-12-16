@@ -16,6 +16,10 @@ const at = (prod, name) => (testOrigin() ? `${testOrigin()}/${name}` : prod);
 const FIRE_URL = /^https:\/\/api\.anthropic\.com\/v1\/claude_code\/routines\/(trig_[A-Za-z0-9]{10,60})\/fire$/;
 const CHANNELS = ['twitter', 'instagram', 'tiktok', 'linkedin', 'facebook', 'threads'];
 
+// Claude comes to the Hub by itself at these Riyadh times (a schedule on the Claude task). The optional start
+// link makes it start at the exact minute instead. The Hub uses the times to know when to worry.
+const POLL_TIMES = ['05:58', '10:58', '18:58', '23:58'];
+const linked = (c) => !!(c.claude.url && c.claude.token);
 const raw = async (db = { query }) => ({ claude: {}, buffer: {}, blog: {}, ...(await getSetting(db, 'content_connections')) });
 
 async function http(url, opts, { timeout = 20000 } = {}) {
@@ -116,7 +120,7 @@ async function deletePost(id) {
 
 // ---------------- settings ----------------
 function present(c) {
-  return { claude: { url: c.claude.url || '', token: describe(c.claude.token) }, blog: { token: describe(c.blog.token), checked_at: c.blog.checked_at || null },
+  return { claude: { url: c.claude.url || '', token: describe(c.claude.token), linked: linked(c), poll_times: c.claude.poll_times || POLL_TIMES }, blog: { token: describe(c.blog.token), checked_at: c.blog.checked_at || null },
     buffer: { api_key: describe(c.buffer.api_key), organization_id: c.buffer.organization_id || null, organization: c.buffer.organization || null, organizations: c.buffer.organizations || [],
       channels: c.buffer.channels || [], queue_limit: c.buffer.queue_limit || 10, checked_at: c.buffer.checked_at || null } };
 }
@@ -129,7 +133,8 @@ async function save(actor, b = {}) {
   if (b.claude) {
     if (b.claude.url !== undefined) { const u = String(b.claude.url || '').trim(); if (u && !FIRE_URL.test(u)) throw bad('the link must look like https://api.anthropic.com/v1/claude_code/routines/trig_.../fire'); next.claude.url = u || null; changed.push('claude.url'); }
     if (b.claude.token) { const t = String(b.claude.token).trim(); if (!/^sk-ant-[A-Za-z0-9_-]{16,400}$/.test(t)) throw bad('the Claude token should start with sk-ant-'); next.claude.token = seal(t); changed.push('claude.token'); }
-    if (b.claude.clear) { next.claude = {}; changed.push('claude.clear'); }
+    if (b.claude.poll_times !== undefined) { const a = [...new Set((Array.isArray(b.claude.poll_times) ? b.claude.poll_times : []).map(String))].sort(); if (!a.length || a.length > 24 || a.some(x => !/^([01]\d|2[0-3]):[0-5]\d$/.test(x))) throw bad('poll_times: 1 to 24 times as HH:MM'); next.claude.poll_times = a; changed.push('claude.poll_times'); }
+    if (b.claude.clear) { next.claude = { poll_times: next.claude.poll_times }; changed.push('claude.clear'); }
   }
   if (b.blog) {
     if (b.blog.clear) { next.blog = {}; changed.push('blog.clear'); } else if (b.blog.token) {
@@ -176,4 +181,4 @@ async function test(actor, what) {
   throw bad('what must be blog or buffer');
 }
 
-module.exports = { raw, get, save, test, fireClaude, blog, blogReady, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };
+module.exports = { POLL_TIMES, linked, raw, get, save, test, fireClaude, blog, blogReady, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };

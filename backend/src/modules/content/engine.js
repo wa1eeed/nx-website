@@ -1,7 +1,8 @@
 'use strict';
 /* The clock of the content engine (owner 6.74), called every minute by server.js. No AI here:
  *  1 schedule   a stream whose time has come gets one run (slot_key is unique, so never twice)
- *  2 fire       start Claude for waiting runs; a refused start is retried, then reported
+ *  2 fire       only with a start link: start Claude for waiting runs; a refused start is retried, then
+ *               reported. Without a link Claude comes at its pass times and claims what waits
  *  3 watch      a run that is not finished by its alert time is closed and reported (once)
  *  4 deliver    approved posts go to Buffer: scheduled while its queue has room, else sent at their time
  *  5 sync       read back from the blog and Buffer what is live, moved, failed or added there by hand
@@ -30,7 +31,7 @@ async function schedule(now = new Date()) {
       await tx(async (db) => {
         const open = (await db.query('SELECT id FROM content_runs WHERE stream=$1 AND status = ANY($2)', [key, S.OPEN_RUN])).rows[0];
         if (open) return;
-        await db.query(`INSERT INTO content_runs(stream, origin, slot_key, due_at, alert_at, created_by) VALUES ($1,'schedule',$2,$3,$3::timestamptz + make_interval(mins => $4),'schedule') ON CONFLICT DO NOTHING`, [key, `${d}T${t}`, due, s.settings.alert_after_minutes]);
+        await db.query(`INSERT INTO content_runs(stream, origin, slot_key, due_at, alert_at, created_by) VALUES ($1,'schedule',$2,$3,$4,'schedule') ON CONFLICT DO NOTHING`, [key, `${d}T${t}`, due, await S.alertAt(due, s.settings.alert_after_minutes, db)]);
       });
     }
   }
@@ -55,6 +56,7 @@ async function fire(run) {
   }
 }
 async function fireWaiting() {
+  if (!C.linked(await C.raw())) return; // no start link: Claude comes by itself at its pass times
   for (const r of (await query(`SELECT * FROM content_runs WHERE status='queued' AND alert_at > now() AND (fire_attempts=0 OR next_fire_at <= now()) ORDER BY id LIMIT 5`)).rows) await fire(r);
 }
 async function watch() {

@@ -105,6 +105,15 @@ test('instructions: a proposal from chat is kept word for word and goes live onl
   assert.equal((await pub()).status, 403); assert.equal((await pub('nope')).status, 403); assert.equal((await (await pub('blog-secret-key-1')).json()).guide, text.replace('\r\n', '\n'));
 });
 
+test('without a start link Claude comes by itself: the run waits, nothing is reported early, any chat can take it', async () => {
+  const raw = (await q1(`SELECT value FROM settings WHERE key='content_connections'`)).value; const { claude, ...rest } = raw; await pool.query(`UPDATE settings SET value=$1 WHERE key='content_connections'`, [rest]);
+  assert.ok(!(await S.setupGaps('blog')).some(g => g.key === 'claude')); const at = (h, m) => S.at('2030-02-05', `${h}:${m}`);
+  assert.equal(+await S.alertAt(at('05', '37'), 150), +at('08', '28'), 'counted from the 05:58 pass'); assert.equal(+await S.alertAt(at('12', '00'), 60), +at('19', '58')); assert.equal(+S.nextPass(C.POLL_TIMES, at('23', '59')), +S.at('2030-02-06', '05:58'));
+  const before = W.fires.length; const r = good(await call('run_content_now', { stream: 'blog' })); assert.equal(r.status, 'queued'); assert.ok(r.starts); await E.fireWaiting(); await E.watch(); assert.equal(W.fires.length, before); assert.equal((await q1('SELECT status FROM content_runs WHERE id=$1', [r.id])).status, 'queued');
+  const w = good(await call('claim_content_run', {})); assert.equal(w.run_id, r.id); const d = good(await call('complete_content_run', { run_id: w.run_id, claim: w.claim, status: 'failed', report: 'تجربة' })); assert.match(d.next, /once more/); await pool.query('DELETE FROM content_runs'); await pool.query('DELETE FROM content_items');
+  await pool.query(`UPDATE settings SET value=$1 WHERE key='content_connections'`, [raw]);
+});
+
 test('timing: changed from the panel or from chat, starts once per slot, at Riyadh time', async () => {
   ok(await ui('PUT', '/streams/blog', { enabled: true }));
   const c = good(await call('update_content_schedule', { stream: 'blog', settings: { run_times: ['09:00'], publish_time: '10:30' } })); assert.deepEqual(c.streams[0].settings.run_times, ['09:00']);

@@ -99,7 +99,6 @@ async function updateStream(actor, key, b = {}) {
 async function setupGaps(key) {
   const c = await C.raw(); const out = [];
   const live = new Set((await query('SELECT key FROM content_guides WHERE live_version > 0')).rows.map(r => r.key));
-  if (!c.claude.url || !c.claude.token) out.push({ key: 'claude', text: 'رابط تشغيل Claude' });
   if (key !== 'social' && !c.blog.token) out.push({ key: 'blog', text: 'ربط المدونة' });
   if (key !== 'blog' && !(c.buffer.api_key && (c.buffer.channels || []).some(x => x.enabled))) out.push({ key: 'buffer', text: 'ربط Buffer وقناة مفعّلة' });
   for (const g of STREAM_GUIDES[key]) if (!live.has(g)) out.push({ key: `guide:${g}`, text: `اعتماد «${GUIDES[g]}»` });
@@ -323,6 +322,16 @@ async function retryItem(actor, id) {
 }
 
 // ---------------- runs ----------------
+/** When a run should be finished: its allowed time, counted from the moment Claude can know about it. */
+async function alertAt(due, minutes, db = { query }) {
+  const c = await C.raw(db); let from = new Date(due);
+  if (!C.linked(c)) from = nextPass(c.claude.poll_times || C.POLL_TIMES, from);
+  return new Date(+from + minutes * 60e3);
+}
+function nextPass(times, from) {
+  for (let i = 0; i < 2; i++) { const d = addDays(day(from), i); for (const t of times) if (at(d, t) >= from) return at(d, t); }
+  return new Date(from);
+}
 const presentRun = (r) => ({ id: Number(r.id), stream: r.stream, origin: r.origin, status: r.status, due_at: r.due_at, alert_at: r.alert_at, claimed_by: r.claimed_by, claimed_at: r.claimed_at, session_url: r.session_url,
   fire_error: r.fire_error, report: r.report, error: r.error, created_by: r.created_by, created_at: r.created_at, finished_at: r.finished_at });
 async function listRuns(actor, q = {}) {
@@ -336,11 +345,13 @@ async function runNow(actor, key) {
   const run = await tx(async (db) => {
     const open = (await db.query('SELECT id FROM content_runs WHERE stream=$1 AND status = ANY($2)', [key, OPEN_RUN])).rows[0];
     if (open) throw new HttpError(409, `run ${open.id} is already open for this section`, 'already_running');
-    const r = (await db.query(`INSERT INTO content_runs(stream, origin, alert_at, created_by) VALUES ($1,$2,now() + make_interval(mins => $3),$4) RETURNING *`, [key, actor.type === 'user' ? 'manual' : 'chat', s.settings.alert_after_minutes, actor.label])).rows[0];
+    const r = (await db.query(`INSERT INTO content_runs(stream, origin, alert_at, created_by) VALUES ($1,$2,$3,$4) RETURNING *`, [key, actor.type === 'user' ? 'manual' : 'chat', await alertAt(new Date(), s.settings.alert_after_minutes, db), actor.label])).rows[0];
     await audit(db, actor, 'content.run_start', { entityType: 'content_run', entityId: r.id, after: { stream: key } });
     return r;
   });
-  return presentRun(await require('./engine').fire(run));
+  const c = await C.raw();
+  if (C.linked(c)) return { ...presentRun(await require('./engine').fire(run)), starts: 'now' };
+  return { ...presentRun(run), starts: nextPass(c.claude.poll_times || C.POLL_TIMES, new Date()), message: 'The run waits in the Hub. Claude takes it at its next pass (starts). To do it right now in this chat, call claim_content_run with this id and follow its steps.' };
 }
 /** Close a run that hangs, so a new one can start. */
 async function stopRun(actor, id) {
@@ -389,7 +400,8 @@ async function claimRun(actor, { run_id, stream: key } = {}) {
     if (key) { a.push(key); w += ` AND stream=$${a.length}`; }
     const r = (await db.query(`SELECT * FROM content_runs WHERE ${w} ORDER BY due_at, id LIMIT 1 FOR UPDATE SKIP LOCKED`, a)).rows[0];
     if (!r) return null;
-    return (await db.query(`UPDATE content_runs SET status='claimed', claim_hash=$2, claimed_by=$3, claimed_at=now() WHERE id=$1 RETURNING *`, [r.id, sha(token), actor.label])).rows[0];
+    const mins = (await stream(r.stream, db)).settings.alert_after_minutes; // full working time from the moment it is taken
+    return (await db.query(`UPDATE content_runs SET status='claimed', claim_hash=$2, claimed_by=$3, claimed_at=now(), alert_at=GREATEST(alert_at, now() + make_interval(mins => $4)) WHERE id=$1 RETURNING *`, [r.id, sha(token), actor.label, mins])).rows[0];
   });
   if (!run) return { claimed: false, message: 'Nothing is waiting. Stop here and do no work.' };
   let work; try { work = await workFor(run); } catch (e) {
@@ -565,7 +577,7 @@ async function completeRun(actor, { run_id, claim, status, report } = {}) {
   }
   const f = await finish(r.id, status, status === 'done' ? { report: text } : { report: text, error: text.slice(0, 500) });
   await audit({ query }, actor, 'content.run_finish', { entityType: 'content_run', entityId: r.id, after: { status } });
-  return presentRun(f);
+  return { ...presentRun(f), next: 'Call claim_content_run once more without run_id: another run may be waiting. Stop when claimed is false.' };
 }
 
 // ---------------- overview ----------------
@@ -580,7 +592,7 @@ async function overview(actor, key) {
   }
   const c = await C.raw();
   const result = { streams: out, guides_waiting: (await query('SELECT key FROM content_guides WHERE draft_body IS NOT NULL')).rows.map(r => r.key), channels: (c.buffer.channels || []).filter(x => x.enabled).map(({ id, name, service, disconnected }) => ({ id, name, service, disconnected })),
-    queue_limit: c.buffer.queue_limit || 10, synced_at: require('./engine').state.syncedAt, sync_error: require('./engine').state.syncError };
+    queue_limit: c.buffer.queue_limit || 10, claude: { linked: C.linked(c), next_pass: C.linked(c) ? null : nextPass(c.claude.poll_times || C.POLL_TIMES, new Date()) }, synced_at: require('./engine').state.syncedAt, sync_error: require('./engine').state.syncError };
   if (!key || key === 'blog_social') { const a = await nextToShare(); result.next_share = a; }
   return result;
 }
@@ -595,4 +607,4 @@ async function setShared(actor, id, b = {}) { // an article that was shared befo
 }
 
 module.exports = { STREAMS, GUIDES, STREAM_GUIDES, DEFAULTS, OPEN_RUN, stream, updateStream, setupGaps, nextRun, overview, listGuides, saveGuide, proposeGuide, decideGuide, guideVersions, restoreGuide, readGuide, blogGuide,
-  listItems, addTopics, updateItem, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, runNow, stopRun, claimRun, submitArticle, submitPosts, completeRun, finish, freeSlots, nextToShare, releaseItems, day, at, weekday, addDays, siteUrl };
+  listItems, addTopics, updateItem, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, runNow, stopRun, claimRun, submitArticle, submitPosts, completeRun, finish, freeSlots, nextToShare, releaseItems, alertAt, nextPass, day, at, weekday, addDays, siteUrl };

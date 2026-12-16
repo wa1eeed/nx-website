@@ -12,9 +12,11 @@ The panel manages three sections. The Hub decides **when and by which rules**; C
 ## One run, step by step
 
 1. **Start.** Every minute the Hub checks the times of each section (Riyadh time, UTC+3). A due time creates one
-   row in `content_runs` (`slot_key` is unique) and calls the API trigger of one Claude scheduled task with the text
-   `NX content run <id>`. شغّل الآن and the MCP tool `run_content_now` do the same outside the schedule.
-   A refused start is retried after 1, 3 and 10 minutes when the error is temporary, then reported.
+   row in `content_runs` (`slot_key` is unique). Claude takes it at its next pass: one scheduled task looks in the Hub
+   at fixed times (05:58, 10:58, 18:58, 23:58 Riyadh). The run button and `run_content_now` add a run outside the
+   schedule; a chat can take it at once. Publishing times are kept by the Hub and do not depend on the pass times.
+   Optional: with a start link (API trigger) the Hub starts Claude at the exact minute; a refused start is retried
+   after 1, 3 and 10 minutes when the error is temporary, then reported.
 2. **Claim.** Claude calls `claim_content_run`. Exactly one session gets the run, with its work, the rules, the list
    of instructions and the steps.
 3. **Read.** `get_content_instructions` returns the live instructions in parts. Submitting is refused until all were read.
@@ -28,18 +30,22 @@ The panel manages three sections. The Hub decides **when and by which rules**; C
 
 ## The Claude task (one for all sections)
 
-At <https://claude.ai/code/routines> create a task with the **API** trigger, the NX Admin Hub and NX Blog connectors,
-and this prompt. Put its link and token in الإعدادات of either page.
+A scheduled task in Claude with the NX Admin Hub and NX Blog connectors, the schedule `CRON_TZ=Asia/Riyadh 58 5,10,18,23 * * *`
+and this prompt. It can be created from any Claude chat. No link and no token are needed.
 
 ```
-You are the content worker of NX Solutions. The routine-fire-payload block holds "NX content run <id>": use that id.
-Call claim_content_run on the NX Admin Hub connector with run_id (leave it out when there is no payload).
+You are the content worker of NX Solutions. Call claim_content_run on the NX Admin Hub connector. If this session started with a
+routine-fire-payload block holding "NX content run <id>", pass that number as run_id.
 If claimed is false, stop. Otherwise follow the returned steps exactly, using the instructions the Hub gives you.
+After complete_content_run, call claim_content_run again, and stop when claimed is false.
 The Hub checks, schedules and publishes; never publish through another connector. Write to the owner in Arabic.
 ```
 
-A daily **schedule** trigger on the same task is a useful backup: it picks up a run whose start failed, and stops at
-once when nothing is waiting. The API trigger is a research preview of Anthropic and may change.
+The pass times in الإعدادات tell the Hub when to expect Claude; keep them equal to the task's schedule. If the task is
+deleted or fails, the Hub reports the unfinished run.
+
+**Optional, immediate start:** at <https://claude.ai/code/routines> add an **API** trigger to the task and put its link
+and token in الإعدادات. It is a research preview of Anthropic and may change; everything works without it.
 
 ## Data
 
@@ -50,7 +56,7 @@ once when nothing is waiting. The API trigger is a research preview of Anthropic
 
 ## Switching over from the older Claude tasks
 
-1. Deploy, then connect Claude, the blog and Buffer.
+1. Deploy, connect the blog and Buffer, and give the Claude task its schedule.
 2. Import the instructions word for word with `propose_content_instructions`; compare the fingerprint and approve.
 3. Import the article plan with `add_article_topics`; exclude the articles that must not be shared.
 4. Set the section to "ينتظر اعتمادي دائماً" and press the run button. Compare with the current output.

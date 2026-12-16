@@ -15,8 +15,9 @@ are named here.
 - **Content engine: the blog and social media in the panel (owner 6.74).** Two pages under المحتوى:
   **المدونة** (plan, approval, published articles; a tab that shares articles on social media; instructions,
   run log, settings) and **السوشال ميديا** (the calendar of everything scheduled in Buffer with its send time;
-  instructions, run log, settings). The Hub starts Claude at the times set in the panel, hands it one run,
-  checks the result in code (sizes read from the files, sources, length, wording, free times), asks for
+  instructions, run log, settings). Claude comes to the Hub at fixed times (or is started at the exact minute
+  with an optional link), takes one run,
+  and the Hub checks the result in code (sizes read from the files, sources, length, wording, free times), asks for
   approval where wanted, publishes through the blog and Buffer, and reports a run that did not finish. The
   same controls work from chat through 16 MCP tools. Instructions are versioned in the database, with
   comparison, approval and restore; they are never in the repository. All three sections start switched off.
