@@ -42,7 +42,7 @@ body, or find/replace edits) · `publish_post` (now or scheduled) ·
 `unpublish_post` · `delete_post` · `render_image` (HTML → PNG/JPEG on R2) ·
 `get_media_upload_url` (one-time R2 upload link) · `import_media_from_url` ·
 `upload_media_base64` (small files) · `list_media` · `list_versions` ·
-`restore_version` · `blog_status`.
+`get_version` · `restore_version` · `preview_post` (shows unsaved text) · `blog_status`.
 
 The editorial guide the assistant follows is `src/guide.md`. Edit it to change
 the voice, structure or rules; it is served by `get_blog_guide`.
