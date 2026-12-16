@@ -29,6 +29,12 @@ function outside(req, res) {
       const { name, arguments: a } = JSON.parse(b).params; W.calls.push(name); const ok = (o) => J(200, { result: { content: [{ type: 'text', text: JSON.stringify(o) }] } });
       const k = `${a.slug}/${a.lang}`; const p = W.blog.get(k);
       if (name === 'list_posts') return ok({ posts: [...W.blog.values()] });
+      const F = ['title', 'description', 'summary', 'takeaways', 'category', 'tags', 'cover', 'coverAlt', 'faq', 'cta']; const take = (o) => { for (const f of F) if (a[f] !== undefined) o.fields[f] = a[f]; if (a.body !== undefined) o.body = a.body; return o; };
+      if (name === 'create_post') { if (p) return J(200, { result: { isError: true, content: [{ type: 'text', text: 'Error: already exists' }] } }); W.blog.set(k, take({ slug: a.slug, lang: a.lang, status: 'draft', live: false, date: null, url: `https://nx.sa/${a.lang}/blog/${a.slug}/`, previewUrl: 'https://nx.sa/p/', fields: {}, body: '', old: [] })); return ok({ ok: true }); }
+      if (name === 'preview_post') return ok({ ok: true, previewUrl: `https://nx.sa/${a.lang}/blog/_preview/abc/${a.slug}/` });
+      if (p && name === 'update_post') { (p.old = p.old || []).push({ fields: { ...p.fields }, body: p.body }); take(p); return ok({ ok: true }); }
+      if (p && name === 'list_versions') return ok({ versions: (p.old || []).map((_, i) => ({ version: `2026-12-16T0${i}`, savedAt: 'x' })) });
+      if (p && name === 'get_version') return ok({ ...p.old[Number(a.version.slice(-1))] });
       if (!p) return J(200, { result: { isError: true, content: [{ type: 'text', text: 'Error: No article' }] } });
       if (name === 'get_post') return ok(p);
       if (name === 'publish_post') { p.status = 'published'; p.date = a.publishAt || new Date().toISOString(); p.live = new Date(p.date) <= new Date(); return ok({ ok: true }); }
@@ -271,4 +277,37 @@ test('what goes live next: each section and channel, expected times, sections th
   await pool.query(`INSERT INTO content_items(stream, kind, status, title, planned_for, created_by) VALUES ('blog','article','planned','التالي في الخطة',current_date,'t')`); ok(await ui('PUT', '/streams/blog', { enabled: true, settings: { run_times: ['05:37'], publish_time: '08:00' } }));
   n = ok(await ui('GET', '/next')); assert.equal(n.flows.social.at, soon.toISOString()); assert.equal(n.channels.tiktok.item.title, 'بعد ساعتين'); assert.equal(n.channels.twitter.item.title, 'بعد ثلاث'); assert.equal(n.flows.blog_social.item.title, 'بعد ثلاث');
   assert.equal(n.flows.blog.state, 'expected'); assert.equal(n.flows.blog.item.title, 'التالي في الخطة'); assert.equal(new Date(n.flows.blog.at).toISOString().slice(11, 16), '05:00', '08:00 in Riyadh'); assert.equal(n.pulse.days.length, 28); assert.ok(n.pulse.streak >= 1);
+});
+
+// ---------------- article editor (owner 6.77) ----------------
+const ART = (method, path, body, cookie) => fetch(`${base}/api/hub/content/articles${path}`, { method, headers: { 'content-type': 'application/json', cookie: cookie || admin }, body: body ? JSON.stringify(body) : undefined }).then(async r => ({ status: r.status, json: await r.json() }));
+test('article editor: write from scratch, save without overwriting others, publish when complete, versions, withdraw', async () => {
+  assert.equal((await ART('POST', '', { title: 'x', category: 'fintech', slug: 'Bad Slug' })).json.code, 'bad_slug'); let a = ok(await ART('POST', '', { title: 'مقال أكتبه بنفسي', category: 'fintech', slug: 'my-own' })); assert.equal(a.item.status, 'review'); assert.equal(a.langs.en, null);
+  assert.equal((await ART('POST', '', { title: 'x', category: 'fintech', slug: 'my-own' })).json.code, 'slug_used'); const old = a.langs.ar.base;
+  a = ok(await ART('PUT', '/my-own/ar', { base: old, fields: { description: 'وصف', summary: 'ملخص', faq: [{ q: 'س', a: 'ج' }, { q: '', a: 'x' }] }, body: 'نص **مهم** [رابط](https://sama.gov.sa/a?b=1&c=2)' })); assert.equal(a.langs.ar.fields.faq.length, 1);
+  assert.equal((await ART('PUT', '/my-own/ar', { base: old, body: 'قديم' })).json.code, 'version_conflict'); assert.match(W.blog.get('my-own/ar').body, /مهم/);
+  assert.deepEqual((await ART('POST', '/my-own/publish', {})).json.details, ['ar.cover']); a = ok(await ART('PUT', '/my-own/ar', { base: a.langs.ar.base, fields: { cover: `${R2}/hub/c.png`, coverAlt: 'غلاف' } }));
+  const when = new Date(Date.now() + 48 * 3600e3).toISOString(); a = ok(await ART('POST', '/my-own/publish', { publish_at: when })); assert.equal(a.item.status, 'scheduled'); assert.equal(W.blog.get('my-own/ar').date, when); a = ok(await ART('POST', '/my-own/publish', {})); assert.equal(a.item.status, 'published');
+  a = ok(await ART('PUT', '/my-own/en', { fields: { title: 'My own' }, body: 'text' })); assert.equal(a.langs.en.status, 'draft'); assert.equal(a.item.status, 'published'); assert.equal(a.langs.en.fields.category, 'fintech');
+  const v = ok(await ART('GET', '/my-own/ar/versions')).items; assert.ok(v.length >= 2); assert.equal(ok(await ART('GET', `/my-own/ar/versions/${v[1].version}`)).body, W.blog.get('my-own/ar').old[1].body); assert.match(ok(await ART('POST', '/my-own/ar/preview', { fields: { title: 'x' }, body: 'y' })).url, /_preview/);
+  a = ok(await ART('POST', '/my-own/withdraw')); assert.equal(a.item.status, 'review'); assert.equal(W.blog.get('my-own/ar').live, false); assert.equal((await ART('GET', '/not-there')).status, 404);
+});
+test('article editor: no scripts on the site\'s own domain, existing HTML stays, an editor cannot change a live article', async () => {
+  let a = ok(await ART('GET', '/my-own')); const put = (body, fields) => ART('PUT', '/my-own/ar', { base: a.langs.ar.base, body, fields });
+  for (const t of ['<script>alert(1)</script>', '<img src=x onerror=alert(1)>', '<IFRAME src=//x>', '[x](javascript:alert(1))', '[x](JaVa\tscript:alert(1))', '[x](&#106;avascript:alert(1))', '[x](data:text/html,1)', '[x](//evil.example)', '[a]: javascript:alert(1)', '<svg/onload=alert(1)>', '<a href="x">', '<!-- x -->', '<https://x" onmouseover="y>'])
+    assert.equal((await put(t)).json.code, 'unsafe', t);
+  assert.equal((await put('نص', { faq: [{ q: 'س', a: '<b onclick=x>ج</b>' }] })).json.code, 'unsafe'); assert.equal((await put('نص', { cover: 'https://evil.example/x.png' })).status, 400); assert.equal((await put('نص', { cta: { href: 'javascript:1' } })).status, 400);
+  a = ok(await put('5 < 6 و a<br>b <https://nx.sa/x> [ر](/ar/services/) [ب](mailto:a@nx.sa)\n\n| a | b |\n|---|---|\n| 1 | 2 |'));
+  W.blog.get('my-own/ar').body = 'قبل <div class="x">صندوق</div> بعد'; a = ok(await ART('GET', '/my-own')); a = ok(await put('معدل <div class="x">صندوق</div> بعد')); assert.equal((await put('<div class="y">z</div>')).json.code, 'unsafe');
+  const r = await fetch(`${base}/api/hub/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'ed@nx.test', password: 'Maple-grove-6612' }) }); const ed = r.headers.get('set-cookie').split(';')[0];
+  ok(await ART('PUT', '/my-own/ar', { base: a.langs.ar.base, body: 'مسودة من المحرر' }, ed)); assert.equal((await ART('POST', '/my-own/publish', {}, ed)).status, 403); W.blog.get('my-own/ar').status = 'published'; a = ok(await ART('GET', '/my-own')); assert.equal((await ART('PUT', '/my-own/ar', { base: a.langs.ar.base, body: 'x' }, ed)).status, 403); W.blog.get('my-own/ar').status = 'draft';
+});
+test('asking Claude for an edit: it comes back as a proposal and changes nothing until a person saves it', async () => {
+  const c = ok(await cmd('POST', '', { kind: 'edit', slug: 'my-own', text: 'قصّر المقدمة', langs: ['ar'] })); assert.equal((await cmd('POST', '', { kind: 'edit', slug: 'my-own', text: 'مرة ثانية' })).status, 409); assert.equal(ok(await ART('GET', '/my-own')).asking, c.id);
+  const w = good(await call('claim_content_run', { run_id: c.id })); assert.equal(w.work.slug, 'my-own'); assert.ok(w.work.article.ar.body); assert.deepEqual(w.guides.map(g => g.key), ['blog-guide']); const me = { run_id: w.run_id, claim: w.claim }; const before = W.blog.get('my-own/ar').body;
+  assert.equal((await call('submit_article_edit', { ...me, edits: [{ lang: 'ar', body: 'x' }] })).data.code, 'guide_not_read'); await readAll(w); assert.equal((await call('complete_content_run', { ...me, status: 'done', report: 'x' })).data.code, 'nothing_submitted');
+  assert.ok((await call('submit_article_edit', { ...me, edits: [{ lang: 'en', body: 'x' }] })).isError); assert.ok((await call('submit_article_edit', { ...me, edits: [{ lang: 'ar', body: '<script>1</script>' }] })).isError);
+  good(await call('submit_article_edit', { ...me, edits: [{ lang: 'ar', body: 'مقدمة أقصر', summary: 'قصّرت المقدمة' }] })); good(await call('complete_content_run', { ...me, status: 'done', report: 'تم' }));
+  const a = ok(await ART('GET', '/my-own')); assert.equal(a.proposal.edits[0].body, 'مقدمة أقصر'); assert.equal(a.proposal.edits[0].base, a.langs.ar.base); assert.equal(W.blog.get('my-own/ar').body, before, 'the blog is untouched');
+  ok(await ART('POST', `/my-own/proposals/${a.proposal.run_id}/decide`, { accept: true })); assert.equal(ok(await ART('GET', '/my-own')).proposal, null); assert.equal((await ART('POST', `/my-own/proposals/${a.proposal.run_id}/decide`, { accept: true })).status, 400);
 });

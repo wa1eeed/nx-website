@@ -97,7 +97,7 @@ at الإعدادات → ربط Claude (`GET /api/hub/mcp-catalog`).
 
 `get_content_overview`, `list_content_items`, `list_content_runs`, `add_article_topics`, `update_content_item`, `set_post_notes`,
 `cancel_content_item`, `approve_content_item`, `return_content_item`, `update_content_schedule`, `run_content_now`,
-`get_content_instructions`, `propose_content_instructions`, and, inside a run the Hub started: `claim_content_run`,
+`get_content_instructions`, `propose_content_instructions`, and, inside a run the Hub started: `claim_content_run`, `submit_article_edit`,
 `submit_blog_article`, `submit_social_posts`, `complete_content_run`. See [CONTENT_ENGINE.md](CONTENT_ENGINE.md).
 
 ### What the default identity (`ai_agent`) may do (D-23)

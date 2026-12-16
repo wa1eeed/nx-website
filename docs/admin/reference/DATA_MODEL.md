@@ -455,6 +455,7 @@
 | `created_at` | timestamp with time zone | no | `now()` |  |
 | `finished_at` | timestamp with time zone | yes |  |  |
 | `request` | jsonb | yes |  |  |
+| `result` | jsonb | yes |  |  |
 
 ## content_streams
 

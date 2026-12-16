@@ -38,7 +38,7 @@ const DEFAULTS = {
       tiktok: { week: ['17:00', '20:30', '22:30'], weekend: ['17:00', '20:30', '22:30'] } } },
 };
 const GUIDES = { 'blog-guide': 'دليل كتابة المقالات وتصميمها', 'blog-run': 'خطوات المقال اليومي', 'blog-social-run': 'تحويل المقال إلى منشورات', 'social-playbook': 'دليل محتوى السوشال ميديا', 'social-run': 'خطوات إنتاج السوشال اليومي' };
-const STREAM_GUIDES = { blog: ['blog-guide', 'blog-run'], blog_social: ['social-playbook', 'blog-social-run'], social: ['social-playbook', 'social-run'] };
+const STREAM_GUIDES = { blog: ['blog-guide', 'blog-run'], blog_social: ['social-playbook', 'blog-social-run'], social: ['social-playbook', 'social-run'], edit: ['blog-guide'] };
 const OPEN_RUN = ['queued', 'fired', 'claimed'];
 // A request from the Commands page is a run of the stream `command`; its kind says which section's rules apply.
 const flowOf = (run) => (run.stream === 'command' ? require('./commands').FLOW[run.request.kind] || null : run.stream);
@@ -104,7 +104,7 @@ async function setupGaps(key) {
   const c = await C.raw(); const out = [];
   const live = new Set((await query('SELECT key FROM content_guides WHERE live_version > 0')).rows.map(r => r.key));
   if (key !== 'social' && !c.blog.token) out.push({ key: 'blog', text: 'ربط المدونة' });
-  if (key !== 'blog' && !(c.buffer.api_key && (c.buffer.channels || []).some(x => x.enabled))) out.push({ key: 'buffer', text: 'ربط Buffer وقناة مفعّلة' });
+  if (!['blog', 'edit'].includes(key) && !(c.buffer.api_key && (c.buffer.channels || []).some(x => x.enabled))) out.push({ key: 'buffer', text: 'ربط Buffer وقناة مفعّلة' });
   for (const g of STREAM_GUIDES[key]) if (!live.has(g)) out.push({ key: `guide:${g}`, text: `اعتماد «${GUIDES[g]}»` });
   return out;
 }
@@ -413,6 +413,10 @@ const CONTRACT_NOTE = 'These steps and the timing come from the Hub. Where a gui
 /** Steps for a request from the Commands page: the steps of the section it belongs to, for this request only. */
 const COMMAND_STEPS = (run, flow) => {
   const q = run.request; const close = 'complete_content_run with a short Arabic report for the person who asked: the result first, then links and anything they must do.';
+  if (flow === 'edit') return ['Read every guide in `guides` in full (get_content_instructions with run_id and claim, all parts). Submitting is refused until you did.',
+    '`work.article` is the article as it is now, `work.request` what a person asked for in /admin. Change only what the request needs, in `work.langs`; keep everything else letter for letter, including links, images and tables. A language that does not exist yet is written in full, as native copy.',
+    'submit_article_edit with, for each language you changed: lang, the full new body, only the fields that changed, and a one-line Arabic summary of the change. Do NOT call update_post, create_post or publish_post: a person compares and accepts the edit.',
+    'complete_content_run with a short Arabic report of what changed and why.'];
   if (!flow) return ['`work.request` is a request a signed-in manager of NX Solutions typed in /admin. Carry out this request only, with the tools of this connector (and the NX Blog connector for articles).',
     'Read what applies first: get_marketing_knowledge for facts, get_landing_design_guide for landing pages, get_content_instructions for articles and posts. Never invent facts, prices, clients or numbers.',
     'New content stays a draft. Publish, delete, cancel, send a message to a customer or change a setting only when the request itself says so in clear words; otherwise prepare it and say in the report what waits for a decision.',
@@ -443,7 +447,7 @@ async function claimRun(actor, { run_id, stream: key } = {}) {
     await finish(run.id, 'failed', { error: `could not prepare the work: ${e.message}` }); throw new HttpError(502, e.message, 'upstream');
   }
   if (!work) { await finish(run.id, 'skipped', { report: 'لا يوجد ما يحتاج إلى عمل الآن.' }); return { claimed: false, run_id: Number(run.id), message: 'Nothing to do for this run; it was closed. Stop here.' }; }
-  const flow = flowOf(run); const s = flow ? (await stream(flow)).settings : {};
+  const flow = flowOf(run); const s = flow ? (await stream(flow === 'edit' ? 'blog' : flow)).settings : {};
   const guides = (await query('SELECT v.key, v.version, v.body FROM content_guides g JOIN content_guide_versions v ON v.key=g.key AND v.version=g.live_version WHERE g.key = ANY($1)', [STREAM_GUIDES[flow] || []])).rows
     .map(g => ({ key: g.key, title: GUIDES[g.key], version: g.version, parts: partsOf(g.body) }));
   return { claimed: true, run_id: Number(run.id), claim: token, stream: run.stream, now: new Date().toISOString(), today_riyadh: day(new Date()), finish_before: run.alert_at, work,
@@ -452,6 +456,7 @@ async function claimRun(actor, { run_id, stream: key } = {}) {
 async function workFor(run) {
   const flow = flowOf(run); const q = run.request || {};
   if (isFree(run)) return { request: q.text, asked_by: q.by };
+  if (flow === 'edit') return require('./articles').workFor(run);
   if (flow === 'blog') return tx(async (db) => {
     const r = run.stream === 'command' ? (await db.query(`SELECT * FROM content_items WHERE run_id=$1 AND status='in_progress' FOR UPDATE`, [run.id])).rows[0] : (await db.query(`SELECT * FROM content_items WHERE kind='article' AND status IN ('changes','planned') ORDER BY (status='changes') DESC, planned_for NULLS LAST, id LIMIT 1 FOR UPDATE SKIP LOCKED`)).rows[0];
     const published = (await db.query(`SELECT slug, title, status FROM content_items WHERE kind='article' AND slug IS NOT NULL AND status <> 'cancelled' ORDER BY publish_at DESC NULLS LAST LIMIT 120`)).rows;
@@ -644,6 +649,12 @@ async function gapAfter(db, channel, from, gap) {
   return from;
 }
 
+/** Claude hands over the edit it proposes for an article (kind `edit` of the Commands). */
+async function submitEdit(actor, { run_id, claim, edits } = {}) {
+  requirePerm(actor, 'content.write');
+  const run = await tx((db) => claimed(db, run_id, claim)); if (flowOf(run) !== 'edit') throw bad('this run does not take an article edit');
+  await assertRead(run); return require('./articles').propose(actor, run, edits);
+}
 async function finish(id, status, { report, error } = {}) {
   return tx(async (db) => {
     const r = (await db.query(`UPDATE content_runs SET status=$2, report=$3, error=$4, finished_at=now() WHERE id=$1 RETURNING *`, [id, status, report || null, error || null])).rows[0];
@@ -659,7 +670,7 @@ async function completeRun(actor, { run_id, claim, status, report } = {}) {
   if (!['done', 'failed'].includes(status)) throw bad('status must be done or failed');
   const text = String(report || '').trim().slice(0, 6000); if (!text) throw bad('write a short report');
   const r = await tx((db) => claimed(db, run_id, claim));
-  if (status === 'done' && !isFree(r)) {
+  if (status === 'done' && flowOf(r) === 'edit') { if (!((r.result || {}).edits || []).length) throw bad('nothing was submitted in this run; submit the edit, or finish with status failed and say why', 'nothing_submitted'); } else if (status === 'done' && !isFree(r)) {
     const n = Number((await query(`SELECT count(*) FROM content_items WHERE run_id=$1 AND status <> 'in_progress'`, [r.id])).rows[0].count);
     if (!n) throw bad('nothing was submitted in this run; submit the work, or finish with status failed and say why', 'nothing_submitted');
   }
@@ -695,4 +706,4 @@ async function setShared(actor, id, b = {}) { // an article that was shared befo
 }
 
 module.exports = { STREAMS, GUIDES, STREAM_GUIDES, DEFAULTS, OPEN_RUN, stream, updateStream, setupGaps, nextRun, overview, listGuides, saveGuide, proposeGuide, decideGuide, guideVersions, restoreGuide, readGuide, blogGuide,
-  listItems, addTopics, updateItem, notePosts, calendar, nextUp, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, presentRun, flowOf, runNow, stopRun, claimRun, submitArticle, submitPosts, completeRun, finish, freeSlots, nextToShare, releaseItems, alertAt, nextPass, day, at, weekday, addDays, siteUrl };
+  listItems, addTopics, updateItem, notePosts, calendar, nextUp, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, presentRun, flowOf, runNow, stopRun, claimRun, submitArticle, submitPosts, submitEdit, completeRun, finish, freeSlots, nextToShare, releaseItems, alertAt, nextPass, day, at, weekday, addDays, siteUrl };
