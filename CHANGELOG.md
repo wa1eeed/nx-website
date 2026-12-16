@@ -22,6 +22,8 @@ are named here.
   New permission `commands.send` (free requests), event `command.done`. Migration `028_commands.sql`.
 - **Notes beside the content settings (owner 6.76):** how preparation, publishing and Claude's passes relate, with an
   example from the saved times; how instructions apply; and which times must be changed in Claude too.
+- **MCP `set_post_notes`:** records the idea, sound and pillar of posts made before the Hub, so the social run does not
+  repeat them. Internal notes only.
 - **Content engine: the blog and social media in the panel (owner 6.74).** Two pages under المحتوى:
   **المدونة** (plan, approval, published articles; a tab that shares articles on social media; instructions,
   run log, settings) and **السوشال ميديا** (the calendar of everything scheduled in Buffer with its send time;
