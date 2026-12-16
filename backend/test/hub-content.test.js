@@ -248,3 +248,10 @@ test('connection status: facts only, no secrets, and it says when Claude did not
   await pool.query(`UPDATE settings SET value=$1 WHERE key='content_worker'`, [{ last_pass_at: new Date(Date.now() - 3 * 864e5).toISOString() }]); s = ok(await ui('GET', '/status')); assert.equal(s.worker.state, 'warn');
   const L = require('../src/modules/content/status').lastPass; assert.equal(+L(C.POLL_TIMES, S.at('2030-02-05', '06:10')), +S.at('2030-02-04', '23:58'), 'a pass gets 45 minutes to arrive'); assert.equal(+L(C.POLL_TIMES, S.at('2030-02-05', '11:50')), +S.at('2030-02-05', '10:58'));
 });
+test('notes of older posts: kept as internal notes, read by the next run, all or nothing', async () => {
+  const add = async (kind) => (await q1(`INSERT INTO content_items(stream, kind, status, title, publish_at, channel, text, origin, created_by) VALUES ('social',$1,'published','x',now() - interval '2 days','tiktok','منشور قديم','import','Buffer') RETURNING id`, [kind])).id;
+  const id = Number(await add('post')); const art = Number(await add('article'));
+  assert.ok((await call('set_post_notes', { items: [{ item: id, concept: 'مصعد' }, { item: art, concept: 'x' }] })).isError); assert.equal((await q1('SELECT data FROM content_items WHERE id=$1', [id])).data.concept, undefined);
+  good(await call('set_post_notes', { items: [{ item: id, concept: 'مصعد', sound: 'seed 7' }] })); const r = await q1('SELECT * FROM content_items WHERE id=$1', [id]); assert.equal(r.data.concept, 'مصعد'); assert.equal(r.text, 'منشور قديم'); assert.equal(r.status, 'published');
+  ok(await ui('PUT', '/streams/social', { enabled: true })); ok(await ui('POST', '/streams/social/run')); const w = good(await call('claim_content_run', { stream: 'social' })); assert.ok(w.work.recent.some(x => x.concept === 'مصعد' && x.sound === 'seed 7'));
+});

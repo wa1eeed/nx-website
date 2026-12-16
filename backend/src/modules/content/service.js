@@ -270,6 +270,22 @@ async function updateItem(actor, id, b = {}) {
     return present(r);
   });
 }
+/** The idea, sound and pillar of posts made before the Hub (Buffer gives back only their text), so new work does not
+ * repeat them. Internal notes only: nothing that was published changes. All or nothing. */
+async function notePosts(actor, items) {
+  requirePerm(actor, 'content.write');
+  if (!Array.isArray(items) || !items.length || items.length > 100) throw bad('send 1 to 100 posts');
+  return tx(async (db) => {
+    for (const b of items) {
+      const it = await getItem(b && b.item, db, true); if (it.kind !== 'post') throw bad(`item ${it.id} is not a post`);
+      const d = {}; for (const k of ['pillar', 'concept', 'sound']) if (b[k]) d[k] = String(b[k]).trim().slice(0, 400);
+      if (!Object.keys(d).length) throw bad(`item ${it.id}: send concept, sound or pillar`);
+      await db.query('UPDATE content_items SET data=data || $2, updated_at=now() WHERE id=$1', [it.id, d]);
+    }
+    await audit(db, actor, 'content.post_notes', { entityType: 'content_item', entityId: Number(items[0].item), after: { count: items.length } });
+    return { ok: true, updated: items.length };
+  });
+}
 const outside = async (fn) => { try { return await fn(); } catch (e) { throw new HttpError(502, e.message, 'upstream'); } };
 
 async function approveItem(actor, id) {
@@ -636,4 +652,4 @@ async function setShared(actor, id, b = {}) { // an article that was shared befo
 }
 
 module.exports = { STREAMS, GUIDES, STREAM_GUIDES, DEFAULTS, OPEN_RUN, stream, updateStream, setupGaps, nextRun, overview, listGuides, saveGuide, proposeGuide, decideGuide, guideVersions, restoreGuide, readGuide, blogGuide,
-  listItems, addTopics, updateItem, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, presentRun, flowOf, runNow, stopRun, claimRun, submitArticle, submitPosts, completeRun, finish, freeSlots, nextToShare, releaseItems, alertAt, nextPass, day, at, weekday, addDays, siteUrl };
+  listItems, addTopics, updateItem, notePosts, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, presentRun, flowOf, runNow, stopRun, claimRun, submitArticle, submitPosts, completeRun, finish, freeSlots, nextToShare, releaseItems, alertAt, nextPass, day, at, weekday, addDays, siteUrl };
