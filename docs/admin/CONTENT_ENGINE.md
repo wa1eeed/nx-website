@@ -47,6 +47,31 @@ deleted or fails, the Hub reports the unfinished run.
 **Optional, immediate start:** at <https://claude.ai/code/routines> add an **API** trigger to the task and put its link
 and token in الإعدادات. It is a research preview of Anthropic and may change; everything works without it.
 
+## Commands page (owner 6.75)
+
+`/admin#/commands` sends one request. It becomes a run in the stream `command` (no schedule, up to 20 waiting), so the
+claim, the checks, the approval rules, the alert and the log are the ones above.
+
+| Kind | Permission | What happens |
+|---|---|---|
+| `article` | `content.write` | The topic belongs to the request from the start, so the daily run never takes it. Goes live when it passes, or at the chosen time |
+| `social` | `content.write` | Exactly one post per chosen channel, with a picture or a video when asked. The Hub sets the time, or uses the chosen one |
+| `share` | `content.write` | Shares the chosen article, also when it was shared before |
+| `free` | `commands.send` (system manager only by default) | Any work the MCP agent may do; the answer is the report. New content stays a draft, and nothing is published, deleted or changed unless the request says so |
+
+- Posts of a request go out even when the section is switched off: a person asked for that one post.
+- A category that always waits for approval, and the section's review mode, apply to requests too.
+- A request is sent only by a signed-in person. It starts at the next pass, at once with a start link, or from any connected
+  chat with the line behind «ابدأه الآن»; whoever claims it first is the only one to do it.
+- A cancelled or failed article request is not added to the plan; «أعد الطلب» sends it again.
+
+## Connection page (owner 6.75)
+
+`/admin#/ai` (needs `content.manage`; the Claude API tab `settings.manage`, creating keys `users.manage`). The state comes
+from `GET /api/hub/content/status`: the key and its last use, the last pass (`content_worker`, written each time a client
+asks for waiting work; late by more than 45 minutes shows a warning), the blog, Buffer and its channels, the
+instructions, the storage and Claude API. Secrets are never part of it.
+
 ## Data
 
 - `content_streams`: on/off and settings. `content_guides`, `content_guide_versions`: instructions, append-only.

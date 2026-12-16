@@ -243,14 +243,14 @@
   // ---------------- shell & routing ----------------
   // Sidebar: sections in the order the business works (content → marketing → sales → partners → money).
   const NAV = [
-    [null, [['#/', 'نظرة عامة', 'layout-dashboard', null]]],
+    [null, [['#/', 'نظرة عامة', 'layout-dashboard', null], ['#/commands', 'الأوامر', 'bolt', 'content.read']]],
     ['المحتوى', [['#/content/blog', 'المدونة', 'book', 'content.read'], ['#/content/social', 'السوشال ميديا', 'device-mobile', 'content.read'], ['#/site', 'صفحات الموقع', 'world', 'site.read'], ['#/pages', 'صفحات الهبوط', 'file-text', 'landing.read'], ['#/hub', 'واجهة الصفحات والتصنيفات', 'layout-grid', 'landing.read'],
       ['#/media', 'مكتبة الوسائط', 'photo', 'landing.read']]],
     ['التسويق', [['#/links', 'روابط التتبع', 'link', 'tracking.read'], ['#/campaigns', 'الحملات', 'speakerphone', 'campaigns.read'], ['#/analytics', 'التحليلات', 'chart-bar', 'analytics.read']]],
     ['المبيعات', [['#/requests', 'الطلبات', 'inbox', 'leads.read'], ['#/leads', 'العملاء المحتملون', 'user-search', 'leads.read'], ['#/emails', 'المراسلات', 'mail', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
     ['الشركاء', [['#/affiliates', 'المسوقون', 'users-group', 'affiliates.read'], ['#/referrals', 'الإحالات', 'arrows-split-2', 'referrals.read'], ['#/affiliate-program', 'برنامج التسويق بالعمولة', 'award', 'affiliates.read']]],
     ['المالية', [['#/payments', 'المدفوعات', 'credit-card', 'payments.read'], ['#/commissions', 'العمولات', 'coins', 'commissions.read'], ['#/payouts', 'الصرف', 'cash', 'commissions.read']]],
-    ['النظام', [['#/settings', 'الإعدادات', 'settings', '*settings'], ['#/audit', 'سجل التدقيق', 'history', 'audit.read']]],
+    ['النظام', [['#/ai', 'الذكاء الاصطناعي والربط', 'sparkles', 'content.manage'], ['#/settings', 'الإعدادات', 'settings', '*settings'], ['#/audit', 'سجل التدقيق', 'history', 'audit.read']]],
   ];
   // Every setting lives in one place: /admin → الإعدادات, grouped and searchable by its side menu.
   const SETTINGS = [
@@ -262,7 +262,7 @@
     ['التسعير', [['pricing', 'الأسعار والباقات', 'tag', 'pricing.read', 'أسعار كل خدمة وباقاتها، وتنعكس في صفحاتها مباشرة']]],
     ['مراجع Claude', [['landing-guide', 'دليل تصميم صفحات الهبوط', 'clipboard-list', 'landing.read', 'كيف يكتب Claude ويصمم: القواعد الملزمة لكل صفحة'],
       ['knowledge', 'قاعدة المعرفة', 'book', 'knowledge.read', 'ماذا يقول عن NX: الحقائق المعتمدة فقط']]],
-    ['الذكاء الاصطناعي', [['claude', 'ربط Claude', 'sparkles', 'settings.manage', 'MCP وClaude API لإنشاء صفحات الهبوط'],
+    ['الذكاء الاصطناعي', [['claude', 'الذكاء الاصطناعي والربط', 'sparkles', 'settings.manage', 'ربط Claude والمنصات، وClaude API، وحالة كل ربط'],
       ['tokens', 'مفاتيح الوصول', 'key', 'users.manage', 'مفاتيح MCP والـ API وصلاحياتها']]],
     ['المالية', [['payments', 'الدفع الإلكتروني (Tap)', 'credit-card', 'settings.manage', 'المفاتيح، البيئة التجريبية والحقيقية، وقواعد المالية'],
       ['commission-rules', 'قواعد العمولة', 'percentage', 'commissions.read', 'كيف تُحتسب عمولة المسوقين']]],
@@ -396,7 +396,7 @@
 
   const ROUTES = [
     [/^#\/?$/, viewOverview], [/^#\/account$/, viewAccount], [/^#\/pages$/, viewPages], [/^#\/pages\/(\d+)$/, viewPage], [/^#\/hub$/, viewHub], [/^#\/site$/, viewSite], [/^#\/site\/(\d+)$/, viewSitePage],
-    [/^#\/media$/, viewMedia], [/^#\/content\/blog$/, viewContentBlog], [/^#\/content\/social$/, viewContentSocial],
+    [/^#\/media$/, viewMedia], [/^#\/content\/blog$/, viewContentBlog], [/^#\/content\/social$/, viewContentSocial], [/^#\/commands$/, viewCommands], [/^#\/ai$/, viewAi],
     [/^#\/settings(?:\/([a-z-]+))?$/, viewSettings], [/^#\/audit$/, viewAudit], [/^#\/links$/, viewLinks], [/^#\/links\/(\d+)$/, viewLink], 
     [/^#\/affiliates$/, viewAffiliates], [/^#\/affiliates\/(\d+)$/, viewAffiliate], [/^#\/referrals$/, viewReferrals], [/^#\/affiliate-program$/, viewProgram],
     [/^#\/emails$/, viewEmails], [/^#\/emails\/new$/, viewEmailNew], [/^#\/emails\/campaigns\/(\d+)$/, viewEmailCampaign], [/^#\/emails\/([er]\d+)$/, viewEmail],
@@ -572,7 +572,7 @@
   const GOALS = [['book_demo', 'حجز عرض توضيحي'], ['request_quote', 'طلب عرض سعر'], ['whatsapp', 'محادثة واتساب'], ['lead_form', 'تعبئة نموذج'], ['call', 'اتصال']];
   async function claudeDialog(meta) {
     const cfg = can('settings.manage') ? await api('GET', '/settings/claude').catch(() => null) : null;
-    if (cfg && !cfg.enabled) return dialog('إنشاء بمساعدة Claude', [h('p', null, 'Claude API غير مفعّل بعد.'), h('p', null, h('a', { href: '#/settings/claude' }, 'فعّله من الإعدادات ← ربط Claude'))], async () => true, 'حسناً');
+    if (cfg && !cfg.enabled) return dialog('إنشاء بمساعدة Claude', [h('p', null, 'Claude API غير مفعّل بعد.'), h('p', null, h('a', { href: '#/ai?tab=api' }, 'فعّله من صفحة الذكاء الاصطناعي والربط'))], async () => true, 'حسناً');
     const brief = h('textarea', { required: true, minlength: 20, maxlength: 6000, rows: 6, placeholder: 'مثال: صفحة لنظام إدارة الشحن للشركات اللوجستية الصغيرة والمتوسطة في السعودية. الجمهور: مدراء العمليات. الميزة الأهم: ربط المتاجر بشركات الشحن وتتبع الشحنات من لوحة واحدة. الحملة على لينكدإن وإعلانات Google.' });
     const lang = h('select', null, h('option', { value: 'ar' }, 'عربي'), h('option', { value: 'en' }, 'English'));
     const goal = h('select', null, GOALS.map(([k, l]) => h('option', { value: k }, l)));
@@ -1602,10 +1602,11 @@
     const items = settingsAllowed();
     if (!items.length) return shell('الإعدادات', null, h('p', { class: 'muted' }, 'لا تملك صلاحية أي قسم من الإعدادات.'));
     const sec = items.find(x => x[0] === key) || items[0];
+    if (key === 'claude') { location.replace('#/ai'); return; }
     if (!key || sec[0] !== key) { location.replace(`#/settings/${sec[0]}`); return; }
     S.frame = sec[0];
     const inline = (fn) => async () => { const m = shell(sec[1]); await fn(m); };
-    const fns = { general: inline(settingsGeneral), claude: inline(settingsClaude), payments: inline(settingsPayments), leads: inline(settingsLeads), notifications: inline(settingsNotifications), email: inline(settingsEmail), storage: inline(settingsStorage), security: inline(settingsSecurity), 'landing-guide': inline(settingsGuide), knowledge: inline(settingsKnowledge), pricing: inline(settingsPricing),
+    const fns = { general: inline(settingsGeneral), payments: inline(settingsPayments), leads: inline(settingsLeads), notifications: inline(settingsNotifications), email: inline(settingsEmail), storage: inline(settingsStorage), security: inline(settingsSecurity), 'landing-guide': inline(settingsGuide), knowledge: inline(settingsKnowledge), pricing: inline(settingsPricing),
       tokens: viewTokens, users: viewUsers, tracking: viewTracking, 'commission-rules': viewRules, integrations: viewIntegrations };
     await fns[sec[0]]();
   }
@@ -1898,7 +1899,8 @@
       fld('البريد الإلكتروني', em), h('button', { class: 'btn primary', type: 'submit' }, 'حفظ')));
     main.appendChild(h('div', { class: 'card' }, h('h2', null, 'بوابة الجودة'), h('p', null, `أقل تقييم تحريري مطلوب قبل نشر أي صفحة: ${s.hub_quality.threshold} من 100.`)));
   }
-  async function settingsClaude(main) {
+  // «ربط Claude» as guided steps (owner 6.75): a key, the connector, the scheduled task, then proof that it works.
+  async function aiClaude(main, st) {
     const mcp = S.mcpUrl || 'https://nx.sa/mcp';
     // The key is pasted here only to build the link in the browser: it is never sent to the server.
     const tokIn = h('input', { type: 'password', class: 'ltr', autocomplete: 'off', spellcheck: 'false', placeholder: 'nxh_… أو قيمة MCP_TOKEN' });
@@ -1927,45 +1929,51 @@
         k.items.length ? h('div', { class: 'table-responsive' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, 'المفتاح'), h('th', null, 'الحالة'), h('th', null, 'آخر استخدام'), h('th', null, ''))),
           h('tbody', null, k.items.map(t => h('tr', null, h('td', null, t.name, t.from_env ? h('div', { class: 'small muted' }, 'من متغير MCP_TOKEN') : null), h('td', null, badge(t.active ? 'active' : 'suspended', t.active ? 'فعّال' : 'ملغى')),
             h('td', { class: 'small' }, t.last_used_at ? fmtDate(t.last_used_at) : 'لم يُستخدم'),
-            h('td', null, t.active ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`إلغاء المفتاح «${t.name}»؟ أي ربط يستخدمه سيتوقف فوراً.`) && await act(() => api('POST', `/tokens/${t.id}/revoke`), 'أُلغي المفتاح', out)) paintKeys(); } }, 'إلغاء') : null)))))) : null);
+            h('td', null, t.active ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`إلغاء المفتاح «${t.name}»؟ أي ربط يستخدمه سيتوقف فوراً.`) && await act(() => api('POST', `/tokens/${t.id}/revoke`), 'أُلغي المفتاح', out)) paintKeys(); } }, 'إلغاء') : null)))))) : '');
     };
     if (can('users.manage')) paintKeys();
-    main.appendChild(h('div', { class: 'card' }, h('h2', null, '١. ربط Claude عبر MCP (الطريقة الأساسية)'),
-      h('p', null, 'يكتب Claude صفحات الهبوط وصفحة المسوقين ويعدّلها وينشرها، ويدير المنصة من محادثتك، بصلاحيات المستخدم صاحب المفتاح. المالية للقراءة فقط.'),
-      h('p', { class: 'small' }, 'عنوان خادم MCP: ', h('bdi', { class: 'mono' }, mcp)),
-      h('h3', null, 'الخطوة الأولى: أنشئ مفتاحاً'),
-      can('users.manage') ? keysBox : h('p', { class: 'small muted' }, 'إنشاء المفاتيح يحتاج صلاحية إدارة المستخدمين.'),
-      h('details', null, h('summary', { class: 'small' }, 'عندك مفتاح من قبل (مثل قيمة MCP_TOKEN في Coolify)؟ الصقه هنا لتركيب الرابط'),
-        h('p', { class: 'small muted' }, 'يبقى في متصفحك ولا يُرسل للخادم.'), fld('المفتاح', tokIn)),
-      h('h3', null, 'الخطوة الثانية: أضفه في Claude'),
-      h('p', { class: 'small' }, h('b', null, 'Claude.ai أو تطبيق Claude: '), 'الإعدادات ← Connectors ← Add custom connector، الاسم: NX Hub، والرابط:'),
-      row(urlBox, (t) => `${mcp}/${t}`),
-      h('p', { class: 'small' }, h('b', null, 'Claude Code: '), 'شغّل هذا الأمر في الطرفية:'),
-      row(cmdBox, (t) => `claude mcp add --transport http nx-hub ${mcp} --header "Authorization: Bearer ${t}"`),
-      h('p', { class: 'small muted' }, 'الرابط فيه المفتاح، فعامله ككلمة مرور ولا تشاركه. بعد الربط اطلب من Claude مثلاً: «اقرأ معايير NX وأنشئ صفحة هبوط لنظام إدارة الشحن للشركات».')));
+    const step = (n, done, title, why, ...body) => h('section', { class: 'card ai-step' + (done ? ' done' : '') }, h('div', { class: 'ai-step-h' }, h('span', { class: 'ai-num' }, done ? icon('check') : num(n)), h('div', null, h('h2', null, title), h('p', { class: 'small muted' }, why))), h('div', { class: 'ai-step-b' }, body));
+    const times = st.worker.times; const task = `أنشئ لي مهمة مجدولة باسم «NX content worker» تعمل يومياً بتوقيت الرياض الساعة ${times.join(' و')}، ومعها الموصلان NX Admin Hub وNX Blog. انسخ نصها كما هو:\n\n${AI_TASK}`;
+    main.appendChild(h('p', { class: 'small muted' }, 'أربع خطوات، مرة واحدة فقط. بعدها يعمل Claude من اشتراكك بدون أي مفتاح API.'));
+    main.appendChild(step(1, st.key.active > 0, 'أنشئ مفتاح الربط', 'المفتاح يعرّف Claude على اللوحة ويحدد صلاحياته.', can('users.manage') ? keysBox : h('p', { class: 'small' }, 'هذي الخطوة عند مدير النظام، لأن إنشاء المفاتيح يحتاج صلاحية إدارة المستخدمين.')));
+    main.appendChild(step(2, !!st.key.last_used_at, 'أضف اللوحة في Claude', 'يصير عند Claude أدوات اللوحة: الخطة، التعليمات، الصفحات، الطلبات.',
+      h('ol', { class: 'steps small' }, h('li', null, 'افتح Claude ثم الإعدادات ← Connectors ← Add custom connector.'), h('li', null, 'الاسم: ', h('bdi', { class: 'mono' }, 'NX Admin Hub'), '، والرابط هو الذي ظهر لك عند إنشاء المفتاح.'), h('li', null, 'أضف بنفس الطريقة رابط موصل المدونة باسم ', h('bdi', { class: 'mono' }, 'NX Blog'), '.')),
+      h('details', null, h('summary', { class: 'small' }, 'عندك مفتاح محفوظ؟ ركّب الرابط منه'), h('p', { class: 'small muted' }, 'يبقى في متصفحك ولا يُرسل للخادم. الرابط فيه المفتاح، فعامله ككلمة مرور.'), fld('المفتاح', tokIn), h('p', { class: 'small' }, 'رابط الموصل:'), row(urlBox, (t) => `${mcp}/${t}`), h('p', { class: 'small' }, 'أو لبرنامج Claude Code:'), row(cmdBox, (t) => `claude mcp add --transport http nx-hub ${mcp} --header "Authorization: Bearer ${t}"`))));
+    main.appendChild(step(3, !!st.worker.last_pass_at, 'أنشئ المهمة المجدولة', 'هي التي تجعل Claude يمر على اللوحة ويأخذ العمل الجاهز. مهمة واحدة تكفي لكل الأقسام.',
+      h('p', { class: 'small' }, 'انسخ هذا الطلب والصقه في أي محادثة Claude جديدة:'), h('pre', { class: 'ct-body', dir: 'auto' }, task), h('button', { class: 'btn primary sm', type: 'button', onclick: () => copy(task) }, icon('copy'), 'نسخ الطلب')));
+    const seen = st.worker.last_pass_at;
+    main.appendChild(step(4, st.worker.state === 'ok', 'تأكد أنه يعمل', 'اللوحة تسجل كل مرور بنفسها، فالحالة هنا حقيقية وليست افتراضاً.',
+      h('p', null, seen ? ['آخر مرور: ', ctWhen(seen)] : 'لم يُسجَّل مرور بعد. يظهر هنا بعد أول مرور.', ' · المرور القادم: ', ctWhen(st.worker.next_pass)), h('div', { class: 'row' }, h('button', { class: 'btn sm', type: 'button', onclick: () => route() }, icon('refresh'), 'تحديث الحالة'), h('a', { class: 'btn sm', href: '#/commands' }, icon('bolt'), 'أرسل طلباً للتجربة'))));
+    await ctConnections(main, ['claude']);
     await mcpCatalog(main);
-    const c = await api('GET', '/settings/claude');
+  }
+  async function aiApi(main, refresh) {
+    const c = await api('GET', '/settings/claude' + (refresh ? '?refresh=1' : ''));
     const out = h('div');
     const en = h('input', { type: 'checkbox', checked: c.enabled });
     const key = secretInput(c.api_key, 'ai_claude.api_key', 'sk-ant-…');
-    const MODEL_AR = { 'claude-opus-5-5': 'Claude Opus 5.5 (موصى به: أفضل توازن بين الجودة والتكلفة)', 'claude-sonnet-5-5': 'Claude Sonnet 5.5 (أسرع وأقل تكلفة)', 'claude-fable-5-2': 'Claude Fable 5.2 (الأعلى قدرة والأعلى تكلفة)' };
+    const MODEL_AR = { 'claude-opus-5-5': 'موصى به: أفضل توازن بين الجودة والتكلفة', 'claude-sonnet-5-5': 'أسرع وأقل تكلفة', 'claude-fable-5-2': 'الأعلى قدرة والأعلى تكلفة' };
     const EFF_AR = { low: 'منخفض (أسرع وأرخص)', medium: 'متوسط', high: 'عالٍ (موصى به)', xhigh: 'عالٍ جداً', max: 'أقصى (أبطأ وأغلى)' };
-    const model = h('select', null, c.models.map(m => h('option', { value: m }, MODEL_AR[m] || m))); model.value = c.model;
+    const model = h('select', null, c.models.map(m => h('option', { value: m.id }, m.name + (MODEL_AR[m.id] ? ` (${MODEL_AR[m.id]})` : '')))); model.value = c.model;
     const eff = h('select', null, c.efforts.map(m => h('option', { value: m }, EFF_AR[m] || m))); eff.value = c.effort;
     main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault();
       const body = { enabled: en.checked, model: model.value, effort: eff.value }; if (key.value.trim()) body.api_key = key.value.trim();
       if (await act(() => api('PUT', '/settings/claude', body), 'حُفظت إعدادات Claude', out)) route(); } },
-      h('h2', null, '٢. Claude API (إنشاء الصفحات من داخل اللوحة)'),
+      h('div', { class: 'nx-row' }, h('h2', null, 'Claude API'), h('span', { class: 'spacer' }), h('span', { class: 'ct-tag ' + (c.enabled ? 'ok' : '') }, c.enabled ? 'مفعّل' : 'غير مفعّل')),
       h('p', null, 'يتيح زر «إنشاء بمساعدة Claude» في صفحة الهبوط: تكتب وصفاً مختصراً للحملة، ويكتب Claude المسودة كاملة بنفس الأدوات والمعايير، ثم تراجعها وتنشرها أنت.'),
       h('ol', { class: 'steps small' }, h('li', null, 'أنشئ مفتاحاً من ', h('a', { href: 'https://console.anthropic.com/settings/keys', target: '_blank', rel: 'noopener' }, 'Claude Console ← API Keys'), '.'),
         h('li', null, 'الصقه هنا واحفظ، ثم اضغط «اختبار الاتصال».'), h('li', null, 'التكلفة تُحتسب على حساب Claude Console حسب الاستخدام.')),
       out, h('label', { class: 'check' }, en, h('span', null, 'تفعيل Claude API في اللوحة')),
       fld('مفتاح Claude API', key, c.api_key.set ? 'المفتاح محفوظ ومشفّر، ولا يُعرض كاملاً أبداً.' : 'يُحفظ مشفّراً.'),
-      h('div', { class: 'grid2' }, fld('النموذج', model), fld('مستوى التفكير', eff, 'الأعلى أدق وأبطأ وأغلى')),
+      h('div', { class: 'grid2' }, fld('النموذج', model, c.models_live ? `القائمة من Anthropic مباشرة، وأي نموذج جديد يظهر فيها تلقائياً. آخر تحديث ${RY(c.models_at, { hour: 'numeric', minute: '2-digit' })}.` : c.api_key.set ? `تعذر تحديث القائمة الآن: ${c.models_error}` : 'أضف المفتاح لتظهر كل النماذج المتاحة لحسابك.'), fld('مستوى التفكير', eff, 'الأعلى أدق وأبطأ وأغلى')),
       h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'),
         c.api_key.set ? h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/settings/claude/test', {}), null, out); if (r) toast(`الاتصال يعمل: ${r.name || r.model}`); } }, 'اختبار الاتصال') : null,
+        c.api_key.set ? h('button', { class: 'btn', type: 'button', onclick: () => { location.hash = '#/ai?tab=api&refresh=1'; } }, icon('refresh'), 'تحديث النماذج') : null,
         c.api_key.set ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('حذف مفتاح Claude API وإيقاف الميزة؟') && await act(() => api('PUT', '/settings/claude', { clear_api_key: true, enabled: false }), 'حُذف المفتاح', out)) route(); } }, 'حذف المفتاح') : null),
       c.updated_by ? h('p', { class: 'small muted' }, `آخر تعديل: ${c.updated_by} · ${fmtDate(c.updated_at)}`) : null));
+    const tk = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} مليون` : num(Math.round(n)));
+    main.appendChild(h('section', { class: 'card' }, h('h2', null, 'استهلاك هذا الشهر من اللوحة'), c.usage_month.length ? h('div', { class: 'table-responsive' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, ['النموذج', 'المهام', 'رموز الإدخال', 'رموز الإخراج'].map(x => h('th', null, x)))), h('tbody', null, c.usage_month.map(u => h('tr', null, h('td', null, h('bdi', null, u.model)), h('td', null, num(u.jobs)), h('td', null, tk(u.input_tokens)), h('td', null, tk(u.output_tokens))))))) : h('p', { class: 'muted' }, 'لا يوجد استهلاك هذا الشهر.'),
+      h('p', { class: 'small muted' }, 'يشمل ما بدأ من هذه اللوحة فقط. المبلغ والرصيد المتبقي في ', h('a', { href: 'https://console.anthropic.com/settings/billing', target: '_blank', rel: 'noopener' }, 'صفحة الفوترة في Claude Console'), '.')));
   }
   // ---------- landing design guide (owner 6.56) ----------
   // The owner's binding rules for every landing page: plain-language rules grouped in sections, each a
@@ -2180,7 +2188,8 @@
       h('p', { class: 'small muted gd-foot' }, 'لا يُحذف أي إصدار. الاسترجاع يحفظ نسخة جديدة، وكل حفظ مسجّل في سجل التدقيق.')));
   }
   // What Claude can do through MCP: every permission, whether the default identity has it, and its tools.
-  const PERM_AR = { 'site.read': 'قراءة صفحات الموقع ومسوداتها وسجل نسخها', 'site.write': 'استيراد صفحات الموقع وتعديل مسوداتها', 'site.publish': 'نشر صفحات الموقع', 'landing.read': 'قراءة صفحات الهبوط والمعاينة وفحص الجودة', 'landing.write': 'إنشاء وتعديل مسودات صفحات الهبوط', 'landing.publish': 'نشر وجدولة وإيقاف وأرشفة الصفحات، ونشر صفحة المسوقين',
+  const PERM_AR = { 'commands.send': 'إرسال طلب حر لـClaude من صفحة الأوامر', 'content.read': 'قراءة خطة المدونة والسوشال وتعليماتها وسجلها', 'content.write': 'تخطيط المحتوى وجدولته وتسليمه واقتراح التعليمات', 'content.approve': 'اعتماد المحتوى أو إعادته', 'content.manage': 'تعديل التعليمات المعتمدة وربط المنصات', 'pricing.read': 'قراءة أسعار الخدمات وباقاتها', 'pricing.write': 'اقتراح تعديل الأسعار والباقات', 'pricing.publish': 'نشر الأسعار في الصفحات',
+    'site.read': 'قراءة صفحات الموقع ومسوداتها وسجل نسخها', 'site.write': 'استيراد صفحات الموقع وتعديل مسوداتها', 'site.publish': 'نشر صفحات الموقع', 'landing.read': 'قراءة صفحات الهبوط والمعاينة وفحص الجودة', 'landing.write': 'إنشاء وتعديل مسودات صفحات الهبوط', 'landing.publish': 'نشر وجدولة وإيقاف وأرشفة الصفحات، ونشر صفحة المسوقين',
     'hub.manage': 'صفحة /landing وتصنيفاتها والحملات المميزة', 'campaigns.read': 'قراءة الحملات', 'campaigns.write': 'إنشاء وتعديل الحملات', 'knowledge.read': 'قراءة معلومات الشركة المعتمدة',
     'knowledge.write': 'اقتراح معلومات جديدة (تنتظر اعتمادك)', 'knowledge.approve': 'اعتماد المعلومات كحقائق', 'media.write': 'تسجيل الصور والوسائط', 'tracking.read': 'قراءة روابط التتبع والإحصائيات',
     'tracking.write': 'إنشاء وتعديل روابط التتبع', 'forms.read': 'قراءة النماذج', 'forms.write': 'إنشاء وتعديل وأرشفة النماذج', 'leads.read': 'قراءة العملاء المحتملين', 'leads.write': 'تحديث العملاء المحتملين وتعيينهم وتسجيلهم',
@@ -2202,7 +2211,7 @@
         h('li', null, 'تبقى عندك: المستخدمون ومفاتيح الوصول، واعتماد معلومات الشركة (حتى لا يعتمد Claude ادعاءات كتبها بنفسه).'),
         h('li', null, 'لا توجد أداة MCP للمفاتيح السرية (البريد، التخزين، Tap، Claude API، سياسة الأمان).'),
         h('li', null, 'بوابة الجودة تمنع نشر أي صفحة فيها روابط مكسورة أو ادعاءات غير معتمدة، وكل عملية تُسجَّل في سجل التدقيق.')),
-      h('div', { class: 'table-responsive' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, 'الصلاحية'), h('th', null, 'Claude الافتراضي'), h('th', null, 'الأدوات'))), h('tbody', null, rows)))));
+      h('details', null, h('summary', { class: 'small' }, 'عرض كل الصلاحيات والأدوات'), h('div', { class: 'table-responsive' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, 'الصلاحية'), h('th', null, 'Claude الافتراضي'), h('th', null, 'الأدوات'))), h('tbody', null, rows))))));
   }
   async function settingsPayments(main) {
     const t = await api('GET', '/settings/tap');
@@ -2267,7 +2276,7 @@
     {
       const nr = await api('GET', '/notification-rules');
       const roles = can('users.manage') ? ((await cached('roles', '/roles')).items || []) : ['super_admin', 'marketing_manager', 'marketing_editor', 'sales_agent', 'finance_manager', 'finance_viewer'].map(k => ({ key: k, name: k }));
-      const EV = { 'request.received': 'طلب جديد من نموذج', 'request.reply': 'رد العميل على رسالة', 'lead.created': 'عميل محتمل جديد (يدوي)', 'referral.registered': 'إحالة جديدة من مسوق', 'content.problem': 'مشكلة في تشغيل المحتوى أو نشره', 'content.review': 'محتوى ينتظر الاعتماد' };
+      const EV = { 'request.received': 'طلب جديد من نموذج', 'request.reply': 'رد العميل على رسالة', 'lead.created': 'عميل محتمل جديد (يدوي)', 'referral.registered': 'إحالة جديدة من مسوق', 'command.done': 'اكتمل طلب من صفحة الأوامر', 'content.problem': 'مشكلة في تشغيل المحتوى أو نشره', 'content.review': 'محتوى ينتظر الاعتماد' };
       const card = h('div', { class: 'card' }, h('h2', null, 'قواعد الإشعارات'),
         h('p', { class: 'small muted' }, nr.email.configured ? `البريد مفعّل (المرسل: ${nr.email.from}).` : ['البريد غير مفعّل بعد: الإشعارات داخل اللوحة تعمل، ورسائل البريد تُسجّل كـ «تخطي». ', h('a', { href: '#/settings/email' }, 'فعّل البريد')]));
       for (const ev of nr.event_types) for (const ch of ['in_app', 'email']) {
@@ -3971,7 +3980,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     if (tab === 'social') return ctShare(main, s, o);
     if (tab === 'guides') return ctGuides(main, ['blog-guide', 'blog-run', 'blog-social-run']);
     if (tab === 'runs') return ctRuns(main, 'blog,blog_social');
-    if (tab === 'settings') { if (can('content.write')) { ctStream(main, S1.blog, o); } if (can('content.manage')) await ctConnections(main, ['claude', 'blog']); return null; }
+    if (tab === 'settings') { if (can('content.write')) { ctStream(main, S1.blog, o); } if (can('content.manage')) main.appendChild(h('section', { class: 'card' }, h('div', { class: 'nx-row' }, h('div', null, h('h2', null, 'الربط'), h('p', { class: 'small muted' }, 'Claude والمدونة وBuffer تُدار من صفحة واحدة، ومعها حالة كل ربط.')), h('span', { class: 'spacer' }), h('a', { class: 'btn', href: '#/ai' }, icon('plug'), 'فتح صفحة الربط')))); return null; }
     const it = (await api('GET', '/content/items?kind=article&limit=500')).items; const by = (...st) => it.filter(x => st.includes(x.status));
     for (const x of by('review')) main.appendChild(ctReviewArticle(x));
     const plan = [...by('in_progress'), ...by('scheduled'), ...by('changes', 'planned')];
@@ -4028,7 +4037,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     add(main, [ctSyncNote(o), ctStrip(s, o), ctTabs('#/content/social', [['', 'الجدول', s.counts.review], ['guides', 'التعليمات', o.guides_waiting.filter(k => k.startsWith('social')).length], ['runs', 'السجل'], ['settings', 'الإعدادات']], tab)]);
     if (tab === 'guides') return ctGuides(main, ['social-playbook', 'social-run']);
     if (tab === 'runs') return ctRuns(main, 'social');
-    if (tab === 'settings') { if (can('content.write')) ctStream(main, s, o); if (can('content.manage')) await ctConnections(main, ['buffer', 'claude']); return null; }
+    if (tab === 'settings') { if (can('content.write')) ctStream(main, s, o); if (can('content.manage')) main.appendChild(h('section', { class: 'card' }, h('div', { class: 'nx-row' }, h('div', null, h('h2', null, 'الربط'), h('p', { class: 'small muted' }, 'Claude والمدونة وBuffer تُدار من صفحة واحدة، ومعها حالة كل ربط.')), h('span', { class: 'spacer' }), h('a', { class: 'btn', href: '#/ai' }, icon('plug'), 'فتح صفحة الربط')))); return null; }
     const past = qs.get('when') === 'past'; const ch = qs.get('ch') || ''; const today = ctDay(Date.now()); const link = (w, c) => { const p = new URLSearchParams(); if (w) p.set('when', 'past'); if (c) p.set('ch', c); return `#/content/social${String(p) ? `?${p}` : ''}`; };
     const back = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10); const r = await api('GET', `/content/items?kind=post&limit=500${past ? `&order=desc&from=${back}&to=${today}` : `&from=${today}`}${ch ? `&channel=${ch}` : ''}`);
     const list = r.items.filter(p => p.status !== 'cancelled' && (past ? new Date(p.publish_at) < Date.now() : p.status !== 'published' && (new Date(p.publish_at) >= Date.now() - 36e5 || p.status === 'failed')));
@@ -4126,7 +4135,81 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); const b = { queue_limit: Number(lim.value) }; if (k.value) b.api_key = k.value; else if (boxes.length) b.enabled = boxes.map(l => l.querySelector('input')).filter(i => i.checked).map(i => i.value); put({ buffer: b }, 'حُفظ ربط Buffer'); } }, h('div', { class: 'nx-row' }, h('h2', null, 'Buffer'), h('span', { class: 'spacer' }), state(c.buffer.api_key.set && boxes.length)), h('p', { class: 'small muted' }, 'أنشئ مفتاح API من إعدادات حسابك في Buffer والصقه هنا. منه تنشر اللوحة وتعرض المجدول.'), fld('مفتاح Buffer', k, 'يُحفظ مشفّراً'),
         boxes.length ? h('div', { class: 'f' }, h('span', null, `القنوات المفعّلة${c.buffer.organization ? ` (${c.buffer.organization})` : ''}`), h('div', { class: 'ct-chs' }, boxes)) : null, fld('حد المنشورات المجدولة لكل قناة في باقتك', lim, 'الباقي ينتظر في طابور اللوحة ويُرسل تلقائياً عند توفر مكان أو عند موعده.'), h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'), c.buffer.api_key.set ? [test('buffer'), ctBtn('refresh', 'تحديث القنوات', () => put({ buffer: { refresh: true } }, 'حُدّثت القنوات'))] : null))); }
     if (which.includes('blog')) { const k = secretInput(c.blog.token, 'content.blog.token', 'https://blog.nx.sa/mcp/...'); main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); if (k.value) put({ blog: { token: k.value } }, 'حُفظ ربط المدونة'); } }, h('div', { class: 'nx-row' }, h('h2', null, 'المدونة'), h('span', { class: 'spacer' }), state(c.blog.token.set)), h('p', { class: 'small muted' }, 'رابط موصل المدونة نفسه المستخدم في Claude. منه تفحص اللوحة المقالات وتنشرها.'), fld('رابط الموصل أو مفتاحه', k, 'يُحفظ مشفّراً'), h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'), c.blog.token.set ? test('blog') : null))); }
-    if (which.includes('claude')) { const u = h('input', { type: 'url', class: 'ltr', dir: 'ltr', value: c.claude.url, placeholder: 'https://api.anthropic.com/v1/claude_code/routines/trig_.../fire' }); const k = secretInput(c.claude.token, 'content.claude.token', 'sk-ant-oat01-...'); const pass = ctTimes(c.claude.poll_times, 'مواعيد مرور Claude على اللوحة', 'تطابق مواعيد مهمة NX content worker في Claude. منها تعرف اللوحة متى تنبهك إذا لم يحضر. لتغييرها اطلب من Claude في الشات ثم عدّلها هنا.'); main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); put({ claude: { url: u.value, poll_times: pass.value(), ...(k.value ? { token: k.value } : {}) } }, 'حُفظ ربط Claude'); } }, h('div', { class: 'nx-row' }, h('h2', null, 'تشغيل Claude'), h('span', { class: 'spacer' }), h('span', { class: 'ct-tag ' + (c.claude.linked ? 'ok' : 'info') }, c.claude.linked ? 'بدء فوري' : 'مرور مجدول')), pass.el, h('h3', null, 'البدء الفوري (اختياري)'), h('p', { class: 'small muted' }, 'يجعل Claude يبدأ بالدقيقة عند الموعد أو ضغط زر التشغيل. كل شيء يعمل بدونه.'), h('ol', { class: 'steps small' }, h('li', null, 'افتح ', h('a', { href: 'https://claude.ai/code/routines', target: '_blank', rel: 'noopener' }, 'المهام في Claude'), ' وأنشئ مهمة واحدة لكل الأقسام بمشغّل من نوع API.'), h('li', null, 'انسخ الرابط والرمز إلى هنا. الرمز يظهر مرة واحدة فقط.'), h('li', null, 'احفظ ثم جرّب بزر التشغيل أعلى الصفحة.')), fld('رابط التشغيل', u), fld('الرمز', k, 'يُحفظ مشفّراً، ويشغّل هذه المهمة فقط'), h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'))); }
+    if (which.includes('claude')) { const u = h('input', { type: 'url', class: 'ltr', dir: 'ltr', value: c.claude.url, placeholder: 'https://api.anthropic.com/v1/claude_code/routines/trig_.../fire' }); const k = secretInput(c.claude.token, 'content.claude.token', 'sk-ant-oat01-...'); const pass = ctTimes(c.claude.poll_times, 'مواعيد مرور Claude على اللوحة', 'تطابق مواعيد مهمة NX content worker في Claude. منها تعرف اللوحة متى تنبهك إذا لم يحضر. لتغييرها عدّل المهمة في Claude ثم عدّلها هنا بنفس الأوقات.'); main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); put({ claude: { url: u.value, poll_times: pass.value(), ...(k.value ? { token: k.value } : {}) } }, 'حُفظ ربط Claude'); } }, h('div', { class: 'nx-row' }, h('h2', null, 'تشغيل Claude'), h('span', { class: 'spacer' }), h('span', { class: 'ct-tag ' + (c.claude.linked ? 'ok' : 'info') }, c.claude.linked ? 'بدء فوري' : 'مرور مجدول')), pass.el, h('h3', null, 'البدء الفوري (اختياري)'), h('p', { class: 'small muted' }, 'يجعل Claude يبدأ بالدقيقة عند الموعد أو ضغط زر التشغيل. كل شيء يعمل بدونه.'), h('ol', { class: 'steps small' }, h('li', null, 'افتح ', h('a', { href: 'https://claude.ai/code/routines', target: '_blank', rel: 'noopener' }, 'المهام في Claude'), ' وأنشئ مهمة واحدة لكل الأقسام بمشغّل من نوع API.'), h('li', null, 'انسخ الرابط والرمز إلى هنا. الرمز يظهر مرة واحدة فقط.'), h('li', null, 'احفظ ثم جرّب بطلب من صفحة الأوامر.')), fld('رابط التشغيل', u), fld('الرمز', k, 'يُحفظ مشفّراً، ويشغّل هذه المهمة فقط'), h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'))); }
+  }
+
+  // ==================== Commands and connections (owner 6.75) ====================
+  const AI_TASK = 'You are the content worker of NX Solutions. Call claim_content_run on the NX Admin Hub connector. If this session started with a routine-fire-payload block holding "NX content run <id>", pass that number as run_id.\nIf claimed is false, stop. Otherwise follow the returned steps exactly, using the instructions the Hub gives you.\nAfter complete_content_run, call claim_content_run again, and stop when claimed is false.\nThe Hub checks, schedules and publishes; never publish through another connector. Write to the owner in Arabic.';
+  const CMD_KIND = { article: ['مقال للمدونة', 'book', 'يكتبه بالعربي والإنجليزي ثم ينشره'], social: ['منشور أو فيديو', 'device-mobile', 'لقناة واحدة أو أكثر'], share: ['مشاركة مقال', 'repeat', 'يحوّل مقالاً منشوراً إلى منشورات'], free: ['طلب حر', 'messages', 'أي شيء من صلاحيات Claude في اللوحة'] };
+  const CMD_IDEAS = [['مواضيع مقالات جديدة', 'اقترح 10 مواضيع مقالات يبحث عنها أصحاب الأعمال في السعودية، غير المكتوب والمخطط له، مع الكلمة المفتاحية لكل موضوع.'], ['ملخص أداء الموقع', 'لخّص أداء الموقع آخر 7 أيام مقارنة بما قبلها، وأعطني أهم ثلاث ملاحظات.'], ['مقالات تحتاج تحديثاً', 'راجع مقالات المدونة المنشورة واقترح المقالات التي تحتاج تحديثاً ولماذا.'], ['مسودة صفحة هبوط', 'اكتب مسودة صفحة هبوط لخدمة أحددها هنا: ']];
+  let cmdPoll = null;
+  async function viewCommands() {
+    clearInterval(cmdPoll); let d = await api('GET', '/commands'); const main = shell('الأوامر'); main.classList.add('ct-page');
+    const kinds = Object.keys(CMD_KIND).filter(k => k !== 'free' || d.can_free); let kind = kinds[0]; const box = h('div'); const pick = h('div', { class: 'cmd-kinds', role: 'radiogroup', 'aria-label': 'نوع الطلب' }); const list = h('section', { class: 'card' });
+    const start = () => (d.starts_now ? 'يبدأ Claude مباشرة بعد الإرسال.' : `يبدأ عند مرور Claude القادم: ${RY(d.next_pass, { weekday: 'long', hour: 'numeric', minute: '2-digit' })}. وتقدر تبدأه فوراً من زر «ابدأه الآن» بعد الإرسال.`);
+    const draw = () => {
+      pick.replaceChildren(...kinds.map(k => h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === kind), class: 'cmd-kind' + (k === kind ? ' on' : ''), onclick: () => { kind = k; draw(); } }, icon(CMD_KIND[k][1]), h('b', null, CMD_KIND[k][0]), h('small', null, CMD_KIND[k][2]))));
+      const gaps = d.setup[kind] || []; if (gaps.length) { box.replaceChildren(h('div', { class: 'ct-setup' }, h('b', null, 'أكمل هذي الخطوات أولاً:'), h('ul', null, gaps.map(g => h('li', null, g.text))), h('a', { class: 'btn sm', href: '#/ai' }, icon('plug'), 'فتح صفحة الربط'))); return; }
+      const out = h('div'); const hint = { article: 'مثال: كيف تختار بوابة دفع لمتجرك؟ ركّز على الرسوم ووقت التسوية.', social: 'مثال: فيديو قصير عن أهمية تجديد السجل التجاري قبل انتهائه.', share: 'اختياري. مثال: ركّز على قسم الأسئلة الشائعة.', free: 'اكتب المطلوب بوضوح، وسيصلك الرد هنا.' }[kind];
+      const text = h('textarea', { rows: kind === 'free' ? 5 : 4, dir: 'rtl', maxlength: 4000, required: kind !== 'share', placeholder: hint }); const when = h('input', { type: 'datetime-local' });
+      const chs = d.channels.map(c => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: c.service, checked: true }), h('span', null, ctChan(c.service)))); const media = h('select', null, h('option', { value: 'auto' }, 'يختار الأنسب للفكرة'), h('option', { value: 'image' }, 'صورة'), h('option', { value: 'video' }, 'فيديو'));
+      const art = h('select', null, d.articles.map(a => h('option', { value: a.slug }, a.title)));
+      box.replaceChildren(h('form', { onsubmit: async (e) => { e.preventDefault(); const b = { kind, text: text.value };
+        if (['article', 'social'].includes(kind) && when.value) b.publish_at = ctIso(when.value); if (kind === 'share') b.slug = art.value;
+        if (kind === 'social') { b.channels = chs.map(l => l.querySelector('input')).filter(i => i.checked).map(i => i.value); b.media = media.value; if (!b.channels.length) { toast('اختر قناة واحدة على الأقل', true); return; } }
+        if (await act(() => api('POST', '/commands', b), 'وصل طلبك', out)) { text.value = ''; when.value = ''; await load(); list.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } },
+        out, kind === 'share' ? fld('المقال', art) : null, kind === 'free' ? h('div', { class: 'cmd-ideas' }, CMD_IDEAS.map(([l, i]) => h('button', { type: 'button', class: 'btn sm', onclick: () => { text.value = i; text.focus(); } }, l))) : null,
+        fld({ article: 'موضوع المقال وما تريد التركيز عليه', social: 'فكرة المنشور', share: 'ملاحظة على المشاركة', free: 'وش تبغى من Claude؟' }[kind], text), kind === 'social' ? h('div', { class: 'f' }, h('span', null, 'القنوات'), h('div', { class: 'row ct-days' }, chs)) : null,
+        ['article', 'social'].includes(kind) ? h('div', { class: 'grid2' }, kind === 'social' ? fld('نوع المحتوى', media) : null, fld('وقت النشر (توقيت الرياض)', when, 'اتركه فارغاً لينشر فور ما يجهز.')) : null,
+        h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, icon('send'), 'إرسال الطلب'), h('span', { class: 'small muted' }, start()))));
+    };
+    if (d.can_send) { main.appendChild(h('section', { class: 'card' }, h('h2', null, 'طلب جديد'), h('p', { class: 'small muted' }, 'ينفّذه Claude بنفس التعليمات المعتمدة وفحص اللوحة، وتصلك النتيجة في هذي الصفحة.'), pick, box)); draw(); }
+    const open = ['queued', 'fired', 'claimed'];
+    const item = (x) => { const q = x.request; const live = open.includes(x.status); const go = `نفّذ الآن الطلب رقم ${x.id} من NX Admin Hub (claim_content_run) واتبع خطواته.`;
+      return h('details', { class: 'ct-run', open: live || x === d.items[0], 'data-id': x.id }, h('summary', null, h('span', { class: 'ct-row-d' }, h('bdi', null, RY(x.created_at, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }))), h('b', { class: 'cmd-t', dir: 'auto' }, (q.title || q.text).split('\n')[0].slice(0, 110)), h('span', { class: 'small muted' }, CMD_KIND[q.kind][0]), h('span', { class: 'spacer' }), ctTag(x.status === 'cancelled' ? { cancelled: ['ملغى', ''] } : CT_RUN, x.status)),
+        h('div', { class: 'ct-run-b' }, q.text && q.text !== q.title && q.text.includes('\n') ? h('p', { class: 'ct-report small muted', dir: 'auto' }, q.text) : null, x.status === 'queued' ? h('p', { class: 'small' }, start()) : null, x.fire_error && live ? h('div', { class: 'msg err small' }, `تعذر البدء الفوري: ${x.fire_error}`) : null,
+          x.status === 'missed' ? h('div', { class: 'msg err small' }, 'لم تصل نتيجة قبل وقت التنبيه. تأكد من حالة الربط ثم أعد الطلب.') : x.status === 'failed' && x.error && x.error !== x.report ? h('div', { class: 'msg err small', dir: 'auto' }, x.error) : null,
+          x.results.length ? h('div', { class: 'ct-list' }, x.results.map(m => h('div', { class: 'ct-row' }, h('div', { class: 'ct-row-m' }, h('b', { dir: 'auto' }, m.title), h('span', { class: 'row' }, m.channel ? ctChan(m.channel) : null, ctTag(CT_ST, m.status), m.publish_at && ['approved', 'scheduled', 'published'].includes(m.status) ? h('span', { class: 'small muted' }, ctWhen(m.publish_at)) : null)), h('div', { class: 'row ct-row-a' }, m.status === 'review' ? h('a', { class: 'btn sm primary', href: m.kind === 'article' ? '#/content/blog' : '#/content/social' }, 'راجعه') : null, m.url && ['published'].includes(m.status) ? h('a', { class: 'btn sm', href: m.url, target: '_blank', rel: 'noopener' }, icon('external-link'), 'فتح') : null)))) : null,
+          x.report ? h('p', { class: 'ct-report', dir: 'auto' }, x.report) : null,
+          h('div', { class: 'row' }, x.session_url ? h('a', { class: 'btn sm', href: x.session_url, target: '_blank', rel: 'noopener' }, icon('external-link'), 'جلسة Claude') : null, x.status === 'queued' && d.can_send ? ctBtn('player-play', 'ابدأه الآن', () => dialog('ابدأ الطلب الآن', [h('p', null, 'انسخ هذا السطر والصقه في أي محادثة Claude مربوطة باللوحة، ويبدأ فوراً. ولن يتكرر عند المرور القادم.'), h('div', { class: 'cmd-go' }, copyRow(go))], async () => true, 'تم')) : null,
+            live && d.can_send ? ctBtn('x', 'إلغاء', async () => { if (confirm('إلغاء هذا الطلب؟') && await act(() => api('POST', `/commands/${x.id}/cancel`), 'أُلغي الطلب')) load(); }, 'danger') : null,
+            !live && d.can_send && (q.kind !== 'free' || d.can_free) ? ctBtn('repeat', 'أعد الطلب', async () => { if (!confirm('إرسال الطلب نفسه مرة أخرى؟')) return; const { by, publish_at, ...b } = q; if (await act(() => api('POST', '/commands', b), 'وصل طلبك')) load(); }) : null))); };
+    const paint = () => { const was = new Set([...list.querySelectorAll('details[open]')].map(x => x.dataset.id)); const first = !list.firstChild; list.replaceChildren(h('div', { class: 'nx-row' }, h('h2', null, 'طلباتك من Claude'), h('span', { class: 'spacer' }), ctBtn('refresh', 'تحديث', () => load())), d.items.length ? h('div', { class: 'ct-list' }, d.items.map(item)) : h('p', { class: 'muted' }, 'لا توجد طلبات بعد. أرسل أول طلب من الأعلى.'));
+      if (!first) list.querySelectorAll('details').forEach(x => { if (was.has(x.dataset.id)) x.open = true; }); };
+    const load = async () => { d = await api('GET', '/commands'); paint(); }; main.appendChild(list); paint();
+    cmdPoll = setInterval(() => { if (!list.isConnected) { clearInterval(cmdPoll); return; } if (!document.hidden && d.items.some(x => open.includes(x.status))) load().catch(() => {}); }, 20000);
+  }
+
+  async function viewAi() {
+    const p = new URLSearchParams(location.hash.split('?')[1] || ''); const tab = p.get('tab') || ''; const st = await api('GET', '/content/status'); const main = shell('الذكاء الاصطناعي والربط'); main.classList.add('ct-page');
+    main.appendChild(ctTabs('#/ai', [['', 'الحالة'], ['claude', 'ربط Claude'], ['platforms', 'المدونة وBuffer'], ...(can('settings.manage') ? [['api', 'Claude API']] : []), ['other', 'مساعد آخر']], tab));
+    if (tab === 'claude') return aiClaude(main, st);
+    if (tab === 'platforms') { main.appendChild(h('p', { class: 'small muted' }, 'اللوحة هي التي تنشر، لذلك تحتاج مفتاحاً للمدونة ومفتاحاً لـBuffer. الصق المفتاح واحفظ ثم اضغط «اختبار».')); return ctConnections(main, ['blog', 'buffer']); }
+    if (tab === 'api' && can('settings.manage')) return aiApi(main, p.get('refresh') === '1');
+    if (tab === 'other') return aiOther(main);
+    // Status: one sentence that says if anything needs the person, then every link with its own fix.
+    const w = st.worker; const tag = { ok: ['يعمل', 'ok'], warn: ['يحتاج انتباهك', 'warn'], todo: ['لم يُربط بعد', 'bad'], wait: ['بانتظار أول مرور', 'info'], off: ['اختياري', ''] };
+    const rows = [
+      ['key', 'key', 'مفتاح Claude', st.key.active ? (st.key.last_used_at ? ['آخر استخدام: ', ctWhen(st.key.last_used_at)] : 'أُنشئ ولم يُستخدم بعد. أضف رابطه في Claude.') : 'بدونه لا يصل Claude إلى اللوحة.', 'claude', 'افتح الخطوات'],
+      ['worker', 'clock', 'مرور Claude على اللوحة', w.state === 'warn' ? ['لم يمر في موعده. آخر مرور: ', ctWhen(w.last_pass_at), '. تأكد أن المهمة المجدولة تعمل في Claude.'] : w.last_pass_at ? ['آخر مرور: ', ctWhen(w.last_pass_at), ' · القادم: ', ctWhen(w.next_pass)] : ['يُسجَّل عند المرور القادم: ', ctWhen(w.next_pass)], 'claude', 'المواعيد'],
+      ['blog', 'book', 'المدونة', st.blog.state === 'ok' ? 'تفحص اللوحة المقالات وتنشرها.' : 'أضف رابط موصل المدونة.', 'platforms', 'الإعداد', 'blog'],
+      ['buffer', 'device-mobile', 'Buffer وقنوات السوشال', st.buffer.channels.length ? st.buffer.channels.map(c => h('span', { class: 'ai-ch' }, ctChan(c.service), c.disconnected ? h('span', { class: 'ct-err' }, ' مفصولة في Buffer') : null)) : 'أضف مفتاح Buffer واختر القنوات.', 'platforms', 'الإعداد', 'buffer'],
+      ['guides', 'clipboard-list', 'التعليمات المعتمدة', `${num(st.guides.live)} من ${num(st.guides.total)} معتمدة${st.guides.waiting ? `، وتعديلات تنتظر اعتمادك: ${num(st.guides.waiting)}` : ''}`, '#/content/blog?tab=guides', 'فتح التعليمات'],
+      ['storage', 'cloud-upload', 'تخزين الصور والفيديو', st.storage.state === 'ok' ? 'Cloudflare R2 جاهز.' : 'أضف مفاتيح Cloudflare R2.', can('settings.manage') ? '#/settings/storage' : null, 'الإعداد'],
+      ['api', 'bolt', 'Claude API', st.api.state === 'ok' ? ['مفعّل لإنشاء صفحات الهبوط من اللوحة، بنموذج ', h('bdi', null, st.api.model)] : 'اختياري. المدونة والسوشال والأوامر تعمل من اشتراكك بدونه.', can('settings.manage') ? 'api' : null, 'الإعداد']];
+    const need = rows.filter(([k]) => ['todo', 'warn'].includes(st[k].state)).length; const wait = w.state === 'wait'; const bad = need || st.sync.error;
+    const test = (x) => ctBtn('refresh', 'اختبار', async () => { const r = await act(() => api('POST', `/content/connections/${x}/test`)); if (r) toast(r.ok ? 'الاتصال يعمل' : r.error, !r.ok); });
+    main.appendChild(h('section', { class: 'card ct-switch' + (bad ? '' : ' on') }, h('div', { class: 'ai-sum' }, h('span', { class: 'ai-sum-i ' + (bad ? 'warn' : 'ok') }, icon(bad ? 'alert-triangle' : 'circle-check')), h('div', null, h('h2', null, need ? `عناصر تحتاج انتباهك: ${num(need)}` : st.sync.error ? 'تعذر التحديث من إحدى المنصات' : 'كل شيء مربوط'), h('p', { class: 'small muted' }, st.sync.error || (bad ? 'ابدأ من أول عنصر عليه تنبيه، وبجانبه زر الحل.' : wait ? 'بقي أن يُسجَّل أول مرور لـClaude، ويظهر تلقائياً.' : 'لا يوجد شيء مطلوب منك الآن.'))))));
+    main.appendChild(h('section', { class: 'card' }, h('div', { class: 'ct-list' }, rows.map(([k, ic, t, d, to, label, tst]) => h('div', { class: 'ct-row ai-row' }, h('span', { class: 'ai-ic' }, icon(ic)), h('div', { class: 'ct-row-m' }, h('b', null, t), h('span', { class: 'small muted' }, d)), ctTag(tag, st[k].state), h('div', { class: 'row ct-row-a' }, tst && st[k].state !== 'todo' ? test(tst) : null, to ? h('a', { class: 'btn sm' + (st[k].state === 'todo' ? ' primary' : ''), href: to.startsWith('#') ? to : `#/ai?tab=${to}` }, label) : null))))));
+    const name = { blog: ['كتابة المقالات', '#/content/blog?tab=settings'], blog_social: ['نشر المقالات في السوشال', '#/content/blog?tab=settings'], social: ['محتوى السوشال ميديا', '#/content/social?tab=settings'] };
+    main.appendChild(h('section', { class: 'card' }, h('h2', null, 'الأقسام الآلية'), h('p', { class: 'small muted' }, 'تشغيلها ومواعيدها من إعدادات كل قسم. أي تعديل يُطبق من التشغيل القادم، ولا تحتاج تغيير شيء في Claude.'), h('div', { class: 'ct-list' }, st.streams.map(x => h('div', { class: 'ct-row' }, h('div', { class: 'ct-row-m' }, h('b', null, name[x.key][0])), h('span', { class: 'ct-tag ' + (x.enabled ? 'ok' : '') }, x.enabled ? 'يعمل' : 'متوقف'), h('div', { class: 'row ct-row-a' }, h('a', { class: 'btn sm', href: x.key === 'blog_social' ? '#/content/blog?tab=social' : name[x.key][1] }, 'فتح')))))));
+  }
+  function aiOther(main) {
+    const mcp = S.mcpUrl || 'https://nx.sa/mcp';
+    main.appendChild(h('section', { class: 'card' }, h('h2', null, 'ربط ChatGPT أو أي مساعد يدعم MCP'), h('p', null, 'اللوحة تستخدم معيار MCP المفتوح، فنفس الرابط يعمل مع أي مساعد يدعمه، وبنفس الصلاحيات والفحص.'),
+      h('ol', { class: 'steps' }, h('li', null, 'أنشئ مفتاحاً مستقلاً باسم المساعد من ', h('a', { href: '#/ai?tab=claude' }, 'ربط Claude'), '، حتى تقدر توقفه وحده في أي وقت.'), h('li', null, 'في ChatGPT: افتح Plugins ثم زر الإضافة ثم Add custom MCP server.'), h('li', null, 'الصق رابط الموصل الذي ظهر مع المفتاح. شكله: ', h('bdi', { class: 'mono' }, `${mcp}/YOUR_KEY`)), h('li', null, 'جرّب: «اعرض حالة المحتوى في NX Admin Hub».')),
+      h('p', { class: 'small muted' }, 'أدوات التعديل والنشر في ChatGPT متاحة حسب الباقة، وقد تكون للقراءة فقط في الباقات الفردية. التفاصيل في ', h('a', { href: 'https://help.openai.com/en/articles/12584461', target: '_blank', rel: 'noopener' }, 'مركز مساعدة OpenAI'), '.')));
+    main.appendChild(h('section', { class: 'card' }, h('h2', null, 'من ينفّذ العمل المجدول؟'), h('p', null, 'أي مساعد مربوط يقدر يأخذ عملاً جاهزاً، واللوحة تسلّم كل عمل لواحد فقط، فلا يتكرر شيء. المرور التلقائي مضبوط الآن على Claude.')));
   }
 
   route();
