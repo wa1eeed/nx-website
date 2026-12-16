@@ -1394,7 +1394,7 @@
     const changeBtn = h('button', { type: 'button', class: 'btn sm', onclick: (e) => { e.preventDefault(); hide(); wrap.classList.remove('is-set'); wrap.classList.add('is-new'); inp.focus(); } }, icon('pencil'), 'تغيير');
     const cancelBtn = h('button', { type: 'button', class: 'btn sm', onclick: (e) => { e.preventDefault(); inp.value = ''; wrap.classList.remove('is-new'); wrap.classList.add('is-set'); } }, 'إلغاء');
     wrap.append(
-      set ? h('div', { class: 'sec-row sec-saved' }, h('span', { class: 'sec-badge' }, icon('lock'), ' محفوظ'), shown, eyeBtn, copyBtn, changeBtn) : null,
+      set ? h('div', { class: 'sec-row sec-saved' }, h('span', { class: 'sec-badge' }, icon('lock'), ' محفوظ'), shown, eyeBtn, copyBtn, changeBtn) : '',
       h('div', { class: 'sec-row sec-edit' }, inp, typeEye, set ? cancelBtn : null));
     return wrap;
   }

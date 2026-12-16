@@ -872,7 +872,7 @@ dialog.wide{max-width:900px}
 .ct-diff{max-height:420px;overflow:auto;border:1px solid var(--nx-line);border-radius:10px;background:#fff;margin:.7rem 0}.ct-diff>div{padding:.1rem .8rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .ct-diff .add{background:#E4F5EC}.ct-diff .del{background:#FDECEA;text-decoration:line-through}.ct-diff .gap{background:#F1F4F8;color:var(--nx-muted);font-size:.8rem}
 .ct-times{display:flex;flex-wrap:wrap;gap:.5rem}.ct-timebox{display:inline-flex;gap:.2rem;align-items:center}.ct-timebox input{width:8.6rem}
-.ct-days{gap:.4rem 1.1rem;flex-wrap:wrap}.ct-slot{margin-bottom:.8rem}.ct-chs{display:grid;gap:.4rem}
+.ct-days{gap:.4rem 1.1rem;flex-wrap:wrap}.ct-slot{margin-bottom:.8rem;max-height:none;overflow:visible}.ct-chs{display:grid;gap:.4rem}
 .ct-switch.on{border-color:#BFE6D0;background:linear-gradient(180deg,#F5FCF8,#fff)}.ct-setup{margin-top:.8rem;font-size:.9rem}.ct-setup ul{margin:.3rem 0 0;padding-inline-start:1.2rem}
 @media (max-width:1150px){.ct-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.ct-kpi{gap:.6rem}.ct-kpi .kpi{padding:.8rem}.ct-kpi .kpi-ic{display:none}.ct-kpi .kpi-v{font-size:1.1rem}.ct-row{flex-wrap:wrap;gap:.4rem .8rem}.ct-row-d{flex-basis:auto}.ct-row-m{flex-basis:100%;order:3}.ct-row-a{order:4}.ct-review{flex-direction:column}.ct-review img{width:100%;max-width:none}.ct-media img,.ct-media video{height:200px}}
