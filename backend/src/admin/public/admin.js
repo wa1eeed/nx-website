@@ -1373,7 +1373,7 @@
   // the eye reveals it after the user confirms their password (audited, never cached in the page),
   // "تغيير" opens an empty field to type a new one (its own eye shows what you type). The wrapper's
   // .value is '' unless a new value was typed, so forms keep "empty = unchanged".
-  function secretInput(meta, id, ph) {
+  function secretInput(meta, id, ph, revealFn) {
     const set = meta && meta.set;
     const inp = h('input', { type: 'password', class: 'ltr', autocomplete: 'off', spellcheck: 'false', placeholder: ph || '' });
     const shown = h('input', { type: 'text', class: 'ltr mono sec-shown', readonly: true, value: set ? `••••••••••••••••${meta.last4 || ''}` : '', 'aria-label': 'القيمة المحفوظة' });
@@ -1385,7 +1385,7 @@
       e.preventDefault();
       if (wrap.classList.contains('revealed')) return hide();
       const pw = await askPassword(); if (!pw) return;
-      const r = await act(() => api('POST', '/settings/secrets/reveal', { id, password: pw }));
+      const r = await act(() => revealFn ? revealFn(pw) : api('POST', '/settings/secrets/reveal', { id, password: pw }));
       if (!r) return;
       shown.value = r.value; wrap.classList.add('revealed'); eyeBtn.replaceChildren(icon('eye-off')); eyeBtn.title = 'إخفاء';
       timer = setTimeout(hide, 60000);
@@ -1903,7 +1903,7 @@
   // MCP connections for any third-party assistant (owner 6.79): one key per
   // connection (Muse, Claude, ChatGPT or custom), each with its own name,
   // permission preset, expiry and revocation, plus who runs scheduled work.
-  const MCP_CLIENT_AR = { muse: 'Muse', claude: 'Claude', chatgpt: 'ChatGPT', custom: 'مساعد آخر', env: 'توكن البيئة' };
+  const MCP_CLIENT_AR = { muse: 'Muse', claude: 'Claude', chatgpt: 'ChatGPT', custom: 'مساعد آخر', env: 'Claude' };
   const MCP_PRESET_AR = { full: 'كاملة (كل صلاحيات MCP agent)', content: 'المحتوى والمدونة والسوشال', landing: 'صفحات الهبوط والتسويق', read_only: 'قراءة فقط' };
   async function aiMcp(main, st) {
     const mcp = S.mcpUrl || 'https://nx.sa/mcp';
@@ -1957,7 +1957,7 @@
             h('thead', null, h('tr', null, ['الاتصال', 'النوع', 'الصلاحيات', 'الحالة', 'أُنشئ', 'آخر استخدام', 'ينتهي', ''].map(x => h('th', null, x)))),
             h('tbody', null, k.items.flatMap(t => {
               // Unified row actions (owner, 2026-12-18): اختبار + تعديل +
-              // إلغاء for every connection; the env key is test-only.
+              // إلغاء for every connection, Claude's env key included.
               const nmE = h('input', { type: 'text', maxlength: 80, value: t.name });
               const presetE = h('select', null, [...(t.permission_preset === 'custom' ? [['custom', 'مخصصة (الحالية)']] : []),
                 ...k.permission_presets.map(x => [x, MCP_PRESET_AR[x] || x])].map(([v, l]) => h('option', { value: v }, l)));
@@ -1984,9 +1984,12 @@
                 h('td', null, h('div', { class: 'row' },
                   h('button', { class: 'btn sm', type: 'button', onclick: async () => { const r = await act(() => api('POST', `/mcp/connector-keys/${t.id}/test`), null, out);
                     if (r) toast(r.ok ? `الاتصال فعّال: صلاحيات ${MCP_PRESET_AR[r.permission_preset] || r.permission_preset}${r.eligible ? '، مؤهل للعمل المجدول' : '، غير مؤهل للعمل المجدول'}` : (r.status === 'revoked' ? 'الاتصال ملغى' : 'الاتصال منتهي'), !r.ok); } }, icon('refresh'), 'اختبار'),
-                  t.from_env ? null : h('button', { class: 'btn sm', type: 'button', onclick: () => { edit.hidden = !edit.hidden; } }, 'تعديل'),
-                  t.active && !t.from_env ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`إلغاء اتصال «${t.name}»؟ سيتوقف فوراً وحده دون غيره.`) && await act(() => api('POST', `/tokens/${t.id}/revoke`), 'أُلغي الاتصال', out)) paint(); } }, 'إلغاء') : null)));
-              return t.from_env ? [row] : [row, edit];
+                  h('button', { class: 'btn sm', type: 'button', onclick: () => { edit.hidden = !edit.hidden; } }, 'تعديل'),
+                  t.active ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { const warn = t.from_env
+                      ? 'إلغاء اتصال Claude؟ هذا مفتاح MCP_TOKEN الأساسي: سيتوقف ربط Claude باللوحة فوراً ولن يعود بإعادة التشغيل، حتى تنشئ اتصال Claude جديداً من هنا أو تدوّر MCP_TOKEN في Coolify وتحدّث ربط Claude.'
+                      : `إلغاء اتصال «${t.name}»؟ سيتوقف فوراً وحده دون غيره.`;
+                    if (confirm(warn) && await act(() => api('POST', `/tokens/${t.id}/revoke`), 'أُلغي الاتصال', out)) paint(); } }, 'إلغاء') : null)));
+              return [row, edit];
             }))))
             : h('p', { class: 'muted' }, 'لا توجد اتصالات بعد.')),
         conn ? h('section', { class: 'card' }, h('h2', null, 'من ينفّذ العمل المجدول؟'),
@@ -4479,7 +4482,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
             const r = await act(() => api('POST', '/content/blog-keys', { name: nm.value, client_type: type.value,
               expires_days: expiry.value ? Number(expiry.value) : null }), null, out); if (!r) return;
             dialog(`مفتاح مدونة ${MCP_CLIENT_AR[r.client_type] || r.name} جاهز`, [
-              h('p', null, 'انسخ الآن، فلن يظهر المفتاح مرة أخرى.'),
+              h('p', null, 'انسخ الآن. القيمة محفوظة مشفّرة أيضاً، وتقدر تظهرها لاحقاً من صف المفتاح بعد تأكيد كلمة المرور.'),
               h('p', { class: 'small' }, h('b', null, 'رابط موصل المدونة الكامل:')), copyRow(r.connector_url),
               h('p', { class: 'small' }, h('b', null, 'المفتاح وحده (لمن يطلب جزء المفتاح فقط):')), copyRow(r.token),
               h('p', { class: 'small muted' }, 'أو أرسله ترويسة Authorization: Bearer مع الرابط الأساسي https://blog.nx.sa/mcp. الرابط فيه المفتاح، فعامله ككلمة مرور ولا تصوّره.')], async () => true, 'تم');
@@ -4513,17 +4516,23 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
             h('thead', null, h('tr', null, ['المفتاح', 'النوع', 'الحالة', 'أُنشئ', 'آخر استخدام', 'ينتهي', ''].map(x => h('th', null, x)))),
             h('tbody', null, claudeRow, claudeEdit, bk.items.flatMap(t => {
               // Same row treatment as Claude's key (owner, 2026-12-18):
-              // اختبار + تعديل alongside إلغاء. The key value itself is
-              // hash-only and never shown or edited.
+              // اختبار + تعديل alongside إلغاء, and the key value itself
+              // can be revealed (password-confirmed) and replaced.
               const nmE = h('input', { type: 'text', maxlength: 80, value: t.name });
               const expE = h('select', null, [['keep', t.expires_at ? `إبقاء الانتهاء الحالي (${fmtDate(t.expires_at)})` : 'بدون انتهاء (كما هو)'],
                 ['', 'بدون انتهاء'], ['30', '30 يوماً من الآن'], ['90', '90 يوماً من الآن'], ['180', '180 يوماً من الآن'], ['365', 'سنة من الآن']]
                 .map(([v, l]) => h('option', { value: v }, l)));
+              const valE = secretInput(t.value, null, 'https://blog.nx.sa/mcp/nxb_…',
+                (pw) => api('POST', `/content/blog-keys/${t.id}/reveal`, { password: pw }));
               const edit = h('tr', { hidden: true }, h('td', { colspan: 7 },
-                h('p', { class: 'small muted' }, 'قيمة المفتاح نفسها لا تظهر ولا تُعدَّل، فهي محفوظة مجزأة. التعديل للاسم والانتهاء فقط، ولتغيير المفتاح أنشئ واحداً جديداً وألغِ هذا.'),
+                h('p', { class: 'small muted' }, t.value && t.value.set
+                  ? 'المفتاح محفوظ مشفّراً: العين تظهره بعد تأكيد كلمة المرور، و«تغيير» يستبدل قيمته فيعمل الجديد ويتوقف القديم.'
+                  : 'هذا المفتاح أُنشئ قبل حفظ القيم مشفّرة، فلا قيمة محفوظة لإظهارها. ألصق قيمة المفتاح الحالية مرة واحدة لحفظها مشفرة وإظهارها لاحقًا، أو الصق قيمة جديدة لاستبداله.'),
+                fld('رابط الموصل أو مفتاحه', valE, 'يُحفظ مشفّراً'),
                 h('div', { class: 'grid2' }, fld('اسم المفتاح', nmE), fld('انتهاء المفتاح', expE)),
                 h('div', { class: 'row' }, h('button', { class: 'btn primary sm', type: 'button', onclick: async () => {
                   const b = { name: nmE.value }; if (expE.value !== 'keep') b.expires_days = expE.value ? Number(expE.value) : null;
+                  if (valE.value) b.token = valE.value;
                   if (await act(() => api('POST', `/content/blog-keys/${t.id}`, b), 'حُفظ تعديل المفتاح', out)) paintBlog(); } }, 'حفظ'))));
               const row = h('tr', null,
                 h('td', null, t.name),

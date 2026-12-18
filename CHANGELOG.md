@@ -12,13 +12,21 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Blog key values revealable/editable; Claude Hub row unified (owner, 2026-12-18).** Blog assistant
+  keys now behave exactly like Claude's blog row: the value is kept sealed in the Hub
+  (`blog_keys.sealed_value`, migration `033_blog_key_values_claude_type.sql`) beside its hash, revealed
+  from the edit row after a password confirmation (audited `blog_key.reveal`, rate limited), and
+  replaceable there — the blog then accepts the new value and rejects the old. Keys issued before this
+  have no sealed value until the owner pastes the current value once. In «اتصالات MCP», Claude's env
+  `MCP_TOKEN` row is now type **Claude** with the same تعديل/إلغاء buttons as every connection; boot no
+  longer rewrites its name/scopes/expiry, and revoking it is permanent across restarts (recover by
+  creating a new Claude connection or rotating `MCP_TOKEN` in Coolify and updating Claude's connector).
 - **Unified key-row actions (owner, 2026-12-18).** Every row in the blog assistant-keys table and the
   «اتصالات MCP» connections table now has the same اختبار + تعديل + إلغاء treatment as Claude's blog row:
   test reports the key's state (active/revoked/expired, plus permission preset and scheduled-work
   eligibility for MCP connections) without exposing the key, and edit changes name and expiry (and the
   permission preset for MCP connections) in an expandable row, audited as `blog_key.update` /
-  `api_token.update`. Key values stay hash-only and are never shown or edited; Claude's blog key and the
-  env `MCP_TOKEN` row remain non-revocable (env row is test-only). Also fixes a literal "null" rendered
+  `api_token.update`. Also fixes a literal "null" rendered
   under the blog keys table.
 - **Blog connector keys per assistant (owner 6.80).** The blog card in «الذكاء الاصطناعي والربط» →
   **المدونة وBuffer** now has an **إضافة مفتاح مساعد آخر** button on top and one assistant-keys table whose

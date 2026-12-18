@@ -129,3 +129,44 @@ test('blog keys: unified row actions test and edit name/expiry', async () => {
   const audit = await pool.query(`SELECT action FROM audit_logs WHERE entity_type='blog_key' AND action='blog_key.update'`);
   assert.ok(audit.rows.length >= 2, 'edits audited');
 });
+
+test('blog keys: value reveal and replace like Claude row; legacy key stores sealed on paste', async () => {
+  const created = await admin('POST', '/content/blog-keys', { name: 'قابل للإظهار', client_type: 'muse' });
+  assert.equal(created.status, 200);
+  const id = created.json.id;
+  assert.equal(created.json.value.set, true, 'new keys store a sealed value');
+  assert.equal(created.json.value.last4, created.json.token.slice(-4));
+
+  // Reveal needs the owner's password; wrong password is refused and audited.
+  assert.equal((await admin('POST', `/content/blog-keys/${id}/reveal`, { password: 'wrong' })).status, 400);
+  const revealed = await admin('POST', `/content/blog-keys/${id}/reveal`, { password: 'Maple-grove-6612' });
+  assert.equal(revealed.status, 200, JSON.stringify(revealed.json));
+  assert.equal(revealed.json.value, created.json.token);
+
+  // Replace the value (connector URL form): new verifies, old does not.
+  const replacement = 'nxb_replacementValueForTest123456';
+  const replaced = await admin('POST', `/content/blog-keys/${id}`, { token: `https://blog.nx.sa/mcp/${replacement}` });
+  assert.equal(replaced.status, 200, JSON.stringify(replaced.json));
+  assert.equal(replaced.json.value.last4, replacement.slice(-4));
+  assert.deepEqual((await verify(BLOG_TOKEN, created.json.token)).json, { ok: false }, 'old value rejected');
+  assert.equal((await verify(BLOG_TOKEN, replacement)).json.ok, true, 'new value accepted');
+  assert.equal((await admin('POST', `/content/blog-keys/${id}/reveal`, { password: 'Maple-grove-6612' })).json.value, replacement);
+  assert.equal((await admin('POST', `/content/blog-keys/${id}`, { token: 'not-a-key' })).status, 400);
+
+  // Legacy key (issued before sealed storage): no value to reveal until the
+  // current value is pasted once, which stores it without changing the key.
+  const legacy = await admin('POST', '/content/blog-keys', { name: 'قديم بلا قيمة', client_type: 'custom' });
+  await pool.query('UPDATE blog_keys SET sealed_value=NULL WHERE id=$1', [legacy.json.id]);
+  const listed = (await admin('GET', '/content/blog-keys')).json.items.find((x) => x.id === legacy.json.id);
+  assert.equal(listed.value.set, false);
+  assert.equal((await admin('POST', `/content/blog-keys/${legacy.json.id}/reveal`, { password: 'Maple-grove-6612' })).status, 404);
+  const stored = await admin('POST', `/content/blog-keys/${legacy.json.id}`, { token: legacy.json.token });
+  assert.equal(stored.status, 200, JSON.stringify(stored.json));
+  assert.equal(stored.json.value.set, true);
+  assert.equal((await verify(BLOG_TOKEN, legacy.json.token)).json.ok, true, 'same key still works');
+  assert.equal((await admin('POST', `/content/blog-keys/${legacy.json.id}/reveal`, { password: 'Maple-grove-6612' })).json.value, legacy.json.token);
+
+  const audit = await pool.query(`SELECT action FROM audit_logs WHERE entity_type='blog_key' AND action LIKE 'blog_key.reveal%'`);
+  assert.ok(audit.rows.some((r) => r.action === 'blog_key.reveal'));
+  assert.ok(audit.rows.some((r) => r.action === 'blog_key.reveal_denied'));
+});

@@ -47,8 +47,19 @@ async function ensureMcpTokenFromEnv() {
   const u = await mcpAgent();
   const extra = String(process.env.MCP_EXTRA_ROLES || '').split(',').map(s => s.trim()).filter(Boolean);
   for (const r of extra) await query('INSERT INTO user_roles(user_id, role_key) VALUES ($1,$2) ON CONFLICT DO NOTHING', [u.id, r]);
+  // The env key is Claude's connection (owner, 2026-12-18). Once its row
+  // exists, boot never rewrites its name, scopes, expiry or revocation:
+  // edits and إلغاء from «اتصالات MCP» are permanent, and a restart does
+  // not resurrect a revoked Claude key. MCP_TOKEN_SCOPES only seeds the
+  // first creation.
+  const { rows } = await query('SELECT id, client_type FROM api_tokens WHERE token_hash=$1', [sha256(raw)]);
+  if (rows[0]) {
+    if (rows[0].client_type === 'env')
+      await query(`UPDATE api_tokens SET client_type='claude' WHERE id=$1`, [rows[0].id]);
+    return u.id;
+  }
   const scopes = String(process.env.MCP_TOKEN_SCOPES || '').split(',').map(s => s.trim()).filter(Boolean);
-  await createToken({ userId: u.id, name: 'env MCP_TOKEN', scopes, rawToken: raw, clientType: 'env' });
+  await createToken({ userId: u.id, name: 'Claude', scopes, rawToken: raw, clientType: 'claude' });
   return u.id;
 }
 
@@ -361,6 +372,7 @@ async function revokeToken(actor, id) {
 // also for the MCP_TOKEN key (a restart does not restore it).
 const publicMcpUrl = () => `${(process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '')}/mcp`;
 const MCP_CLIENT_TYPES = ['muse', 'claude', 'chatgpt', 'custom'];
+const envKeyHash = () => process.env.MCP_TOKEN ? sha256(String(process.env.MCP_TOKEN).trim().replace(/^[\'"]|[\'"]$/g, '')) : null;
 const MCP_PERMISSION_PRESETS = {
   // Empty scopes mean "everything the ai_agent role may do" (tokenActor).
   full: null,
@@ -385,7 +397,7 @@ async function connectorKeys(actor) {
     for (const name of ['content', 'landing']) if (eq(MCP_PERMISSION_PRESETS[name].filter(x => allowed.has(x)))) return name;
     return 'custom'; };
   return { mcp_url: publicMcpUrl(), client_types: MCP_CLIENT_TYPES, permission_presets: Object.keys(MCP_PERMISSION_PRESETS),
-    items: rows.map(({ token_hash, ...r }) => ({ ...r, id: Number(r.id), from_env: token_hash === envHash,
+    items: rows.map(({ token_hash, ...r }) => ({ ...r, id: Number(r.id), client_type: r.client_type === 'env' ? 'claude' : r.client_type, from_env: token_hash === envHash,
       permission_preset: presetOf(r.scopes),
       active: !r.revoked_at && !(r.expires_at && new Date(r.expires_at) < new Date()) })) };
 }
@@ -418,7 +430,8 @@ async function createConnectorKey(actor, { name, client_type = 'custom', permiss
     // Rotation is per connection type: replacing a Claude key never stops
     // Muse or ChatGPT, and never revokes the env key.
     await tx(async (db) => {
-      const { rows } = await db.query('UPDATE api_tokens SET revoked_at=now() WHERE user_id=$1 AND id<>$2 AND client_type=$3 AND revoked_at IS NULL RETURNING id, name', [u.id, t.id, clientType]);
+      const envHash = envKeyHash();
+      const { rows } = await db.query('UPDATE api_tokens SET revoked_at=now() WHERE user_id=$1 AND id<>$2 AND client_type=$3 AND revoked_at IS NULL AND ($4::text IS NULL OR token_hash<>$4) RETURNING id, name', [u.id, t.id, clientType, envHash]);
       for (const r of rows) await audit(db, actor, 'api_token.revoke', { entityType: 'api_token', entityId: r.id, after: { name: r.name, client_type: clientType, reason: 'rotated' } });
     });
   }
@@ -430,7 +443,8 @@ async function createConnectorKey(actor, { name, client_type = 'custom', permiss
 /** Unified row actions (owner, 2026-12-18): every connection row gets the
  * same اختبار/تعديل. Test reports state, preset and scheduled-work
  * eligibility without exposing the key; edit changes name, preset and
- * expiry only. The env key is testable but never edited or revoked here. */
+ * expiry only. Claude's env key row gets the same actions (owner,
+ * 2026-12-18): type claude, editable, and revocable like any connection. */
 const connectorKeyId = (id) => { const n = Number(id); if (!Number.isInteger(n) || n < 1)
   throw new HttpError(400, 'connector key id must be a positive integer', 'bad_request'); return n; };
 async function connectorKeyRow(db, id) {
@@ -440,7 +454,6 @@ async function connectorKeyRow(db, id) {
   if (!rows[0]) throw new HttpError(404, 'connector key not found', 'not_found');
   return rows[0];
 }
-const envKeyHash = () => process.env.MCP_TOKEN ? sha256(String(process.env.MCP_TOKEN).trim().replace(/^['"]|['"]$/g, '')) : null;
 async function testConnectorKey(actor, id) {
   requirePerm(actor, 'users.manage');
   const r = await connectorKeyRow({ query }, connectorKeyId(id));
@@ -452,7 +465,7 @@ async function testConnectorKey(actor, id) {
     : ['content', 'landing'].find(n => { const a = MCP_PERMISSION_PRESETS[n].filter(x => allowed.has(x));
         return a.length === scopes.length && a.every(x => scopes.includes(x)); }) || 'custom';
   return { ok: active, status: r.revoked_at ? 'revoked' : active ? 'active' : 'expired',
-    id: Number(r.id), name: r.name, client_type: r.client_type, permission_preset: preset,
+    id: Number(r.id), name: r.name, client_type: r.client_type === 'env' ? 'claude' : r.client_type, permission_preset: preset,
     scopes, from_env: r.token_hash === envKeyHash(),
     eligible: active && (!scopes.length || scopes.includes('content.write')),
     last_used_at: r.last_used_at, expires_at: r.expires_at };
@@ -483,8 +496,6 @@ async function updateConnectorKey(actor, id, { name, permission_preset, expires_
   }
   return tx(async (db) => {
     const before = await connectorKeyRow(db, keyId);
-    if (before.token_hash === envKeyHash())
-      throw new HttpError(403, 'the env MCP_TOKEN key cannot be edited here', 'forbidden');
     const { rows } = await db.query(`UPDATE api_tokens SET name=$2, scopes=$3, expires_at=$4 WHERE id=$1
       RETURNING id, name, client_type, scopes, last_used_at, expires_at, revoked_at, created_at`,
       [keyId, label === undefined ? before.name : label, scopes === undefined ? before.scopes : scopes,
@@ -493,7 +504,7 @@ async function updateConnectorKey(actor, id, { name, permission_preset, expires_
       before: { name: before.name, scopes: before.scopes, expires_at: before.expires_at },
       after: { name: rows[0].name, scopes: rows[0].scopes, expires_at: rows[0].expires_at } });
     const r = rows[0];
-    return { ...r, id: Number(r.id), from_env: false,
+    return { ...r, id: Number(r.id), from_env: before.token_hash === envKeyHash(),
       active: !r.revoked_at && !(r.expires_at && new Date(r.expires_at) < new Date()) };
   });
 }

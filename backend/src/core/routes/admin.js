@@ -507,6 +507,7 @@ router.get('/content/blog-keys', A((a) => CTC.blogKeys(a)));
 router.post('/content/blog-keys', A((a, r) => CTC.createBlogKey(a, r.body || {})));
 router.post('/content/blog-keys/:id/revoke', A((a, r) => CTC.revokeBlogKey(a, r.params.id)));
 router.post('/content/blog-keys/:id/test', A((a, r) => CTC.testBlogKey(a, r.params.id)));
+router.post('/content/blog-keys/:id/reveal', revealLimiter, A((a, r) => CTC.revealBlogKey(a, r.params.id, r.body || {})));
 router.post('/content/blog-keys/:id', A((a, r) => CTC.updateBlogKey(a, r.params.id, r.body || {})));
 
 module.exports = router;

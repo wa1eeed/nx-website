@@ -231,7 +231,7 @@ test('MCP connections: unified row actions test and edit name/preset/expiry', as
   if (envRow) {
     const envTest = await admin('POST', `/mcp/connector-keys/${envRow.id}/test`);
     assert.equal(envTest.status, 200); assert.equal(envTest.json.from_env, true);
-    assert.equal((await admin('POST', `/mcp/connector-keys/${envRow.id}`, { name: 'x' })).status, 403, 'env key is not editable');
+    assert.equal(envRow.client_type, 'claude', 'env row type is Claude');
   }
 
   await admin('POST', `/tokens/${id}/revoke`);
@@ -240,4 +240,54 @@ test('MCP connections: unified row actions test and edit name/preset/expiry', as
 
   const audit = await pool.query(`SELECT action FROM audit_logs WHERE entity_type='api_token' AND action='api_token.update'`);
   assert.ok(audit.rows.length >= 2, 'edits audited');
+});
+
+test('MCP connections: Claude env row is type claude, editable and revocable; boot does not resurrect it', async () => {
+  const users = require('../src/core/users');
+  const CTC = require('../src/modules/content/connections');
+  process.env.MCP_TOKEN = 'test-env-claude-token-123456';
+  try {
+    await users.ensureMcpTokenFromEnv();
+    const rpcEnv = async () => {
+      const r = await fetch(`${base}/mcp/${encodeURIComponent(process.env.MCP_TOKEN)}`, { method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }) });
+      return r.status;
+    };
+    assert.equal(await rpcEnv(), 200, 'env Claude key authenticates');
+
+    const keys = await admin('GET', '/mcp/connector-keys');
+    const envRow = keys.json.items.find(x => x.from_env);
+    assert.ok(envRow, 'env row listed');
+    assert.equal(envRow.client_type, 'claude', 'env row type is Claude');
+    assert.equal(envRow.name, 'Claude');
+
+    // Pinned as scheduled worker, immediate Claude start stays correct.
+    const info = await CTC.workerInfo({ claude: { url: 'https://api.anthropic.com/v1/claude_code/routines/trig_abcdefghij/fire', token: 'sealed' },
+      worker: { token_id: envRow.id } });
+    assert.equal(info.client_type, 'claude');
+    assert.equal(info.eligible, true);
+    assert.equal(info.immediate_claude, true);
+
+    // Edit name/preset/expiry like any other row; boot keeps the edit.
+    const edited = await admin('POST', `/mcp/connector-keys/${envRow.id}`, { name: 'Claude الرئيسي', permission_preset: 'content', expires_days: 90 });
+    assert.equal(edited.status, 200, JSON.stringify(edited.json));
+    assert.equal(edited.json.from_env, true);
+    assert.ok(edited.json.scopes.includes('content.write'));
+    await users.ensureMcpTokenFromEnv();
+    const afterBoot = (await admin('GET', '/mcp/connector-keys')).json.items.find(x => x.from_env);
+    assert.equal(afterBoot.name, 'Claude الرئيسي', 'boot does not rewrite the row');
+    assert.equal(afterBoot.permission_preset, 'content', 'boot does not reset scopes');
+    assert.ok(afterBoot.expires_at, 'boot does not clear expiry');
+    const cleared = await admin('POST', `/mcp/connector-keys/${envRow.id}`, { permission_preset: 'full', expires_days: null });
+    assert.equal(cleared.status, 200);
+
+    // Revoke works and is permanent across boot.
+    assert.equal((await admin('POST', `/tokens/${envRow.id}/revoke`)).status, 200);
+    assert.equal(await rpcEnv(), 403, 'revoked Claude env key is refused');
+    await users.ensureMcpTokenFromEnv();
+    assert.equal(await rpcEnv(), 403, 'restart does not resurrect a revoked Claude key');
+    const t = await admin('POST', `/mcp/connector-keys/${envRow.id}/test`);
+    assert.equal(t.json.ok, false); assert.equal(t.json.status, 'revoked'); assert.equal(t.json.client_type, 'claude');
+  } finally { delete process.env.MCP_TOKEN; }
 });

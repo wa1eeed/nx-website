@@ -10,6 +10,7 @@ const { audit } = require('../../core/audit');
 const { getSetting, putSetting } = require('../../core/settings');
 const { seal, open, describe } = require('../../core/secrets');
 const { HttpError } = require('../../lib/http');
+const { verifyPassword } = require('../../lib/auth');
 const crypto = require('node:crypto');
 
 const bad = (m, c = 'bad_request') => new HttpError(400, m, c);
@@ -87,11 +88,14 @@ const BLOG_CLIENT_TYPES = ['muse', 'claude', 'chatgpt', 'custom'];
 const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const presentBlogKey = (r) => ({ id: Number(r.id), name: r.name, client_type: r.client_type,
   created_at: r.created_at, last_used_at: r.last_used_at, expires_at: r.expires_at, revoked_at: r.revoked_at,
+  // Value reveal/edit like Claude's row (owner, 2026-12-18): only whether a
+  // sealed value exists and its last 4 ever reach the UI, never the value.
+  value: describe(r.sealed_value),
   active: !r.revoked_at && !(r.expires_at && new Date(r.expires_at) < new Date()) });
+const BLOG_KEY_COLS = 'id, name, client_type, sealed_value, created_at, last_used_at, expires_at, revoked_at';
 async function blogKeys(actor) {
   requirePerm(actor, 'content.manage');
-  const { rows } = await query(`SELECT id, name, client_type, created_at, last_used_at, expires_at, revoked_at
-    FROM blog_keys ORDER BY created_at DESC LIMIT 100`);
+  const { rows } = await query(`SELECT ${BLOG_KEY_COLS} FROM blog_keys ORDER BY created_at DESC LIMIT 100`);
   return { client_types: BLOG_CLIENT_TYPES, items: rows.map(presentBlogKey) };
 }
 async function createBlogKey(actor, { name, client_type = 'custom', expires_days = null } = {}) {
@@ -110,9 +114,9 @@ async function createBlogKey(actor, { name, client_type = 'custom', expires_days
   const label = String(name || '').trim().slice(0, 80) || `${fallback} ${new Date().toISOString().slice(0, 10)}`;
   const token = `nxb_${crypto.randomBytes(24).toString('base64url')}`;
   const row = await tx(async (db) => {
-    const { rows } = await db.query(`INSERT INTO blog_keys(name, client_type, token_hash, expires_at)
-      VALUES ($1,$2,$3,$4) RETURNING id, name, client_type, created_at, last_used_at, expires_at, revoked_at`,
-      [label, clientType, sha256(token), expiresAt]);
+    const { rows } = await db.query(`INSERT INTO blog_keys(name, client_type, token_hash, sealed_value, expires_at)
+      VALUES ($1,$2,$3,$4,$5) RETURNING ${BLOG_KEY_COLS}`,
+      [label, clientType, sha256(token), seal(token), expiresAt]);
     await audit(db, actor, 'blog_key.create', { entityType: 'blog_key', entityId: rows[0].id,
       after: { name: label, client_type: clientType, expires_at: expiresAt } });
     return rows[0];
@@ -122,20 +126,19 @@ async function createBlogKey(actor, { name, client_type = 'custom', expires_days
 }
 /** Unified row actions (owner, 2026-12-18): assistant keys get the same
  * اختبار/تعديل as Claude's row. Test checks the stored hash's state without
- * exposing the key; edit changes name/expiry only, never the key value. */
+ * exposing the key; edit changes name/expiry and the key value itself. */
 const blogKeyId = (id) => { const n = Number(id); if (!Number.isInteger(n) || n < 1) throw bad('blog key id must be a positive integer'); return n; };
 const blogKeyPerson = (actor) => { requirePerm(actor, 'content.manage');
   if (actor.type !== 'user') throw new HttpError(403, 'blog keys are managed by a signed-in person in /admin only', 'forbidden'); };
 async function testBlogKey(actor, id) {
   blogKeyPerson(actor);
-  const { rows } = await query(`SELECT id, name, client_type, created_at, last_used_at, expires_at, revoked_at
-    FROM blog_keys WHERE id=$1`, [blogKeyId(id)]);
+  const { rows } = await query(`SELECT ${BLOG_KEY_COLS} FROM blog_keys WHERE id=$1`, [blogKeyId(id)]);
   if (!rows[0]) throw new HttpError(404, 'blog key not found', 'not_found');
   const item = presentBlogKey(rows[0]);
   const status = rows[0].revoked_at ? 'revoked' : item.active ? 'active' : 'expired';
   return { ok: item.active, status, ...item };
 }
-async function updateBlogKey(actor, id, { name, expires_days } = {}) {
+async function updateBlogKey(actor, id, { name, expires_days, token, value } = {}) {
   blogKeyPerson(actor);
   const keyId = blogKeyId(id);
   let label;
@@ -147,18 +150,58 @@ async function updateBlogKey(actor, id, { name, expires_days } = {}) {
       if (!Number.isInteger(days) || days < 1 || days > 3650) throw bad('expires_days must be 1 to 3650, or empty for no expiry');
       expiresAt = new Date(Date.now() + days * 864e5).toISOString(); }
   }
+  // Value edit like Claude's row: paste the key alone or its connector URL.
+  // Pasting the current value only stores it sealed (keys issued before
+  // sealed storage); a different value replaces the key — the blog then
+  // accepts the new one and rejects the old (60 s verification cache aside).
+  let newValue;
+  const pasted = token !== undefined ? token : value;
+  if (pasted !== undefined && String(pasted).trim() !== '') {
+    newValue = String(pasted).trim().replace(/^https:\/\/blog\.nx\.sa\/mcp\//, '').replace(/\/$/, '');
+    try { newValue = decodeURIComponent(newValue); } catch (_) { /* keep as pasted */ }
+    if (!/^nxb_[A-Za-z0-9_-]{16,200}$/.test(newValue))
+      throw bad('paste the blog key (nxb_…) or its https://blog.nx.sa/mcp/… connector link');
+  }
   return tx(async (db) => {
-    const { rows: before } = await db.query(`SELECT id, name, client_type, created_at, last_used_at, expires_at, revoked_at
-      FROM blog_keys WHERE id=$1 FOR UPDATE`, [keyId]);
+    const { rows: before } = await db.query(`SELECT ${BLOG_KEY_COLS}, token_hash FROM blog_keys WHERE id=$1 FOR UPDATE`, [keyId]);
     if (!before[0]) throw new HttpError(404, 'blog key not found', 'not_found');
-    const { rows } = await db.query(`UPDATE blog_keys SET name=$2, expires_at=$3 WHERE id=$1
-      RETURNING id, name, client_type, created_at, last_used_at, expires_at, revoked_at`,
-      [keyId, label === undefined ? before[0].name : label, expiresAt === undefined ? before[0].expires_at : expiresAt]);
+    let hash = before[0].token_hash; let sealed = before[0].sealed_value; let valueChange = null;
+    if (newValue) {
+      if (sha256(newValue) === before[0].token_hash) { sealed = seal(newValue); valueChange = 'stored'; }
+      else { hash = sha256(newValue); sealed = seal(newValue); valueChange = 'replaced'; }
+    }
+    let rows;
+    try {
+      ({ rows } = await db.query(`UPDATE blog_keys SET name=$2, expires_at=$3, token_hash=$4, sealed_value=$5 WHERE id=$1
+        RETURNING ${BLOG_KEY_COLS}`,
+        [keyId, label === undefined ? before[0].name : label, expiresAt === undefined ? before[0].expires_at : expiresAt, hash, sealed]));
+    } catch (e) {
+      if (e && e.code === '23505') throw bad('that key value already belongs to another blog key');
+      throw e;
+    }
     await audit(db, actor, 'blog_key.update', { entityType: 'blog_key', entityId: keyId,
       before: { name: before[0].name, expires_at: before[0].expires_at },
-      after: { name: rows[0].name, expires_at: rows[0].expires_at } });
+      after: { name: rows[0].name, expires_at: rows[0].expires_at, ...(valueChange ? { value: valueChange } : {}) } });
     return presentBlogKey(rows[0]);
   });
+}
+/** Reveal a blog key value (owner, 2026-12-18), mirroring secret-reveal:
+ * signed-in person, content.manage, password re-entry, audited, rate
+ * limited by the route, value returned once and never cached by the page. */
+async function revealBlogKey(actor, id, { password } = {}) {
+  blogKeyPerson(actor);
+  const keyId = blogKeyId(id);
+  const u = (await query(`SELECT password_hash FROM users WHERE id=$1 AND status='active'`, [actor.userId])).rows[0];
+  if (!u || !(await verifyPassword(String(password || ''), u.password_hash))) {
+    await audit({ query }, actor, 'blog_key.reveal_denied', { entityType: 'blog_key', entityId: keyId });
+    throw bad('password is wrong');
+  }
+  const { rows } = await query(`SELECT sealed_value FROM blog_keys WHERE id=$1`, [keyId]);
+  if (!rows[0]) throw new HttpError(404, 'blog key not found', 'not_found');
+  const revealed = open(rows[0].sealed_value);
+  if (!revealed) throw new HttpError(404, 'no saved value for this key yet: paste its current value once in the edit row to store it sealed', 'not_found');
+  await audit({ query }, actor, 'blog_key.reveal', { entityType: 'blog_key', entityId: keyId });
+  return { id: keyId, value: revealed };
 }
 async function revokeBlogKey(actor, id) {
   requirePerm(actor, 'content.manage');
@@ -167,7 +210,7 @@ async function revokeBlogKey(actor, id) {
   if (!Number.isInteger(keyId) || keyId < 1) throw bad('blog key id must be a positive integer');
   return tx(async (db) => {
     const { rows } = await db.query(`UPDATE blog_keys SET revoked_at=now() WHERE id=$1 AND revoked_at IS NULL
-      RETURNING id, name, client_type, created_at, last_used_at, expires_at, revoked_at`, [keyId]);
+      RETURNING ${BLOG_KEY_COLS}`, [keyId]);
     if (!rows[0]) throw new HttpError(404, 'blog key not found or already revoked', 'not_found');
     await audit(db, actor, 'blog_key.revoke', { entityType: 'blog_key', entityId: keyId,
       after: { name: rows[0].name, client_type: rows[0].client_type } });
@@ -325,4 +368,4 @@ async function test(actor, what) {
   throw bad('what must be blog or buffer');
 }
 
-module.exports = { POLL_TIMES, linked, pollTimes, workerTokenId, workerInfo, raw, get, save, test, fireClaude, blog, blogReady, BLOG_CLIENT_TYPES, blogKeys, createBlogKey, testBlogKey, updateBlogKey, revokeBlogKey, verifyBlogKey, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };
+module.exports = { POLL_TIMES, linked, pollTimes, workerTokenId, workerInfo, raw, get, save, test, fireClaude, blog, blogReady, BLOG_CLIENT_TYPES, blogKeys, createBlogKey, testBlogKey, updateBlogKey, revealBlogKey, revokeBlogKey, verifyBlogKey, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };
