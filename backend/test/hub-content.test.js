@@ -175,6 +175,8 @@ test('social: free slots, real file sizes, Buffer queue limit, edits and cancels
   assert.equal((await call('submit_social_posts', { ...me, posts: [{ channel: 'twitter', publish_at: tw[0].publish_at, text: 'نفس الوقت' }] })).data.code, 'checks_failed'); good(await call('complete_content_run', { ...me, status: 'done', report: 'تم' }));
   await E.deliver(); await E.deliver(); const st = (await pool.query(`SELECT text, status, buffer_id, id FROM content_items WHERE kind='post' ORDER BY id`)).rows; assert.deepEqual(st.map(x => x.status), ['scheduled', 'approved', 'scheduled'], 'the second X post waits for room');
   const reel = W.buffer.get(st[2].buffer_id); assert.equal(reel.input.metadata.instagram.type, 'reel'); assert.equal(reel.input.assets[0].video.metadata.thumbnailOffset, 1000);
+  const listed = good(await call('list_content_items', { stream: 'social' })).items; const withMedia = listed.find(x => x.id === Number(st[0].id));
+  assert.equal(withMedia.media[0].type, 'image'); assert.match(withMedia.media[0].url, /1080x1350\.png$/); assert.equal(withMedia.media[0].alt, 'وصف', 'submitted media persisted and listed');
   ok(await ui('PATCH', `/items/${st[0].id}`, { text: 'نص معدل' })); assert.equal(W.buffer.get(st[0].buffer_id).text, 'نص معدل'); ok(await ui('POST', `/items/${st[0].id}/cancel`)); assert.ok(!W.buffer.has(st[0].buffer_id));
   await E.deliver(); assert.equal((await q1('SELECT status FROM content_items WHERE id=$1', [st[1].id])).status, 'scheduled', 'room again');
   ok(await ui('PUT', '/connections', { buffer: { queue_limit: 10 } }));
@@ -189,8 +191,11 @@ test('a lost answer from Buffer never posts twice', async () => {
 });
 
 test('sync: posts added or removed in Buffer by hand show in the calendar; sent posts get their link', async () => {
-  const p = { id: oid(), text: 'من جوال وليد', channelId: 'ig', status: 'scheduled', dueAt: new Date(Date.now() + 864e5).toISOString() }; W.buffer.set(p.id, p); await E.sync(true);
-  let r = await q1('SELECT * FROM content_items WHERE buffer_id=$1', [p.id]); assert.equal(r.origin, 'import'); assert.equal(r.channel, 'instagram'); assert.ok(!(await S.freeSlots()).some(f => f.channel === 'instagram' && Math.abs(new Date(f.publish_at) - new Date(p.dueAt)) < 30 * 60e3));
+  const p = { id: oid(), text: 'من جوال وليد', channelId: 'ig', status: 'scheduled', dueAt: new Date(Date.now() + 864e5).toISOString(), assets: [{ id: 'a1', url: 'https://cdn.buffer.example/reel.mp4', mimeType: 'video/mp4', thumbnailUrl: 'https://cdn.buffer.example/reel.jpg', altText: 'ريل' }] }; W.buffer.set(p.id, p); await E.sync(true);
+  let r = await q1('SELECT * FROM content_items WHERE buffer_id=$1', [p.id]); assert.equal(r.origin, 'import'); assert.equal(r.channel, 'instagram');
+  assert.deepEqual(r.media, [{ type: 'video', url: 'https://cdn.buffer.example/reel.mp4', alt: 'ريل', thumbnail: 'https://cdn.buffer.example/reel.jpg' }], 'imported post keeps its Buffer media');
+  await pool.query(`UPDATE content_items SET media='[]' WHERE id=$1`, [r.id]); await E.sync(true);
+  assert.equal((await q1('SELECT media FROM content_items WHERE id=$1', [r.id])).media[0].type, 'video', 'empty media backfilled from Buffer on sync'); assert.ok(!(await S.freeSlots()).some(f => f.channel === 'instagram' && Math.abs(new Date(f.publish_at) - new Date(p.dueAt)) < 30 * 60e3));
   Object.assign(p, { status: 'sent', sentAt: new Date().toISOString(), externalLink: 'https://instagram.com/p/1' }); await E.sync(true); r = await q1('SELECT * FROM content_items WHERE buffer_id=$1', [p.id]); assert.equal(r.status, 'published'); assert.equal(r.external_url, 'https://instagram.com/p/1');
 });
 

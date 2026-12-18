@@ -378,9 +378,18 @@ async function listPosts({ status, since }) {
   const b = (await raw()).buffer; const out = []; let after = null;
   const ids = (b.channels || []).filter(c => c.enabled).map(c => c.id);
   if (!ids.length) return out;
+  // Assets carry the media URLs so imported posts show their image/video in the Hub.
+  // If Buffer's schema ever rejects the field, retry once without it: sync must not break.
+  let fields = 'id text status dueAt sentAt channelId externalLink error{message} assets{id url mimeType thumbnailUrl altText}';
   for (let i = 0; i < 6; i++) {
-    const d = await gql(`query($first:Int,$after:String,$input:PostsInput!){posts(first:$first,after:$after,input:$input){edges{node{id text status dueAt sentAt channelId externalLink error{message}}}pageInfo{hasNextPage endCursor}}}`,
-      { first: 100, after, input: { organizationId: b.organization_id, filter: { status, channelIds: ids, ...(since ? { dueAt: { start: since.toISOString() } } : {}) } } });
+    let d;
+    try {
+      d = await gql(`query($first:Int,$after:String,$input:PostsInput!){posts(first:$first,after:$after,input:$input){edges{node{${fields}}}pageInfo{hasNextPage endCursor}}}`,
+        { first: 100, after, input: { organizationId: b.organization_id, filter: { status, channelIds: ids, ...(since ? { dueAt: { start: since.toISOString() } } : {}) } } });
+    } catch (e) {
+      if (!fields.includes('assets') || !/asset|field|Cannot query/i.test(e.message)) throw e;
+      fields = fields.replace(/ assets\{[^}]*\}/, ''); i--; continue;
+    }
     out.push(...d.posts.edges.map(e => e.node));
     if (!d.posts.pageInfo.hasNextPage) break;
     after = d.posts.pageInfo.endCursor;

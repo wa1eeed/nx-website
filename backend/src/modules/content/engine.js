@@ -150,8 +150,11 @@ async function syncBuffer() {
       const lost = (await query(`SELECT * FROM content_items WHERE kind='post' AND status='sending' AND buffer_id IS NULL AND channel=$1`, [service])).rows.find(x => key(x.text) === key(p.text));
       if (lost) it = (await query(`UPDATE content_items SET buffer_id=$2 WHERE id=$1 RETURNING *`, [lost.id, p.id])).rows[0];
     }
-    if (!it) { await query(`INSERT INTO content_items(stream, kind, status, title, publish_at, channel, text, buffer_id, external_url, error, origin, slug, created_by) VALUES ($1,'post',$2,$3,$4,$5,$6,$7,$8,$9,'import',$10,'Buffer') ON CONFLICT (buffer_id) DO NOTHING`,
-      [articleIn(p.text) ? 'blog_social' : 'social', status, key(p.text).slice(0, 120), when, service, p.text || '', p.id, p.externalLink || null, (p.error && p.error.message) || null, articleIn(p.text)]); continue; }
+    if (!it) { await query(`INSERT INTO content_items(stream, kind, status, title, publish_at, channel, text, media, buffer_id, external_url, error, origin, slug, created_by) VALUES ($1,'post',$2,$3,$4,$5,$6,$7,$8,$9,$10,'import',$11,'Buffer') ON CONFLICT (buffer_id) DO NOTHING`,
+      [articleIn(p.text) ? 'blog_social' : 'social', status, key(p.text).slice(0, 120), when, service, p.text || '', JSON.stringify(mediaOf(p)), p.id, p.externalLink || null, (p.error && p.error.message) || null, articleIn(p.text)]); continue; }
+    // Backfill: posts imported before media was read from Buffer (or sent outside the Hub)
+    // get their image/video from Buffer's assets; submitted media is never overwritten.
+    if (!(it.media || []).length && mediaOf(p).length) await query(`UPDATE content_items SET media=$2, updated_at=now() WHERE id=$1 AND media='[]'::jsonb`, [it.id, JSON.stringify(mediaOf(p))]);
     if (it.status === 'cancelled') continue;
     const r = (await query(`UPDATE content_items SET status=$2, publish_at=coalesce($3, publish_at), external_url=coalesce($4, external_url), error=$5, text=CASE WHEN $2='scheduled' AND $6 <> '' THEN $6 ELSE text END, updated_at=now() WHERE id=$1 AND (status IS DISTINCT FROM $2 OR publish_at IS DISTINCT FROM $3 OR external_url IS DISTINCT FROM coalesce($4, external_url) OR ($2='scheduled' AND text IS DISTINCT FROM $6)) RETURNING status`,
       [it.id, status, when, p.externalLink || null, (p.error && p.error.message) || null, p.text || ''])).rows[0];
@@ -164,6 +167,8 @@ async function syncBuffer() {
   for (const it of (await query(`SELECT * FROM content_items WHERE status='sending' AND buffer_id IS NULL AND sending_at < $1::timestamptz - interval '3 minutes'`, [startedAt])).rows) await failItem(it, 'لم يؤكد Buffer استلام المنشور ولم نجده هناك. تأكد من الحساب ثم أعد الإرسال.');
 }
 const articleIn = (t) => { const m = /nx\.sa\/ar\/blog\/([a-z0-9-]+)/.exec(String(t || '')); return m ? m[1] : null; };
+/** Buffer asset → Hub media entry ({type,url,alt,thumbnail}), the shape submit stores and the UI renders. */
+const mediaOf = (p) => (p.assets || []).filter(a => a && a.url).map(a => ({ type: /^video\//.test(a.mimeType || '') || /\.mp4(\?|$)/i.test(a.url) ? 'video' : 'image', url: a.url, ...(a.altText ? { alt: a.altText } : {}), ...(a.thumbnailUrl ? { thumbnail: a.thumbnailUrl } : {}) }));
 
 async function syncBlog() {
   const { posts } = await C.blog('list_posts'); const bySlug = new Map();

@@ -11,6 +11,16 @@ are named here.
 
 ## [Unreleased]
 
+### Fixed
+- **Social post media now shows in the Hub (owner, 2026-12-18).** Posts submitted through the Hub
+  already stored their R2 media, but posts imported from Buffer (sent outside the Hub, or before
+  the Hub) arrived text-only because the Buffer sync never asked for post assets. `listPosts` now
+  requests `assets{id url mimeType thumbnailUrl altText}` (with a no-assets fallback if the schema
+  rejects it), imports store the media, and sync backfills media for existing items whose media is
+  empty without overwriting submitted media. Video thumbnails/posters render in the social list
+  and post dialog. Scheduled posts and sent posts from the last 14 days backfill on the next sync;
+  older sent posts stay text-only.
+
 ### Changed
 - **Generic per-assistant instant start (owner 6.82, 2026-12-18).** Instant start is no longer
   Claude-only: each MCP connection can carry its own trigger link and sealed secret (migration
