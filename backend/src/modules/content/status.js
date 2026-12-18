@@ -24,7 +24,7 @@ async function get(actor) {
   const seen = w.last_pass_at ? new Date(w.last_pass_at) : null;
   return {
     key: { state: k.n ? (k.used ? 'ok' : 'warn') : 'todo', active: k.n, last_used_at: k.used },
-    worker: { state: !executor.eligible ? 'warn' : !seen ? 'wait' : expected && seen < new Date(+expected - 5 * 60e3) ? 'warn' : 'ok', last_pass_at: seen, last_pass_by: w.by || null, next_pass: S.nextPass(times, new Date()), times, immediate: executor.immediate_claude, executor },
+    worker: { state: !executor.eligible ? 'warn' : !seen ? 'wait' : expected && seen < new Date(+expected - 5 * 60e3) ? 'warn' : 'ok', last_pass_at: seen, last_pass_by: w.by || null, next_pass: S.nextPass(times, new Date()), times, immediate: executor.immediate, executor },
     blog: { state: c.blog.token ? 'ok' : 'todo' },
     buffer: { state: !c.buffer.api_key || !channels.length ? 'todo' : channels.some(x => x.disconnected) ? 'warn' : 'ok', channels: channels.map(({ service, name, disconnected }) => ({ service, name, disconnected: !!disconnected })) },
     storage: { state: stored ? 'ok' : 'todo' },

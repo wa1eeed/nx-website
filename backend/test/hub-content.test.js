@@ -21,6 +21,7 @@ const article = (lang, extra = {}) => { const L = `/${lang}/`; const word = lang
 function outside(req, res) {
   let b = []; req.on('data', c => b.push(c)); req.on('end', () => {
     b = Buffer.concat(b).toString(); const J = (s, o) => { res.writeHead(s, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+    if (req.url.startsWith('/instant/')) { W.fires.push({ instant: req.url, text: JSON.parse(b).text, auth: req.headers.authorization }); return J(200, { session_url: 'https://provider.example/s1' }); }
     if (req.url.startsWith('/claude/')) { W.fires.push({ text: JSON.parse(b).text, auth: req.headers.authorization }); return W.fireStatus === 200 ? J(200, { claude_code_session_url: 'https://claude.ai/code/session_1' }) : J(W.fireStatus, { error: { message: 'no' } }); }
     if (req.url.startsWith('/media/')) { const m = /(\d+)x(\d+)\.(png|mp4)/.exec(req.url); if (!m) { res.writeHead(404); return res.end(); } res.writeHead(206); return res.end((m[3] === 'png' ? png : mp4)(+m[1], +m[2])); }
     if (req.url === '/buffer-upload') { W.uploads++; return J(200, { id: `asset${W.uploads}`, status: 'ready' }); }
@@ -205,7 +206,7 @@ test('sharing articles: oldest first, excluded ones never, one post per channel 
 test('watchdog: a refused start and a run that never finishes are reported once, to the owner', async () => {
   W.fireStatus = 400; const r = ok(await ui('POST', '/streams/social/run')); assert.equal(r.status, 'queued'); assert.match(r.fire_error, /400/); W.fireStatus = 200;
   await pool.query(`UPDATE content_runs SET alert_at=now() WHERE id=$1`, [r.id]); await E.watch(); await E.watch(); assert.equal((await q1('SELECT status FROM content_runs WHERE id=$1', [r.id])).status, 'missed'); assert.equal((await call('claim_content_run', { run_id: r.id })).data.claimed, false);
-  for (let i = 0; i < 6; i++) await require('../src/core/events').runOnce(pool); const n2 = (await pool.query(`SELECT title FROM notifications WHERE type='content.problem' AND title LIKE 'محتوى السوشال%'`)).rows.map(x => x.title); assert.equal(n2.length, 2, n2.join()); assert.ok(n2.some(t => /لم يكتمل في وقته/.test(t)) && n2.some(t => /تعذر تشغيل Claude/.test(t)));
+  for (let i = 0; i < 6; i++) await require('../src/core/events').runOnce(pool); const n2 = (await pool.query(`SELECT title FROM notifications WHERE type='content.problem' AND title LIKE 'محتوى السوشال%'`)).rows.map(x => x.title); assert.equal(n2.length, 2, n2.join()); assert.ok(n2.some(t => /لم يكتمل في وقته/.test(t)) && n2.some(t => /تعذر البدء الفوري/.test(t)));
 });
 
 // ---------------- Commands page and connection status (owner 6.75) ----------------
@@ -340,4 +341,25 @@ test('landing create queues a command for the chosen executor', async () => {
   assert.equal(r.status, 'queued'); assert.equal(r.assigned_token_id, Number(museId)); assert.equal(r.executor.name, 'فارس muse');
   assert.equal(W.fires.length, before);
   ok(await cmd('POST', `/${r.id}/cancel`));
+});
+
+test('generic instant start: per-assistant link fires only its executor, secret sealed, SSRF refused', async () => {
+  const museId = Number((await pool.query(`SELECT id FROM api_tokens WHERE name='فارس muse'`)).rows[0].id);
+  for (const url of ['http://provider.example/trigger', 'https://127.0.0.1/trigger', 'https://10.0.0.5/trigger', 'https://[::1]/trigger', 'https://localhost/trigger'])
+    assert.equal((await ui('POST', `/instant-starts/${museId}`, { url, secret: 'trigger-secret-123' })).status, 400, url);
+  const saved = ok(await ui('POST', `/instant-starts/${museId}`, { url: 'https://provider.example/trigger/abc', secret: 'trigger-secret-123' }));
+  assert.equal(saved.linked, true); assert.equal(saved.method, 'instant'); assert.equal(saved.secret.set, true);
+  assert.ok(!JSON.stringify(saved).includes('trigger-secret-123'), 'secret never returned');
+  const list = ok(await ui('GET', '/instant-starts'));
+  assert.ok(!JSON.stringify(list).includes('trigger-secret-123'));
+  const before = W.fires.length;
+  const r = ok(await ui('POST', '/streams/blog/run', { token_id: museId }));
+  assert.equal(r.status, 'fired'); assert.equal(r.executor.immediate, true); assert.equal(r.executor.method, 'instant');
+  assert.equal(W.fires.length, before + 1);
+  assert.equal(W.fires.at(-1).instant, `/instant/${museId}`);
+  assert.equal(W.fires.at(-1).auth, 'Bearer trigger-secret-123');
+  assert.equal(W.fires.at(-1).text, `NX content run ${r.id} (blog)`);
+  ok(await ui('POST', `/runs/${r.id}/stop`));
+  const removed = ok(await ui('POST', `/instant-starts/${museId}/remove`));
+  assert.equal(removed.linked, false); assert.equal(removed.method, 'pass');
 });

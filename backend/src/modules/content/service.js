@@ -345,7 +345,7 @@ async function retryItem(actor, id) {
 /** When a run should be finished: its allowed time, counted from the moment the worker can know about it. */
 async function alertAt(due, minutes, db = { query }) {
   const c = await C.raw(db); let from = new Date(due);
-  if (!(await C.workerInfo(c)).immediate_claude) from = nextPass(C.pollTimes(c), from);
+  if (!(await C.workerInfo(c)).immediate) from = nextPass(C.pollTimes(c), from);
   return new Date(+from + minutes * 60e3);
 }
 function nextPass(times, from) {
@@ -370,7 +370,7 @@ async function runNow(actor, key, tokenId) {
     await audit(db, actor, 'content.run_start', { entityType: 'content_run', entityId: r.id, after: { stream: key, assigned_token_id: executor.connection_id, executor: executor.name } });
     return r;
   });
-  if (executor.immediate_claude) return { ...presentRun(await require('./engine').fire(run)), starts: 'now', executor };
+  if (executor.immediate) return { ...presentRun(await require('./engine').fire(run)), starts: 'now', executor };
   return { ...presentRun(run), starts: nextPass(C.pollTimes(c), new Date()), executor,
     message: 'The run waits in the Hub for its assigned executor (executor.name, or any eligible connection when none is assigned). It is taken at that assistant\'s next scheduled pass (starts). If you are that executor, call claim_content_run with this id now and follow its steps.' };
 }
@@ -531,7 +531,7 @@ async function nextUp(actor) {
     const p = (await query(`SELECT max(publish_at) AS at FROM content_items WHERE ${where} AND status='published' AND publish_at <= now()`, args)).rows[0].at;
     return n ? { state: 'scheduled', at: iso(n.publish_at), prev_at: iso(p), item: pick(n) } : { state: 'empty', at: null, prev_at: iso(p), item: null };
   };
-  const conf = await C.raw(); const passes = C.pollTimes(conf); const linked = (await C.workerInfo(conf)).immediate_claude; const flows = {};
+  const conf = await C.raw(); const passes = C.pollTimes(conf); const linked = (await C.workerInfo(conf)).immediate; const flows = {};
   for (const key of STREAMS) {
     const f = await one(key === 'blog' ? `kind='article'` : `kind='post' AND stream='${key}'`); const s = await stream(key); f.enabled = s.enabled;
     if (f.state === 'empty' && !s.enabled) f.state = 'off';
@@ -697,7 +697,7 @@ async function overview(actor, key) {
   }
   const c = await C.raw();
   const result = { streams: out, guides_waiting: (await query('SELECT key FROM content_guides WHERE draft_body IS NOT NULL')).rows.map(r => r.key), channels: (c.buffer.channels || []).filter(x => x.enabled).map(({ id, name, service, disconnected }) => ({ id, name, service, disconnected })),
-    queue_limit: c.buffer.queue_limit || 10, worker: await C.workerInfo(c), executors: await C.eligibleExecutors(), claude: { linked: C.linked(c), pass_times: C.pollTimes(c), next_pass: (await C.workerInfo(c)).immediate_claude ? null : nextPass(C.pollTimes(c), new Date()) }, synced_at: require('./engine').state.syncedAt, sync_error: require('./engine').state.syncError };
+    queue_limit: c.buffer.queue_limit || 10, worker: await C.workerInfo(c), executors: await C.eligibleExecutors(), next_pass: (await C.workerInfo(c)).immediate ? null : nextPass(C.pollTimes(c), new Date()), claude: { linked: C.linked(c), pass_times: C.pollTimes(c), next_pass: (await C.workerInfo(c)).immediate ? null : nextPass(C.pollTimes(c), new Date()) }, synced_at: require('./engine').state.syncedAt, sync_error: require('./engine').state.syncError };
   if (!key || key === 'blog_social') { const a = await nextToShare(); result.next_share = a; }
   return result;
 }

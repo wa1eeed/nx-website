@@ -1,7 +1,7 @@
 'use strict';
 /* The clock of the content engine (owner 6.74), called every minute by server.js. No AI here:
  *  1 schedule   a stream whose time has come gets one run (slot_key is unique, so never twice)
- *  2 fire       only with Claude's start link and Claude as executor: start it for waiting runs; a
+ *  2 fire       only when the run's executor has an instant-start link: start it for waiting runs; a
  *               refused start is retried, then reported. Otherwise the chosen MCP worker comes at
  *               its pass times and claims what waits
  *  3 watch      a run that is not finished by its alert time is closed and reported (once)
@@ -42,7 +42,8 @@ async function fire(run) {
   const r = (await query(`UPDATE content_runs SET fire_attempts=fire_attempts+1, next_fire_at=now() + make_interval(secs => $2) WHERE id=$1 AND status='queued' RETURNING *`, [run.id, RETRY[Math.min(run.fire_attempts, RETRY.length - 1)]])).rows[0];
   if (!r) return run;
   try {
-    const x = await C.fireClaude(`NX content run ${r.id} (${r.stream})`);
+    const executor = await C.resolveExecutor(r.assigned_token_id == null ? null : Number(r.assigned_token_id));
+    const x = await C.fireExecutor(executor, `NX content run ${r.id} (${r.stream})`);
     // Claude may have claimed it already: never move a claimed run back.
     return (await query(`UPDATE content_runs SET status=CASE WHEN status='queued' THEN 'fired' ELSE status END, session_url=$2, fire_error=NULL WHERE id=$1 RETURNING *`, [r.id, x.session_url])).rows[0];
   } catch (e) {
@@ -57,14 +58,15 @@ async function fire(run) {
   }
 }
 async function fireWaiting() {
-  const c = await C.raw(); if (!C.linked(c)) return; // no Claude start link: executors come at their passes
-  const pinned = await C.workerInfo(c);
-  // Fire only runs whose executor is Claude: assigned to a Claude-type connection, or
-  // unassigned while Claude is pinned (or nobody is, the legacy behaviour).
-  const rows = (await query(`SELECT r.* FROM content_runs r LEFT JOIN api_tokens t ON t.id=r.assigned_token_id
-    WHERE r.status='queued' AND r.alert_at > now() AND (r.fire_attempts=0 OR r.next_fire_at <= now())
-      AND (t.client_type IN ('claude','env') OR (r.assigned_token_id IS NULL AND $1)) ORDER BY r.id LIMIT 5`, [pinned.immediate_claude])).rows;
-  for (const r of rows) await fire(r);
+  // Fire queued runs whose executor has an instant-start link (its own, or the
+  // legacy Claude link for a Claude/unpinned executor). Others wait for the pass.
+  const rows = (await query(`SELECT * FROM content_runs WHERE status='queued' AND alert_at > now()
+      AND (fire_attempts=0 OR next_fire_at <= now()) ORDER BY id LIMIT 5`)).rows;
+  for (const r of rows) {
+    let executor; try { executor = await C.resolveExecutor(r.assigned_token_id == null ? null : Number(r.assigned_token_id)); }
+    catch (_) { continue; }
+    if (executor.immediate) await fire(r);
+  }
 }
 async function watch() {
   for (const { id } of (await query(`SELECT id FROM content_runs WHERE status = ANY($1) AND alert_at <= now()`, [S.OPEN_RUN])).rows) await tx(async (db) => {

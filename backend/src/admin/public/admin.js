@@ -4105,12 +4105,19 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       `${e.name} (${MCP_CLIENT_AR[e.client_type] || e.client_type})${Number(e.connection_id) === pinned ? '، المنفّذ المثبّت' : ''}`)));
     if (pinned && list.some(e => Number(e.connection_id) === pinned)) sel.value = String(pinned);
     const pinnedName = pinned ? ((list.find(e => Number(e.connection_id) === pinned) || {}).name || (o.worker && o.worker.name)) : null;
+    const methodEl = h('p', { class: 'small' });
+    const paintMethod = () => { const e = list.find(x => Number(x.connection_id) === Number(sel.value));
+      methodEl.textContent = e && e.method === 'instant'
+        ? `سيبدأ «${e.name}» فوراً عبر رابط التشغيل المربوط به.`
+        : `سينتظر التنفيذ مرور «${e ? e.name : 'المساعد المنفّذ'}» المجدول القادم${o && o.next_pass ? `: ${RY(o.next_pass, { weekday: 'long', hour: 'numeric', minute: '2-digit' })}` : ''}، لأنه لا رابط تشغيل مربوطاً به.`; };
+    sel.addEventListener('change', paintMethod); paintMethod();
     const node = h('div', null,
       h('p', { class: 'small' }, pinnedName
         ? `سيتم التواصل مع المنفّذ المثبّت «${pinnedName}» لتنفيذ هذا الطلب. يمكنك اختيار مساعد آخر لهذا الطلب فقط من القائمة.`
         : 'لا يوجد منفّذ مثبّت حالياً. اختر المساعد الذي سيتم التواصل معه لتنفيذ هذا الطلب.'),
       list.length ? fld('المساعد المنفّذ', sel) : h('p', { class: 'msg err' }, 'لا يوجد اتصال مساعد مؤهل لتنفيذ العمل. أنشئ اتصالاً بصلاحية كتابة المحتوى أولاً.'),
-      h('p', { class: 'small muted' }, 'لتغيير المنفّذ المثبّت دائماً: «الذكاء الاصطناعي والربط» ← اتصالات MCP ← بطاقة «المنفّذ والمواعيد». يبدأ التنفيذ عند مرور المساعد المجدول القادم، إلا Claude مع رابط البدء الفوري فيبدأ الآن.'));
+      methodEl,
+      h('p', { class: 'small muted' }, 'لتغيير المنفّذ المثبّت دائماً: «الذكاء الاصطناعي والربط» ← اتصالات MCP ← بطاقة «المنفّذ والمواعيد»، وربط رابط التشغيل من بطاقة «البدء الفوري» في الصفحة نفسها.'));
     return { node, list, value: () => (sel.value ? Number(sel.value) : null),
       name: () => { const e = list.find(x => Number(x.connection_id) === Number(sel.value)); return e ? e.name : null; } };
   }
@@ -4648,7 +4655,57 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       };
       await paintBlog();
     }
-    if (which.includes('claude')) { const u = h('input', { type: 'url', class: 'ltr', dir: 'ltr', value: c.claude.url, placeholder: 'https://api.anthropic.com/v1/claude_code/routines/trig_.../fire' }); const k = secretInput(c.claude.token, 'content.claude.token', 'sk-ant-oat01-...'); const pass = ctTimes(c.claude.poll_times, 'مواعيد مرور المساعد المنفّذ', 'توقيت الرياض. هي نفس مواعيد بطاقة المنفّذ في الأعلى، ونسختها هنا للتنبيه فقط.'); main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); put({ claude: { url: u.value, poll_times: pass.value(), ...(k.value ? { token: k.value } : {}) } }, 'حُفظ إعداد البدء الفوري'); } }, h('div', { class: 'nx-row' }, h('h2', null, 'البدء الفوري (اختياري، Claude فقط)'), h('span', { class: 'spacer' }), h('span', { class: 'ct-tag ' + (c.claude.linked ? 'ok' : 'info') }, c.claude.linked ? 'بدء فوري' : 'مرور مجدول')), ctNote('اتجاه معاكس للموصلات أعلى الصفحة', 'الموصلات في البطاقات الأعلى تعني أن المساعد يتصل باللوحة بمفتاحه ليقرأ وينفذ. هذه البطاقة عكسها تماماً: اللوحة هي التي تنادي Claude عبر رابط التشغيل والرمز في الأسفل ليبدأ فوراً.', 'متى تحتاجه؟ فقط إذا أردت بدءاً في اللحظة نفسها عند ضغط زر إنشاء الآن أو حلول تشغيلة مجدولة، بدل انتظار مرور المنفّذ المجدول. وهو خاص بـClaude وحده، وبقية المساعدين يعتمدون مهامهم المجدولة.', 'تركه فارغاً لا يعطّل شيئاً: تبقى التشغيلات منتظرة مرور المنفّذ المثبّت في موعده.', 'رابط التشغيل عنوان بدء مهمة Claude، والرمز سرّ التحقق أن النداء صادر من هذه اللوحة. تأتي بهما من مهمة Claude ذات مشغّل API، كما في الخطوات أسفل البطاقة.'), ctNote('مواعيد المرور موجودة في مكانين', 'المكان الأول مهمة مجدولة داخل حساب المساعد المنفّذ نفسه، واسمها عندك أنت، مثل مهمة NX content worker في Claude أو مهمة المرور في Muse. هذه المهمة هي الأصل، ولا تتغير من اللوحة.', 'المكان الثاني النسخة المحفوظة هنا، وتعرف بها اللوحة متى تنبهك إذا لم يحضر المساعد المنفّذ في موعده.', 'لتغيير المواعيد: عدّل أولاً مهمة المساعد المجدولة في حسابه، ثم عدّل المواعيد هنا لتطابقها تماماً.', 'في الغالب لا تحتاج إلى تغييرها. المرور وقت تجهيز واستلام للعمل، أما النشر فيتبع مواعيد كل قسم.'), pass.el, h('h3', null, 'رابط بدء Claude الفوري'), h('p', { class: 'small muted' }, 'هذا الإعداد خاص بـClaude وحده، ولا يحتاجه أي مساعد آخر. فائدته أن يبدأ Claude في الدقيقة نفسها عند حلول الموعد أو ضغط زر التشغيل، بدل انتظار مروره المجدول. المساعدون الآخرون يعتمدون على مهامهم المجدولة، وكل شيء يعمل دون هذا الرابط.'), h('ol', { class: 'steps small' }, h('li', null, 'افتح ', h('a', { href: 'https://claude.ai/code/routines', target: '_blank', rel: 'noopener' }, 'المهام في Claude'), ' وأنشئ مهمة واحدة لكل الأقسام بمشغّل من نوع API.'), h('li', null, 'انسخ الرابط والرمز إلى هنا. الرمز يظهر مرة واحدة فقط.'), h('li', null, 'احفظ ثم جرّب بطلب من صفحة الأوامر.')), fld('رابط التشغيل', u), fld('الرمز', k, 'يُحفظ مشفّراً، ويشغّل هذه المهمة فقط'), h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'))); }
+    if (which.includes('claude')) {
+      const pass = ctTimes(c.worker.poll_times || c.claude.poll_times, 'مواعيد مرور المساعد المنفّذ', 'توقيت الرياض. هي نفس مواعيد بطاقة المنفّذ في الأعلى، ونسختها هنا للتنبيه فقط.');
+      const card = h('section', { class: 'card' });
+      const paintInstant = () => {
+        const rows = (c.instant_starts || []).flatMap(t => {
+          const u = h('input', { type: 'url', class: 'ltr', dir: 'ltr', value: t.url || '', placeholder: 'https://provider.example/trigger/...' });
+          const k = secretInput(t.secret, null, 'رمز التشغيل عند المزود');
+          const noTrigger = ['muse', 'chatgpt'].includes(t.client_type);
+          const edit = h('tr', { hidden: true }, h('td', { colspan: 4 },
+            noTrigger ? h('p', { class: 'small muted' }, 'هذا المزود لا يوفر اليوم نداءً خارجياً لبدء جلسة، فطريقته المرور المجدول. الحقلان متاحان هنا، فإذا فتح المزود النداء مستقبلاً أدخل رابطه ورمزه فيعمل البدء الفوري دون تعديل جديد.') : null,
+            fld('رابط التشغيل', u, 'عنوان بدء الجلسة عند مزود المساعد، ويجب أن يبدأ بـ https'),
+            fld('الرمز', k, 'سر التحقق أن النداء صادر من هذه اللوحة، ويُحفظ مشفّراً ولا يظهر بعد الحفظ'),
+            h('div', { class: 'row' }, h('button', { class: 'btn primary sm', type: 'button', onclick: async () => {
+              const b = { url: u.value }; if (k.value) b.secret = k.value;
+              const r = await act(() => api('POST', `/content/instant-starts/${t.connection_id}`, b), 'حُفظ ربط البدء الفوري');
+              if (r) { Object.assign(t, r); paintInstant(); } } }, 'حفظ'))));
+          const row = h('tr', null,
+            h('td', null, t.name),
+            h('td', null, MCP_CLIENT_AR[t.client_type] || t.client_type),
+            h('td', null, badge(t.linked ? 'active' : 'info', t.linked ? 'رابط تشغيل مربوط' : 'المرور المجدول')),
+            h('td', null, h('div', { class: 'row' },
+              t.linked ? h('button', { class: 'btn sm', type: 'button', onclick: async () => { const r = await act(() => api('POST', `/content/instant-starts/${t.connection_id}/test`));
+                if (r) toast(r.ok ? 'وصل النداء إلى المزود وبدأت جلسة اختبار' : `تعذر النداء: ${r.error}`, !r.ok); } }, icon('refresh'), 'اختبار') : null,
+              h('button', { class: 'btn sm', type: 'button', onclick: () => { edit.hidden = !edit.hidden; } }, 'تعديل'),
+              t.linked ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => {
+                if (confirm(`إزالة ربط البدء الفوري عن «${t.name}»؟ سيعود إلى المرور المجدول وحده.`) && await act(() => api('POST', `/content/instant-starts/${t.connection_id}/remove`), 'أُزيل الربط')) { t.linked = false; t.url = ''; t.secret = { set: false }; paintInstant(); } } }, 'إزالة الربط') : null)));
+          return [row, edit];
+        });
+        card.replaceChildren(
+          h('div', { class: 'nx-row' }, h('h2', null, 'البدء الفوري (اختياري)'), h('span', { class: 'spacer' }),
+            h('span', { class: 'ct-tag ' + ((c.instant_starts || []).some(t => t.linked) || c.claude.linked ? 'ok' : 'info') },
+              (c.instant_starts || []).some(t => t.linked) || c.claude.linked ? 'بدء فوري مربوط' : 'مرور مجدول')),
+          ctNote('اتجاه معاكس للموصلات أعلى الصفحة',
+            'الموصلات في البطاقات الأعلى تعني أن المساعد يتصل باللوحة بمفتاحه ليقرأ وينفذ. هذه البطاقة عكسها تماماً: اللوحة هي التي تنادي مزود المساعد عبر رابط التشغيل والرمز ليبدأ فوراً.',
+            'متى تحتاجه؟ فقط إذا أردت بدءاً في اللحظة نفسها عند ضغط زر إنشاء الآن أو حلول تشغيلة مجدولة، بدل انتظار مرور المنفّذ المجدول. يعمل مع أي مزود يقبل نداءً خارجياً لبدء جلسة، مثل Claude، ومن لا يوفر النداء اليوم يبقى على مروره المجدول.',
+            'تركه فارغاً لا يعطّل شيئاً: تبقى التشغيلات منتظرة مرور المنفّذ المثبّت في موعده. والمنفّذ واحد مثبّت للعمل المجدول، ويمكن اختيار مساعد آخر لطلب واحد من رسالة التأكيد، ويتبع البدء الفوري المساعد المختار.',
+            'رابط التشغيل عنوان بدء الجلسة عند المزود، والرمز سر التحقق أن النداء صادر من هذه اللوحة. في Claude تأتي بهما من مهمة ذات مشغّل API، وفي غيره من إعدادات النداء الخارجي عند مزوده.'),
+          ctNote('مواعيد المرور موجودة في مكانين',
+            'المكان الأول مهمة مجدولة داخل حساب المساعد المنفّذ نفسه، واسمها عندك أنت، مثل مهمة NX content worker في Claude أو مهمة المرور في Muse. هذه المهمة هي الأصل، ولا تتغير من اللوحة.',
+            'المكان الثاني النسخة المحفوظة هنا، وتعرف بها اللوحة متى تنبهك إذا لم يحضر المساعد المنفّذ في موعده.',
+            'لتغيير المواعيد: عدّل أولاً مهمة المساعد المجدولة في حسابه، ثم عدّل المواعيد هنا لتطابقها تماماً.',
+            'في الغالب لا تحتاج إلى تغييرها. المرور وقت تجهيز واستلام للعمل، أما النشر فيتبع مواعيد كل قسم.'),
+          h('form', { onsubmit: (e) => { e.preventDefault(); put({ worker: { poll_times: pass.value() } }, 'حُفظت مواعيد المرور'); } }, pass.el, h('button', { class: 'btn', type: 'submit' }, 'حفظ المواعيد')),
+          h('h3', null, 'روابط تشغيل المساعدين'),
+          h('p', { class: 'small muted' }, 'لكل اتصال مساعد طريقته: رابط تشغيل مربوط فيبدأ فوراً، أو المرور المجدول فيبدأ عند مروره القادم. الربط القديم الخاص بـ Claude ما زال يعمل احتياطاً ما لم يربط رابطاً في صفه هنا.'),
+          h('div', { class: 'table-wrap' }, h('table', { class: 'tbl' },
+            h('thead', null, h('tr', null, ['المساعد', 'النوع', 'الطريقة', ''].map(x => h('th', null, x)))),
+            h('tbody', null, rows))));
+      };
+      paintInstant(); main.appendChild(card);
+    }
   }
 
   // ==================== Commands and connections (owner 6.75) ====================

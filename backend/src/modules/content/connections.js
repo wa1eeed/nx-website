@@ -32,25 +32,29 @@ const workerTokenId = (c) => (c.worker && c.worker.token_id ? Number(c.worker.to
 async function workerInfo(c) {
   const conf = c || await raw();
   const id = workerTokenId(conf);
-  if (!id) return { connection_id: null, name: null, client_type: null, eligible: true, immediate_claude: linked(conf) };
-  const { rows } = await query(`SELECT t.id, t.name, t.client_type, t.scopes, t.revoked_at, t.expires_at
+  if (!id) return { connection_id: null, name: null, client_type: null, eligible: true, immediate: linked(conf), immediate_claude: linked(conf) };
+  const { rows } = await query(`SELECT t.id, t.name, t.client_type, t.scopes, t.revoked_at, t.expires_at, t.instant_url, t.instant_secret
       FROM api_tokens t JOIN users u ON u.id=t.user_id JOIN user_roles r ON r.user_id=u.id AND r.role_key='ai_agent'
      WHERE t.id=$1 AND u.status='active'`, [id]);
   const t = rows[0];
   const eligible = !!t && !t.revoked_at && !(t.expires_at && new Date(t.expires_at) < new Date())
     && (!t.scopes.length || t.scopes.includes('content.write'));
+  const own = eligible && !!t && !!(t.instant_url && t.instant_secret);
+  const legacy = linked(conf) && eligible && !!t && ['claude', 'env'].includes(t.client_type);
   return { connection_id: id, name: t ? t.name : null, client_type: t ? t.client_type : null, eligible,
-    immediate_claude: linked(conf) && eligible && !!t && ['claude', 'env'].includes(t.client_type) };
+    immediate: own || legacy, immediate_claude: legacy };
 }
 
 /** Every MCP connection that may execute content work now (active key, content.write). */
 async function eligibleExecutors() {
-  const { rows } = await query(`SELECT t.id, t.name, t.client_type, t.scopes
+  const { rows } = await query(`SELECT t.id, t.name, t.client_type, t.scopes, t.instant_url, t.instant_secret
       FROM api_tokens t JOIN users u ON u.id=t.user_id JOIN user_roles r ON r.user_id=u.id AND r.role_key='ai_agent'
      WHERE u.status='active' AND t.revoked_at IS NULL AND (t.expires_at IS NULL OR t.expires_at > now())
      ORDER BY t.id`);
   return rows.filter(t => !t.scopes.length || t.scopes.includes('content.write'))
-    .map(t => ({ connection_id: Number(t.id), name: t.name, client_type: t.client_type === 'env' ? 'claude' : t.client_type }));
+    .map(t => { const own = !!(t.instant_url && t.instant_secret);
+      return { connection_id: Number(t.id), name: t.name, client_type: t.client_type === 'env' ? 'claude' : t.client_type,
+        instant_linked: own, method: own ? 'instant' : 'pass' }; });
 }
 /** Who executes one queued run: the owner's choice for this run, else the pinned executor,
  *  else any eligible connection. `immediate_claude` only when that executor is Claude-type
@@ -59,12 +63,13 @@ async function resolveExecutor(tokenId, c) {
   const conf = c || await raw();
   const pinned = await workerInfo(conf);
   if (tokenId == null && !pinned.connection_id)
-    return { connection_id: null, name: null, client_type: null, pinned: false, immediate_claude: linked(conf) };
+    return { connection_id: null, name: null, client_type: null, pinned: false, immediate: linked(conf), immediate_claude: linked(conf) };
   const id = tokenId == null ? pinned.connection_id : Number(tokenId);
   const chosen = (await eligibleExecutors()).find(e => e.connection_id === id);
   if (!chosen) throw bad('the chosen executor is not an active MCP connection with content.write permission', 'executor_not_eligible');
+  const legacy = linked(conf) && ['claude', 'env'].includes(chosen.client_type);
   return { ...chosen, pinned: id === pinned.connection_id,
-    immediate_claude: linked(conf) && ['claude', 'env'].includes(chosen.client_type) };
+    immediate: !!chosen.instant_linked || legacy, immediate_claude: legacy };
 }
 
 async function http(url, opts, { timeout = 20000 } = {}) {
@@ -86,6 +91,99 @@ async function fireClaude(text) {
   if (r.status >= 200 && r.status < 300) return { session_url: (r.json && r.json.claude_code_session_url) || null };
   const e = new Error(`Claude answered ${r.status}${r.json && r.json.error && r.json.error.message ? `: ${r.json.error.message}` : ''}`);
   e.retry = r.status === 429 || r.status >= 500; throw e;
+}
+
+
+// ---------------- Instant start, generic per assistant (owner 6.82) ----------------
+// Reverse direction: the Hub calls the assistant provider's trigger link so a
+// session starts now instead of at the assistant's scheduled pass. Any
+// provider accepting an external trigger can be linked on its connection row;
+// providers without one (Muse/ChatGPT today) simply stay on the pass, and the
+// fields remain available if they open it. The legacy Claude link above stays
+// as a fallback for a Claude executor with no link of its own.
+const net = require('node:net');
+function privateHost(host) {
+  const h = String(host || '').toLowerCase().replace(/^\[|\]$/g, '');
+  if (!h || h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) return true;
+  if (net.isIPv4(h)) { const [a, b] = h.split('.').map(Number);
+    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a >= 224; }
+  if (net.isIPv6(h)) return h === '::1' || h.startsWith('fe8') || h.startsWith('fe9') || h.startsWith('fea') || h.startsWith('feb') || h.startsWith('fc') || h.startsWith('fd') || h.startsWith('::ffff:127.') || h.startsWith('::ffff:10.') || h.startsWith('::ffff:192.168.');
+  return false;
+}
+function validateInstantUrl(value) {
+  let u; try { u = new URL(String(value || '').trim()); } catch (_) { throw bad('رابط التشغيل غير صالح'); }
+  if (u.protocol !== 'https:') throw bad('رابط التشغيل يجب أن يبدأ بـ https');
+  if (u.username || u.password) throw bad('رابط التشغيل لا يحمل اسم مستخدم أو كلمة مرور');
+  if (privateHost(u.hostname)) throw bad('رابط التشغيل يجب أن يشير إلى مزود خارجي، لا إلى عنوان داخلي');
+  return u.toString();
+}
+const presentInstant = (t) => ({ connection_id: Number(t.id), name: t.name,
+  client_type: t.client_type === 'env' ? 'claude' : t.client_type,
+  url: t.instant_url || '', secret: describe(t.instant_secret),
+  linked: !!(t.instant_url && t.instant_secret), method: t.instant_url && t.instant_secret ? 'instant' : 'pass' });
+async function instantStarts(actor) {
+  requirePerm(actor, 'content.manage');
+  const { rows } = await query(`SELECT t.id, t.name, t.client_type, t.instant_url, t.instant_secret
+      FROM api_tokens t JOIN users u ON u.id=t.user_id JOIN user_roles r ON r.user_id=u.id AND r.role_key='ai_agent'
+     WHERE u.status='active' AND t.revoked_at IS NULL ORDER BY t.id`);
+  return { items: rows.map(presentInstant) };
+}
+async function instantRow(id) {
+  const { rows } = await query(`SELECT t.* FROM api_tokens t JOIN users u ON u.id=t.user_id
+     JOIN user_roles r ON r.user_id=u.id AND r.role_key='ai_agent' WHERE t.id=$1 AND u.status='active'`, [Number(id) || 0]);
+  if (!rows[0]) throw new HttpError(404, 'connection not found', 'not_found');
+  return rows[0];
+}
+const personOnly = (actor) => { if (actor.type !== 'user') throw new HttpError(403, 'instant start is edited by a signed-in person in /admin only', 'forbidden'); };
+async function saveInstantStart(actor, id, b = {}) {
+  requirePerm(actor, 'content.manage'); personOnly(actor);
+  const t = await instantRow(id);
+  const url = b.url !== undefined ? (String(b.url || '').trim() ? validateInstantUrl(b.url) : null) : t.instant_url;
+  let secret = t.instant_secret;
+  if (b.secret) { const v = String(b.secret).trim(); if (v.length < 8 || /\s/.test(v)) throw bad('الرمز قصير أو غير صالح'); secret = seal(v); }
+  if (url && !secret) throw bad('أدخل الرمز مع رابط التشغيل');
+  if (!url) secret = null;
+  const { rows } = await tx(async (db) => {
+    const r = await db.query('UPDATE api_tokens SET instant_url=$2, instant_secret=$3 WHERE id=$1 RETURNING id, name, client_type, instant_url, instant_secret', [t.id, url, secret]);
+    await audit(db, actor, url ? 'instant_start.save' : 'instant_start.remove', { entityType: 'api_token', entityId: t.id, after: { name: t.name, linked: !!url } });
+    return r;
+  });
+  return presentInstant(rows[0]);
+}
+async function removeInstantStart(actor, id) { return saveInstantStart(actor, id, { url: '' }); }
+/** Call one connection's trigger link. Claude routine links keep their exact
+ *  request shape; any other provider gets POST {text} with Bearer secret. */
+async function fireInstant(t, text) {
+  const secret = open(t.instant_secret);
+  if (!t.instant_url || !secret) { const e = new Error('instant start link is not set for this assistant'); e.config = true; throw e; }
+  validateInstantUrl(t.instant_url);
+  const m = FIRE_URL.exec(t.instant_url);
+  const headers = { authorization: `Bearer ${secret}`, 'content-type': 'application/json',
+    ...(m ? { 'anthropic-version': '2023-06-01', 'anthropic-beta': 'experimental-cc-routine-2026-04-01' } : {}) };
+  const r = await http(at(t.instant_url, `instant/${t.id}`), { method: 'POST', body: JSON.stringify({ text }), headers }, { timeout: 20000 });
+  if (r.status >= 200 && r.status < 300) return { session_url: (r.json && (r.json.claude_code_session_url || r.json.session_url)) || null };
+  const e = new Error(`the assistant provider answered ${r.status}${r.json && r.json.error && r.json.error.message ? `: ${r.json.error.message}` : ''}`);
+  e.retry = r.status === 429 || r.status >= 500; throw e;
+}
+/** Fire for a resolved executor: its own link first, legacy Claude link only
+ *  for a Claude executor (or unpinned legacy). Never fires another assistant. */
+async function fireExecutor(executor, text) {
+  if (executor && executor.connection_id) {
+    const t = await instantRow(executor.connection_id).catch(() => null);
+    if (t && t.instant_url && t.instant_secret) return fireInstant(t, text);
+    if (executor.immediate_claude) return fireClaude(text);
+    const e = new Error('this assistant has no instant start link; it starts at its scheduled pass'); e.config = true; throw e;
+  }
+  return fireClaude(text);
+}
+async function testInstantStart(actor, id) {
+  requirePerm(actor, 'content.manage'); personOnly(actor);
+  const t = await instantRow(id);
+  try { const r = await fireInstant(t, 'NX instant start test: no work is waiting, end this session.');
+    await audit({ query }, actor, 'instant_start.test', { entityType: 'api_token', entityId: t.id, after: { ok: true } });
+    return { ok: true, session_url: r.session_url }; }
+  catch (e) { await audit({ query }, actor, 'instant_start.test', { entityType: 'api_token', entityId: t.id, after: { ok: false, error: e.message.slice(0, 200) } });
+    return { ok: false, error: e.message }; }
 }
 
 // ---------------- Blog: its MCP endpoint ----------------
@@ -322,7 +420,7 @@ function present(c) {
     buffer: { api_key: describe(c.buffer.api_key), organization_id: c.buffer.organization_id || null, organization: c.buffer.organization || null, organizations: c.buffer.organizations || [],
       channels: c.buffer.channels || [], queue_limit: c.buffer.queue_limit || 10, checked_at: c.buffer.checked_at || null } };
 }
-async function get(actor) { requirePerm(actor, 'content.manage'); return present(await raw()); }
+async function get(actor) { requirePerm(actor, 'content.manage'); return { ...present(await raw()), instant_starts: (await instantStarts(actor)).items }; }
 
 async function save(actor, b = {}) {
   requirePerm(actor, 'content.manage');
@@ -392,4 +490,4 @@ async function test(actor, what) {
   throw bad('what must be blog or buffer');
 }
 
-module.exports = { POLL_TIMES, linked, pollTimes, workerTokenId, workerInfo, eligibleExecutors, resolveExecutor, raw, get, save, test, fireClaude, blog, blogReady, BLOG_CLIENT_TYPES, blogKeys, createBlogKey, testBlogKey, updateBlogKey, revealBlogKey, revokeBlogKey, verifyBlogKey, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };
+module.exports = { POLL_TIMES, linked, pollTimes, workerTokenId, workerInfo, eligibleExecutors, resolveExecutor, raw, get, save, test, fireClaude, fireExecutor, validateInstantUrl, instantStarts, saveInstantStart, removeInstantStart, testInstantStart, blog, blogReady, BLOG_CLIENT_TYPES, blogKeys, createBlogKey, testBlogKey, updateBlogKey, revealBlogKey, revokeBlogKey, verifyBlogKey, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };

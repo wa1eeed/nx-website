@@ -24,7 +24,7 @@ async function list(actor) {
   for (const [k, f] of Object.entries(FLOW)) gaps[k] = await S.setupGaps(f);
   return { items: runs.map(r => ({ ...S.presentRun(r), request: r.request, results: made.filter(m => String(m.run_id) === String(r.id) && m.title).map(m => ({ id: Number(m.id), kind: m.kind, status: m.status, title: m.title, channel: m.channel, url: m.external_url, publish_at: m.publish_at, preview: m.preview })) })),
     channels: (await C.enabledChannels()).map(x => ({ service: x.service, name: x.name })), articles: (await query(`SELECT slug, title FROM content_items WHERE kind='article' AND status='published' AND slug IS NOT NULL ORDER BY publish_at DESC LIMIT 60`)).rows,
-    setup: gaps, executors: await C.eligibleExecutors(), can_free: can(actor, 'commands.send'), can_send: can(actor, 'content.write'), starts_now: executor.immediate_claude, executor, next_pass: executor.immediate_claude ? null : S.nextPass(C.pollTimes(c), new Date()) };
+    setup: gaps, executors: await C.eligibleExecutors(), can_free: can(actor, 'commands.send'), can_send: can(actor, 'content.write'), starts_now: executor.immediate, executor, next_pass: executor.immediate ? null : S.nextPass(C.pollTimes(c), new Date()) };
 }
 
 async function create(actor, b = {}) {
@@ -64,7 +64,7 @@ async function create(actor, b = {}) {
     await audit(db, actor, 'command.send', { entityType: 'content_run', entityId: r.id, after: { kind, text: text.slice(0, 300), assigned_token_id: executor.connection_id, executor: executor.name } });
     return r;
   });
-  if (executor.immediate_claude) return { ...S.presentRun(await require('./engine').fire(run)), request: req, starts: 'now', executor };
+  if (executor.immediate) return { ...S.presentRun(await require('./engine').fire(run)), request: req, starts: 'now', executor };
   return { ...S.presentRun(run), request: req, starts: S.nextPass(C.pollTimes(conf), new Date()), executor };
 }
 

@@ -12,6 +12,12 @@ are named here.
 ## [Unreleased]
 
 ### Changed
+- **Generic per-assistant instant start (owner 6.82, 2026-12-18).** Instant start is no longer
+  Claude-only: each MCP connection can carry its own trigger link and sealed secret (migration
+  035), so any provider accepting an external trigger starts immediately; providers without one
+  stay on the scheduled pass, with the fields available if they open it. The legacy Claude link
+  remains a fallback for a Claude executor. Confirmation dialogs state the chosen executor's
+  method; links are SSRF-guarded (https, no private hosts).
 - **Instant-start card explains the reverse direction (owner, 2026-12-18).** Under the card title,
   a note states the connectors above mean the assistant calls the Hub with its key, while this card
   is the opposite: the Hub calls Claude via the run link and token for an immediate start, when that
