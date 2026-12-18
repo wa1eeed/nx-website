@@ -352,27 +352,27 @@ function nextPass(times, from) {
   for (let i = 0; i < 2; i++) { const d = addDays(day(from), i); for (const t of times) if (at(d, t) >= from) return at(d, t); }
   return new Date(from);
 }
-const presentRun = (r) => ({ id: Number(r.id), stream: r.stream, origin: r.origin, status: r.status, due_at: r.due_at, alert_at: r.alert_at, claimed_by: r.claimed_by, claimed_at: r.claimed_at, session_url: r.session_url,
+const presentRun = (r) => ({ id: Number(r.id), stream: r.stream, origin: r.origin, status: r.status, due_at: r.due_at, alert_at: r.alert_at, claimed_by: r.claimed_by, claimed_at: r.claimed_at, session_url: r.session_url, assigned_token_id: r.assigned_token_id ? Number(r.assigned_token_id) : null,
   fire_error: r.fire_error, report: r.report, error: r.error, created_by: r.created_by, created_at: r.created_at, finished_at: r.finished_at });
 async function listRuns(actor, q = {}) {
   requirePerm(actor, 'content.read');
   return { items: (await query(`SELECT * FROM content_runs WHERE stream = ANY($1) ORDER BY id DESC LIMIT 60`, [q.stream ? String(q.stream).split(',') : STREAMS])).rows.map(presentRun) };
 }
-async function runNow(actor, key) {
+async function runNow(actor, key, tokenId) {
   requirePerm(actor, 'content.write');
   const s = await stream(key); const gaps = await setupGaps(key);
   if (gaps.length) throw bad(`finish the setup first: ${gaps.map(m => m.text).join('، ')}`, 'setup_incomplete', gaps);
+  const c = await C.raw(); const executor = await C.resolveExecutor(tokenId, c);
   const run = await tx(async (db) => {
     const open = (await db.query('SELECT id FROM content_runs WHERE stream=$1 AND status = ANY($2)', [key, OPEN_RUN])).rows[0];
     if (open) throw new HttpError(409, `run ${open.id} is already open for this section`, 'already_running');
-    const r = (await db.query(`INSERT INTO content_runs(stream, origin, alert_at, created_by) VALUES ($1,$2,$3,$4) RETURNING *`, [key, actor.type === 'user' ? 'manual' : 'chat', await alertAt(new Date(), s.settings.alert_after_minutes, db), actor.label])).rows[0];
-    await audit(db, actor, 'content.run_start', { entityType: 'content_run', entityId: r.id, after: { stream: key } });
+    const r = (await db.query(`INSERT INTO content_runs(stream, origin, alert_at, created_by, assigned_token_id) VALUES ($1,$2,$3,$4,$5) RETURNING *`, [key, actor.type === 'user' ? 'manual' : 'chat', await alertAt(new Date(), s.settings.alert_after_minutes, db), actor.label, executor.connection_id])).rows[0];
+    await audit(db, actor, 'content.run_start', { entityType: 'content_run', entityId: r.id, after: { stream: key, assigned_token_id: executor.connection_id, executor: executor.name } });
     return r;
   });
-  const c = await C.raw(); const executor = await C.workerInfo(c);
-  if (executor.immediate_claude) return { ...presentRun(await require('./engine').fire(run)), starts: 'now' };
+  if (executor.immediate_claude) return { ...presentRun(await require('./engine').fire(run)), starts: 'now', executor };
   return { ...presentRun(run), starts: nextPass(C.pollTimes(c), new Date()), executor,
-    message: 'The run waits in the Hub. The scheduled MCP worker takes it at its next pass (starts). If you are that worker, call claim_content_run with this id now and follow its steps.' };
+    message: 'The run waits in the Hub for its assigned executor (executor.name, or any eligible connection when none is assigned). It is taken at that assistant\'s next scheduled pass (starts). If you are that executor, call claim_content_run with this id now and follow its steps.' };
 }
 /** Close a run that hangs, so a new one can start. */
 async function stopRun(actor, id) {
@@ -433,12 +433,14 @@ const COMMAND_STEPS = (run, flow) => {
 async function claimRun(actor, { run_id, stream: key } = {}) {
   requirePerm(actor, 'content.write');
   const executor = await C.workerInfo();
-  if (executor.connection_id && Number(actor.tokenId) !== executor.connection_id)
-    return { claimed: false, message: `Scheduled content work is assigned to another MCP connection (${executor.name || 'the chosen worker'}). Stop here and do no work.` };
+  const mine = Number(actor.tokenId) || null;
+  // A run assigned to this connection is claimable even when another executor is pinned;
+  // unassigned runs follow the pin. The SQL filter below enforces both.
   const token = crypto.randomBytes(18).toString('base64url');
   if (!run_id && !key) await tx((db) => putSetting(db, 'content_worker', { last_pass_at: new Date().toISOString(), by: actor.label, token_id: actor.tokenId || null, client_type: actor.clientType || null })); // proof the worker came by
   const run = await tx(async (db) => {
-    const a = [['queued', 'fired']]; let w = 'status = ANY($1)';
+    const a = [['queued', 'fired'], mine, executor.connection_id];
+    let w = 'status = ANY($1) AND (assigned_token_id = $2 OR (assigned_token_id IS NULL AND ($3::bigint IS NULL OR $3 = $2)))';
     if (run_id) { a.push(Number(run_id) || 0); w += ` AND id=$${a.length}`; }
     if (key) { a.push(key); w += ` AND stream=$${a.length}`; }
     const r = (await db.query(`SELECT * FROM content_runs WHERE ${w} ORDER BY due_at, id LIMIT 1 FOR UPDATE SKIP LOCKED`, a)).rows[0];
@@ -695,7 +697,7 @@ async function overview(actor, key) {
   }
   const c = await C.raw();
   const result = { streams: out, guides_waiting: (await query('SELECT key FROM content_guides WHERE draft_body IS NOT NULL')).rows.map(r => r.key), channels: (c.buffer.channels || []).filter(x => x.enabled).map(({ id, name, service, disconnected }) => ({ id, name, service, disconnected })),
-    queue_limit: c.buffer.queue_limit || 10, worker: await C.workerInfo(c), claude: { linked: C.linked(c), pass_times: C.pollTimes(c), next_pass: (await C.workerInfo(c)).immediate_claude ? null : nextPass(C.pollTimes(c), new Date()) }, synced_at: require('./engine').state.syncedAt, sync_error: require('./engine').state.syncError };
+    queue_limit: c.buffer.queue_limit || 10, worker: await C.workerInfo(c), executors: await C.eligibleExecutors(), claude: { linked: C.linked(c), pass_times: C.pollTimes(c), next_pass: (await C.workerInfo(c)).immediate_claude ? null : nextPass(C.pollTimes(c), new Date()) }, synced_at: require('./engine').state.syncedAt, sync_error: require('./engine').state.syncError };
   if (!key || key === 'blog_social') { const a = await nextToShare(); result.next_share = a; }
   return result;
 }

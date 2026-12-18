@@ -185,10 +185,10 @@ test('third-party MCP connections: named keys, presets, isolated rotation, chose
   assert.equal(saved.status, 200, JSON.stringify(saved.json));
   assert.equal(saved.json.worker.token_id, fares2.json.id);
   const denied = await rpc(claude.json.token, 'tools/call', { name: 'claim_content_run', arguments: {} });
-  assert.match(JSON.stringify(denied.json), /assigned to another MCP connection/);
+  assert.match(JSON.stringify(denied.json), /Nothing is waiting/, 'unassigned work is claimable only by the pinned executor');
   const mine = await rpc(fares2.json.token, 'tools/call', { name: 'claim_content_run', arguments: {} });
   assert.equal(mine.status, 200);
-  assert.doesNotMatch(JSON.stringify(mine.json), /assigned to another/);
+  assert.match(JSON.stringify(mine.json), /Nothing is waiting/);
   const ineligible = await admin('PUT', '/content/connections', { worker: { token_id: chatgpt.json.id } });
   assert.equal(ineligible.status, 400, 'a read-only key cannot be the scheduled worker');
   await admin('PUT', '/content/connections', { worker: { token_id: null } });

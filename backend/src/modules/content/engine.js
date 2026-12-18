@@ -57,8 +57,14 @@ async function fire(run) {
   }
 }
 async function fireWaiting() {
-  if (!(await C.workerInfo()).immediate_claude) return; // no Claude start link, or another assistant is the executor
-  for (const r of (await query(`SELECT * FROM content_runs WHERE status='queued' AND alert_at > now() AND (fire_attempts=0 OR next_fire_at <= now()) ORDER BY id LIMIT 5`)).rows) await fire(r);
+  const c = await C.raw(); if (!C.linked(c)) return; // no Claude start link: executors come at their passes
+  const pinned = await C.workerInfo(c);
+  // Fire only runs whose executor is Claude: assigned to a Claude-type connection, or
+  // unassigned while Claude is pinned (or nobody is, the legacy behaviour).
+  const rows = (await query(`SELECT r.* FROM content_runs r LEFT JOIN api_tokens t ON t.id=r.assigned_token_id
+    WHERE r.status='queued' AND r.alert_at > now() AND (r.fire_attempts=0 OR r.next_fire_at <= now())
+      AND (t.client_type IN ('claude','env') OR (r.assigned_token_id IS NULL AND $1)) ORDER BY r.id LIMIT 5`, [pinned.immediate_claude])).rows;
+  for (const r of rows) await fire(r);
 }
 async function watch() {
   for (const { id } of (await query(`SELECT id FROM content_runs WHERE status = ANY($1) AND alert_at <= now()`, [S.OPEN_RUN])).rows) await tx(async (db) => {

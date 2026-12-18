@@ -573,21 +573,39 @@
   const GOALS = [['book_demo', 'حجز عرض توضيحي'], ['request_quote', 'طلب عرض سعر'], ['whatsapp', 'محادثة واتساب'], ['lead_form', 'تعبئة نموذج'], ['call', 'اتصال']];
   async function claudeDialog(meta) {
     const cfg = can('settings.manage') ? await api('GET', '/settings/claude').catch(() => null) : null;
-    if (cfg && !cfg.enabled) return dialog('إنشاء بمساعدة Claude', [h('p', null, 'Claude API غير مفعّل بعد.'), h('p', null, h('a', { href: '#/ai?tab=api' }, 'فعّله من صفحة الذكاء الاصطناعي والربط'))], async () => true, 'حسناً');
+    const o = await api('GET', '/content/overview').catch(() => null);
+    const ch = executorChooser(o);
+    const apiOn = !cfg || cfg.enabled;
+    if (!ch.list.length && cfg && !cfg.enabled) return dialog('إنشاء بمساعدة مساعد', [h('p', null, 'لا يوجد اتصال مساعد مؤهل، وClaude API غير مفعّل بعد.'), h('p', null, h('a', { href: '#/ai' }, 'جهّز الربط من صفحة الذكاء الاصطناعي والربط'))], async () => true, 'حسناً');
     const brief = h('textarea', { required: true, minlength: 20, maxlength: 6000, rows: 6, placeholder: 'مثال: صفحة لنظام إدارة الشحن للشركات اللوجستية الصغيرة والمتوسطة في السعودية. الجمهور: مدراء العمليات. الميزة الأهم: ربط المتاجر بشركات الشحن وتتبع الشحنات من لوحة واحدة. الحملة على لينكدإن وإعلانات Google.' });
     const lang = h('select', null, h('option', { value: 'ar' }, 'عربي'), h('option', { value: 'en' }, 'English'));
     const goal = h('select', null, GOALS.map(([k, l]) => h('option', { value: k }, l)));
-    const type = h('select', null, h('option', { value: '' }, 'يختاره Claude'), meta.page_types.map(t => h('option', { value: t }, t)));
+    const type = h('select', null, h('option', { value: '' }, 'يختاره المساعد'), meta.page_types.map(t => h('option', { value: t }, t)));
     const slug = h('input', { type: 'text', class: 'ltr', pattern: '[a-z0-9]+(-[a-z0-9]+)*', placeholder: 'shipping-management-system' });
-    dialog('إنشاء صفحة هبوط بمساعدة Claude', [
-      h('p', { class: 'small muted' }, 'يقرأ Claude معايير NX والمعرفة المعتمدة، ويكتب المسودة كاملة ويفحص جودتها. لا يخترع أسعاراً أو أرقاماً أو آراء عملاء، والصفحة تبقى مسودة حتى تنشرها أنت. يستغرق عادة بضع دقائق.'),
+    const via = h('select', null,
+      ch.list.length ? h('option', { value: 'executor' }, 'المساعد المنفّذ عبر MCP (يستلم الطلب عند مروره المجدول)') : null,
+      apiOn ? h('option', { value: 'claude-api' }, 'Claude API مباشرة (يبدأ الآن)') : null);
+    dialog('إنشاء صفحة هبوط بمساعدة مساعد', [
+      h('p', { class: 'small muted' }, 'يقرأ المساعد معايير NX والمعرفة المعتمدة، ويكتب المسودة كاملة ويفحص جودتها. لا يخترع أسعاراً أو أرقاماً أو آراء عملاء، والصفحة تبقى مسودة حتى تنشرها أنت.'),
+      fld('طريقة التنفيذ', via),
+      ch.node,
       fld('وصف الحملة', brief, 'ماذا نسوّق، ولمن، وما الهدف، وأين ستُنشر', true),
       h('div', { class: 'grid2' }, fld('لغة الصفحة', lang), fld('الهدف الأساسي', goal)),
       h('details', { class: 'adv' }, h('summary', null, 'خيارات إضافية'), h('div', { class: 'grid2' }, fld('نوع الصفحة', type), fld('الرابط (slug)', slug, 'اختياري، بالإنجليزية وشرطات')))],
     async () => {
-      const j = await api('POST', '/ai/jobs', { brief: brief.value, lang: lang.value, goal: goal.value, page_type: type.value || null, slug: slug.value || null });
-      location.hash = `#/ai-jobs/${j.id}`; return j;
-    }, 'ابدأ');
+      if (via.value === 'claude-api') {
+        const j = await api('POST', '/ai/jobs', { brief: brief.value, lang: lang.value, goal: goal.value, page_type: type.value || null, slug: slug.value || null });
+        location.hash = `#/ai-jobs/${j.id}`; return j;
+      }
+      if (!ch.list.length) return null;
+      const text = ['أنشئ مسودة صفحة هبوط جديدة وفق دليل تصميم صفحات الهبوط والمعرفة المعتمدة، وافحص جودتها، واتركها مسودة دون نشر.',
+        `وصف الحملة: ${brief.value}`, `لغة الصفحة: ${lang.value === 'ar' ? 'العربية' : 'English'}`,
+        `الهدف الأساسي: ${(GOALS.find(([k]) => k === goal.value) || [])[1] || goal.value}`,
+        type.value ? `نوع الصفحة: ${type.value}` : null, slug.value ? `الرابط المطلوب (slug): ${slug.value}` : null].filter(Boolean).join('\n');
+      const r = await api('POST', '/commands', { kind: 'landing', text, token_id: ch.value() });
+      toast(r.starts === 'now' ? `بدأ «${(r.executor && r.executor.name) || 'Claude'}» التنفيذ الآن` : `سُجِّل الطلب لدى «${(r.executor && r.executor.name) || ch.name() || 'المساعد المنفّذ'}» وينفّذه عند مروره المجدول القادم، وتابعه من صفحة الأوامر`);
+      return r;
+    }, 'تأكيد التنفيذ');
   }
   const TOOL_AR = { get_landing_design_guide: 'قراءة دليل التصميم', get_landing_standards: 'قراءة معايير NX', get_marketing_knowledge: 'قراءة المعرفة المعتمدة', search_landing_pages: 'البحث في الصفحات الحالية', list_landing_pages: 'استعراض الصفحات',
     get_landing_page: 'قراءة الصفحة', list_landing_components: 'استعراض المكونات', get_component_schema: 'قراءة مواصفات المكونات', list_campaign_media: 'استعراض الوسائط', list_forms: 'استعراض النماذج', get_form: 'قراءة النموذج',
@@ -612,7 +630,7 @@
     const meta = await cached('components', '/landing/components');
     const f = { status: qs.get('status') || '', lang: qs.get('lang') || '', q: qs.get('q') || '' };
     const list = await api('GET', '/landing/pages?' + new URLSearchParams({ ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)), limit: 100 }));
-    const main = shell('صفحات الهبوط', can('landing.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: () => claudeDialog(meta) }, icon('sparkles'), 'إنشاء بمساعدة Claude'),
+    const main = shell('صفحات الهبوط', can('landing.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: () => claudeDialog(meta) }, icon('sparkles'), 'إنشاء بمساعدة مساعد'),
       h('button', { class: 'btn', type: 'button', onclick: () => newPageDialog(meta) }, icon('plus'), 'صفحة فارغة'), h('a', { class: 'btn', href: '#/settings/landing-guide' }, icon('clipboard-list'), 'دليل التصميم')] : [h('a', { class: 'btn', href: '#/settings/landing-guide' }, icon('clipboard-list'), 'دليل التصميم')]);
     const jobs = await api('GET', '/ai/jobs').catch(() => ({ items: [] }));
     const recent = jobs.items.filter(j => j.status === 'running' || j.status === 'queued' || Date.now() - new Date(j.created_at) < 864e5).slice(0, 5);
@@ -2021,7 +2039,7 @@
       const body = { enabled: en.checked, model: model.value, effort: eff.value }; if (key.value.trim()) body.api_key = key.value.trim();
       if (await act(() => api('PUT', '/settings/claude', body), 'حُفظت إعدادات Claude', out)) route(); } },
       h('div', { class: 'nx-row' }, h('h2', null, 'Claude API'), h('span', { class: 'spacer' }), h('span', { class: 'ct-tag ' + (c.enabled ? 'ok' : '') }, c.enabled ? 'مفعّل' : 'غير مفعّل')),
-      h('p', null, 'هذا التبويب اختياري وخاص بـClaude وحده، ولا علاقة له باتصالات المساعدين أو بتنفيذ المحتوى المجدول. يتيح زر «إنشاء بمساعدة Claude» في صفحة الهبوط: تكتب وصفاً مختصراً للحملة، ويكتب Claude المسودة كاملة بنفس الأدوات والمعايير، ثم تراجعها وتنشرها أنت.'),
+      h('p', null, 'هذا التبويب اختياري وخاص بـClaude وحده، ولا علاقة له باتصالات المساعدين أو بتنفيذ المحتوى المجدول. يتيح خيار «Claude API مباشرة» داخل زر «إنشاء بمساعدة مساعد» في صفحة الهبوط: تكتب وصفاً مختصراً للحملة، ويكتب Claude المسودة كاملة بنفس الأدوات والمعايير، ثم تراجعها وتنشرها أنت. وبدون هذا التبويب يذهب الطلب إلى المساعد المنفّذ عبر MCP.'),
       h('ol', { class: 'steps small' }, h('li', null, 'أنشئ مفتاحاً من ', h('a', { href: 'https://console.anthropic.com/settings/keys', target: '_blank', rel: 'noopener' }, 'Claude Console ← API Keys'), '.'),
         h('li', null, 'الصقه هنا واحفظ، ثم اضغط «اختبار الاتصال».'), h('li', null, 'التكلفة تُحتسب على حساب Claude Console حسب الاستخدام.')),
       out, h('label', { class: 'check' }, en, h('span', null, 'تفعيل Claude API في اللوحة')),
@@ -2160,7 +2178,7 @@
         h('div', { class: 'small muted' }, g.builtin ? 'النسخة الأصلية: لم يُعدَّل الدليل بعد' : ['آخر تعديل: ', h('bdi', null, g.updated_by), ' · ', h('bdi', null, fmtDate(g.updated_at))])),
         h('div', { class: 'gd-counts' }, ['must', 'never', 'should'].map(k => h('div', { class: 'gd-count ' + k }, h('b', null, num(s[k])), h('span', null, GLV[k]))),
           s.rules > s.active ? h('div', { class: 'gd-count off' }, h('b', null, num(s.rules - s.active)), h('span', null, 'معطّلة')) : null)),
-      h('p', null, 'هذا الدليل هو المرجع الوحيد لتصميم وكتابة صفحات الهبوط. أي محادثة Claude متصلة بالمنصة (داخل المشروع أو خارجه) تقرؤه إلزامياً قبل إنشاء صفحة، و«إنشاء بمساعدة Claude» داخل اللوحة يقرؤه تلقائياً. أي تعديل تحفظه يصل لـ Claude فوراً.'),
+      h('p', null, 'هذا الدليل هو المرجع الوحيد لتصميم وكتابة صفحات الهبوط. أي مساعد متصل بالمنصة يقرؤه إلزامياً قبل إنشاء صفحة، وزر «إنشاء بمساعدة مساعد» داخل اللوحة يوجّه الطلب إلى المنفّذ المثبّت أو من تختاره. أي تعديل تحفظه يصل إلى المساعدين فوراً.'),
       h('ul', { class: 'gd-legend small' }, ['must', 'should', 'never'].map(k => h('li', null, h('span', { class: 'gd-tag ' + k }, GLV[k]), ' ', GLV_HINT[k]))),
       h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: async () => { const x = await act(() => api('GET', `/landing-guide/versions/${g.version}`)); if (x) dialog('ما يقرؤه Claude الآن', [h('p', { class: 'small muted' }, 'القواعد المعطّلة لا تظهر لـ Claude.'), h('pre', { class: 'gd-md', dir: 'auto' }, x.markdown)], async () => true, 'إغلاق'); } }, icon('eye'), 'معاينة ما يقرؤه Claude'),
         h('a', { class: 'btn', href: '#gd-history', onclick: (e) => { e.preventDefault(); document.getElementById('gd-history').scrollIntoView({ behavior: 'smooth' }); } }, icon('history'), 'سجل الإصدارات'))));
@@ -4026,10 +4044,37 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       kpi({ title: 'جاهز ومجدول', ic: 'calendar', value: num(ready), foot: s.key === 'blog' ? `في الخطة: ${num((s.counts.planned || 0) + (s.counts.changes || 0))} موضوع` : `منشور: ${num(s.counts.published || 0)}` }),
       kpi({ title: run ? 'التشغيل الحالي' : 'آخر تشغيل', ic: 'history', value: last ? (CT_RUN[last.status] || [last.status])[0] : 'لم يعمل بعد', foot: last ? RY(last.created_at, { weekday: 'long', hour: 'numeric', minute: '2-digit' }) : '', tone: last && ['failed', 'missed'].includes(last.status) ? 'attn' : '' }));
   }
+
+  // Executor chooser for run-now/create buttons (owner 6.81): the pinned executor is the
+  // default and is named explicitly; another eligible connection can take this run only.
+  function executorChooser(o) {
+    const list = (o && o.executors) || [];
+    const pinned = o && o.worker && o.worker.connection_id ? Number(o.worker.connection_id) : null;
+    const sel = h('select', null, list.map(e => h('option', { value: String(e.connection_id) },
+      `${e.name} (${MCP_CLIENT_AR[e.client_type] || e.client_type})${Number(e.connection_id) === pinned ? '، المنفّذ المثبّت' : ''}`)));
+    if (pinned && list.some(e => Number(e.connection_id) === pinned)) sel.value = String(pinned);
+    const pinnedName = pinned ? ((list.find(e => Number(e.connection_id) === pinned) || {}).name || (o.worker && o.worker.name)) : null;
+    const node = h('div', null,
+      h('p', { class: 'small' }, pinnedName
+        ? `سيتم التواصل مع المنفّذ المثبّت «${pinnedName}» لتنفيذ هذا الطلب. يمكنك اختيار مساعد آخر لهذا الطلب فقط من القائمة.`
+        : 'لا يوجد منفّذ مثبّت حالياً. اختر المساعد الذي سيتم التواصل معه لتنفيذ هذا الطلب.'),
+      list.length ? fld('المساعد المنفّذ', sel) : h('p', { class: 'msg err' }, 'لا يوجد اتصال مساعد مؤهل لتنفيذ العمل. أنشئ اتصالاً بصلاحية كتابة المحتوى أولاً.'),
+      h('p', { class: 'small muted' }, 'لتغيير المنفّذ المثبّت دائماً: «الذكاء الاصطناعي والربط» ← اتصالات MCP ← بطاقة «المنفّذ والمواعيد». يبدأ التنفيذ عند مرور المساعد المجدول القادم، إلا Claude مع رابط البدء الفوري فيبدأ الآن.'));
+    return { node, list, value: () => (sel.value ? Number(sel.value) : null),
+      name: () => { const e = list.find(x => Number(x.connection_id) === Number(sel.value)); return e ? e.name : null; } };
+  }
   function ctActions(s, label, o) {
     const busy = s.last_run && ['queued', 'fired', 'claimed'].includes(s.last_run.status);
     return [h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/content/sync')); if (r) { toast(r.ok ? 'تم التحديث من المدونة وBuffer' : r.error, !r.ok); route(); } } }, icon('refresh'), 'تحديث'),
-      can('content.write') ? h('button', { class: 'btn primary', type: 'button', disabled: busy || s.setup.length > 0, title: s.setup.length ? 'أكمل الإعداد أولاً' : null, onclick: () => { if (confirm(o.claude.linked ? `${label}؟ يبدأ Claude في جلسة جديدة الآن.` : `${label}؟ يُسجَّل الطلب ويبدأ عند مرور Claude القادم الساعة ${RY(o.claude.next_pass, { hour: 'numeric', minute: '2-digit' })}. وللتنفيذ فوراً اكتب في شات Claude: «نفّذ المطلوب في لوحة المحتوى».`)) ctAct(() => api('POST', `/content/streams/${s.key}/run`), o.claude.linked ? 'بدأ التشغيل' : 'سُجِّل الطلب'); } }, icon('bolt'), busy ? (s.last_run.status === 'queued' ? 'بانتظار Claude' : 'يعمل الآن') : label) : null];
+      can('content.write') ? h('button', { class: 'btn primary', type: 'button', disabled: busy || s.setup.length > 0, title: s.setup.length ? 'أكمل الإعداد أولاً' : null, onclick: () => {
+        const ch = executorChooser(o);
+        dialog(label, [ch.node], async () => {
+          if (!ch.list.length) return null;
+          const r = await api('POST', `/content/streams/${s.key}/run`, { token_id: ch.value() });
+          toast(r.starts === 'now' ? `بدأ «${(r.executor && r.executor.name) || 'Claude'}» التنفيذ الآن` : `سُجِّل الطلب لدى «${(r.executor && r.executor.name) || ch.name() || 'المساعد المنفّذ'}» وينفّذه عند مروره المجدول القادم`);
+          route(); return r;
+        }, 'تأكيد التنفيذ');
+      } }, icon('bolt'), busy ? (s.last_run.status === 'queued' ? 'بانتظار المنفّذ' : 'يعمل الآن') : label) : null];
   }
   const ctSyncNote = (o) => (o.sync_error ? h('div', { class: 'notice' }, `تعذر التحديث: ${o.sync_error}`) : null);
 

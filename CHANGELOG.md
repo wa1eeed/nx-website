@@ -12,6 +12,15 @@ are named here.
 ## [Unreleased]
 
 ### Changed
+- **Run-now and landing-create go to the chosen executor (owner 6.81, 2026-12-18).** The blog,
+  social and landing-page create buttons open a confirmation naming the pinned executor
+  («سيتم التواصل مع المنفّذ المثبّت …»), with a chooser of eligible MCP connections for that run
+  only and a note that the pinned executor is changed in «الذكاء الاصطناعي والربط» ← اتصالات MCP ←
+  «المنفّذ والمواعيد». Runs store `assigned_token_id` (migration
+  `034_run_assigned_executor.sql`); only the assignee can claim an assigned run, unassigned runs
+  follow the pin, and Claude's instant-start link fires only when the executor is Claude. Landing
+  creation queues a `landing` command for the executor, with Claude API direct as a labeled
+  alternative when enabled.
 - **AI linking page reworded for multiple assistants (owner, 2026-12-18).** «الذكاء الاصطناعي والربط»
   copy no longer reads as Claude-only: the executor card explains any eligible assistant (Muse,
   Claude, ChatGPT, custom) can run scheduled work, pass times are explained generically (the

@@ -468,7 +468,7 @@ router.get('/integrations/events', A((a) => { requirePerm(a, 'integrations.manag
 // ---- content engine: blog, blog-to-social, social (owner 6.74) ----
 router.get('/content/overview', A((a, r) => CT.overview(a, r.query.stream)));
 router.put('/content/streams/:key', A((a, r) => CT.updateStream(a, r.params.key, r.body || {})));
-router.post('/content/streams/:key/run', A((a, r) => CT.runNow(a, r.params.key)));
+router.post('/content/streams/:key/run', A((a, r) => CT.runNow(a, r.params.key, r.body && r.body.token_id != null ? Number(r.body.token_id) : null)));
 router.get('/content/runs', A((a, r) => CT.listRuns(a, r.query)));
 router.post('/content/runs/:id/stop', A((a, r) => CT.stopRun(a, r.params.id)));
 router.get('/content/next', A((a) => CT.nextUp(a)));

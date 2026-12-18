@@ -311,3 +311,33 @@ test('asking Claude for an edit: it comes back as a proposal and changes nothing
   const a = ok(await ART('GET', '/my-own')); assert.equal(a.proposal.edits[0].body, 'مقدمة أقصر'); assert.equal(a.proposal.edits[0].base, a.langs.ar.base); assert.equal(W.blog.get('my-own/ar').body, before, 'the blog is untouched');
   ok(await ART('POST', `/my-own/proposals/${a.proposal.run_id}/decide`, { accept: true })); assert.equal(ok(await ART('GET', '/my-own')).proposal, null); assert.equal((await ART('POST', `/my-own/proposals/${a.proposal.run_id}/decide`, { accept: true })).status, 400);
 });
+
+test('run-now goes to the chosen executor: assignment stored, Claude never fired for Muse, only the assignee claims', async () => {
+  const users = require('../src/core/users');
+  const ai = (await pool.query(`SELECT id FROM users WHERE email='ai@nx.test'`)).rows[0];
+  const muse = await users.createToken({ userId: ai.id, name: 'فارس muse', clientType: 'muse' });
+  const museId = (await pool.query(`SELECT id FROM api_tokens WHERE name='فارس muse'`)).rows[0].id;
+  ok(await ui('PUT', '/streams/blog', { enabled: true }));
+  const before = W.fires.length;
+  const r = ok(await ui('POST', '/streams/blog/run', { token_id: museId }));
+  assert.equal(r.status, 'queued'); assert.equal(r.assigned_token_id, Number(museId));
+  assert.equal(r.executor.name, 'فارس muse'); assert.equal(r.executor.immediate_claude, false);
+  assert.equal(W.fires.length, before, 'Claude start link is not fired for a Muse executor');
+  await E.fireWaiting(); assert.equal(W.fires.length, before);
+  const wrong = good(await call('claim_content_run', { run_id: r.id }));
+  assert.equal(wrong.claimed, false, 'another connection cannot claim an assigned run');
+  const keep = aiToken; aiToken = muse.token;
+  const w = good(await call('claim_content_run', { run_id: r.id })); assert.equal(w.claimed, true);
+  good(await call('complete_content_run', { run_id: w.run_id, claim: w.claim, status: 'failed', report: 'تجربة' }));
+  aiToken = keep;
+  assert.equal((await ui('POST', '/streams/blog/run', { token_id: 999999 })).status, 400);
+});
+
+test('landing create queues a command for the chosen executor', async () => {
+  const museId = (await pool.query(`SELECT id FROM api_tokens WHERE name='فارس muse'`)).rows[0].id;
+  const before = W.fires.length;
+  const r = ok(await cmd('POST', '', { kind: 'landing', text: 'أنشئ مسودة صفحة هبوط لخدمة تجريبية', token_id: museId }));
+  assert.equal(r.status, 'queued'); assert.equal(r.assigned_token_id, Number(museId)); assert.equal(r.executor.name, 'فارس muse');
+  assert.equal(W.fires.length, before);
+  ok(await cmd('POST', `/${r.id}/cancel`));
+});

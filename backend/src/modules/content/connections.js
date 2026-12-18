@@ -43,6 +43,30 @@ async function workerInfo(c) {
     immediate_claude: linked(conf) && eligible && !!t && ['claude', 'env'].includes(t.client_type) };
 }
 
+/** Every MCP connection that may execute content work now (active key, content.write). */
+async function eligibleExecutors() {
+  const { rows } = await query(`SELECT t.id, t.name, t.client_type, t.scopes
+      FROM api_tokens t JOIN users u ON u.id=t.user_id JOIN user_roles r ON r.user_id=u.id AND r.role_key='ai_agent'
+     WHERE u.status='active' AND t.revoked_at IS NULL AND (t.expires_at IS NULL OR t.expires_at > now())
+     ORDER BY t.id`);
+  return rows.filter(t => !t.scopes.length || t.scopes.includes('content.write'))
+    .map(t => ({ connection_id: Number(t.id), name: t.name, client_type: t.client_type === 'env' ? 'claude' : t.client_type }));
+}
+/** Who executes one queued run: the owner's choice for this run, else the pinned executor,
+ *  else any eligible connection. `immediate_claude` only when that executor is Claude-type
+ *  (or unpinned legacy) and Claude's start link is set; a Muse executor never fires Claude. */
+async function resolveExecutor(tokenId, c) {
+  const conf = c || await raw();
+  const pinned = await workerInfo(conf);
+  if (tokenId == null && !pinned.connection_id)
+    return { connection_id: null, name: null, client_type: null, pinned: false, immediate_claude: linked(conf) };
+  const id = tokenId == null ? pinned.connection_id : Number(tokenId);
+  const chosen = (await eligibleExecutors()).find(e => e.connection_id === id);
+  if (!chosen) throw bad('the chosen executor is not an active MCP connection with content.write permission', 'executor_not_eligible');
+  return { ...chosen, pinned: id === pinned.connection_id,
+    immediate_claude: linked(conf) && ['claude', 'env'].includes(chosen.client_type) };
+}
+
 async function http(url, opts, { timeout = 20000 } = {}) {
   let r;
   try { r = await fetch(url, { redirect: 'error', ...opts, signal: AbortSignal.timeout(timeout) }); } catch (e) {
@@ -368,4 +392,4 @@ async function test(actor, what) {
   throw bad('what must be blog or buffer');
 }
 
-module.exports = { POLL_TIMES, linked, pollTimes, workerTokenId, workerInfo, raw, get, save, test, fireClaude, blog, blogReady, BLOG_CLIENT_TYPES, blogKeys, createBlogKey, testBlogKey, updateBlogKey, revealBlogKey, revokeBlogKey, verifyBlogKey, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };
+module.exports = { POLL_TIMES, linked, pollTimes, workerTokenId, workerInfo, eligibleExecutors, resolveExecutor, raw, get, save, test, fireClaude, blog, blogReady, BLOG_CLIENT_TYPES, blogKeys, createBlogKey, testBlogKey, updateBlogKey, revealBlogKey, revokeBlogKey, verifyBlogKey, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };
