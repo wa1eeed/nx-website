@@ -12,6 +12,11 @@ are named here.
 ## [Unreleased]
 
 ### Changed
+- **«كيف يعمل هذا القسم؟» explanations on content pages (owner, 2026-12-18).** Collapsed
+  professional explanation card on المدونة, النشر في السوشال, السوشال ميديا and تقويم المحتوى:
+  schedule, topic source, executor, publishing and what happens if the executor stops.
+  Remaining Claude-only wording on these pages reworded to المساعد المنفّذ; Claude stays named
+  only where genuinely specific (its blog key, Claude API, instant-start).
 - **Run-now and landing-create go to the chosen executor (owner 6.81, 2026-12-18).** The blog,
   social and landing-page create buttons open a confirmation naming the pinned executor
   («سيتم التواصل مع المنفّذ المثبّت …»), with a chooser of eligible MCP connections for that run

@@ -961,3 +961,5 @@ dialog.wide{max-width:900px}
 @media (max-width:720px){.ae-page{padding:1.2rem 1rem 2rem}.ae-page textarea.ae-title{font-size:1.45rem}.ae-tb{top:auto;position:static;flex-wrap:nowrap;overflow-x:auto}.ae-tb button{flex:none}.ae-bar{top:3.4rem}.ae-acts .btn:not(.btn-primary) span{display:none}.ae-state{display:none}}
 .ae-doc:focus-within .ae-b:not(:focus-within):hover .ae-ctl{opacity:0;pointer-events:none}.ae-bar{top:66px}.ae-tb{top:131px}
 @media (max-width:720px){.ae-bar{top:60px}}
+.ct-how{margin:0 0 1rem}.ct-how>summary{display:flex;align-items:center;gap:.4rem}
+.ct-how-s{margin:.6rem 0}.ct-how-s ul{margin:.25rem 0 0;padding-inline-start:1.1rem;line-height:1.8;font-size:.9rem}.ct-how-s li{margin:.2rem 0}
