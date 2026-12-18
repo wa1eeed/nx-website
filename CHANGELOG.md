@@ -12,6 +12,10 @@ are named here.
 ## [Unreleased]
 
 ### Changed
+- **Instant-start card explains the reverse direction (owner, 2026-12-18).** Under the card title,
+  a note states the connectors above mean the assistant calls the Hub with its key, while this card
+  is the opposite: the Hub calls Claude via the run link and token for an immediate start, when that
+  is needed, and that leaving it empty changes nothing (runs wait for the pinned executor's pass).
 - **Hub-wide Claude-confined wording audit (owner, 2026-12-18).** Every user-visible Claude
   mention in the Admin Hub classified: genuinely Claude-specific stays (Claude API tab and jobs,
   instant-start link, Claude connection/blog key rows, type labels); everything else reworded to
