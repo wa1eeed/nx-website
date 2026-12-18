@@ -355,12 +355,12 @@ async function revokeToken(actor, id) {
 // MCP connector keys for any third-party assistant (owner 6.79), managed from
 // الذكاء الاصطناعي والربط → اتصالات MCP. Every key belongs to the system MCP
 // agent (role ai_agent) but carries its own client_type, name, scopes and
-// expiry, so فارس, Claude, ChatGPT or a custom assistant can be issued,
+// expiry, so Muse, Claude, ChatGPT or a custom assistant can be issued,
 // rotated and revoked independently. A new key is shown once, with its ready
 // https://nx.sa/mcp/<key> link, and stored hashed. Revocation is permanent,
 // also for the MCP_TOKEN key (a restart does not restore it).
 const publicMcpUrl = () => `${(process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '')}/mcp`;
-const MCP_CLIENT_TYPES = ['fares', 'claude', 'chatgpt', 'custom'];
+const MCP_CLIENT_TYPES = ['muse', 'claude', 'chatgpt', 'custom'];
 const MCP_PERMISSION_PRESETS = {
   // Empty scopes mean "everything the ai_agent role may do" (tokenActor).
   full: null,
@@ -383,7 +383,8 @@ async function connectorKeys(actor) {
 }
 async function createConnectorKey(actor, { name, client_type = 'custom', permission_preset = 'full', scopes, expires_days = null, revoke_others = false } = {}) {
   requirePerm(actor, 'users.manage');
-  const clientType = String(client_type || 'custom').trim().toLowerCase();
+  const rawType = String(client_type || 'custom').trim().toLowerCase();
+  const clientType = rawType === 'fares' ? 'muse' : rawType; // legacy name
   if (!MCP_CLIENT_TYPES.includes(clientType)) throw new HttpError(400, `client_type must be one of ${MCP_CLIENT_TYPES.join(', ')}`, 'bad_request');
   const preset = String(permission_preset || 'full').trim().toLowerCase();
   if (!(preset in MCP_PERMISSION_PRESETS)) throw new HttpError(400, `permission_preset must be one of ${Object.keys(MCP_PERMISSION_PRESETS).join(', ')}`, 'bad_request');
@@ -402,12 +403,12 @@ async function createConnectorKey(actor, { name, client_type = 'custom', permiss
     expiresAt = new Date(Date.now() + days * 864e5).toISOString();
   }
   const u = await mcpAgent();
-  const fallback = { fares: 'فارس', claude: 'Claude', chatgpt: 'ChatGPT', custom: 'مساعد MCP' }[clientType];
+  const fallback = { muse: 'Muse', claude: 'Claude', chatgpt: 'ChatGPT', custom: 'مساعد MCP' }[clientType];
   const label = String(name || '').trim().slice(0, 80) || `${fallback} ${new Date().toISOString().slice(0, 10)}`;
   const t = await createToken({ userId: u.id, name: label, scopes: effectiveScopes, expiresAt, clientType }, actor);
   if (revoke_others) {
     // Rotation is per connection type: replacing a Claude key never stops
-    // فارس or ChatGPT, and never revokes the env key.
+    // Muse or ChatGPT, and never revokes the env key.
     await tx(async (db) => {
       const { rows } = await db.query('UPDATE api_tokens SET revoked_at=now() WHERE user_id=$1 AND id<>$2 AND client_type=$3 AND revoked_at IS NULL RETURNING id, name', [u.id, t.id, clientType]);
       for (const r of rows) await audit(db, actor, 'api_token.revoke', { entityType: 'api_token', entityId: r.id, after: { name: r.name, client_type: clientType, reason: 'rotated' } });

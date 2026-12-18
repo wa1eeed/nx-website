@@ -1901,9 +1901,9 @@
     main.appendChild(h('div', { class: 'card' }, h('h2', null, 'بوابة الجودة'), h('p', null, `أقل تقييم تحريري مطلوب قبل نشر أي صفحة: ${s.hub_quality.threshold} من 100.`)));
   }
   // MCP connections for any third-party assistant (owner 6.79): one key per
-  // connection (فارس, Claude, ChatGPT or custom), each with its own name,
+  // connection (Muse, Claude, ChatGPT or custom), each with its own name,
   // permission preset, expiry and revocation, plus who runs scheduled work.
-  const MCP_CLIENT_AR = { fares: 'فارس', claude: 'Claude', chatgpt: 'ChatGPT', custom: 'مساعد آخر', env: 'توكن البيئة' };
+  const MCP_CLIENT_AR = { muse: 'Muse', claude: 'Claude', chatgpt: 'ChatGPT', custom: 'مساعد آخر', env: 'توكن البيئة' };
   const MCP_PRESET_AR = { full: 'كاملة (كل صلاحيات MCP agent)', content: 'المحتوى والمدونة والسوشال', landing: 'صفحات الهبوط والتسويق', read_only: 'قراءة فقط' };
   async function aiMcp(main, st) {
     const mcp = S.mcpUrl || 'https://nx.sa/mcp';
@@ -1923,7 +1923,7 @@
       const rot = h('input', { type: 'checkbox' });
       const how = h('p', { class: 'small muted' });
       const paintHow = () => { how.textContent = {
-        fares: 'في فارس: الصق جزء المفتاح بعد ‎/mcp/‎ فقط في صفحة الإدخال الآمنة التي يجهزها لك، ولا ترسل الرابط كاملاً في المحادثة.',
+        muse: 'في Muse: الصق جزء المفتاح بعد ‎/mcp/‎ فقط في صفحة الإدخال الآمنة التي يجهزها لك، ولا ترسل الرابط كاملاً في المحادثة.',
         claude: 'في Claude: Settings ← Connectors ← Add custom connector، والصق رابط الموصل كاملاً باسم NX Admin Hub.',
         chatgpt: 'في ChatGPT: Plugins ثم زر الإضافة ثم Add custom MCP server، والصق رابط الموصل كاملاً. أدوات التعديل والنشر حسب باقتك.',
         custom: 'في أي مساعد يدعم MCP: أضف خادم MCP بعيداً (Streamable HTTP) برابط الموصل كاملاً، أو بالرابط الأساسي مع ترويسة Authorization: Bearer ثم المفتاح.',
@@ -4439,10 +4439,10 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         boxes.length ? h('div', { class: 'f' }, h('span', null, `القنوات المفعّلة${c.buffer.organization ? ` (${c.buffer.organization})` : ''}`), h('div', { class: 'ct-chs' }, boxes)) : null, fld('حد المنشورات المجدولة لكل قناة في باقتك', lim, 'الباقي ينتظر في طابور اللوحة ويُرسل تلقائياً عند توفر مكان أو عند موعده.'), h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'), c.buffer.api_key.set ? [test('buffer'), ctBtn('refresh', 'تحديث القنوات', () => put({ buffer: { refresh: true } }, 'حُدّثت القنوات'))] : null))); }
     if (which.includes('blog')) {
       // Blog keys per assistant (owner 6.80): Claude's existing connector key
-      // first (untouched), then independent assistant keys below it.
+      // is the table's first row (untouched), assistant keys follow it.
       const card = h('section', { class: 'card' }); main.appendChild(card);
       const paintBlog = async () => {
-        const bk = await api('GET', '/content/blog-keys').catch(() => ({ client_types: ['fares', 'claude', 'chatgpt', 'custom'], items: [] }));
+        const bk = await api('GET', '/content/blog-keys').catch(() => ({ client_types: ['muse', 'claude', 'chatgpt', 'custom'], items: [] }));
         const out = h('div');
         const type = h('select', null, bk.client_types.map(t => h('option', { value: t }, MCP_CLIENT_AR[t] || t)));
         const nm = h('input', { type: 'text', maxlength: 80, placeholder: 'مثال: فارس، ChatGPT العمل' });
@@ -4461,28 +4461,41 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
               h('p', { class: 'small muted' }, 'أو أرسله ترويسة Authorization: Bearer مع الرابط الأساسي https://blog.nx.sa/mcp. الرابط فيه المفتاح، فعامله ككلمة مرور ولا تصوّره.')], async () => true, 'تم');
             paintBlog(); } }, icon('key'), 'إنشاء المفتاح'));
         const k = secretInput(c.blog.token, 'content.blog.token', 'https://blog.nx.sa/mcp/...');
+        // Claude's existing key is the table's first row (owner, 2026-12-18):
+        // same save/test/reveal behavior, reachable from the row, and never
+        // revocable like an assistant key.
+        const claudeEdit = h('tr', { hidden: true }, h('td', { colspan: 7 },
+          h('p', { class: 'small muted' }, 'رابط موصل المدونة نفسه المستخدم في Claude، وهو مفتاح المدونة الأساسي. منه تفحص اللوحة المقالات وتنشرها، ولا يتأثر بإضافة مفاتيح المساعدين أو إلغائها.'),
+          h('form', { onsubmit: (e) => { e.preventDefault(); if (k.value) put({ blog: { token: k.value } }, 'حُفظ ربط المدونة'); } },
+            fld('رابط الموصل أو مفتاحه', k, 'يُحفظ مشفّراً'),
+            h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ')))));
+        const claudeRow = h('tr', null,
+          h('td', null, 'Claude', h('div', { class: 'small muted' }, 'مفتاح المدونة الأساسي')),
+          h('td', null, 'Claude'),
+          h('td', null, badge(c.blog.token.set ? 'active' : 'suspended', c.blog.token.set ? 'مربوط' : 'غير مربوط')),
+          h('td', { class: 'small' }, '—'),
+          h('td', { class: 'small' }, c.blog.checked_at ? fmtDate(c.blog.checked_at) : '—'),
+          h('td', { class: 'small' }, 'بدون انتهاء'),
+          h('td', null, h('div', { class: 'row' },
+            c.blog.token.set ? test('blog') : null,
+            h('button', { class: 'btn sm', type: 'button', onclick: () => { claudeEdit.hidden = !claudeEdit.hidden; } }, 'تعديل'))));
         card.replaceChildren(
           h('div', { class: 'nx-row' }, h('h2', null, 'المدونة'), h('span', { class: 'spacer' }),
             h('button', { class: 'btn', type: 'button', onclick: () => { addForm.hidden = !addForm.hidden; } }, icon('plus'), 'إضافة مفتاح مساعد آخر'),
             state(c.blog.token.set)),
           addForm, out,
-          h('h3', null, 'مفتاح Claude'),
-          h('p', { class: 'small muted' }, 'رابط موصل المدونة نفسه المستخدم في Claude، وهو مفتاح المدونة الأساسي. منه تفحص اللوحة المقالات وتنشرها، ولا يتأثر بإضافة مفاتيح المساعدين أو إلغائها.'),
-          h('form', { onsubmit: (e) => { e.preventDefault(); if (k.value) put({ blog: { token: k.value } }, 'حُفظ ربط المدونة'); } },
-            fld('رابط الموصل أو مفتاحه', k, 'يُحفظ مشفّراً'),
-            h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'), c.blog.token.set ? test('blog') : null)),
           h('h3', null, 'مفاتيح المساعدين'),
-          bk.items.length ? h('div', { class: 'table-responsive' }, h('table', { class: 'table' },
+          h('div', { class: 'table-responsive' }, h('table', { class: 'table' },
             h('thead', null, h('tr', null, ['المفتاح', 'النوع', 'الحالة', 'أُنشئ', 'آخر استخدام', 'ينتهي', ''].map(x => h('th', null, x)))),
-            h('tbody', null, bk.items.map(t => h('tr', null,
+            h('tbody', null, claudeRow, claudeEdit, bk.items.map(t => h('tr', null,
               h('td', null, t.name),
               h('td', null, MCP_CLIENT_AR[t.client_type] || t.client_type),
               h('td', null, badge(t.active ? 'active' : 'suspended', t.active ? 'فعّال' : (t.revoked_at ? 'ملغى' : 'منتهي'))),
               h('td', { class: 'small' }, fmtDate(t.created_at)),
               h('td', { class: 'small' }, t.last_used_at ? fmtDate(t.last_used_at) : 'لم يُستخدم'),
               h('td', { class: 'small' }, t.expires_at ? fmtDate(t.expires_at) : 'بدون انتهاء'),
-              h('td', null, t.active ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`إلغاء مفتاح مدونة «${t.name}»؟ سيتوقف وحده دون غيره.`) && await act(() => api('POST', `/content/blog-keys/${t.id}/revoke`), 'أُلغي المفتاح', out)) paintBlog(); } }, 'إلغاء') : null))))))
-            : h('p', { class: 'muted' }, 'لا مفاتيح مساعدين بعد. أضف مفتاحاً لفارس أو غيره من الزر أعلاه.'));
+              h('td', null, t.active ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`إلغاء مفتاح مدونة «${t.name}»؟ سيتوقف وحده دون غيره.`) && await act(() => api('POST', `/content/blog-keys/${t.id}/revoke`), 'أُلغي المفتاح', out)) paintBlog(); } }, 'إلغاء') : null)))))),
+          bk.items.length ? null : h('p', { class: 'muted' }, 'لا مفاتيح مساعدين آخرين بعد. أضف مفتاحاً من الزر أعلاه.'));
       };
       await paintBlog();
     }

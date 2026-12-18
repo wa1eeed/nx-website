@@ -83,7 +83,7 @@ const blogReady = async () => !!open((await raw()).blog.token);
 // is untouched and the blog accepts it directly. Extra assistant keys live
 // hashed in blog_keys; the blog verifies a presented key through
 // verifyBlogKey below, authenticating itself with that same env token.
-const BLOG_CLIENT_TYPES = ['fares', 'claude', 'chatgpt', 'custom'];
+const BLOG_CLIENT_TYPES = ['muse', 'claude', 'chatgpt', 'custom'];
 const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const presentBlogKey = (r) => ({ id: Number(r.id), name: r.name, client_type: r.client_type,
   created_at: r.created_at, last_used_at: r.last_used_at, expires_at: r.expires_at, revoked_at: r.revoked_at,
@@ -97,7 +97,8 @@ async function blogKeys(actor) {
 async function createBlogKey(actor, { name, client_type = 'custom', expires_days = null } = {}) {
   requirePerm(actor, 'content.manage');
   if (actor.type !== 'user') throw new HttpError(403, 'blog keys are created by a signed-in person in /admin only', 'forbidden');
-  const clientType = String(client_type || 'custom').trim().toLowerCase();
+  const rawType = String(client_type || 'custom').trim().toLowerCase();
+  const clientType = rawType === 'fares' ? 'muse' : rawType; // legacy name
   if (!BLOG_CLIENT_TYPES.includes(clientType)) throw bad(`client_type must be one of ${BLOG_CLIENT_TYPES.join(', ')}`);
   let expiresAt = null;
   if (expires_days !== null && expires_days !== undefined && expires_days !== '') {
@@ -105,7 +106,7 @@ async function createBlogKey(actor, { name, client_type = 'custom', expires_days
     if (!Number.isInteger(days) || days < 1 || days > 3650) throw bad('expires_days must be 1 to 3650, or empty for no expiry');
     expiresAt = new Date(Date.now() + days * 864e5).toISOString();
   }
-  const fallback = { fares: 'فارس', claude: 'Claude', chatgpt: 'ChatGPT', custom: 'مساعد مدونة' }[clientType];
+  const fallback = { muse: 'Muse', claude: 'Claude', chatgpt: 'ChatGPT', custom: 'مساعد مدونة' }[clientType];
   const label = String(name || '').trim().slice(0, 80) || `${fallback} ${new Date().toISOString().slice(0, 10)}`;
   const token = `nxb_${crypto.randomBytes(24).toString('base64url')}`;
   const row = await tx(async (db) => {

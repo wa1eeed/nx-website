@@ -152,9 +152,9 @@ test('third-party MCP connections: named keys, presets, isolated rotation, chose
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
     return { status: r.status, json: await r.json().catch(() => null) };
   };
-  const fares = await admin('POST', '/mcp/connector-keys', { name: 'فارس', client_type: 'fares', permission_preset: 'content', expires_days: 90 });
+  const fares = await admin('POST', '/mcp/connector-keys', { name: 'فارس', client_type: 'muse', permission_preset: 'content', expires_days: 90 });
   assert.equal(fares.status, 200, JSON.stringify(fares.json));
-  assert.equal(fares.json.client_type, 'fares');
+  assert.equal(fares.json.client_type, 'muse');
   assert.ok(fares.json.scopes.includes('content.write') && !fares.json.scopes.includes('landing.publish'));
   assert.ok(new Date(fares.json.expires_at) > new Date());
   const faresTools = await rpc(fares.json.token, 'tools/list');
@@ -173,7 +173,7 @@ test('third-party MCP connections: named keys, presets, isolated rotation, chose
   assert.equal(badScope.status, 400, 'a connection cannot grant itself permissions outside the MCP agent role');
 
   // Rotating فارس revokes only فارس keys; ChatGPT keeps working.
-  const fares2 = await admin('POST', '/mcp/connector-keys', { name: 'فارس', client_type: 'fares', permission_preset: 'content', revoke_others: true });
+  const fares2 = await admin('POST', '/mcp/connector-keys', { name: 'فارس', client_type: 'muse', permission_preset: 'content', revoke_others: true });
   assert.equal(fares2.status, 200);
   assert.equal((await rpc(fares.json.token, 'tools/list')).status, 403, 'rotated فارس key is refused');
   assert.equal((await rpc(chatgpt.json.token, 'tools/list')).status, 200, 'another assistant is untouched by rotation');
@@ -195,7 +195,7 @@ test('third-party MCP connections: named keys, presets, isolated rotation, chose
 
   const keys = await admin('GET', '/mcp/connector-keys');
   const listed = keys.json.items.find(x => x.id === fares2.json.id);
-  assert.equal(listed.client_type, 'fares');
+  assert.equal(listed.client_type, 'muse');
   assert.ok(listed.created_at && listed.last_used_at, 'creation and last use are listed');
   assert.doesNotMatch(JSON.stringify(keys.json), /nxh_|token_hash/);
 });

@@ -1,7 +1,7 @@
 # MCP server
 
 The Hub exposes a [Model Context Protocol](https://modelcontextprotocol.io) server so any MCP
-client (فارس, Claude, ChatGPT or another assistant) can plan, write and manage landing pages, tracking links, leads,
+client (Muse, Claude, ChatGPT or another assistant) can plan, write and manage landing pages, tracking links, leads,
 affiliates and reports. It follows the same pattern as the NX Blog connector.
 
 Design rule (Spec §27, owner decision): **AI writes content and configuration through MCP;
@@ -26,7 +26,7 @@ The full, generated list of tools is in [reference/MCP_TOOLS.md](reference/MCP_T
 ## Connecting any assistant (owner 6.79)
 
 1. In `/admin` → الذكاء الاصطناعي والربط → **اتصالات MCP**, choose the assistant type
-   (فارس, Claude, ChatGPT or custom), give the connection its own name, pick a permission
+   (Muse, Claude, ChatGPT or custom), give the connection its own name, pick a permission
    preset (full MCP-agent permissions, content, landing/marketing, or read-only) and an
    optional expiry, then press **إنشاء الاتصال والمفتاح**. The panel shows, once, the ready
    link `https://nx.sa/mcp/<key>` and the key alone, each with a copy button. The key is
@@ -42,7 +42,7 @@ The full, generated list of tools is in [reference/MCP_TOOLS.md](reference/MCP_T
    it manages content, publishing, the `/affiliate` page, leads, customers, affiliates, forms,
    campaigns, tracking, notifications, webhooks and non-secret settings. Finance is read-only.
 2. Add the link in the assistant: Claude (Settings → Connectors → Add custom connector),
-   ChatGPT (Plugins → Add custom MCP server), فارس (paste only the key segment after
+   ChatGPT (Plugins → Add custom MCP server), Muse (paste only the key segment after
    `/mcp/` into its secure entry page), or any client that takes a remote Streamable HTTP
    MCP server URL or a Bearer token for `https://nx.sa/mcp`.
 3. Ask the assistant to start with the prompt **create_landing_campaign**, or with any request; the

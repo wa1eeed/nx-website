@@ -38,7 +38,7 @@ test.before(async () => {
 test.after(async () => { server.close(); await pool.end(); await H.dropDb(); });
 
 test('blog keys: create shows the key once, list never does, verify accepts and stamps last use', async () => {
-  const created = await admin('POST', '/content/blog-keys', { name: 'فارس', client_type: 'fares' });
+  const created = await admin('POST', '/content/blog-keys', { name: 'فارس', client_type: 'muse' });
   assert.equal(created.status, 200);
   assert.match(created.json.token, /^nxb_[A-Za-z0-9_-]+$/);
   assert.equal(created.json.connector_url, `https://blog.nx.sa/mcp/${created.json.token}`);
@@ -46,15 +46,15 @@ test('blog keys: create shows the key once, list never does, verify accepts and 
 
   const list = await admin('GET', '/content/blog-keys');
   assert.equal(list.status, 200);
-  assert.deepEqual(list.json.client_types, ['fares', 'claude', 'chatgpt', 'custom']);
+  assert.deepEqual(list.json.client_types, ['muse', 'claude', 'chatgpt', 'custom']);
   const item = list.json.items.find((x) => x.id === created.json.id);
-  assert.ok(item && item.name === 'فارس' && item.client_type === 'fares' && item.active);
+  assert.ok(item && item.name === 'فارس' && item.client_type === 'muse' && item.active);
   assert.ok(!JSON.stringify(list.json).includes(created.json.token), 'list must not leak the key');
 
   const ok = await verify(BLOG_TOKEN, created.json.token);
   assert.equal(ok.status, 200);
   assert.deepEqual({ ok: ok.json.ok, name: ok.json.name, client_type: ok.json.client_type },
-    { ok: true, name: 'فارس', client_type: 'fares' });
+    { ok: true, name: 'فارس', client_type: 'muse' });
   const after = await admin('GET', '/content/blog-keys');
   assert.ok(after.json.items.find((x) => x.id === created.json.id).last_used_at, 'last use stamped');
 
@@ -87,8 +87,14 @@ test('blog keys: revoke stops only that key; Claude blog key setting is untouche
   assert.ok(audit.rows.some((r) => r.action === 'blog_key.revoke'));
 });
 
+test('blog keys: legacy fares type maps to muse', async () => {
+  const r = await admin('POST', '/content/blog-keys', { name: 'قديم', client_type: 'fares' });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  assert.equal(r.json.client_type, 'muse');
+});
+
 test('blog keys: validation rejects bad type and bad expiry', async () => {
   assert.equal((await admin('POST', '/content/blog-keys', { client_type: 'robot' })).status, 400);
-  assert.equal((await admin('POST', '/content/blog-keys', { client_type: 'fares', expires_days: 0 })).status, 400);
-  assert.equal((await admin('POST', '/content/blog-keys', { client_type: 'fares', expires_days: 99999 })).status, 400);
+  assert.equal((await admin('POST', '/content/blog-keys', { client_type: 'muse', expires_days: 0 })).status, 400);
+  assert.equal((await admin('POST', '/content/blog-keys', { client_type: 'muse', expires_days: 99999 })).status, 400);
 });

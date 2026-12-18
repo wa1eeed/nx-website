@@ -13,15 +13,18 @@ are named here.
 
 ### Added
 - **Blog connector keys per assistant (owner 6.80).** The blog card in «الذكاء الاصطناعي والربط» →
-  **المدونة وBuffer** now has an **إضافة مفتاح مساعد آخر** button on top, then Claude's existing blog key
-  (unchanged and still connected), then independent assistant keys below it: named keys for فارس, Claude,
+  **المدونة وBuffer** now has an **إضافة مفتاح مساعد آخر** button on top and one assistant-keys table whose
+  first row is Claude's existing blog key (unchanged, still connected, save/test/reveal from its row, never
+  revocable), followed by independent assistant keys: named keys for Muse, Claude,
   ChatGPT or a custom assistant (`nxb_…`, shown once as the full connector link and as the key alone),
   optional expiry, status, creation and last-use dates, and per-key revocation. Keys are stored hashed in
   the Hub (`blog_keys`); the blog app verifies them through `POST /api/hub/content/blog-key/verify`
   (authenticating with its own env token, positive answers cached 60 s, fails closed), while its env
-  `MCP_TOKEN` keeps working directly in the path or as a Bearer header. Migration `031_blog_keys.sql`.
+  `MCP_TOKEN` keeps working directly in the path or as a Bearer header. Migration `031_blog_keys.sql`. The assistant type formerly named فارس is now **Muse** in both key
+  systems; migration `032_muse_client_type.sql` renames existing rows and the create APIs still accept
+  the legacy type.
 - **MCP connections for any third-party assistant (owner 6.79).** «الذكاء الاصطناعي والربط» now has one
-  **اتصالات MCP** tab instead of «ربط Claude» and «مساعد آخر»: create a named connection for فارس, Claude,
+  **اتصالات MCP** tab instead of «ربط Claude» and «مساعد آخر»: create a named connection for Muse, Claude,
   ChatGPT or a custom assistant, each with its own key (shown once as the full connector link and as the key
   alone), permission preset (full, content, landing/marketing, read-only), optional expiry, status, creation
   and last-use dates, and per-key revocation. Rotation revokes only keys of the same assistant type, and the
