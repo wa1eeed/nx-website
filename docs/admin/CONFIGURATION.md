@@ -89,6 +89,7 @@ permission check and an audit record on every change.
 | (written by the Hub) | `content_worker` | Time, connection and client type of the last scheduled-worker pass | none, read only |
 | الذكاء الاصطناعي والربط → اتصالات MCP، المدونة وBuffer | `content_connections` | Scheduled MCP worker (pinned connector key id or any eligible, pass times), optional Claude start link and token, blog key, Buffer key (sealed); Buffer channels and queue limit. Timing and rules of each section are in table `content_streams` | `content.manage` (timing: `content.write`) |
 | مفاتيح الوصول | table `api_tokens` | MCP and API tokens (stored as SHA-256 hashes), scopes, rate limits | `users.manage` |
+| الذكاء الاصطناعي والربط → المدونة وBuffer | table `blog_keys` | Per-assistant blog connector keys (owner 6.80, SHA-256 hashes, optional expiry, per-key revocation); Claude's blog key stays the sealed `content_connections.blog.token` | `content.manage` |
 | الدفع الإلكتروني (Tap) | `tap`, `hub_finance` | Test and live keys (sealed), active mode, finance rules (four-eyes, VAT) | `settings.manage` |
 | قواعد العمولة | table `commission_rules` | Commission rules; no rate is ever seeded | `commissions.read` |
 | التتبع والإسناد | `hub_tracking` | Attribution window (90 days by spec), tracking parameters | `tracking.read` |

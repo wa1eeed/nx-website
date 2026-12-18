@@ -10,6 +10,7 @@ const { audit } = require('../../core/audit');
 const { getSetting, putSetting } = require('../../core/settings');
 const { seal, open, describe } = require('../../core/secrets');
 const { HttpError } = require('../../lib/http');
+const crypto = require('node:crypto');
 
 const bad = (m, c = 'bad_request') => new HttpError(400, m, c);
 const testOrigin = () => (process.env.NODE_ENV === 'test' && process.env.CONTENT_TEST_ORIGIN) || null;
@@ -76,6 +77,75 @@ async function blog(tool, args = {}) {
   try { return JSON.parse(body); } catch (_) { throw new Error('the blog sent an unreadable answer'); }
 }
 const blogReady = async () => !!open((await raw()).blog.token);
+
+// ---------------- Blog: per-assistant keys (owner 6.80) ----------------
+// The blog app's own env MCP_TOKEN (Claude's key, sealed above as blog.token)
+// is untouched and the blog accepts it directly. Extra assistant keys live
+// hashed in blog_keys; the blog verifies a presented key through
+// verifyBlogKey below, authenticating itself with that same env token.
+const BLOG_CLIENT_TYPES = ['fares', 'claude', 'chatgpt', 'custom'];
+const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
+const presentBlogKey = (r) => ({ id: Number(r.id), name: r.name, client_type: r.client_type,
+  created_at: r.created_at, last_used_at: r.last_used_at, expires_at: r.expires_at, revoked_at: r.revoked_at,
+  active: !r.revoked_at && !(r.expires_at && new Date(r.expires_at) < new Date()) });
+async function blogKeys(actor) {
+  requirePerm(actor, 'content.manage');
+  const { rows } = await query(`SELECT id, name, client_type, created_at, last_used_at, expires_at, revoked_at
+    FROM blog_keys ORDER BY created_at DESC LIMIT 100`);
+  return { client_types: BLOG_CLIENT_TYPES, items: rows.map(presentBlogKey) };
+}
+async function createBlogKey(actor, { name, client_type = 'custom', expires_days = null } = {}) {
+  requirePerm(actor, 'content.manage');
+  if (actor.type !== 'user') throw new HttpError(403, 'blog keys are created by a signed-in person in /admin only', 'forbidden');
+  const clientType = String(client_type || 'custom').trim().toLowerCase();
+  if (!BLOG_CLIENT_TYPES.includes(clientType)) throw bad(`client_type must be one of ${BLOG_CLIENT_TYPES.join(', ')}`);
+  let expiresAt = null;
+  if (expires_days !== null && expires_days !== undefined && expires_days !== '') {
+    const days = Number(expires_days);
+    if (!Number.isInteger(days) || days < 1 || days > 3650) throw bad('expires_days must be 1 to 3650, or empty for no expiry');
+    expiresAt = new Date(Date.now() + days * 864e5).toISOString();
+  }
+  const fallback = { fares: 'فارس', claude: 'Claude', chatgpt: 'ChatGPT', custom: 'مساعد مدونة' }[clientType];
+  const label = String(name || '').trim().slice(0, 80) || `${fallback} ${new Date().toISOString().slice(0, 10)}`;
+  const token = `nxb_${crypto.randomBytes(24).toString('base64url')}`;
+  const row = await tx(async (db) => {
+    const { rows } = await db.query(`INSERT INTO blog_keys(name, client_type, token_hash, expires_at)
+      VALUES ($1,$2,$3,$4) RETURNING id, name, client_type, created_at, last_used_at, expires_at, revoked_at`,
+      [label, clientType, sha256(token), expiresAt]);
+    await audit(db, actor, 'blog_key.create', { entityType: 'blog_key', entityId: rows[0].id,
+      after: { name: label, client_type: clientType, expires_at: expiresAt } });
+    return rows[0];
+  });
+  return { ...presentBlogKey(row), token, connector_url: `https://blog.nx.sa/mcp/${token}`,
+    note: 'Shown once. Paste connector_url into the assistant MCP connector settings, or send the token as a Bearer header to https://blog.nx.sa/mcp.' };
+}
+async function revokeBlogKey(actor, id) {
+  requirePerm(actor, 'content.manage');
+  if (actor.type !== 'user') throw new HttpError(403, 'blog keys are revoked by a signed-in person in /admin only', 'forbidden');
+  const keyId = Number(id);
+  if (!Number.isInteger(keyId) || keyId < 1) throw bad('blog key id must be a positive integer');
+  return tx(async (db) => {
+    const { rows } = await db.query(`UPDATE blog_keys SET revoked_at=now() WHERE id=$1 AND revoked_at IS NULL
+      RETURNING id, name, client_type, created_at, last_used_at, expires_at, revoked_at`, [keyId]);
+    if (!rows[0]) throw new HttpError(404, 'blog key not found or already revoked', 'not_found');
+    await audit(db, actor, 'blog_key.revoke', { entityType: 'blog_key', entityId: keyId,
+      after: { name: rows[0].name, client_type: rows[0].client_type } });
+    return presentBlogKey(rows[0]);
+  });
+}
+/** The blog app verifies an assistant key; it proves itself with its env token. */
+async function verifyBlogKey(callerToken, presented) {
+  const mine = open((await raw()).blog.token);
+  const equal = (a, b) => !!a && !!b && crypto.timingSafeEqual(Buffer.from(sha256(a)), Buffer.from(sha256(b)));
+  if (!equal(mine, callerToken)) throw new HttpError(403, 'Forbidden', 'forbidden');
+  const token = String(presented || '').trim();
+  if (!/^nxb_[A-Za-z0-9_-]{16,200}$/.test(token)) return { ok: false };
+  const { rows } = await query(`UPDATE blog_keys SET last_used_at=now() WHERE token_hash=$1
+      AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > now())
+    RETURNING id, name, client_type`, [sha256(token)]);
+  if (!rows[0]) return { ok: false };
+  return { ok: true, id: Number(rows[0].id), name: rows[0].name, client_type: rows[0].client_type };
+}
 
 // ---------------- Buffer: GraphQL and the upload service ----------------
 async function bufferKey() { const k = open((await raw()).buffer.api_key); if (!k) { const e = new Error('the Buffer key is not set'); e.config = true; throw e; } return k; }
@@ -214,4 +284,4 @@ async function test(actor, what) {
   throw bad('what must be blog or buffer');
 }
 
-module.exports = { POLL_TIMES, linked, pollTimes, workerTokenId, workerInfo, raw, get, save, test, fireClaude, blog, blogReady, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };
+module.exports = { POLL_TIMES, linked, pollTimes, workerTokenId, workerInfo, raw, get, save, test, fireClaude, blog, blogReady, BLOG_CLIENT_TYPES, blogKeys, createBlogKey, revokeBlogKey, verifyBlogKey, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };

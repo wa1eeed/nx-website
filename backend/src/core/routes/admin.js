@@ -501,5 +501,8 @@ router.post('/commands/:id/cancel', A((a, r) => CMD.cancel(a, r.params.id)));
 router.get('/content/connections', A((a) => CTC.get(a)));
 router.put('/content/connections', A((a, r) => CTC.save(a, r.body || {})));
 router.post('/content/connections/:what/test', A((a, r) => CTC.test(a, r.params.what)));
+router.get('/content/blog-keys', A((a) => CTC.blogKeys(a)));
+router.post('/content/blog-keys', A((a, r) => CTC.createBlogKey(a, r.body || {})));
+router.post('/content/blog-keys/:id/revoke', A((a, r) => CTC.revokeBlogKey(a, r.params.id)));
 
 module.exports = router;

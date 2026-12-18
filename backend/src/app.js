@@ -57,6 +57,10 @@ app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'nx-business
 // The blog app reads the live writing guide with its own key (owner 6.74); before the session check.
 app.get('/api/hub/content/blog-guide', rateLimit({ windowMs: 60e3, max: 60 }), (req, res, next) => require('./modules/content/service')
   .blogGuide((/^Bearer\s+(.+)$/i.exec(req.get('authorization') || '') || [])[1]).then(g => res.json(g)).catch(next));
+// The blog app verifies per-assistant keys (owner 6.80) with its own key; before the session check.
+app.post('/api/hub/content/blog-key/verify', rateLimit({ windowMs: 60e3, max: 120 }), (req, res, next) => require('./modules/content/connections')
+  .verifyBlogKey((/^Bearer\s+(.+)$/i.exec(req.get('authorization') || '') || [])[1], req.body && req.body.token)
+  .then(g => res.json(g)).catch(next));
 app.use('/api/hub', require('./core/routes/admin'));                 // Hub admin API (users, landing, knowledge, audit)
 
 app.use((_req, res) => res.status(404).json({ ok: false, error: 'Not found', code: 'not_found' }));

@@ -12,6 +12,14 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Blog connector keys per assistant (owner 6.80).** The blog card in «الذكاء الاصطناعي والربط» →
+  **المدونة وBuffer** now has an **إضافة مفتاح مساعد آخر** button on top, then Claude's existing blog key
+  (unchanged and still connected), then independent assistant keys below it: named keys for فارس, Claude,
+  ChatGPT or a custom assistant (`nxb_…`, shown once as the full connector link and as the key alone),
+  optional expiry, status, creation and last-use dates, and per-key revocation. Keys are stored hashed in
+  the Hub (`blog_keys`); the blog app verifies them through `POST /api/hub/content/blog-key/verify`
+  (authenticating with its own env token, positive answers cached 60 s, fails closed), while its env
+  `MCP_TOKEN` keeps working directly in the path or as a Bearer header. Migration `031_blog_keys.sql`.
 - **MCP connections for any third-party assistant (owner 6.79).** «الذكاء الاصطناعي والربط» now has one
   **اتصالات MCP** tab instead of «ربط Claude» and «مساعد آخر»: create a named connection for فارس, Claude,
   ChatGPT or a custom assistant, each with its own key (shown once as the full connector link and as the key

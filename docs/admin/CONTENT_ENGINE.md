@@ -105,6 +105,21 @@ from `GET /api/hub/content/status`: the key and its last use, the last pass (`co
 asks for waiting work; late by more than 45 minutes shows a warning), the blog, Buffer and its channels, the
 instructions, the storage and Claude API. Secrets are never part of it.
 
+## Blog connector keys per assistant (owner 6.80)
+
+The blog card in «المدونة وBuffer» manages who may use the blog MCP connector (`blog.nx.sa/mcp`):
+
+- **Claude's key** is the blog app's env `MCP_TOKEN`, sealed in the Hub as `content_connections.blog.token`.
+  It is accepted by the blog directly, in the URL path or as a Bearer header, and never depends on the Hub.
+- **Assistant keys** (`nxb_…`) are created from «إضافة مفتاح مساعد آخر» for فارس, Claude, ChatGPT or a custom
+  assistant, shown once (full connector link and key alone), with optional expiry and per-key revocation.
+  Only the SHA-256 hash is stored, in table `blog_keys` (migration 031), with creation and last-use stamps.
+- The blog verifies an assistant key with `POST /api/hub/content/blog-key/verify`, authenticating itself with
+  its env token; the Hub answers `{ok, name, client_type}` and stamps `last_used_at`. Positive answers are
+  cached in the blog for 60 seconds; any Hub error fails closed, so a revoked key stops within a minute.
+- Creating, listing and revoking keys needs `content.manage` and a signed-in person; every change is audited
+  (`blog_key.create` / `blog_key.revoke`). No MCP tool can touch these keys.
+
 ## Data
 
 - `content_streams`: on/off and settings. `content_guides`, `content_guide_versions`: instructions, append-only.

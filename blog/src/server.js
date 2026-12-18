@@ -53,9 +53,38 @@ function readBody(req, limit = 12 * 1024 * 1024) {
   });
 }
 
+// Per-assistant keys (owner 6.80) are issued and revoked in the Hub; this app
+// verifies them there, proving itself with its own env token. Positive answers
+// are cached briefly so a busy assistant does not call the Hub every request;
+// any Hub error fails closed. The env token itself (Claude's key) is accepted
+// directly below and never depends on the Hub.
+const keyCache = new Map(); // sha256(token) -> { until, name, clientType }
+async function assistantKey(token) {
+  if (!/^nxb_[A-Za-z0-9_-]{16,200}$/.test(token)) return null;
+  const hash = crypto.createHash('sha256').update(token).digest('hex');
+  const hit = keyCache.get(hash);
+  if (hit && hit.until > Date.now()) return hit;
+  try {
+    const r = await fetch(`${config.siteUrl}/api/hub/content/blog-key/verify`, {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(6000),
+      headers: { authorization: `Bearer ${config.mcpToken}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+    if (!r.ok) return null;
+    const b = await r.json();
+    if (!b || b.ok !== true) return null;
+    const entry = { until: Date.now() + 60_000, name: b.name || '', clientType: b.client_type || 'custom' };
+    if (keyCache.size > 200) keyCache.clear();
+    keyCache.set(hash, entry);
+    return entry;
+  } catch { return null; }
+}
+
 async function mcp(req, res, token) {
   // 403 without WWW-Authenticate so clients do not start an OAuth flow.
-  if (!config.mcpToken || !safeEqual(decodeURIComponent(token || ''), config.mcpToken)) {
+  let presented = '';
+  try { presented = decodeURIComponent(token || ''); } catch { presented = ''; }
+  if (!config.mcpToken || (!safeEqual(presented, config.mcpToken) && !(await assistantKey(presented)))) {
     return json(res, 403, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Forbidden' } });
   }
   if (req.method === 'GET') return json(res, 200, { ok: true, transport: 'streamable-http', mode: 'stateless' });
