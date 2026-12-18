@@ -120,6 +120,46 @@ async function createBlogKey(actor, { name, client_type = 'custom', expires_days
   return { ...presentBlogKey(row), token, connector_url: `https://blog.nx.sa/mcp/${token}`,
     note: 'Shown once. Paste connector_url into the assistant MCP connector settings, or send the token as a Bearer header to https://blog.nx.sa/mcp.' };
 }
+/** Unified row actions (owner, 2026-12-18): assistant keys get the same
+ * اختبار/تعديل as Claude's row. Test checks the stored hash's state without
+ * exposing the key; edit changes name/expiry only, never the key value. */
+const blogKeyId = (id) => { const n = Number(id); if (!Number.isInteger(n) || n < 1) throw bad('blog key id must be a positive integer'); return n; };
+const blogKeyPerson = (actor) => { requirePerm(actor, 'content.manage');
+  if (actor.type !== 'user') throw new HttpError(403, 'blog keys are managed by a signed-in person in /admin only', 'forbidden'); };
+async function testBlogKey(actor, id) {
+  blogKeyPerson(actor);
+  const { rows } = await query(`SELECT id, name, client_type, created_at, last_used_at, expires_at, revoked_at
+    FROM blog_keys WHERE id=$1`, [blogKeyId(id)]);
+  if (!rows[0]) throw new HttpError(404, 'blog key not found', 'not_found');
+  const item = presentBlogKey(rows[0]);
+  const status = rows[0].revoked_at ? 'revoked' : item.active ? 'active' : 'expired';
+  return { ok: item.active, status, ...item };
+}
+async function updateBlogKey(actor, id, { name, expires_days } = {}) {
+  blogKeyPerson(actor);
+  const keyId = blogKeyId(id);
+  let label;
+  if (name !== undefined) { label = String(name || '').trim().slice(0, 80); if (!label) throw bad('name must not be empty'); }
+  let expiresAt; // undefined = keep, null = clear, date = set from now
+  if (expires_days !== undefined) {
+    if (expires_days === null || expires_days === '') expiresAt = null;
+    else { const days = Number(expires_days);
+      if (!Number.isInteger(days) || days < 1 || days > 3650) throw bad('expires_days must be 1 to 3650, or empty for no expiry');
+      expiresAt = new Date(Date.now() + days * 864e5).toISOString(); }
+  }
+  return tx(async (db) => {
+    const { rows: before } = await db.query(`SELECT id, name, client_type, created_at, last_used_at, expires_at, revoked_at
+      FROM blog_keys WHERE id=$1 FOR UPDATE`, [keyId]);
+    if (!before[0]) throw new HttpError(404, 'blog key not found', 'not_found');
+    const { rows } = await db.query(`UPDATE blog_keys SET name=$2, expires_at=$3 WHERE id=$1
+      RETURNING id, name, client_type, created_at, last_used_at, expires_at, revoked_at`,
+      [keyId, label === undefined ? before[0].name : label, expiresAt === undefined ? before[0].expires_at : expiresAt]);
+    await audit(db, actor, 'blog_key.update', { entityType: 'blog_key', entityId: keyId,
+      before: { name: before[0].name, expires_at: before[0].expires_at },
+      after: { name: rows[0].name, expires_at: rows[0].expires_at } });
+    return presentBlogKey(rows[0]);
+  });
+}
 async function revokeBlogKey(actor, id) {
   requirePerm(actor, 'content.manage');
   if (actor.type !== 'user') throw new HttpError(403, 'blog keys are revoked by a signed-in person in /admin only', 'forbidden');
@@ -285,4 +325,4 @@ async function test(actor, what) {
   throw bad('what must be blog or buffer');
 }
 
-module.exports = { POLL_TIMES, linked, pollTimes, workerTokenId, workerInfo, raw, get, save, test, fireClaude, blog, blogReady, BLOG_CLIENT_TYPES, blogKeys, createBlogKey, revokeBlogKey, verifyBlogKey, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };
+module.exports = { POLL_TIMES, linked, pollTimes, workerTokenId, workerInfo, raw, get, save, test, fireClaude, blog, blogReady, BLOG_CLIENT_TYPES, blogKeys, createBlogKey, testBlogKey, updateBlogKey, revokeBlogKey, verifyBlogKey, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };

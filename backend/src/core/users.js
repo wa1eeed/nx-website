@@ -377,8 +377,16 @@ async function connectorKeys(actor) {
   const u = await mcpAgent();
   const envHash = process.env.MCP_TOKEN ? sha256(String(process.env.MCP_TOKEN).trim().replace(/^['"]|['"]$/g, '')) : null;
   const { rows } = await query(`SELECT id, name, client_type, scopes, token_hash, last_used_at, expires_at, revoked_at, created_at FROM api_tokens WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100`, [u.id]);
+  const allowed = new Set(await mcpAgentPermissions());
+  const presetOf = (scopes) => { const set = new Set(scopes || []);
+    if (!set.size) return 'full';
+    const eq = (arr) => arr.length === set.size && arr.every(x => set.has(x));
+    if (eq([...allowed].filter(x => x.endsWith('.read')))) return 'read_only';
+    for (const name of ['content', 'landing']) if (eq(MCP_PERMISSION_PRESETS[name].filter(x => allowed.has(x)))) return name;
+    return 'custom'; };
   return { mcp_url: publicMcpUrl(), client_types: MCP_CLIENT_TYPES, permission_presets: Object.keys(MCP_PERMISSION_PRESETS),
     items: rows.map(({ token_hash, ...r }) => ({ ...r, id: Number(r.id), from_env: token_hash === envHash,
+      permission_preset: presetOf(r.scopes),
       active: !r.revoked_at && !(r.expires_at && new Date(r.expires_at) < new Date()) })) };
 }
 async function createConnectorKey(actor, { name, client_type = 'custom', permission_preset = 'full', scopes, expires_days = null, revoke_others = false } = {}) {
@@ -419,6 +427,77 @@ async function createConnectorKey(actor, { name, client_type = 'custom', permiss
     note: 'Shown once. Paste connector_url into the assistant MCP connector settings, or send the token as a Bearer header to mcp_url.' };
 }
 
-module.exports = { connectorKeys, createConnectorKey, MCP_CLIENT_TYPES, MCP_PERMISSION_PRESETS, createUser, createToken, ensureMcpTokenFromEnv, ensureHubAdminFromEnv, login, completeMfa, sessionUser, logout, SESSION_DAYS,
+/** Unified row actions (owner, 2026-12-18): every connection row gets the
+ * same اختبار/تعديل. Test reports state, preset and scheduled-work
+ * eligibility without exposing the key; edit changes name, preset and
+ * expiry only. The env key is testable but never edited or revoked here. */
+const connectorKeyId = (id) => { const n = Number(id); if (!Number.isInteger(n) || n < 1)
+  throw new HttpError(400, 'connector key id must be a positive integer', 'bad_request'); return n; };
+async function connectorKeyRow(db, id) {
+  const u = await mcpAgent();
+  const { rows } = await db.query(`SELECT id, name, client_type, scopes, token_hash, last_used_at, expires_at, revoked_at, created_at
+    FROM api_tokens WHERE id=$1 AND user_id=$2`, [id, u.id]);
+  if (!rows[0]) throw new HttpError(404, 'connector key not found', 'not_found');
+  return rows[0];
+}
+const envKeyHash = () => process.env.MCP_TOKEN ? sha256(String(process.env.MCP_TOKEN).trim().replace(/^['"]|['"]$/g, '')) : null;
+async function testConnectorKey(actor, id) {
+  requirePerm(actor, 'users.manage');
+  const r = await connectorKeyRow({ query }, connectorKeyId(id));
+  const active = !r.revoked_at && !(r.expires_at && new Date(r.expires_at) < new Date());
+  const allowed = new Set(await mcpAgentPermissions());
+  const scopes = r.scopes || [];
+  const preset = !scopes.length ? 'full'
+    : scopes.length === [...allowed].filter(x => x.endsWith('.read')).length && scopes.every(x => x.endsWith('.read')) ? 'read_only'
+    : ['content', 'landing'].find(n => { const a = MCP_PERMISSION_PRESETS[n].filter(x => allowed.has(x));
+        return a.length === scopes.length && a.every(x => scopes.includes(x)); }) || 'custom';
+  return { ok: active, status: r.revoked_at ? 'revoked' : active ? 'active' : 'expired',
+    id: Number(r.id), name: r.name, client_type: r.client_type, permission_preset: preset,
+    scopes, from_env: r.token_hash === envKeyHash(),
+    eligible: active && (!scopes.length || scopes.includes('content.write')),
+    last_used_at: r.last_used_at, expires_at: r.expires_at };
+}
+async function updateConnectorKey(actor, id, { name, permission_preset, expires_days } = {}) {
+  requirePerm(actor, 'users.manage');
+  if (actor.type !== 'user') throw new HttpError(403, 'connector keys are edited by a signed-in person in /admin only', 'forbidden');
+  const keyId = connectorKeyId(id);
+  let label;
+  if (name !== undefined) { label = String(name || '').trim().slice(0, 80);
+    if (!label) throw new HttpError(400, 'name must not be empty', 'bad_request'); }
+  let scopes; // undefined = keep
+  if (permission_preset !== undefined && permission_preset !== 'custom') {
+    const preset = String(permission_preset || '').trim().toLowerCase();
+    if (!(preset in MCP_PERMISSION_PRESETS))
+      throw new HttpError(400, `permission_preset must be one of ${Object.keys(MCP_PERMISSION_PRESETS).join(', ')}`, 'bad_request');
+    const allowed = new Set(await mcpAgentPermissions());
+    scopes = preset === 'full' ? [] : preset === 'read_only' ? [...allowed].filter(x => x.endsWith('.read'))
+      : MCP_PERMISSION_PRESETS[preset].filter(x => allowed.has(x));
+  }
+  let expiresAt; // undefined = keep, null = clear, date = set from now
+  if (expires_days !== undefined) {
+    if (expires_days === null || expires_days === '') expiresAt = null;
+    else { const days = Number(expires_days);
+      if (!Number.isInteger(days) || days < 1 || days > 3650)
+        throw new HttpError(400, 'expires_days must be 1 to 3650, or empty for no expiry', 'bad_request');
+      expiresAt = new Date(Date.now() + days * 864e5).toISOString(); }
+  }
+  return tx(async (db) => {
+    const before = await connectorKeyRow(db, keyId);
+    if (before.token_hash === envKeyHash())
+      throw new HttpError(403, 'the env MCP_TOKEN key cannot be edited here', 'forbidden');
+    const { rows } = await db.query(`UPDATE api_tokens SET name=$2, scopes=$3, expires_at=$4 WHERE id=$1
+      RETURNING id, name, client_type, scopes, last_used_at, expires_at, revoked_at, created_at`,
+      [keyId, label === undefined ? before.name : label, scopes === undefined ? before.scopes : scopes,
+       expiresAt === undefined ? before.expires_at : expiresAt]);
+    await audit(db, actor, 'api_token.update', { entityType: 'api_token', entityId: keyId,
+      before: { name: before.name, scopes: before.scopes, expires_at: before.expires_at },
+      after: { name: rows[0].name, scopes: rows[0].scopes, expires_at: rows[0].expires_at } });
+    const r = rows[0];
+    return { ...r, id: Number(r.id), from_env: false,
+      active: !r.revoked_at && !(r.expires_at && new Date(r.expires_at) < new Date()) };
+  });
+}
+
+module.exports = { connectorKeys, createConnectorKey, testConnectorKey, updateConnectorKey, MCP_CLIENT_TYPES, MCP_PERMISSION_PRESETS, createUser, createToken, ensureMcpTokenFromEnv, ensureHubAdminFromEnv, login, completeMfa, sessionUser, logout, SESSION_DAYS,
   changePassword, listSessions, endSession, mfaStatus, mfaSetup, mfaEnable, mfaDisable, mfaNewRecoveryCodes, resetUserMfa, unlockUser,
   listRoles, listUsers, updateUser, listTokens, revokeToken, STATUSES, newSession, AFFILIATE_LOGIN_STATUSES };

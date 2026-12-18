@@ -1955,15 +1955,39 @@
         h('section', { class: 'card' }, h('h2', null, 'الاتصالات الحالية'),
           k.items.length ? h('div', { class: 'table-responsive' }, h('table', { class: 'table' },
             h('thead', null, h('tr', null, ['الاتصال', 'النوع', 'الصلاحيات', 'الحالة', 'أُنشئ', 'آخر استخدام', 'ينتهي', ''].map(x => h('th', null, x)))),
-            h('tbody', null, k.items.map(t => h('tr', null,
-              h('td', null, t.name, t.from_env ? h('div', { class: 'small muted' }, 'من متغير MCP_TOKEN') : null),
-              h('td', null, MCP_CLIENT_AR[t.client_type] || t.client_type),
-              h('td', { class: 'small', title: (t.scopes || []).join('، ') }, scopeText(t)),
-              h('td', null, badge(t.active ? 'active' : 'suspended', t.active ? 'فعّال' : (t.revoked_at ? 'ملغى' : 'منتهي'))),
-              h('td', { class: 'small' }, fmtDate(t.created_at)),
-              h('td', { class: 'small' }, t.last_used_at ? fmtDate(t.last_used_at) : 'لم يُستخدم'),
-              h('td', { class: 'small' }, t.expires_at ? fmtDate(t.expires_at) : 'بدون انتهاء'),
-              h('td', null, t.active ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`إلغاء اتصال «${t.name}»؟ سيتوقف فوراً وحده دون غيره.`) && await act(() => api('POST', `/tokens/${t.id}/revoke`), 'أُلغي الاتصال', out)) paint(); } }, 'إلغاء') : null))))))
+            h('tbody', null, k.items.flatMap(t => {
+              // Unified row actions (owner, 2026-12-18): اختبار + تعديل +
+              // إلغاء for every connection; the env key is test-only.
+              const nmE = h('input', { type: 'text', maxlength: 80, value: t.name });
+              const presetE = h('select', null, [...(t.permission_preset === 'custom' ? [['custom', 'مخصصة (الحالية)']] : []),
+                ...k.permission_presets.map(x => [x, MCP_PRESET_AR[x] || x])].map(([v, l]) => h('option', { value: v }, l)));
+              presetE.value = t.permission_preset || 'full';
+              const expE = h('select', null, [['keep', t.expires_at ? `إبقاء الانتهاء الحالي (${fmtDate(t.expires_at)})` : 'بدون انتهاء (كما هو)'],
+                ['', 'بدون انتهاء'], ['30', '30 يوماً من الآن'], ['90', '90 يوماً من الآن'], ['180', '180 يوماً من الآن'], ['365', 'سنة من الآن']]
+                .map(([v, l]) => h('option', { value: v }, l)));
+              const edit = h('tr', { hidden: true }, h('td', { colspan: 8 },
+                h('p', { class: 'small muted' }, 'قيمة المفتاح نفسها لا تظهر ولا تُعدَّل، فهي محفوظة مجزأة. التعديل للاسم والصلاحيات والانتهاء فقط، ولتغيير المفتاح أنشئ اتصالاً جديداً مع التدوير.'),
+                h('div', { class: 'grid2' }, fld('اسم الاتصال', nmE), fld('الصلاحيات', presetE)),
+                fld('انتهاء المفتاح', expE),
+                h('div', { class: 'row' }, h('button', { class: 'btn primary sm', type: 'button', onclick: async () => {
+                  const b = { name: nmE.value, permission_preset: presetE.value };
+                  if (expE.value !== 'keep') b.expires_days = expE.value ? Number(expE.value) : null;
+                  if (await act(() => api('POST', `/mcp/connector-keys/${t.id}`, b), 'حُفظ تعديل الاتصال', out)) paint(); } }, 'حفظ'))));
+              const row = h('tr', null,
+                h('td', null, t.name, t.from_env ? h('div', { class: 'small muted' }, 'من متغير MCP_TOKEN') : null),
+                h('td', null, MCP_CLIENT_AR[t.client_type] || t.client_type),
+                h('td', { class: 'small', title: (t.scopes || []).join('، ') }, scopeText(t)),
+                h('td', null, badge(t.active ? 'active' : 'suspended', t.active ? 'فعّال' : (t.revoked_at ? 'ملغى' : 'منتهي'))),
+                h('td', { class: 'small' }, fmtDate(t.created_at)),
+                h('td', { class: 'small' }, t.last_used_at ? fmtDate(t.last_used_at) : 'لم يُستخدم'),
+                h('td', { class: 'small' }, t.expires_at ? fmtDate(t.expires_at) : 'بدون انتهاء'),
+                h('td', null, h('div', { class: 'row' },
+                  h('button', { class: 'btn sm', type: 'button', onclick: async () => { const r = await act(() => api('POST', `/mcp/connector-keys/${t.id}/test`), null, out);
+                    if (r) toast(r.ok ? `الاتصال فعّال: صلاحيات ${MCP_PRESET_AR[r.permission_preset] || r.permission_preset}${r.eligible ? '، مؤهل للعمل المجدول' : '، غير مؤهل للعمل المجدول'}` : (r.status === 'revoked' ? 'الاتصال ملغى' : 'الاتصال منتهي'), !r.ok); } }, icon('refresh'), 'اختبار'),
+                  t.from_env ? null : h('button', { class: 'btn sm', type: 'button', onclick: () => { edit.hidden = !edit.hidden; } }, 'تعديل'),
+                  t.active && !t.from_env ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`إلغاء اتصال «${t.name}»؟ سيتوقف فوراً وحده دون غيره.`) && await act(() => api('POST', `/tokens/${t.id}/revoke`), 'أُلغي الاتصال', out)) paint(); } }, 'إلغاء') : null)));
+              return t.from_env ? [row] : [row, edit];
+            }))))
             : h('p', { class: 'muted' }, 'لا توجد اتصالات بعد.')),
         conn ? h('section', { class: 'card' }, h('h2', null, 'من ينفّذ العمل المجدول؟'),
           h('p', { class: 'small' }, 'العمل الجاهز (المحتوى والأوامر) يُسلَّم لاتصال واحد فقط فلا يتكرر. اختر المنفّذ، أو اتركه لأي اتصال مؤهل يمر أولاً.'),
@@ -4487,15 +4511,35 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
           h('h3', null, 'مفاتيح المساعدين'),
           h('div', { class: 'table-responsive' }, h('table', { class: 'table' },
             h('thead', null, h('tr', null, ['المفتاح', 'النوع', 'الحالة', 'أُنشئ', 'آخر استخدام', 'ينتهي', ''].map(x => h('th', null, x)))),
-            h('tbody', null, claudeRow, claudeEdit, bk.items.map(t => h('tr', null,
-              h('td', null, t.name),
-              h('td', null, MCP_CLIENT_AR[t.client_type] || t.client_type),
-              h('td', null, badge(t.active ? 'active' : 'suspended', t.active ? 'فعّال' : (t.revoked_at ? 'ملغى' : 'منتهي'))),
-              h('td', { class: 'small' }, fmtDate(t.created_at)),
-              h('td', { class: 'small' }, t.last_used_at ? fmtDate(t.last_used_at) : 'لم يُستخدم'),
-              h('td', { class: 'small' }, t.expires_at ? fmtDate(t.expires_at) : 'بدون انتهاء'),
-              h('td', null, t.active ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`إلغاء مفتاح مدونة «${t.name}»؟ سيتوقف وحده دون غيره.`) && await act(() => api('POST', `/content/blog-keys/${t.id}/revoke`), 'أُلغي المفتاح', out)) paintBlog(); } }, 'إلغاء') : null)))))),
-          bk.items.length ? null : h('p', { class: 'muted' }, 'لا مفاتيح مساعدين آخرين بعد. أضف مفتاحاً من الزر أعلاه.'));
+            h('tbody', null, claudeRow, claudeEdit, bk.items.flatMap(t => {
+              // Same row treatment as Claude's key (owner, 2026-12-18):
+              // اختبار + تعديل alongside إلغاء. The key value itself is
+              // hash-only and never shown or edited.
+              const nmE = h('input', { type: 'text', maxlength: 80, value: t.name });
+              const expE = h('select', null, [['keep', t.expires_at ? `إبقاء الانتهاء الحالي (${fmtDate(t.expires_at)})` : 'بدون انتهاء (كما هو)'],
+                ['', 'بدون انتهاء'], ['30', '30 يوماً من الآن'], ['90', '90 يوماً من الآن'], ['180', '180 يوماً من الآن'], ['365', 'سنة من الآن']]
+                .map(([v, l]) => h('option', { value: v }, l)));
+              const edit = h('tr', { hidden: true }, h('td', { colspan: 7 },
+                h('p', { class: 'small muted' }, 'قيمة المفتاح نفسها لا تظهر ولا تُعدَّل، فهي محفوظة مجزأة. التعديل للاسم والانتهاء فقط، ولتغيير المفتاح أنشئ واحداً جديداً وألغِ هذا.'),
+                h('div', { class: 'grid2' }, fld('اسم المفتاح', nmE), fld('انتهاء المفتاح', expE)),
+                h('div', { class: 'row' }, h('button', { class: 'btn primary sm', type: 'button', onclick: async () => {
+                  const b = { name: nmE.value }; if (expE.value !== 'keep') b.expires_days = expE.value ? Number(expE.value) : null;
+                  if (await act(() => api('POST', `/content/blog-keys/${t.id}`, b), 'حُفظ تعديل المفتاح', out)) paintBlog(); } }, 'حفظ'))));
+              const row = h('tr', null,
+                h('td', null, t.name),
+                h('td', null, MCP_CLIENT_AR[t.client_type] || t.client_type),
+                h('td', null, badge(t.active ? 'active' : 'suspended', t.active ? 'فعّال' : (t.revoked_at ? 'ملغى' : 'منتهي'))),
+                h('td', { class: 'small' }, fmtDate(t.created_at)),
+                h('td', { class: 'small' }, t.last_used_at ? fmtDate(t.last_used_at) : 'لم يُستخدم'),
+                h('td', { class: 'small' }, t.expires_at ? fmtDate(t.expires_at) : 'بدون انتهاء'),
+                h('td', null, h('div', { class: 'row' },
+                  h('button', { class: 'btn sm', type: 'button', onclick: async () => { const r = await act(() => api('POST', `/content/blog-keys/${t.id}/test`), null, out);
+                    if (r) toast(r.ok ? 'المفتاح فعّال ويعمل' : (r.status === 'revoked' ? 'المفتاح ملغى' : 'المفتاح منتهي'), !r.ok); } }, icon('refresh'), 'اختبار'),
+                  h('button', { class: 'btn sm', type: 'button', onclick: () => { edit.hidden = !edit.hidden; } }, 'تعديل'),
+                  t.active ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`إلغاء مفتاح مدونة «${t.name}»؟ سيتوقف وحده دون غيره.`) && await act(() => api('POST', `/content/blog-keys/${t.id}/revoke`), 'أُلغي المفتاح', out)) paintBlog(); } }, 'إلغاء') : null)));
+              return [row, edit];
+            })))),
+          ...(bk.items.length ? [] : [h('p', { class: 'muted' }, 'لا مفاتيح مساعدين آخرين بعد. أضف مفتاحاً من الزر أعلاه.')]));
       };
       await paintBlog();
     }

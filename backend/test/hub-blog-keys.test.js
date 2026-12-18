@@ -98,3 +98,34 @@ test('blog keys: validation rejects bad type and bad expiry', async () => {
   assert.equal((await admin('POST', '/content/blog-keys', { client_type: 'muse', expires_days: 0 })).status, 400);
   assert.equal((await admin('POST', '/content/blog-keys', { client_type: 'muse', expires_days: 99999 })).status, 400);
 });
+
+test('blog keys: unified row actions test and edit name/expiry', async () => {
+  const created = await admin('POST', '/content/blog-keys', { name: 'قابل للتعديل', client_type: 'muse' });
+  assert.equal(created.status, 200);
+  const id = created.json.id;
+
+  const t1 = await admin('POST', `/content/blog-keys/${id}/test`);
+  assert.equal(t1.status, 200);
+  assert.equal(t1.json.ok, true); assert.equal(t1.json.status, 'active');
+  assert.ok(!JSON.stringify(t1.json).includes(created.json.token), 'test must not leak the key');
+  assert.equal((await admin('POST', '/content/blog-keys/999999/test')).status, 404);
+
+  const edited = await admin('POST', `/content/blog-keys/${id}`, { name: 'اسم جديد', expires_days: 30 });
+  assert.equal(edited.status, 200, JSON.stringify(edited.json));
+  assert.equal(edited.json.name, 'اسم جديد');
+  assert.ok(edited.json.expires_at && new Date(edited.json.expires_at) > new Date());
+  // Key still verifies after the edit; clearing expiry keeps it active.
+  assert.equal((await verify(BLOG_TOKEN, created.json.token)).json.ok, true);
+  const cleared = await admin('POST', `/content/blog-keys/${id}`, { expires_days: null });
+  assert.equal(cleared.json.expires_at, null);
+  assert.equal(cleared.json.name, 'اسم جديد', 'name kept when omitted');
+  assert.equal((await admin('POST', `/content/blog-keys/${id}`, { name: '  ' })).status, 400);
+  assert.equal((await admin('POST', `/content/blog-keys/${id}`, { expires_days: 0 })).status, 400);
+
+  await admin('POST', `/content/blog-keys/${id}/revoke`);
+  const t2 = await admin('POST', `/content/blog-keys/${id}/test`);
+  assert.equal(t2.json.ok, false); assert.equal(t2.json.status, 'revoked');
+
+  const audit = await pool.query(`SELECT action FROM audit_logs WHERE entity_type='blog_key' AND action='blog_key.update'`);
+  assert.ok(audit.rows.length >= 2, 'edits audited');
+});

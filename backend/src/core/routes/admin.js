@@ -150,6 +150,8 @@ router.post('/tokens', A(async (a, r) => {
 router.get('/api-tokens', A((a) => users.listTokens(a)));
 router.get('/mcp/connector-keys', A((a) => users.connectorKeys(a)));
 router.post('/mcp/connector-keys', A((a, r) => users.createConnectorKey(a, r.body || {})));
+router.post('/mcp/connector-keys/:id/test', A((a, r) => users.testConnectorKey(a, r.params.id)));
+router.post('/mcp/connector-keys/:id', A((a, r) => users.updateConnectorKey(a, r.params.id, r.body || {})));
 router.post('/tokens/:id/revoke', A((a, r) => users.revokeToken(a, r.params.id)));
 
 // overview (dashboard home)
@@ -504,5 +506,7 @@ router.post('/content/connections/:what/test', A((a, r) => CTC.test(a, r.params.
 router.get('/content/blog-keys', A((a) => CTC.blogKeys(a)));
 router.post('/content/blog-keys', A((a, r) => CTC.createBlogKey(a, r.body || {})));
 router.post('/content/blog-keys/:id/revoke', A((a, r) => CTC.revokeBlogKey(a, r.params.id)));
+router.post('/content/blog-keys/:id/test', A((a, r) => CTC.testBlogKey(a, r.params.id)));
+router.post('/content/blog-keys/:id', A((a, r) => CTC.updateBlogKey(a, r.params.id, r.body || {})));
 
 module.exports = router;

@@ -199,3 +199,45 @@ test('third-party MCP connections: named keys, presets, isolated rotation, chose
   assert.ok(listed.created_at && listed.last_used_at, 'creation and last use are listed');
   assert.doesNotMatch(JSON.stringify(keys.json), /nxh_|token_hash/);
 });
+
+test('MCP connections: unified row actions test and edit name/preset/expiry', async () => {
+  const created = await admin('POST', '/mcp/connector-keys', { name: 'قابل للتعديل', client_type: 'muse', permission_preset: 'read_only' });
+  assert.equal(created.status, 200, JSON.stringify(created.json));
+  const id = created.json.id;
+
+  const t1 = await admin('POST', `/mcp/connector-keys/${id}/test`);
+  assert.equal(t1.status, 200);
+  assert.equal(t1.json.ok, true); assert.equal(t1.json.status, 'active');
+  assert.equal(t1.json.permission_preset, 'read_only');
+  assert.equal(t1.json.eligible, false, 'read-only is not eligible for scheduled work');
+  assert.ok(!JSON.stringify(t1.json).includes(created.json.token), 'test must not leak the key');
+  assert.equal((await admin('POST', '/mcp/connector-keys/999999/test')).status, 404);
+
+  const edited = await admin('POST', `/mcp/connector-keys/${id}`, { name: 'اسم جديد', permission_preset: 'content', expires_days: 30 });
+  assert.equal(edited.status, 200, JSON.stringify(edited.json));
+  assert.equal(edited.json.name, 'اسم جديد');
+  assert.ok(edited.json.scopes.includes('content.write'));
+  assert.ok(new Date(edited.json.expires_at) > new Date());
+  const t2 = await admin('POST', `/mcp/connector-keys/${id}/test`);
+  assert.equal(t2.json.permission_preset, 'content'); assert.equal(t2.json.eligible, true);
+  const cleared = await admin('POST', `/mcp/connector-keys/${id}`, { expires_days: null });
+  assert.equal(cleared.json.expires_at, null);
+  assert.equal((await admin('POST', `/mcp/connector-keys/${id}`, { permission_preset: 'root' })).status, 400);
+  assert.equal((await admin('POST', `/mcp/connector-keys/${id}`, { name: ' ' })).status, 400);
+
+  const keys = await admin('GET', '/mcp/connector-keys');
+  assert.equal(keys.json.items.find(x => x.id === id).permission_preset, 'content', 'preset derived in list');
+  const envRow = keys.json.items.find(x => x.from_env);
+  if (envRow) {
+    const envTest = await admin('POST', `/mcp/connector-keys/${envRow.id}/test`);
+    assert.equal(envTest.status, 200); assert.equal(envTest.json.from_env, true);
+    assert.equal((await admin('POST', `/mcp/connector-keys/${envRow.id}`, { name: 'x' })).status, 403, 'env key is not editable');
+  }
+
+  await admin('POST', `/tokens/${id}/revoke`);
+  const t3 = await admin('POST', `/mcp/connector-keys/${id}/test`);
+  assert.equal(t3.json.ok, false); assert.equal(t3.json.status, 'revoked'); assert.equal(t3.json.eligible, false);
+
+  const audit = await pool.query(`SELECT action FROM audit_logs WHERE entity_type='api_token' AND action='api_token.update'`);
+  assert.ok(audit.rows.length >= 2, 'edits audited');
+});

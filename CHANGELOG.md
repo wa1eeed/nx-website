@@ -12,6 +12,14 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **Unified key-row actions (owner, 2026-12-18).** Every row in the blog assistant-keys table and the
+  «اتصالات MCP» connections table now has the same اختبار + تعديل + إلغاء treatment as Claude's blog row:
+  test reports the key's state (active/revoked/expired, plus permission preset and scheduled-work
+  eligibility for MCP connections) without exposing the key, and edit changes name and expiry (and the
+  permission preset for MCP connections) in an expandable row, audited as `blog_key.update` /
+  `api_token.update`. Key values stay hash-only and are never shown or edited; Claude's blog key and the
+  env `MCP_TOKEN` row remain non-revocable (env row is test-only). Also fixes a literal "null" rendered
+  under the blog keys table.
 - **Blog connector keys per assistant (owner 6.80).** The blog card in «الذكاء الاصطناعي والربط» →
   **المدونة وBuffer** now has an **إضافة مفتاح مساعد آخر** button on top and one assistant-keys table whose
   first row is Claude's existing blog key (unchanged, still connected, save/test/reveal from its row, never
