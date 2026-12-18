@@ -12,6 +12,11 @@ are named here.
 ## [Unreleased]
 
 ### Changed
+- **Hub-wide Claude-confined wording audit (owner, 2026-12-18).** Every user-visible Claude
+  mention in the Admin Hub classified: genuinely Claude-specific stays (Claude API tab and jobs,
+  instant-start link, Claude connection/blog key rows, type labels); everything else reworded to
+  المساعد / المساعد المنفّذ, including the Commands page (now names the pinned executor),
+  knowledge base, landing design guide editor, pricing, affiliate/site pages and notifications.
 - **«كيف يعمل هذا القسم؟» explanations on content pages (owner, 2026-12-18).** Collapsed
   professional explanation card on المدونة, النشر في السوشال, السوشال ميديا and تقويم المحتوى:
   schedule, topic source, executor, publishing and what happens if the executor stops.

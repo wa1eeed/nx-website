@@ -88,7 +88,7 @@ async function after(actor, slug, action, info) {
   await tx(async (db) => { const it = await track(db, actor, slug, posts); await audit(db, actor, action, { entityType: 'content_item', entityId: it.id, after: { slug, ...info } }); });
   return get(actor, slug);
 }
-async function free(slug) { const it = await itemOf(slug); if (it && it.status === 'in_progress') throw new HttpError(409, 'Claude is writing this article now; try again when it is done', 'busy'); return it; }
+async function free(slug) { const it = await itemOf(slug); if (it && it.status === 'in_progress') throw new HttpError(409, 'An assistant is writing this article now; try again when it is done', 'busy'); return it; }
 
 async function create(actor, b = {}) {
   person(actor); requirePerm(actor, 'content.write'); const slug = slugOf(b.slug); const lang = langOf(b.lang || 'ar');

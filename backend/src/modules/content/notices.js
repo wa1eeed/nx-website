@@ -11,7 +11,7 @@ async function describe(type, p) {
     const r = (await query('SELECT * FROM content_runs WHERE id=$1', [p.run_id])).rows[0]; if (!r) return null; const s = STREAM[r.stream];
     if (type === 'command.done') return { title: `اكتمل طلبك: ${((r.request || {}).title || (r.request || {}).text || '').split('\n')[0].slice(0, 80)}`, body: String(r.report || '').slice(0, 300), link: page('command'), extraEmails: [] };
     if (type === 'content.review') return { title: `منشورات جديدة تنتظر اعتمادك (${p.posts || ''})`, body: `${s}: راجعها قبل مواعيدها، فلن تُنشر بدون اعتماد.`, link: page(r.stream, r.stream === 'blog_social' ? 'social' : ''), extraEmails: [] };
-    const what = { fire: ['تعذر تشغيل Claude', r.fire_error], missed: ['لم يكتمل في وقته', r.fire_error || 'لم تصل نتيجة قبل وقت التنبيه.'], failed: ['انتهى بدون إنجاز', r.error] }[p.what] || ['مشكلة', r.error];
+    const what = { fire: ['تعذر البدء الفوري للمساعد المنفّذ', r.fire_error], missed: ['لم يكتمل في وقته', r.fire_error || 'لم تصل نتيجة قبل وقت التنبيه.'], failed: ['انتهى بدون إنجاز', r.error] }[p.what] || ['مشكلة', r.error];
     return { title: `${s}: ${what[0]}`, body: `${what[1] || ''} افتح السجل لمعرفة التفاصيل أو إعادة التشغيل.`.trim(), link: page(r.stream, 'runs'), extraEmails: [], badge: 'تنبيه المحتوى', cta: 'فتح السجل' };
   }
   if (p.item_id) {

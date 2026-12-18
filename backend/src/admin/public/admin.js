@@ -260,7 +260,7 @@
       ['email', 'البريد الإلكتروني', 'mail', 'settings.manage', 'مزوّد الإرسال، مراسلة العملاء وردودهم، ونسخة Zoho CRM'],
       ['storage', 'التخزين والوسائط', 'cloud-upload', 'settings.manage', 'رفع الملفات إلى Cloudflare R2 (نفس تخزين المدونة)']]],
     ['التسعير', [['pricing', 'الأسعار والباقات', 'tag', 'pricing.read', 'أسعار كل خدمة وباقاتها، وتنعكس في صفحاتها مباشرة']]],
-    ['مراجع Claude', [['landing-guide', 'دليل تصميم صفحات الهبوط', 'clipboard-list', 'landing.read', 'كيف يكتب Claude ويصمم: القواعد الملزمة لكل صفحة'],
+    ['مراجع المساعدين', [['landing-guide', 'دليل تصميم صفحات الهبوط', 'clipboard-list', 'landing.read', 'كيف يكتب المساعد ويصمم: القواعد الملزمة لكل صفحة'],
       ['knowledge', 'قاعدة المعرفة', 'book', 'knowledge.read', 'ماذا يقول عن NX: الحقائق المعتمدة فقط']]],
     ['الذكاء الاصطناعي', [['claude', 'الذكاء الاصطناعي والربط', 'sparkles', 'settings.manage', 'اتصالات MCP لأي مساعد، والمنصات، وClaude API، وحالة كل ربط'],
       ['tokens', 'مفاتيح الوصول', 'key', 'users.manage', 'مفاتيح MCP والـ API وصلاحياتها']]],
@@ -614,12 +614,12 @@
   async function viewAiJob(id) {
     dirtyCheck = null;
     const j = await api('GET', `/ai/jobs/${id}`);
-    const main = shell('طلب Claude', j.page_id ? [h('a', { class: 'btn primary', href: `#/pages/${j.page_id}` }, 'فتح المسودة')] : null);
+    const main = shell('طلب Claude API', j.page_id ? [h('a', { class: 'btn primary', href: `#/pages/${j.page_id}` }, 'فتح المسودة')] : null);
     main.appendChild(h('div', { class: 'card' }, h('div', { class: 'row' }, badge(j.status), h('span', { class: 'small muted' }, `${j.model} · ${fmtDate(j.created_at)} · ${j.created_by}`)),
       h('p', { class: 'pre' }, j.input.brief),
-      j.status === 'running' || j.status === 'queued' ? h('p', { class: 'msg info' }, 'Claude يعمل الآن. تتحدث الصفحة تلقائياً.') : null,
+      j.status === 'running' || j.status === 'queued' ? h('p', { class: 'msg info' }, 'Claude API يعمل الآن على هذا الطلب. تتحدث الصفحة تلقائياً.') : null,
       j.error ? h('p', { class: 'msg err' }, j.error) : null,
-      j.summary ? h('div', null, h('h2', null, 'ملخص Claude'), h('p', { class: 'pre' }, j.summary)) : null,
+      j.summary ? h('div', null, h('h2', null, 'ملخص Claude API'), h('p', { class: 'pre' }, j.summary)) : null,
       h('h2', null, 'الخطوات'), j.steps.length ? h('ol', { class: 'steps' }, j.steps.map(st => h('li', null, TOOL_AR[st.tool] || st.tool, ' ', st.ok ? '✓' : h('span', { class: 'muted small' }, `✗ ${st.note || ''}`)))) : h('p', { class: 'muted' }, 'لم تبدأ الخطوات بعد.'),
       j.usage && j.usage.output_tokens ? h('p', { class: 'small muted' }, `الاستهلاك: ${j.usage.input_tokens} توكن إدخال · ${j.usage.output_tokens} توكن إخراج`) : null));
     if (j.status === 'running' || j.status === 'queued') setTimeout(() => { if (location.hash === `#/ai-jobs/${id}`) viewAiJob(id).catch(() => {}); }, 4000);
@@ -634,7 +634,7 @@
       h('button', { class: 'btn', type: 'button', onclick: () => newPageDialog(meta) }, icon('plus'), 'صفحة فارغة'), h('a', { class: 'btn', href: '#/settings/landing-guide' }, icon('clipboard-list'), 'دليل التصميم')] : [h('a', { class: 'btn', href: '#/settings/landing-guide' }, icon('clipboard-list'), 'دليل التصميم')]);
     const jobs = await api('GET', '/ai/jobs').catch(() => ({ items: [] }));
     const recent = jobs.items.filter(j => j.status === 'running' || j.status === 'queued' || Date.now() - new Date(j.created_at) < 864e5).slice(0, 5);
-    if (recent.length) main.appendChild(h('div', { class: 'card' }, h('h2', null, 'طلبات Claude الأخيرة'), recent.map(j => h('div', { class: 'row rule' },
+    if (recent.length) main.appendChild(h('div', { class: 'card' }, h('h2', null, 'طلبات Claude API الأخيرة'), recent.map(j => h('div', { class: 'row rule' },
       badge(j.status), h('span', { class: 'spacer small' }, j.input.brief.slice(0, 120)), j.page_id ? h('a', { class: 'btn sm', href: `#/pages/${j.page_id}` }, 'فتح المسودة') : null,
       h('a', { class: 'btn sm', href: `#/ai-jobs/${j.id}` }, 'التفاصيل')))));
     const status = h('select', null, h('option', { value: '' }, 'كل الحالات'), Object.keys(T.status).slice(0, 5).map(s => h('option', { value: s }, T.status[s])));
@@ -996,7 +996,7 @@
   // Facts about NX that Claude may state on pages. Grouped by kind, edited in plain Arabic fields (no JSON),
   // each entry approved / needs confirmation / excluded, with a revision history per entry.
   const KST = { approved: 'معتمدة', needs_confirmation: 'بانتظار التأكيد', retired: 'مستبعدة' };
-  const KST_HINT = { approved: 'يستخدمها Claude كحقيقة في الصفحات', needs_confirmation: 'لا تظهر كحقيقة حتى تعتمدها', retired: 'لا تُستخدم أبداً، وتبقى في السجل' };
+  const KST_HINT = { approved: 'يستخدمها المساعد كحقيقة في الصفحات', needs_confirmation: 'لا تظهر كحقيقة حتى تعتمدها', retired: 'لا تُستخدم أبداً، وتبقى في السجل' };
   const KKIND = { company_profile: 'نبذة الشركة', brand_guidelines: 'صوت العلامة', contact: 'التواصل', service: 'خدمة', product: 'منتج أو حل', feature: 'ميزة',
     pricing: 'سعر', offer: 'عرض', industry: 'قطاع', persona: 'شريحة عملاء', integration: 'تكامل', certification: 'شهادة', case_study: 'من أعمالنا',
     customer_logo: 'شعار عميل', testimonial: 'رأي عميل', statistic: 'رقم', claim: 'تعهد أو حقيقة', faq: 'أسئلة شائعة', media_asset: 'وسائط' };
@@ -1043,14 +1043,14 @@
     // 1. what this is, and where things stand
     main.appendChild(h('div', { class: 'card gd-status' },
       h('div', { class: 'gd-status-top' }, h('div', null, h('div', { class: 'small muted' }, 'قاعدة المعرفة التسويقية'), h('div', { class: 'gd-ver' }, `${num(items.length)} معلومة عن NX`),
-        h('div', { class: 'small muted' }, 'يقرؤها Claude قبل كتابة أي صفحة، مع دليل التصميم.')),
+        h('div', { class: 'small muted' }, 'يقرؤها المساعد قبل كتابة أي صفحة، مع دليل التصميم.')),
         h('div', { class: 'gd-counts' }, h('div', { class: 'gd-count kb-ok' }, h('b', null, num(c.approved || 0)), h('span', null, KST.approved)),
           h('div', { class: 'gd-count kb-wait' }, h('b', null, num(c.needs_confirmation || 0)), h('span', null, KST.needs_confirmation)),
           c.retired ? h('div', { class: 'gd-count off' }, h('b', null, num(c.retired)), h('span', null, KST.retired)) : null)),
       h('div', { class: 'kb-explain' },
-        h('a', { class: 'kb-x', href: '#/settings/landing-guide' }, icon('clipboard-list'), h('span', null, h('b', null, 'دليل التصميم'), h('small', null, 'كيف يكتب Claude ويصمم الصفحة: القواعد والأسلوب.'))),
+        h('a', { class: 'kb-x', href: '#/settings/landing-guide' }, icon('clipboard-list'), h('span', null, h('b', null, 'دليل التصميم'), h('small', null, 'كيف يكتب المساعد ويصمم الصفحة: القواعد والأسلوب.'))),
         h('div', { class: 'kb-x on' }, icon('book'), h('span', null, h('b', null, 'قاعدة المعرفة (هنا)'), h('small', null, 'ماذا يقول عن NX: الخدمات والأعمال والأرقام والأسعار.')))),
-      h('p', null, 'فقط المعلومات ', h('b', null, 'المعتمدة'), ' تُستخدم كحقائق في الصفحات. أي رقم أو سعر أو رأي عميل أو اسم عميل غير معتمد هنا لا يظهر في أي صفحة. Claude يقترح معلومات جديدة، وتبقى بانتظار تأكيدك حتى تعتمدها.'),
+      h('p', null, 'فقط المعلومات ', h('b', null, 'المعتمدة'), ' تُستخدم كحقائق في الصفحات. أي رقم أو سعر أو رأي عميل أو اسم عميل غير معتمد هنا لا يظهر في أي صفحة. المساعد يقترح معلومات جديدة، وتبقى بانتظار تأكيدك حتى تعتمدها.'),
       h('ul', { class: 'gd-legend small' }, Object.keys(KST).map(k => h('li', null, h('span', { class: 'kb-tag ' + k }, KST[k]), ' ', KST_HINT[k])))));
     // 2. filter bar
     const search = h('input', { type: 'search', placeholder: 'ابحث في العناوين والنصوص…', 'aria-label': 'بحث', oninput: (e) => { f.q = e.target.value.trim().toLowerCase(); draw(); } });
@@ -1093,7 +1093,7 @@
           h('button', { class: 'btn sm', type: 'button', onclick: () => kbHistory(e) }, icon('history'), 'السجل'),
           h('span', { class: 'kb-sp' }),
           canA && e.status === 'approved' ? h('button', { class: 'btn sm', type: 'button', title: 'تعود بانتظار التأكيد ولا تُستخدم حتى تعتمدها مجدداً', onclick: () => setSt(e, 'needs_confirmation', 'أُعيدت للمراجعة') }, icon('refresh'), 'إعادة للمراجعة') : null,
-          canA && e.status !== 'retired' ? h('button', { class: 'btn sm danger', type: 'button', onclick: () => { if (confirm(`استبعاد «${e.title}»؟ لن يستخدمها Claude ولن تظهر في الصفحات، وتبقى في السجل.`)) setSt(e, 'retired', 'استُبعدت'); } }, icon('eye-off'), 'استبعاد') : null));
+          canA && e.status !== 'retired' ? h('button', { class: 'btn sm danger', type: 'button', onclick: () => { if (confirm(`استبعاد «${e.title}»؟ لن يستخدمها المساعد ولن تظهر في الصفحات، وتبقى في السجل.`)) setSt(e, 'retired', 'استُبعدت'); } }, icon('eye-off'), 'استبعاد') : null));
     }
     function draw() {
       clear(box); clear(jump);
@@ -1115,7 +1115,7 @@
           h('div', { class: 'kb-list' }, list.map(entryRow)),
           canW ? h('button', { class: 'btn sm gd-add', type: 'button', onclick: () => kbEdit({ kind: kinds[0] }, meta) }, icon('plus'), `إضافة إلى «${title}»`) : null));
       });
-      if (!shown) box.appendChild(h('div', { class: 'card muted' }, items.length ? 'لا نتائج بهذه التصفية.' : 'قاعدة المعرفة فارغة. أضف أول معلومة، أو اطلب من Claude اقتراح معلومات من موقع nx.sa.'));
+      if (!shown) box.appendChild(h('div', { class: 'card muted' }, items.length ? 'لا نتائج بهذه التصفية.' : 'قاعدة المعرفة فارغة. أضف أول معلومة، أو اطلب من المساعد المنفّذ اقتراح معلومات من موقع nx.sa.'));
     }
     draw();
   }
@@ -1136,8 +1136,8 @@
       const v = data[k];
       if (k === 'items' && (Array.isArray(v) || st.kind === 'faq') && (!v || v.every(x => x && typeof x === 'object' && ('q' in x || 'a' in x)))) return qaEditor(k);
       if (typeof v === 'boolean') { const cb = h('input', { type: 'checkbox', checked: v, disabled: ro, onchange: (ev) => { data[k] = ev.target.checked; } }); return h('label', { class: 'check' }, cb, h('span', null, lblOf(k))); }
-      if (v && typeof v === 'object' && !Array.isArray(v)) return fld(lblOf(k), h('pre', { class: 'gd-md ltr', dir: 'ltr' }, JSON.stringify(v, null, 2)), 'محفوظة كما هي (تُعدّل عبر Claude).');
-      if (Array.isArray(v) && v.some(x => x && typeof x === 'object')) return fld(lblOf(k), h('pre', { class: 'gd-md ltr', dir: 'ltr' }, JSON.stringify(v, null, 2)), 'محفوظة كما هي (تُعدّل عبر Claude).');
+      if (v && typeof v === 'object' && !Array.isArray(v)) return fld(lblOf(k), h('pre', { class: 'gd-md ltr', dir: 'ltr' }, JSON.stringify(v, null, 2)), 'محفوظة كما هي (تُعدَّل عبر المساعد).');
+      if (Array.isArray(v) && v.some(x => x && typeof x === 'object')) return fld(lblOf(k), h('pre', { class: 'gd-md ltr', dir: 'ltr' }, JSON.stringify(v, null, 2)), 'محفوظة كما هي (تُعدَّل عبر المساعد).');
       const isList = Array.isArray(v) || /\(سطر لكل/.test(KLBL[k] || '');
       const isNum = typeof v === 'number';
       const long = KLONG.has(k) || (typeof v === 'string' && v.length > 90);
@@ -1188,14 +1188,14 @@
     const note = h('input', { type: 'text', maxlength: 300, placeholder: 'ما الذي غيّرته؟ (اختياري، يظهر في السجل)' });
     drawData();
     const body = [
-      ro ? null : h('p', { class: 'small muted' }, 'اكتب كما تتكلم. ما تكتبه هنا يقرؤه Claude حرفياً قبل كتابة أي صفحة.'),
+      ro ? null : h('p', { class: 'small muted' }, 'اكتب كما تتكلم. ما تكتبه هنا يقرؤه المساعد حرفياً قبل كتابة أي صفحة.'),
       h('div', { class: 'kb-grid' }, fld('نوع المعلومة', kindSel, null, true), fld('اللغة', langSel)),
       fld('العنوان', h('input', { type: 'text', required: true, disabled: ro, maxlength: 200, dir: 'auto', value: st.title, oninput: (ev) => { st.title = ev.target.value; } }), 'جملة تلخص المعلومة، مثل: ملكية الكود للعميل بالكامل.', true),
-      fld('النص الكامل', bodyTa, 'التفاصيل كما يجب أن يفهمها Claude. لا تكتب أرقاماً أو وعوداً غير مؤكدة.'),
+      fld('النص الكامل', bodyTa, 'التفاصيل كما يجب أن يفهمها المساعد. لا تكتب أرقاماً أو وعوداً غير مؤكدة.'),
       dataBox,
       fld('المصدر', h('input', { type: 'text', disabled: ro, maxlength: 300, dir: 'auto', value: st.source, oninput: (ev) => { st.source = ev.target.value; } }), 'من أين جاءت؟ رابط صفحة، عقد، موافقة عميل…'),
-      isNew ? fld('المعرّف', keyIn, 'بالإنجليزية الصغيرة، لا يتغير بعد الحفظ. يستخدمه Claude للإشارة إلى المعلومة.', true) : h('p', { class: 'small muted' }, 'المعرّف: ', h('span', { class: 'mono ltr', dir: 'ltr' }, st.key)),
-      ro ? null : (can('knowledge.approve') ? h('label', { class: 'check kb-approve' }, approve, h('span', null, h('b', null, 'معتمدة كحقيقة'), h('small', { class: 'muted' }, ' تحققت من صحتها، ويستخدمها Claude في الصفحات فوراً. إن ألغيت التحديد تُحفظ بانتظار التأكيد.')))
+      isNew ? fld('المعرّف', keyIn, 'بالإنجليزية الصغيرة، لا يتغير بعد الحفظ. يستخدمه المساعد للإشارة إلى المعلومة.', true) : h('p', { class: 'small muted' }, 'المعرّف: ', h('span', { class: 'mono ltr', dir: 'ltr' }, st.key)),
+      ro ? null : (can('knowledge.approve') ? h('label', { class: 'check kb-approve' }, approve, h('span', null, h('b', null, 'معتمدة كحقيقة'), h('small', { class: 'muted' }, ' تحققت من صحتها، ويستخدمها المساعد في الصفحات فوراً. إن ألغيت التحديد تُحفظ بانتظار التأكيد.')))
         : h('p', { class: 'small muted' }, 'ستُحفظ بانتظار التأكيد حتى يعتمدها من يملك الصلاحية.')),
       ro ? null : fld('ملاحظة التعديل', note),
     ];
@@ -1337,7 +1337,7 @@
         h('td', null, !t.revoked_at ? h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`إلغاء المفتاح ${t.name}؟ أي عميل يستخدمه سيتوقف.`) && await act(() => api('POST', `/tokens/${t.id}/revoke`), 'أُلغي', out)) viewTokens(); } }, 'إلغاء') : null))))));
     function tokenDialog() {
       const userSel = h('select', null, usersList.items.filter(u => u.status === 'active').map(u => h('option', { value: u.id }, `${u.full_name} — ${u.email}`)));
-      const name = h('input', { type: 'text', required: true, placeholder: 'Claude — التسويق' });
+      const name = h('input', { type: 'text', required: true, placeholder: 'مثال: مساعد التسويق' });
       const exp = h('input', { type: 'datetime-local' });
       const perms = [...new Set(roles.items.flatMap(r => r.permissions || []))].sort();
       const checks = perms.map(p => { const cb = h('input', { type: 'checkbox', value: p }); return [cb, h('label', { class: 'check' }, cb, h('span', { class: 'mono' }, p))]; });
@@ -1347,7 +1347,7 @@
         const r = await api('POST', '/tokens', { user_id: Number(userSel.value), name: name.value, scopes: checks.filter(c => c[0].checked).map(c => c[0].value), expires_at: exp.value ? new Date(exp.value).toISOString() : null });
         await viewTokens();
         const shown = h('input', { type: 'text', class: 'ltr', readonly: true, value: r.token });
-        dialog('انسخ المفتاح الآن', [h('p', null, 'لن يظهر المفتاح مرة أخرى. انسخ أحد الآتي:'), h('p', { class: 'small' }, h('b', null, 'رابط Claude.ai (جاهز بالمفتاح):')), copyRow(`${S.mcpUrl}/${r.token}`),
+        dialog('انسخ المفتاح الآن', [h('p', null, 'لن يظهر المفتاح مرة أخرى. انسخ أحد الآتي:'), h('p', { class: 'small' }, h('b', null, 'رابط الموصل الكامل (جاهز بالمفتاح):')), copyRow(`${S.mcpUrl}/${r.token}`),
           h('p', { class: 'small' }, h('b', null, 'المفتاح وحده:')), shown], async () => true, 'تم');
         shown.select();
         return r;
@@ -1652,7 +1652,7 @@
       h('div', { class: 'gd-status-top' }, h('div', null, h('div', { class: 'small muted' }, 'الأسعار والباقات'), h('div', { class: 'gd-ver' }, `${num(items.length)} خدمة مسعّرة`),
         h('div', { class: 'small muted' }, 'لكل خدمة باقاتها، وأي صفحة فيها قسم أسعار تعرض باقات خدمتها من هنا.'))),
       h('p', null, canP ? 'اكتب السعر واحفظ، ويتحدث في كل الصفحات اللي تعرض هذي الخدمة مباشرة. ' : 'تعديلاتك تُحفظ كمقترح بانتظار من يملك صلاحية النشر. ',
-        'Claude ما ينشر أسعار: يقترحها فقط، وتظهر هنا بانتظار نشرك أو رفضك. الأسعار غير شاملة ضريبة القيمة المضافة ما لم تذكر غير ذلك في الملاحظة.'),
+        'المساعد لا ينشر الأسعار: يقترحها فقط، وتظهر هنا بانتظار نشرك أو رفضك. الأسعار غير شاملة ضريبة القيمة المضافة ما لم تذكر غير ذلك في الملاحظة.'),
       canW ? h('div', { class: 'row end' }, h('button', { class: 'btn primary', type: 'button', onclick: () => prEdit(null) }, icon('plus'), 'خدمة جديدة')) : null));
     const call = async (fn, msg) => { if (await act(fn, msg, out)) route(); };
     for (const svc of items) {
@@ -1755,7 +1755,7 @@
       h('button', { class: 'btn primary', type: 'submit' }, 'حفظ')));
     main.appendChild(h('div', { class: 'card' }, h('h2', null, 'حمايات تعمل دائماً'),
       h('ul', { class: 'small mb-0' }, ['كلمات المرور مخزنة بخوارزمية bcrypt بكلفة 12، وتُرفض الكلمات الشائعة أو القصيرة.', 'الجلسة في كوكي محمي من السكربتات ومن الطلبات الخارجية، ويُخزَّن رمزها كبصمة SHA-256 فقط.',
-        'حد لمحاولات الدخول لكل عنوان IP، وقفل مؤقت لكل حساب، وكل محاولة دخول ناجحة أو فاشلة في سجل التدقيق.', 'مفاتيح الدفع والبريد والتخزين ومفتاح Claude مشفّرة بـ AES-256-GCM ولا تُعرض كاملة أبداً.',
+        'حد لمحاولات الدخول لكل عنوان IP، وقفل مؤقت لكل حساب، وكل محاولة دخول ناجحة أو فاشلة في سجل التدقيق.', 'مفاتيح الدفع والبريد والتخزين ومفتاح Claude API مشفّرة بـ AES-256-GCM ولا تُعرض كاملة أبداً.',
         'سياسة أمان محتوى صارمة، ومنع عرض اللوحة داخل إطارات، وعدم تخزين ردود الـ API في أي ذاكرة مؤقتة.', 'التحقق من مصدر كل طلب تعديل، وفحص ملفات SVG المرفوعة من أي سكربت.'].map(t => h('li', null, ...bidiText(t))))));
   }
   /** Wraps Latin runs in <bdi> so mixed Arabic/English sentences keep their order. */
@@ -2058,7 +2058,7 @@
   // The owner's binding rules for every landing page: plain-language rules grouped in sections, each a
   // line with a level (إلزامي / موصى به / ممنوع) and an on/off switch. Every save is a new version.
   const GLV = { must: 'إلزامي', should: 'موصى به', never: 'ممنوع' };
-  const GLV_HINT = { must: 'يجب تطبيقها في كل صفحة', should: 'تُطبَّق إلا لسبب يذكره Claude في ملخصه', never: 'لا تحدث أبداً' };
+  const GLV_HINT = { must: 'يجب تطبيقها في كل صفحة', should: 'تُطبَّق إلا لسبب يذكره المساعد في ملخصه', never: 'لا تحدث أبداً' };
   function guideChangeText(c) {
     if (!c || !Object.keys(c).length) return '—';
     const p = [];
@@ -2087,7 +2087,7 @@
       h('p', { class: 'small muted' }, v.version === 0 ? 'النسخة الأصلية المدمجة في المنصة.' : ['حُفظ بواسطة ', h('bdi', null, v.created_by), ' · ', h('bdi', null, fmtDate(v.created_at))], v.note ? h('span', null, ` · ${v.note}`) : null),
       v.version ? h('div', { class: 'gd-changes' }, list(c.added, 'قواعد أُضيفت'), list(c.edited, 'قواعد عُدّلت'), list(c.removed, 'قواعد حُذفت')) : null,
       guideReadOnly(x.content),
-      h('details', null, h('summary', { class: 'small' }, 'النص الكامل كما يقرؤه Claude'), h('pre', { class: 'gd-md', dir: 'auto' }, x.markdown)),
+      h('details', null, h('summary', { class: 'small' }, 'النص الكامل كما يقرؤه المساعد'), h('pre', { class: 'gd-md', dir: 'auto' }, x.markdown)),
     ];
     if (editable && v.version !== current) {
       dialog(`الإصدار ${num(v.version)}`, body, async () => {
@@ -2126,7 +2126,7 @@
     };
     const card = h('section', { class: 'card gd-idc', id: 'gd-identity' },
       h('div', { class: 'gd-sec-head' }, h('span', { class: 'gd-num' }, icon('adjustments')), h('h2', { class: 'gd-title' }, 'الهوية البصرية: القيم الدقيقة')),
-      h('p', { class: 'small muted' }, 'هذه القيم تبني تصميم كل صفحات الهبوط وصفحة /landing وصفحة المسوقين مباشرة، ويقرؤها Claude كما هي. أي تعديل يُحفظ مع الدليل كإصدار جديد ويظهر في الصفحات المنشورة خلال دقائق. اللون الأصفر وما يشبهه مرفوض تلقائياً.'),
+      h('p', { class: 'small muted' }, 'هذه القيم تبني تصميم كل صفحات الهبوط وصفحة /landing وصفحة المسوقين مباشرة، ويقرؤها المساعد كما هي. أي تعديل يُحفظ مع الدليل كإصدار جديد ويظهر في الصفحات المنشورة خلال دقائق. اللون الأصفر وما يشبهه مرفوض تلقائياً.'),
       h('div', { class: 'gd-idg' }, h('div', { class: 'gd-toks' }, GD_GROUPS.map(([label, keys]) => h('div', { class: 'gd-tgrp' }, h('h3', null, label), keys.map(k => input(T.get(k)))))), pv),
       ro ? null : h('button', { class: 'btn sm', type: 'button', onclick: () => { if (confirm('إرجاع كل القيم إلى قيم التصميم الأصلية؟ لن تُحفظ حتى تضغط «حفظ كإصدار جديد».')) { Object.assign(id, clone(g.defaults.identity)); const n = guideIdentityCard(g, st, ro); card.replaceWith(n); } } }, icon('refresh'), 'إرجاع القيم الأصلية'));
     paint();
@@ -2142,7 +2142,7 @@
     const emailTag = h('span', { class: 'gd-tag must' }, f.email_required ? 'إلزامي' : 'اختياري');
     return h('section', { class: 'card gd-idc', id: 'gd-form' },
       h('div', { class: 'gd-sec-head' }, h('span', { class: 'gd-num' }, icon('forms')), h('h2', { class: 'gd-title' }, 'معيار نموذج الطلب أو الحجز')),
-      h('p', { class: 'small muted' }, 'لكل صفحة هبوط نموذج خاص بها. المنصة تفحص كل نموذج بهذا المعيار: Claude لا يستطيع إنشاء أو ربط نموذج مخالف، ولا تُنشر صفحة نموذجها مخالف. التفاصيل المكتوبة في قسم «نموذج الطلب أو الحجز» أدناه.'),
+      h('p', { class: 'small muted' }, 'لكل صفحة هبوط نموذج خاص بها. المنصة تفحص كل نموذج بهذا المعيار: لا يستطيع المساعد إنشاء أو ربط نموذج مخالف، ولا تُنشر صفحة نموذجها مخالف. التفاصيل المكتوبة في قسم «نموذج الطلب أو الحجز» أدناه.'),
       h('h3', { class: 'gd-sub' }, 'الحقول الأساسية (أول النموذج وبهذا الترتيب)'),
       h('ol', { class: 'gd-base' }, g.base_fields.map(b => h('li', null, h('b', null, b.ar), h('small', { class: 'muted mono' }, b.key), b.key === 'email' ? emailTag : h('span', { class: 'gd-tag must' }, 'إلزامي')))),
       h('p', { class: 'small muted' }, 'ثم حقول مخصصة تناسب الخدمة، مثل نوع النشاط أو النظام الحالي أو عدد الفروع، وحقل «التفاصيل» الاختياري في الآخر.'),
@@ -2180,7 +2180,7 @@
           s.rules > s.active ? h('div', { class: 'gd-count off' }, h('b', null, num(s.rules - s.active)), h('span', null, 'معطّلة')) : null)),
       h('p', null, 'هذا الدليل هو المرجع الوحيد لتصميم وكتابة صفحات الهبوط. أي مساعد متصل بالمنصة يقرؤه إلزامياً قبل إنشاء صفحة، وزر «إنشاء بمساعدة مساعد» داخل اللوحة يوجّه الطلب إلى المنفّذ المثبّت أو من تختاره. أي تعديل تحفظه يصل إلى المساعدين فوراً.'),
       h('ul', { class: 'gd-legend small' }, ['must', 'should', 'never'].map(k => h('li', null, h('span', { class: 'gd-tag ' + k }, GLV[k]), ' ', GLV_HINT[k]))),
-      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: async () => { const x = await act(() => api('GET', `/landing-guide/versions/${g.version}`)); if (x) dialog('ما يقرؤه Claude الآن', [h('p', { class: 'small muted' }, 'القواعد المعطّلة لا تظهر لـ Claude.'), h('pre', { class: 'gd-md', dir: 'auto' }, x.markdown)], async () => true, 'إغلاق'); } }, icon('eye'), 'معاينة ما يقرؤه Claude'),
+      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: async () => { const x = await act(() => api('GET', `/landing-guide/versions/${g.version}`)); if (x) dialog('ما يقرؤه المساعد الآن', [h('p', { class: 'small muted' }, 'القواعد المعطّلة لا تظهر للمساعد.'), h('pre', { class: 'gd-md', dir: 'auto' }, x.markdown)], async () => true, 'إغلاق'); } }, icon('eye'), 'معاينة ما يقرؤه المساعد'),
         h('a', { class: 'btn', href: '#gd-history', onclick: (e) => { e.preventDefault(); document.getElementById('gd-history').scrollIntoView({ behavior: 'smooth' }); } }, icon('history'), 'سجل الإصدارات'))));
 
     if (!ed) {
@@ -2192,7 +2192,7 @@
       // grow each rule box to its text (CSSOM style, allowed by the panel CSP)
       const fit = (ta) => { if (!ta.isConnected) return; ta.style.height = 'auto'; ta.style.height = `${ta.scrollHeight + 2}px`; };
       const intro = h('textarea', { rows: 3, class: 'gd-intro-ta', maxlength: L.intro, value: st.intro, oninput: (e) => { st.intro = e.target.value; fit(e.target); } });
-      main.appendChild(h('div', { class: 'card' }, h('h2', null, 'المقدمة'), fld('ماذا يجب أن يعرف Claude قبل أي شيء؟', intro, 'تظهر في أعلى الدليل.')));
+      main.appendChild(h('div', { class: 'card' }, h('h2', null, 'المقدمة'), fld('ماذا يجب أن يعرف المساعد قبل أي شيء؟', intro, 'تظهر في أعلى الدليل.')));
       requestAnimationFrame(() => fit(intro));
       // 2b. the structured blocks (owner 6.61): exact identity values that build every page, and the request form standard
       main.appendChild(guideIdentityCard(g, st));
@@ -2243,7 +2243,7 @@
         h('button', { class: 'btn', type: 'button', onclick: () => { if (!dirtyCheck() || confirm('تجاهل كل التعديلات غير المحفوظة؟')) { dirtyCheck = null; route(); } } }, 'تراجع'),
         h('button', { class: 'btn primary', type: 'button', onclick: async () => {
           const r = await act(() => api('PUT', '/landing-guide', { content: st, note: note.value, expected_version: g.version }), null, out);
-          if (r) { toast(`حُفظ الدليل: الإصدار ${r.version}، ويقرؤه Claude من الآن`); dirtyCheck = null; route(); } } }, icon('check'), 'حفظ كإصدار جديد'))]));
+          if (r) { toast(`حُفظ الدليل: الإصدار ${r.version}، ويقرؤه المساعد من الآن`); dirtyCheck = null; route(); } } }, icon('check'), 'حفظ كإصدار جديد'))]));
       // 4. enforcement
       const enf = h('input', { type: 'checkbox', checked: g.settings.enforce });
       const hrs = h('input', { type: 'number', class: 'ltr', min: g.hours[0], max: g.hours[1], value: g.settings.read_valid_hours });
@@ -2251,8 +2251,8 @@
       main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault(); await act(() => api('PUT', '/landing-guide/settings', { enforce: enf.checked, read_valid_hours: Number(hrs.value) }), 'حُفظ', out2); } },
         h('h2', null, 'الإلزام'), out2,
         h('label', { class: 'check' }, enf, h('span', null, h('b', null, 'منع إنشاء أي صفحة هبوط عبر MCP قبل قراءة الإصدار الحالي من الدليل'),
-          h('div', { class: 'small text-secondary' }, 'إذا حاول Claude الإنشاء دون قراءة الدليل يُرفض الطلب برسالة تطلب منه قراءته أولاً. يُنصح بإبقائه مفعّلاً.'))),
-        h('div', { class: 'nx-grid2' }, fld('صلاحية القراءة (بالساعات)', hrs, `بعدها يجب على Claude قراءة الدليل من جديد. الافتراضي 24، من ${g.hours[0]} إلى ${g.hours[1]}.`), h('div')),
+          h('div', { class: 'small text-secondary' }, 'إذا حاول المساعد الإنشاء دون قراءة الدليل يُرفض الطلب برسالة تطلب منه قراءته أولاً. يُنصح بإبقائه مفعّلاً.'))),
+        h('div', { class: 'nx-grid2' }, fld('صلاحية القراءة (بالساعات)', hrs, `بعدها يجب على المساعد قراءة الدليل من جديد. الافتراضي 24، من ${g.hours[0]} إلى ${g.hours[1]}.`), h('div')),
         h('button', { class: 'btn primary', type: 'submit' }, 'حفظ')));
     }
     // 5. history
@@ -2493,7 +2493,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       h('label', { class: 'f' }, h('span', null, 'سياسة الموافقة على الطلبات'), mode),
       h('label', { class: 'f' }, h('span', null, 'أقصى عدد للروابط المختصرة النشطة لكل مسوّق'), maxLinks),
       h('div', { class: 'row' }, h('span', null, 'أنواع الحسابات المسموحة:'), types.map(x => h('label', { class: 'check' }, x.el, h('span', null, x.l)))),
-      h('h2', null, 'نصوص صفحة /affiliate'), h('p', { class: 'small muted' }, 'قواعد الإسناد (مدة الأيام، متى تنجح الإحالة، منع الاحتيال) تأتي من إعدادات النظام الفعلية تلقائيا. التحكم الكامل بالصفحة (نصوص كل قسم، الترتيب، الإخفاء، أقسام إضافية، SEO) متاح عبر Claude من خلال MCP، والحفظ هنا يطبَّق على الصفحة المنشورة مباشرة.'),
+      h('h2', null, 'نصوص صفحة /affiliate'), h('p', { class: 'small muted' }, 'قواعد الإسناد (مدة الأيام، متى تنجح الإحالة، منع الاحتيال) تأتي من إعدادات النظام الفعلية تلقائيا. التحكم الكامل بالصفحة (نصوص كل قسم، الترتيب، الإخفاء، أقسام إضافية، SEO) متاح عبر المساعد من خلال MCP، والحفظ هنا يطبَّق على الصفحة المنشورة مباشرة.'),
       field({ type: 'object', properties: { ar: LANGS, en: LANGS } }, 'page', () => page, (v) => { Object.keys(page).forEach(k => delete page[k]); Object.assign(page, v || {}); }),
       can('settings.manage') ? h('button', { class: 'btn primary', type: 'button', onclick: () => act(() => api('PUT', '/affiliate-program', { approval_mode: mode.value, max_links_per_affiliate: Number(maxLinks.value), allow_account_types: types.filter(x => x.el.checked).map(x => x.k), page }), 'حُفظت الإعدادات', out) }, 'حفظ') : null));
     const cur = pr.terms.find(x => x.is_current);
@@ -3164,7 +3164,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     main.appendChild(headCard);
     // blocks
     const blocksCard = h('div', { class: 'card' }, h('h2', null, `أقسام الصفحة (${doc.blocks.length})`),
-      h('p', { class: 'small muted' }, 'كل قسم مكتوب بتصميم الموقع نفسه (nx.css). التعديل هنا للفريق التقني، والأسهل أن تطلب التعديل من Claude عبر MCP. لا تُقبل السكربتات ولا الأحداث المضمّنة (onclick) ولا الإطارات.'),
+      h('p', { class: 'small muted' }, 'كل قسم مكتوب بتصميم الموقع نفسه (nx.css). التعديل هنا للفريق التقني، والأسهل أن تطلب التعديل من المساعد عبر MCP. لا تُقبل السكربتات ولا الأحداث المضمّنة (onclick) ولا الإطارات.'),
       doc.blocks.map((b, i) => {
         const ta = h('textarea', { class: 'ltr mono', rows: 14, oninput: () => { state.blocks[b.id] = ta.value; } }); ta.value = b.html;
         const body = h('div', { class: 'd-none' }, ta, can('site.write') ? h('div', { class: 'row' },
@@ -4252,7 +4252,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const useCopy = (l, x) => { mark(); lang = l; const keepF = W[l].f; const s = W[l].saved; load(l, { fields: { ...keepF, ...x.fields }, body: x.body }); W[l].saved = s; draw(); changed(); };
     const versions = async () => { const r = await act(() => api('GET', `/content/articles/${slug}/${lang}/versions`)); if (!r) return; const l = lang; const when = (v) => { const m = /^(\d{4})-?(\d\d)-?(\d\d)T(\d\d)-?(\d\d)/.exec(v.version); return m ? RY(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00Z`, { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : v.version; };
       const d = dialog('النسخ السابقة', r.items.length ? h('div', { class: 'ct-list' }, r.items.map(v => { const box = h('div', { class: 'ct-run-b' }); return h('details', { class: 'ct-run', ontoggle: async (e) => { if (!e.target.open || box.firstChild) return; box.append('جارٍ التحميل…'); const x = await act(() => api('GET', `/content/articles/${slug}/${l}/versions/${v.version}`)); if (!x) return; box.replaceChildren(h('p', { class: 'small muted' }, 'الأخضر موجود في تلك النسخة، والأحمر موجود الآن.'), ctDiff(body(W[l]), x.body), ctBtn('repeat', 'استخدم هذه النسخة', () => { d.close(); useCopy(l, x); toast('صارت في المحرر. راجعها ثم احفظ'); }, 'primary')); } }, h('summary', null, h('b', null, h('bdi', null, when(v)))), box); })) : h('p', { class: 'muted' }, 'تظهر هنا نسخة من المقال قبل كل حفظ.'), async () => true, 'إغلاق'); };
-    const ask = () => { const missing = !cur(); const t = h('textarea', { rows: 4, dir: 'rtl', value: missing ? `اكتب النسخة ${lang === 'en' ? 'الإنجليزية' : 'العربية'} من المقال بأسلوب أصلي، وليس ترجمة حرفية.` : '', placeholder: 'مثال: قصّر المقدمة، وأضف مثالاً لمتجر صغير.' }); if (dirty(lang)) { toast('احفظ تعديلاتك أولاً حتى يعمل Claude عليها', true); return; }
+    const ask = () => { const missing = !cur(); const t = h('textarea', { rows: 4, dir: 'rtl', value: missing ? `اكتب النسخة ${lang === 'en' ? 'الإنجليزية' : 'العربية'} من المقال بأسلوب أصلي، وليس ترجمة حرفية.` : '', placeholder: 'مثال: قصّر المقدمة، وأضف مثالاً لمتجر صغير.' }); if (dirty(lang)) { toast('احفظ تعديلاتك أولاً حتى يعمل المساعد المنفّذ عليها', true); return; }
       dialog('اطلب من المساعد المنفّذ تعديلاً', [h('p', { class: 'small muted' }, 'يرجع لك كاقتراح تقارنه بالحالي، ولا يتغير المقال إلا إذا قبلته وحفظته.'), fld('وش تبغى يتعدل؟', t, null, true)], async () => { await api('POST', '/commands', { kind: 'edit', slug, text: t.value, langs: [lang] }); toast('وصل طلبك'); await reload(await api('GET', `/content/articles/${slug}`)); return true; }, 'إرسال'); };
     const proposal = () => { const p = st.proposal; const d = dialog('اقتراح المساعد المنفّذ', [h('p', { class: 'small muted' }, `طلبك: ${p.asked}`), p.edits.map(e => h('section', { class: 'ae-prop' }, h('h3', null, e.lang === 'ar' ? 'النسخة العربية' : 'النسخة الإنجليزية'), e.summary ? h('p', null, e.summary) : null, st.langs[e.lang] && e.base !== st.langs[e.lang].base ? h('div', { class: 'notice' }, 'المقال تغيّر بعد هذا الاقتراح. قارن جيداً قبل القبول.') : null, Object.entries(e.fields).map(([k, v]) => h('p', { class: 'small' }, h('b', null, `${({ title: 'العنوان', description: 'وصف قوقل', summary: 'الملخص', takeaways: 'النقاط الرئيسية', faq: 'الأسئلة الشائعة', tags: 'الوسوم', category: 'التصنيف', coverAlt: 'وصف الغلاف', cta: 'الدعوة للتواصل' })[k] || k}: `), h('span', { dir: 'auto' }, typeof v === 'string' ? v : JSON.stringify(v)))), ctDiff(st.langs[e.lang] ? st.langs[e.lang].body : '', e.body))),
       h('div', { class: 'row' }, ctBtn('check', 'قبول في المحرر', async () => { if (p.edits.some(e => dirty(e.lang)) && !confirm('عندك تعديلات غير محفوظة ستُستبدل. متابعة؟')) return; if (!await act(() => api('POST', `/content/articles/${slug}/proposals/${p.run_id}/decide`, { accept: true }))) return; d.close(); st.proposal = null; p.edits.forEach(e => useCopy(e.lang, e)); toast('صار في المحرر. راجعه ثم احفظ'); }, 'primary'), ctBtn('x', 'رفض', async () => { if (await act(() => api('POST', `/content/articles/${slug}/proposals/${p.run_id}/decide`, { accept: false }), 'رُفض الاقتراح')) { d.close(); st.proposal = null; draw(); } }))], async () => true, 'إغلاق'); };
@@ -4374,7 +4374,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
 
     function addOn(d) {
       const go = (fn) => () => { const dl = document.querySelector('dialog'); if (dl) dl.close(); fn(); }; const at = d ? `&at=${encodeURIComponent(`${d}T17:00:00+03:00`)}` : '';
-      dialog(d ? `إضافة في ${ctDayName(d)}` : 'إضافة محتوى', h('div', { class: 'cal-menu' }, [['book', 'موضوع مقال', 'يُضاف للخطة ويكتبه المساعد المنفّذ في يومه', () => ctTopic(null, d)], ['pencil', 'مقال أكتبه بنفسي', 'يفتح المحرر مباشرة', ctNewArticle], ['device-mobile', 'منشور أو فيديو', 'تصف الفكرة ويجهزها Claude', () => { location.hash = `#/commands?kind=social${at}`; }]].map(([ic, t, s, fn]) => h('button', { type: 'button', class: 'cmd-kind', onclick: go(fn) }, icon(ic), h('b', null, t), h('small', null, s)))), async () => true, 'إغلاق');
+      dialog(d ? `إضافة في ${ctDayName(d)}` : 'إضافة محتوى', h('div', { class: 'cal-menu' }, [['book', 'موضوع مقال', 'يُضاف للخطة ويكتبه المساعد المنفّذ في يومه', () => ctTopic(null, d)], ['pencil', 'مقال أكتبه بنفسي', 'يفتح المحرر مباشرة', ctNewArticle], ['device-mobile', 'منشور أو فيديو', 'تصف الفكرة ويجهزها المساعد المنفّذ', () => { location.hash = `#/commands?kind=social${at}`; }]].map(([ic, t, s, fn]) => h('button', { type: 'button', class: 'cmd-kind', onclick: go(fn) }, icon(ic), h('b', null, t), h('small', null, s)))), async () => true, 'إغلاق');
     }
     return null;
   }
@@ -4535,7 +4535,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const c = s.settings; const name = { blog: 'كتابة المقالات', blog_social: 'نشر المقالات في السوشال', social: 'محتوى السوشال ميديا' }[s.key]; const put = (b, m) => ctAct(() => api('PUT', `/content/streams/${s.key}`, b), m); const manage = can('content.manage');
     main.appendChild(h('section', { class: 'card ct-switch' + (s.enabled ? ' on' : '') }, h('div', { class: 'nx-row' }, h('div', null, h('h2', null, `${name}: ${s.enabled ? 'يعمل تلقائياً' : 'متوقف'}`), h('p', { class: 'small muted' }, s.enabled ? ['التشغيل القادم: ', ctWhen(s.next_run_at)] : 'لن يبدأ شيء تلقائياً، ولن تُرسل المنشورات الجاهزة لهذا القسم.')), h('span', { class: 'spacer' }),
       h('button', { class: 'btn ' + (s.enabled ? 'danger' : 'primary'), type: 'button', disabled: !s.enabled && s.setup.length > 0, onclick: () => { if (confirm(s.enabled ? 'إيقاف التشغيل الآلي؟' : 'تشغيل القسم آلياً؟ إذا كانت مهمة قديمة عند أي مساعد تنشر نفس المحتوى فأوقفها أولاً حتى لا يتكرر.')) put({ enabled: !s.enabled }, s.enabled ? 'أُوقف' : 'يعمل الآن'); } }, s.enabled ? 'إيقاف' : 'تشغيل')),
-      s.setup.length ? h('div', { class: 'ct-setup' }, h('b', null, 'أكمل هذي الخطوات أولاً:'), h('ul', null, s.setup.map(x => h('li', null, x.text)))) : null));
+      s.setup.length ? h('div', { class: 'ct-setup' }, h('b', null, 'أكمل هذه الخطوات أولاً:'), h('ul', null, s.setup.map(x => h('li', null, x.text)))) : null));
     main.appendChild(ctTimesNote(s, o));
     const days = CT_DAYS.map((d, i) => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: i, checked: c.days.includes(i) }), h('span', null, d))); const runs = ctTimes(c.run_times, s.key === 'blog' ? 'متى يبدأ المساعد المنفّذ الكتابة؟' : 'متى يبدأ المساعد المنفّذ التجهيز؟', o.claude.linked ? 'توقيت الرياض. يبدأ في الوقت المحدد بفارق دقيقة تقريباً.' : 'توقيت الرياض. ينفّذه المساعد المنفّذ في أول مرور بعد هذا الوقت. وقت النشر نفسه دقيق ولا يتأثر.');
     const n = (k, min, max) => h('input', { type: 'number', min, max, value: c[k], required: true }); const alert = n('alert_after_minutes', 15, 720); const pub = s.key === 'blog' ? h('input', { type: 'time', value: c.publish_time, required: true }) : null; const gap = s.key !== 'blog' ? n('min_gap_minutes', 0, 240) : null; const hor = s.key === 'social' ? n('horizon_days', 1, 14) : null;
@@ -4653,16 +4653,17 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
 
   // ==================== Commands and connections (owner 6.75) ====================
   const AI_TASK = 'You are the content worker of NX Solutions. Call claim_content_run on the NX Admin Hub connector. If this session started with a routine-fire-payload block holding "NX content run <id>", pass that number as run_id.\nIf claimed is false, stop. Otherwise follow the returned steps exactly, using the instructions the Hub gives you.\nAfter complete_content_run, call claim_content_run again, and stop when claimed is false.\nThe Hub checks, schedules and publishes; never publish through another connector. Write to the owner in Arabic.';
-  const CMD_KIND = { article: ['مقال للمدونة', 'book', 'يكتبه بالعربي والإنجليزي ثم ينشره'], social: ['منشور أو فيديو', 'device-mobile', 'لقناة واحدة أو أكثر'], share: ['مشاركة مقال', 'repeat', 'يحوّل مقالاً منشوراً إلى منشورات'], edit: ['تعديل مقال', 'pencil', ''], free: ['طلب حر', 'messages', 'أي شيء من صلاحيات Claude في اللوحة'] };
+  const CMD_KIND = { article: ['مقال للمدونة', 'book', 'يكتبه بالعربي والإنجليزي ثم ينشره'], social: ['منشور أو فيديو', 'device-mobile', 'لقناة واحدة أو أكثر'], share: ['مشاركة مقال', 'repeat', 'يحوّل مقالاً منشوراً إلى منشورات'], edit: ['تعديل مقال', 'pencil', ''], free: ['طلب حر', 'messages', 'أي شيء من صلاحيات المساعد المنفّذ في اللوحة'] };
   const CMD_IDEAS = [['مواضيع مقالات جديدة', 'اقترح 10 مواضيع مقالات يبحث عنها أصحاب الأعمال في السعودية، غير المكتوب والمخطط له، مع الكلمة المفتاحية لكل موضوع.'], ['ملخص أداء الموقع', 'لخّص أداء الموقع آخر 7 أيام مقارنة بما قبلها، وأعطني أهم ثلاث ملاحظات.'], ['مقالات تحتاج تحديثاً', 'راجع مقالات المدونة المنشورة واقترح المقالات التي تحتاج تحديثاً ولماذا.'], ['مسودة صفحة هبوط', 'اكتب مسودة صفحة هبوط لخدمة أحددها هنا: ']];
   let cmdPoll = null;
   async function viewCommands() {
     clearInterval(cmdPoll); let d = await api('GET', '/commands'); const main = shell('الأوامر'); main.classList.add('ct-page');
     const kinds = Object.keys(CMD_KIND).filter(k => k !== 'edit' && (k !== 'free' || d.can_free)); const pre = new URLSearchParams(location.hash.split('?')[1] || ''); let kind = kinds.includes(pre.get('kind')) ? pre.get('kind') : kinds[0]; const box = h('div'); const pick = h('div', { class: 'cmd-kinds', role: 'radiogroup', 'aria-label': 'نوع الطلب' }); const list = h('section', { class: 'card' });
-    const start = () => (d.starts_now ? 'يبدأ Claude مباشرة بعد الإرسال.' : `يبدأ عند مرور Claude القادم: ${RY(d.next_pass, { weekday: 'long', hour: 'numeric', minute: '2-digit' })}. وتقدر تبدأه فوراً من زر «ابدأه الآن» بعد الإرسال.`);
+    const exName = (d.executor && d.executor.name) || 'المساعد المنفّذ';
+    const start = () => (d.starts_now ? `يبدأ «${exName}» مباشرة بعد الإرسال.` : `يبدأ عند مرور «${exName}» القادم: ${RY(d.next_pass, { weekday: 'long', hour: 'numeric', minute: '2-digit' })}. ويمكنك بدءه فوراً من زر «ابدأه الآن» بعد الإرسال.`);
     const draw = () => {
       pick.replaceChildren(...kinds.map(k => h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === kind), class: 'cmd-kind' + (k === kind ? ' on' : ''), onclick: () => { kind = k; draw(); } }, icon(CMD_KIND[k][1]), h('b', null, CMD_KIND[k][0]), h('small', null, CMD_KIND[k][2]))));
-      const gaps = d.setup[kind] || []; if (gaps.length) { box.replaceChildren(h('div', { class: 'ct-setup' }, h('b', null, 'أكمل هذي الخطوات أولاً:'), h('ul', null, gaps.map(g => h('li', null, g.text))), h('a', { class: 'btn sm', href: '#/ai' }, icon('plug'), 'فتح صفحة الربط'))); return; }
+      const gaps = d.setup[kind] || []; if (gaps.length) { box.replaceChildren(h('div', { class: 'ct-setup' }, h('b', null, 'أكمل هذه الخطوات أولاً:'), h('ul', null, gaps.map(g => h('li', null, g.text))), h('a', { class: 'btn sm', href: '#/ai' }, icon('plug'), 'فتح صفحة الربط'))); return; }
       const out = h('div'); const hint = { article: 'مثال: كيف تختار بوابة دفع لمتجرك؟ ركّز على الرسوم ووقت التسوية.', social: 'مثال: فيديو قصير عن أهمية تجديد السجل التجاري قبل انتهائه.', share: 'اختياري. مثال: ركّز على قسم الأسئلة الشائعة.', free: 'اكتب المطلوب بوضوح، وسيصلك الرد هنا.' }[kind];
       const text = h('textarea', { rows: kind === 'free' ? 5 : 4, dir: 'rtl', maxlength: 4000, required: kind !== 'share', placeholder: hint }); const when = h('input', { type: 'datetime-local', value: ctLocal(pre.get('at')) });
       const chs = d.channels.map(c => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: c.service, checked: !pre.get('ch') || pre.get('ch') === c.service }), h('span', null, ctChan(c.service)))); const media = h('select', null, h('option', { value: 'auto' }, 'يختار الأنسب للفكرة'), h('option', { value: 'image' }, 'صورة'), h('option', { value: 'video' }, 'فيديو'));
@@ -4672,11 +4673,11 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         if (kind === 'social') { b.channels = chs.map(l => l.querySelector('input')).filter(i => i.checked).map(i => i.value); b.media = media.value; if (!b.channels.length) { toast('اختر قناة واحدة على الأقل', true); return; } }
         if (await act(() => api('POST', '/commands', b), 'وصل طلبك', out)) { text.value = ''; when.value = ''; await load(); list.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } },
         out, kind === 'share' ? fld('المقال', art) : null, kind === 'free' ? h('div', { class: 'cmd-ideas' }, CMD_IDEAS.map(([l, i]) => h('button', { type: 'button', class: 'btn sm', onclick: () => { text.value = i; text.focus(); } }, l))) : null,
-        fld({ article: 'موضوع المقال وما تريد التركيز عليه', social: 'فكرة المنشور', share: 'ملاحظة على المشاركة', free: 'وش تبغى من Claude؟' }[kind], text), kind === 'social' ? h('div', { class: 'f' }, h('span', null, 'القنوات'), h('div', { class: 'row ct-days' }, chs)) : null,
-        ['article', 'social'].includes(kind) ? h('div', { class: 'grid2' }, kind === 'social' ? fld('نوع المحتوى', media) : null, fld('وقت النشر (توقيت الرياض)', when, 'اتركه فارغاً لينشر فور ما يجهز.')) : null,
+        fld({ article: 'موضوع المقال وما تريد التركيز عليه', social: 'فكرة المنشور', share: 'ملاحظة على المشاركة', free: 'ما الذي تريده من المساعد المنفّذ؟' }[kind], text), kind === 'social' ? h('div', { class: 'f' }, h('span', null, 'القنوات'), h('div', { class: 'row ct-days' }, chs)) : null,
+        ['article', 'social'].includes(kind) ? h('div', { class: 'grid2' }, kind === 'social' ? fld('نوع المحتوى', media) : null, fld('وقت النشر (توقيت الرياض)', when, 'اتركه فارغاً لينشر فور جهوزه.')) : null,
         h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, icon('send'), 'إرسال الطلب'), h('span', { class: 'small muted' }, start()))));
     };
-    if (d.can_send) { main.appendChild(h('section', { class: 'card' }, h('h2', null, 'طلب جديد'), h('p', { class: 'small muted' }, 'ينفّذه Claude بنفس التعليمات المعتمدة وفحص اللوحة، وتصلك النتيجة في هذي الصفحة.'), pick, box)); draw(); }
+    if (d.can_send) { main.appendChild(h('section', { class: 'card' }, h('h2', null, 'طلب جديد'), h('p', { class: 'small muted' }, 'ينفّذه المساعد المنفّذ بالتعليمات المعتمدة نفسها وفحص اللوحة، وتصلك النتيجة في هذه الصفحة.'), pick, box)); draw(); }
     const open = ['queued', 'fired', 'claimed'];
     const item = (x) => { const q = x.request; const live = open.includes(x.status); const go = `نفّذ الآن الطلب رقم ${x.id} من NX Admin Hub (claim_content_run) واتبع خطواته.`;
       return h('details', { class: 'ct-run', open: live || x === d.items[0], 'data-id': x.id }, h('summary', null, h('span', { class: 'ct-row-d' }, h('bdi', null, RY(x.created_at, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }))), h('b', { class: 'cmd-t', dir: 'auto' }, (q.title || q.text).split('\n')[0].slice(0, 110)), h('span', { class: 'small muted' }, CMD_KIND[q.kind][0]), h('span', { class: 'spacer' }), ctTag(x.status === 'cancelled' ? { cancelled: ['ملغى', ''] } : CT_RUN, x.status)),
@@ -4684,10 +4685,10 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
           x.status === 'missed' ? h('div', { class: 'msg err small' }, 'لم تصل نتيجة قبل وقت التنبيه. تأكد من حالة الربط ثم أعد الطلب.') : x.status === 'failed' && x.error && x.error !== x.report ? h('div', { class: 'msg err small', dir: 'auto' }, x.error) : null,
           x.results.length ? h('div', { class: 'ct-list' }, x.results.map(m => h('div', { class: 'ct-row' }, h('div', { class: 'ct-row-m' }, h('b', { dir: 'auto' }, m.title), h('span', { class: 'row' }, m.channel ? ctChan(m.channel) : null, ctTag(CT_ST, m.status), m.publish_at && ['approved', 'scheduled', 'published'].includes(m.status) ? h('span', { class: 'small muted' }, ctWhen(m.publish_at)) : null)), h('div', { class: 'row ct-row-a' }, m.status === 'review' ? h('a', { class: 'btn sm primary', href: m.kind === 'article' ? '#/content/blog' : '#/content/social' }, 'راجعه') : null, m.url && ['published'].includes(m.status) ? h('a', { class: 'btn sm', href: m.url, target: '_blank', rel: 'noopener' }, icon('external-link'), 'فتح') : null)))) : null,
           x.report ? h('p', { class: 'ct-report', dir: 'auto' }, x.report) : null,
-          h('div', { class: 'row' }, q.kind === 'edit' ? h('a', { class: 'btn sm' + (x.status === 'done' ? ' primary' : ''), href: `#/content/article/${q.slug}` }, icon('pencil'), x.status === 'done' ? 'راجع الاقتراح' : 'فتح المقال') : null, x.session_url ? h('a', { class: 'btn sm', href: x.session_url, target: '_blank', rel: 'noopener' }, icon('external-link'), 'جلسة التنفيذ') : null, x.status === 'queued' && d.can_send ? ctBtn('player-play', 'ابدأه الآن', () => dialog('ابدأ الطلب الآن', [h('p', null, 'انسخ هذا السطر والصقه في أي محادثة Claude مربوطة باللوحة، ويبدأ فوراً. ولن يتكرر عند المرور القادم.'), h('div', { class: 'cmd-go' }, copyRow(go))], async () => true, 'تم')) : null,
+          h('div', { class: 'row' }, q.kind === 'edit' ? h('a', { class: 'btn sm' + (x.status === 'done' ? ' primary' : ''), href: `#/content/article/${q.slug}` }, icon('pencil'), x.status === 'done' ? 'راجع الاقتراح' : 'فتح المقال') : null, x.session_url ? h('a', { class: 'btn sm', href: x.session_url, target: '_blank', rel: 'noopener' }, icon('external-link'), 'جلسة التنفيذ') : null, x.status === 'queued' && d.can_send ? ctBtn('player-play', 'ابدأه الآن', () => dialog('ابدأ الطلب الآن', [h('p', null, 'انسخ هذا السطر والصقه في أي محادثة مساعد مربوطة باللوحة، ويبدأ فوراً. ولن يتكرر عند المرور القادم.'), h('div', { class: 'cmd-go' }, copyRow(go))], async () => true, 'تم')) : null,
             live && d.can_send ? ctBtn('x', 'إلغاء', async () => { if (confirm('إلغاء هذا الطلب؟') && await act(() => api('POST', `/commands/${x.id}/cancel`), 'أُلغي الطلب')) load(); }, 'danger') : null,
             !live && d.can_send && (q.kind !== 'free' || d.can_free) ? ctBtn('repeat', 'أعد الطلب', async () => { if (!confirm('إرسال الطلب نفسه مرة أخرى؟')) return; const { by, publish_at, ...b } = q; if (await act(() => api('POST', '/commands', b), 'وصل طلبك')) load(); }) : null))); };
-    const paint = () => { const was = new Set([...list.querySelectorAll('details[open]')].map(x => x.dataset.id)); const first = !list.firstChild; list.replaceChildren(h('div', { class: 'nx-row' }, h('h2', null, 'طلباتك من Claude'), h('span', { class: 'spacer' }), ctBtn('refresh', 'تحديث', () => load())), d.items.length ? h('div', { class: 'ct-list' }, d.items.map(item)) : h('p', { class: 'muted' }, 'لا توجد طلبات بعد. أرسل أول طلب من الأعلى.'));
+    const paint = () => { const was = new Set([...list.querySelectorAll('details[open]')].map(x => x.dataset.id)); const first = !list.firstChild; list.replaceChildren(h('div', { class: 'nx-row' }, h('h2', null, 'طلباتك من المساعد المنفّذ'), h('span', { class: 'spacer' }), ctBtn('refresh', 'تحديث', () => load())), d.items.length ? h('div', { class: 'ct-list' }, d.items.map(item)) : h('p', { class: 'muted' }, 'لا توجد طلبات بعد. أرسل أول طلب من الأعلى.'));
       if (!first) list.querySelectorAll('details').forEach(x => { if (was.has(x.dataset.id)) x.open = true; }); };
     const load = async () => { d = await api('GET', '/commands'); paint(); }; main.appendChild(list); paint();
     cmdPoll = setInterval(() => { if (!list.isConnected) { clearInterval(cmdPoll); return; } if (!document.hidden && d.items.some(x => open.includes(x.status))) load().catch(() => {}); }, 20000);
@@ -4714,7 +4715,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     main.appendChild(h('section', { class: 'card ct-switch' + (bad ? '' : ' on') }, h('div', { class: 'ai-sum' }, h('span', { class: 'ai-sum-i ' + (bad ? 'warn' : 'ok') }, icon(bad ? 'alert-triangle' : 'circle-check')), h('div', null, h('h2', null, need ? `عناصر تحتاج انتباهك: ${num(need)}` : st.sync.error ? 'تعذر التحديث من إحدى المنصات' : 'كل شيء مربوط'), h('p', { class: 'small muted' }, st.sync.error || (bad ? 'ابدأ من أول عنصر عليه تنبيه، وبجانبه زر الحل.' : wait ? 'بقي أن يُسجَّل أول مرور لمنفّذ العمل المجدول، ويظهر تلقائياً.' : 'لا يوجد شيء مطلوب منك الآن.'))))));
     main.appendChild(h('section', { class: 'card' }, h('div', { class: 'ct-list' }, rows.map(([k, ic, t, d, to, label, tst]) => h('div', { class: 'ct-row ai-row' }, h('span', { class: 'ai-ic' }, icon(ic)), h('div', { class: 'ct-row-m' }, h('b', null, t), h('span', { class: 'small muted' }, d)), ctTag(tag, st[k].state), h('div', { class: 'row ct-row-a' }, tst && st[k].state !== 'todo' ? test(tst) : null, to ? h('a', { class: 'btn sm' + (st[k].state === 'todo' ? ' primary' : ''), href: to.startsWith('#') ? to : `#/ai?tab=${to}` }, label) : null))))));
     const name = { blog: ['كتابة المقالات', '#/content/blog?tab=settings'], blog_social: ['نشر المقالات في السوشال', '#/content/blog?tab=settings'], social: ['محتوى السوشال ميديا', '#/content/social?tab=settings'] };
-    main.appendChild(h('section', { class: 'card' }, h('h2', null, 'الأقسام الآلية'), h('p', { class: 'small muted' }, 'تشغيلها ومواعيدها من إعدادات كل قسم. أي تعديل يُطبق من التشغيل القادم، ولا تحتاج تغيير شيء في Claude.'), h('div', { class: 'ct-list' }, st.streams.map(x => h('div', { class: 'ct-row' }, h('div', { class: 'ct-row-m' }, h('b', null, name[x.key][0])), h('span', { class: 'ct-tag ' + (x.enabled ? 'ok' : '') }, x.enabled ? 'يعمل' : 'متوقف'), h('div', { class: 'row ct-row-a' }, h('a', { class: 'btn sm', href: x.key === 'blog_social' ? '#/content/blog?tab=social' : name[x.key][1] }, 'فتح')))))));
+    main.appendChild(h('section', { class: 'card' }, h('h2', null, 'الأقسام الآلية'), h('p', { class: 'small muted' }, 'تشغيلها ومواعيدها من إعدادات كل قسم. أي تعديل يُطبق من التشغيل القادم، ولا تحتاج تغيير شيء عند المساعد المنفّذ.'), h('div', { class: 'ct-list' }, st.streams.map(x => h('div', { class: 'ct-row' }, h('div', { class: 'ct-row-m' }, h('b', null, name[x.key][0])), h('span', { class: 'ct-tag ' + (x.enabled ? 'ok' : '') }, x.enabled ? 'يعمل' : 'متوقف'), h('div', { class: 'row ct-row-a' }, h('a', { class: 'btn sm', href: x.key === 'blog_social' ? '#/content/blog?tab=social' : name[x.key][1] }, 'فتح')))))));
   }
   route();
 })();
