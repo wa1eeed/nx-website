@@ -11,6 +11,15 @@ are named here.
 
 ## [Unreleased]
 
+### Changed
+- **AI linking page reworded for multiple assistants (owner, 2026-12-18).** «الذكاء الاصطناعي والربط»
+  copy no longer reads as Claude-only: the executor card explains any eligible assistant (Muse,
+  Claude, ChatGPT, custom) can run scheduled work, pass times are explained generically (the
+  executor's own scheduled task, whatever it is named there, plus the Hub copy used for alerts),
+  the instant-start card is «البدء الفوري (اختياري، Claude فقط)», and the Claude API tab states it is
+  optional and Claude-only. Wording only, no behavior change.
+
+
 ### Added
 - **Blog key values revealable/editable; Claude Hub row unified (owner, 2026-12-18).** Blog assistant
   keys now behave exactly like Claude's blog row: the value is kept sealed in the Hub

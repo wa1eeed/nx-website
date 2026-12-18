@@ -1907,7 +1907,7 @@
   const MCP_PRESET_AR = { full: 'كاملة (كل صلاحيات MCP agent)', content: 'المحتوى والمدونة والسوشال', landing: 'صفحات الهبوط والتسويق', read_only: 'قراءة فقط' };
   async function aiMcp(main, st) {
     const mcp = S.mcpUrl || 'https://nx.sa/mcp';
-    main.appendChild(h('p', { class: 'small muted' }, 'اللوحة تستخدم معيار MCP المفتوح: أنشئ اتصالاً مستقلاً لكل مساعد، وكل اتصال له مفتاحه وصلاحياته وحالته، وتقدر توقفه وحده بدون ما يتأثر غيره.'));
+    main.appendChild(h('p', { class: 'small muted' }, 'اللوحة تستخدم معيار MCP المفتوح: أنشئ اتصالاً مستقلاً لكل مساعد، وكل اتصال له مفتاحه وصلاحياته وحالته، ويمكنك إيقافه وحده دون أن يتأثر غيره.'));
     if (!can('users.manage')) {
       main.appendChild(h('section', { class: 'card' }, h('h2', null, 'اتصالات MCP'), h('p', { class: 'small' }, 'إنشاء الاتصالات والمفاتيح عند مدير النظام، لأنها تحتاج صلاحية إدارة المستخدمين.')));
       return;
@@ -1934,7 +1934,7 @@
       const workerSel = h('select', null, h('option', { value: '' }, 'أي اتصال مؤهل (الأول الذي يمر)'),
         eligible.map(t => h('option', { value: String(t.id) }, `${t.name} (${MCP_CLIENT_AR[t.client_type] || t.client_type})`)));
       if (conn && conn.worker && conn.worker.token_id) workerSel.value = String(conn.worker.token_id);
-      const pass = conn ? ctTimes(conn.worker.poll_times, 'مواعيد مرور منفّذ العمل المجدول', 'توقيت الرياض. الأصل داخل مهمة المساعد نفسه، والنسخة هنا لتنبيهك إذا لم يحضر.') : null;
+      const pass = conn ? ctTimes(conn.worker.poll_times, 'مواعيد مرور المساعد المنفّذ', 'توقيت الرياض. هذه المواعيد موجودة في مكانين: مهمة مجدولة داخل حساب المساعد المنفّذ نفسه، ونسخة هنا تعرف بها اللوحة متى تنبهك إذا لم يحضر المساعد في موعده.') : null;
       box.replaceChildren(
         h('section', { class: 'card' }, h('h2', null, 'إضافة اتصال MCP'),
           h('p', { class: 'small' }, 'كل مفتاح يعمل بهوية «MCP agent» لكن بصلاحيات الاتصال الذي تختاره: المالية قراءة فقط، والمستخدمون والمفاتيح واعتماد المعلومات تبقى عندك.'),
@@ -1993,10 +1993,10 @@
             }))))
             : h('p', { class: 'muted' }, 'لا توجد اتصالات بعد.')),
         conn ? h('section', { class: 'card' }, h('h2', null, 'من ينفّذ العمل المجدول؟'),
-          h('p', { class: 'small' }, 'العمل الجاهز (المحتوى والأوامر) يُسلَّم لاتصال واحد فقط فلا يتكرر. اختر المنفّذ، أو اتركه لأي اتصال مؤهل يمر أولاً.'),
+          h('p', { class: 'small' }, 'العمل الجاهز، من محتوى مجدول وأوامر، يُسلَّم لمساعد واحد فقط حتى لا يتكرر. اختر المساعد المنفّذ من الاتصالات المؤهلة، أو اترك الاختيار لأي اتصال مؤهل يمر أولاً. أي مساعد يمكن أن يكون المنفّذ، مثل Muse أو Claude أو ChatGPT، بشرط أن تكون عنده مهمة مجدولة تمر في المواعيد أدناه وتستلم العمل من اللوحة.'),
           fld('منفّذ العمل المجدول', workerSel, 'الاتصالات المؤهلة هي الفعّالة التي عندها صلاحية كتابة المحتوى.'),
           pass.el,
-          h('details', null, h('summary', { class: 'small' }, 'نص مهمة المرور المجدول (لأي مساعد)'),
+          h('details', null, h('summary', { class: 'small' }, 'نص مهمة المرور المجدول (ينسخ إلى مهمة المساعد المنفّذ، أياً كان)'),
             h('pre', { class: 'ct-body', dir: 'auto' }, AI_TASK),
             h('button', { class: 'btn primary sm', type: 'button', onclick: () => copy(AI_TASK) }, icon('copy'), 'نسخ النص')),
           h('button', { class: 'btn primary', type: 'button', onclick: async () => {
@@ -2021,7 +2021,7 @@
       const body = { enabled: en.checked, model: model.value, effort: eff.value }; if (key.value.trim()) body.api_key = key.value.trim();
       if (await act(() => api('PUT', '/settings/claude', body), 'حُفظت إعدادات Claude', out)) route(); } },
       h('div', { class: 'nx-row' }, h('h2', null, 'Claude API'), h('span', { class: 'spacer' }), h('span', { class: 'ct-tag ' + (c.enabled ? 'ok' : '') }, c.enabled ? 'مفعّل' : 'غير مفعّل')),
-      h('p', null, 'يتيح زر «إنشاء بمساعدة Claude» في صفحة الهبوط: تكتب وصفاً مختصراً للحملة، ويكتب Claude المسودة كاملة بنفس الأدوات والمعايير، ثم تراجعها وتنشرها أنت.'),
+      h('p', null, 'هذا التبويب اختياري وخاص بـClaude وحده، ولا علاقة له باتصالات المساعدين أو بتنفيذ المحتوى المجدول. يتيح زر «إنشاء بمساعدة Claude» في صفحة الهبوط: تكتب وصفاً مختصراً للحملة، ويكتب Claude المسودة كاملة بنفس الأدوات والمعايير، ثم تراجعها وتنشرها أنت.'),
       h('ol', { class: 'steps small' }, h('li', null, 'أنشئ مفتاحاً من ', h('a', { href: 'https://console.anthropic.com/settings/keys', target: '_blank', rel: 'noopener' }, 'Claude Console ← API Keys'), '.'),
         h('li', null, 'الصقه هنا واحفظ، ثم اضغط «اختبار الاتصال».'), h('li', null, 'التكلفة تُحتسب على حساب Claude Console حسب الاستخدام.')),
       out, h('label', { class: 'check' }, en, h('span', null, 'تفعيل Claude API في اللوحة')),
@@ -4552,7 +4552,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       };
       await paintBlog();
     }
-    if (which.includes('claude')) { const u = h('input', { type: 'url', class: 'ltr', dir: 'ltr', value: c.claude.url, placeholder: 'https://api.anthropic.com/v1/claude_code/routines/trig_.../fire' }); const k = secretInput(c.claude.token, 'content.claude.token', 'sk-ant-oat01-...'); const pass = ctTimes(c.claude.poll_times, 'مواعيد مرور منفّذ العمل المجدول', 'توقيت الرياض. نفس مواعيد بطاقة المنفّذ أعلاه.'); main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); put({ claude: { url: u.value, poll_times: pass.value(), ...(k.value ? { token: k.value } : {}) } }, 'حُفظ بدء Claude الفوري'); } }, h('div', { class: 'nx-row' }, h('h2', null, 'البدء الفوري في Claude (اختياري)'), h('span', { class: 'spacer' }), h('span', { class: 'ct-tag ' + (c.claude.linked ? 'ok' : 'info') }, c.claude.linked ? 'بدء فوري' : 'مرور مجدول')), ctNote('هذي الأوقات في مكانين', 'الأصل داخل مهمة NX content worker في حسابك في Claude، ولا تتغير من اللوحة.', 'النسخة هنا تعرف بها اللوحة متى تنبهك إذا لم يحضر Claude.', 'للتغيير: اطلب من Claude في أي محادثة «غيّر أوقات مهمة NX content worker»، ثم عدّل الأوقات هنا لتطابقها.', 'غالباً لا تحتاج تغييرها: المرور وقت تجهيز، أما النشر فمن مواعيد كل قسم.'), pass.el, h('h3', null, 'البدء الفوري (اختياري)'), h('p', { class: 'small muted' }, 'يجعل Claude يبدأ بالدقيقة عند الموعد أو ضغط زر التشغيل. كل شيء يعمل بدونه.'), h('ol', { class: 'steps small' }, h('li', null, 'افتح ', h('a', { href: 'https://claude.ai/code/routines', target: '_blank', rel: 'noopener' }, 'المهام في Claude'), ' وأنشئ مهمة واحدة لكل الأقسام بمشغّل من نوع API.'), h('li', null, 'انسخ الرابط والرمز إلى هنا. الرمز يظهر مرة واحدة فقط.'), h('li', null, 'احفظ ثم جرّب بطلب من صفحة الأوامر.')), fld('رابط التشغيل', u), fld('الرمز', k, 'يُحفظ مشفّراً، ويشغّل هذه المهمة فقط'), h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'))); }
+    if (which.includes('claude')) { const u = h('input', { type: 'url', class: 'ltr', dir: 'ltr', value: c.claude.url, placeholder: 'https://api.anthropic.com/v1/claude_code/routines/trig_.../fire' }); const k = secretInput(c.claude.token, 'content.claude.token', 'sk-ant-oat01-...'); const pass = ctTimes(c.claude.poll_times, 'مواعيد مرور المساعد المنفّذ', 'توقيت الرياض. هي نفس مواعيد بطاقة المنفّذ في الأعلى، ونسختها هنا للتنبيه فقط.'); main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); put({ claude: { url: u.value, poll_times: pass.value(), ...(k.value ? { token: k.value } : {}) } }, 'حُفظ إعداد البدء الفوري'); } }, h('div', { class: 'nx-row' }, h('h2', null, 'البدء الفوري (اختياري، Claude فقط)'), h('span', { class: 'spacer' }), h('span', { class: 'ct-tag ' + (c.claude.linked ? 'ok' : 'info') }, c.claude.linked ? 'بدء فوري' : 'مرور مجدول')), ctNote('مواعيد المرور موجودة في مكانين', 'المكان الأول مهمة مجدولة داخل حساب المساعد المنفّذ نفسه، واسمها عندك أنت، مثل مهمة NX content worker في Claude أو مهمة المرور في Muse. هذه المهمة هي الأصل، ولا تتغير من اللوحة.', 'المكان الثاني النسخة المحفوظة هنا، وتعرف بها اللوحة متى تنبهك إذا لم يحضر المساعد المنفّذ في موعده.', 'لتغيير المواعيد: عدّل أولاً مهمة المساعد المجدولة في حسابه، ثم عدّل المواعيد هنا لتطابقها تماماً.', 'في الغالب لا تحتاج إلى تغييرها. المرور وقت تجهيز واستلام للعمل، أما النشر فيتبع مواعيد كل قسم.'), pass.el, h('h3', null, 'رابط بدء Claude الفوري'), h('p', { class: 'small muted' }, 'هذا الإعداد خاص بـClaude وحده، ولا يحتاجه أي مساعد آخر. فائدته أن يبدأ Claude في الدقيقة نفسها عند حلول الموعد أو ضغط زر التشغيل، بدل انتظار مروره المجدول. المساعدون الآخرون يعتمدون على مهامهم المجدولة، وكل شيء يعمل دون هذا الرابط.'), h('ol', { class: 'steps small' }, h('li', null, 'افتح ', h('a', { href: 'https://claude.ai/code/routines', target: '_blank', rel: 'noopener' }, 'المهام في Claude'), ' وأنشئ مهمة واحدة لكل الأقسام بمشغّل من نوع API.'), h('li', null, 'انسخ الرابط والرمز إلى هنا. الرمز يظهر مرة واحدة فقط.'), h('li', null, 'احفظ ثم جرّب بطلب من صفحة الأوامر.')), fld('رابط التشغيل', u), fld('الرمز', k, 'يُحفظ مشفّراً، ويشغّل هذه المهمة فقط'), h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'))); }
   }
 
   // ==================== Commands and connections (owner 6.75) ====================
@@ -4601,18 +4601,18 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const p = new URLSearchParams(location.hash.split('?')[1] || ''); const tab = p.get('tab') || ''; const st = await api('GET', '/content/status'); const main = shell('الذكاء الاصطناعي والربط'); main.classList.add('ct-page');
     main.appendChild(ctTabs('#/ai', [['', 'الحالة'], ['mcp', 'اتصالات MCP'], ['platforms', 'المدونة وBuffer'], ...(can('settings.manage') ? [['api', 'Claude API']] : [])], ['claude', 'other'].includes(tab) ? 'mcp' : tab));
     if (['mcp', 'claude', 'other'].includes(tab)) return aiMcp(main, st);
-    if (tab === 'platforms') { main.appendChild(h('p', { class: 'small muted' }, 'اللوحة هي التي تنشر، لذلك تحتاج مفتاحاً للمدونة ومفتاحاً لـBuffer. الصق المفتاح واحفظ ثم اضغط «اختبار».')); return ctConnections(main, ['blog', 'buffer']); }
+    if (tab === 'platforms') { main.appendChild(h('p', { class: 'small muted' }, 'اللوحة هي التي تنشر المقالات والمنشورات، لذلك تحتاج إلى مفاتيح المدونة وBuffer. لكل مساعد مفتاح مدونة مستقل يظهر في الجدول، ومفتاح Buffer واحد للنشر في قنوات السوشال. الصق المفتاح واحفظ ثم اضغط «اختبار».')); return ctConnections(main, ['blog', 'buffer']); }
     if (tab === 'api' && can('settings.manage')) return aiApi(main, p.get('refresh') === '1');
     // Status: one sentence that says if anything needs the person, then every link with its own fix.
     const w = st.worker; const tag = { ok: ['يعمل', 'ok'], warn: ['يحتاج انتباهك', 'warn'], todo: ['لم يُربط بعد', 'bad'], wait: ['بانتظار أول مرور', 'info'], off: ['اختياري', ''] };
     const rows = [
       ['key', 'key', 'اتصالات MCP', st.key.active ? (st.key.last_used_at ? [`${num(st.key.active)} اتصال فعّال، آخر استخدام: `, ctWhen(st.key.last_used_at)] : 'أُنشئ اتصال ولم يُستخدم بعد. أضف رابطه في المساعد.') : 'بدون اتصال لا يصل أي مساعد إلى اللوحة.', 'mcp', 'إدارة الاتصالات'],
       ['worker', 'clock', 'مرور منفّذ العمل المجدول', w.state === 'warn' ? ['لم يمر في موعده أو منفّذه غير مؤهل. آخر مرور: ', ctWhen(w.last_pass_at), '. تأكد من اختيار المنفّذ ومهمته المجدولة.'] : w.last_pass_at ? ['آخر مرور: ', ctWhen(w.last_pass_at), ' · القادم: ', ctWhen(w.next_pass)] : ['يُسجَّل عند المرور القادم: ', ctWhen(w.next_pass)], 'mcp', 'المنفّذ والمواعيد'],
-      ['blog', 'book', 'المدونة', st.blog.state === 'ok' ? 'تفحص اللوحة المقالات وتنشرها.' : 'أضف رابط موصل المدونة.', 'platforms', 'الإعداد', 'blog'],
+      ['blog', 'book', 'المدونة', st.blog.state === 'ok' ? 'تفحص اللوحة المقالات وتنشرها.' : 'أضف مفتاح المدونة الأساسي أو مفاتيح المساعدين.', 'platforms', 'الإعداد', 'blog'],
       ['buffer', 'device-mobile', 'Buffer وقنوات السوشال', st.buffer.channels.length ? st.buffer.channels.map(c => h('span', { class: 'ai-ch' }, ctChan(c.service), c.disconnected ? h('span', { class: 'ct-err' }, ' مفصولة في Buffer') : null)) : 'أضف مفتاح Buffer واختر القنوات.', 'platforms', 'الإعداد', 'buffer'],
       ['guides', 'clipboard-list', 'التعليمات المعتمدة', `${num(st.guides.live)} من ${num(st.guides.total)} معتمدة${st.guides.waiting ? `، وتعديلات تنتظر اعتمادك: ${num(st.guides.waiting)}` : ''}`, '#/content/blog?tab=guides', 'فتح التعليمات'],
       ['storage', 'cloud-upload', 'تخزين الصور والفيديو', st.storage.state === 'ok' ? 'Cloudflare R2 جاهز.' : 'أضف مفاتيح Cloudflare R2.', can('settings.manage') ? '#/settings/storage' : null, 'الإعداد'],
-      ['api', 'bolt', 'Claude API', st.api.state === 'ok' ? ['مفعّل لإنشاء صفحات الهبوط من اللوحة، بنموذج ', h('bdi', null, st.api.model)] : 'اختياري. المدونة والسوشال والأوامر تعمل من اشتراكك بدونه.', can('settings.manage') ? 'api' : null, 'الإعداد']];
+      ['api', 'bolt', 'Claude API', st.api.state === 'ok' ? ['مفعّل لإنشاء صفحات الهبوط من اللوحة، بنموذج ', h('bdi', null, st.api.model)] : 'اختياري وخاص بـClaude. المدونة والسوشال والأوامر تعمل عبر اتصالات المساعدين بدونه.', can('settings.manage') ? 'api' : null, 'الإعداد']];
     const need = rows.filter(([k]) => ['todo', 'warn'].includes(st[k].state)).length; const wait = w.state === 'wait'; const bad = need || st.sync.error;
     const test = (x) => ctBtn('refresh', 'اختبار', async () => { const r = await act(() => api('POST', `/content/connections/${x}/test`)); if (r) toast(r.ok ? 'الاتصال يعمل' : r.error, !r.ok); });
     main.appendChild(h('section', { class: 'card ct-switch' + (bad ? '' : ' on') }, h('div', { class: 'ai-sum' }, h('span', { class: 'ai-sum-i ' + (bad ? 'warn' : 'ok') }, icon(bad ? 'alert-triangle' : 'circle-check')), h('div', null, h('h2', null, need ? `عناصر تحتاج انتباهك: ${num(need)}` : st.sync.error ? 'تعذر التحديث من إحدى المنصات' : 'كل شيء مربوط'), h('p', { class: 'small muted' }, st.sync.error || (bad ? 'ابدأ من أول عنصر عليه تنبيه، وبجانبه زر الحل.' : wait ? 'بقي أن يُسجَّل أول مرور لمنفّذ العمل المجدول، ويظهر تلقائياً.' : 'لا يوجد شيء مطلوب منك الآن.'))))));
