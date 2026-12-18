@@ -368,3 +368,38 @@ test('generic instant start: per-assistant link fires only its executor, secret 
   const removed = ok(await ui('POST', `/instant-starts/${museId}/remove`));
   assert.equal(removed.linked, false); assert.equal(removed.method, 'pass');
 });
+
+test('social plan: planned topics are added, edited, shown in the calendar, handed to the run first and used up', async () => {
+  await pool.query(`UPDATE content_runs SET status='failed', finished_at=now() WHERE stream='social' AND status IN ('queued','fired','claimed')`);
+  await pool.query(`UPDATE content_items SET status='cancelled' WHERE stream='social' AND status IN ('review','approved','scheduled','planned')`);
+  const today = S.day(new Date()); const tomorrow = S.addDays(today, 1);
+  const one = ok(await ui('POST', '/social-topics', { title: 'موضوع سوشال مؤرخ', planned_for: tomorrow, channels: ['twitter', 'instagram'], pillar: 'قيمة عملية', angle: 'مثال من متجر صغير' }));
+  const rest = good(await call('add_social_topics', { items: [{ title: 'موضوع سوشال بلا موعد' }, { title: 'موضوع سوشال بعيد', planned_for: S.addDays(today, 30), channels: ['tiktok'] }] }));
+  assert.ok((await call('add_social_topics', { items: [{ title: 'موضوع سوشال بلا موعد' }] })).isError, 'no duplicate in the plan');
+  assert.ok((await call('add_social_topics', { items: [{ title: 'قناة خاطئة', channels: ['googlebusiness'] }] })).isError);
+  const [dated, undated, far] = [one.ids[0], rest.ids[0], rest.ids[1]];
+  let row = await q1('SELECT * FROM content_items WHERE id=$1', [dated]);
+  assert.deepEqual([row.stream, row.kind, row.status, row.channel, row.publish_at], ['social', 'post', 'planned', null, null]);
+  assert.deepEqual(row.data.channels, ['twitter', 'instagram']); assert.equal(row.data.pillar, 'قيمة عملية');
+  const edited = ok(await ui('PATCH', `/items/${dated}`, { title: 'موضوع سوشال مؤرخ معدل', channels: ['twitter'], pillar: 'ركيزة جديدة' }));
+  assert.equal(edited.title, 'موضوع سوشال مؤرخ معدل'); assert.equal(edited.channel, 'twitter'); assert.deepEqual(edited.data.channels, ['twitter']);
+  assert.equal((await ui('PATCH', `/items/${dated}`, { text: 'نص جاهز' })).status, 400, 'a planned topic has no text yet');
+  const c = ok(await ui('GET', `/calendar?from=${today}&to=${S.addDays(today, 10)}`));
+  const inCal = c.items.find(x => x.id === dated); assert.equal(inCal.day, tomorrow); assert.equal(inCal.expected_at, null, 'no publish time is promised');
+  assert.ok(c.loose.some(x => x.id === undated), 'undated social topic is loose'); assert.ok(!c.loose.some(x => x.id === far) && !c.items.some(x => x.id === far));
+  ok(await ui('PUT', '/streams/social', { enabled: true })); ok(await ui('POST', '/streams/social/run'));
+  const w = good(await call('claim_content_run', { stream: 'social' })); await readAll(w); const me = { run_id: w.run_id, claim: w.claim };
+  assert.deepEqual(w.work.planned_topics.map(t => t.id), [dated, undated], 'due topics first, the far one stays out');
+  assert.equal(w.work.planned_topics[0].pillar, 'ركيزة جديدة'); assert.match(w.steps.join(' '), /planned_topics/); assert.match(w.steps.join(' '), /topic_id/);
+  const slot = w.work.free_slots.find(s2 => s2.channel === 'twitter'); assert.ok(slot);
+  const saved = good(await call('submit_social_posts', { ...me, posts: [{ channel: 'twitter', publish_at: slot.publish_at, text: 'منشور من الخطة', topic_id: dated }] }));
+  row = await q1('SELECT * FROM content_items WHERE id=$1', [dated]);
+  assert.equal(row.status, 'cancelled', 'the used topic leaves the plan'); assert.equal(row.data.used_in_run, w.run_id);
+  assert.equal((await q1('SELECT data FROM content_items WHERE id=$1', [saved.saved[0].id])).data.topic_id, dated);
+  const slot2 = w.work.free_slots.find(s2 => s2.channel === 'twitter' && s2.publish_at !== slot.publish_at);
+  assert.equal((await call('submit_social_posts', { ...me, posts: [{ channel: 'twitter', publish_at: slot2.publish_at, text: 'مرة ثانية', topic_id: dated }] })).data.code, 'checks_failed', 'a used topic cannot be used again');
+  good(await call('complete_content_run', { ...me, status: 'done', report: 'نُفذ موضوع الخطة' }));
+  ok(await ui('POST', `/items/${undated}/cancel`));
+  assert.deepEqual(ok(await ui('GET', '/items?stream=social&kind=post&status=planned')).items.map(x => x.id), [far]);
+  ok(await ui('POST', `/items/${far}/cancel`));
+});

@@ -223,7 +223,7 @@ async function listItems(actor, q = {}) {
   const { rows } = await query(`SELECT * FROM content_items WHERE ${w.join(' AND ')} ORDER BY coalesce(publish_at, planned_for::timestamptz) ${q.order === 'desc' ? 'DESC' : 'ASC'} NULLS LAST, id LIMIT ${Math.min(500, Math.max(1, Number(q.limit) || 200))}`, a);
   return { items: rows.map(present) };
 }
-const PLAN_FIELDS = ['keyword', 'category', 'angle', 'internal_link', 'title_en'];
+const PLAN_FIELDS = ['keyword', 'category', 'angle', 'internal_link', 'title_en', 'pillar'];
 function planData(b, cur = {}) { const d = { ...cur }; for (const k of PLAN_FIELDS) if (b[k] !== undefined) { const v = String(b[k] || '').trim().slice(0, 600); if (v) d[k] = v; else delete d[k]; } return d; }
 const checkDate = (v) => { if (v == null || v === '') return null; if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v))) throw bad('date must be YYYY-MM-DD'); return v; };
 const checkTime = (v) => { if (v == null || v === '') return null; const d = new Date(v); if (Number.isNaN(d.getTime()) || !/(Z|[+-]\d\d:?\d\d)$/.test(String(v))) throw bad('publish_at must be a date-time with its time zone, e.g. 2026-12-17T09:00:00+03:00'); return d; };
@@ -245,12 +245,46 @@ async function addTopics(actor, list) {
   });
 }
 
+// A planned social topic is a post that is not written yet: stream social, status planned, no publish
+// time and no text. Its channels, pillar and angle live in data, so no new table is needed. The
+// channel column holds the channel only when exactly one is chosen; data.channels is the full list
+// (empty means any channel). The executor receives due topics in the claim and marks one used by
+// sending its id as topic_id with the post made from it.
+const isPlannedTopic = (it) => !!it && it.stream === 'social' && it.kind === 'post' && it.status === 'planned';
+function cleanChannels(b) {
+  const raw = b.channels !== undefined ? b.channels : b.channel !== undefined ? [b.channel] : undefined;
+  if (raw === undefined) return undefined;
+  const list = [...new Set((Array.isArray(raw) ? raw : [raw]).map(x => String(x || '').trim()).filter(Boolean))];
+  for (const c of list) if (!C.CHANNELS.includes(c)) throw bad(`channel must be one of ${C.CHANNELS.join(', ')}`);
+  return list;
+}
+/** Add a topic to the social plan (many at once with items[]), like addTopics for articles. */
+async function addSocialTopics(actor, list) {
+  requirePerm(actor, 'content.write');
+  if (!Array.isArray(list) || !list.length || list.length > 200) throw bad('send 1 to 200 topics');
+  return tx(async (db) => {
+    const ids = [];
+    for (const b of list) {
+      const title = String(b.title || '').trim().slice(0, 300); if (!title) throw bad('every topic needs a title');
+      if ((await db.query(`SELECT 1 FROM content_items WHERE stream='social' AND kind='post' AND status='planned' AND title=$1`, [title])).rows[0]) throw bad(`already in the social plan: ${title}`);
+      const channels = cleanChannels(b) || [];
+      ids.push(Number((await db.query(`INSERT INTO content_items(stream, kind, status, title, planned_for, channel, data, created_by) VALUES ('social','post','planned',$1,$2,$3,$4,$5) RETURNING id`,
+        [title, checkDate(b.planned_for), channels.length === 1 ? channels[0] : null, planData(b, { planned_topic: true, channels }), actor.label])).rows[0].id));
+    }
+    await audit(db, actor, 'content.social_topics_add', { entityType: 'content_item', entityId: ids[0], after: { ids } });
+    return { ok: true, ids };
+  });
+}
+
 /** Edit: plan fields, date, publish time, or the text of a post. Content already handed to the blog or
  *  Buffer is changed there first, so what the panel shows is what will go out. */
 async function updateItem(actor, id, b = {}) {
   requirePerm(actor, 'content.write');
   const cur = await getItem(id);
   if (['published', 'cancelled', 'sending', 'in_progress'].includes(cur.status)) throw bad(`a ${cur.status} item cannot be edited`);
+  const topic = isPlannedTopic(cur); const channels = cleanChannels(b);
+  if (channels !== undefined && !topic) throw bad('channels are set on a planned social topic only');
+  if (topic && (b.text !== undefined || b.publish_at !== undefined)) throw bad('a planned social topic has no text or publish time yet; the executor submits the finished post');
   const when = b.publish_at !== undefined ? checkTime(b.publish_at) : cur.publish_at;
   const moved = b.publish_at !== undefined && iso(when) !== iso(cur.publish_at);
   if (moved && when && when < new Date()) throw bad('choose a time in the future');
@@ -264,8 +298,9 @@ async function updateItem(actor, id, b = {}) {
   if (cur.status === 'scheduled' && cur.kind === 'post' && cur.buffer_id && (moved || text !== cur.text)) await outside(() => C.editPost({ id: cur.buffer_id, text, ...(moved ? { mode: 'customScheduled', schedulingType: 'automatic', dueAt: iso(when) } : {}) }));
   return tx(async (db) => {
     const now = await getItem(id, db, true); if (now.status !== cur.status) throw new HttpError(409, 'the item changed meanwhile; reload', 'version_conflict');
-    const r = (await db.query(`UPDATE content_items SET title=$2, planned_for=$3, publish_at=$4, text=$5, data=$6, updated_at=now() WHERE id=$1 RETURNING *`,
-      [cur.id, cur.kind === 'article' && b.title ? String(b.title).trim().slice(0, 300) : cur.title, b.planned_for !== undefined ? checkDate(b.planned_for) : dateOnly(cur.planned_for), when, text, planData(b, cur.data)])).rows[0];
+    const data = planData(b, cur.data); if (channels !== undefined) data.channels = channels;
+    const r = (await db.query(`UPDATE content_items SET title=$2, planned_for=$3, publish_at=$4, text=$5, data=$6, channel=$7, updated_at=now() WHERE id=$1 RETURNING *`,
+      [cur.id, (cur.kind === 'article' || topic) && b.title ? String(b.title).trim().slice(0, 300) : cur.title, b.planned_for !== undefined ? checkDate(b.planned_for) : dateOnly(cur.planned_for), when, text, data, channels !== undefined ? (channels.length === 1 ? channels[0] : null) : cur.channel])).rows[0];
     await audit(db, actor, 'content.item_update', { entityType: 'content_item', entityId: cur.id, before: { title: cur.title, publish_at: cur.publish_at, text: cur.text }, after: { title: r.title, publish_at: r.publish_at, text: r.text } });
     return present(r);
   });
@@ -404,7 +439,7 @@ const CONTRACT = {
     'submit_social_posts with all posts in one call. Do NOT use the Buffer connector: the Hub checks, picks a free time and publishes. Fix any issues it returns and submit again.',
     'complete_content_run with a short Arabic report.'],
   social: ['Read every guide in `guides` in full (get_content_instructions with run_id and claim, all parts). Submitting is refused until you did.',
-    'Plan and produce one post for each slot in `work.free_slots`. Never repeat a topic, concept or soundtrack of `work.recent`.',
+    'Plan and produce one post for each slot in `work.free_slots`. Use `work.planned_topics` first: a topic whose planned_for is that slot day (or earlier, or has no day) and whose channels include the slot channel (no channels means any) is made before inventing a new topic, and its pillar and angle are followed. Send its id as topic_id with each post made from it, so the Hub takes it out of the plan. Invent topics only for slots no planned topic fits. Never repeat a topic, concept or soundtrack of `work.recent`.',
     'Put media on the NX storage (NX Blog render_image or get_media_upload_url) in the exact sizes of `rules.sizes`. Do not use Google Drive.',
     'submit_social_posts (several calls are fine: send posts as they are ready). Do NOT use the Buffer connector: the Hub checks and publishes. Fix any issues it returns and submit again.',
     'complete_content_run with a short Arabic report.'],
@@ -480,10 +515,13 @@ async function workFor(run) {
     return { article: { slug: a.slug, title: a.title, url: `${siteUrl()}/ar/blog/${a.slug}/` }, channels, request: q.text || undefined };
   }
   const free = run.stream === 'command' ? [] : await freeSlots(); if (!free.length && run.stream !== 'command') return null;
+  const horizon = addDays(day(new Date()), (await stream('social')).settings.horizon_days);
+  const planned = run.stream === 'command' ? [] : (await query(`SELECT id, title, planned_for, data FROM content_items WHERE stream='social' AND kind='post' AND status='planned' AND (planned_for IS NULL OR planned_for <= $1::date) ORDER BY planned_for NULLS LAST, id LIMIT 40`, [horizon]))
+    .rows.map(r => ({ id: Number(r.id), title: r.title, planned_for: dateOnly(r.planned_for), channels: r.data.channels || [], pillar: r.data.pillar || undefined, angle: r.data.angle || undefined }));
   const recent = (await query(`SELECT channel, publish_at, left(text, 160) AS text, data->>'pillar' AS pillar, data->>'concept' AS concept, data->>'sound' AS sound, status FROM content_items
     WHERE kind='post' AND status <> 'cancelled' AND publish_at > now() - interval '14 days' ORDER BY publish_at DESC LIMIT 150`)).rows;
   if (run.stream === 'command') return { request: q.text, channels: q.channels.filter(c => channels.includes(c)), media: q.media, goes_out: q.publish_at || 'as soon as it is ready', recent };
-  return { free_slots: free, channels, recent };
+  return { free_slots: free, channels, planned_topics: planned, recent };
 }
 const planOf = (it) => Object.fromEntries(PLAN_FIELDS.filter(k => it.data[k]).map(k => [k, it.data[k]]));
 /** The oldest live article that was never shared, excluding the owner's list. */
@@ -515,10 +553,10 @@ async function calendar(actor, { from, to } = {}) {
   const now = new Date(); const today = day(now); const blogS = (await stream('blog')).settings; const socialS = (await stream('social')).settings;
   const rows = (await query(`SELECT * FROM content_items WHERE status <> 'cancelled' AND ((publish_at >= $1 AND publish_at < $2) OR (publish_at IS NULL AND planned_for BETWEEN $3::date AND $4::date)) ORDER BY publish_at NULLS LAST, id LIMIT 1500`,
     [at(a, '00:00'), at(addDays(b, 1), '00:00'), a, b])).rows;
-  const loose = (await query(`SELECT * FROM content_items WHERE kind='article' AND status IN ('planned','changes') AND publish_at IS NULL AND (planned_for IS NULL OR planned_for < $1::date) ORDER BY planned_for NULLS LAST, id LIMIT 60`, [today])).rows;
+  const loose = (await query(`SELECT * FROM content_items WHERE publish_at IS NULL AND (planned_for IS NULL OR planned_for < $1::date) AND ((kind='article' AND status IN ('planned','changes')) OR (stream='social' AND kind='post' AND status='planned')) ORDER BY planned_for NULLS LAST, id LIMIT 60`, [today])).rows;
   const isLoose = new Set(loose.map(r => r.id)); const ahead = Math.round((Date.parse(b) - Date.parse(today)) / 864e5);
   return { from: a, to: b, today, items: rows.filter(r => !isLoose.has(r.id)).map(r => { const x = present(r); // a planned article is expected at the daily publishing time
-    return { ...x, day: r.publish_at ? day(r.publish_at) : x.planned_for, expected_at: r.publish_at ? null : iso(at(x.planned_for, blogS.publish_time)) }; }),
+    return { ...x, day: r.publish_at ? day(r.publish_at) : x.planned_for, expected_at: r.publish_at || r.kind !== 'article' ? null : iso(at(x.planned_for, blogS.publish_time)) }; }),
     loose: loose.map(present), free: ahead < 0 ? [] : (await freeSlots(now, ahead)).filter(f => f.publish_at.slice(0, 10) >= a), min_gap_minutes: socialS.min_gap_minutes };
 }
 /** What goes live next: one answer for each section and each channel, with the time before it (the countdowns), and how
@@ -619,7 +657,8 @@ async function submitPosts(actor, { run_id, claim, posts } = {}) {
       for (const m of p.media || []) x.media.push(await probe(m));
       for (const t of p.thread || []) { const ms = []; for (const m of t.media || []) ms.push(await probe(m)); x.thread.push({ text: String(t.text || '').trim(), media: ms }); }
       for (const k of ['pillar', 'concept', 'sound']) if (p[k]) x.data[k] = String(p[k]).slice(0, 400);
-      if (p.promotional === true) x.data.promotional = true;
+      if (p.topic_id !== undefined && p.topic_id !== null) { if (flow !== 'social' || asked) throw new Error('topic_id is for the daily social run only'); x.topic_id = Number(p.topic_id) || 0; }
+      if (p.promotional === true) x.data.promotional = true; if (x.topic_id) x.data.topic_id = x.topic_id;
       if (x.thread.length) x.data.thread = x.thread;
       const bads = G.post(x, s);
       if (article && !x.text.includes(`/ar/blog/${article.slug}/`)) bads.push(`the text must include ${siteUrl()}/ar/blog/${article.slug}/`);
@@ -633,6 +672,9 @@ async function submitPosts(actor, { run_id, claim, posts } = {}) {
   }
   if (article || asked) for (const c of on) if (!posts.some(p => p && p.channel === c)) issues.push(`a post for ${c} is missing`);
   if (issues.length) throw bad('nothing was saved; fix these and submit again', 'checks_failed', issues);
+  const topicIds = [...new Set(ready.map(x => x.topic_id).filter(Boolean))];
+  for (const tid of topicIds) { const t = (await query(`SELECT id FROM content_items WHERE id=$1 AND stream='social' AND kind='post' AND status='planned'`, [tid])).rows[0];
+    if (!t) throw bad(`planned topic ${tid} is not in the social plan any more; submit again without its topic_id`, 'checks_failed', [`topic_id ${tid} is not a planned social topic`]); }
   const review = s.review === 'review';
   return tx(async (db) => {
     await db.query('SELECT pg_advisory_xact_lock(7746074)'); // one submission at a time picks times
@@ -644,6 +686,9 @@ async function submitPosts(actor, { run_id, claim, posts } = {}) {
         [flow, review ? 'review' : 'approved', x.text.split('\n')[0].slice(0, 120), when, article ? article.slug : null, x.channel, x.text, JSON.stringify(x.media), x.data, run.id, actor.label, review ? null : 'automatic', review ? null : new Date()])).rows[0];
       out.push({ id: Number(r.id), channel: r.channel, status: r.status, publish_at: r.publish_at });
     }
+    // A planned topic that was made leaves the plan; its row keeps where it was used.
+    for (const tid of topicIds) await db.query(`UPDATE content_items SET status='cancelled', data=data || $2, updated_at=now() WHERE id=$1 AND status='planned'`,
+      [tid, { used_at: new Date().toISOString(), used_in_run: Number(run.id), used_for_items: out.map(o => o.id) }]);
     await audit(db, actor, 'content.submit', { entityType: 'content_run', entityId: run.id, after: { posts: out.map(o => o.id), review } });
     if (review) await emit(db, 'content.review', { aggregateType: 'content_run', aggregateId: run.id, payload: { run_id: Number(run.id), posts: out.length }, idempotencyKey: `content.review:run:${run.id}` });
     return { ok: true, saved: out, free_slots_left: flow === 'social' && !asked ? free.length : undefined };
@@ -712,4 +757,4 @@ async function setShared(actor, id, b = {}) { // an article that was shared befo
 }
 
 module.exports = { STREAMS, GUIDES, STREAM_GUIDES, DEFAULTS, OPEN_RUN, stream, updateStream, setupGaps, nextRun, overview, listGuides, saveGuide, proposeGuide, decideGuide, guideVersions, restoreGuide, readGuide, blogGuide,
-  listItems, addTopics, updateItem, notePosts, calendar, nextUp, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, presentRun, flowOf, runNow, stopRun, claimRun, submitArticle, submitPosts, submitEdit, completeRun, finish, freeSlots, nextToShare, releaseItems, alertAt, nextPass, day, at, weekday, addDays, siteUrl };
+  listItems, addTopics, addSocialTopics, isPlannedTopic, updateItem, notePosts, calendar, nextUp, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, presentRun, flowOf, runNow, stopRun, claimRun, submitArticle, submitPosts, submitEdit, completeRun, finish, freeSlots, nextToShare, releaseItems, alertAt, nextPass, day, at, weekday, addDays, siteUrl };

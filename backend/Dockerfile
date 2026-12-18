@@ -1,6 +1,10 @@
 FROM node:20-alpine
 WORKDIR /app
 
+# pg_dump for the daily database backup (owner 6.85). Client major matches the
+# PostgreSQL 16 server (docker-compose / Coolify resource).
+RUN apk add --no-cache postgresql16-client
+
 # Install prod deps first (better layer caching)
 COPY package.json package-lock.json* ./
 RUN npm install --omit=dev && npm cache clean --force

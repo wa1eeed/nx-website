@@ -18,6 +18,10 @@ app.use(helmet({ contentSecurityPolicy: false })); // JSON API; CSP handled by t
 // Account and API responses carry personal data: never stored by browsers or shared caches.
 app.use(['/api/hub', '/api/aff'], (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
+// Health first (owner 6.84): Coolify and the external monitor must reach it even
+// when a module mount or the rate limiter below would refuse or delay the request.
+app.get('/api/health', require('./modules/health/service').publicHandler);
+
 // ---- NX Business Hub (D-01): public landing pages and the MCP server are mounted
 // before the JSON middleware; they set their own caching and auth. ----
 // Lead forms and WhatsApp references (M4) — before /landing so POST /landing/_form/:key resolves here.
@@ -51,8 +55,6 @@ app.use(express.json({ limit: '32kb' }));
 app.use(cookieParser());
 app.use(rateLimit({ windowMs: 60 * 1000, max: 240, standardHeaders: true, legacyHeaders: false }));
 app.use(mw.originGuard);
-
-app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'nx-business-hub', version: require('../package.json').version, env: config.env, time: new Date().toISOString() }));
 
 // The blog app reads the live writing guide with its own key (owner 6.74); before the session check.
 app.get('/api/hub/content/blog-guide', rateLimit({ windowMs: 60e3, max: 60 }), (req, res, next) => require('./modules/content/service')

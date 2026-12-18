@@ -246,11 +246,12 @@
     [null, [['#/', 'نظرة عامة', 'layout-dashboard', null], ['#/commands', 'الأوامر', 'bolt', 'content.read']]],
     ['المحتوى', [['#/content/calendar', 'تقويم المحتوى', 'calendar-event', 'content.read'], ['#/content/blog', 'المدونة', 'book', 'content.read'], ['#/content/social', 'السوشال ميديا', 'device-mobile', 'content.read'], ['#/site', 'صفحات الموقع', 'world', 'site.read'], ['#/pages', 'صفحات الهبوط', 'file-text', 'landing.read'], ['#/hub', 'واجهة الصفحات والتصنيفات', 'layout-grid', 'landing.read'],
       ['#/media', 'مكتبة الوسائط', 'photo', 'landing.read']]],
-    ['التسويق', [['#/links', 'روابط التتبع', 'link', 'tracking.read'], ['#/campaigns', 'الحملات', 'speakerphone', 'campaigns.read'], ['#/analytics', 'التحليلات', 'chart-bar', 'analytics.read']]],
+    ['التسويق', [['#/links', 'روابط التتبع', 'link', 'tracking.read'], ['#/campaigns', 'الحملات', 'speakerphone', 'campaigns.read'], ['#/analytics', 'التحليلات', 'chart-bar', 'analytics.read'],
+      ['#/landing-performance', 'أداء صفحات الهبوط', 'target', 'analytics.read']]],
     ['المبيعات', [['#/requests', 'الطلبات', 'inbox', 'leads.read'], ['#/leads', 'العملاء المحتملون', 'user-search', 'leads.read'], ['#/emails', 'المراسلات', 'mail', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
     ['الشركاء', [['#/affiliates', 'المسوقون', 'users-group', 'affiliates.read'], ['#/referrals', 'الإحالات', 'arrows-split-2', 'referrals.read'], ['#/affiliate-program', 'برنامج التسويق بالعمولة', 'award', 'affiliates.read']]],
     ['المالية', [['#/payments', 'المدفوعات', 'credit-card', 'payments.read'], ['#/commissions', 'العمولات', 'coins', 'commissions.read'], ['#/payouts', 'الصرف', 'cash', 'commissions.read']]],
-    ['النظام', [['#/ai', 'الذكاء الاصطناعي والربط', 'sparkles', 'content.manage'], ['#/settings', 'الإعدادات', 'settings', '*settings'], ['#/audit', 'سجل التدقيق', 'history', 'audit.read']]],
+    ['النظام', [['#/ai', 'الذكاء الاصطناعي والربط', 'sparkles', 'content.manage'], ['#/health', 'حالة المنصة', 'server', 'content.manage'], ['#/settings', 'الإعدادات', 'settings', '*settings'], ['#/audit', 'سجل التدقيق', 'history', 'audit.read']]],
   ];
   // Every setting lives in one place: /admin → الإعدادات, grouped and searchable by its side menu.
   const SETTINGS = [
@@ -396,14 +397,14 @@
 
   const ROUTES = [
     [/^#\/?$/, viewOverview], [/^#\/account$/, viewAccount], [/^#\/pages$/, viewPages], [/^#\/pages\/(\d+)$/, viewPage], [/^#\/hub$/, viewHub], [/^#\/site$/, viewSite], [/^#\/site\/(\d+)$/, viewSitePage],
-    [/^#\/media$/, viewMedia], [/^#\/content\/calendar$/, viewCalendar], [/^#\/content\/article\/([a-z0-9-]+)$/, viewArticle], [/^#\/content\/blog$/, viewContentBlog], [/^#\/content\/social$/, viewContentSocial], [/^#\/commands$/, viewCommands], [/^#\/ai$/, viewAi],
+    [/^#\/media$/, viewMedia], [/^#\/content\/calendar$/, viewCalendar], [/^#\/content\/article\/([a-z0-9-]+)$/, viewArticle], [/^#\/content\/blog$/, viewContentBlog], [/^#\/content\/social$/, viewContentSocial], [/^#\/commands$/, viewCommands], [/^#\/ai$/, viewAi], [/^#\/health$/, viewHealth],
     [/^#\/settings(?:\/([a-z-]+))?$/, viewSettings], [/^#\/audit$/, viewAudit], [/^#\/links$/, viewLinks], [/^#\/links\/(\d+)$/, viewLink], 
     [/^#\/affiliates$/, viewAffiliates], [/^#\/affiliates\/(\d+)$/, viewAffiliate], [/^#\/referrals$/, viewReferrals], [/^#\/affiliate-program$/, viewProgram],
     [/^#\/emails$/, viewEmails], [/^#\/emails\/new$/, viewEmailNew], [/^#\/emails\/campaigns\/(\d+)$/, viewEmailCampaign], [/^#\/emails\/([er]\d+)$/, viewEmail],
     [/^#\/requests$/, viewRequests], [/^#\/requests\/(\d+)$/, viewRequest], [/^#\/leads$/, viewLeads], [/^#\/leads\/(\d+)$/, viewLead], [/^#\/forms$/, viewForms], [/^#\/forms\/([a-z0-9-]+)$/, viewForm], [/^#\/notifications$/, viewNotifications],
     [/^#\/payments$/, viewPayments], [/^#\/payments\/(\d+)$/, viewPayment], [/^#\/commissions$/, viewCommissions], [/^#\/commissions\/(\d+)$/, viewCommission],
      [/^#\/payouts$/, viewPayouts],
-    [/^#\/analytics$/, viewAnalytics], [/^#\/campaigns$/, viewCampaigns], [/^#\/campaigns\/(\d+)$/, viewCampaign], [/^#\/customers$/, viewCustomers], [/^#\/customers\/(\d+)$/, viewCustomer],
+    [/^#\/analytics$/, viewAnalytics], [/^#\/landing-performance$/, viewLandingPerformance], [/^#\/campaigns$/, viewCampaigns], [/^#\/campaigns\/(\d+)$/, viewCampaign], [/^#\/customers$/, viewCustomers], [/^#\/customers\/(\d+)$/, viewCustomer],
      [/^#\/ai-jobs\/(\d+)$/, viewAiJob],
   ];
   // ---- scroll position (owner 6.59) ----
@@ -2355,7 +2356,7 @@
     {
       const nr = await api('GET', '/notification-rules');
       const roles = can('users.manage') ? ((await cached('roles', '/roles')).items || []) : ['super_admin', 'marketing_manager', 'marketing_editor', 'sales_agent', 'finance_manager', 'finance_viewer'].map(k => ({ key: k, name: k }));
-      const EV = { 'request.received': 'طلب جديد من نموذج', 'request.reply': 'رد العميل على رسالة', 'lead.created': 'عميل محتمل جديد (يدوي)', 'referral.registered': 'إحالة جديدة من مسوق', 'command.done': 'اكتمل طلب من صفحة الأوامر', 'content.problem': 'مشكلة في تشغيل المحتوى أو نشره', 'content.review': 'محتوى ينتظر الاعتماد' };
+      const EV = { 'request.received': 'طلب جديد من نموذج', 'request.reply': 'رد العميل على رسالة', 'request.stale': 'تذكير بطلب جديد بلا رد', 'request.email_problem': 'رسالتنا للعميل لم تصل', 'lead.created': 'عميل محتمل جديد (يدوي)', 'referral.registered': 'إحالة جديدة من مسوق', 'command.done': 'اكتمل طلب من صفحة الأوامر', 'content.problem': 'مشكلة في تشغيل المحتوى أو نشره', 'content.review': 'محتوى ينتظر الاعتماد' };
       const card = h('div', { class: 'card' }, h('h2', null, 'قواعد الإشعارات'),
         h('p', { class: 'small muted' }, nr.email.configured ? `البريد مفعّل (المرسل: ${nr.email.from}).` : ['البريد غير مفعّل بعد: الإشعارات داخل اللوحة تعمل، ورسائل البريد تُسجّل كـ «تخطي». ', h('a', { href: '#/settings/email' }, 'فعّل البريد')]));
       for (const ev of nr.event_types) for (const ch of ['in_app', 'email']) {
@@ -2571,7 +2572,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   const RS = { new: 'جديد', in_progress: 'قيد المتابعة', replied: 'تم الرد', waiting: 'بانتظار العميل', done: 'مكتمل', closed: 'مغلق', spam: 'مزعج' };
   const rsBadge = (s) => h('span', { class: 'badge rq-' + s }, RS[s] || s);
   const RQ_EV = { received: ['وصل الطلب', 'inbox'], note: ['ملاحظة داخلية', 'note'], status: ['تغيير الحالة', 'arrows-exchange'], assign: ['إسناد', 'user-check'],
-    email_out: ['رسالة للعميل', 'send'], email_in: ['رد من العميل', 'mail-opened'], crm: ['نسخة إلى Zoho CRM', 'cloud-upload'], email_event: ['حالة البريد', 'checks'] };
+    email_out: ['رسالة للعميل', 'send'], email_in: ['رد من العميل', 'mail-opened'], crm: ['نسخة إلى Zoho CRM', 'cloud-upload'], email_event: ['حالة البريد', 'checks'],
+    reminder: ['تذكير بالمتابعة', 'bell'] };
   const ago = (v) => { if (!v) return ''; const m = Math.round((Date.now() - new Date(v)) / 60000);
     return m < 1 ? 'الآن' : m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
   const srcChip = (s) => h('span', { class: 'rq-src ' + s.kind }, icon(s.kind === 'landing' ? 'rocket' : 'world'), s.label);
@@ -2582,7 +2584,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const main = shell('الطلبات', [h('a', { class: 'btn', href: '/api/hub/leads/export.csv', download: '' }, 'تصدير CSV')]);
     main.append(h('p', { class: 'small muted' }, 'كل طلب يصل من أي نموذج: صفحات الهبوط ونموذج "ابدأ مشروعك" وصفحة "تواصل معنا". افتح الطلب لتغيير حالته وإضافة ملاحظة داخلية ومراسلة العميل بالبريد.'));
     main.append(h('div', { class: 'kpi-grid' }, [
-      kpi({ title: 'طلبات آخر 30 يوماً', ic: 'inbox', value: num(st.total), rows: [['جديدة بانتظار أول رد', num(st.new)], ['قيد المتابعة', num(st.working)], ['مكتملة', num(st.done)], ['مفتوحة الآن (كل الفترات)', num(st.open)]] }),
+      kpi({ title: 'طلبات آخر 30 يوماً', ic: 'inbox', value: num(st.total), rows: [['جديدة بانتظار أول رد', num(st.new)], ['متأخرة بلا رد (أكثر من يوم عمل)', num(st.stale || 0)], ['قيد المتابعة', num(st.working)], ['مكتملة', num(st.done)], ['مفتوحة الآن (كل الفترات)', num(st.open)]] }),
       kpi({ title: 'من أين وصلت (30 يوماً)', ic: 'route', value: `${num(st.from_landing)} من صفحات الهبوط`, rows: [['من الموقع', num(st.total - st.from_landing)], ['من عملاء سابقين', num(st.known)]] }),
       kpi({ title: 'حسب النموذج (30 يوماً)', ic: 'forms', value: num(st.by_form.length), rows: st.by_form.slice(0, 4).map(x => [x.name, num(x.n)]) }),
     ]));
@@ -2590,6 +2592,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       return h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/requests?' + q }, l); };
     const uq = new URLSearchParams(); uq.set('unread', '1');
     if (st.unread_replies) main.append(h('a', { class: 'rq-alert', href: '#/requests?' + uq }, icon('mail-opened'), h('b', null, st.unread_replies === 1 ? 'رد جديد من عميل لم يُقرأ بعد' : `${num(st.unread_replies)} ردود جديدة من العملاء لم تُقرأ بعد`), h('span', { class: 'spacer' }), 'عرضها ←'));
+    if (st.stale && qs.get('age') !== 'stale') main.append(h('a', { class: 'rq-alert', href: '#/requests?age=stale' }, icon('bell'), h('b', null, st.stale === 1 ? 'طلب جديد واحد مر عليه أكثر من يوم عمل دون رد' : `${num(st.stale)} طلبات جديدة مر عليها أكثر من يوم عمل دون رد`), h('span', { class: 'spacer' }), 'عرضها ←'));
     main.append(h('div', { class: 'row' }, h('a', { class: 'btn sm' + (qs.get('unread') ? ' primary' : ''), href: '#/requests?' + uq }, icon('mail-opened'), ` ردود جديدة (${num(st.unread_replies || 0)})`),
       chip('', 'الكل'), chip('open', 'المفتوحة'), Object.entries(RS).map(([k, l]) => chip(k, l))));
     const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو الشركة أو البريد أو الجوال أو رقم الطلب', value: qs.get('q') || '' });
@@ -2599,9 +2602,13 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     src.value = qs.get('source') || '';
     const asg = h('select', null, h('option', { value: '' }, 'كل المسؤولين'), h('option', { value: 'me' }, 'المسندة لي'), h('option', { value: 'none' }, 'بدون مسؤول'));
     asg.value = qs.get('assigned') || '';
+    const age = h('select', null, h('option', { value: '' }, 'كل الأعمار'), h('option', { value: 'today' }, 'وصلت اليوم'),
+      h('option', { value: 'week' }, 'آخر 7 أيام'), h('option', { value: 'older' }, 'أقدم من 7 أيام'),
+      h('option', { value: 'stale' }, 'متأخرة بلا رد (جديدة منذ أكثر من يوم عمل)'));
+    age.value = qs.get('age') || '';
     main.append(h('form', { class: 'card row filters', onsubmit: (e) => { e.preventDefault();
-      const n = new URLSearchParams(Object.entries({ status: qs.get('status') || '', q: q.value, form: form.value, source: src.value, assigned: asg.value }).filter(([, v]) => v));
-      location.hash = '#/requests?' + n; } }, h('span', { class: 'spacer' }, q), form, src, asg, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
+      const n = new URLSearchParams(Object.entries({ status: qs.get('status') || '', q: q.value, form: form.value, source: src.value, assigned: asg.value, age: age.value }).filter(([, v]) => v));
+      location.hash = '#/requests?' + n; } }, h('span', { class: 'spacer' }, q), form, src, asg, age, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
     main.append(h('div', { class: 'table-wrap' }, h('table', { class: 'rq-table' },
       h('thead', null, h('tr', null, ['الطلب', 'العميل', 'نوع الطلب', 'من أين', 'الحالة', 'الوقت'].map(t => h('th', null, t)))),
       h('tbody', null, list.items.length ? list.items.map(r => h('tr', { class: r.reply_unread_at ? 'rq-replied-row' : r.status === 'new' ? 'rq-unread' : null, onclick: (e) => { if (!e.target.closest('a')) location.hash = `#/requests/${r.id}`; } },
@@ -2613,7 +2620,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
             r.known_customer ? h('div', null, h('span', { class: 'badge open' }, 'عميل سابق')) : null))),
         h('td', null, h('div', null, r.type), r.message ? h('div', { class: 'small muted rq-snip' }, r.message) : null),
         h('td', null, srcChip(r.source), h('div', { class: 'small muted' }, r.source.title)),
-        h('td', null, rsBadge(r.status), r.assigned_email ? h('div', { class: 'small muted' }, r.assigned_email) : null),
+        h('td', null, rsBadge(r.status), r.follow_up_due ? h('div', null, h('span', { class: 'badge rq-stale' }, icon('bell'), ' متأخر بلا رد')) : null,
+          r.assigned_email ? h('div', { class: 'small muted' }, r.assigned_email) : null),
         h('td', { class: 'small nowrap' }, fmtDate(r.created_at), h('div', { class: 'muted' }, ago(r.created_at)))))
         : h('tr', null, h('td', { colspan: 6, class: 'muted' }, 'لا توجد طلبات بهذه التصفية.'))))));
     const off = Number(qs.get('offset') || 0);
@@ -3886,6 +3894,49 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       h('a', { class: 'btn sm', href: `#/analytics?page=${id}` }, 'فتح في التحليلات'));
   }
 
+  // Landing page performance (owner 6.83): each published page with its visits, form requests,
+  // conversion rate and top sources. Pages without recorded data say so plainly.
+  async function viewLandingPerformance() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const f = {}; for (const k of ['from', 'to']) if (qs.get(k)) f[k] = qs.get(k);
+    const d = await api('GET', '/analytics/landing-performance?' + new URLSearchParams(f));
+    const main = shell('أداء صفحات الهبوط');
+    main.querySelector('.page-pretitle').textContent = `الزيارات وطلبات النموذج ونسبة التحويل لكل صفحة منشورة · ${d.range.from} إلى ${d.range.to}`;
+    const rate = (v) => (v == null ? h('span', { class: 'muted' }, 'لا بيانات بعد') : `${v}%`);
+    const srcLabel = (s) => (s.source === 'direct' ? 'مباشر' : s.source === 'unknown' ? 'غير مسجل' : s.source);
+    const srcCell = (i) => (i.sources.length
+      ? h('ul', { class: 'small', style: 'margin:0;padding-inline-start:1.1rem' }, i.sources.map(s => h('li', null,
+        h('bdi', null, srcLabel(s)),
+        s.medium || s.campaign ? h('span', { class: 'muted mono' }, ` (${[s.medium, s.campaign].filter(Boolean).join(' / ')})`) : null,
+        h('span', { class: 'muted' }, `: ${num(s.visits)} زيارة، ${num(s.submissions)} طلب`))))
+      : h('span', { class: 'muted' }, 'لا بيانات بعد'));
+    main.append(filtersForm(qs, '#/landing-performance'),
+      h('div', { class: 'grid' },
+        kpi({ title: 'صفحات منشورة', ic: 'file-text', value: num(d.totals.pages), foot: d.totals.pages ? `${num(d.totals.pages_with_data)} منها لديها بيانات في الفترة` : 'لا توجد صفحات منشورة بعد' }),
+        kpi({ title: 'زيارات صفحات الهبوط', ic: 'chart-bar', value: num(d.totals.visits), foot: `${num(d.totals.page_views)} مشاهدة` }),
+        kpi({ title: 'طلبات النموذج', ic: 'inbox', value: num(d.totals.submissions), href: '#/requests' }),
+        kpi({ title: 'نسبة التحويل العامة', ic: 'target', value: d.totals.conversion_rate == null ? 'لا بيانات بعد' : `${d.totals.conversion_rate}%`,
+          foot: 'طلبات النموذج مقسومة على الزيارات' })),
+      h('div', { class: 'card' },
+        d.items.length ? h('table', null,
+          h('thead', null, h('tr', null, ['الصفحة', 'زيارات', 'مشاهدات', 'طلبات النموذج', 'نسبة التحويل', 'أبرز المصادر'].map(t => h('th', null, t)))),
+          h('tbody', null, d.items.map(i => h('tr', null,
+            h('td', null, h('a', { href: `#/pages/${i.id}` }, i.name || i.slug),
+              h('div', { class: 'small muted mono', dir: 'ltr', style: 'text-align:end' }, i.path),
+              i.has_data ? null : h('div', { class: 'small muted' }, 'لا بيانات بعد في هذه الفترة')),
+            h('td', { class: 'num' }, num(i.visits)), h('td', { class: 'num' }, num(i.page_views)),
+            h('td', { class: 'num' }, num(i.submissions),
+              i.spam_submissions ? h('div', { class: 'small muted' }, `منها ${num(i.spam_submissions)} مزعجة مستبعدة`) : null),
+            h('td', null, rate(i.conversion_rate)), h('td', null, srcCell(i))))))
+          : h('div', { class: 'empty' }, icon('file-text'), h('span', null, 'لا توجد صفحات هبوط منشورة بعد.'))),
+      h('ul', { class: 'small muted' },
+        h('li', null, 'الزيارة جلسة واحدة شاهدت الصفحة، والمشاهدات تعد كل عرض للصفحة. الزيارات الآلية مستبعدة.'),
+        h('li', null, 'طلبات النموذج هي الطلبات المحفوظة من نموذج الصفحة، والطلبات المزعجة تظهر منفصلة ولا تدخل في نسبة التحويل.'),
+        h('li', null, 'المصدر يؤخذ من معاملات UTM أولا، ثم من الموقع المحيل. الصفحة التي لا زيارات مسجلة لها لا نسبة تحويل لها، وتظهر عبارة «لا بيانات بعد» بدلا من رقم غير حقيقي.'),
+        h('li', null, 'قد تتجاوز نسبة التحويل 100% في فترة قصيرة إذا أرسل طلب من الصفحة دون أن تسجل مشاهدتها، كأن يمنع المتصفح التتبع.')));
+  }
+
   const CSTAT = { draft: 'مسودة', active: 'نشطة', paused: 'متوقفة', ended: 'منتهية' };
   async function campaignDialog(c) {
     const pages = await api('GET', '/landing/pages').catch(() => ({ items: [] }));
@@ -4068,7 +4119,9 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       'لا تُجهز مشاركات جديدة حتى يعود منفّذ، وما جُدول في Buffer يخرج في موعده. تغيير المنفّذ المثبّت من «الذكاء الاصطناعي والربط» ← اتصالات MCP.']]]);
   const ctHowSocial = () => ctHow([
     ['من يختار المواضيع؟', [
-      'لا توجد خطة مواضيع مكتوبة مسبقاً في اللوحة لهذا القسم؛ يبتكر المساعد المنفّذ مواضيع كل ليلة داخل إطار دليل المحتوى المحفوظ في تبويب التعليمات.',
+      'من خطة مواضيع السوشال في هذه الصفحة أولاً: الموضوع المستحق في يومه أو قبله، أو الذي بلا موعد، يُنفَّذ قبل ابتكار موضوع جديد، مع الالتزام بقنواته وركيزته وزاويته. الموضوع بلا قنوات محددة يصلح لأي قناة، وبعد تنفيذه يخرج من الخطة.',
+      'إذا لم تغطِّ الخطة كل الأوقات، يبتكر المساعد المنفّذ الباقي كل ليلة داخل إطار دليل المحتوى المحفوظ في تبويب التعليمات.',
+      'لإضافة موضوع أو تعديله أو حذفه: قسم خطة مواضيع السوشال في هذه الصفحة، أو تقويم المحتوى حيث تظهر المواضيع المؤرخة في أيامها وغير المؤرخة تحت «مواضيع بلا موعد».',
       'الإطار يشمل ركائز المحتوى ونسبها الأسبوعية، وقاعدة 80% قيمة صافية مقابل 20% كحد أقصى لذكر NX دون إعلانات، وتدوير حلول NX وخدماتها دون تكرار الحل نفسه خلال سبعة أيام.']],
     ['الجدولة والنشر', [
       'التشغيلة ليلية 23:10 بتوقيت الرياض، يستلمها المنفّذ عند مروره ويجهز منشورات الأيام الثلاثة التالية ويجدولها في Buffer، بحد أقصى عشرة منشورات مجدولة لكل قناة.',
@@ -4078,13 +4131,13 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       'لا تُجهز منشورات جديدة، وما جُدول في Buffer يخرج في موعده حتى تنفد الجدولة. تغيير المنفّذ المثبّت من «الذكاء الاصطناعي والربط» ← اتصالات MCP، وزر «جهّز محتوى الآن» يطلب تشغيلة فورية منه بعد تأكيد يسمّيه.']]]);
   const ctHowCalendar = () => ctHow([
     ['ماذا يعرض التقويم؟', [
-      'صورة واحدة لكل أقسام المحتوى: مواضيع المدونة المخططة، والمقالات المجدولة والمنشورة، ومنشورات السوشال ومشاركة المقالات بحالاتها، ومنها ما ينتظر اعتمادك.',
-      'الموضوع المخطط ليس منشوراً مجدولاً: هو عنوان في خطة المدونة ينتظر يومه، أما المجدول فمحتوى جاهز بموعد نشر محدد في المدونة أو Buffer.']],
+      'صورة واحدة لكل أقسام المحتوى: مواضيع المدونة والسوشال المخططة، والمقالات المجدولة والمنشورة، ومنشورات السوشال ومشاركة المقالات بحالاتها، ومنها ما ينتظر اعتمادك.',
+      'الموضوع المخطط ليس محتوى مجدولاً: هو فكرة في خطة المدونة أو السوشال تنتظر يومها وينفّذها المساعد المنفّذ أولاً، أما المجدول فمحتوى جاهز بموعد نشر محدد في المدونة أو Buffer. المواضيع بلا موعد أو التي فات موعدها تظهر تحت التقويم في «مواضيع بلا موعد».']],
     ['كيف يعمل التنفيذ؟', [
       'اللوحة تنشئ التشغيلات في مواعيدها ولا تكتب بنفسها؛ المساعد المنفّذ المثبّت يستلمها عند مروره المجدول وينفذها وفق التعليمات المحفوظة في تبويب التعليمات بكل قسم.',
       'المدونة يومياً 05:37 وتنشر 08:00، ومشاركة المقالات 10:55 و18:55، والسوشال 23:10 يجهز جدول ثلاثة أيام قادمة. كل المواعيد بتوقيت الرياض.']],
     ['إذا توقف المنفّذ', [
-      'تبقى التشغيلة منتظرة ثم تُغلق فائتة مع إشعار، وموضوع المدونة يبقى في الخطة. الحل تغيير المنفّذ المثبّت من «الذكاء الاصطناعي والربط» ← اتصالات MCP أو تركه لأي اتصال مؤهل.',
+      'تبقى التشغيلة منتظرة ثم تُغلق فائتة مع إشعار، ومواضيع المدونة والسوشال تبقى في الخطة ولا تضيع. الحل تغيير المنفّذ المثبّت من «الذكاء الاصطناعي والربط» ← اتصالات MCP أو تركه لأي اتصال مؤهل.',
       'ما جُدول فعلاً في المدونة أو Buffer يُنشر في موعده حتى لو توقف كل المساعدين. إعدادات كل قسم وتعليماته في صفحته: المدونة والسوشال ميديا من القائمة الجانبية.']]]);
 
   function ctStrip(s, o, slim) {
@@ -4092,7 +4145,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     return h('div', { class: 'kpi-grid ct-kpi' + (slim ? ' slim' : '') },
       kpi({ title: 'التشغيل القادم', ic: 'clock', value: s.enabled ? (s.next_run_at ? RY(s.next_run_at, { hour: 'numeric', minute: '2-digit' }) : '—') : 'متوقف', foot: s.enabled ? (s.next_run_at ? ctDayName(ctDay(s.next_run_at)) : 'لا توجد مواعيد') : 'شغّله من الإعدادات', tone: s.enabled ? '' : 'attn' }),
       kpi({ title: 'ينتظر اعتمادك', ic: 'checks', value: num(s.counts.review || 0), tone: s.counts.review ? 'attn' : '', foot: s.counts.review ? 'لن يُنشر قبل موافقتك' : 'لا شيء الآن' }),
-      kpi({ title: 'جاهز ومجدول', ic: 'calendar', value: num(ready), foot: s.key === 'blog' ? `في الخطة: ${num((s.counts.planned || 0) + (s.counts.changes || 0))} موضوع` : `منشور: ${num(s.counts.published || 0)}` }),
+      kpi({ title: 'جاهز ومجدول', ic: 'calendar', value: num(ready), foot: s.key === 'blog_social' ? `منشور: ${num(s.counts.published || 0)}` : `في الخطة: ${num((s.counts.planned || 0) + (s.counts.changes || 0))} موضوع` }),
       kpi({ title: run ? 'التشغيل الحالي' : 'آخر تشغيل', ic: 'history', value: last ? (CT_RUN[last.status] || [last.status])[0] : 'لم يعمل بعد', foot: last ? RY(last.created_at, { weekday: 'long', hour: 'numeric', minute: '2-digit' }) : '', tone: last && ['failed', 'missed'].includes(last.status) ? 'attn' : '' }));
   }
 
@@ -4343,19 +4396,19 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const link = (o) => { const p = new URLSearchParams(); const v = { view: month ? 'month' : '', only, d: base, ...o }; for (const [k, x] of Object.entries(v)) if (x && !(k === 'd' && x === today)) p.set(k, x); return `#/content/calendar${String(p) ? `?${p}` : ''}`; };
     const [c, o, nx] = await Promise.all([api('GET', `/content/calendar?from=${from}&to=${to}`), api('GET', '/content/overview'), cdNext()]); const write = can('content.write');
     const main = shell('تقويم المحتوى', [write ? h('button', { class: 'btn primary', type: 'button', onclick: () => addOn(null) }, icon('plus'), 'إضافة') : null]); main.classList.add('ct-page');
-    const show = (x) => !only || (only === 'blog' ? x.kind === 'article' : x.channel === only); const when = (x) => x.publish_at || x.expected_at;
+    const show = (x) => !only || (only === 'blog' ? x.kind === 'article' : x.channel === only || (((x.data || {}).channels || []).includes(only)) || (x.status === 'planned' && x.stream === 'social' && !(((x.data || {}).channels || []).length))); const when = (x) => x.publish_at || x.expected_at;
     const range = month ? RY(`${first}T12:00:00+03:00`, { month: 'long', year: 'numeric' }) : `${RY(`${from}T12:00:00+03:00`, { day: 'numeric', month: 'long' })} إلى ${RY(`${to}T12:00:00+03:00`, { day: 'numeric', month: 'long' })}`;
     add(main, [ctSyncNote(o), cdRoom(nx), ctHowCalendar(), h('div', { class: 'cal-bar' }, h('div', { class: 'cal-nav' }, h('a', { class: 'btn sm', href: link({ d: prev }), 'aria-label': 'السابق' }, icon('chevron-right')), h('a', { class: 'btn sm', href: link({ d: today }) }, 'اليوم'), h('a', { class: 'btn sm', href: link({ d: next }), 'aria-label': 'التالي' }, icon('chevron-left')), h('b', { class: 'cal-range' }, range)), h('span', { class: 'spacer' }),
       h('div', { class: 'an-seg' }, h('a', { href: link({ view: '' }), class: month ? '' : 'on' }, 'أسبوع'), h('a', { href: link({ view: 'month' }), class: month ? 'on' : '' }, 'شهر'))),
       h('div', { class: 'row ct-filter' }, h('div', { class: 'an-seg cal-only' }, [['', 'الكل'], ['blog', 'المدونة'], ...o.channels.map(x => [x.service, (CT_CH[x.service] || [x.service])[0]])].map(([k, l]) => h('a', { href: link({ only: k }), class: only === k ? 'on' : '' }, l))))]);
     const off = o.streams.filter(s => !s.enabled && (!only || (only === 'blog' ? s.key === 'blog' : s.key === 'social'))); if (off.length) main.appendChild(h('p', { class: 'small muted' }, `النشر التلقائي متوقف في اللوحة لـ: ${off.map(s => ({ blog: 'كتابة المقالات', blog_social: 'نشر المقالات في السوشال', social: 'محتوى السوشال ميديا' })[s.key]).join('، ')}.`));
 
-    const open = (x) => (x.kind === 'post' ? ctPostDialog(x) : x.slug && x.status !== 'in_progress' ? (location.hash = `#/content/article/${x.slug}`) : ['planned', 'changes'].includes(x.status) && write ? ctTopic(x) : (location.hash = '#/content/blog'));
-    const movable = (x) => write && (x.kind === 'article' ? ['planned', 'changes', 'scheduled'] : ['review', 'approved', 'scheduled']).includes(x.status);
+    const open = (x) => (x.stream === 'social' && x.status === 'planned' ? (write ? ctSocialTopic(x, null, o.channels.map(c => c.service)) : null) : x.kind === 'post' ? ctPostDialog(x) : x.slug && x.status !== 'in_progress' ? (location.hash = `#/content/article/${x.slug}`) : ['planned', 'changes'].includes(x.status) && write ? ctTopic(x) : (location.hash = '#/content/blog'));
+    const movable = (x) => write && (x.kind === 'article' ? ['planned', 'changes', 'scheduled'] : ['planned', 'review', 'approved', 'scheduled']).includes(x.status);
     let held = null;
     const moveTo = async (x, d) => {
       if (!x || d === x.day) return; if (d < today) { toast('اختر يوماً قادماً', true); return; }
-      const planOnly = x.kind === 'article' && !x.publish_at; const iso = x.publish_at ? `${d}T${ctLocal(x.publish_at).slice(11)}:00+03:00` : null;
+      const planOnly = !x.publish_at && (x.kind === 'article' || x.status === 'planned'); const iso = x.publish_at ? `${d}T${ctLocal(x.publish_at).slice(11)}:00+03:00` : null;
       if (iso && new Date(iso) < Date.now()) { toast('هذا الوقت فات اليوم. افتح المحتوى واختر وقتاً قادماً', true); return; }
       const near = x.kind === 'post' && c.items.find(y => y.kind === 'post' && y.id !== x.id && y.channel === x.channel && y.publish_at && Math.abs(new Date(y.publish_at) - new Date(iso)) < Math.max(1, c.min_gap_minutes) * 60e3);
       if (near && !confirm('فيه منشور قريب من هذا الوقت في نفس القناة. تنقله مع ذلك؟')) return;
@@ -4363,7 +4416,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     };
     const card = (x, small) => h('button', { type: 'button', class: `cal-c ${x.kind === 'article' ? 'art' : ''} st-${x.status}${movable(x) ? ' mv' : ''}`, draggable: movable(x) ? 'true' : null, title: x.title || x.text || '', onclick: () => open(x),
       ondragstart: (e) => { held = x; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(x.id)); main.classList.add('cal-drag'); }, ondragend: () => { held = null; main.classList.remove('cal-drag'); } },
-      h('span', { class: 'cal-h' }, icon(x.kind === 'article' ? 'book' : (CT_CH[x.channel] || [])[1] || 'world'), when(x) ? h('bdi', null, RY(when(x), { hour: 'numeric', minute: '2-digit' })) : null, small ? null : ctTag(CT_ST, x.status)), !small && ['scheduled', 'approved'].includes(x.status) ? cdChip(x.publish_at) : null, !small && x.kind === 'post' && (ctMedia(x)[0] || {}).type === 'image' ? h('img', { class: 'cal-img', src: ctMedia(x)[0].url, alt: '', loading: 'lazy' }) : null, h('span', { class: 'cal-t', dir: 'auto' }, x.title || x.text || 'موضوع يختاره المنفّذ'));
+      h('span', { class: 'cal-h' }, icon(x.kind === 'article' ? 'book' : x.status === 'planned' ? 'device-mobile' : (CT_CH[x.channel] || [])[1] || 'world'), when(x) ? h('bdi', null, RY(when(x), { hour: 'numeric', minute: '2-digit' })) : null, small ? null : ctTag(CT_ST, x.status)), !small && ['scheduled', 'approved'].includes(x.status) ? cdChip(x.publish_at) : null, !small && x.kind === 'post' && (ctMedia(x)[0] || {}).type === 'image' ? h('img', { class: 'cal-img', src: ctMedia(x)[0].url, alt: '', loading: 'lazy' }) : null, h('span', { class: 'cal-t', dir: 'auto' }, x.title || x.text || 'موضوع يختاره المنفّذ'), !small && x.stream === 'social' && x.status === 'planned' ? h('span', { class: 'small muted' }, ((x.data || {}).channels || []).length ? x.data.channels.map(c => (CT_CH[c] || [c])[0]).join('، ') : 'كل القنوات', (x.data || {}).pillar ? ` · ${x.data.pillar}` : '') : null);
     const freeBtn = (f) => h('a', { class: 'cal-free', href: `#/commands?kind=social&ch=${f.channel}&at=${encodeURIComponent(f.publish_at)}`, title: 'وقت فاضي. اطلب له منشوراً' }, icon('plus'), ctTime(f.publish_at), (CT_CH[f.channel] || [f.channel])[0]);
     const grid = h('div', { class: 'cal ' + (month ? 'month' : 'week') });
     if (month) CT_DAYS.forEach(n => grid.appendChild(h('div', { class: 'cal-dow' }, n)));
@@ -4377,11 +4430,11 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       grid.appendChild(cell); }
     main.appendChild(grid);
     if (write) main.appendChild(h('p', { class: 'small muted cal-tip' }, 'اسحب أي محتوى إلى يوم آخر لنقله، ويبقى على نفس الساعة. أو افتحه لتعديله.'));
-    const loose = only && only !== 'blog' ? [] : c.loose; if (loose.length) main.appendChild(h('section', { class: 'card' }, h('h2', null, 'مواضيع بلا موعد'), h('p', { class: 'small muted' }, 'تُكتب بعد المواضيع المؤرخة. اسحبها إلى يوم في التقويم، أو افتحها وحدد التاريخ.'), h('div', { class: 'cal-loose' }, loose.map(x => card({ ...x, day: null }, false)))));
+    const loose = c.loose.filter(show); if (loose.length) main.appendChild(h('section', { class: 'card' }, h('h2', null, 'مواضيع بلا موعد'), h('p', { class: 'small muted' }, 'مواضيع المدونة والسوشال التي بلا تاريخ أو فات تاريخها. ينفّذها المساعد المنفّذ بعد المواضيع المؤرخة. اسحبها إلى يوم في التقويم، أو افتحها وحدد التاريخ.'), h('div', { class: 'cal-loose' }, loose.map(x => card({ ...x, day: null }, false)))));
 
     function addOn(d) {
       const go = (fn) => () => { const dl = document.querySelector('dialog'); if (dl) dl.close(); fn(); }; const at = d ? `&at=${encodeURIComponent(`${d}T17:00:00+03:00`)}` : '';
-      dialog(d ? `إضافة في ${ctDayName(d)}` : 'إضافة محتوى', h('div', { class: 'cal-menu' }, [['book', 'موضوع مقال', 'يُضاف للخطة ويكتبه المساعد المنفّذ في يومه', () => ctTopic(null, d)], ['pencil', 'مقال أكتبه بنفسي', 'يفتح المحرر مباشرة', ctNewArticle], ['device-mobile', 'منشور أو فيديو', 'تصف الفكرة ويجهزها المساعد المنفّذ', () => { location.hash = `#/commands?kind=social${at}`; }]].map(([ic, t, s, fn]) => h('button', { type: 'button', class: 'cmd-kind', onclick: go(fn) }, icon(ic), h('b', null, t), h('small', null, s)))), async () => true, 'إغلاق');
+      dialog(d ? `إضافة في ${ctDayName(d)}` : 'إضافة محتوى', h('div', { class: 'cal-menu' }, [['book', 'موضوع مقال', 'يُضاف للخطة ويكتبه المساعد المنفّذ في يومه', () => ctTopic(null, d)], ['pencil', 'مقال أكتبه بنفسي', 'يفتح المحرر مباشرة', ctNewArticle], ['device-mobile', 'موضوع سوشال في الخطة', 'يُنفَّذ في يومه قبل ابتكار موضوع جديد', () => ctSocialTopic(null, d, o.channels.map(c => c.service))], ['bolt', 'منشور أو فيديو الآن', 'تصف الفكرة ويجهزها المساعد المنفّذ لهذا الطلب', () => { location.hash = `#/commands?kind=social${at}`; }]].map(([ic, t, s, fn]) => h('button', { type: 'button', class: 'cmd-kind', onclick: go(fn) }, icon(ic), h('b', null, t), h('small', null, s)))), async () => true, 'إغلاق');
     }
     return null;
   }
@@ -4457,7 +4510,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     if (tab === 'settings') { if (can('content.write')) ctStream(main, s, o); if (can('content.manage')) main.appendChild(h('section', { class: 'card' }, h('div', { class: 'nx-row' }, h('div', null, h('h2', null, 'الربط'), h('p', { class: 'small muted' }, 'اتصالات المساعدين والمدونة وBuffer تُدار من صفحة واحدة، ومعها حالة كل ربط.')), h('span', { class: 'spacer' }), h('a', { class: 'btn', href: '#/ai' }, icon('plug'), 'فتح صفحة الربط')))); return null; }
     const past = qs.get('when') === 'past'; const ch = qs.get('ch') || ''; const today = ctDay(Date.now()); const link = (w, c) => { const p = new URLSearchParams(); if (w) p.set('when', 'past'); if (c) p.set('ch', c); return `#/content/social${String(p) ? `?${p}` : ''}`; };
     const back = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10); const r = await api('GET', `/content/items?kind=post&limit=500${past ? `&order=desc&from=${back}&to=${today}` : `&from=${today}`}${ch ? `&channel=${ch}` : ''}`);
-    const list = r.items.filter(p => p.status !== 'cancelled' && (past ? new Date(p.publish_at) < Date.now() : p.status !== 'published' && (new Date(p.publish_at) >= Date.now() - 36e5 || p.status === 'failed')));
+    if (!past) main.appendChild(ctSocialPlan((await api('GET', '/content/items?stream=social&kind=post&status=planned&limit=500')).items, o));
+    const list = r.items.filter(p => p.status !== 'cancelled' && p.status !== 'planned' && (past ? new Date(p.publish_at) < Date.now() : p.status !== 'published' && (new Date(p.publish_at) >= Date.now() - 36e5 || p.status === 'failed')));
     main.appendChild(h('div', { class: 'row ct-filter' }, h('div', { class: 'an-seg' }, h('a', { href: link(false, ch), class: past ? '' : 'on' }, 'القادم'), h('a', { href: link(true, ch), class: past ? 'on' : '' }, 'آخر 14 يوماً')), h('div', { class: 'an-seg' }, h('a', { href: link(past, ''), class: ch ? '' : 'on' }, 'كل القنوات'), o.channels.map(c => h('a', { href: link(past, c.service), class: ch === c.service ? 'on' : '' }, (CT_CH[c.service] || [c.service])[0]))), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, o.synced_at ? ['آخر تحديث من Buffer: ', ctTime(o.synced_at)] : '')));
     if (!list.length) { main.appendChild(h('div', { class: 'card muted' }, !o.channels.length ? ['لم يُربط Buffer بعد. ', h('a', { href: '#/content/social?tab=settings' }, 'اربطه من الإعدادات')] : past ? 'لا توجد منشورات في هذه الفترة.' : 'لا يوجد محتوى مجدول. يظهر هنا كل منشور مع وقت إرساله، بما فيها ما يُضاف في Buffer مباشرة.')); return null; }
     const days = [...new Set(list.map(p => ctDay(p.publish_at)))];
@@ -4468,6 +4522,36 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   function ctThumb(p) { const m = ctMedia(p)[0]; const img = m && (m.type === 'image' ? m.url : m.thumbnail); return img ? h('img', { class: 'ct-thumb', src: img, alt: '', loading: 'lazy' }) : m ? h('span', { class: 'ct-thumb ct-vid' }, icon('player-play')) : h('span', { class: 'ct-thumb' }, icon('message-2')); }
   function ctPost(p) {
     return h('button', { class: 'ct-post', type: 'button', onclick: () => ctPostDialog(p) }, ctThumb(p), h('span', { class: 'ct-post-b' }, h('span', { class: 'row' }, ctTime(p.publish_at), ctChan(p.channel), ctTag(CT_ST, p.status), ['scheduled', 'approved'].includes(p.status) ? cdChip(p.publish_at) : null, p.slug ? h('span', { class: 'ct-tag' }, 'مقال') : null, p.origin === 'import' ? h('span', { class: 'ct-tag' }, 'من Buffer') : null), h('span', { class: 'ct-text', dir: 'auto' }, p.text || p.title), p.error ? h('span', { class: 'small ct-err' }, p.error) : null));
+  }
+  // Planned social topics: ideas the executor makes before inventing new ones.
+  function ctSocialTopic(x, onDay, services) {
+    const d = (x && x.data) || {}; const list = services && services.length ? services : Object.keys(CT_CH);
+    const title = h('input', { type: 'text', required: true, maxlength: 300, value: (x && x.title) || '', placeholder: 'الفكرة باختصار، مثل: خطأ يكلف المتجر مبيعاته' });
+    const day = h('input', { type: 'date', value: (x && x.planned_for) || onDay || '' });
+    const pillar = h('input', { type: 'text', maxlength: 200, value: d.pillar || '', placeholder: 'ركيزة المحتوى كما في الدليل' });
+    const angle = h('textarea', { rows: 3, value: d.angle || '', placeholder: 'الزاوية: ما النقطة التي يركز عليها المنشور؟' });
+    const boxes = list.map(c => { const box = h('input', { type: 'checkbox', value: c, checked: (d.channels || []).includes(c) }); return { c, box, el: h('label', { class: 'check' }, box, h('span', null, (CT_CH[c] || [c])[0])) }; });
+    const body = [fld('الموضوع أو الفكرة', title, null, true), h('div', { class: 'grid2' }, fld('التاريخ المخطط', day, 'اتركه فارغاً ليُنفَّذ بعد المواضيع المؤرخة.'), fld('الركيزة', pillar)),
+      h('div', { class: 'f' }, h('span', null, 'القنوات'), h('div', { class: 'row ct-chips' }, boxes.map(b => b.el)), h('small', null, 'بدون اختيار يعني كل القنوات.')),
+      fld('الزاوية', angle),
+      x && can('content.write') ? h('div', { class: 'row' }, h('button', { class: 'btn sm danger', type: 'button', onclick: () => { if (confirm('حذف الموضوع من خطة السوشال؟')) ctAct(async () => { const r = await api('POST', `/content/items/${x.id}/cancel`); const dl = document.querySelector('dialog'); if (dl) dl.close(); return r; }, 'حُذف من الخطة'); } }, icon('trash'), 'حذف من الخطة')) : null];
+    dialog(x ? 'تعديل موضوع السوشال' : 'موضوع سوشال جديد', body, async () => {
+      const b = { title: title.value, planned_for: day.value || null, channels: boxes.filter(b2 => b2.box.checked).map(b2 => b2.c), pillar: pillar.value, angle: angle.value };
+      const r = x ? await api('PATCH', `/content/items/${x.id}`, b) : await api('POST', '/content/social-topics', b); toast('حُفظ'); route(); return r; }, 'حفظ');
+  }
+  function ctSocialPlan(items, o) {
+    const services = o.channels.map(c => c.service); const write = can('content.write');
+    const row = (x) => { const d = x.data || {}; const chans = (d.channels || []).length ? d.channels.map(c => (CT_CH[c] || [c])[0]).join('، ') : 'كل القنوات';
+      return h('div', { class: 'ct-row' }, h('div', { class: 'ct-row-d' }, h('bdi', null, x.planned_for ? RY(`${x.planned_for}T12:00:00+03:00`, { day: 'numeric', month: 'short' }) : 'بلا موعد')),
+        h('div', { class: 'ct-row-m' }, h('b', null, x.title), h('div', { class: 'small muted' }, [chans, d.pillar].filter(Boolean).join(' · ')), d.angle ? h('div', { class: 'small muted' }, d.angle) : null),
+        ctTag(CT_ST, x.status),
+        write ? h('div', { class: 'row ct-row-a' },
+          h('button', { class: 'btn sm', type: 'button', title: 'تعديل الموضوع', 'aria-label': `تعديل ${x.title}`, onclick: () => ctSocialTopic(x, null, services) }, icon('pencil')),
+          h('button', { class: 'btn sm danger', type: 'button', title: 'حذف من الخطة', 'aria-label': `حذف ${x.title}`, onclick: () => { if (confirm('حذف الموضوع من خطة السوشال؟')) ctAct(() => api('POST', `/content/items/${x.id}/cancel`), 'حُذف من الخطة'); } }, icon('trash'))) : null); };
+    return h('section', { class: 'card' }, h('div', { class: 'nx-row' }, h('div', null, h('h2', null, 'خطة مواضيع السوشال'),
+      h('p', { class: 'small muted' }, 'ينفّذ المساعد المنفّذ هذه المواضيع أولاً في أيامها، قبل ابتكار مواضيع جديدة. تظهر أيضاً في تقويم المحتوى.')),
+      h('span', { class: 'spacer' }), write ? ctBtn('plus', 'إضافة موضوع', () => ctSocialTopic(null, null, services), 'primary') : null),
+      items.length ? h('div', { class: 'ct-list' }, items.map(row)) : h('p', { class: 'muted' }, 'الخطة فارغة. أضف مواضيع، وإلا ابتكر المساعد المنفّذ مواضيع كل ليلة وفق الدليل.'));
   }
   function ctPostDialog(p) {
     const d = p.data || {}; const media = ctMedia(p); const edit = can('content.write') && ['review', 'approved', 'scheduled'].includes(p.status); const thread = (d.thread || []).length > 0;
@@ -4773,6 +4857,81 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     main.appendChild(h('section', { class: 'card' }, h('div', { class: 'ct-list' }, rows.map(([k, ic, t, d, to, label, tst]) => h('div', { class: 'ct-row ai-row' }, h('span', { class: 'ai-ic' }, icon(ic)), h('div', { class: 'ct-row-m' }, h('b', null, t), h('span', { class: 'small muted' }, d)), ctTag(tag, st[k].state), h('div', { class: 'row ct-row-a' }, tst && st[k].state !== 'todo' ? test(tst) : null, to ? h('a', { class: 'btn sm' + (st[k].state === 'todo' ? ' primary' : ''), href: to.startsWith('#') ? to : `#/ai?tab=${to}` }, label) : null))))));
     const name = { blog: ['كتابة المقالات', '#/content/blog?tab=settings'], blog_social: ['نشر المقالات في السوشال', '#/content/blog?tab=settings'], social: ['محتوى السوشال ميديا', '#/content/social?tab=settings'] };
     main.appendChild(h('section', { class: 'card' }, h('h2', null, 'الأقسام الآلية'), h('p', { class: 'small muted' }, 'تشغيلها ومواعيدها من إعدادات كل قسم. أي تعديل يُطبق من التشغيل القادم، ولا تحتاج تغيير شيء عند المساعد المنفّذ.'), h('div', { class: 'ct-list' }, st.streams.map(x => h('div', { class: 'ct-row' }, h('div', { class: 'ct-row-m' }, h('b', null, name[x.key][0])), h('span', { class: 'ct-tag ' + (x.enabled ? 'ok' : '') }, x.enabled ? 'يعمل' : 'متوقف'), h('div', { class: 'row ct-row-a' }, h('a', { class: 'btn sm', href: x.key === 'blog_social' ? '#/content/blog?tab=social' : name[x.key][1] }, 'فتح')))))));
+  }
+
+  // «حالة المنصة» (owner 6.84): database, storage, Buffer, blog, last run per
+  // stream and last errors, in plain words. Facts come from GET /health.
+  async function viewHealth() {
+    const s = await api('GET', '/health');
+    const main = shell('حالة المنصة', [h('button', { type: 'button', class: 'btn', onclick: () => route() }, icon('refresh'), 'تحديث الفحص')]);
+    main.classList.add('ct-page');
+    const tag = { ok: ['سليم', 'ok'], warn: ['يحتاج انتباهك', 'warn'], bad: ['فيه مشكلة', 'bad'], todo: ['لم يُضبط بعد', 'warn'] };
+    const up = s.uptime_seconds >= 86400 ? `${num(Math.floor(s.uptime_seconds / 86400))} يوم`
+      : s.uptime_seconds >= 3600 ? `${num(Math.floor(s.uptime_seconds / 3600))} ساعة` : `${num(Math.max(1, Math.floor(s.uptime_seconds / 60)))} دقيقة`;
+    const bad = s.checks.filter(c => c.state === 'bad').length;
+    const warn = s.checks.filter(c => ['warn', 'todo'].includes(c.state)).length;
+    main.appendChild(h('section', { class: 'card ct-switch' + (s.overall === 'ok' ? ' on' : '') },
+      h('div', { class: 'ai-sum' }, h('span', { class: 'ai-sum-i ' + (s.overall === 'ok' ? 'ok' : 'warn') }, icon(s.overall === 'ok' ? 'circle-check' : 'alert-triangle')),
+        h('div', null, h('h2', null, bad ? `مشكلات تحتاج إصلاحاً: ${num(bad)}` : warn ? `عناصر تحتاج انتباهك: ${num(warn)}` : 'كل شيء سليم'),
+          h('p', { class: 'small muted' }, `إصدار اللوحة ${s.version}، وتعمل منذ ${up} دون توقف. آخر فحص: `, ctWhen(s.checked_at), '.')))));
+    const icons = { db: 'database', migrations: 'history', storage: 'cloud-upload', buffer: 'device-mobile', blog: 'book', sync: 'refresh', backup: 'database' };
+    main.appendChild(h('section', { class: 'card' }, h('h2', null, 'الفحوصات'),
+      h('div', { class: 'ct-list' }, s.checks.map(c => h('div', { class: 'ct-row ai-row' },
+        h('span', { class: 'ai-ic' }, icon(icons[c.key] || (c.key.startsWith('stream:') ? 'clock' : 'info-circle'))),
+        h('div', { class: 'ct-row-m' }, h('b', null, c.label), h('span', { class: 'small muted' }, c.detail),
+          c.key === 'buffer' && s.buffer && s.buffer.channels.length
+            ? h('span', null, s.buffer.channels.map(ch => h('span', { class: 'ai-ch' }, ctChan(ch.service), ch.disconnected ? h('span', { class: 'ct-err' }, ' مفصولة') : null))) : null),
+        ctTag(tag, c.state))))));
+    const runLine = (label, r) => r ? [label, ctTag(CT_RUN, r.status), ' ', ctWhen(r.finished_at || r.created_at), r.error ? h('span', { class: 'small ct-err' }, ` ${r.error}`) : null] : `${label} لا توجد بعد.`;
+    main.appendChild(h('section', { class: 'card' }, h('h2', null, 'آخر تشغيلة في كل قسم'),
+      h('div', { class: 'ct-list' }, s.streams.map(x => h('div', { class: 'ct-row' },
+        h('div', { class: 'ct-row-m' }, h('b', null, x.label),
+          h('span', { class: 'small muted' }, runLine('آخر تشغيلة: ', x.last_run)),
+          h('span', { class: 'small muted' }, x.last_done ? ['آخر تشغيلة مكتملة: ', ctWhen(x.last_done.finished_at || x.last_done.created_at)] : 'لا توجد تشغيلة مكتملة بعد.')),
+        h('span', { class: 'ct-tag ' + (x.enabled ? 'ok' : '') }, x.enabled ? 'يعمل' : 'متوقف'))))));
+    main.appendChild(h('section', { class: 'card' }, h('h2', null, 'آخر الأخطاء'),
+      s.errors.length ? h('div', { class: 'ct-list' }, s.errors.map(e => h('div', { class: 'ct-row' },
+        h('div', { class: 'ct-row-m' }, h('b', null, e.title || e.label),
+          h('span', { class: 'small muted' }, e.label, e.channel ? [' · ', ctChan(e.channel)] : null, ' · ', ctWhen(e.at)),
+          h('span', { class: 'small ct-err' }, e.error)))))
+        : h('p', { class: 'small muted' }, 'لا توجد أخطاء مسجلة في التشغيلات أو المنشورات.')));
+
+    // «النسخ الاحتياطي» (owner 6.85): daily pg_dump to a private R2 bucket.
+    // Admin only (settings.manage): status, manual run, enable and retention.
+    if (can('settings.manage')) {
+      const b = await api('GET', '/backup').catch(() => null);
+      if (b) {
+        const out = h('div');
+        const size = (n) => n == null ? 'غير معروف' : n >= 1048576 ? `${num(Math.round(n / 104857.6) / 10)} ميغابايت` : `${num(Math.max(1, Math.round(n / 1024)))} كيلوبايت`;
+        const stAr = { success: 'ناجحة', failed: 'فاشلة', running: 'جارية الآن', pruned: 'حُذفت بعد انتهاء مدة الحفظ' };
+        const en = h('input', { type: 'checkbox', checked: b.settings.enabled });
+        const ret = h('input', { type: 'number', class: 'ltr', min: 1, max: 90, value: b.settings.retention });
+        const bucket = h('input', { type: 'text', class: 'ltr', value: b.settings.bucket, placeholder: 'nx-backups' });
+        const prefix = h('input', { type: 'text', class: 'ltr', value: b.settings.prefix, placeholder: 'db-backups' });
+        const last = b.last_success;
+        main.appendChild(h('section', { class: 'card' },
+          h('div', { class: 'nx-row' }, h('h2', null, 'النسخ الاحتياطي'), h('span', { class: 'spacer' }),
+            badge(b.configured.ready && b.settings.enabled ? 'active' : 'suspended', !b.settings.enabled ? 'متوقف' : b.configured.ready ? 'يعمل يومياً' : 'غير مكتمل الضبط')), out,
+          h('p', { class: 'small text-secondary' }, 'نسخة يومية من قاعدة البيانات في الثالثة والنصف فجراً بتوقيت الرياض، مضغوطة ومحفوظة في حاوية R2 خاصة لا رابط عام لها. تُحذف النسخ الأقدم من عدد الحفظ تلقائياً.'),
+          h('p', { class: 'small' }, last
+            ? ['آخر نسخة ناجحة: ', ctWhen(last.finished_at || last.started_at), `، الحجم ${size(last.bytes)}، الحالة ${stAr[last.status] || last.status}.`]
+            : 'لا توجد نسخة ناجحة بعد.'),
+          b.last && b.last.status === 'failed' ? h('p', { class: 'small ct-err' }, `آخر محاولة فشلت: ${b.last.error || ''}`) : null,
+          !b.configured.ready ? h('p', { class: 'small ct-err' }, 'الضبط غير مكتمل: أنشئ حاوية R2 خاصة للنسخ، وامنح مفتاح R2 صلاحية الكتابة عليها، ثم اكتب اسمها أدناه واحفظ واضغط «نسخ الآن» للتجربة.') : null,
+          b.configured.same_as_media_bucket ? h('p', { class: 'small ct-err' }, 'تنبيه: حاوية النسخ هي نفسها حاوية الوسائط العامة. استخدم حاوية خاصة منفصلة للنسخ.') : null,
+          h('form', { onsubmit: async (e) => { e.preventDefault(); if (await act(() => api('PUT', '/backup/settings', { enabled: en.checked, retention: Number(ret.value), bucket: bucket.value.trim(), prefix: prefix.value.trim() }), 'حُفظت إعدادات النسخ الاحتياطي', out)) route(); } },
+            h('label', { class: 'form-check' }, en, h('span', { class: 'form-check-label' }, 'تشغيل النسخ الاحتياطي اليومي')),
+            h('div', { class: 'nx-grid2' }, fld('عدد النسخ المحفوظة', ret, 'الافتراضي 14 نسخة، أي أسبوعان'), fld('حاوية R2 الخاصة (Bucket)', bucket, 'حاوية منفصلة عن حاوية الوسائط، دون رابط عام')),
+            fld('مجلد النسخ داخل الحاوية', prefix, 'الافتراضي db-backups'),
+            h('div', { class: 'nx-row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'),
+              h('button', { class: 'btn', type: 'button', onclick: async () => { if (!confirm('بدء نسخة احتياطية الآن؟')) return; const r = await act(() => api('POST', '/backup/run'), null, out); if (r) { toast(r.status === 'success' ? 'اكتملت النسخة الاحتياطية بنجاح' : `فشلت النسخة: ${r.error || ''}`, r.status !== 'success'); route(); } } }, 'نسخ الآن'))),
+          b.recent.length ? h('div', { class: 'ct-list' }, b.recent.slice(0, 5).map(r => h('div', { class: 'ct-row' },
+            h('div', { class: 'ct-row-m' }, h('b', null, stAr[r.status] || r.status),
+              h('span', { class: 'small muted' }, r.trigger === 'manual' ? 'يدوية' : 'يومية مجدولة', ' · ', ctWhen(r.started_at), r.bytes != null ? ` · ${size(r.bytes)}` : '', r.error ? h('span', { class: 'ct-err' }, ` · ${r.error}`) : null))))) : null));
+      }
+    }
+    main.appendChild(h('p', { class: 'small muted' },
+      'تُفحص هذه العناصر عند بدء الخدمة وكل ثلاثين دقيقة، ويصلك إشعار واحد في اليوم عن كل مشكلة مستمرة. تنبيهات الإشعارات تُعدل من الإعدادات ثم الإشعارات.'));
   }
   route();
 })();

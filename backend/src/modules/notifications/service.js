@@ -18,7 +18,7 @@ const REF_AR = { interested_lead: 'عميل مهتم', under_review: 'قيد ا�
 const amt = (v, c) => `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c === 'SAR' ? 'ريال' : c}`;
 
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
-const EVENT_TYPES = ['request.received', 'request.reply', 'request.email_problem', 'lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'content.problem', 'content.review', 'command.done'];
+const EVENT_TYPES = ['request.received', 'request.reply', 'request.stale', 'request.email_problem', 'lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'content.problem', 'content.review', 'command.done', 'health.problem', 'backup.problem'];
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -77,6 +77,18 @@ async function describe(ev) {
       sections: [{ title: 'الرسالة', rows: [['رقم الطلب', q.ref_code], ['الموضوع', m.subject], ['إلى', m.to], ['ما حدث', what], ['السبب', why]] }],
       badge: `تنبيه بريد · ${q.ref_code}`, cta: 'فتح الطلب', subject: `${what}: ${q.ref_code}` };
   }
+  if (ev.type === 'request.stale') {
+    const R = require('../requests/service');
+    const q = await R.get(require('../../core/actor').systemActor('notifications'), p.submission_id).catch(() => null);
+    if (!q || q.status !== 'new') return null; // answered or moved on since the reminder was raised
+    const c = q.customer;
+    const arrived = new Date(q.created_at).toLocaleString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short' });
+    return { title: `تذكير: الطلب ${q.ref_code} ما زال بلا رد`, mailTitle: 'طلب ما زال بانتظار أول رد',
+      body: `طلب ${c.name || 'عميل'}${c.company ? ` من ${c.company}` : ''} وصل منذ أكثر من يوم عمل وما زال جديداً. افتح الطلب ورد على العميل أو حدّث حالته.`,
+      link: `/admin/#/requests/${q.id}`, assigned: q.assigned_to || null, extraEmails: [], customer: c, quote: q.message,
+      sections: [{ title: 'الطلب', rows: [['رقم الطلب', q.ref_code], ['نوع الطلب', q.type], ['وصل في', arrived], ['الحالة', 'جديد'], ['المسؤول', q.assigned_email]] }],
+      badge: `تذكير متابعة · ${q.ref_code}`, cta: 'فتح الطلب والرد', subject: `تذكير: الطلب ${q.ref_code} ما زال بلا رد${c.name ? ` · ${c.name}` : ''}` };
+  }
   if (ev.type === 'lead.created') {
     const l = (await query(`SELECT l.ref_code, l.source, l.interest, l.assigned_to, p.slug, (SELECT f.settings FROM form_submissions s JOIN forms f ON f.id=s.form_id WHERE s.lead_id=l.id ORDER BY s.id LIMIT 1) AS form_settings
       FROM hub_leads l LEFT JOIN landing_pages p ON p.id=l.page_id WHERE l.id=$1`, [p.lead_id])).rows[0];
@@ -113,6 +125,10 @@ async function describe(ev) {
       body: `${x.display_name}${x.amount == null ? ' · لا توجد قاعدة عمولة معتمدة تنطبق على هذه الدفعة' : ` · ${amt(x.amount, x.currency)}`}`, link: `/admin/#/commissions/${p.commission_id}`, extraEmails: [] };
   }
   if (['content.problem', 'content.review', 'command.done'].includes(ev.type)) return require('../content/notices').describe(ev.type, p);
+  if (ev.type === 'backup.problem') return { title: 'فشل النسخ الاحتياطي لقاعدة البيانات', body: `${p.detail || ''} افتح صفحة حالة المنصة، بطاقة النسخ الاحتياطي، لمعرفة السبب وإصلاحه ثم اضغط «نسخ الآن».`.trim(),
+    link: '/admin/#/health', extraEmails: [], badge: 'تنبيه النسخ الاحتياطي', cta: 'فتح حالة المنصة' };
+  if (ev.type === 'health.problem') return { title: `تنبيه حالة المنصة: ${p.label || 'فحص فاشل'}`, body: `${p.detail || ''} افتح صفحة حالة المنصة لمعرفة التفاصيل وطريقة الإصلاح.`.trim(),
+    link: '/admin/#/health', extraEmails: [], badge: 'تنبيه حالة المنصة', cta: 'فتح حالة المنصة' };
   return null;
 }
 

@@ -284,3 +284,44 @@ test('owner 6.58 analytics 360: every site page view keeps its path; UTM drill-d
   const s = (await rpc('tools/call', { name: 'get_site_analytics', arguments: { kind: 'site' } })).result;
   assert.ok(!s.isError, JSON.stringify(s));
 });
+
+test('owner 6.83 landing performance: visits, requests, conversion and sources per published page; source captured on the request', async () => {
+  const pageC = await publish('analytics-c'); // published, no traffic yet: honest empty state
+  // a request that carries UTM in the page address but no page id: page resolved from the path,
+  // source stored on the request itself
+  const v = client();
+  const sub = await v.post('/landing/_form/demo', { name: 'مصدر', phone: '0551000106', email: 'src@corp.example',
+    _path: '/landing/analytics-c/?utm_source=tiktok&utm_medium=social&utm_campaign=launch2' }, { accept: 'application/json' });
+  assert.equal(sub.status, 200, sub.text);
+  const row = (await pool.query(`SELECT page_id, source_path, utm_source, utm_medium, utm_campaign FROM form_submissions WHERE data->>'email'='src@corp.example'`)).rows[0];
+  assert.equal(Number(row.page_id), pageC, 'page resolved server-side from the source path');
+  assert.equal(row.source_path, '/landing/analytics-c/');
+  assert.deepEqual([row.utm_source, row.utm_medium, row.utm_campaign], ['tiktok', 'social', 'launch2']);
+  // a visitor who arrived from a referring site: the referring host is kept on the request
+  const v2 = client();
+  await v2.beacon({ type: 'page_view', page_id: pageC, path: '/landing/analytics-c/', referrer: 'https://www.google.com/search?q=nx' });
+  await v2.post('/landing/_form/demo', { name: 'محيل', phone: '0551000107', email: 'ref@corp.example', _page: String(pageC), _path: '/landing/analytics-c/' }, { accept: 'application/json' });
+  const row2 = (await pool.query(`SELECT utm_source, referrer_host FROM form_submissions WHERE data->>'email'='ref@corp.example'`)).rows[0];
+  assert.equal(row2.utm_source, null);
+  assert.equal(row2.referrer_host, 'www.google.com', 'referring host copied from the visit');
+
+  const d = (await owner('GET', '/analytics/landing-performance')).json;
+  const a = d.items.find(i => i.slug === 'analytics-a');
+  assert.equal(a.visits, 3, 'bot page view excluded');
+  assert.equal(a.submissions, 2);
+  assert.equal(a.conversion_rate, 66.7);
+  const g = a.sources.find(s => s.source === 'google');
+  assert.deepEqual([g.medium, g.campaign, g.visits, g.submissions], ['cpc', 'launch', 1, 1]);
+  assert.equal(a.sources.find(s => s.source === 'direct').visits, 2);
+  const c = d.items.find(i => i.slug === 'analytics-c');
+  assert.equal(c.visits, 1); assert.equal(c.submissions, 2); assert.equal(c.conversion_rate, 200);
+  assert.equal(c.sources.find(s => s.source === 'tiktok').submissions, 1);
+  assert.equal(c.sources.find(s => s.source === 'www.google.com').submissions, 1);
+  assert.ok(d.totals.pages >= 3 && d.totals.submissions >= 4);
+  // a period with no data: pages still listed, rate is null, never an invented number
+  const old = (await owner('GET', '/analytics/landing-performance?from=2020-01-01&to=2020-01-31')).json;
+  assert.ok(old.items.length >= 3);
+  assert.ok(old.items.every(i => i.visits === 0 && i.submissions === 0 && i.conversion_rate === null && i.has_data === false && i.sources.length === 0));
+  assert.equal(old.totals.conversion_rate, null);
+  assert.equal((await owner('GET', '/analytics/landing-performance?from=2025-13-01')).status, 400);
+});

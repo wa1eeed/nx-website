@@ -26,6 +26,8 @@ test.before(async () => {
   const { migrate } = require('../src/db/migrate');
   ({ pool } = require('../src/db/pool'));
   await migrate(pool, { log: () => {} });
+  // the whole file posts from one IP; lift the per-network submission cap for the test DB only
+  await pool.query(`UPDATE settings SET value = value || '{"max_submissions_per_10min":100}'::jsonb WHERE key='hub_leads'`);
   mailer = require('../src/services/mailer');
   mailer.send = async (m) => { sent.push(m); return { ok: true, id: 'em_' + sent.length }; };
   mailer.getReceived = async (id) => ({ id, text: `أهلاً، نعم نريد عرض سعر.\n\nOn Mon, NX wrote:\n> old text` });
@@ -233,4 +235,57 @@ test('device is always known (owner 6.53): iPad desktop-mode UA, missing UA, and
   assert.equal(p.visits.length, 1); assert.equal(p.visits[0].device.type, 'mobile'); assert.equal(p.visits[0].landing_path, '/ar/');
   assert.ok(Array.isArray(p.messages));
   await assert.rejects(RQ.forLead({ type: 'user', userId: 999, roles: ['affiliate'], perms: new Set() }, String(s.lead_id)));
+});
+
+test('follow-up reminder: a request still new after one business day is reminded once a day, never on the weekend', async () => {
+  // deadline math (Asia/Riyadh, business days Sunday to Thursday; 2026-12-13 is a Sunday)
+  const dl = (s) => RQ.followUpDeadline(new Date(s)).toISOString();
+  assert.equal(dl('2026-12-13T10:00:00+03:00'), new Date('2026-12-14T10:00:00+03:00').toISOString(), 'Sunday arrival is due Monday, same time');
+  assert.equal(dl('2026-12-17T16:00:00+03:00'), new Date('2026-12-20T16:00:00+03:00').toISOString(), 'Thursday arrival skips the weekend to Sunday');
+  assert.equal(dl('2026-12-18T10:00:00+03:00'), new Date('2026-12-21T00:00:00+03:00').toISOString(), 'Friday arrival counts from Sunday, due Monday start');
+  assert.equal(dl('2026-12-19T23:00:00+03:00'), new Date('2026-12-21T00:00:00+03:00').toISOString(), 'Saturday arrival likewise');
+  assert.equal(RQ.followUpDue(new Date('2026-12-13T10:00:00+03:00'), new Date('2026-12-14T09:59:00+03:00')), false, 'not due before the deadline');
+
+  // a real request, backdated to Sunday morning and left new
+  require('../src/config').proxySecret = 'test-proxy-secret'; // a fresh visitor address, past the per-IP form limit
+  const r = await post('/landing/_form/site-request', { name: 'متابعة', email: 'follow@corp.example', phone: '0551000777', message: 'بانتظار الرد', site_form: 'contact-page', _path: '/ar/contact/', _lang: 'ar' },
+    { 'x-nx-proxy-secret': 'test-proxy-secret', 'x-nx-client-ip': '203.0.113.77' });
+  assert.equal(r.status, 200, r.text);
+  await drain(); // the instant new-request notice, as before
+  const sub = (await pool.query(`SELECT id FROM form_submissions WHERE ref_code=$1`, [r.json.ref])).rows[0];
+  await pool.query(`UPDATE form_submissions SET created_at='2026-12-13T10:00:00+03:00', status='new' WHERE id=$1`, [sub.id]);
+  const staleEvents = async () => (await pool.query(`SELECT id, status, idempotency_key FROM domain_events WHERE type='request.stale' AND aggregate_id=$1 ORDER BY id`, [String(sub.id)])).rows;
+
+  assert.equal(await RQ.remindStale(new Date('2026-12-14T09:00:00+03:00')), 0, 'no reminder before one business day has passed');
+  assert.equal(await RQ.remindStale(new Date('2026-12-14T11:00:00+03:00')), 1, 'reminder raised after the deadline');
+  assert.equal(await RQ.remindStale(new Date('2026-12-14T15:00:00+03:00')), 0, 'the tick runs every minute but reminds at most once a day');
+  assert.equal((await staleEvents()).length, 1);
+  assert.equal(await RQ.remindStale(new Date('2026-12-18T11:00:00+03:00')), 0, 'no reminder on Friday');
+  assert.equal(await RQ.remindStale(new Date('2026-12-20T09:00:00+03:00')), 1, 'still new on Sunday: reminded again, once');
+  assert.equal((await staleEvents()).length, 2);
+
+  // the notice reaches the team through the existing rules (in-app and email), with the reference
+  const rules = (await pool.query(`SELECT channel, active, to_assigned FROM notification_rules WHERE event_type='request.stale'`)).rows;
+  assert.ok(rules.some(x => x.channel === 'email' && x.active) && rules.some(x => x.channel === 'in_app' && x.active), 'reminder rules seeded by migration 037');
+  await require('../src/core/users').createUser({ email: 'followup@test.example', full_name: 'Follow Up', password: 'follow-pass-1234', roles: ['super_admin'] });
+  const before = sent.length;
+  await drain();
+  const mail = sent.slice(before).find(m => m.subject.includes(r.json.ref) && /تذكير/.test(m.subject));
+  assert.ok(mail, 'reminder email sent to the team');
+  const inbox = (await pool.query(`SELECT title FROM notifications WHERE type='request.stale'`)).rows;
+  assert.ok(inbox.some(n => n.title.includes(r.json.ref)), 'in-app reminder in the bell');
+  const x = await RQ.get(admin(), sub.id);
+  assert.ok(x.events.some(e => e.kind === 'reminder'), 'the reminder lands on the request timeline');
+  assert.equal(x.follow_up_due, true, 'flagged as overdue in the list data');
+
+  // age and status filters find it; answering it stops the reminders
+  await pool.query(`UPDATE form_submissions SET created_at = now() - interval '8 days' WHERE id=$1`, [sub.id]);
+  assert.ok((await RQ.list(admin(), { age: 'stale' })).items.some(i => i.id === Number(sub.id)), 'age=stale lists overdue new requests');
+  assert.ok(!(await RQ.list(admin(), { age: 'today' })).items.some(i => i.id === Number(sub.id)), 'age=today excludes it');
+  assert.ok(!(await RQ.list(admin(), { age: 'week' })).items.some(i => i.id === Number(sub.id)), 'age=week excludes it');
+  assert.ok((await RQ.list(admin(), { status: 'new', age: 'older' })).items.some(i => i.id === Number(sub.id)), 'status and age filters combine');
+  assert.ok((await RQ.stats(admin(), {})).stale >= 1, 'the overdue count is in the stats');
+  await RQ.update(admin(), sub.id, { status: 'in_progress' });
+  await RQ.remindStale(new Date('2026-12-21T09:00:00+03:00')); // other new requests may remind; this one must not
+  assert.equal((await staleEvents()).length, 2, 'no extra reminder events');
 });

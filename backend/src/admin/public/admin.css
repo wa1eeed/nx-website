@@ -320,6 +320,7 @@ pre.codes{direction:ltr;text-align:left;font-size:1.05rem;line-height:1.9;letter
 .badge.rq-done{background:#E4F5EC;color:var(--nx-ok)}
 .badge.rq-closed{background:#EEF1F4;color:#55606E}
 .badge.rq-spam{background:#FDECEA;color:var(--nx-bad)}
+.badge.rq-stale{background:#FFF3DC;color:var(--nx-warn);margin-top:.25rem}
 .rq-table tbody tr{cursor:pointer}
 .rq-table tbody tr:hover{background:#F6F9FC}
 .rq-table tr.rq-unread td:first-child{box-shadow:inset -3px 0 0 var(--nx-brand-2)}

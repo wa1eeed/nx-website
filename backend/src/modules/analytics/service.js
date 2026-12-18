@@ -200,4 +200,84 @@ async function pageEngagement(actor, f = {}) {
   return { range: { from: sc.from, to: sc.to }, scroll_depth: scroll, cta_clicks: ctas, referrers: refs, utm };
 }
 
-module.exports = { funnel, breakdown, pageEngagement };
+// Landing page performance (owner 6.83): every published page tied to its visits, form
+// submissions (requests) and conversion rate, with the sources behind both. Visits are the
+// distinct sessions that viewed the page (page_view events carry the page id, so a session
+// viewing two landing pages counts for each); submissions are the stored requests for the
+// page, spam excluded. A page with no recorded visits has no rate: null, never an invented
+// number. Sources merge visit sources and submission sources (UTM first, then referring
+// host; 'direct' when a visit recorded neither, 'unknown' for older requests with no source
+// captured at all).
+async function landingPerformance(actor, f = {}) {
+  requirePerm(actor, 'analytics.read');
+  const r = range(f);
+  const args = [r.from, r.to];
+  const pages = (await query(`SELECT p.id, p.slug, p.lang, p.internal_name, p.published_at,
+      COALESCE(v.visits, 0) AS visits, COALESCE(v.page_views, 0) AS page_views, COALESCE(v.visitors, 0) AS visitors,
+      COALESCE(s.submissions, 0) AS submissions, COALESCE(s.spam, 0) AS spam_submissions, s.last_submission_at
+    FROM landing_pages p
+    LEFT JOIN (SELECT e.page_id, count(DISTINCT e.visit_id)::int AS visits, count(*)::int AS page_views,
+        count(DISTINCT e.visitor_id)::int AS visitors
+      FROM tracking_events e WHERE e.type = 'page_view' AND NOT e.is_bot AND e.page_id IS NOT NULL
+        AND e.at >= $1::date AND e.at < $2::date + 1 GROUP BY e.page_id) v ON v.page_id = p.id
+    LEFT JOIN (SELECT COALESCE(s.page_id, lp.id) AS page_id,
+        count(*) FILTER (WHERE NOT s.is_spam)::int AS submissions,
+        count(*) FILTER (WHERE s.is_spam)::int AS spam,
+        max(s.created_at) FILTER (WHERE NOT s.is_spam) AS last_submission_at
+      FROM form_submissions s
+      LEFT JOIN landing_pages lp ON s.page_id IS NULL AND s.source_path IN ('/landing/' || lp.slug, '/landing/' || lp.slug || '/')
+      WHERE s.created_at >= $1::date AND s.created_at < $2::date + 1
+      GROUP BY COALESCE(s.page_id, lp.id)) s ON s.page_id = p.id
+    WHERE p.status = 'published'
+    ORDER BY COALESCE(s.submissions, 0) DESC, COALESCE(v.visits, 0) DESC, p.slug`, args)).rows;
+  const srcRows = (await query(`WITH vs AS (
+      SELECT e.page_id, ${SOURCE} AS source, NULLIF(v.utm_medium, '') AS medium, NULLIF(v.utm_campaign, '') AS campaign,
+        count(DISTINCT e.visit_id)::int AS visits, 0 AS submissions
+      FROM tracking_events e JOIN visits v ON v.id = e.visit_id
+      WHERE e.type = 'page_view' AND NOT e.is_bot AND e.page_id IS NOT NULL
+        AND e.at >= $1::date AND e.at < $2::date + 1
+      GROUP BY e.page_id, ${SOURCE}, v.utm_medium, v.utm_campaign),
+    ss AS (
+      SELECT COALESCE(s.page_id, lp.id) AS page_id,
+        COALESCE(NULLIF(s.utm_source, ''), NULLIF(v.utm_source, ''), NULLIF(s.referrer_host, ''), NULLIF(v.referrer_host, ''),
+          CASE WHEN s.visit_id IS NOT NULL THEN 'direct' ELSE 'unknown' END) AS source,
+        COALESCE(NULLIF(s.utm_medium, ''), NULLIF(v.utm_medium, '')) AS medium,
+        COALESCE(NULLIF(s.utm_campaign, ''), NULLIF(v.utm_campaign, '')) AS campaign,
+        0 AS visits, count(*)::int AS submissions
+      FROM form_submissions s
+      LEFT JOIN visits v ON v.id = s.visit_id
+      LEFT JOIN landing_pages lp ON s.page_id IS NULL AND s.source_path IN ('/landing/' || lp.slug, '/landing/' || lp.slug || '/')
+      WHERE NOT s.is_spam AND s.created_at >= $1::date AND s.created_at < $2::date + 1
+      GROUP BY COALESCE(s.page_id, lp.id), source, medium, campaign)
+    SELECT page_id, source, medium, campaign, sum(visits)::int AS visits, sum(submissions)::int AS submissions
+    FROM (SELECT * FROM vs UNION ALL SELECT * FROM ss) u
+    WHERE page_id IS NOT NULL
+    GROUP BY page_id, source, medium, campaign
+    ORDER BY page_id, submissions DESC, visits DESC`, args)).rows;
+  const byPage = new Map();
+  for (const s of srcRows) {
+    const k = Number(s.page_id);
+    if (!byPage.has(k)) byPage.set(k, []);
+    if (byPage.get(k).length < 5) byPage.get(k).push({ source: s.source, medium: s.medium || null, campaign: s.campaign || null,
+      visits: Number(s.visits), submissions: Number(s.submissions) });
+  }
+  const items = pages.map(p => {
+    const visits = Number(p.visits); const submissions = Number(p.submissions);
+    return { id: Number(p.id), slug: p.slug, lang: p.lang, name: p.internal_name, path: `/landing/${p.slug}/`,
+      published_at: p.published_at, visits, page_views: Number(p.page_views), unique_visitors: Number(p.visitors),
+      submissions, spam_submissions: Number(p.spam_submissions), last_submission_at: p.last_submission_at,
+      conversion_rate: pct(submissions, visits), has_data: visits > 0 || submissions > 0,
+      sources: byPage.get(Number(p.id)) || [] };
+  });
+  const totals = items.reduce((t, i) => ({ visits: t.visits + i.visits, page_views: t.page_views + i.page_views,
+    submissions: t.submissions + i.submissions }), { visits: 0, page_views: 0, submissions: 0 });
+  return { range: r, items, totals: { ...totals, pages: items.length,
+      pages_with_data: items.filter(i => i.has_data).length, conversion_rate: pct(totals.submissions, totals.visits) },
+    notes: [
+      'Visits are distinct sessions that viewed the page; page views count every view. Bots are excluded.',
+      'Submissions are stored form requests for the page; spam submissions are shown separately and never counted in the rate.',
+      'A page with no recorded visits has no conversion rate. Sources come from UTM parameters first, then the referring host.',
+    ] };
+}
+
+module.exports = { funnel, breakdown, pageEngagement, landingPerformance };

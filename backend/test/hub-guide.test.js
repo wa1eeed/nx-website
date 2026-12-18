@@ -43,7 +43,7 @@ test('the built-in guide carries the owner rules and is editable by a person in 
   assert.equal(g.status, 200);
   assert.equal(g.json.version, 0); assert.equal(g.json.builtin, true); assert.equal(g.json.editable, true);
   const text = JSON.stringify(g.json.content);
-  for (const needle of ['الأصفر', 'r2.dev', '-en', 'التسويق بالعمولة', 'لا يختار Claude', 'H1', 'SEO']) assert.ok(text.includes(needle), needle);
+  for (const needle of ['الأصفر', 'r2.dev', '-en', 'التسويق بالعمولة', 'لا يختار المساعد', 'H1', 'SEO']) assert.ok(text.includes(needle), needle);
   assert.ok(g.json.stats.must > 10 && g.json.stats.never >= 3);
 });
 

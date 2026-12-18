@@ -66,6 +66,24 @@ claim, the checks, the approval rules, the alert and the log are the ones above.
   chat with the line behind «ابدأه الآن»; whoever claims it first is the only one to do it.
 - A cancelled or failed article request is not added to the plan; «أعد الطلب» sends it again.
 
+## Social topic plan (owner 6.77 part 3)
+
+- A planned social topic is a `content_items` row: stream `social`, kind `post`, status `planned`, title = the idea,
+  `planned_for` = its day (or none), and `data` holds `planned_topic`, `channels` (empty = any channel), `pillar` and
+  `angle`. The `channel` column is set only when exactly one channel is chosen. No migration was needed, and a planned
+  topic is never delivered to Buffer: it has no text and no publish time, and editing refuses both.
+- Add with `POST /content/social-topics` or MCP `add_social_topics` (`content.write`), edit with
+  `PATCH /content/items/:id` (title, `planned_for`, `channels`, `pillar`, `angle`), delete with the usual cancel.
+  A duplicate title inside the plan is refused. The social page shows «خطة مواضيع السوشال»; the calendar shows dated
+  topics on their day (no `expected_at`) and undated or overdue ones in `loose` («مواضيع بلا موعد»).
+- The daily social claim carries `work.planned_topics`: topics due up to the horizon day, plus undated ones, oldest
+  first (at most 40). The run steps tell the executor to make a fitting planned topic before inventing a new one and to
+  send its id as `topic_id` in `submit_social_posts`; the Hub then takes the topic out of the plan
+  (`cancelled` with `data.used_at`, `used_in_run`, `used_for_items`) and stores `data.topic_id` on the post. A
+  `topic_id` that is not a planned topic refuses the whole submission. Command-page social requests do not take topics.
+- The live `social-playbook` and `social-run` texts are the owner's; naming the plan inside them goes through
+  `propose_content_instructions` and his approval, as usual.
+
 ## Calendar and countdowns (owner 6.77, 6.78)
 
 - `GET /content/calendar?from&to` (45 days at most, Riyadh days): items with their `day`, `expected_at` for a planned article
@@ -125,7 +143,7 @@ The blog card in «المدونة وBuffer» manages who may use the blog MCP co
 
 - `content_streams`: on/off and settings. `content_guides`, `content_guide_versions`: instructions, append-only.
 - `content_items`: the plan and the calendar. Articles: planned, in_progress, changes, review, scheduled, published.
-  Posts: review, approved, sending, scheduled, published, failed. `origin = import` came from the blog or Buffer.
+  Posts: planned (social topics only), review, approved, sending, scheduled, published, failed. `origin = import` came from the blog or Buffer.
 - The blog is read back every 5 minutes and Buffer every 15, so a change made there shows here.
 
 ## Switching over from the older Claude tasks

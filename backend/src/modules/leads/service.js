@@ -158,6 +158,36 @@ function codeResult(aff) {
 
 // ---------- public form submission (§45) ----------
 /**
+ * Marketing source of a submission (owner 6.83): UTM values from the page address the form was
+ * sent from, gaps filled from the visit, plus the visit's external referring host. Captured
+ * server-side and stored on the request itself. Best effort only: any failure returns empty
+ * values and never blocks or breaks the public form.
+ */
+async function submissionSource(input, visitId) {
+  const src = { utm_source: null, utm_medium: null, utm_campaign: null, utm_content: null, utm_term: null, utm_id: null, referrer_host: null };
+  try {
+    const q = input.query || {};
+    for (const k of T.UTM) src[k] = cleanText(Array.isArray(q[k]) ? q[k][0] : q[k], 200);
+    if (input.referrer) {
+      try { const h = new URL(input.referrer).hostname.toLowerCase(); if (h && h !== input.ownHost) src.referrer_host = h.slice(0, 120); } catch (_) { /* not a URL */ }
+    }
+    if (visitId && (T.UTM.some(k => !src[k]) || !src.referrer_host)) {
+      const v = (await query(`SELECT ${T.UTM.join(', ')}, referrer_host FROM visits WHERE id=$1`, [visitId])).rows[0];
+      if (v) { for (const k of T.UTM) src[k] = src[k] || v[k] || null; src.referrer_host = src.referrer_host || v.referrer_host || null; }
+    }
+  } catch (_) { /* source capture must never break the form */ }
+  return src;
+}
+/** Page id from the source path (/landing/<slug>) when the form did not carry one. Best effort. */
+async function pageIdFromPath(path) {
+  try {
+    const m = /^\/landing\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/.exec(String(path || ''));
+    if (!m) return null;
+    const p = (await query('SELECT id FROM landing_pages WHERE slug=$1', [m[1]])).rows[0];
+    return p ? Number(p.id) : null;
+  } catch (_) { return null; }
+}
+/**
  * input: { key, body, visitorId, optedOut, ip, ua, pageId, path, query, referrer, ownHost }
  * Returns { ok, message, redirect, visitorId } or throws 422 with field errors.
  */
@@ -179,12 +209,16 @@ async function submitForm(input) {
   const spamReason = (body._hp && String(body._hp).trim()) ? 'honeypot'
     : (Number.isFinite(elapsed) && elapsed >= 0 && elapsed < st.min_fill_ms) ? 'filled too fast'
       : T.isBot(input.ua) ? 'automated client' : null;
-  const pageId = Number.isInteger(input.pageId) ? input.pageId : null;
+  const pageId = Number.isInteger(input.pageId) ? input.pageId : await pageIdFromPath(input.path);
   const settings = form.settings || {};
   const done = { ok: true, message: settings.success_message || (form.lang === 'en' ? 'Thank you. We will contact you soon.' : 'شكرا لك، سنتواصل معك قريبا.'), redirect: settings.thank_you_path || null };
   if (spamReason) {
-    await query(`INSERT INTO form_submissions(form_id, form_version, page_id, data, consent, is_spam, spam_reason, ip_hash, ref_code, status, source_path) VALUES ($1,$2,$3,$4,$5,true,$6,$7,$8,'spam',$9)`,
-      [form.id, form.version, pageId, data, consent, spamReason, ipH, refCode('NX-R-'), cleanText(input.path, 300)]);
+    const src = await submissionSource(input, null);
+    await query(`INSERT INTO form_submissions(form_id, form_version, page_id, data, consent, is_spam, spam_reason, ip_hash, ref_code, status, source_path,
+        utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id, referrer_host)
+      VALUES ($1,$2,$3,$4,$5,true,$6,$7,$8,'spam',$9,$10,$11,$12,$13,$14,$15,$16)`,
+    [form.id, form.version, pageId, data, consent, spamReason, ipH, refCode('NX-R-'), cleanText(input.path, 300),
+      src.utm_source, src.utm_medium, src.utm_campaign, src.utm_content, src.utm_term, src.utm_id, src.referrer_host]);
     return { ...done, visitorId: null };
   }
   // the conversion event also opens/continues the visit and keeps the visitor id
@@ -193,10 +227,14 @@ async function submitForm(input) {
     pageId, eventType: 'form_submit', eventData: { form: form.key }, ip: input.ip, ua: input.ua, navigation: false, typedCode });
   const typedResult = typedCode ? codeResult(tr.affiliate) : null;
   const extra = {}; for (const [k, v] of Object.entries(data)) if (!F.LEAD_KEYS.includes(k)) extra[k] = v;
+  const src = await submissionSource(input, tr.visitId);   // owner 6.83, before the transaction so it can never abort it
   const out = await tx(async (db) => {
     const ctx = VC.build(input.optedOut ? {} : body._ctx, input.ua, input.acceptLanguage);   // owner 6.50
-    const sub = (await db.query(`INSERT INTO form_submissions(form_id, form_version, page_id, visitor_id, visit_id, data, consent, ip_hash, ref_code, source_path, context) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id, ref_code`,
-      [form.id, form.version, pageId, tr.visitorId, tr.visitId, data, consent, ipH, refCode('NX-R-'), cleanText(input.path, 300), ctx])).rows[0];
+    const sub = (await db.query(`INSERT INTO form_submissions(form_id, form_version, page_id, visitor_id, visit_id, data, consent, ip_hash, ref_code, source_path, context,
+        utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id, referrer_host)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING id, ref_code`,
+    [form.id, form.version, pageId, tr.visitorId, tr.visitId, data, consent, ipH, refCode('NX-R-'), cleanText(input.path, 300), ctx,
+      src.utm_source, src.utm_medium, src.utm_campaign, src.utm_content, src.utm_term, src.utm_id, src.referrer_host])).rows[0];
     const tc = await touches(db, tr.visitorId, tr.visitId);
     const page = pageId ? (await db.query('SELECT campaign_id FROM campaign_pages WHERE page_id=$1 ORDER BY campaign_id LIMIT 1', [pageId])).rows[0] : null;
     const attribution = tr.visitorId ? await T.activeAttribution(db, tr.visitorId) : null;

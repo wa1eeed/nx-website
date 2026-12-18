@@ -59,6 +59,24 @@ Fixed rules, first match wins:
   الجمهور والأجهزة (devices, new vs returning, language, browsers, OS, countries, cities, day × hour heatmap in Riyadh time) ·
   القمع والتحويل (the existing funnel and breakdowns by landing page, source, device, marketer, campaign, day).
 
+## Landing page performance (owner 6.83)
+
+«أداء صفحات الهبوط» (`#/landing-performance`, under التسويق) lists **every published landing page**
+for a chosen period (default last 30 days) with visits (distinct sessions that viewed the page,
+bots excluded), page views, form submissions/requests stored for the page (spam shown separately
+and never counted), the conversion rate (submissions / visits) and the top sources. Sources merge
+visit sources and request sources: UTM source first, then the referring host; `direct` when a
+visit recorded neither, `unknown` for older requests with no source captured. A page with no
+recorded visits has no rate and shows «لا بيانات بعد»; nothing is estimated. A request sent
+without a recorded page view (tracking blocked) can push a short-period rate above 100%, and the
+view states this.
+
+Since migration `036_request_source.sql`, each form submission stores its UTM parameters and
+referring host on the request itself, captured server-side at submit time from the page address
+and the visit (best effort; the public form never depends on it), backfilled from the visit for
+older requests. The page is also resolved from the source path (`/landing/<slug>`) when the form
+carries no page id.
+
 ## API and MCP
 
 | Route (`/api/hub`, `analytics.read`) | MCP tool | Returns |
@@ -66,6 +84,7 @@ Fixed rules, first match wins:
 | `GET /analytics/overview` | `get_site_analytics` | KPIs + previous, series, channels, pages, entry pages, UTM rows, referrers, devices, browsers, OS, countries, cities, languages, heatmap, latest visits |
 | `GET /analytics/visits` (`limit`, `before`) | `list_recent_visits` | visit feed with trail; page with `next_before` |
 | `GET /analytics/visitors/:id` | `get_visitor_journey` | every visit and event of one pseudonymous visitor; its leads only with `leads.read` |
+| `GET /analytics/landing-performance` (`from`, `to`) | none | per published landing page: visits, page views, submissions, conversion rate, top sources, totals (owner 6.83) |
 
 Filters (all optional): `from`, `to`, `compare=none`, `source`, `medium`, `campaign` (utm_campaign),
 `content`, `term`, `channel`, `path` (visits that viewed it), `entry` (visits that started on it), `device`,

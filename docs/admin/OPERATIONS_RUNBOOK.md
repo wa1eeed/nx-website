@@ -37,7 +37,9 @@ internal address the site nginx uses; nobody needs to open it.
 | `https://nx.sa/affiliate/` | Affiliate program page with the site header and footer |
 | `https://nx.sa/landing/sitemap.xml` | XML with the landing and affiliate pages |
 | `https://nx.sa/mcp/<token>` (GET) | `{"ok":true,"transport":"streamable-http"}` |
-| `https://api.nx.sa/api/health` | `{"ok":true,"service":"nx-business-hub","version":"<package version>"}` |
+| `https://api.nx.sa/api/health` | `{"ok":true,"service":"nx-business-hub","version":"<package version>","uptime_seconds":<n>,"db":"ok"}` (503 with `"db":"down"` when PostgreSQL does not answer) |
+| `https://nx.sa/api/health` | Same body, proxied by the site nginx |
+| `/admin` → النظام → حالة المنصة | Checks read as expected; see [HEALTH_MONITORING.md](HEALTH_MONITORING.md) |
 
 ## Rollback
 

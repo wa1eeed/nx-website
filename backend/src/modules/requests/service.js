@@ -29,6 +29,64 @@ const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '
 const clean = (v, max) => { if (v == null) return null; const s = String(v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim(); return s ? s.slice(0, max) : null; };
 const SITE_FORM_AR = { 'contact-page': 'صفحة تواصل معنا', 'start-project': 'نموذج ابدأ مشروعك', contact: 'نموذج ابدأ مشروعك', product: 'طلب منتج' };
 
+// ---------- follow-up reminder: a request still "new" after one business day ----------
+// Business days are Sunday to Thursday in Asia/Riyadh (fixed UTC+3, no daylight saving).
+// The deadline is the same Riyadh time on the next business day: a request that arrives
+// Sunday morning is due a first answer by Monday morning, one that arrives Thursday by
+// Sunday. A request that arrives on the weekend (Friday or Saturday) counts from the
+// start of Sunday, so its deadline is the start of Monday and the team gets Sunday first.
+const RIYADH_OFFSET_MS = 3 * 3600e3;
+const riyadhWall = (date) => new Date(new Date(date).getTime() + RIYADH_OFFSET_MS); // read with getUTC*
+const isBusinessWall = (wall) => wall.getUTCDay() <= 4; // 0 Sunday .. 4 Thursday
+function followUpDeadline(createdAt) {
+  const wall = riyadhWall(createdAt);
+  if (!isBusinessWall(wall)) { // weekend arrival: count from the start of Sunday
+    wall.setUTCDate(wall.getUTCDate() + (7 - wall.getUTCDay()));
+    wall.setUTCHours(0, 0, 0, 0);
+  }
+  do { wall.setUTCDate(wall.getUTCDate() + 1); } while (!isBusinessWall(wall));
+  return new Date(wall.getTime() - RIYADH_OFFSET_MS);
+}
+const followUpDue = (createdAt, now = new Date()) => followUpDeadline(createdAt) <= now;
+/** Latest creation time that is already due at `now` (the deadline never moves backwards
+ *  as the creation time grows, so a binary search finds the exact cut-off for SQL). */
+function followUpCutoff(now = new Date()) {
+  let lo = now.getTime() - 10 * 86400e3; let hi = now.getTime();
+  while (hi - lo > 1000) { const mid = Math.floor((lo + hi) / 2); if (followUpDeadline(mid) <= now) lo = mid; else hi = mid; }
+  return new Date(lo);
+}
+const riyadhDate = (date) => riyadhWall(date).toISOString().slice(0, 10);
+/**
+ * Raise one reminder notice (request.stale) for every request that is still "new" past its
+ * deadline. Called from the server tick every minute; the notice itself is delivered by the
+ * notifications module under its editable rules (in-app and email, migration 037).
+ * No spam: reminders go out on business days only, and the idempotency key allows at most
+ * one reminder per request per Riyadh day, however often the tick runs. A request that was
+ * answered or moved on in the meantime is skipped here and again when the notice is built.
+ */
+async function remindStale(now = new Date()) {
+  if (!isBusinessWall(riyadhWall(now))) return 0;
+  const candidates = (await query(`SELECT id, created_at FROM form_submissions
+    WHERE status='new' AND lead_id IS NOT NULL AND created_at < $1 ORDER BY created_at LIMIT 200`,
+  [new Date(now.getTime() - 23 * 3600e3)])).rows.filter(r => followUpDue(r.created_at, now));
+  let sent = 0;
+  for (const c of candidates) {
+    const raised = await tx(async (db) => {
+      const r = (await db.query(`SELECT id, status, created_at FROM form_submissions WHERE id=$1 FOR UPDATE`, [c.id])).rows[0];
+      if (!r || r.status !== 'new' || !followUpDue(r.created_at, now)) return false;
+      const evId = await emit(db, 'request.stale', { aggregateType: 'request', aggregateId: r.id,
+        payload: { submission_id: Number(r.id), deadline: followUpDeadline(r.created_at).toISOString() },
+        idempotencyKey: `request.stale:${r.id}:${riyadhDate(now)}` });
+      if (!evId) return false; // already reminded today
+      await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body) VALUES ($1,'system','reminder',$2)`,
+        [r.id, 'تذكير بالمتابعة: الطلب ما زال جديداً ومر عليه أكثر من يوم عمل دون رد.']);
+      return true;
+    });
+    if (raised) sent++;
+  }
+  return sent;
+}
+
 const SELECT = `SELECT s.*, f.key AS form_key, f.name AS form_name, f.lang AS form_lang, f.fields AS form_fields, f.settings AS form_settings,
     p.slug AS page_slug, COALESCE(NULLIF(p.doc->'seo'->>'title',''), p.internal_name) AS page_title, l.ref_code AS lead_ref, l.name AS lead_name, l.email AS lead_email, l.phone AS lead_phone, l.company AS lead_company,
     l.status AS lead_status, ap.display_name AS affiliate_name, u.email AS assigned_email,
@@ -87,6 +145,7 @@ function present(r, full = false) {
     known_customer: !!r.duplicate, affiliate_name: r.affiliate_name || null,
     assigned_to: r.assigned_to && Number(r.assigned_to), assigned_email: r.assigned_email || null,
     replies_in: r.replies_in || 0, last_message_at: r.last_message_at || null, reply_unread_at: r.reply_unread_at || null,
+    follow_up_due: r.status === 'new' && followUpDue(r.created_at),
   };
   return full ? { ...base, answers: answers(r), consent: r.consent || {} } : base;
 }
@@ -102,6 +161,13 @@ function filters(f = {}, userId) {
   else if (f.source === 'site') where.push(`s.page_id IS NULL AND (s.source_path IS NULL OR s.source_path NOT LIKE '/landing/%')`);
   if (f.assigned === 'me' && userId) { args.push(userId); where.push(`s.assigned_to=$${args.length}`); }
   else if (f.assigned === 'none') where.push('s.assigned_to IS NULL');
+  // age buckets for the list filter (Riyadh days): today, last 7 days, older than 7 days,
+  // and "stale": still new past the one-business-day follow-up deadline
+  if (f.age === 'today') { const w = riyadhWall(new Date()); w.setUTCHours(0, 0, 0, 0);
+    args.push(new Date(w.getTime() - RIYADH_OFFSET_MS)); where.push(`s.created_at >= $${args.length}`); }
+  else if (f.age === 'week') where.push(`s.created_at >= now() - interval '7 days'`);
+  else if (f.age === 'older') where.push(`s.created_at < now() - interval '7 days'`);
+  else if (f.age === 'stale') { args.push(followUpCutoff()); where.push(`s.status='new' AND s.created_at <= $${args.length}`); }
   if (f.from && !isNaN(Date.parse(f.from))) { args.push(f.from); where.push(`s.created_at >= $${args.length}::timestamptz`); }
   if (f.to && !isNaN(Date.parse(f.to))) { args.push(f.to); where.push(`s.created_at < $${args.length}::timestamptz + interval '1 day'`); }
   if (f.q) { args.push(`%${String(f.q).slice(0, 80)}%`); const i = args.length;
@@ -132,7 +198,8 @@ async function stats(actor, { days = 30 } = {}) {
   const byForm = (await query(`SELECT f.key, f.name, count(*)::int AS n ${base} GROUP BY f.key, f.name ORDER BY n DESC LIMIT 6`, [d])).rows;
   const openAll = Number((await query(`SELECT count(*) FROM form_submissions WHERE lead_id IS NOT NULL AND status IN ('new','in_progress','replied','waiting')`)).rows[0].count);
   const unread = Number((await query(`SELECT count(*) FROM form_submissions WHERE lead_id IS NOT NULL AND reply_unread_at IS NOT NULL`)).rows[0].count);
-  return { days: d, ...t, open: openAll, unread_replies: unread, by_form: byForm };
+  const stale = Number((await query(`SELECT count(*) FROM form_submissions WHERE lead_id IS NOT NULL AND status='new' AND created_at <= $1`, [followUpCutoff()])).rows[0].count);
+  return { days: d, ...t, open: openAll, unread_replies: unread, stale, by_form: byForm };
 }
 
 async function row(db, ref) {
@@ -239,8 +306,9 @@ async function update(actor, ref, x = {}) {
 
 async function attention(actor) {
   requirePerm(actor, 'leads.read');
-  const r = (await query(`SELECT count(*) FILTER (WHERE status='new')::int AS new, count(*) FILTER (WHERE reply_unread_at IS NOT NULL)::int AS unread_replies
-    FROM form_submissions WHERE lead_id IS NOT NULL AND status<>'spam'`)).rows[0];
+  const r = (await query(`SELECT count(*) FILTER (WHERE status='new')::int AS new, count(*) FILTER (WHERE reply_unread_at IS NOT NULL)::int AS unread_replies,
+      count(*) FILTER (WHERE status='new' AND created_at <= $1)::int AS stale
+    FROM form_submissions WHERE lead_id IS NOT NULL AND status<>'spam'`, [followUpCutoff()])).rows[0];
   return r;
 }
 /** Staff opened the request: its customer reply is no longer "new". */
@@ -478,4 +546,4 @@ async function forLead(actor, leadRef) {
   return { requests, messages, visits };
 }
 
-module.exports = { forLead, STATUSES, OPEN, list, stats, get, update, addNote, markSeen, attention, recentEmailEvents, EV_AR, sendEmail, inbound, verifySvix, getZoho, saveZoho, pushZoho, present, answers, ZOHO_DEFAULT };
+module.exports = { forLead, STATUSES, OPEN, list, stats, get, update, addNote, markSeen, attention, remindStale, followUpDeadline, followUpDue, recentEmailEvents, EV_AR, sendEmail, inbound, verifySvix, getZoho, saveZoho, pushZoho, present, answers, ZOHO_DEFAULT };

@@ -64,11 +64,28 @@ The server refuses to start in production when a secret is left at its developme
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` | none, `nx-media`, `https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev` (the blog's public URL) | Fallback for media uploads. Prefer الإعدادات → التخزين والوسائط. |
 | `R2_OLD_PUBLIC_URLS` | none | Comma-separated earlier public addresses of the bucket (same name as the blog). `https://media.nx.sa` is always treated as old. Links on them are rewritten to `R2_PUBLIC_URL` in served pages and when files are registered. |
 | `R2_ENDPOINT` | Cloudflare default | Overrides the S3 endpoint (tests use a local fake). |
+| `BACKUP_R2_BUCKET`, `BACKUP_R2_PREFIX` | none, `db-backups` | Private R2 bucket and prefix for the daily database backup (owner 6.85). The admin card «النسخ الاحتياطي» on حالة المنصة wins when set. The bucket must be private and separate from the media bucket; see [BACKUP_RESTORE.md](BACKUP_RESTORE.md). |
+| `BACKUP_R2_ACCOUNT_ID`, `BACKUP_R2_ACCESS_KEY_ID`, `BACKUP_R2_SECRET_ACCESS_KEY` | media storage credentials | Backup-only R2 credentials; each falls back to the media storage credential when unset. |
+| `BACKUP_R2_ENDPOINT` | Cloudflare default | Overrides the backup S3 endpoint (tests use a local fake). |
+| `PG_DUMP_PATH` | `pg_dump` on PATH | Overrides the `pg_dump` binary used by the daily backup. |
+| `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGSSLMODE` | set by the Hub | Not operator settings: the backup module derives them from `DATABASE_URL` and passes them to the `pg_dump` child process so no password appears on its command line. |
 | `TAP_API_BASE` | `https://api.tap.company/v2` | Overrides the Tap API base (tests use a local fake). |
 | `PAYMENT_WEBHOOK_SECRET_<PROVIDER>` | none | HMAC secret for a generic payment provider webhook (`/api/hub/payments/webhooks/<provider>`). No secret means the provider is disabled. Tap does not use it: Tap webhooks are verified with the Tap secret key from the panel. |
 
-`CONTENT_TEST_ORIGIN` is read only when `NODE_ENV=test`: it points the content engine at a local stand-in for Claude,
+`NX_ZOHO_SYNC_IN_TEST` is read only when `NODE_ENV=test`: set it to `1` to let a test exercise the Zoho sync. `CONTENT_TEST_ORIGIN` is read only when `NODE_ENV=test`: it points the content engine at a local stand-in for Claude,
 the blog and Buffer. Never set it on a server.
+
+`NX_ZOHO_SYNC_IN_TEST` is likewise test-only. The Zoho CRM copy of a request
+(`backend/src/modules/requests/service.js`) uses the live CRM endpoint and the public form
+tokens by default, so under `NODE_ENV=test` it is suppressed entirely: a test run must never
+file test leads into production Zoho (which also emails the owner). Setting
+`NX_ZOHO_SYNC_IN_TEST=1` opts back in, and only the test that exercises the copy does so,
+with `fetch` stubbed so nothing leaves the machine. Never set it on a server or in CI
+(`.github/workflows/test.yml` deliberately leaves it unset).
+
+`TEST_ADMIN_DATABASE_URL` is read only by `backend/test/helpers.js`: the PostgreSQL admin
+connection used to create and drop the throwaway per-file test databases. It defaults to
+`postgres://nx:nx@localhost/postgres`; CI points it at its PostgreSQL service container.
 
 ## Settings in the control panel
 

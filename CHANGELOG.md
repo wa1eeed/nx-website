@@ -11,6 +11,73 @@ are named here.
 
 ## [Unreleased]
 
+### النسخ الاحتياطي (owner 6.85, 2026-12-18)
+- **Daily database backup.** The Hub now runs `pg_dump -Fc` (PostgreSQL 16 client added to
+  `backend/Dockerfile`) every day at 03:30 Asia/Riyadh with catch-up, uploads the compressed
+  dump over the R2 S3 API to a separate private bucket under `db-backups/` (never a public
+  URL, bucket must be named explicitly), verifies the stored size, records SHA-256, and keeps
+  the last 14 successful backups by default. Every attempt is a `db_backups` row (migration
+  039_db_backups); missing `pg_dump`, bucket or R2 credentials record a failed attempt, log
+  `[backup]` and send a deduplicated `backup.problem` notice, never a fake success. Admin card
+  «النسخ الاحتياطي» on «حالة المنصة» (`settings.manage` only): last backup time, size and
+  status, audited «نسخ الآن», enable switch, retention, bucket and prefix; حالة المنصة gains a
+  backup check. Setup, restore and test-restore steps, plus the Coolify scheduled
+  PostgreSQL-resource backup as a recommended complement:
+  [BACKUP_RESTORE.md](docs/admin/BACKUP_RESTORE.md). Owner must create the private R2 bucket
+  and token, deploy the Hub, then set the bucket in the card and run «نسخ الآن» once.
+
+### مراقبة صحة المنصة (owner 6.84, 2026-12-18)
+- **Health monitoring.** `GET /api/health` is now mounted before rate limiting and the module
+  mounts, pings PostgreSQL with a 2 second timeout, and answers only `ok`, service, version,
+  uptime and database state (`503` with `"db":"down"` when the database does not answer,
+  `Cache-Control: no-store`, no environment or secrets). The site nginx now proxies
+  `/api/health` to the Hub, so `https://nx.sa/api/health` no longer answers the static 404
+  (covered by `nginx-routes.test.js`). The Hub logs a non-blocking `[health]` self-check at
+  boot and every 30 minutes (database, migrations applied/pending, R2 configured, Buffer
+  configured with channel counts, blog configured; no secret values) and sends deduplicated
+  `health.problem` failure notices through the existing notification rules, at most once per
+  distinct failure per Riyadh day. New `/admin` page «حالة المنصة» (`#/health`,
+  `GET /api/hub/health`): database, migrations, R2, Buffer channels, blog connection, sync
+  state, last run per content stream and last errors. No migration; notice rules seed
+  idempotently. Manual Coolify healthcheck and external monitor steps:
+  [HEALTH_MONITORING.md](docs/admin/HEALTH_MONITORING.md). Deploy the Hub first, then the site.
+### قياس تحويل صفحات الهبوط
+- **Landing page conversion measurement (owner 6.83, 2026-12-18).** New «أداء صفحات الهبوط»
+  view in /admin (التسويق) ties every published landing page to its visits (distinct sessions
+  that viewed it), page views, form submissions/requests, conversion rate and top sources
+  (UTM first, then referring host) for a chosen period, from the existing tracking and request
+  data. Pages with no recorded data show «لا بيانات بعد» and a page with no visits has no
+  invented rate. Form submissions now keep their source on the request itself: migration
+  `036_request_source.sql` adds UTM and referring-host columns to `form_submissions`, backfilled
+  from each request's visit, and the public form captures them server-side from the page
+  address and the visit (best effort, never blocking a submission); the page is also resolved
+  from the source path when the form carries no page id. API: `GET /analytics/landing-performance`.
+### متابعة الطلبات
+- **Follow-up reminder for unanswered requests (2026-12-18).** The instant notice on a new
+  request (`request.received`, in-app and email) and the status workflow
+  (جديد / قيد المتابعة / تم الرد / بانتظار العميل / مكتمل / مغلق / مزعج) already existed and are
+  reused unchanged. What is new: a request that stays جديد for more than one business day
+  (Sunday to Thursday, Asia/Riyadh; weekend arrivals count from Sunday) raises a
+  `request.stale` reminder through the existing notification rules, at most once per request
+  per day and never on Friday or Saturday, and the reminder lands on the request timeline.
+  Rules are seeded by migration `037_request_followup` and editable in الإعدادات ← الإشعارات
+  («تذكير بطلب جديد بلا رد»). The requests list gains an age filter (وصلت اليوم / آخر 7 أيام /
+  أقدم من 7 أيام / متأخرة بلا رد) next to the existing status filter, an overdue badge on
+  late rows, an overdue count in the summary card, and a banner linking straight to the
+  overdue list.
+### Added
+- **«خطة محتوى السوشال» (owner 6.77 part 3, 2026-12-18).** Planned social topics like the article
+  plan, reusing `content_items` (stream `social`, kind `post`, status `planned`; channels, pillar and
+  angle in `data`, no migration): add, edit and delete from «خطة مواضيع السوشال» on the social page
+  and from the content calendar (dated topics on their day, undated or overdue under «مواضيع بلا
+  موعد», drag to move). New MCP tool `add_social_topics` mirroring `add_article_topics`;
+  `update_content_item` also takes `pillar` and `channels` for a planned topic. The daily social
+  claim now carries `work.planned_topics` (due within the horizon, or undated) and the run steps tell
+  the executor to make those first, following channel, pillar and angle, and to send `topic_id` with
+  `submit_social_posts` so the used topic leaves the plan. Topics are never sent to Buffer by
+  themselves. The `social-playbook` and `social-run` instruction texts still need the owner's
+  approval of a proposal that names the plan; the Hub steps already carry the rule meanwhile.
+
 ### Fixed
 - **Social post media now shows in the Hub (owner, 2026-12-18).** Posts submitted through the Hub
   already stored their R2 media, but posts imported from Buffer (sent outside the Hub, or before
@@ -24,7 +91,9 @@ are named here.
 ### Changed
 - **Generic per-assistant instant start (owner 6.82, 2026-12-18).** Instant start is no longer
   Claude-only: each MCP connection can carry its own trigger link and sealed secret (migration
-  035), so any provider accepting an external trigger starts immediately; providers without one
+  035_instant_start), so any provider accepting an external trigger starts immediately; providers without one
+  `035_instant_start.sql`), so any provider accepting an external trigger starts immediately; providers without one
+  Claude-only: each MCP connection can carry its own trigger link and sealed secret (`035_instant_start.sql`), so any provider accepting an external trigger starts immediately; providers without one
   stay on the scheduled pass, with the fields available if they open it. The legacy Claude link
   remains a fallback for a Claude executor. Confirmation dialogs state the chosen executor's
   method; links are SSRF-guarded (https, no private hosts).
@@ -60,6 +129,17 @@ are named here.
 
 
 ### Added
+- **اختبارات تلقائية (CI, 2026-12-18).** `.github/workflows/test.yml` runs the full backend
+  test suite (including `docs-sync`) on every push to `main` and every pull request: Node 20
+  (matching `backend/Dockerfile`), `npm ci` with the npm cache, and a PostgreSQL 16 service
+  container for the throwaway per-file test databases. No production secrets are provided and
+  `NX_ZOHO_SYNC_IN_TEST` stays unset, so CI can never file test leads into the live Zoho CRM
+  or reach any other external service; `backend/test/helpers.js` now also clears inherited
+  external-service variables so a local run is equally safe. `NX_ZOHO_SYNC_IN_TEST` and
+  `TEST_ADMIN_DATABASE_URL` are documented in `docs/admin/CONFIGURATION.md`, migration
+  `035_instant_start.sql` is named in full above, and the generated references in
+  `docs/admin/reference/` are refreshed — the three pre-existing docs-sync failures that
+  would have made CI red on arrival. No behaviour change.
 - **Blog key values revealable/editable; Claude Hub row unified (owner, 2026-12-18).** Blog assistant
   keys now behave exactly like Claude's blog row: the value is kept sealed in the Hub
   (`blog_keys.sealed_value`, migration `033_blog_key_values_claude_type.sql`) beside its hash, revealed

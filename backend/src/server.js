@@ -8,13 +8,16 @@ const landing = require('./modules/landing/service');
 const tracking = require('./modules/tracking/service');
 const finance = require('./modules/finance/service');
 const content = require('./modules/content/engine');
+const requests = require('./modules/requests/service');
 
 let server;
 let lifecycle;
+let healthTimer;
 function shutdown(sig) {
   console.log(`[nx-hub] ${sig} — shutting down`);
   events.stopWorker();
   if (lifecycle) clearInterval(lifecycle);
+  if (healthTimer) clearInterval(healthTimer);
   if (server) server.close(() => pool.end().finally(() => process.exit(0)));
   setTimeout(() => process.exit(1), 8000).unref();
 }
@@ -32,8 +35,16 @@ function shutdown(sig) {
     tracking.expireAttributions().then(n => n && console.log('[tracking] expired attributions:', n)).catch(e => console.error('[tracking] expiry', e.message));
     // commission holding periods (§49): approved → payable when the hold ends
     content.tick(); // content engine: start due runs, deliver posts, watch and sync (owner 6.74)
+    require('./modules/backup/service').tick().then(r => r.ran && console.log('[backup] scheduled run:', r.status)).catch(e => console.error('[backup] tick', e.message));
     finance.releaseDue().then(n => n && console.log('[finance] commissions now payable:', n)).catch(e => console.error('[finance] release', e.message));
+    // follow-up reminder: a request still "new" after one business day (once per request per day)
+    requests.remindStale().then(n => n && console.log('[requests] follow-up reminders raised:', n)).catch(e => console.error('[requests] reminder', e.message));
   };
   lifecycle = setInterval(tick, 60e3); lifecycle.unref(); tick();
   server = app.listen(config.port, () => console.log(`[nx-hub] listening on :${config.port} (${config.env})`));
+  // Health self-check (owner 6.84): logs what the platform depends on and sends
+  // deduplicated failure notices. Non-blocking; a failed check never stops boot.
+  const health = require('./modules/health/service');
+  health.bootCheck();
+  healthTimer = setInterval(() => health.bootCheck(), 30 * 60e3); healthTimer.unref();
 })();
