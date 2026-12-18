@@ -140,6 +140,12 @@ const server = http.createServer(async (req, res) => {
 
     const mm = /^\/mcp\/([^/]+)\/?$/.exec(pathname);
     if (mm) return await mcp(req, res, mm[1]);
+    // Bearer alternative for assistants that cannot put the token in the URL
+    // path; the path form above stays for Claude and the hub.
+    if (pathname === '/mcp' || pathname === '/mcp/') {
+      const bearer = /^Bearer\s+(.+)$/i.exec(String(req.headers.authorization || ''));
+      return await mcp(req, res, bearer ? bearer[1].trim() : '');
+    }
 
     // Direct visits to the app's own domain go to the public address on nx.sa.
     if (!config.dev && host === config.appHost && !req.headers[config.proxyHeader]) {
