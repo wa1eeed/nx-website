@@ -25,13 +25,13 @@ async function createUser({ email, full_name, password, roles = [], status = 'ac
   });
 }
 
-async function createToken({ userId, name, scopes = [], expiresAt = null, rawToken }, actor) {
+async function createToken({ userId, name, scopes = [], expiresAt = null, rawToken, clientType = 'custom' }, actor) {
   if (actor) requirePerm(actor, 'users.manage');
   const token = rawToken || `nxh_${crypto.randomBytes(24).toString('base64url')}`;
   return tx(async (db) => {
-    const { rows } = await db.query(`INSERT INTO api_tokens(user_id, name, token_hash, scopes, expires_at) VALUES ($1,$2,$3,$4,$5)
-      ON CONFLICT (token_hash) DO UPDATE SET scopes=EXCLUDED.scopes RETURNING id`, [userId, name, sha256(token), scopes, expiresAt]);
-    if (actor) await audit(db, actor, 'api_token.create', { entityType: 'api_token', entityId: rows[0].id, after: { name, scopes } });
+    const { rows } = await db.query(`INSERT INTO api_tokens(user_id, name, token_hash, scopes, expires_at, client_type) VALUES ($1,$2,$3,$4,$5,$6)
+      ON CONFLICT (token_hash) DO UPDATE SET scopes=EXCLUDED.scopes, client_type=EXCLUDED.client_type RETURNING id`, [userId, name, sha256(token), scopes, expiresAt, clientType]);
+    if (actor) await audit(db, actor, 'api_token.create', { entityType: 'api_token', entityId: rows[0].id, after: { name, scopes, client_type: clientType, expires_at: expiresAt } });
     return { id: rows[0].id, token };
   });
 }
@@ -48,7 +48,7 @@ async function ensureMcpTokenFromEnv() {
   const extra = String(process.env.MCP_EXTRA_ROLES || '').split(',').map(s => s.trim()).filter(Boolean);
   for (const r of extra) await query('INSERT INTO user_roles(user_id, role_key) VALUES ($1,$2) ON CONFLICT DO NOTHING', [u.id, r]);
   const scopes = String(process.env.MCP_TOKEN_SCOPES || '').split(',').map(s => s.trim()).filter(Boolean);
-  await createToken({ userId: u.id, name: 'env MCP_TOKEN', scopes, rawToken: raw });
+  await createToken({ userId: u.id, name: 'env MCP_TOKEN', scopes, rawToken: raw, clientType: 'env' });
   return u.id;
 }
 
@@ -338,7 +338,7 @@ async function updateUser(actor, id, { full_name, status, roles, password } = {}
 }
 async function listTokens(actor) {
   requirePerm(actor, 'users.manage');
-  const { rows } = await query(`SELECT t.id, t.name, t.scopes, t.rate_per_min, t.last_used_at, t.expires_at, t.revoked_at, t.created_at, u.email AS user_email
+  const { rows } = await query(`SELECT t.id, t.name, t.client_type, t.scopes, t.rate_per_min, t.last_used_at, t.expires_at, t.revoked_at, t.created_at, u.email AS user_email
     FROM api_tokens t JOIN users u ON u.id=t.user_id ORDER BY t.created_at DESC LIMIT 200`);
   return { items: rows };
 }
@@ -352,33 +352,72 @@ async function revokeToken(actor, id) {
   });
 }
 
-// Claude connector keys, managed from الإعدادات → ربط Claude: keys of the system MCP agent
-// (role ai_agent). A new key is shown once, with its ready https://nx.sa/mcp/<key> link, and stored
-// hashed. Revocation is permanent, also for the MCP_TOKEN key (a restart does not restore it).
+// MCP connector keys for any third-party assistant (owner 6.79), managed from
+// الذكاء الاصطناعي والربط → اتصالات MCP. Every key belongs to the system MCP
+// agent (role ai_agent) but carries its own client_type, name, scopes and
+// expiry, so فارس, Claude, ChatGPT or a custom assistant can be issued,
+// rotated and revoked independently. A new key is shown once, with its ready
+// https://nx.sa/mcp/<key> link, and stored hashed. Revocation is permanent,
+// also for the MCP_TOKEN key (a restart does not restore it).
 const publicMcpUrl = () => `${(process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '')}/mcp`;
+const MCP_CLIENT_TYPES = ['fares', 'claude', 'chatgpt', 'custom'];
+const MCP_PERMISSION_PRESETS = {
+  // Empty scopes mean "everything the ai_agent role may do" (tokenActor).
+  full: null,
+  content: ['content.read', 'content.write', 'content.approve', 'knowledge.read', 'knowledge.write', 'media.write', 'landing.read', 'analytics.read'],
+  landing: ['landing.read', 'landing.write', 'landing.publish', 'hub.manage', 'campaigns.read', 'campaigns.write', 'knowledge.read', 'knowledge.write', 'media.write', 'tracking.read', 'tracking.write', 'forms.read', 'forms.write', 'site.read', 'site.write', 'pricing.read', 'pricing.write', 'analytics.read'],
+  read_only: null, // derived below from the ai_agent role's read permissions
+};
+async function mcpAgentPermissions() {
+  const { rows } = await query(`SELECT permission_key FROM role_permissions WHERE role_key='ai_agent' ORDER BY permission_key`);
+  return rows.map(r => r.permission_key);
+}
 async function connectorKeys(actor) {
   requirePerm(actor, 'users.manage');
   const u = await mcpAgent();
   const envHash = process.env.MCP_TOKEN ? sha256(String(process.env.MCP_TOKEN).trim().replace(/^['"]|['"]$/g, '')) : null;
-  const { rows } = await query(`SELECT id, name, token_hash, last_used_at, expires_at, revoked_at, created_at FROM api_tokens WHERE user_id=$1 ORDER BY created_at DESC LIMIT 50`, [u.id]);
-  return { mcp_url: publicMcpUrl(), items: rows.map(({ token_hash, ...r }) => ({ ...r, from_env: token_hash === envHash,
-    active: !r.revoked_at && !(r.expires_at && new Date(r.expires_at) < new Date()) })) };
+  const { rows } = await query(`SELECT id, name, client_type, scopes, token_hash, last_used_at, expires_at, revoked_at, created_at FROM api_tokens WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100`, [u.id]);
+  return { mcp_url: publicMcpUrl(), client_types: MCP_CLIENT_TYPES, permission_presets: Object.keys(MCP_PERMISSION_PRESETS),
+    items: rows.map(({ token_hash, ...r }) => ({ ...r, id: Number(r.id), from_env: token_hash === envHash,
+      active: !r.revoked_at && !(r.expires_at && new Date(r.expires_at) < new Date()) })) };
 }
-async function createConnectorKey(actor, { name, revoke_others = false } = {}) {
+async function createConnectorKey(actor, { name, client_type = 'custom', permission_preset = 'full', scopes, expires_days = null, revoke_others = false } = {}) {
   requirePerm(actor, 'users.manage');
+  const clientType = String(client_type || 'custom').trim().toLowerCase();
+  if (!MCP_CLIENT_TYPES.includes(clientType)) throw new HttpError(400, `client_type must be one of ${MCP_CLIENT_TYPES.join(', ')}`, 'bad_request');
+  const preset = String(permission_preset || 'full').trim().toLowerCase();
+  if (!(preset in MCP_PERMISSION_PRESETS)) throw new HttpError(400, `permission_preset must be one of ${Object.keys(MCP_PERMISSION_PRESETS).join(', ')}`, 'bad_request');
+  const allowed = new Set(await mcpAgentPermissions());
+  let effectiveScopes;
+  if (Array.isArray(scopes)) {
+    effectiveScopes = [...new Set(scopes.map(String))];
+    if (effectiveScopes.some(x => !allowed.has(x))) throw new HttpError(400, 'scopes must be permissions of the MCP agent role', 'bad_request');
+  } else if (preset === 'full') effectiveScopes = [];
+  else if (preset === 'read_only') effectiveScopes = [...allowed].filter(x => x.endsWith('.read'));
+  else effectiveScopes = MCP_PERMISSION_PRESETS[preset].filter(x => allowed.has(x));
+  let expiresAt = null;
+  if (expires_days !== null && expires_days !== undefined && expires_days !== '') {
+    const days = Number(expires_days);
+    if (!Number.isInteger(days) || days < 1 || days > 3650) throw new HttpError(400, 'expires_days must be 1 to 3650, or empty for no expiry', 'bad_request');
+    expiresAt = new Date(Date.now() + days * 864e5).toISOString();
+  }
   const u = await mcpAgent();
-  const label = String(name || '').trim().slice(0, 80) || `Claude ${new Date().toISOString().slice(0, 10)}`;
-  const t = await createToken({ userId: u.id, name: label }, actor);
+  const fallback = { fares: 'فارس', claude: 'Claude', chatgpt: 'ChatGPT', custom: 'مساعد MCP' }[clientType];
+  const label = String(name || '').trim().slice(0, 80) || `${fallback} ${new Date().toISOString().slice(0, 10)}`;
+  const t = await createToken({ userId: u.id, name: label, scopes: effectiveScopes, expiresAt, clientType }, actor);
   if (revoke_others) {
+    // Rotation is per connection type: replacing a Claude key never stops
+    // فارس or ChatGPT, and never revokes the env key.
     await tx(async (db) => {
-      const { rows } = await db.query('UPDATE api_tokens SET revoked_at=now() WHERE user_id=$1 AND id<>$2 AND revoked_at IS NULL RETURNING id, name', [u.id, t.id]);
-      for (const r of rows) await audit(db, actor, 'api_token.revoke', { entityType: 'api_token', entityId: r.id, after: { name: r.name, reason: 'rotated' } });
+      const { rows } = await db.query('UPDATE api_tokens SET revoked_at=now() WHERE user_id=$1 AND id<>$2 AND client_type=$3 AND revoked_at IS NULL RETURNING id, name', [u.id, t.id, clientType]);
+      for (const r of rows) await audit(db, actor, 'api_token.revoke', { entityType: 'api_token', entityId: r.id, after: { name: r.name, client_type: clientType, reason: 'rotated' } });
     });
   }
-  return { id: t.id, name: label, token: t.token, connector_url: `${publicMcpUrl()}/${t.token}`, mcp_url: publicMcpUrl(),
-    note: 'Shown once. Paste connector_url in Claude → Settings → Connectors → Add custom connector.' };
+  return { id: Number(t.id), name: label, client_type: clientType, permission_preset: preset, scopes: effectiveScopes, expires_at: expiresAt,
+    token: t.token, connector_url: `${publicMcpUrl()}/${t.token}`, mcp_url: publicMcpUrl(),
+    note: 'Shown once. Paste connector_url into the assistant MCP connector settings, or send the token as a Bearer header to mcp_url.' };
 }
 
-module.exports = { connectorKeys, createConnectorKey, createUser, createToken, ensureMcpTokenFromEnv, ensureHubAdminFromEnv, login, completeMfa, sessionUser, logout, SESSION_DAYS,
+module.exports = { connectorKeys, createConnectorKey, MCP_CLIENT_TYPES, MCP_PERMISSION_PRESETS, createUser, createToken, ensureMcpTokenFromEnv, ensureHubAdminFromEnv, login, completeMfa, sessionUser, logout, SESSION_DAYS,
   changePassword, listSessions, endSession, mfaStatus, mfaSetup, mfaEnable, mfaDisable, mfaNewRecoveryCodes, resetUserMfa, unlockUser,
   listRoles, listUsers, updateUser, listTokens, revokeToken, STATUSES, newSession, AFFILIATE_LOGIN_STATUSES };

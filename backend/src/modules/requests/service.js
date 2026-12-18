@@ -432,6 +432,11 @@ async function saveZoho(actor, x = {}) {
   return getZoho(actor);
 }
 async function pushZoho(ev) {
+  // Tests submit real-looking leads against a throwaway database, but the Zoho
+  // endpoint and form tokens below are the live CRM's — without this guard a
+  // local test run files test leads into production Zoho and emails the owner.
+  // A test that wants to exercise the copy opts in and stubs fetch itself.
+  if (process.env.NODE_ENV === 'test' && process.env.NX_ZOHO_SYNC_IN_TEST !== '1') return;
   const z = await zohoSettings();
   const r = (await query(`${SELECT} WHERE s.id=$1`, [ev.payload.submission_id])).rows[0];
   if (!r || !z.enabled || (z.skip_forms || []).includes(r.form_key)) return;

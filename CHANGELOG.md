@@ -12,6 +12,14 @@ are named here.
 ## [Unreleased]
 
 ### Added
+- **MCP connections for any third-party assistant (owner 6.79).** «الذكاء الاصطناعي والربط» now has one
+  **اتصالات MCP** tab instead of «ربط Claude» and «مساعد آخر»: create a named connection for فارس, Claude,
+  ChatGPT or a custom assistant, each with its own key (shown once as the full connector link and as the key
+  alone), permission preset (full, content, landing/marketing, read-only), optional expiry, status, creation
+  and last-use dates, and per-key revocation. Rotation revokes only keys of the same assistant type, and the
+  env `MCP_TOKEN` key keeps working. The scheduled content worker can be pinned to one eligible connection
+  (or left to any eligible connection), with its pass times; Claude's routine start link remains an optional
+  instant start when Claude is the executor. Migration `030_mcp_connections.sql`.
 - **Article editor (owner 6.77).** `#/content/article/{slug}`: write or edit any blog article in Arabic and English without
   AI: text, headings, pictures, tables, quotes, video, cover, Google appearance, takeaways, FAQ. Live readiness score,
   preview of unsaved text in the site's own design, publish now or at a time, previous versions with a comparison, withdraw,

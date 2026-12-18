@@ -40,7 +40,7 @@ async function tokenActor(db, rawToken, channel = 'mcp') {
   db.query('UPDATE api_tokens SET last_used_at = now() WHERE id = $1', [t.id]).catch(() => {});
   return {
     type: 'api_token', id: String(t.id), userId: t.user_id, tokenId: t.id,
-    label: `${t.name} (${t.email})`, channel, ratePerMin: t.rate_per_min,
+    label: `${t.name} (${t.email})`, channel, ratePerMin: t.rate_per_min, tokenName: t.name, clientType: t.client_type || 'custom',
     roles: await rolesOfUser(db, t.user_id), permissions: perms,
   };
 }

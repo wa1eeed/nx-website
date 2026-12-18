@@ -225,6 +225,7 @@
 | `expires_at` | timestamp with time zone | yes |  |  |
 | `revoked_at` | timestamp with time zone | yes |  |  |
 | `created_at` | timestamp with time zone | no | `now()` |  |
+| `client_type` | text | no | `'custom'::text` |  |
 
 ## attribution_policies
 

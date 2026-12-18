@@ -1,6 +1,6 @@
 'use strict';
 /* Commands (owner 6.75): a person asks for one piece of work from /admin. Each request becomes one run in the
- * stream `command`; Claude takes it with claim_content_run like every other run, so checks, approval, the log
+ * stream `command`; the chosen MCP worker takes it with claim_content_run like every other run, so checks, approval, the log
  * and the alert are the same. Kinds: article, share (an article on social media), social (one post per chosen
  * channel), edit (a change to an article, returned as a proposal a person accepts) and free (anything the MCP agent may do, answered with a report). */
 const { query, tx } = require('../../db/pool');
@@ -20,11 +20,11 @@ async function list(actor) {
   requirePerm(actor, 'content.read');
   const runs = (await query(`SELECT * FROM content_runs WHERE stream='command' ORDER BY id DESC LIMIT 50`)).rows;
   const made = runs.length ? (await query(`SELECT id, run_id, kind, status, title, channel, external_url, publish_at, data->'preview'->>'ar' AS preview FROM content_items WHERE run_id = ANY($1) ORDER BY id`, [runs.map(r => r.id)])).rows : [];
-  const c = await C.raw(); const gaps = {};
+  const c = await C.raw(); const executor = await C.workerInfo(c); const gaps = {};
   for (const [k, f] of Object.entries(FLOW)) gaps[k] = await S.setupGaps(f);
   return { items: runs.map(r => ({ ...S.presentRun(r), request: r.request, results: made.filter(m => String(m.run_id) === String(r.id) && m.title).map(m => ({ id: Number(m.id), kind: m.kind, status: m.status, title: m.title, channel: m.channel, url: m.external_url, publish_at: m.publish_at, preview: m.preview })) })),
     channels: (await C.enabledChannels()).map(x => ({ service: x.service, name: x.name })), articles: (await query(`SELECT slug, title FROM content_items WHERE kind='article' AND status='published' AND slug IS NOT NULL ORDER BY publish_at DESC LIMIT 60`)).rows,
-    setup: gaps, can_free: can(actor, 'commands.send'), can_send: can(actor, 'content.write'), starts_now: C.linked(c), next_pass: C.linked(c) ? null : S.nextPass(c.claude.poll_times || C.POLL_TIMES, new Date()) };
+    setup: gaps, can_free: can(actor, 'commands.send'), can_send: can(actor, 'content.write'), starts_now: executor.immediate_claude, executor, next_pass: executor.immediate_claude ? null : S.nextPass(C.pollTimes(c), new Date()) };
 }
 
 async function create(actor, b = {}) {
@@ -63,9 +63,9 @@ async function create(actor, b = {}) {
     await audit(db, actor, 'command.send', { entityType: 'content_run', entityId: r.id, after: { kind, text: text.slice(0, 300) } });
     return r;
   });
-  const c = await C.raw();
-  if (C.linked(c)) return { ...S.presentRun(await require('./engine').fire(run)), request: req, starts: 'now' };
-  return { ...S.presentRun(run), request: req, starts: S.nextPass(c.claude.poll_times || C.POLL_TIMES, new Date()) };
+  const c = await C.raw(); const executor = await C.workerInfo(c);
+  if (executor.immediate_claude) return { ...S.presentRun(await require('./engine').fire(run)), request: req, starts: 'now' };
+  return { ...S.presentRun(run), request: req, starts: S.nextPass(C.pollTimes(c), new Date()) };
 }
 
 async function cancel(actor, id) {

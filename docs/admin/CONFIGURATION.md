@@ -37,7 +37,7 @@ The server refuses to start in production when a secret is left at its developme
 |---|---|
 | `SETTINGS_ENCRYPTION_KEY` | Dedicated key for secrets sealed in the `settings` table. Set it once and never change it: changing it makes stored keys unreadable (they must then be entered again). |
 | `HUB_PROXY_SECRET` | 64 hex characters, **same value on the site resource and the Hub resource**. The site nginx sends it with every proxied request so the Hub can trust `X-NX-Client-IP` as the visitor address. Under 16 characters disables it. |
-| `MCP_TOKEN` | Creates (idempotently) the system MCP identity with the `ai_agent` role and this token. Used by the Claude connector at `https://nx.sa/mcp`. 64 hex characters. |
+| `MCP_TOKEN` | Creates (idempotently) the system MCP identity with the `ai_agent` role and this token (`client_type=env`). Usable by any MCP client at `https://nx.sa/mcp/<token>`; dashboard-issued connections are preferred per assistant. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Creates the first `super_admin` on first boot. It never overwrites a password changed later in the panel. Password: 10+ characters. |
 
 ### Optional
@@ -86,8 +86,8 @@ permission check and an audit record on every change.
 | دليل تصميم صفحات الهبوط | `landing_guide`, tables `landing_guide_versions`, `landing_guide_reads` | The owner's binding landing rules (versioned, restorable) and enforcement: `enforce` (default on: MCP `create_landing_page` needs a fresh read of the current version), `read_valid_hours` (default 24, 1 to 168). See [LANDING_DESIGN_GUIDE.md](LANDING_DESIGN_GUIDE.md) | `landing.read` to view; editing by a signed-in person with `settings.manage` only |
 | الأسعار والباقات | tables `pricing_services`, `pricing_revisions` | Each priced service and its packages (price, "starts at", "by scope", features, recommended package); live version shown on pages, plus a draft proposal; append-only history ([PRICING.md](PRICING.md)) | `pricing.read` to view, `pricing.write` to propose, `pricing.publish` to make live |
 | الذكاء الاصطناعي والربط → Claude API | `ai_claude` | Claude API key (sealed), model (list read from Anthropic, kept one hour), effort | `settings.manage` |
-| (written by the Hub) | `content_worker` | Time of the last Claude pass | none, read only |
-| الذكاء الاصطناعي والربط → ربط Claude، المدونة وBuffer | `content_connections` | Claude start link and token, blog key, Buffer key (sealed); Buffer channels and queue limit. Timing and rules of each section are in table `content_streams` | `content.manage` (timing: `content.write`) |
+| (written by the Hub) | `content_worker` | Time, connection and client type of the last scheduled-worker pass | none, read only |
+| الذكاء الاصطناعي والربط → اتصالات MCP، المدونة وBuffer | `content_connections` | Scheduled MCP worker (pinned connector key id or any eligible, pass times), optional Claude start link and token, blog key, Buffer key (sealed); Buffer channels and queue limit. Timing and rules of each section are in table `content_streams` | `content.manage` (timing: `content.write`) |
 | مفاتيح الوصول | table `api_tokens` | MCP and API tokens (stored as SHA-256 hashes), scopes, rate limits | `users.manage` |
 | الدفع الإلكتروني (Tap) | `tap`, `hub_finance` | Test and live keys (sealed), active mode, finance rules (four-eyes, VAT) | `settings.manage` |
 | قواعد العمولة | table `commission_rules` | Commission rules; no rate is ever seeded | `commissions.read` |

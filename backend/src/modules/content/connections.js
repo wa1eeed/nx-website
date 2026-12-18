@@ -1,5 +1,6 @@
 'use strict';
-/* Outside services of the content engine (owner 6.74): Claude scheduled task (starts the work), the blog
+/* Outside services of the content engine (owner 6.74, generalized 6.79): the scheduled MCP worker
+ * (any third-party assistant; Claude's routine is only an optional instant-start link), the blog
  * app (publishes articles) and Buffer (publishes social posts). One settings key, `content_connections`;
  * every secret is sealed and never returned. Hosts are fixed here, so a saved value can never point the
  * Hub at another server. CONTENT_TEST_ORIGIN (tests only, ignored in production) redirects them. */
@@ -16,11 +17,29 @@ const at = (prod, name) => (testOrigin() ? `${testOrigin()}/${name}` : prod);
 const FIRE_URL = /^https:\/\/api\.anthropic\.com\/v1\/claude_code\/routines\/(trig_[A-Za-z0-9]{10,60})\/fire$/;
 const CHANNELS = ['twitter', 'instagram', 'tiktok', 'linkedin', 'facebook', 'threads'];
 
-// Claude comes to the Hub by itself at these Riyadh times (a schedule on the Claude task). The optional start
-// link makes it start at the exact minute instead. The Hub uses the times to know when to worry.
+// The scheduled worker (any MCP assistant) comes to the Hub by itself at these Riyadh times, on a
+// schedule kept in that assistant. Claude's optional start link makes Claude start at the exact minute
+// instead. The Hub uses the times to know when to worry. `worker.token_id` optionally pins the work to
+// one connector key; empty means any eligible MCP connection may claim it (the historical behaviour).
 const POLL_TIMES = ['05:58', '10:58', '18:58', '23:58'];
 const linked = (c) => !!(c.claude.url && c.claude.token);
-const raw = async (db = { query }) => ({ claude: {}, buffer: {}, blog: {}, ...(await getSetting(db, 'content_connections')) });
+const raw = async (db = { query }) => ({ claude: {}, worker: {}, buffer: {}, blog: {}, ...(await getSetting(db, 'content_connections')) });
+const pollTimes = (c) => (c.worker && c.worker.poll_times) || c.claude.poll_times || POLL_TIMES;
+const workerTokenId = (c) => (c.worker && c.worker.token_id ? Number(c.worker.token_id) : null);
+/** The pinned executor key, if any, with whether it may still claim content work. */
+async function workerInfo(c) {
+  const conf = c || await raw();
+  const id = workerTokenId(conf);
+  if (!id) return { connection_id: null, name: null, client_type: null, eligible: true, immediate_claude: linked(conf) };
+  const { rows } = await query(`SELECT t.id, t.name, t.client_type, t.scopes, t.revoked_at, t.expires_at
+      FROM api_tokens t JOIN users u ON u.id=t.user_id JOIN user_roles r ON r.user_id=u.id AND r.role_key='ai_agent'
+     WHERE t.id=$1 AND u.status='active'`, [id]);
+  const t = rows[0];
+  const eligible = !!t && !t.revoked_at && !(t.expires_at && new Date(t.expires_at) < new Date())
+    && (!t.scopes.length || t.scopes.includes('content.write'));
+  return { connection_id: id, name: t ? t.name : null, client_type: t ? t.client_type : null, eligible,
+    immediate_claude: linked(conf) && eligible && !!t && ['claude', 'env'].includes(t.client_type) };
+}
 
 async function http(url, opts, { timeout = 20000 } = {}) {
   let r;
@@ -120,7 +139,8 @@ async function deletePost(id) {
 
 // ---------------- settings ----------------
 function present(c) {
-  return { claude: { url: c.claude.url || '', token: describe(c.claude.token), linked: linked(c), poll_times: c.claude.poll_times || POLL_TIMES }, blog: { token: describe(c.blog.token), checked_at: c.blog.checked_at || null },
+  return { worker: { token_id: workerTokenId(c), poll_times: pollTimes(c) },
+    claude: { url: c.claude.url || '', token: describe(c.claude.token), linked: linked(c), poll_times: pollTimes(c) }, blog: { token: describe(c.blog.token), checked_at: c.blog.checked_at || null },
     buffer: { api_key: describe(c.buffer.api_key), organization_id: c.buffer.organization_id || null, organization: c.buffer.organization || null, organizations: c.buffer.organizations || [],
       channels: c.buffer.channels || [], queue_limit: c.buffer.queue_limit || 10, checked_at: c.buffer.checked_at || null } };
 }
@@ -130,10 +150,23 @@ async function save(actor, b = {}) {
   requirePerm(actor, 'content.manage');
   if (actor.type !== 'user') throw new HttpError(403, 'connections are edited by a signed-in person in /admin only', 'forbidden');
   const cur = await raw(); const next = JSON.parse(JSON.stringify(cur)); const changed = [];
+  next.worker = next.worker || {};
+  if (b.worker) {
+    if (b.worker.token_id !== undefined) {
+      const id = b.worker.token_id === null || b.worker.token_id === '' ? null : Number(b.worker.token_id);
+      if (id !== null && (!Number.isInteger(id) || id < 1)) throw bad('worker.token_id must be a connector key id or empty');
+      if (id !== null) {
+        const info = await workerInfo({ ...next, worker: { ...next.worker, token_id: id } });
+        if (!info.eligible) throw bad('the scheduled worker must be an active MCP key with content.write permission');
+      }
+      next.worker.token_id = id; changed.push('worker.token_id');
+    }
+    if (b.worker.poll_times !== undefined) { const a = [...new Set((Array.isArray(b.worker.poll_times) ? b.worker.poll_times : []).map(String))].sort(); if (!a.length || a.length > 24 || a.some(x => !/^([01]\d|2[0-3]):[0-5]\d$/.test(x))) throw bad('poll_times: 1 to 24 times as HH:MM'); next.worker.poll_times = a; next.claude.poll_times = a; changed.push('worker.poll_times'); }
+  }
   if (b.claude) {
     if (b.claude.url !== undefined) { const u = String(b.claude.url || '').trim(); if (u && !FIRE_URL.test(u)) throw bad('the link must look like https://api.anthropic.com/v1/claude_code/routines/trig_.../fire'); next.claude.url = u || null; changed.push('claude.url'); }
     if (b.claude.token) { const t = String(b.claude.token).trim(); if (!/^sk-ant-[A-Za-z0-9_-]{16,400}$/.test(t)) throw bad('the Claude token should start with sk-ant-'); next.claude.token = seal(t); changed.push('claude.token'); }
-    if (b.claude.poll_times !== undefined) { const a = [...new Set((Array.isArray(b.claude.poll_times) ? b.claude.poll_times : []).map(String))].sort(); if (!a.length || a.length > 24 || a.some(x => !/^([01]\d|2[0-3]):[0-5]\d$/.test(x))) throw bad('poll_times: 1 to 24 times as HH:MM'); next.claude.poll_times = a; changed.push('claude.poll_times'); }
+    if (b.claude.poll_times !== undefined) { const a = [...new Set((Array.isArray(b.claude.poll_times) ? b.claude.poll_times : []).map(String))].sort(); if (!a.length || a.length > 24 || a.some(x => !/^([01]\d|2[0-3]):[0-5]\d$/.test(x))) throw bad('poll_times: 1 to 24 times as HH:MM'); next.claude.poll_times = a; next.worker.poll_times = a; changed.push('claude.poll_times'); }
     if (b.claude.clear) { next.claude = { poll_times: next.claude.poll_times }; changed.push('claude.clear'); }
   }
   if (b.blog) {
@@ -181,4 +214,4 @@ async function test(actor, what) {
   throw bad('what must be blog or buffer');
 }
 
-module.exports = { POLL_TIMES, linked, raw, get, save, test, fireClaude, blog, blogReady, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };
+module.exports = { POLL_TIMES, linked, pollTimes, workerTokenId, workerInfo, raw, get, save, test, fireClaude, blog, blogReady, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };

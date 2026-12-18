@@ -145,3 +145,57 @@ test('Claude connector keys: created from the panel, shown once with the nx.sa l
   const after = await fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) });
   assert.equal(after.status, 403, 'rotation revokes the previous key');
 });
+
+test('third-party MCP connections: named keys, presets, isolated rotation, chosen scheduled worker (owner 6.79)', async () => {
+  const rpc = async (token, method, params = {}) => {
+    const r = await fetch(`${base}/mcp/${encodeURIComponent(token)}`, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+    return { status: r.status, json: await r.json().catch(() => null) };
+  };
+  const fares = await admin('POST', '/mcp/connector-keys', { name: 'فارس', client_type: 'fares', permission_preset: 'content', expires_days: 90 });
+  assert.equal(fares.status, 200, JSON.stringify(fares.json));
+  assert.equal(fares.json.client_type, 'fares');
+  assert.ok(fares.json.scopes.includes('content.write') && !fares.json.scopes.includes('landing.publish'));
+  assert.ok(new Date(fares.json.expires_at) > new Date());
+  const faresTools = await rpc(fares.json.token, 'tools/list');
+  assert.equal(faresTools.status, 200, 'a dashboard-created third-party key authenticates by path');
+  const faresNames = faresTools.json.result.tools.map(t => t.name);
+  assert.ok(faresNames.includes('claim_content_run') && !faresNames.includes('publish_landing_page'), 'the content preset narrows tools');
+
+  const chatgpt = await admin('POST', '/mcp/connector-keys', { name: 'ChatGPT العمل', client_type: 'chatgpt', permission_preset: 'read_only' });
+  assert.equal(chatgpt.status, 200);
+  const roNames = (await rpc(chatgpt.json.token, 'tools/list')).json.result.tools.map(t => t.name);
+  assert.ok(roNames.includes('get_content_overview') && !roNames.includes('claim_content_run'), 'read-only preset has no write tools');
+
+  const badType = await admin('POST', '/mcp/connector-keys', { name: 'x', client_type: 'unknown' });
+  assert.equal(badType.status, 400);
+  const badScope = await admin('POST', '/mcp/connector-keys', { name: 'x', client_type: 'custom', scopes: ['users.manage'] });
+  assert.equal(badScope.status, 400, 'a connection cannot grant itself permissions outside the MCP agent role');
+
+  // Rotating فارس revokes only فارس keys; ChatGPT keeps working.
+  const fares2 = await admin('POST', '/mcp/connector-keys', { name: 'فارس', client_type: 'fares', permission_preset: 'content', revoke_others: true });
+  assert.equal(fares2.status, 200);
+  assert.equal((await rpc(fares.json.token, 'tools/list')).status, 403, 'rotated فارس key is refused');
+  assert.equal((await rpc(chatgpt.json.token, 'tools/list')).status, 200, 'another assistant is untouched by rotation');
+
+  // The scheduled worker can be pinned to one connection.
+  const claude = await admin('POST', '/mcp/connector-keys', { name: 'Claude owner', client_type: 'claude' });
+  assert.equal(claude.status, 200);
+  const saved = await admin('PUT', '/content/connections', { worker: { token_id: fares2.json.id, poll_times: ['05:58', '10:58'] } });
+  assert.equal(saved.status, 200, JSON.stringify(saved.json));
+  assert.equal(saved.json.worker.token_id, fares2.json.id);
+  const denied = await rpc(claude.json.token, 'tools/call', { name: 'claim_content_run', arguments: {} });
+  assert.match(JSON.stringify(denied.json), /assigned to another MCP connection/);
+  const mine = await rpc(fares2.json.token, 'tools/call', { name: 'claim_content_run', arguments: {} });
+  assert.equal(mine.status, 200);
+  assert.doesNotMatch(JSON.stringify(mine.json), /assigned to another/);
+  const ineligible = await admin('PUT', '/content/connections', { worker: { token_id: chatgpt.json.id } });
+  assert.equal(ineligible.status, 400, 'a read-only key cannot be the scheduled worker');
+  await admin('PUT', '/content/connections', { worker: { token_id: null } });
+
+  const keys = await admin('GET', '/mcp/connector-keys');
+  const listed = keys.json.items.find(x => x.id === fares2.json.id);
+  assert.equal(listed.client_type, 'fares');
+  assert.ok(listed.created_at && listed.last_used_at, 'creation and last use are listed');
+  assert.doesNotMatch(JSON.stringify(keys.json), /nxh_|token_hash/);
+});

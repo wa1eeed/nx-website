@@ -342,10 +342,10 @@ async function retryItem(actor, id) {
 }
 
 // ---------------- runs ----------------
-/** When a run should be finished: its allowed time, counted from the moment Claude can know about it. */
+/** When a run should be finished: its allowed time, counted from the moment the worker can know about it. */
 async function alertAt(due, minutes, db = { query }) {
   const c = await C.raw(db); let from = new Date(due);
-  if (!C.linked(c)) from = nextPass(c.claude.poll_times || C.POLL_TIMES, from);
+  if (!(await C.workerInfo(c)).immediate_claude) from = nextPass(C.pollTimes(c), from);
   return new Date(+from + minutes * 60e3);
 }
 function nextPass(times, from) {
@@ -369,9 +369,10 @@ async function runNow(actor, key) {
     await audit(db, actor, 'content.run_start', { entityType: 'content_run', entityId: r.id, after: { stream: key } });
     return r;
   });
-  const c = await C.raw();
-  if (C.linked(c)) return { ...presentRun(await require('./engine').fire(run)), starts: 'now' };
-  return { ...presentRun(run), starts: nextPass(c.claude.poll_times || C.POLL_TIMES, new Date()), message: 'The run waits in the Hub. Claude takes it at its next pass (starts). To do it right now in this chat, call claim_content_run with this id and follow its steps.' };
+  const c = await C.raw(); const executor = await C.workerInfo(c);
+  if (executor.immediate_claude) return { ...presentRun(await require('./engine').fire(run)), starts: 'now' };
+  return { ...presentRun(run), starts: nextPass(C.pollTimes(c), new Date()), executor,
+    message: 'The run waits in the Hub. The scheduled MCP worker takes it at its next pass (starts). If you are that worker, call claim_content_run with this id now and follow its steps.' };
 }
 /** Close a run that hangs, so a new one can start. */
 async function stopRun(actor, id) {
@@ -431,8 +432,11 @@ const COMMAND_STEPS = (run, flow) => {
 /** Hand one waiting run to the calling client. Only one caller can ever get it. */
 async function claimRun(actor, { run_id, stream: key } = {}) {
   requirePerm(actor, 'content.write');
+  const executor = await C.workerInfo();
+  if (executor.connection_id && Number(actor.tokenId) !== executor.connection_id)
+    return { claimed: false, message: `Scheduled content work is assigned to another MCP connection (${executor.name || 'the chosen worker'}). Stop here and do no work.` };
   const token = crypto.randomBytes(18).toString('base64url');
-  if (!run_id && !key) await tx((db) => putSetting(db, 'content_worker', { last_pass_at: new Date().toISOString(), by: actor.label })); // proof that Claude came by
+  if (!run_id && !key) await tx((db) => putSetting(db, 'content_worker', { last_pass_at: new Date().toISOString(), by: actor.label, token_id: actor.tokenId || null, client_type: actor.clientType || null })); // proof the worker came by
   const run = await tx(async (db) => {
     const a = [['queued', 'fired']]; let w = 'status = ANY($1)';
     if (run_id) { a.push(Number(run_id) || 0); w += ` AND id=$${a.length}`; }
@@ -525,7 +529,7 @@ async function nextUp(actor) {
     const p = (await query(`SELECT max(publish_at) AS at FROM content_items WHERE ${where} AND status='published' AND publish_at <= now()`, args)).rows[0].at;
     return n ? { state: 'scheduled', at: iso(n.publish_at), prev_at: iso(p), item: pick(n) } : { state: 'empty', at: null, prev_at: iso(p), item: null };
   };
-  const passes = (await C.raw()).claude.poll_times || C.POLL_TIMES; const linked = C.linked(await C.raw()); const flows = {};
+  const conf = await C.raw(); const passes = C.pollTimes(conf); const linked = (await C.workerInfo(conf)).immediate_claude; const flows = {};
   for (const key of STREAMS) {
     const f = await one(key === 'blog' ? `kind='article'` : `kind='post' AND stream='${key}'`); const s = await stream(key); f.enabled = s.enabled;
     if (f.state === 'empty' && !s.enabled) f.state = 'off';
@@ -691,7 +695,7 @@ async function overview(actor, key) {
   }
   const c = await C.raw();
   const result = { streams: out, guides_waiting: (await query('SELECT key FROM content_guides WHERE draft_body IS NOT NULL')).rows.map(r => r.key), channels: (c.buffer.channels || []).filter(x => x.enabled).map(({ id, name, service, disconnected }) => ({ id, name, service, disconnected })),
-    queue_limit: c.buffer.queue_limit || 10, claude: { linked: C.linked(c), pass_times: c.claude.poll_times || C.POLL_TIMES, next_pass: C.linked(c) ? null : nextPass(c.claude.poll_times || C.POLL_TIMES, new Date()) }, synced_at: require('./engine').state.syncedAt, sync_error: require('./engine').state.syncError };
+    queue_limit: c.buffer.queue_limit || 10, worker: await C.workerInfo(c), claude: { linked: C.linked(c), pass_times: C.pollTimes(c), next_pass: (await C.workerInfo(c)).immediate_claude ? null : nextPass(C.pollTimes(c), new Date()) }, synced_at: require('./engine').state.syncedAt, sync_error: require('./engine').state.syncError };
   if (!key || key === 'blog_social') { const a = await nextToShare(); result.next_share = a; }
   return result;
 }

@@ -38,6 +38,7 @@ test.before(async () => {
 test.after(async () => { delete process.env.RESEND_INBOUND_SECRET; server.close(); await pool.end(); await H.dropDb(); });
 
 test('a known customer sending again gets a new request, the team is notified, Zoho gets a copy', async () => {
+  process.env.NX_ZOHO_SYNC_IN_TEST = '1'; // opt in: fetch is stubbed below, nothing leaves the machine
   const zoho = []; const realFetch = global.fetch;
   global.fetch = async (u, o) => { if (String(u).includes('zoho')) { zoho.push(String(o.body)); return new Response('', { status: 200 }); } return realFetch(u, o); };
   try {
@@ -62,6 +63,17 @@ test('a known customer sending again gets a new request, the team is notified, Z
     await post('/landing/_form/site-request', { ...body, email: 'w@corp.example', phone: '0559998877', site_form: 'contact' });
     await drain();
     assert.equal(zoho.length, 2, 'wizard requests are not copied twice');
+  } finally { global.fetch = realFetch; delete process.env.NX_ZOHO_SYNC_IN_TEST; }
+});
+
+test('without the explicit opt-in, a test run never posts test leads to the live Zoho CRM', async () => {
+  const zoho = []; const realFetch = global.fetch;
+  global.fetch = async (u, o) => { if (String(u).includes('zoho')) { zoho.push(String(o.body)); return new Response('', { status: 200 }); } return realFetch(u, o); };
+  try {
+    const r = await post('/landing/_form/site-request', { name: 'تجربة', email: 'guard@corp.example', phone: '0551000999', message: 'لا تصل إلى زوهو', site_form: 'contact-page', _path: '/ar/contact/', _lang: 'ar' });
+    assert.equal(r.status, 200, r.text);
+    await drain();
+    assert.equal(zoho.length, 0, 'the Zoho copy is suppressed in tests by default');
   } finally { global.fetch = realFetch; }
 });
 

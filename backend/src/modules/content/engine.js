@@ -1,8 +1,9 @@
 'use strict';
 /* The clock of the content engine (owner 6.74), called every minute by server.js. No AI here:
  *  1 schedule   a stream whose time has come gets one run (slot_key is unique, so never twice)
- *  2 fire       only with a start link: start Claude for waiting runs; a refused start is retried, then
- *               reported. Without a link Claude comes at its pass times and claims what waits
+ *  2 fire       only with Claude's start link and Claude as executor: start it for waiting runs; a
+ *               refused start is retried, then reported. Otherwise the chosen MCP worker comes at
+ *               its pass times and claims what waits
  *  3 watch      a run that is not finished by its alert time is closed and reported (once)
  *  4 deliver    approved posts go to Buffer: scheduled while its queue has room, else sent at their time
  *  5 sync       read back from the blog and Buffer what is live, moved, failed or added there by hand
@@ -56,7 +57,7 @@ async function fire(run) {
   }
 }
 async function fireWaiting() {
-  if (!C.linked(await C.raw())) return; // no start link: Claude comes by itself at its pass times
+  if (!(await C.workerInfo()).immediate_claude) return; // no Claude start link, or another assistant is the executor
   for (const r of (await query(`SELECT * FROM content_runs WHERE status='queued' AND alert_at > now() AND (fire_attempts=0 OR next_fire_at <= now()) ORDER BY id LIMIT 5`)).rows) await fire(r);
 }
 async function watch() {

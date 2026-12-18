@@ -1,6 +1,6 @@
 # Landing generation through Claude (MCP and Claude API)
 
-- **MCP (primary):** Claude.ai / Claude Code connect to `https://nx.sa/mcp` with a token from /admin → مفاتيح الوصول. The guide is in /admin → الإعدادات → ربط Claude.
+- **MCP (primary):** any assistant (فارس, Claude, ChatGPT, custom) connects to `https://nx.sa/mcp` with its own key from /admin → الذكاء الاصطناعي والربط → اتصالات MCP (owner 6.79). See [MCP_SERVER.md](MCP_SERVER.md).
 - **Claude API (from the panel):** the same tab stores an Anthropic API key (encrypted, last 4 shown), model (default `claude-opus-5-5`) and effort.
   - "✦ إنشاء بمساعدة Claude" on the pages screen starts an `ai_jobs` row.
   - The job runs a tool loop over the **same MCP tools** through `handleOne`, scoped to draft-only landing permissions. It cannot publish, confirm payments or touch finance.
