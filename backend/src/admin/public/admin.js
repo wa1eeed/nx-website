@@ -275,7 +275,7 @@
   const settingsAllowed = () => SETTINGS.flatMap(([, it]) => it).filter(x => can(x[3]));
   const allowed = (p) => !p || (p === '*settings' ? settingsAllowed().length > 0 : can(p));
   const closeNav = () => document.body.classList.remove('nav-open');
-  const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const finInitials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   const ROLE_AR = { super_admin: 'مدير النظام', marketing_manager: 'مدير التسويق', marketing_editor: 'محرر تسويق', sales_agent: 'مبيعات', finance_manager: 'مدير مالي', finance_viewer: 'مراجع مالي', ai_agent: 'وكيل ذكاء اصطناعي' };
   let sideScroll = 0; // sidebar scroll survives re-renders (owner 6.109)
   function baseShell(title, actions, pretitle) {
@@ -2590,19 +2590,79 @@ const chList = (a) => (a || []).map(c => CHL[c] || c).join('، ');
 const SYS_REASON = { registered: 'تسجيل جديد', 'email verified': 'تأكيد البريد', 'auto-approved (program setting)': 'اعتماد تلقائي (حسب إعداد البرنامج)' };
 const SYS_ACTOR = { 'public:register': 'المسوّق (التسجيل)', 'public:verify': 'المسوّق (رابط التأكيد)', 'system:auto-approve': 'النظام' };
 const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسسة' };
+
+  // Shared partners/finance design layer (owner 6.124): Tremor-style KPI cards already
+  // exist via kpi(); these add shadcn-like surfaces, Tabler icons, Recharts-style SVG-free
+  // funnel/stacked bars and timelines in vanilla, inside the hub identity.
+  const finNum = (v) => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
+  const avatar = (name, sub) => h('span', { class: 'fin-person' }, h('span', { class: 'fin-avatar', 'aria-hidden': 'true' }, finInitials(name)),
+    h('span', { class: 'fin-person-t' }, h('b', null, name || '—'), sub ? h('small', null, sub) : null));
+  const finHero = (ic, title, sub, stats) => h('section', { class: 'fin-hero' },
+    h('div', { class: 'fin-hero-ic' }, icon(ic)),
+    h('div', { class: 'fin-hero-t' }, h('h2', null, title), h('p', null, sub)),
+    stats && stats.length ? h('div', { class: 'fin-hero-stats' }, stats.filter(Boolean).map(([l, v]) =>
+      h('div', null, h('small', null, l), h('b', null, v)))) : null);
+  const finFunnel = (title, rows) => {
+    const max = Math.max(1, ...rows.map(r => finNum(r[1])));
+    return h('section', { class: 'card fin-panel' }, h('div', { class: 'fin-panel-h' }, icon('chart-bar'), h('h3', null, title)),
+      rows.map(([l, v, note], i) => h('div', { class: 'fin-funnel-r' },
+        h('span', { class: 'fin-funnel-l' }, l), h('span', { class: 'fin-bar' },
+          h('i', { style: `width:${Math.max(v ? 4 : 0, Math.round(finNum(v) / max * 100))}%`, class: 'tone' + (i % 4) })),
+        h('b', null, typeof v === 'number' ? num(v) : v), note ? h('small', null, note) : null)));
+  };
+  const finStack = (title, parts) => {
+    const total = parts.reduce((a, x) => a + finNum(x[1]), 0);
+    return h('section', { class: 'card fin-panel' }, h('div', { class: 'fin-panel-h' }, icon('report-analytics'), h('h3', null, title)),
+      h('div', { class: 'fin-stack', role: 'img', 'aria-label': title },
+        total ? parts.filter(x => finNum(x[1]) > 0).map((x, i) =>
+          h('i', { class: 'tone' + (i % 5), style: `flex:${finNum(x[1])}`, title: `${x[0]}: ${x[2] || x[1]}` })) : h('i', { class: 'tone-empty', style: 'flex:1' })),
+      h('div', { class: 'fin-legend' }, parts.map((x, i) =>
+        h('span', null, h('i', { class: 'fin-dot tone' + (i % 5) }), x[0], ' ', h('b', null, x[2] || num(finNum(x[1])))))));
+  };
+  const finSection = (title, ic, ...body) => h('section', { class: 'card raw fin-section' },
+    h('div', { class: 'card-header fin-section-h' }, icon(ic), h('h3', { class: 'card-title' }, title)), ...body);
+  const finTimeline = (items) => h('ol', { class: 'fin-timeline' }, items.length ? items.map(x =>
+    h('li', null, h('span', { class: 'fin-tl-dot' }, icon(x.ic || 'circle-check')),
+      h('div', null, h('b', null, x.title), x.sub ? h('p', null, x.sub) : null,
+        h('small', null, [x.at ? fmtDate(x.at) : '', x.actor || ''].filter(Boolean).join(' · '))))) :
+    h('li', { class: 'muted' }, 'لا أحداث بعد.'));
+
   async function viewAffiliates() {
     dirtyCheck = null;
     const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
     const list = await api('GET', '/affiliates?' + qs);
     const main = shell('المسوقون بالعمولة', [h('a', { class: 'btn', href: '/affiliate/', target: '_blank', rel: 'noopener' }, 'فتح صفحة /affiliate')]);
+    const clicks = list.items.reduce((a, x) => a + finNum(x.clicks), 0);
+    const refs = list.items.reduce((a, x) => a + finNum(x.referrals), 0);
+    const pending = finNum(list.counts.pending_approval) + finNum(list.counts.pending_verification);
+    main.appendChild(finHero('users-group', 'شركاء يبيعون معك، وأداؤهم أمامك',
+      'راجع طلبات الانضمام، تابع النقرات والإحالات، وادخل ملف أي مسوق لترى عقده وعمولاته وخطه الزمني.',
+      [['نشط', num(list.counts.active || 0)], ['بانتظار إجراء', num(pending)], ['إحالات', num(refs)]]));
+    main.appendChild(h('div', { class: 'kpi-grid fin-kpis' },
+      kpi({ ic: 'users-group', title: 'مسوقون نشطون', value: num(list.counts.active || 0), href: '#/affiliates?status=active',
+        rows: [['بانتظار الموافقة', num(list.counts.pending_approval || 0), list.counts.pending_approval ? 'warn' : ''],
+          ['بانتظار تأكيد البريد', num(list.counts.pending_verification || 0)]] }),
+      kpi({ ic: 'click', title: 'نقرات الروابط', value: num(clicks), foot: 'للمعروضين في القائمة الحالية' }),
+      kpi({ ic: 'arrows-split-2', title: 'إحالات مسجلة', value: num(refs), href: '#/referrals',
+        rows: [['تحويل النقرة إلى إحالة', clicks ? Math.round(refs / clicks * 1000) / 10 + '%' : '—']] }),
+      kpi({ ic: 'alert-triangle', title: 'يحتاج قرارك', value: num(pending), tone: pending ? 'warn' : '',
+        foot: pending ? 'طلبات لم تُحسم بعد' : 'لا طلبات معلقة' })));
+    main.appendChild(finFunnel('قمع شركاء التسويق', [['نقرات', clicks], ['إحالات', refs],
+      ['مسوقون نشطون', finNum(list.counts.active)]]));
     main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['pending_approval', 'بانتظار الموافقة'], ['pending_verification', 'بانتظار تأكيد البريد'], ['active', 'نشط'], ['suspended', 'موقوف'], ['rejected', 'مرفوض'], ['closed', 'مغلق']]
       .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/affiliates' + (v ? '?status=' + v : '') }, l + (v && list.counts[v] != null ? ` (${list.counts[v]})` : '')))));
     const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو البريد أو الكود', value: qs.get('q') || '' });
     main.appendChild(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); const n = new URLSearchParams(qs); if (q.value) n.set('q', q.value); else n.delete('q'); location.hash = '#/affiliates?' + n; } }, h('span', { class: 'spacer' }, q), h('button', { class: 'btn', type: 'submit' }, 'بحث')));
-    main.appendChild(h('table', null, h('thead', null, h('tr', null, ['المسوق', 'الكود', 'النوع', 'القنوات', 'النقرات', 'الإحالات', 'الحالة', 'التسجيل'].map(t => h('th', null, t)))),
-      h('tbody', null, list.items.length ? list.items.map(a => h('tr', null, h('td', null, h('a', { href: `#/affiliates/${a.id}` }, a.display_name), h('div', { class: 'small mono' }, a.email || '')),
-        h('td', { class: 'mono' }, a.code || '—'), h('td', null, ACC[a.account_type] || a.account_type), h('td', { class: 'small' }, chList(a.channels)),
-        h('td', null, a.clicks), h('td', null, a.referrals), h('td', null, badge(a.status)), h('td', { class: 'small' }, fmtDate(a.created_at)))) : h('tr', null, h('td', { colspan: 8, class: 'muted' }, 'لا يوجد مسوقون.')))));
+    main.appendChild(finSection('المسوقون', 'users-group', h('table', { class: 'cards' }, h('thead', null, h('tr', null, ['المسوق', 'الكود', 'النوع', 'القنوات', 'النقرات', 'الإحالات', 'التحويل', 'الحالة', 'التسجيل'].map(t => h('th', null, t)))),
+      h('tbody', null, list.items.length ? list.items.map(a => h('tr', null,
+        h('td', { 'data-label': 'المسوق' }, h('a', { href: `#/affiliates/${a.id}`, class: 'fin-person-link' }, avatar(a.display_name, a.email || ''))),
+        h('td', { 'data-label': 'الكود' }, a.code ? h('span', { class: 'fin-code mono' }, a.code) : '—'),
+        h('td', { 'data-label': 'النوع' }, ACC[a.account_type] || a.account_type),
+        h('td', { 'data-label': 'القنوات', class: 'small' }, chList(a.channels) || '—'),
+        h('td', { 'data-label': 'النقرات' }, num(a.clicks)), h('td', { 'data-label': 'الإحالات' }, num(a.referrals)),
+        h('td', { 'data-label': 'التحويل' }, a.clicks ? Math.round(a.referrals / a.clicks * 1000) / 10 + '%' : '—'),
+        h('td', { 'data-label': 'الحالة' }, badge(a.status)), h('td', { 'data-label': 'التسجيل', class: 'small' }, fmtDate(a.created_at)))) :
+        h('tr', null, h('td', { colspan: 9, class: 'muted' }, 'لا يوجد مسوقون بهذا الفرز. شارك صفحة برنامج التسويق بالعمولة لبدء استقبال الطلبات.'))))));
   }
   async function viewAffiliate(id) {
     dirtyCheck = null;
@@ -2618,6 +2678,21 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       active: [['suspended', 'إيقاف', true], ['closed', 'إغلاق', true]], suspended: [['active', 'إعادة تفعيل', false], ['closed', 'إغلاق', true]], rejected: [['active', 'موافقة وتفعيل', false], ['closed', 'إغلاق', true]], closed: [] };
     const main = shell(`${a.display_name}`, can('affiliates.manage') ? (T2[a.status] || []).map(([s, l, r]) => h('button', { class: 'btn' + (s === 'active' ? ' primary' : r ? ' danger' : ''), type: 'button', onclick: () => setStatus(s, r, l) }, l)) : null);
     main.appendChild(out);
+    main.appendChild(finHero('user-check', a.display_name,
+      `${ACC[a.account_type] || a.account_type}${a.company_name ? ' · ' + a.company_name : ''} · ${a.country || '—'} · كود ${a.code || 'يُنشأ عند الموافقة'}`,
+      [['نقرات ٩٠ يومًا', num(a.stats.clicks)], ['إحالات ناجحة', num(a.stats.successful_referrals)],
+       ['التحويل', a.stats.conversion_rate + '%']]));
+    main.appendChild(h('div', { class: 'kpi-grid fin-kpis' },
+      kpi({ ic: 'click', title: 'النقرات (٩٠ يومًا)', value: num(a.stats.clicks),
+        rows: [['زوار فريدون', num(a.stats.unique_visitors)], ['ضمن الإسناد الآن', num(a.stats.active_attributions)]] }),
+      kpi({ ic: 'users', title: 'عملاء مهتمون', value: num(a.stats.interested_leads) }),
+      kpi({ ic: 'circle-check', title: 'إحالات ناجحة', value: num(a.stats.successful_referrals),
+        rows: [['نسبة التحويل', a.stats.conversion_rate + '%', 'good']] }),
+      kpi({ ic: 'file-text', title: 'العقد والشروط', value: a.terms_version ? 'إصدار ' + a.terms_version : '—',
+        foot: a.terms_accepted_at ? 'قُبلت ' + fmtDate(a.terms_accepted_at) : 'لم تُقبل بعد' })));
+    main.appendChild(finFunnel('رحلة إحالات هذا المسوق', [['نقرات', a.stats.clicks],
+      ['زوار فريدون', a.stats.unique_visitors], ['عملاء مهتمون', a.stats.interested_leads],
+      ['إحالات ناجحة', a.stats.successful_referrals]]));
     main.appendChild(h('div', { class: 'grid2' },
       h('div', { class: 'card' }, h('h2', null, 'بيانات المسوق'), h('div', null, 'الحالة: ', badge(a.status), a.status_reason ? h('span', { class: 'small muted' }, ` · ${a.status_reason}`) : null),
         h('div', null, 'البريد: ', h('span', { class: 'mono' }, a.email || '—'), a.email_verified ? ' ✓' : ' (غير مؤكد)'), h('div', null, 'الجوال: ', h('span', { class: 'mono' }, a.phone || '—')),
@@ -2634,7 +2709,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         h('div', { class: 'grid', style: null }, [['النقرات (90 يوما)', a.stats.clicks], ['زوار فريدون', a.stats.unique_visitors], ['ضمن الإسناد الآن', a.stats.active_attributions], ['عملاء مهتمون', a.stats.interested_leads], ['ناجحة', a.stats.successful_referrals], ['التحويل', a.stats.conversion_rate + '%']]
           .map(([l, v]) => h('div', null, h('div', { class: 'small muted' }, l), h('div', { class: 'stat' }, v)))),
         Object.keys(a.touch_outcomes).length ? h('div', { class: 'small muted' }, 'نتائج النقرات: ', Object.entries(a.touch_outcomes).map(([k, v]) => `${TOUCH_AR[k] || k}: ${v}`).join(' · ')) : null)));
-    if (a.pages.length) main.append(h('h2', null, 'الأداء حسب الصفحة'), h('table', null, h('tbody', null, a.pages.map(p => h('tr', null, h('td', { class: 'mono' }, `/landing/${p.slug}/`), h('td', null, `${p.clicks} نقرة`), h('td', null, `${p.leads} عميل مهتم`))))));
+    if (a.pages.length) main.appendChild(finFunnel('الأداء حسب صفحة الهبوط',
+      a.pages.map(p => [`/landing/${p.slug}/`, p.clicks, `${num(p.leads)} عميل مهتم`])));
     main.append(h('h2', null, 'الإحالات'), referralsTable(a.referrals.map(r => ({ ...r, affiliate_name: a.display_name, affiliate_id: a.id }))));
     if (can('commissions.read')) {
       const fin = await api('GET', `/affiliates/${id}/finance`);
@@ -2643,7 +2719,10 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         .map(([l, v]) => h('div', { class: 'card' }, h('div', { class: 'muted small' }, l), h('div', { class: 'stat' }, money(v, b.currency)))))) : h('p', { class: 'muted' }, 'لا توجد حركات مالية بعد.'),
       coms.items.length ? commissionsTable(coms.items) : null);
     }
-    main.append(h('h2', null, 'سجل الحالة'), h('table', null, h('tbody', null, a.history.map(x => h('tr', null, h('td', { class: 'small' }, fmtDate(x.at)), h('td', null, x.from_status ? `${T.status[x.from_status] || x.from_status} ← ` : '', T.status[x.to_status] || x.to_status), h('td', { class: 'small' }, SYS_REASON[x.reason] || x.reason || ''), h('td', { class: SYS_ACTOR[x.actor_label] ? 'small' : 'mono small' }, SYS_ACTOR[x.actor_label] || x.actor_label || ''))))));
+    main.appendChild(finSection('الخط الزمني للحالة', 'history', h('div', { class: 'fin-pad' },
+      finTimeline(a.history.map(x => ({ at: x.at, ic: x.to_status === 'active' ? 'circle-check' : 'clock',
+        title: (x.from_status ? `${T.status[x.from_status] || x.from_status} ← ` : '') + (T.status[x.to_status] || x.to_status),
+        sub: SYS_REASON[x.reason] || x.reason || '', actor: SYS_ACTOR[x.actor_label] || x.actor_label || '' }))))));
   }
   function referralsTable(items) {
     return h('table', null, h('thead', null, h('tr', null, ['الإحالة', 'المسوق', 'العميل المحتمل', 'الصفحة', 'الحالة', 'التاريخ', ''].map(t => h('th', null, t)))),
@@ -2665,10 +2744,30 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
     const list = await api('GET', '/referrals?' + qs);
     const main = shell('الإحالات');
+    const byStatus = (st) => list.items.filter(r => r.status === st).length;
+    main.appendChild(finHero('arrows-split-2', 'كل إحالة مثبتة لصاحبها',
+      'من اهتمام العميل خلال مدة الإسناد إلى الدفعة المؤكدة، بلا نزاع على صاحب الإحالة.',
+      [['إجمالي المعروض', num(list.items.length)], ['قيد المراجعة', num(byStatus('under_review'))],
+       ['ناجحة', num(byStatus('successful'))]]));
+    main.appendChild(h('div', { class: 'kpi-grid fin-kpis' },
+      kpi({ ic: 'alert-triangle', title: 'قيد المراجعة', value: num(byStatus('under_review')), href: '#/referrals?status=under_review',
+        tone: byStatus('under_review') ? 'warn' : '', foot: 'تحتاج حسمًا منك' }),
+      kpi({ ic: 'users', title: 'عملاء مهتمون ومؤهلون', value: num(byStatus('interested_lead') + byStatus('qualified')) }),
+      kpi({ ic: 'trending-up', title: 'قيد التنفيذ وبانتظار الدفع', value: num(byStatus('in_progress') + byStatus('awaiting_payment')) }),
+      kpi({ ic: 'circle-check', title: 'ناجحة بدفعة مؤكدة', value: num(byStatus('successful')) })));
+    main.appendChild(finFunnel('قمع الإحالات المعروضة', [['مهتم', byStatus('interested_lead')],
+      ['مؤهل', byStatus('qualified')], ['قيد التنفيذ', byStatus('in_progress')],
+      ['بانتظار الدفع', byStatus('awaiting_payment')], ['ناجحة', byStatus('successful')]]));
     main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['under_review', 'قيد المراجعة'], ['interested_lead', 'عميل مهتم'], ['qualified', 'مؤهل'], ['in_progress', 'قيد التنفيذ'], ['successful', 'ناجحة'], ['rejected', 'مرفوضة']]
       .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/referrals' + (v ? '?status=' + v : '') }, l))));
     main.appendChild(h('p', { class: 'small muted' }, 'تُنشأ الإحالة عندما يسجّل العميل اهتمامه خلال مدة الإسناد، وتثبت للمسوق. الإحالات قيد المراجعة تشمل العملاء الحاليين والإحالة الذاتية المحتملة والمسوقين غير النشطين.'));
-    main.appendChild(referralsTable(list.items));
+    const rq = h('input', { type: 'search', placeholder: 'تصفية فورية بالمسوق أو العميل أو الصفحة' });
+    const rSlot = h('div'); const drawRefs = () => { clear(rSlot); const qv = rq.value.trim();
+      rSlot.appendChild(referralsTable(qv ? list.items.filter(r =>
+        JSON.stringify(r).toLowerCase().includes(qv.toLowerCase())) : list.items)); };
+    rq.addEventListener('input', drawRefs); drawRefs();
+    main.appendChild(h('div', { class: 'card row fin-toolbar' }, icon('search'), h('span', { class: 'spacer' }, rq)));
+    main.appendChild(finSection('الإحالات', 'arrows-split-2', rSlot));
   }
   async function viewProgram() {
     const pr = await api('GET', '/affiliate-program');
@@ -2678,6 +2777,10 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     dirtyCheck = null;
     const main = shell('إعدادات برنامج التسويق بالعمولة', [h('a', { class: 'btn', href: '/affiliate/', target: '_blank', rel: 'noopener' }, 'معاينة /affiliate')]);
     main.appendChild(out);
+    main.appendChild(finHero('award', 'برنامج التسويق بالعمولة',
+      'سياسة الموافقة ونصوص الصفحة العامة والشروط والعقد الإلكتروني ومجموعات المسوقين، من مكان واحد.',
+      [['سياسة الموافقة', st.approval_mode === 'auto' ? 'تلقائية' : 'يدوية'],
+       ['إصدار الشروط', (pr.terms.find(x => x.is_current) || {}).version || '—']]));
     const ap = await api('GET', '/affiliate-page');
     if (ap.draft) {
       const dOut = h('div');
@@ -4287,6 +4390,10 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         h('a', { class: tab === k ? 'on' : '', href: '#/invoices' + (k === 'entries' ? '?tab=entries' : '') }, l))));
     if (tab === 'entries') {
       const list = await api('GET', '/accounting-entries');
+      const debit = list.items.reduce((a, e) => a + finNum(e.amount), 0);
+      main.appendChild(h('div', { class: 'kpi-grid fin-kpis' },
+        kpi({ ic: 'book', title: 'قيود مسجلة', value: num(list.items.length), foot: 'لا تُعدّل ولا تُحذف، والعكس بقيد مقابل' }),
+        kpi({ ic: 'arrows-exchange', title: 'إجمالي حركة القيود', value: money(debit, (list.items[0] || {}).currency || 'SAR') })));
       main.appendChild(h('table', null, h('thead', null, h('tr', null, ['التاريخ', 'القيد', 'مدين', 'دائن', 'المبلغ', 'الفاتورة', 'البيان'].map(t => h('th', null, t)))),
         h('tbody', null, list.items.length ? list.items.map(e => h('tr', null, h('td', { class: 'small' }, e.entry_date),
           h('td', null, ENTRY_AR[e.entry_type] || e.entry_type), h('td', { class: 'small' }, e.debit_account), h('td', { class: 'small' }, e.credit_account),
@@ -4296,10 +4403,18 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       return;
     }
     const list = await api('GET', '/invoices?' + qs);
-    const stat = (label, v) => h('div', { class: 'card' }, h('div', { class: 'muted small' }, label), h('div', { class: 'stat' }, v));
-    main.appendChild(h('div', { class: 'grid' }, (list.totals || []).flatMap(t => [
-      stat('إجمالي المفوتر', money(t.invoiced, t.currency)), stat('المحصّل', money(t.collected, t.currency)),
-      stat('المتبقي', money(t.outstanding, t.currency)), stat('ضريبة القيمة المضافة', money(t.vat, t.currency))])));
+    (list.totals || []).forEach(t => {
+      const rate = finNum(t.invoiced) ? Math.round(finNum(t.collected) / finNum(t.invoiced) * 100) : 0;
+      main.appendChild(h('div', { class: 'kpi-grid fin-kpis' },
+        kpi({ ic: 'receipt', title: 'إجمالي المفوتر', value: money(t.invoiced, t.currency),
+          rows: [['ضريبة القيمة المضافة', money(t.vat, t.currency)]] }),
+        kpi({ ic: 'circle-check', title: 'المحصّل', value: money(t.collected, t.currency),
+          rows: [['نسبة التحصيل', rate + '%', 'good']] }),
+        kpi({ ic: 'clock', title: 'المتبقي للتحصيل', value: money(t.outstanding, t.currency),
+          tone: finNum(t.outstanding) ? 'warn' : '' })));
+      main.appendChild(finStack('تقدم التحصيل', [['محصّل', t.collected, money(t.collected, t.currency)],
+        ['متبقٍ', t.outstanding, money(t.outstanding, t.currency)]]));
+    });
     main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['issued', 'صادرة'], ['partially_paid', 'مدفوعة جزئيًا'], ['paid', 'مدفوعة'], ['void', 'ملغاة']]
       .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/invoices' + (v ? '?status=' + v : '') }, l))));
     main.appendChild(h('table', null, h('thead', null, h('tr', null, ['الفاتورة', 'العميل', 'الإجمالي', 'المحصّل', 'المتبقي', 'التحصيل', 'الإصدار', 'الحالة', 'المسوق'].map(t => h('th', null, t)))),
@@ -4361,9 +4476,17 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
     const [list, ov] = await Promise.all([api('GET', '/payments?' + qs), api('GET', '/finance/overview')]);
     const main = shell('المدفوعات', can('payments.record') ? h('button', { class: 'btn primary', type: 'button', onclick: paymentDialog }, icon('plus'), 'تسجيل دفعة') : null);
-    const stat = (label, v, href) => h(href ? 'a' : 'div', { class: 'card', href: href || null }, h('div', { class: 'muted small' }, label), h('div', { class: 'stat' }, v));
-    main.appendChild(h('div', { class: 'grid' }, stat('بانتظار التأكيد', ov.payments.pending, '#/payments?status=pending'), stat('مؤكدة', ov.payments.confirmed, '#/payments?status=confirmed'),
-      ...(list.totals || []).map(t => stat('إجمالي المؤكد', money(t.confirmed || '0', t.currency)))));
+    main.appendChild(finHero('credit-card', 'دفعات العملاء، مؤكدة قبل أي عمولة',
+      'الدفعة المعلقة لا تنجح إحالة ولا ترصد عمولة؛ التأكيد وحده يحرّك المنظومة.',
+      [['بانتظار التأكيد', num(ov.payments.pending)], ['مؤكدة', num(ov.payments.confirmed)]]));
+    main.appendChild(h('div', { class: 'kpi-grid fin-kpis' },
+      kpi({ ic: 'clock', title: 'بانتظار التأكيد', value: num(ov.payments.pending), href: '#/payments?status=pending',
+        tone: ov.payments.pending ? 'warn' : '' }),
+      kpi({ ic: 'circle-check', title: 'دفعات مؤكدة', value: num(ov.payments.confirmed), href: '#/payments?status=confirmed' }),
+      ...(list.totals || []).map(t => kpi({ ic: 'cash', title: 'إجمالي المؤكد', value: money(t.confirmed || '0', t.currency) }))));
+    const payBy = (st) => list.items.filter(x => x.status === st).length;
+    main.appendChild(finStack('حالات الدفعات المعروضة', [['معلقة', payBy('pending')], ['مؤكدة', payBy('confirmed')],
+      ['مستردة', payBy('refunded') + payBy('partially_refunded')], ['معكوسة/فاشلة', payBy('reversed') + payBy('failed')]]));
     main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['pending', 'معلّقة'], ['confirmed', 'مؤكدة'], ['partially_refunded', 'مستردة جزئيا'], ['refunded', 'مستردة'], ['reversed', 'معكوسة'], ['failed', 'فاشلة']]
       .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/payments' + (v ? '?status=' + v : '') }, l))));
     main.appendChild(paymentsTable(list.items));
@@ -4435,6 +4558,21 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
     const list = await api('GET', '/commissions?' + qs);
     const main = shell('العمولات');
+    const comSum = (sts) => list.items.filter(c => sts.includes(c.status)).reduce((a, c) => a + finNum(c.amount), 0);
+    const comCur = (list.items[0] || {}).currency || 'SAR';
+    main.appendChild(finHero('coins', 'عمولات على المحصّل فعليًا فقط',
+      'اعتماد، فترة انتظار، استحقاق صرف، إيقاف مؤقت أو عكس، وكل حركة في سجل مالي لا يُعدّل.',
+      [['مستحقة الصرف', money(comSum(['payable']), comCur)], ['مدفوعة', money(comSum(['paid']), comCur)]]));
+    main.appendChild(h('div', { class: 'kpi-grid fin-kpis' },
+      kpi({ ic: 'alert-triangle', title: 'تحتاج مراجعة أو اعتمادًا', value: money(comSum(['under_review', 'pending']), comCur),
+        href: '#/commissions?status=pending', tone: comSum(['under_review', 'pending']) ? 'warn' : '' }),
+      kpi({ ic: 'clock', title: 'معتمدة في فترة الانتظار', value: money(comSum(['approved']), comCur) }),
+      kpi({ ic: 'cash', title: 'مستحقة الصرف', value: money(comSum(['payable']), comCur), href: '#/payouts' }),
+      kpi({ ic: 'circle-check', title: 'مدفوعة', value: money(comSum(['paid']), comCur),
+        rows: [['معكوسة', money(comSum(['reversed']), comCur)]] })));
+    main.appendChild(finStack('توزيع العمولات المعروضة', [['مراجعة/اعتماد', comSum(['under_review', 'pending'])],
+      ['انتظار', comSum(['approved'])], ['مستحقة', comSum(['payable'])], ['مدفوعة', comSum(['paid'])],
+      ['معكوسة', comSum(['reversed'])]]));
     main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['under_review', 'تحتاج مراجعة'], ['pending', 'بانتظار الاعتماد'], ['approved', 'معتمدة (فترة الانتظار)'], ['payable', 'مستحقة الصرف'], ['paid', 'مدفوعة'], ['reversed', 'معكوسة']]
       .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/commissions' + (v ? '?status=' + v : '') }, l))));
     main.appendChild(h('p', { class: 'small muted' }, 'تُنشأ العمولة تلقائيا عند تأكيد دفعة مرتبطة بإحالة ناجحة، على الصافي المدفوع فعليا وحسب قاعدة معتمدة. الأرصدة تُحسب من السجل المالي ولا تُعدّل مباشرة.'));
@@ -4580,8 +4718,9 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       (list.items || []).reduce((a, p) => a + n(p.amount), 0);
     const pendingWd = wdItems.filter(w => ['pending', 'requested'].includes(w.status));
     const pendingWdSum = pendingWd.reduce((a, w) => a + n(pick(w, ['amount', 'total', 'total_amount'])), 0);
-    main.appendChild(h('p', { class: 'small muted' },
-      'كشوف المسوقين وطلبات السحب والتحويلات في مكان واحد: راجع الطلب واعتمده، ثم حوّل من البنك وسجّل التحويل بمرجعه. لا تحويلات آلية.'));
+    main.appendChild(finHero('wallet', 'الصرف والسحب بلا صرف مزدوج',
+      'كشوف المسوقين وطلبات السحب والتحويلات: راجع واعتمد، حوّل من البنك، وسجّل المرجع. لا تحويلات آلية.',
+      [['طلبات بانتظار المراجعة', num(pendingWd.length)], ['مستحق الصرف', money(payableSum, currency)]]));
     main.appendChild(h('div', { class: 'kpi-grid wd-kpis' },
       kpi({ ic: 'trending-up', title: 'إيرادات منسوبة للمسوقين', value: money(revenue, currency),
         foot: 'من دفعات مؤكدة مرتبطة بإحالات', rows: [['مسوقون في الكشف', num(stItems.length)]] }),

@@ -1264,3 +1264,41 @@ button.crm-step-btn:hover .crm-step-dot{border-color:var(--nx-brand);color:var(-
 .inv-progress{position:relative}
 .inv-progress span{position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);height:8px;border-radius:99px;background:linear-gradient(90deg,#2563EB,#0EA5E9);max-width:calc(100% - 42px)}
 .inv-progress small{font-weight:700;color:var(--nx-ink-2);font-variant-numeric:tabular-nums}
+
+/* Partners & finance design layer (owner 6.124) */
+.fin-hero{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;padding:1.15rem 1.25rem;border-radius:16px;color:#fff;background:radial-gradient(600px 220px at 15% 0%,rgba(56,189,248,.45),transparent 60%),linear-gradient(120deg,#0B2545,#1F5FD6 70%,#2563EB);box-shadow:0 10px 28px rgba(11,37,69,.18)}
+.fin-hero-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25)}
+.fin-hero-ic .icon{width:26px;height:26px}
+.fin-hero-t{flex:1 1 280px}.fin-hero-t h2{margin:0 0 .25rem;font-size:1.25rem;color:#fff}
+.fin-hero-t p{margin:0;color:#DCE9FA;font-size:.9rem;line-height:1.7}
+.fin-hero-stats{display:flex;gap:.6rem;flex-wrap:wrap}
+.fin-hero-stats>div{min-width:104px;padding:.55rem .8rem;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.fin-hero-stats small{display:block;color:#BFD7F5;font-size:.72rem}.fin-hero-stats b{font-size:1.05rem}
+.fin-kpis{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.fin-panel{padding:1rem 1.2rem}.fin-panel-h,.fin-section-h{display:flex;align-items:center;gap:.55rem}
+.fin-panel-h{margin-bottom:.8rem}.fin-panel-h h3{margin:0;font-size:1rem}
+.fin-panel-h .icon,.fin-section-h .icon{color:var(--nx-brand)}
+.fin-funnel-r{display:grid;grid-template-columns:minmax(120px,220px) 1fr auto;gap:.8rem;align-items:center;padding:.38rem 0}
+.fin-funnel-r small{grid-column:2;color:var(--nx-muted)}
+.fin-funnel-l{font-size:.88rem;font-weight:600;overflow-wrap:anywhere}
+.fin-bar{display:block;height:14px;border-radius:999px;background:#E8EFF8;overflow:hidden}
+.fin-bar i{display:block;height:100%;border-radius:999px;transition:width .5s ease}
+.fin-stack{display:flex;height:18px;border-radius:999px;overflow:hidden;background:#E8EFF8}
+.fin-stack i{min-width:3px}.fin-legend{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:.7rem;font-size:.85rem;color:var(--nx-muted)}
+.fin-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:.35rem}
+.tone0{background:#1F5FD6}.tone1{background:#38BDF8}.tone2{background:#22C55E}.tone3{background:#F59E0B}.tone4{background:#7C3AED}.tone-empty{background:#E8EFF8}
+.fin-section{overflow:hidden}.fin-section>table,.fin-section>div>table{margin:0}
+.fin-pad{padding:1rem 1.2rem}.fin-toolbar{align-items:center}
+.fin-person{display:inline-flex;align-items:center;gap:.65rem;min-width:0}
+.fin-person-link{color:inherit;text-decoration:none}.fin-person-link:hover b{color:var(--nx-brand)}
+.fin-avatar{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#1F5FD6,#38BDF8);color:#fff;font-weight:800;font-size:.8rem}
+.fin-person-t{display:flex;flex-direction:column;min-width:0}.fin-person-t small{color:var(--nx-muted);overflow-wrap:anywhere}
+.fin-code{display:inline-block;padding:.18rem .55rem;border-radius:999px;background:#EAF2FE;color:#174A9E;font-weight:700}
+.fin-timeline{list-style:none;margin:0;padding:0;position:relative}
+.fin-timeline::before{content:"";position:absolute;inset-inline-start:17px;top:8px;bottom:8px;width:2px;background:#DCE7F5}
+.fin-timeline li{position:relative;display:flex;gap:.85rem;padding:.55rem 0}
+.fin-tl-dot{z-index:1;display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:#EAF2FE;color:var(--nx-brand);border:2px solid #fff;box-shadow:0 0 0 1px #DCE7F5}
+.fin-timeline p{margin:.15rem 0;color:var(--nx-muted);font-size:.88rem}
+.fin-timeline small{color:var(--nx-muted)}
+@media(max-width:700px){.fin-funnel-r{grid-template-columns:1fr auto}.fin-bar{grid-column:1/-1;order:3}.fin-hero-stats>div{flex:1}}
+@media(prefers-reduced-motion:reduce){.fin-bar i{transition:none}}

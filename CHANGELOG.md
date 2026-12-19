@@ -11,6 +11,25 @@ are named here.
 
 ## [Unreleased]
 
+### Partners & finance admin design sweep (owner 6.124, 2026-12-19)
+
+- One shared vanilla design layer for شركاء التسويق and المالية in the admin
+  hub, adapting the owner's reference repositories without a React build:
+  Tremor-style KPI cards, shadcn-like surfaces, Tabler icons, Recharts-style
+  funnel and stacked distribution bars, avatar identity rows, code chips and
+  a vertical status timeline, all inside the NX identity with reduced-motion
+  and mobile card tables.
+- Marketers list gains a hero, active/pending/click/referral KPIs, a
+  partners funnel and per-marketer conversion; marketer detail gains a
+  profile hero, performance KPIs, a referral journey funnel, per-page
+  performance bars and a status timeline instead of a bare table.
+- Referrals gain status KPIs, a referral funnel and instant client-side
+  filtering; the program page gains a summary hero. Invoices gain collection
+  KPIs and a collected/outstanding stack, accounting entries gain totals,
+  payments gain a hero, KPIs and a status distribution, commissions gain
+  state KPIs and a distribution stack, and payouts gain a summary hero over
+  the existing statements/withdrawals control. No API or schema change.
+
 ### Resend all-events completeness (owner 6.123, 2026-12-19)
 
 - The email overview now counts every Resend state: delayed, suppressed and

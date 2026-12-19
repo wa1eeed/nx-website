@@ -208,3 +208,25 @@ test('email all-events surfaces (owner 6.123): KPIs, filters, campaign stats, re
   assert.match(cust, /المراسلات بالبريد/, 'customer correspondence card');
   assert.match(cust, /m\.direction === 'out' \? deliveryChips\(m\)/, 'customer correspondence shows delivery chips');
 });
+
+test('partners & finance design layer (owner 6.124): heroes, KPIs, funnels, stacks, timeline', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  for (const fn of ['finHero', 'finFunnel', 'finStack', 'finSection', 'finTimeline', 'avatar']) {
+    assert.match(SRC, new RegExp('const ' + fn + ' ='), fn + ' helper exists');
+  }
+  for (const view of ['viewAffiliates', 'viewAffiliate', 'viewReferrals', 'viewProgram',
+    'viewInvoices', 'viewPayments', 'viewCommissions', 'viewPayouts']) {
+    const body = SRC.slice(SRC.indexOf('async function ' + view), SRC.indexOf('async function ', SRC.indexOf('async function ' + view) + 10));
+    assert.match(body, /finHero|finFunnel|finStack|kpi\(/, view + ' uses the design layer');
+  }
+  assert.match(SRC, /قمع شركاء التسويق/, 'marketers funnel');
+  assert.match(SRC, /رحلة إحالات هذا المسوق/, 'marketer detail funnel');
+  assert.match(SRC, /الخط الزمني للحالة/, 'marketer status timeline');
+  assert.match(SRC, /تصفية فورية بالمسوق/, 'referrals instant filter');
+  assert.match(SRC, /تقدم التحصيل/, 'invoice collection stack');
+  assert.match(SRC, /توزيع العمولات المعروضة/, 'commissions distribution stack');
+  for (const cls of ['.fin-hero{', '.fin-funnel-r{', '.fin-stack{', '.fin-timeline{', '.fin-avatar{']) {
+    assert.ok(css.includes(cls), cls + ' styled');
+  }
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\.fin-bar i/, 'reduced motion respected');
+});
