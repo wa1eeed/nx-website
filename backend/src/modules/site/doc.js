@@ -22,7 +22,7 @@ const VOID = new Set(['area', 'br', 'col', 'hr', 'img', 'input', 'source', 'trac
 const FORBIDDEN_TAGS = new Set(['script', 'style', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'base', 'meta', 'link',
   'noscript', 'template', 'portal', 'xml', 'math', 'title', 'head', 'body', 'html']);
 const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'poster', 'xlink:href', 'background', 'cite', 'data', 'srcset', 'ping']);
-const SCRIPT_OK = [/^\/assets\/js\/[a-z0-9-]+\.js(\?v=[\w.-]{1,20})?$/, /^https:\/\/desk\.zoho\.sa\/portal\/api\/feedbackwidget\/\d+\?orgId=\d+&displayType=iframe$/];
+const SCRIPT_OK = [/^\/assets\/js\/[a-z0-9-]+\.js(\?v=[\w.-]{1,20})?$/];
 const STYLE_OK = /^\/assets\/css\/[a-z0-9-]+\.css(\?v=[\w.-]{1,20})?$/;
 const LIMITS = { blocks: 60, blockBytes: 120000, label: 80 };
 const HEAD_FIELDS = { title: [10, 120], description: [50, 320], keywords: [0, 400], og_title: [0, 160], og_description: [0, 320], og_image: [0, 400],
@@ -155,7 +155,7 @@ function validate(doc) {
     for (const k of Object.keys(b)) if (!['id', 'label', 'html'].includes(k)) errs.push(`blocks.${b.id}.${k} is not a known field`);
   }
   if (doc.scripts != null && (!Array.isArray(doc.scripts) || doc.scripts.length > 8)) errs.push('scripts: up to 8');
-  for (const s of Array.isArray(doc.scripts) ? doc.scripts : []) if (typeof s !== 'string' || !SCRIPT_OK.some(re => re.test(s))) errs.push(`script not allowed: ${String(s).slice(0, 80)} (only /assets/js/*.js and the Zoho Desk widget)`);
+  for (const s of Array.isArray(doc.scripts) ? doc.scripts : []) if (typeof s !== 'string' || !SCRIPT_OK.some(re => re.test(s))) errs.push(`script not allowed: ${String(s).slice(0, 80)} (only /assets/js/*.js)`);
   if (doc.styles != null && (!Array.isArray(doc.styles) || doc.styles.length > 4)) errs.push('styles: up to 4');
   for (const s of Array.isArray(doc.styles) ? doc.styles : []) if (typeof s !== 'string' || !STYLE_OK.test(s) || /\/nx\.css/.test(s)) errs.push(`stylesheet not allowed: ${String(s).slice(0, 80)} (only /assets/css/*.css besides nx.css)`);
   for (const k of Object.keys(doc)) if (!['head', 'body_class', 'nav_active', 'blocks', 'scripts', 'styles'].includes(k)) errs.push(`${k} is not a known field`);

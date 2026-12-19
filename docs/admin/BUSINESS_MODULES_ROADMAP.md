@@ -30,7 +30,7 @@ Each item below has a seam in the current design, so it can be added without reb
 |---|---|
 | Online checkout / payment gateway | `payment_records.provider` + signed webhook endpoint; `confirmPayment(..., { trustedSource })` runs the same §47 steps |
 | Automated payouts | `payout_records` + ledger `paid_delta`; a payout provider only needs to call `createPayout` |
-| CRM sync (Zoho) | outbound signed webhooks for every domain event; leads live in the Hub first |
+| CRM sync (external, if ever needed) | outbound signed webhooks for every domain event; leads live in the Hub first |
 | Customer portal | `customers`, `opportunities`, `payment_records` tied by id; `customer` role reserved |
 | Orders, invoices, subscriptions, quotes, contracts | `products`, `payment_records.invoice_ref`, `campaign_products` |
 | WhatsApp Business, SMS, push | notification channels are rows in `notification_rules`; WhatsApp reference codes (`NX-WA-…`) already link chats to leads |

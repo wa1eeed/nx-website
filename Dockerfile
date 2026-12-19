@@ -23,7 +23,6 @@ RUN rm -rf /usr/share/nginx/html/.git \
            /usr/share/nginx/html/nginx.conf \
            /usr/share/nginx/html/.dockerignore \
            /usr/share/nginx/html/HANDOFF_README.md \
-           /usr/share/nginx/html/diag-zoho.html \
            /usr/share/nginx/html/docs \
            /usr/share/nginx/html/deploy \
            /usr/share/nginx/html/README.md \

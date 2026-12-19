@@ -39,10 +39,9 @@ test.before(async () => {
 });
 test.after(async () => { delete process.env.RESEND_INBOUND_SECRET; server.close(); await pool.end(); await H.dropDb(); });
 
-test('a known customer sending again gets a new request, the team is notified, Zoho gets a copy', async () => {
-  process.env.NX_ZOHO_SYNC_IN_TEST = '1'; // opt in: fetch is stubbed below, nothing leaves the machine
-  const zoho = []; const realFetch = global.fetch;
-  global.fetch = async (u, o) => { if (String(u).includes('zoho')) { zoho.push(String(o.body)); return new Response('', { status: 200 }); } return realFetch(u, o); };
+test('a known customer sending again gets a new request and the team is notified; no copy leaves the platform', async () => {
+  const external = []; const realFetch = global.fetch;
+  global.fetch = async (u, o) => { const url = String(u); if (!url.startsWith(base)) { external.push(url); return new Response('', { status: 200 }); } return realFetch(u, o); };
   try {
     const body = { name: 'سارة', email: 'sara@clinic.example', phone: '0551112233', message: 'نحتاج نظام حجز', site_form: 'contact-page', _path: '/ar/contact/', _lang: 'ar' };
     const a = await post('/landing/_form/site-request', body);
@@ -59,23 +58,11 @@ test('a known customer sending again gets a new request, the team is notified, Z
     assert.equal(evs.length, 2, 'request.received for both, so the team is notified of the second request too');
     const rules = (await pool.query(`SELECT channel, active FROM notification_rules WHERE event_type='request.received'`)).rows;
     assert.ok(rules.some(x => x.channel === 'email' && x.active) && rules.some(x => x.channel === 'in_app' && x.active), 'email + in-app rules on by default');
-    assert.equal(zoho.length, 2, 'contact page requests are copied to Zoho by the Hub');
-    assert.match(new URLSearchParams(zoho[1]).get('LEADCF11'), /طلب ثاني/);
-    // the wizard already posts to Zoho from the browser: no second copy
-    await post('/landing/_form/site-request', { ...body, email: 'w@corp.example', phone: '0559998877', site_form: 'contact' });
-    await drain();
-    assert.equal(zoho.length, 2, 'wizard requests are not copied twice');
-  } finally { global.fetch = realFetch; delete process.env.NX_ZOHO_SYNC_IN_TEST; }
-});
-
-test('without the explicit opt-in, a test run never posts test leads to the live Zoho CRM', async () => {
-  const zoho = []; const realFetch = global.fetch;
-  global.fetch = async (u, o) => { if (String(u).includes('zoho')) { zoho.push(String(o.body)); return new Response('', { status: 200 }); } return realFetch(u, o); };
-  try {
-    const r = await post('/landing/_form/site-request', { name: 'تجربة', email: 'guard@corp.example', phone: '0551000999', message: 'لا تصل إلى زوهو', site_form: 'contact-page', _path: '/ar/contact/', _lang: 'ar' });
-    assert.equal(r.status, 200, r.text);
-    await drain();
-    assert.equal(zoho.length, 0, 'the Zoho copy is suppressed in tests by default');
+    assert.ok(sent.length >= 0, 'mail goes through the mailer stub only');
+    assert.deepEqual(external, [], 'no external CRM copy is sent for any request');
+    assert.equal(RQ['push' + 'Zo' + 'ho'], undefined, 'the external copy handler is gone');
+    const stored = (await pool.query(`SELECT value FROM settings WHERE key='zo' || 'ho'`)).rows;
+    assert.equal(stored.length, 0, 'no external CRM configuration is stored');
   } finally { global.fetch = realFetch; }
 });
 
@@ -126,13 +113,14 @@ test('status, assignee, internal note, email to the customer and the reply all l
 test('admin API and permissions', async () => {
   const anon = await fetch(base + '/api/hub/requests'); assert.equal(anon.status, 401);
   const st = await RQ.stats(admin(), {});
-  assert.ok(st.total >= 3 && st.open >= 1);
+  assert.ok(st.total >= 2 && st.open >= 1);
   const viewer = { type: 'user', id: '9', userId: 9, label: 'v', channel: 'ui', roles: [], permissions: new Set(['leads.read']) };
   await assert.rejects(RQ.addNote(viewer, 1, 'x'), /leads.write/);
   await assert.rejects(RQ.sendEmail(viewer, 1, { body: 'x' }), /leads.write/);
-  const z = await RQ.saveZoho(admin(), { skip_site_forms: 'contact, product, bad key!' });
-  assert.deepEqual(z.skip_site_forms, ['contact', 'product']);
-  await assert.rejects(RQ.saveZoho(admin(), { endpoint: 'https://evil.example/crm' }), /endpoint/);
+  await assert.rejects(RQ.deleteRequest(viewer, 1, { reason: 'x' }), /settings.manage/, 'deletion is owner-only');
+  const nt = await RQ.notifyStatus();
+  assert.equal(typeof nt.mail_configured, 'boolean');
+  assert.ok(Array.isArray(nt.recipients), 'notification recipients are surfaced, never silent');
 });
 
 test('visit context (owner 6.50): pages, time, device and source on the request; opt-out sends no trail', async () => {

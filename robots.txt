@@ -5,7 +5,6 @@
 # Search engines and everyone else
 User-agent: *
 Allow: /
-Disallow: /diag-zoho.html
 Disallow: /ar/blog/_preview/
 Disallow: /en/blog/_preview/
 Disallow: /admin/

@@ -7,14 +7,14 @@
  * Email: replies go out through Resend (services/mailer) from the customer sender in
  * /admin → الإعدادات → البريد; answers come back through Resend Inbound (webhook
  * email.received, Svix signature) and are matched by the reference in the subject, else by
- * the customer's address. CRM: a copy of each landing form request goes to Zoho CRM Web-to-Lead
- * (settings key `zoho`); the site's own wizard already posts to Zoho from the browser. */
+ * the customer's address. The platform itself, with email notices to the owner, is
+ * the only system of record: no copy is sent to any external CRM (owner 6.90). */
 const crypto = require('crypto');
 const { query, tx } = require('../../db/pool');
-const { on, emit } = require('../../core/events');
-const { requirePerm } = require('../../core/actor');
+const { emit } = require('../../core/events');
+const { requirePerm, can } = require('../../core/actor');
 const { audit } = require('../../core/audit');
-const { getSetting, putSetting } = require('../../core/settings');
+const { getSetting } = require('../../core/settings');
 const { open } = require('../../core/secrets');
 const { HttpError } = require('../../lib/http');
 const mailer = require('../../services/mailer');
@@ -66,20 +66,24 @@ const riyadhDate = (date) => riyadhWall(date).toISOString().slice(0, 10);
  */
 async function remindStale(now = new Date()) {
   if (!isBusinessWall(riyadhWall(now))) return 0;
-  const candidates = (await query(`SELECT id, created_at FROM form_submissions
-    WHERE status='new' AND lead_id IS NOT NULL AND created_at < $1 ORDER BY created_at LIMIT 200`,
-  [new Date(now.getTime() - 23 * 3600e3)])).rows.filter(r => followUpDue(r.created_at, now));
+  const candidates = (await query(`SELECT id, created_at, status, next_follow_up_at FROM form_submissions
+    WHERE deleted_at IS NULL AND lead_id IS NOT NULL AND (
+      (status='new' AND created_at < $1) OR (status IN ('new','in_progress','replied','waiting') AND next_follow_up_at IS NOT NULL AND next_follow_up_at <= $2))
+    ORDER BY created_at LIMIT 200`,
+  [new Date(now.getTime() - 23 * 3600e3), now])).rows.filter(r => (r.status === 'new' && followUpDue(r.created_at, now)) || (r.next_follow_up_at && new Date(r.next_follow_up_at) <= now));
   let sent = 0;
   for (const c of candidates) {
     const raised = await tx(async (db) => {
-      const r = (await db.query(`SELECT id, status, created_at FROM form_submissions WHERE id=$1 FOR UPDATE`, [c.id])).rows[0];
-      if (!r || r.status !== 'new' || !followUpDue(r.created_at, now)) return false;
+      const r = (await db.query(`SELECT id, status, created_at, next_follow_up_at, deleted_at FROM form_submissions WHERE id=$1 FOR UPDATE`, [c.id])).rows[0];
+      const byDate = r && r.next_follow_up_at && new Date(r.next_follow_up_at) <= now && OPEN.includes(r.status);
+      const byAge = r && r.status === 'new' && followUpDue(r.created_at, now);
+      if (!r || r.deleted_at || (!byDate && !byAge)) return false;
       const evId = await emit(db, 'request.stale', { aggregateType: 'request', aggregateId: r.id,
-        payload: { submission_id: Number(r.id), deadline: followUpDeadline(r.created_at).toISOString() },
+        payload: { submission_id: Number(r.id), kind: byDate ? 'follow_up' : 'new', deadline: byDate ? new Date(r.next_follow_up_at).toISOString() : followUpDeadline(r.created_at).toISOString() },
         idempotencyKey: `request.stale:${r.id}:${riyadhDate(now)}` });
       if (!evId) return false; // already reminded today
       await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body) VALUES ($1,'system','reminder',$2)`,
-        [r.id, 'تذكير بالمتابعة: الطلب ما زال جديداً ومر عليه أكثر من يوم عمل دون رد.']);
+        [r.id, byDate ? 'تذكير بالمتابعة: حان موعد المتابعة المحدد لهذا الطلب.' : 'تذكير بالمتابعة: الطلب ما زال جديداً ومر عليه أكثر من يوم عمل دون رد.']);
       return true;
     });
     if (raised) sent++;
@@ -89,12 +93,12 @@ async function remindStale(now = new Date()) {
 
 const SELECT = `SELECT s.*, f.key AS form_key, f.name AS form_name, f.lang AS form_lang, f.fields AS form_fields, f.settings AS form_settings,
     p.slug AS page_slug, COALESCE(NULLIF(p.doc->'seo'->>'title',''), p.internal_name) AS page_title, l.ref_code AS lead_ref, l.name AS lead_name, l.email AS lead_email, l.phone AS lead_phone, l.company AS lead_company,
-    l.status AS lead_status, ap.display_name AS affiliate_name, u.email AS assigned_email,
+    l.status AS lead_status, l.deleted_at AS lead_deleted_at, l.customer_id AS lead_customer_id, cu.name AS customer_name, cu.status AS customer_status, cu.deleted_at AS customer_deleted_at, ap.display_name AS affiliate_name, u.email AS assigned_email,
     (SELECT count(*)::int FROM request_messages m WHERE m.submission_id=s.id AND m.direction='in') AS replies_in,
     (SELECT max(m.created_at) FROM request_messages m WHERE m.submission_id=s.id) AS last_message_at
   FROM form_submissions s JOIN forms f ON f.id=s.form_id
   LEFT JOIN landing_pages p ON p.id=s.page_id LEFT JOIN hub_leads l ON l.id=s.lead_id
-  LEFT JOIN affiliate_profiles ap ON ap.id=l.affiliate_profile_id LEFT JOIN users u ON u.id=s.assigned_to`;
+  LEFT JOIN affiliate_profiles ap ON ap.id=l.affiliate_profile_id LEFT JOIN users u ON u.id=s.assigned_to LEFT JOIN customers cu ON cu.id=l.customer_id`;
 
 /** Where the customer was when they sent it: a landing page, a site page, or a site wizard. */
 function sourceOf(r) {
@@ -141,17 +145,25 @@ function present(r, full = false) {
     form: { key: r.form_key, name: r.form_name, lang: r.form_lang }, type: typeOf(r), source: sourceOf(r),
     customer: { name: d.name || r.lead_name || null, company: d.company || r.lead_company || null, email: d.email || r.lead_email || null, phone: d.phone || r.lead_phone || null },
     message: clean(d.message, full ? 4000 : 220),
-    lead: r.lead_id ? { id: Number(r.lead_id), ref_code: r.lead_ref, status: r.lead_status } : null,
+    lead: r.lead_id ? { id: Number(r.lead_id), ref_code: r.lead_ref, status: r.lead_status, deleted: !!r.lead_deleted_at } : null,
+    linked_customer: r.lead_customer_id ? { id: Number(r.lead_customer_id), name: r.customer_name || null, status: r.customer_status || 'active', deleted: !!r.customer_deleted_at } : null,
+    next_follow_up_at: r.next_follow_up_at || null,
+    follow_up_overdue: !!(r.next_follow_up_at && OPEN.includes(r.status) && new Date(r.next_follow_up_at) <= new Date()),
+    deleted_at: r.deleted_at || null, deleted_by: r.deleted_by || null, delete_reason: r.delete_reason || null,
     known_customer: !!r.duplicate, affiliate_name: r.affiliate_name || null,
     assigned_to: r.assigned_to && Number(r.assigned_to), assigned_email: r.assigned_email || null,
     replies_in: r.replies_in || 0, last_message_at: r.last_message_at || null, reply_unread_at: r.reply_unread_at || null,
     follow_up_due: r.status === 'new' && followUpDue(r.created_at),
+    utm: Object.fromEntries(['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id'].filter(k => r[k]).map(k => [k, r[k]])),
+    referrer_host: r.referrer_host || null,
   };
   return full ? { ...base, answers: answers(r), consent: r.consent || {} } : base;
 }
 
 function filters(f = {}, userId) {
-  const args = []; const where = ['s.lead_id IS NOT NULL'];
+  const args = []; const where = ['s.lead_id IS NOT NULL', f.deleted === '1' ? 's.deleted_at IS NOT NULL' : 's.deleted_at IS NULL'];
+  if (f.followup === 'due') where.push(`s.status IN ('new','in_progress','replied','waiting') AND s.next_follow_up_at IS NOT NULL AND s.next_follow_up_at <= now()`);
+  else if (f.followup === 'set') where.push('s.next_follow_up_at IS NOT NULL');
   if (f.unread === '1' || f.unread === 'yes') where.push('s.reply_unread_at IS NOT NULL');
   if (f.status === 'open') where.push(`s.status IN ('new','in_progress','replied','waiting')`);
   else if (STATUSES.includes(f.status)) { args.push(f.status); where.push(`s.status=$${args.length}`); }
@@ -177,36 +189,61 @@ function filters(f = {}, userId) {
 
 async function list(actor, f = {}) {
   requirePerm(actor, 'leads.read');
+  if (f.deleted === '1') requirePerm(actor, 'settings.manage'); // the trash is owner-only
   const { args, where } = filters(f, actor.userId);
   const limit = Math.min(Math.max(parseInt(f.limit, 10) || 50, 1), 200);
   const offset = Math.max(parseInt(f.offset, 10) || 0, 0);
   const from = `FROM form_submissions s JOIN forms f ON f.id=s.form_id LEFT JOIN hub_leads l ON l.id=s.lead_id`;
   const total = Number((await query(`SELECT count(*) ${from} ${where}`, args)).rows[0].count);
   const rows = (await query(`${SELECT} ${where} ORDER BY (s.reply_unread_at IS NOT NULL) DESC, COALESCE(s.reply_unread_at, s.created_at) DESC LIMIT ${limit} OFFSET ${offset}`, args)).rows;
-  const forms = (await query(`SELECT f.key, f.name, count(s.id)::int AS n FROM forms f LEFT JOIN form_submissions s ON s.form_id=f.id AND s.status<>'spam' AND s.lead_id IS NOT NULL GROUP BY f.key, f.name ORDER BY n DESC, f.name`)).rows;
+  const forms = (await query(`SELECT f.key, f.name, count(s.id)::int AS n FROM forms f LEFT JOIN form_submissions s ON s.form_id=f.id AND s.status<>'spam' AND s.lead_id IS NOT NULL AND s.deleted_at IS NULL GROUP BY f.key, f.name ORDER BY n DESC, f.name`)).rows;
   return { items: rows.map(r => present(r)), total, forms };
 }
 
+/**
+ * New-request email notice configuration, surfaced honestly in the UI (owner 6.90):
+ * who receives it (rule roles + extra addresses) and whether mail sending is set up.
+ * Without a mail provider the in-app notice still works, but no email leaves.
+ */
+async function notifyStatus() {
+  const rule = (await query(`SELECT roles, emails, active FROM notification_rules WHERE event_type='request.received' AND channel='email'`)).rows[0];
+  let recipients = [];
+  if (rule && rule.active) {
+    const users = rule.roles && rule.roles.length
+      ? (await query(`SELECT DISTINCT email FROM users u JOIN user_roles ur ON ur.user_id=u.id WHERE u.status='active' AND ur.role_key = ANY($1)`, [rule.roles])).rows.map(r => r.email) : [];
+    recipients = [...new Set([...users, ...(rule.emails || [])])];
+  }
+  await mailer.effective().catch(() => null);
+  const mail = mailer.status();
+  return { rule_active: !!(rule && rule.active), recipients, extra_emails: (rule && rule.emails) || [], mail_configured: !!mail.configured, mail_from: mail.from || null };
+}
 async function stats(actor, { days = 30 } = {}) {
   requirePerm(actor, 'leads.read');
   const d = Math.min(Math.max(parseInt(days, 10) || 30, 1), 365);
-  const base = `FROM form_submissions s JOIN forms f ON f.id=s.form_id WHERE s.lead_id IS NOT NULL AND s.status<>'spam' AND s.created_at > now() - make_interval(days => $1)`;
+  const base = `FROM form_submissions s JOIN forms f ON f.id=s.form_id WHERE s.lead_id IS NOT NULL AND s.deleted_at IS NULL AND s.status<>'spam' AND s.created_at > now() - make_interval(days => $1)`;
   const t = (await query(`SELECT count(*)::int AS total, count(*) FILTER (WHERE s.status='new')::int AS new,
       count(*) FILTER (WHERE s.status IN ('in_progress','replied','waiting'))::int AS working,
       count(*) FILTER (WHERE s.status='done')::int AS done, count(*) FILTER (WHERE s.duplicate)::int AS known,
       count(*) FILTER (WHERE s.page_id IS NOT NULL OR s.source_path LIKE '/landing/%')::int AS from_landing ${base}`, [d])).rows[0];
   const byForm = (await query(`SELECT f.key, f.name, count(*)::int AS n ${base} GROUP BY f.key, f.name ORDER BY n DESC LIMIT 6`, [d])).rows;
-  const openAll = Number((await query(`SELECT count(*) FROM form_submissions WHERE lead_id IS NOT NULL AND status IN ('new','in_progress','replied','waiting')`)).rows[0].count);
-  const unread = Number((await query(`SELECT count(*) FROM form_submissions WHERE lead_id IS NOT NULL AND reply_unread_at IS NOT NULL`)).rows[0].count);
-  const stale = Number((await query(`SELECT count(*) FROM form_submissions WHERE lead_id IS NOT NULL AND status='new' AND created_at <= $1`, [followUpCutoff()])).rows[0].count);
-  return { days: d, ...t, open: openAll, unread_replies: unread, stale, by_form: byForm };
+  const openAll = Number((await query(`SELECT count(*) FROM form_submissions WHERE lead_id IS NOT NULL AND deleted_at IS NULL AND status IN ('new','in_progress','replied','waiting')`)).rows[0].count);
+  const unread = Number((await query(`SELECT count(*) FROM form_submissions WHERE lead_id IS NOT NULL AND deleted_at IS NULL AND reply_unread_at IS NOT NULL`)).rows[0].count);
+  const stale = Number((await query(`SELECT count(*) FROM form_submissions WHERE lead_id IS NOT NULL AND deleted_at IS NULL AND status='new' AND created_at <= $1`, [followUpCutoff()])).rows[0].count);
+  const followupsDue = Number((await query(`SELECT count(*) FROM form_submissions WHERE lead_id IS NOT NULL AND deleted_at IS NULL AND status IN ('new','in_progress','replied','waiting') AND next_follow_up_at IS NOT NULL AND next_follow_up_at <= now()`)).rows[0].count);
+  return { days: d, ...t, open: openAll, unread_replies: unread, stale, followups_due: followupsDue, by_form: byForm, notify: await notifyStatus() };
 }
 
-async function row(db, ref) {
+async function row(db, ref, { allowDeleted = false } = {}) {
   const r = (await db.query(`${SELECT} WHERE s.id::text=$1 OR s.ref_code=upper($1)`, [String(ref)])).rows[0];
-  if (!r || !r.lead_id) fail(404, 'request not found', 'not_found');
+  if (!r || !r.lead_id || (r.deleted_at && !allowDeleted)) fail(404, 'request not found', 'not_found');
   return r;
 }
+const parseFollowUp = (v) => {
+  if (v === null || v === '') return null;
+  const d = new Date(v);
+  if (isNaN(d)) fail(400, 'next_follow_up_at must be a valid date');
+  return d;
+};
 const SEARCH = /(^|\.)(google|bing|yahoo|duckduckgo|yandex|baidu|ecosia)\./;
 const SOCIAL = /(^|\.)(facebook|instagram|t\.co|twitter|x|linkedin|lnkd|tiktok|snapchat|youtube|whatsapp|wa\.me|reddit|pinterest)\./;
 /** How the customer arrived, in words: campaign, tracking link, search, social, another site or direct. */
@@ -265,11 +302,17 @@ async function visitOf(r) {
 
 async function get(actor, ref) {
   requirePerm(actor, 'leads.read');
-  const r = await row({ query }, ref);
+  const r = await row({ query }, ref, { allowDeleted: can(actor, 'settings.manage') });
   const events = (await query('SELECT * FROM request_events WHERE submission_id=$1 ORDER BY at, id', [r.id])).rows;
   const messages = (await query('SELECT * FROM request_messages WHERE submission_id=$1 ORDER BY created_at, id', [r.id])).rows;
   const others = (await query(`SELECT s.id, s.ref_code, s.status, s.created_at, f.name AS form_name FROM form_submissions s JOIN forms f ON f.id=s.form_id
-    WHERE s.lead_id=$1 AND s.id<>$2 AND s.status<>'spam' ORDER BY s.created_at DESC LIMIT 20`, [r.lead_id, r.id])).rows;
+    WHERE s.lead_id=$1 AND s.id<>$2 AND s.status<>'spam' AND s.deleted_at IS NULL ORDER BY s.created_at DESC LIMIT 20`, [r.lead_id, r.id])).rows;
+  // duplicate warning: other requests from the same person (same email or phone) on other leads
+  const person = (await query(`SELECT s.id, s.ref_code, s.status, s.created_at, f.name AS form_name, l.ref_code AS lead_ref
+    FROM form_submissions s JOIN forms f ON f.id=s.form_id LEFT JOIN hub_leads l ON l.id=s.lead_id
+    WHERE s.id<>$1 AND (s.lead_id IS NULL OR s.lead_id<>$2) AND s.status<>'spam' AND s.deleted_at IS NULL AND s.lead_id IS NOT NULL
+      AND (($3::text IS NOT NULL AND lower(s.data->>'email')=lower($3)) OR ($4::text IS NOT NULL AND s.data->>'phone'=$4))
+    ORDER BY s.created_at DESC LIMIT 20`, [r.id, r.lead_id, (r.data || {}).email || r.lead_email || null, (r.data || {}).phone || r.lead_phone || null])).rows;
   const touch = (await query(`SELECT first_touch, last_touch, entered_code, entered_code_result FROM hub_leads WHERE id=$1`, [r.lead_id])).rows[0] || {};
   const mail = mailer.status();
   const visit = await visitOf(r);
@@ -278,6 +321,7 @@ async function get(actor, ref) {
     events: events.map(e => ({ id: Number(e.id), at: e.at, actor: e.actor_label, kind: e.kind, body: e.body, data: e.data })),
     messages: messages.map(m => ({ id: Number(m.id), direction: m.direction, from: m.from_addr, to: m.to_addr, subject: m.subject, body: m.body_text, status: m.status, error: m.error, by: m.sent_by, at: m.created_at, delivery: m.delivery || {}, last_event: m.last_event || null })),
     other_requests: others.map(o => ({ id: Number(o.id), ref_code: o.ref_code, status: o.status, created_at: o.created_at, form_name: o.form_name })),
+    person_requests: person.map(o => ({ id: Number(o.id), ref_code: o.ref_code, status: o.status, created_at: o.created_at, form_name: o.form_name, lead_ref: o.lead_ref })),
     can_email: !!(present(r).customer.email && mail.configured), statuses: STATUSES };
 }
 
@@ -299,16 +343,82 @@ async function update(actor, ref, x = {}) {
       await db.query('UPDATE form_submissions SET assigned_to=$2, updated_at=now() WHERE id=$1', [r.id, uid]);
       await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, data) VALUES ($1,$2,'assign',$3)`, [r.id, actor.label, { to: uid }]);
     }
-    await audit(db, actor, 'request.update', { entityType: 'request', entityId: r.id, before: { status: r.status, assigned_to: r.assigned_to }, after: { status: x.status, assigned_to: x.assigned_to } });
+    if (x.next_follow_up_at !== undefined) {
+      const at = parseFollowUp(x.next_follow_up_at);
+      await db.query('UPDATE form_submissions SET next_follow_up_at=$2, updated_at=now() WHERE id=$1', [r.id, at]);
+      await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body, data) VALUES ($1,$2,'follow_up',$3,$4)`,
+        [r.id, actor.label, at ? 'حُدد موعد المتابعة القادمة.' : 'أُلغي موعد المتابعة.', { next_follow_up_at: at ? at.toISOString() : null }]);
+    }
+    await audit(db, actor, 'request.update', { entityType: 'request', entityId: r.id, before: { status: r.status, assigned_to: r.assigned_to, next_follow_up_at: r.next_follow_up_at || null }, after: { status: x.status, assigned_to: x.assigned_to, next_follow_up_at: x.next_follow_up_at } });
   });
   return get(actor, ref);
 }
 
+/**
+ * Bulk status / assignment for the requests list. Deleted requests are skipped,
+ * every changed request keeps its own timeline event, and the batch is audited.
+ */
+async function bulkUpdate(actor, x = {}) {
+  requirePerm(actor, 'leads.write');
+  const ids = [...new Set((Array.isArray(x.ids) ? x.ids : []).map(Number).filter(Number.isInteger))].slice(0, 100);
+  if (!ids.length) fail(400, 'ids is required');
+  if (x.status !== undefined && !STATUSES.includes(x.status)) fail(400, `status must be one of ${STATUSES.join(', ')}`);
+  if (x.status === undefined && x.assigned_to === undefined) fail(400, 'nothing to update');
+  const uid = x.assigned_to === undefined ? undefined : (x.assigned_to == null || x.assigned_to === '' ? null : Number(x.assigned_to));
+  return tx(async (db) => {
+    if (uid) {
+      const ok = (await db.query(`SELECT 1 FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN role_permissions rp ON rp.role_key=ur.role_key WHERE u.id=$1 AND u.status='active' AND rp.permission_key='leads.write'`, [uid])).rows[0];
+      if (!ok) fail(400, 'assignee must be an active user who can work on leads');
+    }
+    const rows = (await db.query(`SELECT id, status, assigned_to FROM form_submissions WHERE id = ANY($1::bigint[]) AND lead_id IS NOT NULL AND deleted_at IS NULL FOR UPDATE`, [ids])).rows;
+    for (const r of rows) {
+      if (x.status !== undefined && x.status !== r.status) {
+        await db.query("UPDATE form_submissions SET status=$2, is_spam=($2='spam'), reply_unread_at=NULL, updated_at=now() WHERE id=$1", [r.id, x.status]);
+        await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, data) VALUES ($1,$2,'status',$3)`, [r.id, actor.label, { from: r.status, to: x.status, bulk: true }]);
+      }
+      if (uid !== undefined && uid !== (r.assigned_to && Number(r.assigned_to))) {
+        await db.query('UPDATE form_submissions SET assigned_to=$2, updated_at=now() WHERE id=$1', [r.id, uid]);
+        await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, data) VALUES ($1,$2,'assign',$3)`, [r.id, actor.label, { to: uid, bulk: true }]);
+      }
+    }
+    await audit(db, actor, 'request.bulk_update', { entityType: 'request', meta: { ids: rows.map(r => Number(r.id)), status: x.status, assigned_to: uid } });
+    return { updated: rows.length, skipped: ids.length - rows.length };
+  });
+}
+
+/**
+ * Soft delete (owner 6.90): settings.manage only, reason required, audited.
+ * Hides the request everywhere; the lead and the customer are untouched.
+ */
+async function deleteRequest(actor, ref, x = {}) {
+  requirePerm(actor, 'settings.manage');
+  const reason = clean(x.reason, 500);
+  if (!reason) fail(400, 'delete reason is required');
+  await tx(async (db) => {
+    const r = await row(db, ref, { allowDeleted: true });
+    if (r.deleted_at) fail(409, 'request is already deleted', 'conflict');
+    await db.query('UPDATE form_submissions SET deleted_at=now(), deleted_by=$2, delete_reason=$3, reply_unread_at=NULL, updated_at=now() WHERE id=$1', [r.id, actor.label, reason]);
+    await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body) VALUES ($1,$2,'delete',$3)`, [r.id, actor.label, reason]);
+    await audit(db, actor, 'request.delete', { entityType: 'request', entityId: r.id, before: { ref_code: r.ref_code, status: r.status }, after: { deleted: true, reason } });
+  });
+  return { ok: true };
+}
+async function restoreRequest(actor, ref) {
+  requirePerm(actor, 'settings.manage');
+  await tx(async (db) => {
+    const r = await row(db, ref, { allowDeleted: true });
+    if (!r.deleted_at) fail(409, 'request is not deleted', 'conflict');
+    await db.query('UPDATE form_submissions SET deleted_at=NULL, deleted_by=NULL, delete_reason=NULL, updated_at=now() WHERE id=$1', [r.id]);
+    await db.query(`INSERT INTO request_events(submission_id, actor_label, kind) VALUES ($1,$2,'restore')`, [r.id, actor.label]);
+    await audit(db, actor, 'request.restore', { entityType: 'request', entityId: r.id, after: { deleted: false } });
+  });
+  return get(actor, ref);
+}
 async function attention(actor) {
   requirePerm(actor, 'leads.read');
   const r = (await query(`SELECT count(*) FILTER (WHERE status='new')::int AS new, count(*) FILTER (WHERE reply_unread_at IS NOT NULL)::int AS unread_replies,
       count(*) FILTER (WHERE status='new' AND created_at <= $1)::int AS stale
-    FROM form_submissions WHERE lead_id IS NOT NULL AND status<>'spam'`, [followUpCutoff()])).rows[0];
+    FROM form_submissions WHERE lead_id IS NOT NULL AND deleted_at IS NULL AND status<>'spam'`, [followUpCutoff()])).rows[0];
   return r;
 }
 /** Staff opened the request: its customer reply is no longer "new". */
@@ -450,8 +560,8 @@ async function inbound(headers, raw) {
   try { const full = await mailer.getReceived(d.email_id); text = full && (full.text || (full.html || '').replace(/<[^>]+>/g, ' ')); } catch (_) {}
   const from = addrOf(d.from); const subject = clean(d.subject, 300) || '';
   const refM = REF_RE.exec(subject) || REF_RE.exec(text || '');
-  let sub = refM ? (await query(`SELECT id, status FROM form_submissions WHERE ref_code=$1`, [refM[0]])).rows[0] : null;
-  if (!sub && from) sub = (await query(`SELECT id, status FROM form_submissions WHERE lower(data->>'email')=$1 AND status<>'spam' AND lead_id IS NOT NULL ORDER BY created_at DESC LIMIT 1`, [from])).rows[0];
+  let sub = refM ? (await query(`SELECT id, status FROM form_submissions WHERE ref_code=$1 AND deleted_at IS NULL`, [refM[0]])).rows[0] : null;
+  if (!sub && from) sub = (await query(`SELECT id, status FROM form_submissions WHERE lower(data->>'email')=$1 AND status<>'spam' AND lead_id IS NOT NULL AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1`, [from])).rows[0];
   await query(`INSERT INTO email_events(svix_id, type, email_id, recipient, subject, submission_id, occurred_at) VALUES ($1,'email.received',$2,$3,$4,$5,now()) ON CONFLICT (svix_id) DO NOTHING`,
     [String(headers['svix-id'] || '').slice(0, 120) || null, String(d.email_id).slice(0, 120), from, subject, sub ? sub.id : null]).catch(() => {});
   if (!sub) return { status: 200, outcome: 'unmatched' };
@@ -472,65 +582,13 @@ async function inbound(headers, raw) {
   return { status: 200, outcome: 'matched' };
 }
 
-// ---------- CRM copy: Zoho CRM Web-to-Lead ----------
-// Same web form the site wizard uses (assets/js/nx-form.js). Public form tokens, not secrets.
-const ZOHO_DEFAULT = { enabled: true, endpoint: 'https://crm.zoho.sa/crm/WebToLeadForm',
-  xnQsjsdp: '36f4791acdeae3763cabf4060054bc5d64a461f3c2070ca9b0e586363277411f',
-  xmIwtLD: '57f9abfce5eb0339c8cb29cab7256fd07c9617d7bb7efc2911992a699b5ea084eae79b8c12ee8b80f7f5a7bce75ec1c4',
-  actionType: 'TGVhZHM=', skip_forms: [],
-  // site forms whose browser script already posts to Zoho (nx-form.js wizard "contact", nx-request.js "product"):
-  // the Hub skips them so Zoho gets one copy. The contact page (contact-page) and landing forms go through the Hub.
-  skip_site_forms: ['contact', 'product'] };
-async function zohoSettings(db = { query }) { return { ...ZOHO_DEFAULT, ...((await getSetting(db, 'zoho')) || {}) }; }
-async function getZoho(actor) { requirePerm(actor, 'settings.manage'); const z = await zohoSettings();
-  const last = (await query(`SELECT at, data FROM request_events WHERE kind='crm' ORDER BY id DESC LIMIT 1`)).rows[0];
-  return { ...z, last: last ? { at: last.at, ...last.data } : null }; }
-async function saveZoho(actor, x = {}) {
-  requirePerm(actor, 'settings.manage');
-  await tx(async (db) => {
-    const cur = await zohoSettings(db); const next = { ...cur };
-    if (x.enabled !== undefined) next.enabled = !!x.enabled;
-    if (x.endpoint !== undefined) { const v = String(x.endpoint || '').trim(); if (!/^https:\/\/crm\.zoho\.(sa|com|eu|in|com\.au|jp|com\.cn)\/crm\/WebToLeadForm$/.test(v)) fail(400, 'endpoint must be the Zoho CRM WebToLeadForm URL'); next.endpoint = v; }
-    for (const k of ['xnQsjsdp', 'xmIwtLD']) if (x[k] !== undefined) { const v = String(x[k] || '').trim(); if (!/^[a-f0-9]{32,128}$/i.test(v)) fail(400, `${k} must be the hex token from the Zoho web form`); next[k] = v; }
-    if (x.skip_forms !== undefined) next.skip_forms = (Array.isArray(x.skip_forms) ? x.skip_forms : String(x.skip_forms).split(',')).map(s => String(s).trim()).filter(s => /^[a-z0-9-]{1,60}$/.test(s));
-    if (x.skip_site_forms !== undefined) next.skip_site_forms = (Array.isArray(x.skip_site_forms) ? x.skip_site_forms : String(x.skip_site_forms).split(',')).map(s => String(s).trim()).filter(s => /^[a-z0-9-]{1,60}$/.test(s));
-    await putSetting(db, 'zoho', next);
-    await audit(db, actor, 'settings.zoho', { entityType: 'settings', entityId: 'zoho', after: { enabled: next.enabled, skip_forms: next.skip_forms } });
-  });
-  return getZoho(actor);
-}
-async function pushZoho(ev) {
-  // Tests submit real-looking leads against a throwaway database, but the Zoho
-  // endpoint and form tokens below are the live CRM's — without this guard a
-  // local test run files test leads into production Zoho and emails the owner.
-  // A test that wants to exercise the copy opts in and stubs fetch itself.
-  if (process.env.NODE_ENV === 'test' && process.env.NX_ZOHO_SYNC_IN_TEST !== '1') return;
-  const z = await zohoSettings();
-  const r = (await query(`${SELECT} WHERE s.id=$1`, [ev.payload.submission_id])).rows[0];
-  if (!r || !z.enabled || (z.skip_forms || []).includes(r.form_key)) return;
-  if (r.form_key === 'site-request' && (z.skip_site_forms || []).includes((r.data || {}).site_form || 'contact')) return;
-  const p = present(r, true); const d = r.data || {};
-  const lines = [`${p.type} (${r.ref_code})`, `${p.source.label}: ${p.source.title}${p.source.path ? ` ${siteUrl()}${p.source.path}` : ''}`,
-    ...p.answers.filter(a => !['name', 'email', 'phone', 'company'].includes(a.key)).map(a => `${a.label}: ${a.value}`)];
-  const form = new URLSearchParams({ xnQsjsdp: z.xnQsjsdp, xmIwtLD: z.xmIwtLD, actionType: z.actionType || 'TGVhZHM=', returnURL: 'null', zc_gad: '', aG9uZXlwb3Q: '' });
-  const add = (k, v) => { if (v != null && v !== '') form.append(k, String(v).slice(0, 2000)); };
-  add('Last Name', d.name || r.lead_name || 'NX lead'); add('Email', d.email); add('Phone', d.phone); add('Company', d.company);
-  add('LEADCF11', lines.join('\n')); add('LEADCF1', p.source.path); add('LEADCF6', r.form_lang || 'ar');
-  let res;
-  try { res = await fetch(z.endpoint, { method: 'POST', body: form, redirect: 'manual', signal: AbortSignal.timeout(15000), headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'NX-Hub/1.0 (requests)' } }); }
-  catch (e) { throw new Error(`Zoho unreachable: ${e.message}`); }   // outbox retries
-  const ok = res.status < 400;
-  await query(`INSERT INTO request_events(submission_id, actor_label, kind, body, data) VALUES ($1,'system','crm',$2,$3)`, [r.id, ok ? 'Zoho CRM' : 'Zoho CRM rejected the copy', { ok, http: res.status }]);
-}
-on('request.received', 'zoho', pushZoho);
-
 /** Customer profile (owner 6.53): every request of a lead with its full request-page data, the
  * conversation across all of them, and the visitor's recent visits. */
 async function forLead(actor, leadRef) {
   requirePerm(actor, 'leads.read');
-  const l = (await query(`SELECT id FROM hub_leads WHERE id::text=$1 OR ref_code=upper($1)`, [String(leadRef)])).rows[0];
-  if (!l) fail(404, 'lead not found', 'not_found');
-  const ids = (await query(`SELECT id FROM form_submissions WHERE lead_id=$1 ORDER BY created_at DESC LIMIT 20`, [l.id])).rows;
+  const l = (await query(`SELECT id, deleted_at, merged_into_id FROM hub_leads WHERE id::text=$1 OR ref_code=upper($1)`, [String(leadRef)])).rows[0];
+  if (!l || ((l.deleted_at || l.merged_into_id) && !can(actor, 'settings.manage'))) fail(404, 'lead not found', 'not_found');
+  const ids = (await query(`SELECT id FROM form_submissions WHERE lead_id=$1 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 20`, [l.id])).rows;
   const requests = [];
   for (const x of ids) requests.push(await get(actor, String(x.id)));
   const center = (await query(`SELECT * FROM outbound_emails WHERE lead_id=$1 ORDER BY created_at DESC LIMIT 50`, [l.id])).rows
@@ -546,4 +604,4 @@ async function forLead(actor, leadRef) {
   return { requests, messages, visits };
 }
 
-module.exports = { forLead, STATUSES, OPEN, list, stats, get, update, addNote, markSeen, attention, remindStale, followUpDeadline, followUpDue, recentEmailEvents, EV_AR, sendEmail, inbound, verifySvix, getZoho, saveZoho, pushZoho, present, answers, ZOHO_DEFAULT };
+module.exports = { forLead, STATUSES, OPEN, list, stats, get, update, bulkUpdate, deleteRequest, restoreRequest, notifyStatus, addNote, markSeen, attention, remindStale, followUpDeadline, followUpDue, recentEmailEvents, EV_AR, sendEmail, inbound, verifySvix, present, answers };

@@ -107,12 +107,12 @@
       approved: 'معتمد', needs_confirmation: 'بانتظار التأكيد', retired: 'متقاعد', active: 'نشط', suspended: 'موقوف',
       pending_approval: 'بانتظار الموافقة', pending_verification: 'بانتظار التحقق', rejected: 'مرفوض', closed: 'مغلق',
       ready: 'جاهزة للنشر', blocked: 'محجوبة', needs_editorial_review: 'تحتاج مراجعة تحريرية', below_threshold: 'أقل من الحد المطلوب',
-      new: 'جديد', contacted: 'تم التواصل', qualified: 'مؤهل', unqualified: 'غير مؤهل', converted: 'تحوّل لعميل', lost: 'خسارة', spam: 'مزعج',
+      new: 'جديد، لم يتواصل بعد', contacted: 'تم التواصل معه', qualified: 'مؤهل للشراء', proposal: 'عرض سعر', negotiation: 'تفاوض', unqualified: 'غير مناسب', converted: 'تحوّل إلى عميل', lost: 'خسارة، لم يتم', spam: 'مزعج، غير حقيقي', inactive: 'سابق، غير نشط', blocked: 'محظور',
       interested_lead: 'عميل مهتم', under_review: 'قيد المراجعة', in_progress: 'قيد التنفيذ', awaiting_payment: 'بانتظار الدفع', successful: 'ناجحة',
       cancelled: 'ملغاة', reversed: 'معكوسة', open: 'مفتوحة', won: 'رابحة',
       pending: 'معلّقة', confirmed: 'مؤكدة', failed: 'فاشلة', partially_refunded: 'مستردة جزئيا', refunded: 'مستردة', payable: 'مستحقة الصرف', paid: 'مدفوعة', adjusted: 'معدّلة',
       verified: 'موثّقة', unverified: 'غير موثّقة', not_imported: 'صفحة ثابتة (غير مستوردة)', changed: 'فيها تعديلات غير منشورة' },
-    source: { form: 'نموذج', whatsapp: 'واتساب', phone: 'اتصال', email: 'بريد', manual: 'يدوي' },
+    source: { form: 'نموذج', whatsapp: 'واتساب', phone: 'اتصال', email: 'بريد', manual: 'يدوي', referral: 'إحالة', event: 'فعالية' },
     visibility: { public: 'عامة (تظهر في الـ Hub)', unlisted: 'غير مدرجة (بالرابط فقط)' },
     lang: { ar: 'العربية', en: 'English' },
     expiry: { unlist_and_notice: 'إخفاء وإظهار تنبيه انتهاء', redirect: 'تحويل لرابط آخر', archive: 'أرشفة (410)' },
@@ -248,7 +248,7 @@
       ['#/media', 'مكتبة الوسائط', 'photo', 'landing.read']]],
     ['التسويق', [['#/links', 'روابط التتبع', 'link', 'tracking.read'], ['#/campaigns', 'الحملات', 'speakerphone', 'campaigns.read'], ['#/analytics', 'التحليلات', 'chart-bar', 'analytics.read'],
       ['#/landing-performance', 'أداء صفحات الهبوط', 'target', 'analytics.read']]],
-    ['المبيعات', [['#/requests', 'الطلبات', 'inbox', 'leads.read'], ['#/leads', 'العملاء المحتملون', 'user-search', 'leads.read'], ['#/emails', 'المراسلات', 'mail', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
+    ['المبيعات', [['#/requests', 'الطلبات', 'inbox', 'leads.read'], ['#/leads', 'إدارة العملاء المحتملين', 'user-search', 'leads.read'], ['#/emails', 'المراسلات', 'mail', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
     ['الشركاء', [['#/affiliates', 'المسوقون', 'users-group', 'affiliates.read'], ['#/referrals', 'الإحالات', 'arrows-split-2', 'referrals.read'], ['#/affiliate-program', 'برنامج التسويق بالعمولة', 'award', 'affiliates.read']]],
     ['المالية', [['#/payments', 'المدفوعات', 'credit-card', 'payments.read'], ['#/commissions', 'العمولات', 'coins', 'commissions.read'], ['#/payouts', 'الصرف', 'cash', 'commissions.read']]],
     ['النظام', [['#/ai', 'الذكاء الاصطناعي والربط', 'sparkles', 'content.manage'], ['#/health', 'حالة المنصة', 'server', 'content.manage'], ['#/settings', 'الإعدادات', 'settings', '*settings'], ['#/audit', 'سجل التدقيق', 'history', 'audit.read']]],
@@ -258,7 +258,7 @@
     ['المنصة', [['general', 'عام والتواصل', 'adjustments', 'settings.manage', 'بيانات التواصل المعتمدة وبوابة الجودة'],
       ['notifications', 'الإشعارات', 'bell', 'notifications.manage', 'من يُبلَّغ، وبأي قناة'],
       ['leads', 'استقبال العملاء المحتملين', 'user-search', 'leads.read', 'الحماية من التكرار والإرسال الآلي'],
-      ['email', 'البريد الإلكتروني', 'mail', 'settings.manage', 'مزوّد الإرسال، مراسلة العملاء وردودهم، ونسخة Zoho CRM'],
+      ['email', 'البريد الإلكتروني', 'mail', 'settings.manage', 'مزوّد الإرسال، تنبيه الطلبات الجديدة، ومراسلة العملاء وردودهم'],
       ['storage', 'التخزين والوسائط', 'cloud-upload', 'settings.manage', 'رفع الملفات إلى Cloudflare R2 (نفس تخزين المدونة)']]],
     ['التسعير', [['pricing', 'الأسعار والباقات', 'tag', 'pricing.read', 'أسعار كل خدمة وباقاتها، وتنعكس في صفحاتها مباشرة']]],
     ['مراجع المساعدين', [['landing-guide', 'دليل تصميم صفحات الهبوط', 'clipboard-list', 'landing.read', 'كيف يكتب المساعد ويصمم: القواعد الملزمة لكل صفحة'],
@@ -1872,23 +1872,30 @@
           h('td', null, e.request ? h('a', { class: 'mono', href: `#/requests/${e.request.id}` }, e.request.ref_code) : h('span', { class: 'muted small' }, 'إشعار للفريق')),
           h('td', { class: 'small nowrap' }, fmtDate(e.at)))))))
         : h('p', { class: 'small muted' }, 'بعد ضبط الـ Webhook أرسل رسالة اختبار، وستظهر أحداثها هنا خلال ثوانٍ.')));
-    // Zoho CRM copy of each request
-    const z = await api('GET', '/settings/zoho'); const zo = h('div');
-    const en = h('input', { type: 'checkbox', checked: z.enabled });
-    const ep = h('input', { type: 'text', class: 'ltr', value: z.endpoint });
-    const t1 = h('input', { type: 'text', class: 'ltr', value: z.xnQsjsdp }); const t2 = h('input', { type: 'text', class: 'ltr', value: z.xmIwtLD });
-    const sk = h('input', { type: 'text', class: 'ltr', value: (z.skip_forms || []).join(', '), placeholder: 'form-key, ...' });
-    const ss = h('input', { type: 'text', class: 'ltr', value: (z.skip_site_forms || []).join(', ') });
-    main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault();
-      if (await act(() => api('PUT', '/settings/zoho', { enabled: en.checked, endpoint: ep.value, xnQsjsdp: t1.value, xmIwtLD: t2.value, skip_forms: sk.value, skip_site_forms: ss.value }), 'حُفظت', zo)) route(); } },
-      h('div', { class: 'nx-row' }, h('h2', null, 'نسخة الطلبات إلى Zoho CRM'), h('span', { class: 'spacer' }), badge(z.enabled ? 'active' : 'suspended', z.enabled ? 'مفعّل' : 'متوقف')), zo,
-      h('p', { class: 'small text-secondary' }, 'كل طلب يصل للوحة يُنسخ إلى Zoho CRM عبر نفس نموذج Web-to-Lead الذي يستخدمه الموقع. نموذج «ابدأ مشروعك» وطلب المنتج يرسلان إلى Zoho من المتصفح مباشرة، لذلك يتخطاهما الخادم حتى لا يتكرر العميل.',
-        z.last ? ` آخر إرسال: ${fmtDate(z.last.at)} (${z.last.ok ? 'نجح' : 'رُفض، رمز ' + z.last.http}).` : ''),
-      h('label', { class: 'form-check' }, en, h('span', { class: 'form-check-label' }, 'إرسال نسخة من كل طلب إلى Zoho CRM')),
-      fld('رابط Zoho Web-to-Lead', ep),
-      h('div', { class: 'nx-grid2' }, fld('xnQsjsdp', t1), fld('xmIwtLD', t2)),
-      h('div', { class: 'nx-grid2' }, fld('نماذج لا تُرسل (مفتاح النموذج)', sk), fld('نماذج الموقع التي يرسلها المتصفح بنفسه', ss)),
-      h('button', { class: 'btn primary', type: 'submit' }, 'حفظ')));
+    // New-request email notice (owner 6.90): the owner is notified by email, and the
+    // recipients plus mail readiness are shown and editable here, never silent.
+    const nr = await api('GET', '/notification-rules').catch(() => null);
+    if (nr) {
+      const rule = nr.rules.find(x => x.event_type === 'request.received' && x.channel === 'email') || { roles: ['super_admin', 'sales_agent'], emails: [], to_assigned: false, active: true };
+      const no = h('div');
+      const act1 = h('input', { type: 'checkbox', checked: rule.active });
+      const extra = h('input', { type: 'text', class: 'ltr', value: (rule.emails || []).join(', '), placeholder: 'owner@nx.sa, sales@nx.sa' });
+      main.appendChild(h('div', { class: 'card' },
+        h('div', { class: 'nx-row' }, h('h2', null, 'تنبيه الطلب الجديد بالبريد'), h('span', { class: 'spacer' }),
+          badge(nr.email.configured && rule.active ? 'active' : 'suspended', nr.email.configured && rule.active ? 'يعمل' : 'لا يصل بريد')), no,
+        h('p', { class: 'small text-secondary' }, nr.email.configured
+          ? `عند وصول طلب جديد يصلك بريد من ${nr.email.from || 'مرسل الشركة'} فيه تفاصيل الطلب ورابطه، إضافة إلى إشعار داخل اللوحة.`
+          : 'إرسال البريد غير مضبوط بعد: تنبيه الطلب الجديد يظهر داخل اللوحة فقط ولا يصلك بريد. أضف مفتاح Resend في بطاقة مزود البريد أعلى هذه الصفحة ثم أرسل رسالة اختبار.'),
+        h('p', { class: 'small text-secondary' }, 'المستلمون الأساسيون: أصحاب أدوار ', (rule.roles || []).join('، ') || 'لا أحد',
+          '. أضف بريدك الشخصي في العناوين الإضافية إن أردت وصول التنبيه إليه مباشرة.'),
+        h('label', { class: 'form-check' }, act1, h('span', { class: 'form-check-label' }, 'إرسال بريد عند وصول طلب جديد')),
+        fld('عناوين إضافية تستلم التنبيه (افصل بينها بفاصلة)', extra),
+        h('div', { class: 'nx-row' }, h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+            if (await act(() => api('PUT', '/notification-rules', { event_type: 'request.received', channel: 'email', active: act1.checked,
+              to_assigned: !!rule.to_assigned, roles: rule.roles || [], emails: extra.value.split(/[\s,]+/).filter(Boolean) }), 'حُفظت إعدادات التنبيه', no)) route();
+          } }, 'حفظ'),
+          h('a', { class: 'btn', href: '#/settings/notifications' }, 'كل قواعد الإشعارات'))));
+    }
   }
   async function settingsStorage(main) {
     const s = await api('GET', '/settings/storage'); const out = h('div');
@@ -2396,7 +2403,7 @@
     {
       const nr = await api('GET', '/notification-rules');
       const roles = can('users.manage') ? ((await cached('roles', '/roles')).items || []) : ['super_admin', 'marketing_manager', 'marketing_editor', 'sales_agent', 'finance_manager', 'finance_viewer'].map(k => ({ key: k, name: k }));
-      const EV = { 'request.received': 'طلب جديد من نموذج', 'request.reply': 'رد العميل على رسالة', 'request.stale': 'تذكير بطلب جديد بلا رد', 'request.email_problem': 'رسالتنا للعميل لم تصل', 'lead.created': 'عميل محتمل جديد (يدوي)', 'referral.registered': 'إحالة جديدة من مسوق', 'command.done': 'اكتمل طلب من صفحة الأوامر', 'content.problem': 'مشكلة في تشغيل المحتوى أو نشره', 'content.review': 'محتوى ينتظر الاعتماد' };
+      const EV = { 'request.received': 'طلب جديد من نموذج', 'request.reply': 'رد العميل على رسالة', 'request.stale': 'تذكير بمتابعة طلب', 'lead.stale': 'تذكير بمتابعة عميل محتمل', 'request.email_problem': 'رسالتنا للعميل لم تصل', 'lead.created': 'عميل محتمل جديد (يدوي)', 'referral.registered': 'إحالة جديدة من مسوق', 'command.done': 'اكتمل طلب من صفحة الأوامر', 'content.problem': 'مشكلة في تشغيل المحتوى أو نشره', 'content.review': 'محتوى ينتظر الاعتماد' };
       const card = h('div', { class: 'card' }, h('h2', null, 'قواعد الإشعارات'),
         h('p', { class: 'small muted' }, nr.email.configured ? `البريد مفعّل (المرسل: ${nr.email.from}).` : ['البريد غير مفعّل بعد: الإشعارات داخل اللوحة تعمل، ورسائل البريد تُسجّل كـ «تخطي». ', h('a', { href: '#/settings/email' }, 'فعّل البريد')]));
       for (const ev of nr.event_types) for (const ch of ['in_app', 'email']) {
@@ -2561,43 +2568,479 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         h('td', null, can('affiliates.manage') ? h('button', { class: 'btn sm', type: 'button', onclick: () => groupDialog(g) }, 'تعديل') : null))))) : h('p', { class: 'muted' }, 'لا توجد مجموعات.')));
   }
 
-  // ---------- leads (M4, Spec §44–§46) ----------
+  // ---------- requests / leads / customers lifecycle (owner 6.90) ----------
+  // One lifecycle in three sections: a request is one form submission, a lead is the
+  // person behind one or more requests, a customer exists only after conversion.
+  const PRIO = { high: 'عالية', normal: 'عادية', low: 'منخفضة' };
+  const CUST_ST = { active: 'نشط', inactive: 'سابق، غير نشط', blocked: 'محظور' };
+  const fmtDay = (v) => (v ? new Date(v).toLocaleDateString('ar-SA-u-nu-latn', { dateStyle: 'medium' }) : '—');
+  const lcHow = (sections) => h('details', { class: 'adv ct-how' }, h('summary', null, icon('info-circle'), ' كيف يعمل هذا القسم؟'),
+    sections.map(([title, lines]) => h('div', { class: 'ct-how-s' }, h('b', null, title), h('ul', null, lines.map(l => h('li', null, l))))));
+  const LC_DEFS = [
+    'الطلب: كل إرسال نموذج واحد، برقمه الخاص NX-R، وحالته ومسؤوله ومراسلاته. طلبات الشخص نفسه متعددة.',
+    'العميل المحتمل: الشخص نفسه، برقمه NX-L. ينشأ تلقائياً مع أول طلب، وطلباته التالية تنضم إلى سجله نفسه عند تطابق الجوال أو البريد.',
+    'العميل: لا يوجد إلا بعد تحويل عميل محتمل، وعندها تُنشأ له فرصة تجارية. لا يتحول أحد إلى عميل تلقائياً.'];
+  const LC_DELETE = [
+    'الحذف هنا حذف ناعم: يختفي السجل من القوائم والإحصاءات، ويبقى في «المحذوفات» للاستعادة، ولا يُمحى نهائياً.',
+    'الحذف متاح لصاحب صلاحية الإعدادات فقط، ويتطلب سبباً، ويُسجل في سجل التدقيق.',
+    'لا تُرسل أي نسخة إلى نظام خارجي، فالحذف والاستعادة داخل المنصة فقط.'];
+  const prioBadge = (pr) => (pr && pr !== 'normal' ? h('span', { class: 'badge ' + (pr === 'high' ? 'rq-stale' : 'closed') }, 'أولوية ' + PRIO[pr]) : null);
+  const followBadge = (x) => (x.next_follow_up_at
+    ? h('div', null, h('span', { class: 'badge ' + (x.follow_up_overdue ? 'rq-stale' : 'open') }, icon('bell'), x.follow_up_overdue ? ' متابعة مستحقة ' : ' متابعة ', fmtDay(x.next_follow_up_at)))
+    : null);
+  const deletedBanner = (x, restoreUrl, backHash) => h('div', { class: 'rq-alert in' }, icon('trash'),
+    h('b', null, `هذا السجل محذوف منذ ${fmtDate(x.deleted_at)}${x.deleted_by ? ' بواسطة ' + x.deleted_by : ''}.`),
+    x.delete_reason ? ` السبب: ${x.delete_reason}.` : '', ' لا يظهر في القوائم ولا الإحصاءات.',
+    h('span', { class: 'spacer' }),
+    h('button', { class: 'btn sm primary', type: 'button', onclick: async () => { if (await act(() => api('POST', restoreUrl), 'استُعيد السجل')) route(); } }, 'استعادة'),
+    h('a', { class: 'btn sm', href: backHash }, 'المحذوفات'));
+  function deleteCard(title, lines, url, backHash) {
+    if (!can('settings.manage')) return null;
+    const reason = h('input', { type: 'text', placeholder: 'سبب الحذف (إلزامي)', maxlength: 500 });
+    const out = h('div');
+    return h('div', { class: 'card' }, h('h3', null, icon('trash'), ' ', title), out,
+      h('ul', { class: 'small muted' }, lines.map(l => h('li', null, l))), reason,
+      h('button', { class: 'btn danger w-100', type: 'button', onclick: () => {
+        if (!reason.value.trim()) { toast('اكتب سبب الحذف أولاً', true); return; }
+        dialog(title, [h('p', null, 'سيختفي السجل من القوائم والإحصاءات، ويمكن استعادته من المحذوفات. السبب: ', h('b', null, reason.value.trim()))],
+          async () => { const r = await api('POST', url, { reason: reason.value.trim() }); toast('حُذف السجل'); location.hash = backHash; return r; }, 'تأكيد الحذف');
+      } }, 'حذف السجل'));
+  }
+  const trashChip = (base, qs) => {
+    if (!can('settings.manage')) return null;
+    const on = qs.get('deleted') === '1';
+    const q = new URLSearchParams(); if (!on) q.set('deleted', '1');
+    return h('a', { class: 'btn sm' + (on ? ' primary' : ''), href: base + (q.toString() ? '?' + q : '') }, icon('trash'), on ? ' الخروج من المحذوفات' : ' المحذوفات');
+  };
+  const followUpCard = (x, patchUrl, reload, out) => {
+    const at = h('input', { type: 'date', value: x.next_follow_up_at ? new Date(new Date(x.next_follow_up_at).getTime() + 3 * 3600e3).toISOString().slice(0, 10) : '' });
+    return h('div', { class: 'card' }, h('h3', null, icon('bell'), ' موعد المتابعة القادمة'),
+      h('p', { class: 'small muted' }, x.next_follow_up_at ? (x.follow_up_overdue ? `الموعد الحالي ${fmtDay(x.next_follow_up_at)} وقد حان.` : `الموعد الحالي ${fmtDay(x.next_follow_up_at)}.`) : 'لا موعد محدد. عند حلول الموعد يصلك تذكير مرة في اليوم.'),
+      at,
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: async () => { if (await act(() => api('PATCH', patchUrl, { next_follow_up_at: at.value ? at.value + 'T09:00:00+03:00' : null }), 'حُفظ موعد المتابعة', out)) reload(); } }, 'حفظ الموعد'),
+        x.next_follow_up_at ? h('button', { class: 'btn', type: 'button', onclick: async () => { if (await act(() => api('PATCH', patchUrl, { next_follow_up_at: null }), 'أُلغي موعد المتابعة', out)) reload(); } }, 'إلغاء الموعد') : null));
+  };
+  // ---------- CRM pipeline (إدارة العملاء المحتملين) ----------
+  // Seven stages in order; the hint under each column is the exit criterion:
+  // what must be true before the record moves to the next stage.
+  const CRM_STAGES = [
+    { key: 'new', label: 'جديد', icon: 'inbox', hint: 'يخرج عند أول تواصل موثق معه' },
+    { key: 'contacted', label: 'تم التواصل', icon: 'phone', hint: 'يخرج عند التأكد من الحاجة والجدية' },
+    { key: 'qualified', label: 'مؤهل', icon: 'user-check', hint: 'يخرج عند إرسال عرض السعر' },
+    { key: 'proposal', label: 'عرض سعر', icon: 'receipt', hint: 'يخرج عند مناقشة السعر أو الشروط' },
+    { key: 'negotiation', label: 'تفاوض', icon: 'arrows-exchange', hint: 'يخرج عند الاتفاق أو الرفض الصريح' },
+    { key: 'converted', label: 'تحوّل إلى عميل', icon: 'circle-check', hint: 'اتفاق منجز وفرصة تجارية مفتوحة' },
+    { key: 'lost', label: 'خسارة', icon: 'circle-x', hint: 'سبب الخسارة مسجل للمراجعة' },
+  ];
+  const CRM_STAGE = Object.fromEntries(CRM_STAGES.map(s => [s.key, s]));
+  const CRM_CHANNEL = { call: ['اتصال', 'phone'], meeting: ['اجتماع', 'users'], whatsapp: ['واتساب', 'brand-whatsapp'], email: ['بريد', 'mail'] };
+  const crmStageLabel = (s) => (CRM_STAGE[s] ? CRM_STAGE[s].label : T.status[s] || s);
+  const crmDays = (v) => (v ? Math.max(0, Math.floor((Date.now() - new Date(v).getTime()) / 86400e3)) : null);
+  const crmDaysText = (d) => (d == null ? '' : d === 0 ? 'اليوم' : d === 1 ? 'منذ يوم' : d === 2 ? 'منذ يومين' : d <= 10 ? `منذ ${d} أيام` : `منذ ${d} يوماً`);
+  const crmInitials = (l) => initials(l.assigned_name || String(l.assigned_email || '').split('@')[0].replace(/[._-]+/g, ' '));
+  const crmSugDiff = (l) => !!(l.priority_suggestion && l.priority_suggestion.suggested && l.priority_suggestion.suggested !== (l.priority || 'normal'));
+  const crmPrioBadge = (l) => h('span', { class: 'crm-prio ' + (l.priority || 'normal'), title: crmSugDiff(l) ? `الأولوية المقترحة: ${PRIO[l.priority_suggestion.suggested] || l.priority_suggestion.suggested}` : null },
+    icon('flag-3'), 'أولوية ' + (PRIO[l.priority] || PRIO.normal),
+    crmSugDiff(l) ? h('span', { class: 'crm-sug-dot', 'aria-label': 'توجد أولوية مقترحة مختلفة' }) : null);
+  const crmDueBadge = (l) => {
+    const at = l.next_reminder_at || l.next_follow_up_at;
+    if (!at) return null;
+    const over = new Date(at) <= new Date();
+    return h('span', { class: 'crm-due' + (over ? ' over' : '') }, icon('bell'), over ? 'متابعة مستحقة ' : 'متابعة ', fmtDay(at));
+  };
+
+  // Moving a record between stages. Converted and lost are not plain status
+  // changes: conversion creates the customer and opportunity (with a value),
+  // and a loss must carry its reason.
+  function crmConvertDialog(lead, onDone, onCancel) {
+    if (!can('customers.write')) { toast('التحويل إلى عميل يحتاج صلاحية العملاء', true); if (onCancel) onCancel(); return; }
+    const title = h('input', { type: 'text', maxlength: 200, placeholder: 'عنوان الفرصة التجارية (اختياري)', value: lead.interest || '' });
+    const value = h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'قيمة الفرصة المتوقعة', value: lead.expected_value == null ? '' : lead.expected_value });
+    let done = false;
+    const dlg = dialog('تحويل إلى عميل', [
+      h('p', null, 'سيُنشأ سجل عميل وفرصة تجارية مفتوحة لـ', h('b', null, lead.name || lead.company || lead.ref_code), '، ويخرج من مراحل المتابعة. تأكد أن الاتفاق تم فعلاً.'),
+      h('label', { class: 'f' }, h('span', null, 'عنوان الفرصة التجارية'), title),
+      h('label', { class: 'f' }, h('span', null, 'قيمة الفرصة'), value, h('small', null, 'بالريال. اتركها فارغة إن لم تُحدد القيمة بعد.')),
+    ], async () => {
+      const r = await api('POST', `/leads/${lead.id}/convert`, { title: title.value.trim() || undefined, value: value.value === '' ? undefined : Number(value.value) });
+      done = true; toast('تم التحويل إلى عميل'); if (onDone) onDone(); return r;
+    }, 'تحويل وإنشاء فرصة');
+    dlg.addEventListener('close', () => { if (!done && onCancel) onCancel(); });
+  }
+  function crmLostDialog(lead, onDone, onCancel) {
+    const reason = h('textarea', { rows: 3, maxlength: 500, placeholder: 'مثال: اختار منافساً، أو السعر أعلى من ميزانيته، أو تأجل المشروع' });
+    let done = false;
+    const dlg = dialog('إغلاق كخسارة', [
+      h('p', null, 'سيُغلق سجل ', h('b', null, lead.name || lead.company || lead.ref_code), ' كخسارة. سبب الخسارة إلزامي، وهو ما تراجعه لاحقاً لتعرف أين تتعثر الصفقات.'),
+      h('label', { class: 'f' }, h('span', null, 'سبب الخسارة *'), reason),
+    ], async () => {
+      if (!reason.value.trim()) throw new Error('اكتب سبب الخسارة أولاً');
+      const r = await api('PATCH', `/leads/${lead.id}`, { status: 'lost', reason: reason.value.trim() });
+      done = true; toast('أُغلق السجل كخسارة'); if (onDone) onDone(); return r;
+    }, 'إغلاق كخسارة');
+    dlg.addEventListener('close', () => { if (!done && onCancel) onCancel(); });
+    reason.focus();
+  }
+  async function crmMove(lead, stage, onDone, onCancel) {
+    if (!stage || stage === lead.status) { if (onCancel) onCancel(); return; }
+    if (stage === 'converted') return crmConvertDialog(lead, onDone, onCancel);
+    if (stage === 'lost') return crmLostDialog(lead, onDone, onCancel);
+    const r = await act(() => api('PATCH', `/leads/${lead.id}`, { status: stage }), `نُقل إلى مرحلة «${crmStageLabel(stage)}»`);
+    if (r) { if (onDone) onDone(); } else if (onCancel) onCancel();
+  }
+
+  let crmDrag = null;
+  function crmCard(l, onDone) {
+    const writable = can('leads.write') && l.status !== 'converted' && !l.deleted_at && !l.merged_into_id;
+    const sel = h('select', { class: 'crm-card-stage', 'aria-label': `نقل ${l.name || l.ref_code} إلى مرحلة أخرى`,
+      onchange: () => crmMove(l, sel.value, onDone, () => { sel.value = l.status; }) },
+      CRM_STAGE[l.status] ? null : h('option', { value: l.status }, crmStageLabel(l.status)),
+      CRM_STAGES.map(s => h('option', { value: s.key }, s.label)));
+    sel.value = l.status;
+    const age = crmDays(l.stage_changed_at || l.updated_at || l.created_at);
+    const card = h('article', { class: 'crm-card' + (l.is_stale ? ' stale' : ''), tabindex: 0, role: 'link',
+      'aria-label': `فتح ملف ${l.name || l.company || l.ref_code}`,
+      onclick: (e) => { if (!e.target.closest('a,select,button,input')) location.hash = `#/leads/${l.id}`; },
+      onkeydown: (e) => { if (e.key === 'Enter' && e.target === card) location.hash = `#/leads/${l.id}`; } },
+      h('div', { class: 'crm-card-top' },
+        h('a', { class: 'crm-card-name', href: `#/leads/${l.id}` }, l.name || l.company || l.email || l.phone || 'بدون اسم'),
+        l.assigned_email || l.assigned_name ? h('span', { class: 'crm-av', title: 'المسؤول: ' + (l.assigned_name || l.assigned_email) }, crmInitials(l)) : null),
+      l.name && l.company ? h('div', { class: 'crm-card-co' }, icon('building'), l.company) : null,
+      l.interest ? h('div', { class: 'crm-card-interest' }, l.interest) : null,
+      l.next_step ? h('div', { class: 'crm-card-next' }, icon('target'), h('span', null, l.next_step)) : null,
+      h('div', { class: 'crm-card-chips' },
+        h('span', { class: 'crm-src ' + (l.source || '') }, T.source[l.source] || l.source || 'مصدر غير معروف'),
+        crmPrioBadge(l),
+        l.is_fresh ? h('span', { class: 'crm-fresh' }, 'وصل حديثاً') : null,
+        crmDueBadge(l),
+        l.is_stale && !l.follow_up_overdue ? h('span', { class: 'crm-stale-badge' }, icon('hourglass'), 'راكد بلا حركة') : null),
+      h('div', { class: 'crm-card-foot' },
+        l.expected_value != null && l.expected_value !== '' ? h('span', { class: 'crm-card-value' }, moneyEl(l.expected_value)) : h('span', { class: 'crm-card-value none' }, 'بلا قيمة متوقعة'),
+        h('span', { class: 'crm-card-age', title: 'المدة في هذه المرحلة' }, icon('clock'), crmDaysText(age))),
+      writable ? h('label', { class: 'crm-card-move' }, h('span', null, 'نقل إلى'), sel) : null);
+    if (writable) {
+      card.draggable = true;
+      card.addEventListener('dragstart', (e) => {
+        crmDrag = l; card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', String(l.id)); } catch (_) { /* بعض المتصفحات ترفض خارج السحب */ }
+      });
+      card.addEventListener('dragend', () => { crmDrag = null; card.classList.remove('dragging'); document.querySelectorAll('.crm-col.over').forEach(c => c.classList.remove('over')); });
+    }
+    return card;
+  }
+  function crmBoard(data, onDone) {
+    const byKey = Object.fromEntries(((data && data.stages) || []).map(s => [s.stage, s]));
+    const board = h('div', { class: 'crm-board', role: 'region', 'aria-label': 'لوحة مراحل العملاء المحتملين' });
+    for (const st of CRM_STAGES) {
+      const col = byKey[st.key] || { count: 0, value: 0, items: [] };
+      const items = col.items || [];
+      const value = col.value != null ? col.value : items.reduce((a, l) => a + (Number(l.expected_value) || 0), 0);
+      const cards = h('div', { class: 'crm-col-cards' },
+        items.length ? items.map(l => crmCard(l, onDone)) : h('div', { class: 'crm-col-empty' }, 'لا سجلات في هذه المرحلة'));
+      const column = h('section', { class: 'crm-col crm-col-' + st.key, 'aria-label': `مرحلة ${st.label}` },
+        h('header', { class: 'crm-col-head' },
+          h('div', { class: 'crm-col-title' }, h('span', { class: 'crm-col-dot' }), icon(st.icon), h('b', null, st.label),
+            h('span', { class: 'crm-col-count' }, num(col.count != null ? col.count : items.length))),
+          h('div', { class: 'crm-col-value' }, value ? moneyEl(value) : 'بلا قيمة متوقعة'),
+          h('p', { class: 'crm-col-hint' }, st.hint)),
+        cards);
+      if (can('leads.write')) {
+        column.addEventListener('dragover', (e) => { if (!crmDrag) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; column.classList.add('over'); });
+        column.addEventListener('dragleave', (e) => { if (!column.contains(e.relatedTarget)) column.classList.remove('over'); });
+        column.addEventListener('drop', (e) => {
+          e.preventDefault(); column.classList.remove('over');
+          const lead = crmDrag; crmDrag = null;
+          if (lead) crmMove(lead, st.key, onDone);
+        });
+      }
+      board.appendChild(column);
+    }
+    return h('div', { class: 'crm-board-wrap' }, board,
+      h('p', { class: 'small muted crm-board-note' }, 'اسحب البطاقة بين الأعمدة لنقلها، أو استخدم قائمة «نقل إلى» داخل البطاقة. النقل إلى «تحوّل إلى عميل» يفتح التحويل مع قيمة الفرصة، والنقل إلى «خسارة» يطلب سببها.'));
+  }
+
+  const crmHours = (v) => {
+    if (v == null || isNaN(Number(v))) return 'لا بيانات بعد';
+    const n = Number(v);
+    return n < 1 ? `${Math.max(1, Math.round(n * 60))} دقيقة` : n < 48 ? `${Math.round(n * 10) / 10} ساعة` : `${Math.round(n / 24 * 10) / 10} يوم`;
+  };
+  const crmPct = (v) => (v == null || isNaN(Number(v)) ? '' : `${Math.round((Number(v) <= 1 ? Number(v) * 100 : Number(v)) * 10) / 10}%`);
+  function crmMetrics(m) {
+    if (!m) return null;
+    const funnel = (m.funnel || []).filter(f => CRM_STAGE[f.stage]);
+    const max = Math.max(1, ...funnel.map(f => Number(f.reached) || 0));
+    const fr = m.first_response || {};
+    const won = (m.won_by_source || []).map(w => ({ source: w.source, n: w.n != null ? w.n : w.count })).sort((a, b) => (b.n || 0) - (a.n || 0)).slice(0, 4);
+    const pipeValue = m.open_pipeline_value != null ? m.open_pipeline_value : m.pipeline_value;
+    const frN = fr.count != null ? fr.count : fr.n;
+    const anyData = funnel.some(f => f.reached) || frN || won.length || pipeValue || m.stale_count;
+    const tile = (ic, label, value, sub) => h('div', { class: 'crm-metric' },
+      h('span', { class: 'crm-metric-ic' }, icon(ic)),
+      h('div', null, h('small', null, label), h('b', null, value), sub ? h('span', { class: 'crm-metric-sub' }, sub) : null));
+    return h('section', { class: 'card crm-metrics', 'aria-label': 'مؤشرات العملاء المحتملين' },
+      h('div', { class: 'crm-metrics-head' }, h('h3', null, icon('chart-bar'), ' مؤشرات المتابعة'),
+        h('span', { class: 'small muted' }, `آخر ${num(m.days || 90)} يوماً`)),
+      anyData ? h('div', { class: 'crm-metrics-grid' },
+        h('div', { class: 'crm-funnel' }, h('small', { class: 'crm-metric-label' }, 'القمع: كم سجلاً بلغ كل مرحلة'),
+          funnel.length ? funnel.map(f => h('div', { class: 'crm-funnel-row' },
+            h('span', { class: 'crm-funnel-stage' }, crmStageLabel(f.stage)),
+            h('span', { class: 'crm-funnel-bar' }, h('i', { style: `width:${Math.max(2, Math.round((Number(f.reached) || 0) / max * 100))}%` })),
+            h('b', null, num(f.reached || 0)),
+            (f.conversion_from_prev != null || f.conversion_from_previous != null) ? h('span', { class: 'crm-funnel-conv', title: 'نسبة الانتقال من المرحلة السابقة' }, crmPct(f.conversion_from_prev != null ? f.conversion_from_prev : f.conversion_from_previous)) : h('span', { class: 'crm-funnel-conv' }, '')))
+            : h('p', { class: 'small muted' }, 'لا بيانات قمع بعد.')),
+        h('div', { class: 'crm-metrics-tiles' },
+          tile('clock', 'أول رد على العميل', frN ? crmHours(fr.avg_hours) : 'لا بيانات بعد',
+            frN ? `الوسيط ${crmHours(fr.median_hours)} من ${num(frN)} سجلاً` : 'يُحتسب من أول تواصل موثق'),
+          tile('wallet', 'قيمة خط الأنابيب المفتوح', pipeValue ? moneyEl(pipeValue) : 'بلا قيمة متوقعة', 'مجموع القيم المتوقعة للسجلات قيد المتابعة'),
+          tile('hourglass', 'سجلات راكدة تحتاج حركة', num(m.stale_count || 0), m.stale_count ? 'صفّها من «راكد يحتاج متابعة» في المرشحات' : 'لا سجلات راكدة الآن'),
+          h('div', { class: 'crm-metric' }, h('span', { class: 'crm-metric-ic' }, icon('target')),
+            h('div', null, h('small', null, 'أنجح المصادر في التحويل'),
+              won.length ? h('div', { class: 'crm-won' }, won.map(w => h('span', { class: 'crm-src ' + (w.source || '') }, `${T.source[w.source] || w.source} · ${num(w.n)}`)))
+                : h('b', null, 'لا تحويلات بعد')))))
+        : h('p', { class: 'small muted crm-metrics-empty' }, 'لا بيانات كافية بعد لعرض المؤشرات. تظهر هنا تلقائياً مع أول السجلات والتواصل الموثق والتحويلات.'));
+  }
+
+  // ----- lead profile cards -----
+  function crmStepper(l, reload) {
+    const cur = CRM_STAGES.findIndex(s => s.key === l.status);
+    const writable = can('leads.write') && l.status !== 'converted' && !l.deleted_at && !l.merged_into_id;
+    const age = crmDays(l.stage_changed_at || l.updated_at || l.created_at);
+    return h('section', { class: 'card crm-stepper-card', 'aria-label': 'مرحلة المتابعة' },
+      h('div', { class: 'crm-stepper-head' }, h('h3', null, icon('route'), ' مرحلة المتابعة'),
+        h('span', { class: 'small muted' }, cur >= 0 ? `في مرحلة «${CRM_STAGES[cur].label}» ${crmDaysText(age)}` : `الحالة الحالية: ${crmStageLabel(l.status)}`)),
+      h('ol', { class: 'crm-stepper' }, CRM_STAGES.map((s, i) => {
+        const state = i === cur ? 'current' : (cur >= 0 && l.status !== 'lost' && i < cur ? 'done' : '');
+        const inner = [h('span', { class: 'crm-step-dot' }, icon(state === 'done' ? 'check' : s.icon)), h('span', { class: 'crm-step-label' }, s.label)];
+        return h('li', { class: 'crm-step ' + state + ' crm-step-' + s.key },
+          writable && i !== cur
+            ? h('button', { type: 'button', class: 'crm-step-btn', title: `نقل إلى مرحلة ${s.label}`, onclick: () => crmMove(l, s.key, reload) }, inner)
+            : h('span', { class: 'crm-step-btn static', 'aria-current': i === cur ? 'step' : null }, inner));
+      })),
+      cur >= 0 ? h('p', { class: 'small muted crm-stepper-hint' }, CRM_STAGES[cur].hint, writable ? '. اضغط أي مرحلة لنقل السجل إليها.' : '.') : null,
+      l.status === 'lost' && l.lost_reason ? h('div', { class: 'crm-lost-reason' }, icon('info-circle'), h('span', null, h('b', null, 'سبب الخسارة: '), l.lost_reason)) : null);
+  }
+  function crmNextStepCard(l, reload, out) {
+    const step = h('textarea', { rows: 2, maxlength: 500, placeholder: 'مثال: إرسال عرض السعر بعد اجتماع الخميس' });
+    step.value = l.next_step || '';
+    const at = h('input', { type: 'date', value: l.next_follow_up_at ? new Date(new Date(l.next_follow_up_at).getTime() + 3 * 3600e3).toISOString().slice(0, 10) : '' });
+    return h('div', { class: 'card crm-next-card' }, h('h3', null, icon('target'), ' الخطوة التالية'),
+      l.next_step ? h('p', { class: 'crm-next-now' }, l.next_step) : h('p', { class: 'small muted' }, 'لا خطوة تالية محددة. السجل بلا خطوة تالية يركد عادة، فحددها الآن.'),
+      h('label', { class: 'f' }, h('span', null, 'الخطوة التالية'), step),
+      h('label', { class: 'f' }, h('span', null, 'موعد تنفيذها'), at),
+      h('button', { class: 'btn primary w-100', type: 'button', onclick: async () => {
+        if (await act(() => api('PATCH', `/leads/${l.id}`, { next_step: step.value.trim() || null, next_follow_up_at: at.value ? at.value + 'T09:00:00+03:00' : null }), 'حُفظت الخطوة التالية', out)) reload();
+      } }, 'حفظ الخطوة والموعد'));
+  }
+  function crmRemindersCard(l, reload, out) {
+    const reminders = (l.reminders || []).slice().sort((a, b) => (a.done_at ? 1 : 0) - (b.done_at ? 1 : 0) || new Date(a.due_at) - new Date(b.due_at));
+    const body = h('input', { type: 'text', maxlength: 300, placeholder: 'نص التذكير، مثال: الاتصال لمتابعة عرض السعر' });
+    const due = h('input', { type: 'datetime-local' });
+    const patch = async (r, payload, msg) => { if (await act(() => api('PATCH', `/leads/${l.id}/reminders/${r.id}`, payload), msg, out)) reload(); };
+    return h('div', { class: 'card' }, h('h3', null, icon('bell'), ' التذكيرات'),
+      reminders.length ? h('ul', { class: 'crm-reminders' }, reminders.map(r => {
+        const over = !r.done_at && new Date(r.due_at) <= new Date();
+        return h('li', { class: 'crm-reminder' + (r.done_at ? ' done' : over ? ' over' : '') },
+          h('span', { class: 'crm-reminder-ic' }, icon(r.done_at ? 'circle-check' : 'bell')),
+          h('div', { class: 'crm-reminder-b' }, h('b', null, r.body || 'تذكير بالمتابعة'),
+            h('small', null, r.done_at ? `أُنجز ${fmtDate(r.done_at)}` : `${over ? 'مستحق منذ' : 'يستحق'} ${fmtDate(r.due_at)}${r.created_by ? ' · أنشأه ' + r.created_by : ''}`)),
+          !r.done_at && can('leads.write') ? h('span', { class: 'crm-reminder-a' },
+            h('button', { class: 'btn sm', type: 'button', title: 'تأجيل يوماً واحداً', onclick: () => patch(r, { snooze_days: 1 }, 'أُجّل التذكير يوماً') }, 'تأجيل يوم'),
+            h('button', { class: 'btn sm primary', type: 'button', onclick: () => patch(r, { done: true }, 'أُنجز التذكير') }, icon('check'), 'تم')) : null);
+      })) : h('p', { class: 'small muted' }, 'لا تذكيرات لهذا السجل. أضف تذكيراً بموعد محدد حتى لا تضيع المتابعة.'),
+      can('leads.write') ? h('div', { class: 'crm-reminder-add' },
+        h('label', { class: 'f' }, h('span', null, 'تذكير جديد'), body),
+        h('label', { class: 'f' }, h('span', null, 'الموعد'), due),
+        h('button', { class: 'btn w-100', type: 'button', onclick: async () => {
+          if (!due.value) { toast('حدد موعد التذكير أولاً', true); return; }
+          if (await act(() => api('POST', `/leads/${l.id}/reminders`, { due_at: new Date(due.value).toISOString(), body: body.value.trim() || undefined }), 'أُضيف التذكير', out)) reload();
+        } }, icon('plus'), 'إضافة تذكير')) : null);
+  }
+  function crmEventCard(l, reload, out) {
+    const channel = h('select', null, Object.entries(CRM_CHANNEL).map(([k, [label]]) => h('option', { value: k }, label)));
+    const outcome = h('input', { type: 'text', maxlength: 200, placeholder: 'النتيجة، مثال: طلب عرض سعر مفصلاً' });
+    const body = h('textarea', { rows: 3, maxlength: 2000, placeholder: 'تفاصيل التواصل وما اتُّفق عليه' });
+    return h('div', { class: 'card' }, h('h3', null, icon('messages'), ' تسجيل تواصل'),
+      h('p', { class: 'small muted' }, 'وثّق كل مكالمة واجتماع ورسالة هنا. التوثيق هو ما يبني الخط الزمني ويُحتسب في سرعة أول رد.'),
+      h('label', { class: 'f' }, h('span', null, 'القناة'), channel),
+      h('label', { class: 'f' }, h('span', null, 'النتيجة'), outcome),
+      h('label', { class: 'f' }, h('span', null, 'التفاصيل'), body),
+      h('button', { class: 'btn primary w-100', type: 'button', onclick: async () => {
+        if (!outcome.value.trim() && !body.value.trim()) { toast('اكتب نتيجة التواصل أو تفاصيله أولاً', true); return; }
+        if (await act(() => api('POST', `/leads/${l.id}/events`, { channel: channel.value, outcome: outcome.value.trim() || undefined, body: body.value.trim() || undefined }), 'سُجّل التواصل', out)) reload();
+      } }, 'تسجيل التواصل'));
+  }
+  function crmSuggestionBox(l, reload, out) {
+    const sug = l.priority_suggestion;
+    if (!sug || !sug.suggested) return null;
+    const differs = sug.suggested !== (l.priority || 'normal');
+    return h('div', { class: 'crm-suggestion' },
+      h('div', { class: 'crm-suggestion-h' }, icon('sparkles'), h('b', null, `الأولوية المقترحة: ${PRIO[sug.suggested] || sug.suggested}`)),
+      (sug.reasons || []).length ? h('ul', null, sug.reasons.map(r => h('li', null, r))) : null,
+      differs ? h('button', { class: 'btn sm primary', type: 'button', onclick: async () => {
+        if (await act(() => api('PATCH', `/leads/${l.id}`, { priority: sug.suggested }), 'طُبّقت الأولوية المقترحة', out)) reload();
+      } }, 'تطبيق المقترح') : h('p', { class: 'small muted' }, 'الأولوية الحالية مطابقة للمقترح.'));
+  }
+  function crmEditCard(l, reload, out) {
+    const f = {
+      name: h('input', { type: 'text', maxlength: 160, value: l.name || '' }),
+      company: h('input', { type: 'text', maxlength: 160, value: l.company || '' }),
+      email: h('input', { type: 'email', maxlength: 160, class: 'ltr', value: l.email || '' }),
+      phone: h('input', { type: 'tel', maxlength: 20, class: 'ltr', value: l.phone || '' }),
+      interest: h('input', { type: 'text', maxlength: 160, value: l.interest || '' }),
+      expected_value: h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', value: l.expected_value == null ? '' : l.expected_value }),
+    };
+    const row = (label, el) => h('label', { class: 'f' }, h('span', null, label), el);
+    return h('div', { class: 'card' }, h('h3', null, icon('pencil'), ' بيانات التواصل والقيمة'),
+      row('الاسم', f.name), row('الشركة', f.company), row('البريد الإلكتروني', f.email), row('الجوال', f.phone),
+      row('الاهتمام أو الخدمة المطلوبة', f.interest), row('القيمة المتوقعة بالريال', f.expected_value),
+      h('button', { class: 'btn w-100', type: 'button', onclick: async () => {
+        const payload = { name: f.name.value.trim() || null, company: f.company.value.trim() || null, email: f.email.value.trim() || null,
+          phone: f.phone.value.trim() || null, interest: f.interest.value.trim() || null,
+          expected_value: f.expected_value.value === '' ? null : Number(f.expected_value.value) };
+        if (await act(() => api('PATCH', `/leads/${l.id}`, payload), 'حُفظت البيانات', out)) reload();
+      } }, 'حفظ البيانات'));
+  }
+  const crmCopy = async (text) => {
+    try { await navigator.clipboard.writeText(text); toast('نُسخت المسودة، راجعها قبل الإرسال'); return; } catch (_) { /* بديل للمتصفحات القديمة */ }
+    const ta = h('textarea', { class: 'crm-copy-fallback' }); ta.value = text; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); toast('نُسخت المسودة، راجعها قبل الإرسال'); } catch (_) { toast('تعذر النسخ التلقائي، انسخ النص يدوياً', true); }
+    ta.remove();
+  };
+  function crmDraftsCard(l) {
+    const box = h('div', { class: 'crm-drafts' }, h('p', { class: 'small muted' }, 'جار تحميل المسودات...'));
+    api('GET', `/leads/${l.id}/drafts`).then(r => {
+      clear(box);
+      const drafts = (r && r.drafts) || [];
+      if (!drafts.length) { box.appendChild(h('p', { class: 'small muted' }, 'لا مسودات مقترحة لهذا السجل حالياً.')); return; }
+      for (const d of drafts) {
+        box.appendChild(h('div', { class: 'crm-draft' },
+          h('div', { class: 'crm-draft-h' }, h('b', null, d.title || 'مسودة'),
+            h('button', { class: 'btn sm', type: 'button', onclick: () => crmCopy(d.body || '') }, icon('copy'), 'نسخ')),
+          h('p', { class: 'pre' }, d.body || '')));
+      }
+    }).catch(() => { clear(box); box.appendChild(h('p', { class: 'small muted' }, 'تعذر تحميل المسودات الآن.')); });
+    return h('div', { class: 'card' }, h('h3', null, icon('note'), ' مسودات رسائل مقترحة'),
+      h('p', { class: 'small muted' }, 'مسودات للمراجعة والنسخ فقط، ولا يُرسل أي شيء تلقائياً. عدّل النص بما يناسب العميل ثم أرسله بنفسك من القناة المناسبة.'),
+      box);
+  }
+  function crmTimeline(l, p) {
+    const items = [];
+    for (const a of l.activities || []) {
+      if (a.kind === 'reminder' && (l.reminders || []).length) continue; // التذكيرات تظهر من قائمتها أدناه
+      const ch = a.data && CRM_CHANNEL[a.data.channel];
+      items.push({ at: a.at, kind: a.kind, icon: ch ? ch[1] : a.kind === 'note' ? 'note' : a.kind === 'status' ? 'arrows-exchange'
+          : a.kind === 'assign' ? 'user-check' : a.kind === 'event' ? 'messages' : a.kind === 'reminder' ? 'bell'
+          : a.kind === 'customer' || a.kind === 'opportunity' ? 'circle-check' : a.kind === 'duplicate' ? 'copy'
+          : a.kind === 'referral' ? 'arrows-split-2' : a.kind === 'whatsapp' ? 'brand-whatsapp' : a.kind === 'created' ? 'inbox' : 'point',
+        title: a.kind === 'event' && ch ? `تواصل عبر ${ch[0]}` : KIND[a.kind] || a.kind,
+        meta: a.actor || 'النظام',
+        body: [a.kind === 'status' && a.data ? `${crmStageLabel(a.data.from)} ← ${crmStageLabel(a.data.to)}` : null,
+          a.data && a.data.outcome ? `النتيجة: ${a.data.outcome}` : null, a.body].filter(Boolean).join('\n') });
+    }
+    for (const r of p.requests || []) items.push({ at: r.created_at, kind: 'request', icon: 'inbox',
+      title: `طلب جديد: ${r.type || 'طلب من الموقع'}`, meta: r.ref_code, body: r.message || '', href: `#/requests/${r.id}` });
+    for (const r of l.reminders || []) items.push({ at: r.due_at, kind: 'reminder', icon: r.done_at ? 'circle-check' : 'bell',
+      title: r.done_at ? 'تذكير أُنجز' : 'تذكير بالمتابعة', meta: r.done_at ? `أُنجز ${fmtDate(r.done_at)}` : (new Date(r.due_at) <= new Date() ? 'مستحق الآن' : 'قادم'),
+      body: r.body || '' });
+    items.sort((a, b) => new Date(b.at) - new Date(a.at));
+    if (!items.length) return h('div', { class: 'card small muted' }, 'لا نشاط مسجل بعد. سجّل أول تواصل من بطاقة «تسجيل تواصل» ليبدأ الخط الزمني.');
+    return h('div', { class: 'card' }, h('ol', { class: 'rq-tl rq-scroll crm-timeline' }, items.map(it =>
+      h('li', { class: 'rq-ev crm-ev-' + it.kind }, h('span', { class: 'rq-ev-ic' }, icon(it.icon)),
+        h('div', null, h('div', null, it.href ? h('a', { href: it.href }, h('b', null, it.title)) : h('b', null, it.title),
+            ' ', h('span', { class: 'small muted' }, `${fmtDate(it.at)}${it.meta ? ' · ' + it.meta : ''}`)),
+          it.body ? h('div', { class: 'pre' + (it.kind === 'note' ? ' rq-note' : '') }, it.body) : null)))));
+  }
+
+  // ---------- leads list and board ----------
   function leadsTable(items) {
-    return h('table', null, h('thead', null, h('tr', null, ['المرجع', 'الاسم', 'المصدر', 'الحالة', 'المسوق', 'المسؤول', 'التاريخ'].map(t => h('th', null, t)))),
+    return h('table', null, h('thead', null, h('tr', null, ['المرجع', 'الاسم', 'المصدر', 'مرحلة المتابعة', 'المسوق', 'المسؤول', 'التاريخ'].map(t => h('th', null, t)))),
       h('tbody', null, items.length ? items.map(l => h('tr', null,
-        h('td', null, h('a', { href: `#/leads/${l.id}`, class: 'mono' }, l.ref_code)),
-        h('td', null, l.name || '—', l.company ? h('div', { class: 'small muted' }, l.company) : null),
+        h('td', null, h('a', { href: `#/leads/${l.id}`, class: 'mono' }, l.ref_code),
+          l.deleted_at ? h('div', null, h('span', { class: 'badge spam' }, 'محذوف')) : null),
+        h('td', null, l.name || 'غير محدد', l.company ? h('div', { class: 'small muted' }, l.company) : null,
+          l.next_step ? h('div', { class: 'small crm-table-next' }, icon('target'), ' ', l.next_step) : null,
+          l.is_fresh ? h('div', null, h('span', { class: 'badge rq-new' }, 'وصل حديثاً')) : null),
         h('td', null, T.source[l.source] || l.source, l.page_slug ? h('div', { class: 'small muted mono' }, `/landing/${l.page_slug}/`) : null),
-        h('td', null, badge(l.status)),
-        h('td', { class: 'small' }, l.affiliate_name ? [l.affiliate_name, h('div', null, badge(l.referral_status))] : '—'),
-        h('td', { class: 'small' }, l.assigned_email || '—'),
-        h('td', { class: 'small' }, fmtDate(l.created_at)))) : h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا يوجد عملاء محتملون بعد.'))));
+        h('td', null, badge(l.status), crmSugDiff(l) || (l.priority && l.priority !== 'normal') ? h('div', null, crmPrioBadge(l)) : null, followBadge(l),
+          l.expected_value != null && l.expected_value !== '' ? h('div', { class: 'small' }, moneyEl(l.expected_value)) : null,
+          l.is_stale && !l.follow_up_overdue ? h('div', null, h('span', { class: 'badge rq-stale' }, icon('bell'), ' راكد بلا حركة')) : null),
+        h('td', { class: 'small' }, l.affiliate_name ? [l.affiliate_name, h('div', null, badge(l.referral_status))] : 'بدون مسوق'),
+        h('td', { class: 'small' }, l.assigned_name || l.assigned_email || 'بدون مسؤول'),
+        h('td', { class: 'small' }, fmtDate(l.created_at)))) : h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا يوجد عملاء محتملون بهذه التصفية.'))));
   }
   async function viewLeads() {
     dirtyCheck = null;
     const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
-    const list = await api('GET', '/leads?' + qs);
-    const main = shell('صندوق العملاء المحتملين', [
-      can('leads.write') ? h('button', { class: 'btn primary', type: 'button', onclick: () => manualLeadDialog() }, icon('plus'), 'تسجيل عميل من واتساب / اتصال') : null,
+    const deleted = qs.get('deleted') === '1';
+    const view = deleted || qs.get('view') === 'list' ? 'list' : 'board';
+    const [people, metrics] = await Promise.all([
+      cached('assignees', '/leads/assignees').catch(() => []),
+      deleted ? Promise.resolve(null) : api('GET', '/leads/metrics?days=90').catch(() => null),
+    ]);
+    let list = null; let board = null;
+    if (view === 'board') {
+      const bq = new URLSearchParams();
+      for (const k of ['q', 'source', 'priority', 'assigned', 'followup']) if (qs.get(k)) bq.set(k, qs.get(k));
+      board = await api('GET', '/leads/board' + (bq.toString() ? '?' + bq : ''));
+    } else {
+      list = await api('GET', '/leads?' + qs);
+    }
+    const main = shell('إدارة العملاء المحتملين', [
+      can('leads.write') ? h('button', { class: 'btn primary', type: 'button', onclick: () => manualLeadDialog() }, icon('plus'), 'تسجيل عميل محتمل') : null,
       h('a', { class: 'btn', href: '/api/hub/leads/export.csv?' + qs, download: '' }, 'تصدير CSV')]);
-    const chips = h('div', { class: 'row' }, [['', 'الكل (عدا المزعج)'], ['open', 'المفتوحة'], ['new', 'جديد'], ['contacted', 'تم التواصل'], ['qualified', 'مؤهل'], ['converted', 'تحوّل لعميل'], ['lost', 'خسارة'], ['unqualified', 'غير مؤهل'], ['spam', 'مزعج']]
-      .map(([v, l]) => { const q = new URLSearchParams(qs); if (v) q.set('status', v); else q.delete('status');
+    main.append(lcHow([
+      ['الطلب والعميل المحتمل والعميل', LC_DEFS],
+      ['مراحل المتابعة السبع', [
+        'اللوحة هي العرض الافتراضي: كل عمود مرحلة، وكل بطاقة سجل. اسحب البطاقة بين الأعمدة أو استخدم قائمة «نقل إلى» داخلها.',
+        'المراحل: جديد، ثم تم التواصل، ثم مؤهل، ثم عرض سعر، ثم تفاوض، وبعدها التحويل إلى عميل أو الإغلاق خسارة بسبب مسجل.',
+        'تحت عنوان كل عمود معيار الخروج منه: ما يجب أن يتحقق قبل نقل السجل إلى المرحلة التالية، ومجموع القيم المتوقعة في العمود.',
+        'لكل سجل خطوة تالية وموعدها، وتذكيرات، وسجل تواصل موثق. السجل بلا خطوة تالية أو بلا حركة يظهر راكداً في اللوحة والمؤشرات.',
+        'الأولوية يدوية، وقد يقترح النظام أولوية مختلفة تظهر كنقطة على البطاقة مع أسبابها في ملف السجل، وتطبيقها قرارك.',
+        'طلب جديد من شخص معروف ينضم إلى سجله القائم ولا ينشئ سجلاً مكرراً، والتسجيل اليدوي ينبهك عند وجود سجل مطابق قبل الإنشاء.',
+        'إن وجد سجلان للشخص نفسه، ادمجهما من ملف أحدهما: تنتقل الطلبات إلى السجل الباقي ويختفي المكرر من القوائم.',
+        'نقرة واتساب ليست عميلاً محتملاً: سجل المحادثة يدوياً برقم المرجع الظاهر في رسالة العميل.']],
+      ['الحذف والاستعادة', LC_DELETE]]));
+    const metricsEl = crmMetrics(metrics);
+    if (metricsEl) main.appendChild(metricsEl);
+    const toggleHref = (v) => { const q = new URLSearchParams(qs); q.delete('offset'); q.set('view', v); return '#/leads?' + q; };
+    const toggle = h('div', { class: 'crm-toggle', role: 'group', 'aria-label': 'طريقة العرض' },
+      h('a', { class: 'crm-toggle-a' + (view === 'board' ? ' on' : ''), href: toggleHref('board'), 'aria-current': view === 'board' ? 'page' : null }, icon('layout-grid'), 'اللوحة'),
+      h('a', { class: 'crm-toggle-a' + (view === 'list' ? ' on' : ''), href: toggleHref('list'), 'aria-current': view === 'list' ? 'page' : null }, icon('list-details'), 'القائمة'));
+    const chips = view === 'list' ? h('div', { class: 'row' }, [['', 'الكل عدا المزعج'], ['open', 'قيد المتابعة'], ['new', 'جديد'], ['contacted', 'تم التواصل'], ['qualified', 'مؤهل'], ['proposal', 'عرض سعر'], ['negotiation', 'تفاوض'], ['converted', 'تحوّل إلى عميل'], ['lost', 'خسارة'], ['unqualified', 'غير مناسب'], ['spam', 'مزعج، غير حقيقي']]
+      .map(([v, l]) => { const q = new URLSearchParams(qs); q.delete('offset'); q.set('view', 'list'); if (v) q.set('status', v); else q.delete('status');
         const n = v && list.counts[v] != null ? ` (${list.counts[v]})` : '';
-        return h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/leads?' + q }, l + n); }));
+        return h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/leads?' + q }, l + n); })
+      .concat([trashChip('#/leads', qs)])) : h('div', { class: 'row' }, trashChip('#/leads', qs));
     const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو البريد أو الجوال أو المرجع', value: qs.get('q') || '' });
     const src = h('select', null, h('option', { value: '' }, 'كل المصادر'), Object.entries(T.source).map(([k, v]) => h('option', { value: k }, v)));
     src.value = qs.get('source') || '';
-    const asg = h('select', null, h('option', { value: '' }, 'كل المسؤولين'), h('option', { value: 'me' }, 'المسندة لي'), h('option', { value: 'none' }, 'بدون مسؤول'));
+    const asg = h('select', null, h('option', { value: '' }, 'كل المسؤولين'), h('option', { value: 'me' }, 'المسندة لي'), h('option', { value: 'none' }, 'بدون مسؤول'),
+      (people || []).map(u => h('option', { value: u.id }, u.name || u.email)));
     asg.value = qs.get('assigned') || '';
     const aff = h('select', null, h('option', { value: '' }, 'الكل'), h('option', { value: 'yes' }, 'عن طريق مسوق'));
     aff.value = qs.get('affiliate') || '';
+    const prio = h('select', null, h('option', { value: '' }, 'كل الأولويات'), Object.entries(PRIO).map(([k, v]) => h('option', { value: k }, 'أولوية ' + v)));
+    prio.value = qs.get('priority') || '';
+    const fol = h('select', null, h('option', { value: '' }, 'كل المتابعات'), h('option', { value: 'due' }, 'متابعة مستحقة'), h('option', { value: 'stale' }, 'راكد يحتاج متابعة'));
+    fol.value = qs.get('followup') || '';
+    const srt = h('select', null, h('option', { value: '' }, 'الأحدث أولاً'), h('option', { value: 'priority' }, 'الأولوية أولاً'));
+    srt.value = qs.get('sort') || '';
     const from = h('input', { type: 'date', value: qs.get('from') || '' }); const to = h('input', { type: 'date', value: qs.get('to') || '' });
-    main.append(chips, h('form', { class: 'card row filters', onsubmit: (e) => { e.preventDefault();
-      const n = new URLSearchParams(Object.entries({ status: qs.get('status') || '', q: q.value, source: src.value, assigned: asg.value, affiliate: aff.value, from: from.value, to: to.value }).filter(([, v]) => v));
-      location.hash = '#/leads?' + n; } }, h('span', { class: 'spacer' }, q), src, asg, aff, from, to, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
-    main.append(h('p', { class: 'small muted' }, `${list.total} نتيجة. نقرة واتساب ليست عميلاً محتملاً: سجّل المحادثة يدوياً برقم المرجع NX-WA الظاهر في رسالة العميل.`), leadsTable(list.items));
-    const off = Number(qs.get('offset') || 0);
-    if (list.total > off + list.items.length) { const n = new URLSearchParams(qs); n.set('offset', off + 50); main.appendChild(h('a', { class: 'btn', href: '#/leads?' + n }, 'التالي')); }
+    main.append(h('div', { class: 'crm-viewbar' }, toggle, chips));
+    main.append(h('form', { class: 'card row filters', onsubmit: (e) => { e.preventDefault();
+      const n = new URLSearchParams(Object.entries({ view, status: qs.get('status') || '', deleted: qs.get('deleted') || '', q: q.value, source: src.value, assigned: asg.value, affiliate: aff.value, priority: prio.value, followup: fol.value, sort: srt.value, from: from.value, to: to.value }).filter(([, v]) => v));
+      location.hash = '#/leads?' + n; } },
+      h('span', { class: 'spacer' }, q), src, asg, view === 'list' ? aff : null, prio, fol,
+      view === 'list' ? [srt, from, to] : null, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
+    if (view === 'board') {
+      const total = (board.stages || []).reduce((a, s) => a + (Number(s.count) || 0), 0);
+      main.append(h('p', { class: 'small muted' }, `${num(total)} سجل في اللوحة بمراحلها السبع.`), crmBoard(board, () => viewLeads()));
+    } else {
+      main.append(h('p', { class: 'small muted' }, deleted ? `${list.total} سجل محذوف. افتح السجل لاستعادته.` : `${list.total} نتيجة.`), leadsTable(list.items));
+      const off = Number(qs.get('offset') || 0);
+      if (list.total > off + list.items.length) { const n = new URLSearchParams(qs); n.set('offset', off + 50); main.appendChild(h('a', { class: 'btn', href: '#/leads?' + n }, 'التالي')); }
+    }
   }
   // ---------- site requests (owner 6.34): the site's project request form, with its answers and the referral code ----------
   const RQ = {
@@ -2612,8 +3055,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   const RS = { new: 'جديد', in_progress: 'قيد المتابعة', replied: 'تم الرد', waiting: 'بانتظار العميل', done: 'مكتمل', closed: 'مغلق', spam: 'مزعج' };
   const rsBadge = (s) => h('span', { class: 'badge rq-' + s }, RS[s] || s);
   const RQ_EV = { received: ['وصل الطلب', 'inbox'], note: ['ملاحظة داخلية', 'note'], status: ['تغيير الحالة', 'arrows-exchange'], assign: ['إسناد', 'user-check'],
-    email_out: ['رسالة للعميل', 'send'], email_in: ['رد من العميل', 'mail-opened'], crm: ['نسخة إلى Zoho CRM', 'cloud-upload'], email_event: ['حالة البريد', 'checks'],
-    reminder: ['تذكير بالمتابعة', 'bell'] };
+    email_out: ['رسالة للعميل', 'send'], email_in: ['رد من العميل', 'mail-opened'], crm: ['نسخة خارجية سابقة', 'cloud-upload'], email_event: ['حالة البريد', 'checks'],
+    reminder: ['تذكير بالمتابعة', 'bell'], follow_up: ['موعد المتابعة', 'bell'], delete: ['حُذف الطلب', 'trash'], restore: ['استُعيد الطلب', 'history'] };
   const ago = (v) => { if (!v) return ''; const m = Math.round((Date.now() - new Date(v)) / 60000);
     return m < 1 ? 'الآن' : m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
   const srcChip = (s) => h('span', { class: 'rq-src ' + s.kind }, icon(s.kind === 'landing' ? 'rocket' : 'world'), s.label);
@@ -2622,7 +3065,26 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
     const [list, st] = await Promise.all([api('GET', '/requests?' + qs), api('GET', '/requests/stats?days=30')]);
     const main = shell('الطلبات', [h('a', { class: 'btn', href: '/api/hub/leads/export.csv', download: '' }, 'تصدير CSV')]);
-    main.append(h('p', { class: 'small muted' }, 'كل طلب يصل من أي نموذج: صفحات الهبوط ونموذج "ابدأ مشروعك" وصفحة "تواصل معنا". افتح الطلب لتغيير حالته وإضافة ملاحظة داخلية ومراسلة العميل بالبريد.'));
+    main.append(lcHow([
+      ['الطلب والعميل المحتمل والعميل', LC_DEFS],
+      ['من أين تأتي الطلبات؟', [
+        'كل طلب يصل من أي نموذج: صفحات الهبوط ونموذج «ابدأ مشروعك» وصفحة «تواصل معنا» وطلبات المنتجات.',
+        'طلب الشخص المعروف ينضم إلى سجل عميله المحتمل القائم عند تطابق الجوال أو البريد، ويبقى طلباً مستقلاً برقمه وحالته ومراسلاته.',
+        'داخل الطلب تجد مصدره وحملته وبيانات التتبع، ورابطاً إلى ملف العميل المحتمل، وإلى العميل إن كان محولاً.',
+        'الطلبات المزعجة الآلية لا تنشئ عميلاً محتملاً ولا تظهر إلا عند تصفية «مزعج».']],
+      ['المتابعة والتنبيه', [
+        'طلب جديد بلا رد بعد يوم عمل يصلك عنه تذكير مرة في اليوم، وموعد المتابعة الذي تحدده بنفسك يرسل تذكيراً عند حلوله.',
+        'تنبيه الطلب الجديد يصلك بالبريد وداخل اللوحة. المستلمون وحالة البريد ظاهرون أسفل هذا الشرح، وضبطهم من الإعدادات ثم البريد الإلكتروني.']],
+      ['الحذف والاستعادة', [...LC_DELETE, 'حذف طلب لا يمس العميل المحتمل ولا العميل ولا طلباتهما الأخرى.']]]));
+    const nt = st.notify || {};
+    if (!nt.mail_configured || !nt.rule_active || !(nt.recipients || []).length) {
+      main.append(h('div', { class: 'rq-alert in' }, icon('mail'), h('b', null, 'تنبيه الطلب الجديد بالبريد غير مكتمل: '),
+        !nt.mail_configured ? 'إرسال البريد غير مضبوط، فالتنبيه داخل اللوحة فقط ولا يصلك بريد. '
+          : !nt.rule_active ? 'قاعدة تنبيه الطلب الجديد بالبريد متوقفة. ' : 'لا يوجد مستلم للتنبيه. ',
+        h('a', { href: '#/settings/email' }, 'اضبطه من الإعدادات ثم البريد الإلكتروني')));
+    } else {
+      main.append(h('p', { class: 'small muted' }, icon('mail'), ` تنبيه الطلب الجديد يصل بالبريد إلى: ${nt.recipients.join('، ')}. تغيير المستلمين من `, h('a', { href: '#/settings/email' }, 'الإعدادات ثم البريد الإلكتروني'), '.'));
+    }
     main.append(h('div', { class: 'kpi-grid' }, [
       kpi({ title: 'طلبات آخر 30 يوماً', ic: 'inbox', value: num(st.total), rows: [['جديدة بانتظار أول رد', num(st.new)], ['متأخرة بلا رد (أكثر من يوم عمل)', num(st.stale || 0)], ['قيد المتابعة', num(st.working)], ['مكتملة', num(st.done)], ['مفتوحة الآن (كل الفترات)', num(st.open)]] }),
       kpi({ title: 'من أين وصلت (30 يوماً)', ic: 'route', value: `${num(st.from_landing)} من صفحات الهبوط`, rows: [['من الموقع', num(st.total - st.from_landing)], ['من عملاء سابقين', num(st.known)]] }),
@@ -2633,8 +3095,9 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const uq = new URLSearchParams(); uq.set('unread', '1');
     if (st.unread_replies) main.append(h('a', { class: 'rq-alert', href: '#/requests?' + uq }, icon('mail-opened'), h('b', null, st.unread_replies === 1 ? 'رد جديد من عميل لم يُقرأ بعد' : `${num(st.unread_replies)} ردود جديدة من العملاء لم تُقرأ بعد`), h('span', { class: 'spacer' }), 'عرضها ←'));
     if (st.stale && qs.get('age') !== 'stale') main.append(h('a', { class: 'rq-alert', href: '#/requests?age=stale' }, icon('bell'), h('b', null, st.stale === 1 ? 'طلب جديد واحد مر عليه أكثر من يوم عمل دون رد' : `${num(st.stale)} طلبات جديدة مر عليها أكثر من يوم عمل دون رد`), h('span', { class: 'spacer' }), 'عرضها ←'));
+    if (st.followups_due && qs.get('followup') !== 'due') main.append(h('a', { class: 'rq-alert', href: '#/requests?followup=due' }, icon('bell'), h('b', null, st.followups_due === 1 ? 'موعد متابعة طلب واحد قد حان' : `مواعيد متابعة ${num(st.followups_due)} طلبات قد حانت`), h('span', { class: 'spacer' }), 'عرضها ←'));
     main.append(h('div', { class: 'row' }, h('a', { class: 'btn sm' + (qs.get('unread') ? ' primary' : ''), href: '#/requests?' + uq }, icon('mail-opened'), ` ردود جديدة (${num(st.unread_replies || 0)})`),
-      chip('', 'الكل'), chip('open', 'المفتوحة'), Object.entries(RS).map(([k, l]) => chip(k, l))));
+      chip('', 'الكل'), chip('open', 'المفتوحة'), Object.entries(RS).map(([k, l]) => chip(k, l)), trashChip('#/requests', qs)));
     const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو الشركة أو البريد أو الجوال أو رقم الطلب', value: qs.get('q') || '' });
     const form = h('select', null, h('option', { value: '' }, 'كل النماذج'), list.forms.map(f => h('option', { value: f.key }, `${f.name} (${f.n})`)));
     form.value = qs.get('form') || '';
@@ -2649,10 +3112,28 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     main.append(h('form', { class: 'card row filters', onsubmit: (e) => { e.preventDefault();
       const n = new URLSearchParams(Object.entries({ status: qs.get('status') || '', q: q.value, form: form.value, source: src.value, assigned: asg.value, age: age.value }).filter(([, v]) => v));
       location.hash = '#/requests?' + n; } }, h('span', { class: 'spacer' }, q), form, src, asg, age, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
+    const picked = new Set();
+    if (can('leads.write') && qs.get('deleted') !== '1' && list.items.length) {
+      const bulkOut = h('div');
+      const bulkSt = h('select', null, h('option', { value: '' }, 'تغيير الحالة إلى'), Object.entries(RS).map(([k, l]) => h('option', { value: k }, l)));
+      const people = await cached('assignees', '/leads/assignees').catch(() => []);
+      const bulkAsg = h('select', null, h('option', { value: '' }, 'إسناد إلى'), h('option', { value: 'none' }, 'بدون مسؤول'), people.map(u => h('option', { value: u.id }, u.name ? `${u.name} (${u.email})` : u.email)));
+      main.append(bulkOut, h('div', { class: 'card row' }, h('b', null, 'إجراء جماعي على المحدد:'), bulkSt, bulkAsg,
+        h('button', { class: 'btn', type: 'button', onclick: async () => {
+          if (!picked.size) { toast('حدد طلباً واحداً على الأقل', true); return; }
+          const body = { ids: [...picked] };
+          if (bulkSt.value) body.status = bulkSt.value;
+          if (bulkAsg.value) body.assigned_to = bulkAsg.value === 'none' ? null : Number(bulkAsg.value);
+          if (!body.status && body.assigned_to === undefined) { toast('اختر حالة أو مسؤولاً', true); return; }
+          if (await act(() => api('POST', '/requests/bulk', body), 'طُبق على الطلبات المحددة', bulkOut)) route();
+        } }, 'تطبيق')));
+    }
     main.append(h('div', { class: 'table-wrap' }, h('table', { class: 'rq-table' },
-      h('thead', null, h('tr', null, ['الطلب', 'العميل', 'نوع الطلب', 'من أين', 'الحالة', 'الوقت'].map(t => h('th', null, t)))),
-      h('tbody', null, list.items.length ? list.items.map(r => h('tr', { class: r.reply_unread_at ? 'rq-replied-row' : r.status === 'new' ? 'rq-unread' : null, onclick: (e) => { if (!e.target.closest('a')) location.hash = `#/requests/${r.id}`; } },
+      h('thead', null, h('tr', null, ['', 'الطلب', 'العميل', 'نوع الطلب', 'من أين', 'الحالة والمتابعة', 'الوقت'].map(t => h('th', null, t)))),
+      h('tbody', null, list.items.length ? list.items.map(r => h('tr', { class: r.reply_unread_at ? 'rq-replied-row' : r.status === 'new' ? 'rq-unread' : null, onclick: (e) => { if (!e.target.closest('a') && !e.target.closest('input')) location.hash = `#/requests/${r.id}`; } },
+        h('td', null, can('leads.write') && qs.get('deleted') !== '1' ? h('input', { type: 'checkbox', 'aria-label': 'تحديد الطلب ' + r.ref_code, onchange: (e) => { if (e.target.checked) picked.add(r.id); else picked.delete(r.id); } }) : null),
         h('td', null, h('a', { href: `#/requests/${r.id}`, class: 'mono nowrap' }, r.ref_code),
+          r.deleted_at ? h('div', null, h('span', { class: 'badge spam' }, 'محذوف')) : null,
           r.reply_unread_at ? h('div', null, h('span', { class: 'rq-newreply' }, icon('mail-opened'), ' رد جديد'), h('div', { class: 'small muted' }, ago(r.reply_unread_at)))
             : r.replies_in ? h('div', { class: 'small rq-reply' }, icon('mail-opened'), ` ${r.replies_in} رد`) : null),
         h('td', null, h('div', { class: 'rq-who' }, h('span', { class: 'rq-av' }, initials(r.customer.name)),
@@ -2660,10 +3141,10 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
             r.known_customer ? h('div', null, h('span', { class: 'badge open' }, 'عميل سابق')) : null))),
         h('td', null, h('div', null, r.type), r.message ? h('div', { class: 'small muted rq-snip' }, r.message) : null),
         h('td', null, srcChip(r.source), h('div', { class: 'small muted' }, r.source.title)),
-        h('td', null, rsBadge(r.status), r.follow_up_due ? h('div', null, h('span', { class: 'badge rq-stale' }, icon('bell'), ' متأخر بلا رد')) : null,
+        h('td', null, rsBadge(r.status), r.follow_up_due ? h('div', null, h('span', { class: 'badge rq-stale' }, icon('bell'), ' متأخر بلا رد')) : null, followBadge(r),
           r.assigned_email ? h('div', { class: 'small muted' }, r.assigned_email) : null),
         h('td', { class: 'small nowrap' }, fmtDate(r.created_at), h('div', { class: 'muted' }, ago(r.created_at)))))
-        : h('tr', null, h('td', { colspan: 6, class: 'muted' }, 'لا توجد طلبات بهذه التصفية.'))))));
+        : h('tr', null, h('td', { colspan: 7, class: 'muted' }, qs.get('deleted') === '1' ? 'لا طلبات محذوفة.' : 'لا توجد طلبات بهذه التصفية.'))))));
     const off = Number(qs.get('offset') || 0);
     if (list.total > off + list.items.length) { const n = new URLSearchParams(qs); n.set('offset', off + 50); main.appendChild(h('a', { class: 'btn', href: '#/requests?' + n }, 'التالي')); }
   }
@@ -2921,6 +3402,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const c = r.customer;
     const main = shell(`طلب ${r.ref_code}`, [h('a', { class: 'btn', href: '#/requests' }, icon('arrow-right'), 'كل الطلبات')]);
     main.appendChild(out);
+    if (r.deleted_at) main.appendChild(deletedBanner(r, `/requests/${id}/restore`, '#/requests?deleted=1'));
     // hero card: who, what, where from, when, status
     const hero = h('section', { class: 'rq-hero' },
       h('div', { class: 'rq-hero-top' },
@@ -2939,8 +3421,12 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         c.phone ? h('a', { class: 'rq-pill', href: 'tel:' + c.phone }, icon('phone'), h('span', { class: 'ltr mono' }, c.phone)) : null,
         c.phone ? h('a', { class: 'rq-pill wa', href: 'https://wa.me/' + c.phone.replace(/[^\d]/g, ''), target: '_blank', rel: 'noopener' }, icon('brand-whatsapp'), 'واتساب') : null,
         c.email ? h('a', { class: 'rq-pill', href: 'mailto:' + c.email }, icon('mail'), h('span', { class: 'mono' }, c.email)) : null,
-        r.lead ? h('a', { class: 'rq-pill', href: `#/leads/${r.lead.id}` }, icon('user-search'), 'ملف العميل ', h('span', { class: 'mono' }, r.lead.ref_code)) : null),
-      r.known_customer ? h('div', { class: 'rq-hero-note' }, icon('info-circle'), ' هذا العميل تواصل معنا من قبل، فأضيف الطلب إلى ملفه القائم.') : null);
+        r.lead && !r.lead.deleted ? h('a', { class: 'rq-pill', href: `#/leads/${r.lead.id}` }, icon('user-search'), 'العميل المحتمل ', h('span', { class: 'mono' }, r.lead.ref_code), ' · ', T.status[r.lead.status] || r.lead.status)
+          : r.lead ? h('span', { class: 'rq-pill' }, icon('user-search'), 'العميل المحتمل ', h('span', { class: 'mono' }, r.lead.ref_code), ' (محذوف)') : null,
+        r.linked_customer && !r.linked_customer.deleted ? h('a', { class: 'rq-pill', href: `#/customers/${r.linked_customer.id}` }, icon('user-check'), 'العميل: ', r.linked_customer.name || ('#' + r.linked_customer.id), ' · ', CUST_ST[r.linked_customer.status] || r.linked_customer.status)
+          : r.linked_customer ? h('span', { class: 'rq-pill' }, icon('user-check'), 'عميل محذوف') : null),
+      r.known_customer ? h('div', { class: 'rq-hero-note' }, icon('info-circle'), ' هذا الشخص تواصل معنا من قبل، فأضيف الطلب إلى سجل عميله المحتمل القائم ولم ينشأ سجل مكرر.') : null,
+      followBadge(r) ? h('div', { class: 'rq-hero-note' }, followBadge(r)) : null);
     main.appendChild(hero);
     if (r.reply_unread_at) main.appendChild(h('div', { class: 'rq-alert in' }, icon('mail-opened'), h('b', null, `رد جديد من العميل ${ago(r.reply_unread_at)}.`), ' تجده في المراسلات أدناه، واكتب ردك من نفس المكان.'));
     const left = h('div', { class: 'rq-main' }); const right = h('aside', { class: 'rq-side' });
@@ -2999,19 +3485,32 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       right.appendChild(h('div', { class: 'card rq-notecard' }, h('h3', null, icon('lock'), ' ملاحظة داخلية'), note,
         h('button', { class: 'btn w-100', type: 'button', onclick: async () => { if (!note.value.trim()) return; if (await act(() => api('POST', `/requests/${id}/notes`, { body: note.value }), 'أُضيفت الملاحظة', out)) reload(); } }, 'إضافة ملاحظة')));
     }
+    if (can('leads.write') && !r.deleted_at) right.appendChild(followUpCard(r, `/requests/${id}`, reload, out));
+    const utmRows = Object.entries(r.utm || {});
+    right.appendChild(h('div', { class: 'card' }, h('h3', null, 'المصدر والحملة'),
+      h('div', { class: 'small' }, srcChip(r.source), ' ', r.source.path ? h('a', { href: r.source.path, target: '_blank', rel: 'noopener' }, r.source.title) : r.source.title),
+      r.source.path ? h('div', { class: 'small muted ltr' }, r.source.path) : null,
+      utmRows.length ? h('dl', { class: 'rq-kv' }, utmRows.flatMap(([k, v]) => [h('dt', null, k), h('dd', { class: 'ltr' }, v)]))
+        : h('div', { class: 'small muted' }, 'لا بيانات حملة (UTM) مع هذا الطلب.'),
+      r.referrer_host ? h('div', { class: 'small muted' }, 'الموقع المحيل: ', h('span', { class: 'ltr' }, r.referrer_host)) : null));
     const at = r.attribution || {};
     right.appendChild(h('div', { class: 'card' }, h('h3', null, 'الإحالة والتتبع'),
       h('div', { class: 'small' }, 'المسوق: ', r.affiliate_name || 'بدون مسوق'),
       at.entered_code ? h('div', { class: 'small' }, 'كود أدخله العميل: ', h('span', { class: 'mono' }, at.entered_code), ' ', RQ.code[at.entered_code_result] ? badge(RQ.code[at.entered_code_result][1], RQ.code[at.entered_code_result][0]) : null) : null,
       h('div', { class: 'small muted' }, 'أول مصدر: ', h('span', { class: 'mono' }, touchText(at.first_touch))),
       h('div', { class: 'small muted' }, 'آخر مصدر: ', h('span', { class: 'mono' }, touchText(at.last_touch)))));
-    if (r.other_requests.length) right.appendChild(h('div', { class: 'card' }, h('h3', null, 'طلبات أخرى لنفس العميل'),
-      h('div', { class: 'rq-scroll sm' }, r.other_requests.map(o => h('a', { class: 'rq-other', href: `#/requests/${o.id}` }, h('span', { class: 'mono' }, o.ref_code), rsBadge(o.status), h('small', { class: 'muted' }, `${o.form_name} · ${fmtDate(o.created_at)}`))))));
+    if (r.other_requests.length || (r.person_requests || []).length) right.appendChild(h('div', { class: 'card' },
+      h('h3', null, icon('info-circle'), ' طلبات أخرى لنفس الشخص'),
+      h('p', { class: 'small muted' }, r.other_requests.length ? 'هذا الطلب ضمن سجل عميل محتمل له طلبات أخرى. راجعها قبل الرد حتى لا يتكرر التواصل.' : 'وجدنا طلبات بنفس البريد أو الجوال في سجلات أخرى. راجعها، وادمج السجلات من ملف العميل المحتمل إن كانت لشخص واحد.'),
+      h('div', { class: 'rq-scroll sm' },
+        r.other_requests.map(o => h('a', { class: 'rq-other', href: `#/requests/${o.id}` }, h('span', { class: 'mono' }, o.ref_code), rsBadge(o.status), h('small', { class: 'muted' }, `${o.form_name} · ${fmtDate(o.created_at)}`))),
+        (r.person_requests || []).map(o => h('a', { class: 'rq-other', href: `#/requests/${o.id}` }, h('span', { class: 'mono' }, o.ref_code), rsBadge(o.status), h('small', { class: 'muted' }, `${o.form_name} · سجل ${o.lead_ref || ''} · ${fmtDate(o.created_at)}`))))));
+    if (!r.deleted_at) { const dc = deleteCard('حذف هذا الطلب', ['يختفي الطلب من القوائم والإحصاءات ويمكن استعادته من المحذوفات.', 'لا يمس العميل المحتمل ولا العميل ولا طلباتهما الأخرى.', 'الحذف داخل المنصة فقط، ولا توجد نسخة خارجية تُحذف أو تُزامن.'], `/requests/${id}/delete`, '#/requests?deleted=1');
+      if (dc) right.appendChild(dc); }
   }
   function manualLeadDialog() {
-    const v = { source: 'whatsapp' };
     const info = h('div', { class: 'small' });
-    const ref = h('input', { type: 'text', class: 'ltr', placeholder: 'NX-WA-XXXXXX', oninput: () => { v.ref_code = ref.value.trim() || undefined; } });
+    const ref = h('input', { type: 'text', class: 'ltr', placeholder: 'NX-WA-XXXXXX' });
     const check = h('button', { class: 'btn sm', type: 'button', onclick: async () => {
       clear(info);
       const r = await act(() => api('GET', '/interaction-refs/' + encodeURIComponent(ref.value.trim())), null, info);
@@ -3020,14 +3519,61 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         r.affiliate ? ` · المسوق: ${r.affiliate.name} (${r.affiliate.within_window ? 'داخل مدة الإسناد' : 'خارج مدة الإسناد'})` : ' · بدون مسوق',
         r.lead_id ? ` · مرتبط مسبقاً بعميل #${r.lead_id}` : ''));
     } }, 'تحقق من المرجع');
-    const SCH = { type: 'object', properties: { source: { type: 'string', enum: ['whatsapp', 'phone', 'email', 'manual'] }, name: { type: 'string', maxLength: 160 }, phone: { type: 'string', format: 'phone', maxLength: 20 },
-      email: { type: 'string', format: 'email', maxLength: 160 }, company: { type: 'string', maxLength: 160 }, interest: { type: 'string', maxLength: 160 }, message: { type: 'string', maxLength: 2000 } } };
-    dialog('تسجيل عميل محتمل يدوياً', [
+    const f = {
+      source: h('select', null, [['whatsapp', 'واتساب'], ['phone', 'اتصال'], ['email', 'بريد'], ['referral', 'إحالة'], ['event', 'فعالية'], ['manual', 'يدوي']]
+        .map(([k, v]) => h('option', { value: k }, v))),
+      priority: h('select', null, Object.entries(PRIO).map(([k, v]) => h('option', { value: k }, 'أولوية ' + v))),
+      name: h('input', { type: 'text', maxlength: 160 }),
+      company: h('input', { type: 'text', maxlength: 160 }),
+      phone: h('input', { type: 'tel', maxlength: 20, class: 'ltr' }),
+      email: h('input', { type: 'email', maxlength: 160, class: 'ltr' }),
+      interest: h('input', { type: 'text', maxlength: 160, placeholder: 'الخدمة أو المنتج المطلوب' }),
+      expected_value: h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', placeholder: 'بالريال' }),
+      next_step: h('input', { type: 'text', maxlength: 500, placeholder: 'مثال: إرسال عرض السعر غداً' }),
+      message: h('textarea', { rows: 3, maxlength: 2000, placeholder: 'ما طلبه العميل بكلماته' }),
+      notes: h('textarea', { rows: 2, maxlength: 2000, placeholder: 'ملاحظة داخلية لا يراها العميل' }),
+    };
+    f.priority.value = 'normal';
+    const row = (label, el, hint) => h('label', { class: 'f' }, h('span', null, label), el, hint ? h('small', null, hint) : null);
+    const collect = () => {
+      const v = { source: f.source.value, priority: f.priority.value };
+      for (const k of ['name', 'company', 'phone', 'email', 'interest', 'next_step', 'message', 'notes']) if (f[k].value.trim()) v[k] = f[k].value.trim();
+      if (f.expected_value.value !== '') v.expected_value = Number(f.expected_value.value);
+      if (ref.value.trim()) v.ref_code = ref.value.trim();
+      return v;
+    };
+    const create = async (v) => {
+      const r = await api('POST', '/leads', v);
+      toast(r.duplicate ? 'أُضيف للسجل القائم لأن البيانات مطابقة' : 'سُجّل العميل المحتمل');
+      location.hash = `#/leads/${r.id}`;
+      return r;
+    };
+    const dlg = dialog('تسجيل عميل محتمل يدوياً', [
       h('label', { class: 'f' }, h('span', null, 'رقم المرجع من رسالة العميل (اختياري)'), h('div', { class: 'row' }, h('span', { class: 'spacer' }, ref), check), h('small', null, 'يربط المحادثة بالصفحة والمسوق إن كانت النقرة داخل مدة الإسناد.')), info,
-      field(SCH, 'lead', () => v, (x) => { const r0 = v.ref_code; Object.keys(v).forEach(k => delete v[k]); Object.assign(v, x || {}); if (r0) v.ref_code = r0; }),
-    ], async () => { const r = await api('POST', '/leads', v); toast(r.duplicate ? 'أُضيف للسجل القائم (تكرار)' : 'سُجّل العميل المحتمل'); location.hash = `#/leads/${r.id}`; return r; }, 'تسجيل');
+      h('div', { class: 'grid2' }, row('المصدر', f.source), row('الأولوية', f.priority), row('الاسم', f.name), row('الشركة', f.company),
+        row('الجوال', f.phone), row('البريد الإلكتروني', f.email), row('الاهتمام', f.interest), row('القيمة المتوقعة', f.expected_value)),
+      row('الخطوة التالية', f.next_step), row('رسالة العميل أو تفاصيل الطلب', f.message), row('ملاحظات داخلية', f.notes),
+    ], async () => {
+      const v = collect();
+      if (v.email || v.phone) {
+        const dup = await api('POST', '/leads/check-duplicate', { email: v.email, phone: v.phone }).catch(() => null);
+        const matches = (dup && dup.matches) || [];
+        if (matches.length) {
+          // Keep this dialog open underneath: cancelling the warning returns to the form as filled.
+          const dupDlg = dialog('يوجد سجل مطابق', [
+            h('p', null, 'وجدنا سجلات بنفس البريد أو الجوال. الأفضل فتح السجل القائم ومتابعته بدل إنشاء سجل مكرر ينقسم معه تاريخ التواصل.'),
+            h('div', { class: 'crm-dup-list' }, matches.map(m => h('div', { class: 'crm-dup' },
+              h('div', null, h('b', null, m.name || 'بدون اسم'), ' ', h('span', { class: 'mono small' }, m.ref_code), ' ', badge(m.status),
+                h('div', { class: 'small muted' }, `${m.match === 'email' ? 'نفس البريد' : m.match === 'phone' ? 'نفس الجوال' : 'بريد وجوال مطابقان'} · سُجّل ${fmtDate(m.created_at)}`)),
+              h('a', { class: 'btn sm primary', href: `#/leads/${m.id}`, onclick: () => { dupDlg.close(); dlg.close(); } }, 'فتح السجل القائم')))),
+          ], async () => { const r = await create({ ...v, force_new: true }); dlg.close(); return r; }, 'إنشاء سجل جديد رغم التكرار');
+          return undefined;
+        }
+      }
+      return create(v);
+    }, 'تسجيل');
   }
-  const KIND = { created: 'تسجيل', note: 'ملاحظة', status: 'تغيير الحالة', assign: 'إسناد', duplicate: 'تكرار', customer: 'عميل', opportunity: 'فرصة تجارية', referral: 'إحالة', whatsapp: 'واتساب' };
+  const KIND = { created: 'تسجيل', note: 'ملاحظة', status: 'تغيير الحالة', assign: 'إسناد', duplicate: 'تكرار', customer: 'عميل', opportunity: 'فرصة تجارية', referral: 'إحالة', whatsapp: 'واتساب', event: 'تواصل', reminder: 'تذكير', follow_up: 'موعد المتابعة', priority: 'الأولوية', convert: 'تحويل إلى عميل', lost: 'خسارة', next_step: 'الخطوة التالية' };
   const touchText = (t) => (t ? Object.entries(t).filter(([, x]) => x && typeof x !== 'object').map(([k, x]) => `${k}=${x}`).join(' · ') || '—' : '—');
   // Customer profile (owner 6.53): inspired by the request page, built around the person. Hero card,
   // then tabs for every request (with its full request-page data), the whole conversation, visits,
@@ -3037,8 +3583,12 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const [l, p] = await Promise.all([api('GET', `/leads/${id}`), api('GET', `/leads/${id}/profile`)]);
     const out = h('div');
     const reload = () => viewLead(id);
-    const main = shell(`ملف العميل ${l.ref_code}`, [can('leads.write') && l.email ? h('a', { class: 'btn primary', href: `#/emails/new?lead=${l.id}` }, icon('send'), 'مراسلة بالبريد') : null, h('a', { class: 'btn', href: '#/leads' }, icon('arrow-right'), 'كل العملاء المحتملين')]);
+    const main = shell(`ملف العميل ${l.ref_code}`, [can('leads.write') && l.email ? h('a', { class: 'btn primary', href: `#/emails/new?lead=${l.id}` }, icon('send'), 'مراسلة بالبريد') : null, h('a', { class: 'btn', href: '#/leads' }, icon('arrow-right'), 'إدارة العملاء المحتملين')]);
     main.appendChild(out);
+    if (l.deleted_at) main.appendChild(deletedBanner(l, `/leads/${id}/restore`, '#/leads?deleted=1'));
+    if (l.merged_into_id) main.appendChild(h('div', { class: 'rq-alert in' }, icon('info-circle'),
+      h('b', null, 'هذا السجل مدمج في سجل آخر، فلا يظهر في القوائم. '),
+      h('a', { href: `#/leads/${l.merged_into_id}` }, 'فتح السجل الباقي')));
     const last = p.requests[0]; const dev = last && last.visit ? last.visit.device || {} : {};
     const lastAt = [l.updated_at, ...(p.messages.map(m => m.at)), ...(p.visits.map(v => v.last_activity_at))].filter(Boolean).sort().pop();
     const stat = (label, value, sub) => h('div', null, h('small', null, label), h('span', null, value), sub ? h('em', null, sub) : null);
@@ -3055,13 +3605,18 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         stat('الزيارات', num(p.visits.length), p.visits[0] ? `آخرها ${ago(p.visits[0].started_at)}` : null),
         stat('أول تواصل', fmtDate(l.created_at).split('،')[0], T.source[l.source] || l.source),
         stat('آخر نشاط', lastAt ? ago(lastAt) : '—', null),
-        stat('المسؤول', l.assigned_email || 'بدون مسؤول', null)),
+        stat('المسؤول', l.assigned_name || l.assigned_email || 'بدون مسؤول', null),
+        stat('القيمة المتوقعة', l.expected_value != null && l.expected_value !== '' ? moneyEl(l.expected_value) : 'غير محددة', l.next_step ? 'الخطوة التالية محددة' : 'لا خطوة تالية')),
       h('div', { class: 'rq-hero-contact' },
         l.phone ? h('a', { class: 'rq-pill', href: 'tel:' + l.phone }, icon('phone'), h('span', { class: 'ltr mono' }, l.phone)) : null,
         l.phone ? h('a', { class: 'rq-pill wa', href: 'https://wa.me/' + l.phone.replace(/[^\d]/g, ''), target: '_blank', rel: 'noopener' }, icon('brand-whatsapp'), 'واتساب') : null,
         l.email ? h('a', { class: 'rq-pill', href: 'mailto:' + l.email }, icon('mail'), h('span', { class: 'mono' }, l.email)) : null,
         dev.type ? h('span', { class: 'rq-pill' }, icon((RDEV[dev.type] || [])[1] || 'device-desktop'), (RDEV[dev.type] || ['جهاز'])[0], dev.os ? ` · ${dev.os}` : '') : null,
-        l.customer_id ? h('a', { class: 'rq-pill', href: `#/customers/${l.customer_id}` }, icon('user-check'), 'ملف العميل المحوّل') : null)));
+        prioBadge(l.priority), followBadge(l),
+        l.is_fresh ? h('span', { class: 'badge rq-new' }, 'وصل حديثاً') : null,
+        l.customer_id && !l.customer_deleted ? h('a', { class: 'rq-pill', href: `#/customers/${l.customer_id}` }, icon('user-check'), 'العميل: ', l.customer_name || ('#' + l.customer_id), l.customer_status ? ' · ' + (CUST_ST[l.customer_status] || l.customer_status) : '')
+          : l.customer_id ? h('span', { class: 'rq-pill' }, icon('user-check'), 'عميل محذوف') : null)));
+    main.appendChild(crmStepper(l, reload));
     const left = h('div', { class: 'rq-main' }); const right = h('aside', { class: 'rq-side' });
     main.appendChild(h('div', { class: 'rq-layout' }, left, right));
     // tabs
@@ -3069,6 +3624,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const tab = (key, label, n, build) => { panes[key] = build;
       bar.appendChild(h('button', { type: 'button', role: 'tab', 'data-k': key, onclick: () => show(key) }, label, n != null ? h('span', { class: 'cp-n' }, num(n)) : null)); };
     const show = (key) => { [...bar.children].forEach(b => b.classList.toggle('on', b.dataset.k === key)); clear(box); box.appendChild(panes[key]()); };
+    tab('timeline', 'الخط الزمني', null, () => crmTimeline(l, p));
     tab('requests', 'الطلبات', p.requests.length, () => {
       if (!p.requests.length) return h('div', { class: 'card small muted' }, 'لا توجد طلبات من نماذج الموقع لهذا العميل. سُجّل من ', T.source[l.source] || l.source, '.');
       return h('div', null, p.requests.map((r, i) => {
@@ -3108,34 +3664,61 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
             h('div', { class: 'small muted' }, [v.landing_path ? h('span', { class: 'ltr' }, v.landing_path) : null, ` · ${num(v.views || 0)} صفحة · ${dur(v.secs)} · ${dv[0]}${v.device.os ? ' ' + v.device.os : ''}`]))); }))));
     });
     tab('log', 'السجل', null, () => h('div', { class: 'card' }, h('ol', { class: 'rq-tl rq-scroll' }, l.activities.slice().reverse().map(a =>
-      h('li', { class: 'rq-ev' }, h('span', { class: 'rq-ev-ic' }, icon(a.kind === 'note' ? 'note' : a.kind === 'status' ? 'arrows-exchange' : 'point')),
+      h('li', { class: 'rq-ev' }, h('span', { class: 'rq-ev-ic' }, icon(a.kind === 'note' ? 'note' : a.kind === 'status' ? 'arrows-exchange' : a.kind === 'event' ? 'messages' : a.kind === 'reminder' ? 'bell' : 'point')),
         h('div', null, h('div', null, h('b', null, KIND[a.kind] || a.kind), ' ', h('span', { class: 'small muted' }, `${fmtDate(a.at)} · ${a.actor || 'system'}`)),
           a.kind === 'status' && a.data ? h('div', { class: 'small' }, `${T.status[a.data.from] || a.data.from} ← ${T.status[a.data.to] || a.data.to}`) : null,
           a.body ? h('div', { class: 'pre' + (a.kind === 'note' ? ' rq-note' : '') }, a.body) : null))))));
     if (l.opportunities.length) tab('opps', 'الفرص التجارية', l.opportunities.length, () => h('div', { class: 'card' }, h('table', null, h('tbody', null, l.opportunities.map(o =>
       h('tr', null, h('td', { class: 'mono' }, `#${o.id}`), h('td', null, o.title), h('td', null, badge(o.status)), h('td', { class: 'small' }, fmtDate(o.created_at))))))));
-    left.append(bar, box); show('requests');
+    left.append(bar, box); show('timeline');
     // side column: status, assignee, convert, note, attribution, related records
+    if (can('leads.write') && !l.deleted_at && !l.merged_into_id) {
+      right.append(crmNextStepCard(l, reload, out), crmRemindersCard(l, reload, out), crmEventCard(l, reload, out));
+    }
     if (can('leads.write')) {
-      const st = h('select', null, ['new', 'contacted', 'qualified', 'unqualified', 'lost', 'spam'].map(s => h('option', { value: s }, T.status[s])));
-      st.value = l.status === 'converted' ? 'qualified' : l.status;
-      const reason = h('input', { type: 'text', placeholder: 'سبب التغيير (اختياري)' });
-      if (l.status !== 'converted') right.appendChild(h('div', { class: 'card' }, h('h3', null, 'حالة العميل'), st, reason,
-        h('button', { class: 'btn primary w-100', type: 'button', onclick: async () => { if (await act(() => api('PATCH', `/leads/${id}`, { status: st.value, reason: reason.value || undefined }), 'حُدّثت الحالة', out)) reload(); } }, 'حفظ الحالة')));
+      const st = h('select', null, ['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'unqualified', 'lost', 'spam'].map(s => h('option', { value: s }, T.status[s])));
+      const stageHint = h('p', { class: 'small muted' }, 'المراحل: جديد، ثم تم التواصل، ثم مؤهل، ثم عرض سعر، ثم تفاوض. الإغلاق خسارة يتطلب سبباً. التحويل إلى عميل من بطاقة التحويل فقط.');
+      st.value = l.status === 'converted' ? 'negotiation' : l.status;
+      const reason = h('input', { type: 'text', placeholder: 'سبب التغيير، وإلزامي عند الخسارة' });
+      if (l.status === 'lost' && l.lost_reason) reason.value = l.lost_reason;
+      if (l.status !== 'converted') right.appendChild(h('div', { class: 'card' }, h('h3', null, 'مرحلة المتابعة'), stageHint, st, reason,
+        h('button', { class: 'btn primary w-100', type: 'button', onclick: async () => {
+          if (st.value === 'lost' && !reason.value.trim()) { toast('اكتب سبب الخسارة أولاً', true); return; }
+          if (await act(() => api('PATCH', `/leads/${id}`, { status: st.value, reason: reason.value.trim() || undefined }), 'حُدّثت الحالة', out)) reload();
+        } }, 'حفظ الحالة')));
       const people = await cached('assignees', '/leads/assignees');
       const asg = h('select', null, h('option', { value: '' }, 'بدون مسؤول'), people.map(u => h('option', { value: u.id }, u.name ? `${u.name} (${u.email})` : u.email)));
       asg.value = l.assigned_to || '';
       right.appendChild(h('div', { class: 'card' }, h('h3', null, 'المسؤول'), asg,
         h('button', { class: 'btn w-100', type: 'button', onclick: async () => { if (await act(() => api('PATCH', `/leads/${id}`, { assigned_to: asg.value ? Number(asg.value) : null }), 'حُدّث المسؤول', out)) reload(); } }, 'إسناد')));
-      if (l.status !== 'converted' && l.status !== 'spam' && can('customers.write')) {
-        const conv = h('input', { type: 'text', placeholder: 'عنوان الفرصة التجارية (اختياري)' });
-        right.appendChild(h('div', { class: 'card' }, h('h3', null, 'تحويل إلى عميل'), conv,
-          h('button', { class: 'btn w-100', type: 'button', onclick: async () => { if (confirm('تحويل العميل المحتمل إلى عميل وإنشاء فرصة تجارية؟') && await act(() => api('POST', `/leads/${id}/convert`, { title: conv.value || undefined }), 'تم التحويل', out)) reload(); } }, 'تحويل وإنشاء فرصة')));
+      if (!l.deleted_at && !l.merged_into_id) {
+        const prio = h('select', null, Object.entries(PRIO).map(([k, v]) => h('option', { value: k }, 'أولوية ' + v)));
+        prio.value = l.priority || 'normal';
+        right.appendChild(h('div', { class: 'card' }, h('h3', null, 'الأولوية'), crmSuggestionBox(l, reload, out), prio,
+          h('button', { class: 'btn w-100', type: 'button', onclick: async () => { if (await act(() => api('PATCH', `/leads/${id}`, { priority: prio.value }), 'حُفظت الأولوية', out)) reload(); } }, 'حفظ الأولوية')));
+        right.appendChild(followUpCard(l, `/leads/${id}`, reload, out));
+        right.appendChild(crmEditCard(l, reload, out));
+      }
+      if (l.status !== 'converted' && l.status !== 'spam' && !l.deleted_at && !l.merged_into_id && can('customers.write')) {
+        right.appendChild(h('div', { class: 'card' }, h('h3', null, 'تحويل إلى عميل'),
+          h('p', { class: 'small muted' }, 'عند الاتفاق معه: ينشئ التحويل سجل عميل في قسم العملاء وفرصة تجارية مفتوحة بقيمتها، ويصبح هذا السجل «تحوّل إلى عميل» ويخرج من قيد المتابعة. طلباته ومراسلاته تبقى هنا وترتبط بالعميل.'),
+          h('button', { class: 'btn primary w-100', type: 'button', onclick: () => crmConvertDialog(l, reload) }, icon('circle-check'), 'تحويل إلى عميل وإنشاء فرصة')));
+      }
+      if ((l.duplicate_candidates || []).length && !l.deleted_at && !l.merged_into_id) {
+        right.appendChild(h('div', { class: 'card' }, h('h3', null, icon('info-circle'), ' سجلات مكررة محتملة'),
+          h('p', { class: 'small muted' }, 'سجلات بنفس البريد أو الجوال. إن كانت للشخص نفسه، ادمجها في هذا السجل: تنتقل طلباتها إليه ويختفي المكرر من القوائم، وتبقى ملاحظة الدمج في السجلين.'),
+          l.duplicate_candidates.map(d => h('div', { class: 'row' },
+            h('a', { class: 'mono', href: `#/leads/${d.id}` }, d.ref_code), badge(d.status),
+            h('small', { class: 'muted' }, (d.match === 'email' ? 'نفس البريد' : 'نفس الجوال') + ' · ' + fmtDate(d.created_at)),
+            h('span', { class: 'spacer' }),
+            h('button', { class: 'btn sm', type: 'button', onclick: () => dialog('دمج السجل المكرر', [h('p', null, `سيُدمج ${d.ref_code} في هذا السجل ${l.ref_code}، وتنتقل طلباته إليه. لا يمكن التراجع من الواجهة.`)],
+              async () => { const r = await api('POST', `/leads/${d.id}/merge`, { into: l.id }); toast('دُمج السجل المكرر'); reload(); return r; }, 'دمج') }, 'دمج في هذا السجل')))));
       }
       const note = h('textarea', { rows: 3, placeholder: 'ملاحظة داخلية لا يراها العميل' });
       right.appendChild(h('div', { class: 'card rq-notecard' }, h('h3', null, icon('lock'), ' ملاحظة داخلية'), note,
         h('button', { class: 'btn w-100', type: 'button', onclick: async () => { if (!note.value.trim()) return; if (await act(() => api('POST', `/leads/${id}/notes`, { body: note.value }), 'أُضيفت الملاحظة', out)) reload(); } }, 'إضافة ملاحظة')));
     }
+    if (!l.deleted_at && !l.merged_into_id) right.appendChild(crmDraftsCard(l));
     right.appendChild(h('div', { class: 'card' }, h('h3', null, 'الإحالة والتتبع'),
       l.referral ? h('div', { class: 'small' }, 'المسوق: ', l.referral.affiliate_name, ' ', badge(l.referral.status),
         h('div', { class: 'small muted' }, `مثبتة منذ ${fmtDate(l.referral.locked_at)} · سياسة الإسناد v${l.referral.policy_version}`)) : h('div', { class: 'small' }, 'المسوق: بدون مسوق'),
@@ -3146,6 +3729,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       l.interaction_refs.length ? h('div', { class: 'small' }, 'مرجع واتساب: ', l.interaction_refs.map(r => h('span', { class: 'mono' }, r.code + ' '))) : null));
     if (l.related.length) right.appendChild(h('div', { class: 'card' }, h('h3', null, 'سجلات مرتبطة (تكرار)'),
       h('div', { class: 'rq-scroll sm' }, l.related.map(r => h('a', { class: 'rq-other', href: `#/leads/${r.id}` }, h('span', { class: 'mono' }, r.ref_code), badge(r.status), h('small', { class: 'muted' }, fmtDate(r.created_at)))))));
+    if (!l.deleted_at) { const dc = deleteCard('حذف هذا العميل المحتمل', ['يختفي من قوائم العملاء المحتملين وإحصاءاتهم ويمكن استعادته من المحذوفات.', 'طلباته تبقى في قسم الطلبات كما هي.', 'إن كان محولاً إلى عميل، فالعميل لا يُحذف معه.', 'الحذف داخل المنصة فقط، ولا توجد نسخة خارجية تُحذف أو تُزامن.'], `/leads/${id}/delete`, '#/leads?deleted=1');
+      if (dc) right.appendChild(dc); }
   }
 
   // ---------- forms (M4, Spec §45) ----------
@@ -4029,34 +4614,89 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
     const list = await api('GET', '/customers?' + qs);
     const main = shell('العملاء');
+    main.append(lcHow([
+      ['الطلب والعميل المحتمل والعميل', LC_DEFS],
+      ['كيف يصل العميل إلى هنا؟', [
+        'من ملف العميل المحتمل بزر «تحويل إلى عميل»، فيُنشأ سجل العميل وفرصة تجارية مفتوحة معاً.',
+        'طلب جديد من عميل قائم ينضم إلى سجل عميله المحتمل، ويظهر في سجل طلبات العميل هنا، ولا ينشئ عميلاً جديداً.',
+        'حالة العميل: نشط، أو سابق غير نشط، أو محظور. تعديل بيانات التواصل والملاحظات من صفحة العميل.']],
+      ['الحذف والاستعادة', [...LC_DELETE, 'حذف عميل لا يحذف عملاءه المحتملين ولا طلباتهم، ويُمنع إن كانت له فرصة مفتوحة أو دفعة قائمة.']]]));
+    const chip = (v, l) => { const q2 = new URLSearchParams(qs); if (v) q2.set('status', v); else q2.delete('status');
+      const n = v && list.counts && list.counts[v] != null ? ` (${list.counts[v]})` : '';
+      return h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/customers?' + q2 }, l + n); };
+    main.append(h('div', { class: 'row' }, chip('', 'كل العملاء'), Object.entries(CUST_ST).map(([k, v]) => chip(k, v)), trashChip('#/customers', qs)));
     const q = h('input', { type: 'search', placeholder: 'اسم، شركة، بريد أو جوال', value: qs.get('q') || '' });
-    main.append(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); location.hash = '#/customers' + (q.value ? '?q=' + encodeURIComponent(q.value) : ''); } }, q, h('button', { class: 'btn', type: 'submit' }, 'بحث')),
-      h('p', { class: 'small muted' }, 'العملاء يُنشأون بتحويل عميل محتمل من صندوق العملاء المحتملين.'),
-      h('table', null, h('thead', null, h('tr', null, ['العميل', 'التواصل', 'الفرص', 'المسوق', 'أُضيف'].map(t => h('th', null, t)))),
-        h('tbody', null, list.items.length ? list.items.map(c => h('tr', null, h('td', null, h('a', { href: `#/customers/${c.id}` }, c.name), c.company_name ? h('div', { class: 'small muted' }, c.company_name) : null),
-          h('td', { class: 'small ltr' }, c.email || '', c.phone ? h('div', null, c.phone) : null), h('td', null, `${c.open_opportunities} مفتوحة / ${c.opportunities}`),
-          h('td', null, c.affiliate_name || '—'), h('td', { class: 'small' }, fmtDate(c.created_at)))) : h('tr', null, h('td', { colspan: 5, class: 'muted' }, 'لا يوجد عملاء.')))));
+    main.append(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault();
+        const n = new URLSearchParams(Object.entries({ q: q.value, status: qs.get('status') || '', deleted: qs.get('deleted') || '' }).filter(([, v]) => v));
+        location.hash = '#/customers' + (n.toString() ? '?' + n : ''); } }, q, h('button', { class: 'btn', type: 'submit' }, 'بحث')),
+      h('p', { class: 'small muted' }, qs.get('deleted') === '1' ? 'العملاء المحذوفون. افتح العميل لاستعادته.' : 'العملاء يُنشأون فقط بتحويل عميل محتمل من قسم العملاء المحتملين.'),
+      h('table', null, h('thead', null, h('tr', null, ['العميل', 'الحالة', 'التواصل', 'الفرص والطلبات', 'المسوق', 'أُضيف'].map(t => h('th', null, t)))),
+        h('tbody', null, list.items.length ? list.items.map(c => h('tr', null, h('td', null, h('a', { href: `#/customers/${c.id}` }, c.name), c.company_name ? h('div', { class: 'small muted' }, c.company_name) : null,
+            c.deleted_at ? h('div', null, h('span', { class: 'badge spam' }, 'محذوف')) : null),
+          h('td', null, badge(c.status, CUST_ST[c.status] || c.status)),
+          h('td', { class: 'small ltr' }, c.email || '', c.phone ? h('div', null, c.phone) : null),
+          h('td', null, `${c.open_opportunities} فرصة مفتوحة / ${c.opportunities}`, h('div', { class: 'small muted' }, `${num(c.requests || 0)} طلب`)),
+          h('td', null, c.affiliate_name || '—'), h('td', { class: 'small' }, fmtDate(c.created_at)))) : h('tr', null, h('td', { colspan: 6, class: 'muted' }, 'لا يوجد عملاء بهذه التصفية.')))));
   }
   const TOUCH_AR = { attributed: 'نُسبت له', repeat: 'تكرار لنفس المسوق', kept_existing: 'بقيت لمسوق سابق', invalid: 'غير صالحة', bot: 'آلية', suspicious: 'مشبوهة', opted_out: 'رفض التتبع' };
   async function viewCustomer(id) {
     dirtyCheck = null;
     const c = await api('GET', `/customers/${id}`);
-    const main = shell(`العميل: ${c.name}`, c.leads[0] ? [h('a', { class: 'btn primary', href: `#/leads/${c.leads[0].id}` }, icon('user-search'), 'الملف الكامل: الطلبات والمراسلات والزيارات')] : []);
+    const liveLead = c.leads.find(l => !l.deleted && !l.merged);
+    const main = shell(`العميل: ${c.name}`, [h('a', { class: 'btn', href: '#/customers' }, icon('arrow-right'), 'كل العملاء'),
+      liveLead ? h('a', { class: 'btn primary', href: `#/leads/${liveLead.id}` }, icon('user-search'), 'الملف الكامل: الطلبات والمراسلات والزيارات') : null]);
     const out = h('div');
-    main.append(out, h('div', { class: 'card' }, c.company_name ? h('div', null, `الشركة: ${c.company_name}`) : null, h('div', { class: 'ltr' }, c.email || '', c.phone ? ` · ${c.phone}` : ''), h('div', { class: 'small muted' }, `أُضيف ${fmtDate(c.created_at)}`)),
-      h('h2', null, 'الفرص التجارية'),
+    main.appendChild(out);
+    if (c.deleted_at) main.appendChild(deletedBanner(c, `/customers/${id}/restore`, '#/customers?deleted=1'));
+    main.appendChild(h('div', { class: 'card' },
+      h('div', { class: 'row' }, badge(c.status, CUST_ST[c.status] || c.status), h('span', { class: 'small muted' }, c.kind === 'company' ? 'منشأة' : 'شخص')),
+      c.company_name ? h('div', null, `الشركة: ${c.company_name}`) : null,
+      h('div', { class: 'ltr' }, c.email || '', c.phone ? ` · ${c.phone}` : ''),
+      h('div', { class: 'small muted' }, `أُضيف ${fmtDate(c.created_at)}`),
+      c.notes ? h('div', { class: 'pre rq-note' }, c.notes) : null));
+    if (can('customers.write') && !c.deleted_at) {
+      const nm = h('input', { type: 'text', value: c.name || '', maxlength: 160 });
+      const co = h('input', { type: 'text', value: c.company_name || '', maxlength: 160 });
+      const em = h('input', { type: 'email', class: 'ltr', value: c.email || '' });
+      const ph = h('input', { type: 'tel', class: 'ltr', value: c.phone || '', placeholder: '05XXXXXXXX' });
+      const kd = h('select', null, h('option', { value: 'person' }, 'شخص'), h('option', { value: 'company' }, 'منشأة')); kd.value = c.kind;
+      const stt = h('select', null, Object.entries(CUST_ST).map(([k, v]) => h('option', { value: k }, v))); stt.value = c.status;
+      const nt = h('textarea', { rows: 3, placeholder: 'ملاحظات داخلية عن العميل', value: c.notes || '' });
+      const fld2 = (label, el) => h('label', { class: 'f' }, h('span', null, label), el);
+      main.appendChild(h('div', { class: 'card' }, h('h3', null, 'تعديل بيانات العميل وحالته'),
+        h('div', { class: 'nx-grid2' }, fld2('الاسم', nm), fld2('الشركة', co), fld2('البريد الإلكتروني', em), fld2('الجوال', ph), fld2('النوع', kd), fld2('الحالة', stt)),
+        fld2('ملاحظات', nt),
+        h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+          if (await act(() => api('PATCH', `/customers/${id}`, { name: nm.value, company_name: co.value, email: em.value, phone: ph.value, kind: kd.value, status: stt.value, notes: nt.value }), 'حُفظت بيانات العميل', out)) route();
+        } }, 'حفظ التعديلات')));
+    }
+    main.append(h('h2', null, 'الفرص التجارية'),
       h('table', null, h('thead', null, h('tr', null, ['الفرصة', 'الحالة', 'العميل المحتمل', 'الإحالة'].map(t => h('th', null, t)))),
         h('tbody', null, c.opportunities.length ? c.opportunities.map(o => {
-          const st = h('select', { disabled: !can('customers.write') }, ['open', 'won', 'lost'].map(s => h('option', { value: s, selected: o.status === s }, T.status[s])));
+          const st = h('select', { disabled: !can('customers.write') }, ['open', 'won', 'lost'].map(x => h('option', { value: x, selected: o.status === x }, T.status[x])));
           st.addEventListener('change', () => act(() => api('POST', `/opportunities/${o.id}/status`, { status: st.value }), 'حُدّثت الحالة', out));
           return h('tr', null, h('td', null, o.title || `#${o.id}`, o.interest ? h('div', { class: 'small muted' }, o.interest) : null), h('td', null, st),
             h('td', null, o.lead_id ? h('a', { class: 'mono', href: `#/leads/${o.lead_id}` }, o.lead_ref) : '—'),
             h('td', null, o.referral_id ? [badge(o.referral_status), ' ', o.affiliate_id ? h('a', { href: `#/affiliates/${o.affiliate_id}` }, o.affiliate_name) : null] : '—'));
         }) : h('tr', null, h('td', { colspan: 4, class: 'muted' }, 'لا فرص.')))),
       h('p', { class: 'small muted' }, 'ربح الفرصة أو خسارتها نتيجة مبيعات فقط. الإحالة تصبح ناجحة بتأكيد الدفعة، لا بتغيير حالة الفرصة.'),
-      ...(c.payments ? [h('h2', null, 'المدفوعات'), h('table', null, h('tbody', null, c.payments.length ? c.payments.map(p => h('tr', null, h('td', null, h('a', { class: 'mono', href: `#/payments/${p.id}` }, p.ref)),
-        h('td', null, money(p.amount, p.currency)), h('td', null, badge(p.status)), h('td', { class: 'small' }, String(p.paid_at || '').slice(0, 10)))) : h('tr', null, h('td', { class: 'muted' }, 'لا دفعات.'))))] : []),
-      h('h2', null, 'العملاء المحتملون'), h('ul', null, c.leads.map(l => h('li', null, h('a', { class: 'mono', href: `#/leads/${l.id}` }, l.ref_code), ' ', badge(l.status), ' ', T.source[l.source] || l.source, ' · ', fmtDate(l.created_at)))));
+      ...(c.payments ? [h('h2', null, 'المدفوعات'), h('table', null, h('tbody', null, c.payments.length ? c.payments.map(pay => h('tr', null, h('td', null, h('a', { class: 'mono', href: `#/payments/${pay.id}` }, pay.ref)),
+        h('td', null, money(pay.amount, pay.currency)), h('td', null, badge(pay.status)), h('td', { class: 'small' }, String(pay.paid_at || '').slice(0, 10)))) : h('tr', null, h('td', { class: 'muted' }, 'لا دفعات.'))))] : []),
+      h('h2', null, 'سجل الطلبات'),
+      h('p', { class: 'small muted' }, 'كل طلبات هذا العميل عبر سجلاته كعميل محتمل، بما فيها طلبات سجل محذوف. الطلب المحذوف وحده لا يظهر.'),
+      h('table', null, h('thead', null, h('tr', null, ['الطلب', 'النموذج', 'الحالة', 'العميل المحتمل', 'التاريخ'].map(t => h('th', null, t)))),
+        h('tbody', null, (c.requests || []).length ? c.requests.map(r => h('tr', null,
+          h('td', null, h('a', { class: 'mono', href: `#/requests/${r.id}` }, r.ref_code)),
+          h('td', null, r.form_name), h('td', null, rsBadge(r.status)),
+          h('td', null, r.lead_deleted ? h('span', { class: 'mono small' }, r.lead_ref + ' (محذوف)') : h('a', { class: 'mono', href: `#/leads/${r.lead_id}` }, r.lead_ref)),
+          h('td', { class: 'small' }, fmtDate(r.created_at)))) : h('tr', null, h('td', { colspan: 5, class: 'muted' }, 'لا طلبات مسجلة لهذا العميل.')))),
+      h('h2', null, 'العملاء المحتملون المرتبطون'),
+      h('ul', null, c.leads.map(l => h('li', null,
+        l.deleted || l.merged ? h('span', { class: 'mono' }, l.ref_code) : h('a', { class: 'mono', href: `#/leads/${l.id}` }, l.ref_code),
+        ' ', badge(l.status), l.deleted ? h('span', { class: 'badge spam' }, 'محذوف') : null, l.merged ? h('span', { class: 'badge closed' }, 'مدمج') : null,
+        ' ', T.source[l.source] || l.source, ' · ', fmtDate(l.created_at)))));
+    if (!c.deleted_at) { const dc = deleteCard('حذف هذا العميل', ['يختفي من قائمة العملاء ويمكن استعادته من المحذوفات.', 'لا يحذف عملاءه المحتملين ولا طلباتهم، وتبقى سجلاتهم كما هي.', 'يُمنع الحذف إن كانت له فرصة مفتوحة أو دفعة قائمة.', 'الحذف داخل المنصة فقط، ولا توجد نسخة خارجية تُحذف أو تُزامن.'], `/customers/${id}/delete`, '#/customers?deleted=1');
+      if (dc) main.appendChild(dc); }
   }
 
   const EVT_AR = { 'lead.created': 'عميل محتمل جديد', 'referral.registered': 'إحالة جديدة', 'referral.successful': 'إحالة ناجحة', 'affiliate.registered': 'تسجيل مسوق', 'affiliate.approved': 'اعتماد مسوق',

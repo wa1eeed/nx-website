@@ -80,7 +80,7 @@ async function funnel(actor, f = {}) {
   const ev = (await query(`SELECT e.type, count(*)::int AS n FROM tracking_events e JOIN visits v ON v.id = e.visit_id
     WHERE NOT e.is_bot AND e.at >= $1::date AND e.at < $2::date + 1 ${sc.visitWhere} GROUP BY e.type`, sc.args)).rows;
   const evn = Object.fromEntries(ev.map(r => [r.type, r.n]));
-  const L = `FROM hub_leads l WHERE l.status <> 'spam' AND l.duplicate_of IS NULL AND l.created_at >= $1::date AND l.created_at < $2::date + 1 ${sc.leadWhere}`;
+  const L = `FROM hub_leads l WHERE l.status <> 'spam' AND l.duplicate_of IS NULL AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.created_at >= $1::date AND l.created_at < $2::date + 1 ${sc.leadWhere}`;
   const ld = (await query(`SELECT count(*)::int AS leads, count(*) FILTER (WHERE l.status IN ('qualified','converted'))::int AS qualified,
       count(*) FILTER (WHERE l.status = 'converted')::int AS customers, count(*) FILTER (WHERE l.source = 'form')::int AS form_leads,
       count(*) FILTER (WHERE l.source = 'whatsapp')::int AS whatsapp_leads, count(*) FILTER (WHERE l.affiliate_profile_id IS NOT NULL)::int AS affiliate_leads,
@@ -137,7 +137,7 @@ async function breakdown(actor, f = {}) {
   const by = String(f.by || 'page');
   const sc = await scope(f);
   const V = `FROM visits v WHERE NOT v.is_bot AND v.started_at >= $1::date AND v.started_at < $2::date + 1 ${sc.visitWhere}`;
-  const Lw = `l.status <> 'spam' AND l.duplicate_of IS NULL AND l.created_at >= $1::date AND l.created_at < $2::date + 1 ${sc.leadWhere}`;
+  const Lw = `l.status <> 'spam' AND l.duplicate_of IS NULL AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.created_at >= $1::date AND l.created_at < $2::date + 1 ${sc.leadWhere}`;
   let rows;
   if (by === 'page') {
     rows = (await query(`WITH vv AS (SELECT COALESCE(v.page_id, 0) AS k, count(*)::int AS visits, count(DISTINCT v.visitor_id)::int AS visitors ${V} GROUP BY 1),
@@ -167,7 +167,7 @@ async function breakdown(actor, f = {}) {
     rows = (await query(`SELECT c.id AS key, c.name AS label,
         (SELECT count(*)::int FROM visits v WHERE NOT v.is_bot AND v.page_id IN (SELECT page_id FROM campaign_pages WHERE campaign_id = c.id) AND v.started_at >= $1::date AND v.started_at < $2::date + 1) AS visits,
         (SELECT count(DISTINCT v.visitor_id)::int FROM visits v WHERE NOT v.is_bot AND v.page_id IN (SELECT page_id FROM campaign_pages WHERE campaign_id = c.id) AND v.started_at >= $1::date AND v.started_at < $2::date + 1) AS visitors,
-        (SELECT count(*)::int FROM hub_leads l WHERE (l.campaign_id = c.id OR l.page_id IN (SELECT page_id FROM campaign_pages WHERE campaign_id = c.id)) AND l.status <> 'spam' AND l.duplicate_of IS NULL AND l.created_at >= $1::date AND l.created_at < $2::date + 1) AS leads,
+        (SELECT count(*)::int FROM hub_leads l WHERE (l.campaign_id = c.id OR l.page_id IN (SELECT page_id FROM campaign_pages WHERE campaign_id = c.id)) AND l.status <> 'spam' AND l.duplicate_of IS NULL AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.created_at >= $1::date AND l.created_at < $2::date + 1) AS leads,
         (SELECT count(*)::int FROM hub_leads l WHERE (l.campaign_id = c.id OR l.page_id IN (SELECT page_id FROM campaign_pages WHERE campaign_id = c.id)) AND l.status = 'converted' AND l.created_at >= $1::date AND l.created_at < $2::date + 1) AS customers,
         (SELECT COALESCE(sum(pr.amount - ${REFUNDED}),0) ${PAY_FROM} WHERE ${PAY_OK} AND (l.campaign_id = c.id OR l.page_id IN (SELECT page_id FROM campaign_pages WHERE campaign_id = c.id))) AS collected,
         c.cost_amount AS cost

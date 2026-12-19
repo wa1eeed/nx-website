@@ -28,7 +28,7 @@ app.get('/api/health', require('./modules/health/service').publicHandler);
 app.use(require('./modules/leads/public'));
 require('./modules/notifications/service');   // registers outbox handlers (lead.created, referral.registered, finance events)
 require('./modules/finance/notify');
-require('./modules/requests/service');        // requests inbox: Zoho CRM copy handler (owner 6.49)
+require('./modules/requests/service');        // requests inbox handlers (owner 6.49)
 require('./modules/email/service');           // email center: one recipient per outbox event (owner 6.55)
 require('./modules/integrations/service');    // outbound webhooks (M7, §55): registers its outbox handler          // affiliate emails: referral successful, payout recorded
 app.use('/landing', require('./modules/landing/public'));

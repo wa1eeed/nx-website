@@ -39,6 +39,8 @@ function shutdown(sig) {
     finance.releaseDue().then(n => n && console.log('[finance] commissions now payable:', n)).catch(e => console.error('[finance] release', e.message));
     // follow-up reminder: a request still "new" after one business day (once per request per day)
     requests.remindStale().then(n => n && console.log('[requests] follow-up reminders raised:', n)).catch(e => console.error('[requests] reminder', e.message));
+    require('./modules/leads/service').remindStaleLeads().then(n => n && console.log('[leads] stale reminders raised:', n)).catch(e => console.error('[leads] reminder', e.message));
+    require('./modules/leads/service').remindDueReminders().then(n => n && console.log('[leads] due reminders raised:', n)).catch(e => console.error('[leads] due reminder', e.message));
   };
   lifecycle = setInterval(tick, 60e3); lifecycle.unref(); tick();
   server = app.listen(config.port, () => console.log(`[nx-hub] listening on :${config.port} (${config.env})`));

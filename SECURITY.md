@@ -15,7 +15,7 @@ Please do not access other people's data, degrade the service, or publish detail
 
 | In scope | Out of scope |
 |---|---|
-| `https://nx.sa` and its paths (`/admin`, `/landing`, `/affiliate`, `/mcp`, `/go`, `/api/*`) | Third-party services we use (Coolify, Cloudflare, Tap, Resend, Zoho) |
+| `https://nx.sa` and its paths (`/admin`, `/landing`, `/affiliate`, `/mcp`, `/go`, `/api/*`) | Third-party services we use (Coolify, Cloudflare, Tap, Resend) |
 | The code in this repository | Denial-of-service and volumetric testing |
 | | Social engineering of staff |
 

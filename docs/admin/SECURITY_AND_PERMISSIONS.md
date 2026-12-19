@@ -137,8 +137,7 @@ Main site pages edited in the panel or through MCP keep the site's own HTML, so 
 checked on every save (`modules/site/doc.js`): no `script`, `style`, `iframe`, `object`, `embed`,
 `base`, `meta`, `link` or `template` tags, no inline handlers (`on*`), no `srcdoc`/`formaction`, no
 `javascript:`/`vbscript:`/`file:`/non-image `data:` URLs (entity-encoded forms included), no
-`expression()`/`@import` styles, balanced tags only. Scripts come only from `/assets/js/` and the
-Zoho Desk widget; page stylesheets (`styles`) only from `/assets/css/*.css` on the same origin,
+`expression()`/`@import` styles, balanced tags only. Scripts come only from `/assets/js/`; page stylesheets (`styles`) only from `/assets/css/*.css` on the same origin,
 never `nx.css` itself, at most four. Publishing needs `site.publish`; previews are private hashed tokens with an
 expiry; revisions are append-only. nginx serves the static file whenever the Hub does not answer
 with a published page.

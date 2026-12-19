@@ -12,11 +12,10 @@ process.env.SITE_URL = 'https://nx.sa';
 // local backend/.env carries: clear inherited opt-ins and credentials before
 // any app code (and its dotenv load) runs. Tests that exercise an outside
 // call stub it or redirect it to a local fake and set what they need
-// themselves (NX_ZOHO_SYNC_IN_TEST, CONTENT_TEST_ORIGIN, TAP_API_BASE,
-// R2_ENDPOINT). RESEND_API_KEY is blanked rather than deleted so dotenv
+// themselves (CONTENT_TEST_ORIGIN, TAP_API_BASE, R2_ENDPOINT).
+// RESEND_API_KEY is blanked rather than deleted so dotenv
 // cannot refill it from backend/.env; the mailer then simply skips sending
 // unless a test stubs mailer.send.
-delete process.env.NX_ZOHO_SYNC_IN_TEST;
 delete process.env.CONTENT_TEST_ORIGIN;
 delete process.env.TAP_API_BASE;
 delete process.env.R2_ENDPOINT;

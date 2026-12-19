@@ -331,7 +331,7 @@ tool('load_site_page_draft', 'site.write', 'Load a prepared full page document s
 tool('update_site_page', 'site.write', `Edit a site page DRAFT in one atomic call. head is merged (null removes a field); ${BLOCK_OPS}. Blocks are the site's own HTML with its classes (nx.css): keep the existing structure and classes, no scripts, inline handlers (onclick...), iframes or style tags; images that should hide when missing use data-hide-on-error. Never invent numbers, clients or claims. Creates a revision.`,
   obj({ page: SPAGE, expected_version: { type: 'integer' }, name: { type: 'string' },
     head: { type: 'object', description: 'title, description, keywords, og_title, og_description, og_image, twitter_title, twitter_description, robots, jsonld (list of schema.org objects).' },
-    body_class: { type: 'string' }, nav_active: { type: ['string', 'null'] }, scripts: { type: 'array', items: { type: 'string' }, description: 'Extra scripts after nx.js: /assets/js/*.js only (and the Zoho Desk widget).' },
+    body_class: { type: 'string' }, nav_active: { type: ['string', 'null'] }, scripts: { type: 'array', items: { type: 'string' }, description: 'Extra scripts after nx.js: /assets/js/*.js only.' },
     styles: { type: ['array', 'null'], items: { type: 'string' }, description: 'Extra stylesheets after nx.css for a page redesign: /assets/css/*.css only (shipped with the site). Empty list or null removes them.' },
     operations: { type: 'array', items: { type: 'object' } }, note: { type: 'string' } }, ['page']),
   (a, x) => SP.updatePage(a, x.page, x));

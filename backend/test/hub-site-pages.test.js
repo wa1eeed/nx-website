@@ -55,7 +55,7 @@ test('the home page imports with its own markup: same sections, head fields, scr
   assert.equal(r.data.doc.body_class, 'p-home');
   assert.match(r.data.doc.head.title, /NX Solutions/);
   assert.ok(r.data.doc.head.jsonld.length >= 2);
-  assert.deepEqual(r.data.doc.scripts.map(s => s.split('?')[0]), ['/assets/js/nx-form.js', '/assets/js/nx-zoho.js']);
+  assert.deepEqual(r.data.doc.scripts.map(s => s.split('?')[0]), ['/assets/js/nx-form.js', '/assets/js/nx-analytics.js']);
   const html = r.data.doc.blocks.map(b => b.html).join('');
   assert.doesNotMatch(html, /\son[a-z]+=/i);
   assert.match(html, /data-hide-on-error/);

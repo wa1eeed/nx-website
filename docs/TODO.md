@@ -48,11 +48,9 @@ someone outside it, so they are parked here rather than left in a chat log.
       with **Register / Login** tabs. Footer column **"الشراكات / Partnerships"**
       added site-wide (65 pages) beside Policies. CSS `.aff-*` + JS module
       scoped to `.p-affiliate` in `nx.js`. `?v=98`.
-- [~] **Registration wiring is interim.** The register form posts to the existing
-      **Zoho Web-to-Lead** endpoint (same tokens as `nx-form.js`), tagged in the
-      note with `[NX Partners / برنامج التسويق بالعمولة]` + channel/audience, so
-      applications reach the CRM today. **Re-point to the dedicated affiliate
-      backend** once built (change the POST target in the `nx.js` affiliate module).
+- [x] **Registration wiring.** The register form posts to the affiliate backend
+      (`/api/auth/register`); if the backend is unreachable it shows an honest
+      retry message, with no external CRM fallback (owner 6.90).
 - [~] **Login is a front-end placeholder** — the portal isn't live, so submitting
       shows an honest "portal launching soon" message. Wire to real auth in the
       backend phase.
@@ -131,7 +129,7 @@ someone outside it, so they are parked here rather than left in a chat log.
       & attribution, commission ledger, payout records (status workflow; actual
       transfer stays external via NX's bank — no fund movement in code), and the
       admin approval/console APIs. Then replace the portal's demo `DATA` with API
-      calls and re-point the landing Register POST off Zoho onto the backend.
+      calls and re-point the landing Register POST onto the backend.
 
 
 ## 🗓️ Scheduled / deferred — production infra
@@ -225,8 +223,8 @@ The work cards show the real projects (IBP, Nqlah, Nitaq, iWork).
 - [ ] **Redeploy on Coolify** and hard-refresh to confirm the latest hero
       (animated hexagon cells), favicon, and OG image are live on nx.sa.
 - [ ] **Validate the lead pipeline end-to-end on production**: submit the
-      onboarding form on the live domain and confirm the lead lands in Zoho CRM
-      (this was flaky before — verify it once more from nx.sa, not localhost).
+      onboarding form on the live domain and confirm the request lands in
+      /admin الطلبات and the owner email arrives (verify from nx.sa, not localhost).
 - [ ] **Re-scrape social cards** after deploy: run the live URL through the
       [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/),
       [Twitter Card Validator], and LinkedIn Post Inspector so the new
@@ -240,14 +238,12 @@ The work cards show the real projects (IBP, Nqlah, Nitaq, iWork).
       Permissions-Policy, HSTS) → securityheaders.com ~A.
 - [x] `humans.txt`, `.well-known/security.txt`, head signature comment, console message.
 - [ ] **Content-Security-Policy** — deferred; needs nonces + real-traffic tuning
-      so it doesn't break inline scripts / Zoho / Google. Add as report-only first.
+      so it doesn't break inline scripts / Google. Add as report-only first.
 - [ ] **Minify** CSS/JS/HTML for production — needs a build step (gzip already
       compresses transfer); revisit with the Astro move.
 
 ## 🟠 P1 — High priority
 
-- [ ] **Real ZMA / Zoho Campaigns code**: obtain the correct snippet (different
-      domain than PageSense) and add it to `assets/js/nx-zoho.js`.
 - [ ] **Replace placeholder project screenshots**: add real screens for Nitaq,
       Nqlah, IBP Insure, iWork on `projects.html` (currently IBP has a carousel;
       others may use placeholders).

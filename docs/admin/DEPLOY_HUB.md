@@ -73,8 +73,7 @@ Checked locally with nginx 1.24 (`nginx -t` and every redirect above) against a 
 
 **Site forms and referral capture (M8):** `assets/js/nx-form.js` now posts every
 site lead (contact wizard, product request) to `/landing/_form/site-request`
-(the form is seeded by migration 008 and editable in `/admin/#/forms`), next to
-the Zoho post. `assets/js/nx.js` sends one `/t/e` beacon when a page is opened
+(the form is seeded by migration 008 and editable in `/admin/#/forms`); it is the only destination. `assets/js/nx.js` sends one `/t/e` beacon when a page is opened
 with `?ref=` or campaign parameters. Both are same-origin, so they need the Hub
 location above; the legacy `api.nx.sa` API is no longer called by the site.
 

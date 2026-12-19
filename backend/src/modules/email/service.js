@@ -50,7 +50,7 @@ async function render({ lang = 'ar', subject, body, cta, ref, refLabel, leadId, 
 
 // ---------- audience ----------
 function audienceWhere(f = {}) {
-  const args = []; const w = [`l.email IS NOT NULL`, `l.email <> ''`, `l.email_opt_out_at IS NULL`, `l.status <> 'spam'`, `l.duplicate_of IS NULL`];
+  const args = []; const w = [`l.email IS NOT NULL`, `l.email <> ''`, `l.email_opt_out_at IS NULL`, `l.status <> 'spam'`, `l.duplicate_of IS NULL`, `l.deleted_at IS NULL`, `l.merged_into_id IS NULL`];
   const add = (sql, v) => { args.push(v); w.push(sql.replace('$?', `$${args.length}`)); };
   const statuses = (Array.isArray(f.statuses) ? f.statuses : f.statuses ? String(f.statuses).split(',') : []).filter(s => /^[a-z_]{2,20}$/.test(s));
   if (statuses.length) add(`l.status = ANY($?::text[])`, statuses);
@@ -65,7 +65,7 @@ function audienceWhere(f = {}) {
 }
 async function recipients(kind, aud) {
   if (kind === 'single') {
-    const l = (await query(`SELECT id, name, email, email_opt_out_at FROM hub_leads WHERE id=$1`, [Number(aud.lead_id) || 0])).rows[0];
+    const l = (await query(`SELECT id, name, email, email_opt_out_at FROM hub_leads WHERE id=$1 AND deleted_at IS NULL AND merged_into_id IS NULL`, [Number(aud.lead_id) || 0])).rows[0];
     if (!l) fail(404, 'customer not found', 'not_found');
     if (!l.email) fail(400, 'this customer has no email address');
     return [l];

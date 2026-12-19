@@ -150,10 +150,9 @@
   }
  ],
  "scripts": [
-  "/assets/js/nx-form.js?v=121",
-  "/assets/js/nx-request.js?v=119",
-  "https://desk.zoho.sa/portal/api/feedbackwidget/13864000000213003?orgId=150001325171&displayType=iframe",
-  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/nx-form.js?v=122",
+  "/assets/js/nx-request.js?v=120",
+  "/assets/js/nx-analytics.js?v=120",
   "/assets/js/plate-market-ar.js?v=2",
   "/assets/js/home-v2.js?v=2",
   "/assets/js/solution-v2.js?v=1"

@@ -21,7 +21,7 @@ compliance (SAMA, ZATCA, Nafath, NCA ECC, PDPL, PCI-DSS).
 ├── en/                     # English site (LTR)
 │   ├── index.html          # homepage
 │   ├── projects.html       # 4 NX platforms showcase (device frames)
-│   ├── contact.html        # contact page + Zoho Desk widget
+│   ├── contact.html        # contact page
 │   ├── services/           # launch, grow, automation360, connect, scale
 │   ├── sectors/            # SECTORS / القطاعات (who we serve): fintech, proptech,
 │   │                       #   insurtech, healthtech, logistics, ecommerce,
@@ -36,8 +36,8 @@ compliance (SAMA, ZATCA, Nafath, NCA ECC, PDPL, PCI-DSS).
 │   ├── css/nx.css          # the ENTIRE design system (single source of truth)
 │   ├── js/
 │   │   ├── nx.js           # nav drawer, scroll-reveal, FAQ, carousels, meters
-│   │   ├── nx-form.js      # 3-step onboarding form → Zoho CRM Web-to-Lead
-│   │   └── nx-zoho.js      # all 3rd-party scripts (SalesIQ, PageSense)
+│   │   ├── nx-form.js      # 3-step onboarding form, posts to the Hub only
+│   │   └── nx-analytics.js # Google Analytics 4 loader
 │   └── images/
 │       ├── logo.png        # master NX SOLUTIONS logo (1408×768, teal)
 │       ├── favicon.png     # NX monogram only (256²) — generated from logo
@@ -107,32 +107,23 @@ orders). Pure SVG + CSS/SMIL — **zero JS, no library**, respects
 
 ---
 
-## 4. Integrations (Zoho + Google)
+## 4. Integrations (Google; no external CRM)
 
 | Tool | Purpose | Where | Notes |
 |------|---------|-------|-------|
-| **Zoho CRM Web-to-Lead** | Capture onboarding-form leads | `assets/js/nx-form.js` | Posts via a hidden iframe (native form POST, `x-www-form-urlencoded`). Endpoint `crm.zoho.sa`. Fields: Name, Email, Phone, Company, Role, Sector, Note. |
-| **Zoho Desk feedback widget** | Contact-page support form | `en|ar/contact.html` | Embedded iframe (`desk.zoho.sa`). |
-| **Zoho SalesIQ** | Live chat + visitor tracking | `assets/js/nx-zoho.js` | `salesiq.zohopublic.sa`. |
-| **Zoho PageSense** | Heatmaps / recordings | `assets/js/nx-zoho.js` | Loaded **async** (non-blocking) to protect page speed. The anti-flicker head snippet is intentionally NOT used (no visual A/B test running). |
-| **Google Analytics 4** | Measurement | `assets/js/nx-zoho.js` (block 4) | gtag.js, property `G-PH5BPW7MM2`. |
-| **Google Tag Manager** | Tag container | inline in every page `<head>` + `<body>` noscript | `GTM-W6KJDFJJ`. NOT in `nx-zoho.js` — a tag manager must load early in `<head>`. Marked with `<!-- Google Tag Manager -->` comments. |
+| **NX Business Hub forms** | Capture onboarding, contact and product-request leads | `assets/js/nx-form.js`, `nx-request.js`, `nx-contact.js` | Post to `/landing/_form/site-request` on the same origin. The Hub is the only system of record and emails the owner (owner 6.90). |
+| **Google Analytics 4** | Measurement | `assets/js/nx-analytics.js` | gtag.js, property `G-PH5BPW7MM2`. |
+| **Google Tag Manager** | Tag container | inline in every page `<head>` + `<body>` noscript | `GTM-W6KJDFJJ`. NOT in `nx-analytics.js`: a tag manager must load early in `<head>`. Marked with `<!-- Google Tag Manager -->` comments. |
 
-**All Zoho + GA scripts live in one file — [`nx-zoho.js`](../assets/js/nx-zoho.js)** —
-loaded `defer` and injected after the page is interactive, so they never block
-first paint / LCP. To update a widget, change only its URL/token in that file.
-(GTM is the exception — see the table note.)
+**GA4 lives in one file, [`nx-analytics.js`](../assets/js/nx-analytics.js),**
+loaded `defer` and injected async so it never blocks first paint / LCP.
+(GTM is the exception, see the table note.)
 
-> ⚠️ GA4 (gtag) and GTM both write to `window.dataLayer` and coexist. If GTM is
+> GA4 (gtag) and GTM both write to `window.dataLayer` and coexist. If GTM is
 > later set to fire the same GA4 property, remove the standalone gtag block in
-> `nx-zoho.js` to avoid double-counting.
-> **Verified 2026-07-20:** GTM does *not* currently fire GA4 — one `config` call
+> `nx-analytics.js` to avoid double-counting.
+> **Verified 2026-07-20:** GTM does *not* currently fire GA4, one `config` call
 > and one `page_view` per load, no duplication. (See DEPLOY.md "Analytics & tracking".)
-
-> ⚠️ The "Zoho Marketing Automation (ZMA)" snippet supplied earlier was a
-> duplicate of the PageSense URL, so it was **not** added (would double-load
-> PageSense). A real ZMA/Campaigns code (different domain) can be dropped into
-> `nx-zoho.js` when available.
 
 ---
 
@@ -197,7 +188,7 @@ The homepage also has a centered **"View all work"** button below the cards → 
 
 - `nginx.conf`: **CSS/JS = `no-cache, must-revalidate`** (always fresh, cheap
   304s); fonts + images = 30-day cache; HTML = `no-cache`.
-- Every `nx.css` / `nx.js` / `nx-form.js` / `nx-zoho.js` reference carries a
+- Every `nx.css` / `nx.js` / `nx-form.js` / `nx-analytics.js` reference carries a
   `?v=N` query. **Bump `N` on every CSS/JS change** so already-cached browsers
   fetch the new file immediately. Currently at **`v=29`**.
   ```bash

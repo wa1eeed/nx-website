@@ -163,8 +163,8 @@ router.get('/overview', A(async (a) => {
   }
   if (a.permissions.has('leads.read')) {
     out.leads = (await query(`SELECT count(*) FILTER (WHERE status='new')::int AS new, count(*) FILTER (WHERE created_at > now() - interval '7 days' AND status<>'spam')::int AS week,
-      count(*) FILTER (WHERE status='new' AND assigned_to IS NULL)::int AS unassigned FROM hub_leads`)).rows[0];
-    out.recent_leads = (await query(`SELECT id, ref_code, name, source, status, created_at FROM hub_leads WHERE status<>'spam' ORDER BY created_at DESC LIMIT 6`)).rows;
+      count(*) FILTER (WHERE status='new' AND assigned_to IS NULL)::int AS unassigned FROM hub_leads WHERE deleted_at IS NULL AND merged_into_id IS NULL`)).rows[0];
+    out.recent_leads = (await query(`SELECT id, ref_code, name, source, status, created_at FROM hub_leads WHERE status<>'spam' AND deleted_at IS NULL AND merged_into_id IS NULL ORDER BY created_at DESC LIMIT 6`)).rows;
   }
   if (a.permissions.has('affiliates.read')) out.affiliates = (await query(`SELECT count(*) FILTER (WHERE status='pending_approval')::int AS pending, count(*) FILTER (WHERE status='active')::int AS active FROM affiliate_profiles`)).rows[0];
   if (a.permissions.has('payments.read')) out.finance = await FN.financeOverview(a);
@@ -179,14 +179,14 @@ router.get('/overview', A(async (a) => {
       FROM visits WHERE NOT is_bot AND started_at >= now() - interval '60 days'`)).rows[0];
     out.series = (await query(`SELECT to_char(d, 'YYYY-MM-DD') AS day,
         (SELECT count(*)::int FROM visits v WHERE NOT v.is_bot AND v.started_at >= d AND v.started_at < d + interval '1 day') AS visits,
-        (SELECT count(*)::int FROM hub_leads l WHERE l.status <> 'spam' AND l.created_at >= d AND l.created_at < d + interval '1 day') AS leads
+        (SELECT count(*)::int FROM hub_leads l WHERE l.status <> 'spam' AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.created_at >= d AND l.created_at < d + interval '1 day') AS leads
       FROM generate_series(date_trunc('day', now()) - interval '13 days', date_trunc('day', now()), interval '1 day') d ORDER BY d`)).rows;
   }
   if (out.leads) Object.assign(out.leads, (await query(`SELECT count(*) FILTER (WHERE created_at >= now() - interval '30 days')::int AS month,
       count(*) FILTER (WHERE created_at >= now() - interval '60 days' AND created_at < now() - interval '30 days')::int AS prev,
       count(*) FILTER (WHERE status='qualified')::int AS qualified, count(*) FILTER (WHERE status='converted')::int AS converted,
       count(*) FILTER (WHERE status='contacted')::int AS contacted
-    FROM hub_leads WHERE status <> 'spam'`)).rows[0]);
+    FROM hub_leads WHERE status <> 'spam' AND deleted_at IS NULL AND merged_into_id IS NULL`)).rows[0]);
   if (out.finance) {
     const m = (await query(`SELECT currency, count(*)::int AS n, sum(amount)::text AS gross,
         (sum(amount) - coalesce(sum((SELECT sum(r.amount) FROM refund_records r WHERE r.payment_id = p.id)), 0))::text AS collected
@@ -314,11 +314,21 @@ router.get('/leads/settings', A((a) => LD.getLeadSettings(a)));
 router.put('/leads/settings', A((a, r) => LD.updateLeadSettings(a, r.body || {})));
 router.get('/leads/stats', A((a, r) => LD.leadStats(a, r.query)));
 router.get('/leads/site-requests/stats', A((a, r) => LD.siteRequestStats(a, r.query)));
+router.post('/leads/check-duplicate', A((a, r) => LD.checkDuplicate(a, r.body || {})));
+router.get('/leads/board', A((a, r) => LD.board(a, r.query)));
+router.get('/leads/metrics', A((a, r) => LD.metrics(a, r.query)));
 router.get('/leads/:ref', A((a, r) => LD.getLead(a, r.params.ref)));
 router.get('/leads/:ref/profile', A((a, r) => require('../../modules/requests/service').forLead(a, r.params.ref)));
 router.patch('/leads/:ref', A((a, r) => LD.updateLead(a, r.params.ref, r.body || {})));
 router.post('/leads/:ref/notes', A((a, r) => LD.addNote(a, r.params.ref, (r.body || {}).body)));
 router.post('/leads/:ref/convert', A((a, r) => LD.convertLead(a, r.params.ref, r.body || {})));
+router.post('/leads/:ref/merge', A((a, r) => LD.mergeLead(a, r.params.ref, r.body || {})));
+router.post('/leads/:ref/delete', A((a, r) => LD.deleteLead(a, r.params.ref, r.body || {})));
+router.post('/leads/:ref/restore', A((a, r) => LD.restoreLead(a, r.params.ref)));
+router.post('/leads/:ref/events', A((a, r) => LD.logEvent(a, r.params.ref, r.body || {})));
+router.post('/leads/:ref/reminders', A((a, r) => LD.createReminder(a, r.params.ref, r.body || {})));
+router.patch('/leads/:ref/reminders/:rid', A((a, r) => LD.updateReminder(a, r.params.ref, r.params.rid, r.body || {})));
+router.get('/leads/:ref/drafts', A((a, r) => LD.draftTemplates(a, r.params.ref)));
 // requests inbox (owner 6.49): every form submission, its conversation and notes
 const EM = require('../../modules/email/service');
 // email center (owner 6.55)
@@ -344,8 +354,9 @@ router.patch('/requests/:ref', A((a, r) => RQ.update(a, r.params.ref, r.body || 
 router.post('/requests/:ref/seen', A((a, r) => RQ.markSeen(a, r.params.ref)));
 router.post('/requests/:ref/notes', A((a, r) => RQ.addNote(a, r.params.ref, (r.body || {}).body)));
 router.post('/requests/:ref/email', A((a, r) => RQ.sendEmail(a, r.params.ref, r.body || {})));
-router.get('/settings/zoho', A((a) => RQ.getZoho(a)));
-router.put('/settings/zoho', A((a, r) => RQ.saveZoho(a, r.body || {})));
+router.post('/requests/bulk', A((a, r) => RQ.bulkUpdate(a, r.body || {})));
+router.post('/requests/:ref/delete', A((a, r) => RQ.deleteRequest(a, r.params.ref, r.body || {})));
+router.post('/requests/:ref/restore', A((a, r) => RQ.restoreRequest(a, r.params.ref)));
 router.get('/interaction-refs/:code', A((a, r) => LD.lookupRef(a, r.params.code)));
 router.get('/notifications', A((a, r) => NT.listMine(a, r.query)));
 router.post('/notifications/read', A((a, r) => NT.markRead(a, r.body || {})));
@@ -392,7 +403,7 @@ router.post('/payments', A((a, r) => FN.createPayment(a, r.body || {})));
 router.get('/payments/customer-lookup', A(async (a, r) => { requirePerm(a, 'payments.record');
   const q = `%${String(r.query.q || '').slice(0, 80)}%`;
   const { rows } = await query(`SELECT c.id, c.name, c.company_name, (SELECT json_agg(json_build_object('id', o.id, 'title', o.title, 'status', o.status, 'lead_id', o.lead_id) ORDER BY o.id DESC) FROM opportunities o WHERE o.customer_id=c.id) AS opportunities
-    FROM customers c WHERE c.name ILIKE $1 OR c.company_name ILIKE $1 OR c.email ILIKE $1 ORDER BY c.id DESC LIMIT 20`, [q]);
+    FROM customers c WHERE c.deleted_at IS NULL AND (c.name ILIKE $1 OR c.company_name ILIKE $1 OR c.email ILIKE $1) ORDER BY c.id DESC LIMIT 20`, [q]);
   return { items: rows.map(c => ({ id: Number(c.id), name: c.name, company_name: c.company_name, opportunities: c.opportunities || [] })) }; }));
 router.get('/payments/:id', A((a, r) => FN.getPayment(a, r.params.id)));
 router.patch('/payments/:id', A((a, r) => FN.updatePayment(a, r.params.id, r.body || {})));
@@ -457,6 +468,9 @@ router.get('/campaigns/:ref', A((a, r) => CP.getCampaign(a, r.params.ref)));
 router.put('/campaigns/:ref', A((a, r) => CP.saveCampaign(a, r.params.ref, r.body || {})));
 router.get('/customers', A((a, r) => CU.listCustomers(a, r.query)));
 router.get('/customers/:id', A((a, r) => CU.getCustomer(a, r.params.id)));
+router.patch('/customers/:id', A((a, r) => CU.updateCustomer(a, r.params.id, r.body || {})));
+router.post('/customers/:id/delete', A((a, r) => CU.deleteCustomer(a, r.params.id, r.body || {})));
+router.post('/customers/:id/restore', A((a, r) => CU.restoreCustomer(a, r.params.id)));
 router.post('/opportunities/:id/status', A((a, r) => CU.setOpportunityStatus(a, r.params.id, (r.body || {}).status)));
 router.get('/integrations/webhooks', A((a) => IG.listEndpoints(a)));
 router.post('/integrations/webhooks', A((a, r) => IG.saveEndpoint(a, null, r.body || {})));

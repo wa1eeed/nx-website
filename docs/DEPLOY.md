@@ -13,7 +13,7 @@ deployed via **Coolify** (self-hosted PaaS) from the GitHub repo. Pushing to
 
 Files excluded from the served image (in the Dockerfile `rm` step and
 `.dockerignore`): `.git`, `.claude`, `Dockerfile`, `nginx.conf`,
-`HANDOFF_README.md`, `diag-zoho.html`, `docs/`, `.DS_Store`.
+`HANDOFF_README.md`, `docs/`, `.DS_Store`.
 
 ## Deploy steps
 
@@ -49,7 +49,7 @@ merge across blocks): `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options:
 nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security`
 (HSTS, 1y + includeSubDomains — site is HTTPS via Coolify). Good for an A on
 securityheaders.com. **CSP is intentionally deferred** (the site has many inline
-scripts/handlers + Zoho/Google third parties; a strict CSP needs nonces and
+scripts/handlers + Google third parties; a strict CSP needs nonces and
 real-traffic tuning to avoid breaking chat/forms/analytics).
 
 ## Standard files
@@ -126,23 +126,18 @@ Coolify — that is what makes Traefik both **route** it to the container and
 
 ## Analytics & tracking (managed in one file)
 
-All third-party tracking is injected from a **single managed file**,
-`assets/js/nx-zoho.js` (`?v=` bumped on change), loaded on every page. One named
-place = snippets are easy to find, swap, and can't be dropped by accident during
-page edits (each block has a named id).
+Google Analytics is injected from a **single managed file**,
+`assets/js/nx-analytics.js` (`?v=` bumped on change), loaded on every page.
+No external CRM, live-chat or heatmap tool is loaded (owner 6.90): form
+submissions go only to the NX Business Hub, which notifies the owner by email.
 
 - **Google Tag Manager** — container `GTM-W6KJDFJJ`, inline in every page
   `<head>` (+ `<noscript>` after `<body>`).
-- **Google Analytics 4** — id `G-PH5BPW7MM2`, via `gtag` from `nx-zoho.js`.
-  Fires **exactly one** `page_view` per load — verified there is **no duplicate
-  GA4 tag inside the GTM container**. ⚠️ Do **not** add a GA4 Configuration tag
+- **Google Analytics 4** — id `G-PH5BPW7MM2`, via `gtag` from `nx-analytics.js`.
+  Fires **exactly one** `page_view` per load, verified there is **no duplicate
+  GA4 tag inside the GTM container**. Do **not** add a GA4 Configuration tag
   for this id in the GTM dashboard, or every visit double-counts.
-- **Zoho PageSense** — heatmaps/session analytics (`id="pagesenseCode"`, hash `8246671c…`).
-- **Zoho SalesIQ** — live chat (`id="zsiqscript"`, widget `e073f31…`), ships the
-  `zcookiebar` PDPL cookie banner.
-- **Zoho CRM Web-to-Lead** — onboarding form posts to `crm.zoho.sa/crm/WebToLeadForm`
-  (wired in `nx-zoho.js` / `nx-form.js`).
-- The **Privacy policy** (`*/legal/privacy/`) already discloses SalesIQ + PageSense.
+- The **Privacy policy** (`*/legal/privacy/`) discloses the analytics in use.
 
 ## Cloudflare CDN — DEFERRED (planned production task)
 
@@ -173,5 +168,5 @@ other infra changes. Tracked in `docs/TODO.md`.
 - [ ] Favicon shows the NX monogram in the browser tab.
 - [ ] Share the URL in WhatsApp/Slack → OG card shows the logo (re-scrape if
       cached: Facebook Sharing Debugger / LinkedIn Post Inspector).
-- [ ] Submit the onboarding form → lead appears in Zoho CRM.
-- [ ] SalesIQ chat bubble appears; PageSense records (check Zoho dashboards).
+- [ ] Submit the onboarding form, the request appears in /admin الطلبات and the
+      owner notification email arrives.

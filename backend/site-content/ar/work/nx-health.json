@@ -127,8 +127,7 @@
   }
  ],
  "scripts": [
-  "https://desk.zoho.sa/portal/api/feedbackwidget/13864000000213003?orgId=150001325171&displayType=iframe",
-  "/assets/js/nx-zoho.js?v=119",
+  "/assets/js/nx-analytics.js?v=120",
   "/assets/js/home-v2.js?v=2",
   "/assets/js/solution-v2.js?v=1",
   "/assets/js/work-v2.js?v=1"

@@ -11,6 +11,63 @@ are named here.
 
 ## [Unreleased]
 
+### إدارة العملاء المحتملين CRM داخل المنصة (owner 6.91, 2026-12-19)
+- **Pipeline board.** «إدارة العملاء المحتملين» (`#/leads`, route unchanged) is now a full
+  in-platform CRM: drag-and-drop stages جديد، تم التواصل، مؤهل، عرض سعر، تفاوض، مكسب
+  (conversion to customer + opportunity), خسارة with a required reason; stage exit-criteria
+  hints, counts and expected value per stage, board/list toggle, filters by owner, source,
+  priority, stale and due follow-up, and a keyboard stage select on every card. Migration
+  042_crm_pipeline is additive (proposal/negotiation stages, referral/event sources,
+  next_step, lost_reason, expected_value, first_response_at, stage_changed_at,
+  opportunities.value, lead_reminders, lead.reminder notification rules).
+- **Manual leads with dedupe warning.** Create a lead by hand (name, phone, email, company,
+  source manual/referral/event/WhatsApp/phone/email, service interest, notes, next step,
+  expected value, priority); a phone/email match warns first and offers opening the existing
+  record or creating anyway (`force_new`).
+- **Lead detail page.** Stage stepper, next step with due date, reminders (add, done,
+  snooze, notice when due via `lead.reminder`), log a contact event (call, meeting,
+  WhatsApp, email with outcome), unified timeline (requests, stage changes, notes, events,
+  reminders, conversion), linked requests/opportunity/customer, source and UTM, edit
+  contact, merge duplicates, soft delete and restore as before.
+- **Metrics and smart touches.** Funnel conversion between stages, first-response average
+  and median, wins by source, stale count and open pipeline value, with honest empty
+  states. Explainable priority suggestion from source, company, interest, freshness,
+  staleness, stage and expected value, with manual override. Follow-up draft templates
+  prepared for owner approval; nothing is sent automatically.
+
+### دورة حياة الطلبات والعملاء المحتملين والعملاء، وإزالة Zoho بالكامل (owner 6.90, 2026-12-19)
+- **One lifecycle, explained in the panel.** الطلبات, العملاء المحتملون and العملاء each open
+  with «كيف يعمل هذا القسم؟»: a request is one form submission, a lead is the person behind
+  one or more requests (a repeat contact joins the open lead by phone/email), and a customer
+  exists only after a lead is converted (which also creates an opportunity). Migration
+  041_crm_lifecycle is additive.
+- **Requests:** settable next follow-up date with overdue badge and a same-day reminder,
+  duplicate warning linking the person's other requests, bulk status/assignment, source/UTM
+  and linked lead/customer on the detail page, and an honest banner when the new-request
+  email notification cannot be delivered (mail not configured, rule off, or no recipients),
+  naming the recipients when it can. Recipients are editable in الإعدادات ← البريد الإلكتروني
+  («تنبيه الطلب الجديد بالبريد»).
+- **Leads:** manual priority (high/normal/low) plus an automatic fresh flag, next follow-up
+  date, stale reminder (`lead.stale`, once a day on business days), merge of duplicates
+  (requests and references move; both timelines keep a merge note), clearer Arabic stage
+  labels, and a convert action that explains it creates the customer and an opportunity.
+- **Customers:** status (active/inactive/blocked), editable contact details, notes, and the
+  full request history through linked leads.
+- **Soft deletion in all three sections:** reason required, `settings.manage` only, audited,
+  trash view with restore; lists, stats, dashboard and analytics exclude deleted and merged
+  records. Deleting a request touches neither lead nor customer; deleting a lead keeps its
+  requests in the inbox; deleting a customer keeps the history and is blocked while open
+  opportunities or live payments exist.
+- **Zoho removed entirely (owner override).** The Hub request copy, its settings and stored
+  configuration, the site Web-to-Lead posts and hardcoded form tokens, the SalesIQ chat,
+  PageSense, the Desk feedback widget (the contact page now uses the Hub form), the
+  diagnostic page and the test guard are all gone; migration 041 deletes the stored `zoho`
+  settings row. GA4 measurement is preserved in the renamed `assets/js/nx-analytics.js`,
+  and pages published earlier are rewritten to it when served. Historical copies already in
+  Zoho are untouched and nothing syncs either way; if an external CRM is ever needed again
+  it returns as a professional settings integration. Privacy and terms pages no longer
+  disclose the removed tools.
+
 ### تبديل المنفّذ الاحترافي (owner 6.89, 2026-12-19)
 - **Executor switching with a pass registry and explicit STOP/START orders.** Migration
   040_executor_pass_registry adds per-connection pass method/times, standby times, last

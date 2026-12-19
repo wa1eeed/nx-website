@@ -43,7 +43,7 @@ Blocks are the site's own HTML, so they are **checked, not trusted** (`doc.js â†
 - refused styles: `expression()`, `javascript:`, `behavior`, `-moz-binding`, `@import`;
 - tags must be balanced (a block cannot swallow the footer); up to 60 blocks of 120 KB; up to 4 stylesheets and 8 scripts.
 
-Scripts are limited to `/assets/js/*.js` and the Zoho Desk widget. The site's one inline handler
+Scripts are limited to `/assets/js/*.js`. The site's one inline handler
 pattern (`onerror="this.style.display='none'"` on images) is converted on import to
 `data-hide-on-error`, handled by `nx.js`.
 

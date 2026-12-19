@@ -18,7 +18,7 @@ const REF_AR = { interested_lead: 'عميل مهتم', under_review: 'قيد ا�
 const amt = (v, c) => `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c === 'SAR' ? 'ريال' : c}`;
 
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
-const EVENT_TYPES = ['request.received', 'request.reply', 'request.stale', 'request.email_problem', 'lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'content.problem', 'content.review', 'command.done', 'executor.changed', 'health.problem', 'backup.problem'];
+const EVENT_TYPES = ['request.received', 'request.reply', 'request.stale', 'request.email_problem', 'lead.created', 'lead.stale', 'lead.reminder', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'content.problem', 'content.review', 'command.done', 'executor.changed', 'health.problem', 'backup.problem'];
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -29,7 +29,7 @@ async function describe(ev) {
     const r = (await query(`SELECT s.id FROM form_submissions s WHERE s.id=$1`, [p.submission_id])).rows[0];
     if (!r) return null;
     const q = await R.get(require('../../core/actor').systemActor('notifications'), r.id).catch(() => null);
-    if (!q) return null;
+    if (!q || q.deleted_at) return null;
     const c = q.customer; const v = q.visit || {}; const ss = v.session || {}; const dv = v.device || {};
     const dur = (n) => (n == null ? null : n < 60 ? `${n} ث` : n < 3600 ? `${Math.round(n / 60)} د` : `${Math.round(n / 3600)} س`);
     const DEVN = { mobile: 'جوال', tablet: 'جهاز لوحي', desktop: 'كمبيوتر' };
@@ -77,14 +77,36 @@ async function describe(ev) {
       sections: [{ title: 'الرسالة', rows: [['رقم الطلب', q.ref_code], ['الموضوع', m.subject], ['إلى', m.to], ['ما حدث', what], ['السبب', why]] }],
       badge: `تنبيه بريد · ${q.ref_code}`, cta: 'فتح الطلب', subject: `${what}: ${q.ref_code}` };
   }
+  if (ev.type === 'lead.stale') {
+    const l = (await query(`SELECT ref_code, name, company, interest, status, assigned_to, next_follow_up_at, deleted_at, merged_into_id FROM hub_leads WHERE id=$1`, [p.lead_id])).rows[0];
+    if (!l || l.deleted_at || l.merged_into_id || !['new', 'contacted', 'qualified', 'proposal', 'negotiation'].includes(l.status)) return null;
+    const byDate = p.kind === 'follow_up';
+    return { title: `تذكير بمتابعة العميل المحتمل ${l.ref_code}`, mailTitle: 'عميل محتمل يحتاج متابعة',
+      body: byDate ? `حان موعد متابعة ${l.name || 'عميل محتمل'}${l.company ? ` من ${l.company}` : ''}. افتح ملفه وحدّث حالته أو موعد المتابعة.`
+        : `لا حركة على ${l.name || 'عميل محتمل'}${l.company ? ` من ${l.company}` : ''} منذ أكثر من 7 أيام. افتح ملفه وتابعه أو أغلقه.`,
+      link: `/admin/#/leads/${p.lead_id}`, assigned: l.assigned_to, extraEmails: [],
+      sections: [{ title: 'العميل المحتمل', rows: [['المرجع', l.ref_code], ['الاسم', l.name], ['المنشأة', l.company], ['مهتم بـ', l.interest]] }],
+      badge: `تذكير متابعة · ${l.ref_code}`, cta: 'فتح ملف العميل المحتمل', subject: `تذكير: متابعة العميل المحتمل ${l.ref_code}` };
+  }
+  if (ev.type === 'lead.reminder') {
+    const r = (await query(`SELECT r.body AS reminder_body, r.due_at, r.done_at, l.ref_code, l.name, l.company, l.interest, l.assigned_to, l.deleted_at, l.merged_into_id
+      FROM lead_reminders r JOIN hub_leads l ON l.id=r.lead_id WHERE r.id=$1`, [p.reminder_id])).rows[0];
+    if (!r || r.done_at || r.deleted_at || r.merged_into_id) return null;
+    const due = new Date(r.due_at).toLocaleString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short' });
+    return { title: `تذكير بمتابعة العميل المحتمل ${r.ref_code}`, mailTitle: 'حان موعد تذكير متابعة',
+      body: `حان موعد التذكير الخاص بـ${r.name || 'عميل محتمل'}${r.company ? ` من ${r.company}` : ''}${r.reminder_body ? `: ${r.reminder_body}` : ''}. افتح ملفه وتابعه أو حدّث التذكير.`,
+      link: `/admin/#/leads/${p.lead_id}`, assigned: r.assigned_to, extraEmails: [],
+      sections: [{ title: 'العميل المحتمل', rows: [['المرجع', r.ref_code], ['الاسم', r.name], ['المنشأة', r.company], ['مهتم بـ', r.interest], ['موعد التذكير', due], ['نص التذكير', r.reminder_body]] }],
+      badge: `تذكير متابعة · ${r.ref_code}`, cta: 'فتح ملف العميل المحتمل', subject: `تذكير: متابعة العميل المحتمل ${r.ref_code}` };
+  }
   if (ev.type === 'request.stale') {
     const R = require('../requests/service');
     const q = await R.get(require('../../core/actor').systemActor('notifications'), p.submission_id).catch(() => null);
-    if (!q || q.status !== 'new') return null; // answered or moved on since the reminder was raised
+    if (!q || q.deleted_at || (p.kind !== 'follow_up' && q.status !== 'new')) return null; // answered, moved on or deleted since the reminder was raised
     const c = q.customer;
     const arrived = new Date(q.created_at).toLocaleString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short' });
     return { title: `تذكير: الطلب ${q.ref_code} ما زال بلا رد`, mailTitle: 'طلب ما زال بانتظار أول رد',
-      body: `طلب ${c.name || 'عميل'}${c.company ? ` من ${c.company}` : ''} وصل منذ أكثر من يوم عمل وما زال جديداً. افتح الطلب ورد على العميل أو حدّث حالته.`,
+      body: p.kind === 'follow_up' ? `حان موعد متابعة طلب ${c.name || 'عميل'}${c.company ? ` من ${c.company}` : ''}. افتح الطلب وتابع العميل أو حدّث موعد المتابعة.` : `طلب ${c.name || 'عميل'}${c.company ? ` من ${c.company}` : ''} وصل منذ أكثر من يوم عمل وما زال جديداً. افتح الطلب ورد على العميل أو حدّث حالته.`,
       link: `/admin/#/requests/${q.id}`, assigned: q.assigned_to || null, extraEmails: [], customer: c, quote: q.message,
       sections: [{ title: 'الطلب', rows: [['رقم الطلب', q.ref_code], ['نوع الطلب', q.type], ['وصل في', arrived], ['الحالة', 'جديد'], ['المسؤول', q.assigned_email]] }],
       badge: `تذكير متابعة · ${q.ref_code}`, cta: 'فتح الطلب والرد', subject: `تذكير: الطلب ${q.ref_code} ما زال بلا رد${c.name ? ` · ${c.name}` : ''}` };

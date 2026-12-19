@@ -145,7 +145,7 @@
  ],
  "scripts": [
   "/assets/js/nx-contact.js?v=3",
-  "/assets/js/nx-zoho.js?v=119"
+  "/assets/js/nx-analytics.js?v=120"
  ],
  "styles": [
   "/assets/css/home-v2.css?v=2",

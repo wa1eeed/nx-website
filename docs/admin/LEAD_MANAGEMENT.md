@@ -13,7 +13,7 @@
 - **Lead record:** `hub_leads`, holding the reference `NX-L-…`, source, page, visit, UTM, status, owner, notes and the attributed marketer.
 - **Status flow:** `new` → `contacted` → `qualified` or `unqualified` → `converted` or `lost`, plus `spam`.
 - **Conversion:** converting a lead creates a customer and an opportunity, and the referral follows them. Won or lost is a sales outcome only.
-- **Site requests (owner 6.34):** the site's "start a project" wizard (`assets/js/nx-form.js`) posts to `site-request` with structured answers (`role`, `sector`, `stage`, `service`, `best_time`, migration 016) and an optional referral code. A live check (`GET /landing/_form/_code?c=`) only answers `{ valid }`. The customer sees the request number (`NX-R-…` since 6.49) on success. The Hub is the system of record; Zoho web-to-lead still gets a copy. Since 6.49 they are worked in the Requests inbox below, with every other form. `GET /api/hub/leads` still takes `form`, `code` (`yes` or an outcome) and `service` filters, and `GET /api/hub/leads/site-requests/stats` stays for the referral-code numbers.
+- **Site requests (owner 6.34):** the site's "start a project" wizard (`assets/js/nx-form.js`) posts to `site-request` with structured answers (`role`, `sector`, `stage`, `service`, `best_time`, migration 016) and an optional referral code. A live check (`GET /landing/_form/_code?c=`) only answers `{ valid }`. The customer sees the request number (`NX-R-…` since 6.49) on success. The Hub is the only system of record; no copy is sent to any external CRM (owner 6.90). Since 6.49 they are worked in the Requests inbox below, with every other form. `GET /api/hub/leads` still takes `form`, `code` (`yes` or an outcome) and `service` filters, and `GET /api/hub/leads/site-requests/stats` stays for the referral-code numbers.
 - **Export:** CSV export is guarded against formula injection. The AI role can read leads but cannot change them.
 - **Notifications:** each form submission raises `request.received` (in-app and email, branded template with the full request). `lead.created` stays for manual leads and is off by default for forms (migration 018), so a submission is announced once.
 
@@ -39,12 +39,16 @@ dropped). Code: `backend/src/modules/requests/`.
   through Resend Inbound (`email.received` webhook at `/api/hub/webhooks/resend`, Svix-signed);
   the body is read from `GET https://api.resend.com/emails/receiving/{id}`, matched by reference,
   else by the customer's address, and quoted history is stripped.
-- **Zoho CRM:** the Hub posts a copy of each request to Zoho Web-to-Lead (settings key `zoho`),
-  except site forms whose browser script already does it (`skip_site_forms`: `contact`, `product`).
-  The result is a `crm` event; a network error is retried by the outbox.
+- **No external CRM copy (owner 6.90):** requests live only in the Hub. The owner is notified
+  by email (`request.received`); recipients and mail readiness are shown on the requests page
+  and editable in الإعدادات ← البريد الإلكتروني, so a missing mail setup is never silent.
+  Historical `crm` timeline events from before the removal stay readable.
 - **API:** `GET /api/hub/requests` (filters `status` incl. `open`, `form`, `source` landing|site,
-  `assigned` me|none, `from`, `to`, `q`), `GET /api/hub/requests/stats`, `GET/PATCH
-  /api/hub/requests/:ref` (id or reference), `POST .../notes`, `POST .../email`.
+  `assigned` me|none, `followup=due`, `deleted=1` trash, `from`, `to`, `q`),
+  `GET /api/hub/requests/stats` (includes `notify`: recipients and mail readiness), `GET/PATCH
+  /api/hub/requests/:ref` (id or reference; PATCH takes `status`, `assigned_to`,
+  `next_follow_up_at`), `POST .../notes`, `POST .../email`, `POST /api/hub/requests/bulk`
+  (status/assignment for up to 100), `POST .../delete` and `POST .../restore`.
   MCP: `list_requests`, `get_request`, `update_request`, `add_request_note` (no email tool).
 - **Panel:** `/admin → الطلبات` (`#/requests`) and the request page `#/requests/:id`.
 - **Customer profile (owner 6.53):** `GET /leads/:ref/profile` returns every request of the lead
@@ -81,3 +85,28 @@ one contact, a segment (status, source, form, converted, marketer, created betwe
 messages are sent one by one through the outbox (`email.outbound`) and carry an unsubscribe link.
 `{{name}}` in the subject or body is replaced with the contact's name.
 
+
+## Lifecycle refinement (owner 6.90, migration 041)
+
+One lifecycle in three sections, explained in the panel («كيف يعمل هذا القسم؟» on each list):
+a **request** is one form submission, a **lead** is the person behind one or more requests
+(a repeat contact joins the open lead by phone/email), and a **customer** exists only after
+a lead is converted, which also creates an opportunity. Spam submissions create no lead.
+
+- **Requests:** `next_follow_up_at` (settable, overdue badge, reminder on the day, once per
+  day), duplicate warning linking the person's other requests, bulk status/assignment,
+  source/UTM and linked lead/customer on the detail page.
+- **Leads:** manual `priority` (high/normal/low) plus an automatic fresh flag (48 hours),
+  `next_follow_up_at`, stale reminder (`lead.stale`: follow-up due or 7 idle days, once per
+  day on business days), merge of duplicates (requests and references move to the kept
+  record; activities are append-only so both timelines get a merge note; blocked with two
+  referrals, two customers, or a converted source), clearer Arabic stage labels.
+- **Customers:** `status` (active/inactive/blocked), editable contact details, notes, and
+  the full request history through linked leads.
+- **Soft deletion (all three):** `deleted_at`/`deleted_by`/`delete_reason`, reason required,
+  `settings.manage` only, audited, trash view (`?deleted=1`) with restore. Lists, stats,
+  dashboard and analytics exclude deleted (and merged) records. Semantics: deleting a
+  request touches neither lead nor customer; deleting a lead keeps its requests in the
+  inbox and does not delete the customer; deleting a customer keeps lead/request history
+  and is blocked while open opportunities or live payments exist. Deletion is platform
+  only: nothing is synced to or from any external system.
