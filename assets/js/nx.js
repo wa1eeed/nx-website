@@ -932,33 +932,6 @@
       location.replace('/' + (ar ? 'ar' : 'en') + '/affiliate/' + hashKey + '/');
     }
 
-    // ----- registration → Zoho Web-to-Lead (real capture, iframe POST) -----
-    const ZOHO_ENDPOINT = 'https://crm.zoho.sa/crm/WebToLeadForm';
-    const ZOHO_HIDDEN = {
-      xnQsjsdp: '36f4791acdeae3763cabf4060054bc5d64a461f3c2070ca9b0e586363277411f',
-      xmIwtLD: '57f9abfce5eb0339c8cb29cab7256fd07c9617d7bb7efc2911992a699b5ea084eae79b8c12ee8b80f7f5a7bce75ec1c4',
-      actionType: 'TGVhZHM=', returnURL: 'null', zc_gad: '', 'aG9uZXlwb3Q': ''
-    };
-    const zohoPost = data => new Promise(resolve => {
-      const frameName = 'aff-frame-' + Math.random().toString(36).slice(2);
-      const iframe = document.createElement('iframe');
-      iframe.name = frameName;
-      iframe.style.cssText = 'position:absolute;left:-9999px;top:-9999px;width:0;height:0;border:0';
-      document.body.appendChild(iframe);
-      const form = document.createElement('form');
-      form.action = ZOHO_ENDPOINT; form.method = 'POST'; form.target = frameName;
-      form.acceptCharset = 'UTF-8'; form.style.display = 'none';
-      const add = (n, v) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v == null ? '' : String(v); form.appendChild(i); };
-      Object.entries(ZOHO_HIDDEN).forEach(([k, v]) => add(k, v));
-      Object.entries(data).forEach(([k, v]) => { if (v != null && v !== '') add(k, v); });
-      document.body.appendChild(form);
-      let resolved = false;
-      const fin = () => { if (resolved) return; resolved = true; setTimeout(() => { form.remove(); iframe.remove(); }, 1500); resolve(true); };
-      iframe.addEventListener('load', fin, { once: true });
-      setTimeout(fin, 5000);
-      form.submit();
-    });
-
     // API responded with a real client error (our errors carry a `code`; a bare
     // 404/405 from static hosting before the backend is live does not) →
     // distinguishes "backend said no" from "no backend yet".
@@ -974,14 +947,9 @@
         const g = n => (regForm.querySelector('[name=' + n + ']') || {}).value || '';
         const setMsg = (cls, text) => { if (msg) { msg.className = 'aff-msg ' + cls; msg.textContent = text; msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
         if (btn) { btn.disabled = true; btn.dataset.orig = btn.textContent; btn.textContent = ar ? 'جارٍ الإرسال…' : 'Sending…'; }
-        const zohoFallback = async () => {
-          const note = '[NX Partners] | Channel: ' + g('channel') + ' | Audience: ' + g('audience') + ' | Note: ' + g('note');
-          await zohoPost({ 'Last Name': g('name') || 'Affiliate applicant', 'Email': g('email'), 'Phone': g('phone'), 'Company': g('company'), 'LEADCF11': note, 'LEADCF1': location.pathname, 'LEADCF6': ar ? 'ar' : 'en' });
-          regForm.reset();
-          setMsg('ok', ar
-            ? 'تم استلام طلبك بنجاح. سيتواصل معك فريق الشراكات ونُفعّل حسابك، ويصلك إشعار عند الاعتماد.'
-            : 'Your application was received. Our partnerships team will be in touch and activate your account; you are notified once approved.');
-        };
+        const backendDown = () => setMsg('info', ar
+          ? 'تعذّر إرسال الطلب الآن. حاول بعد قليل، أو راسلنا على hello@nx.sa وسنسجل طلبك يدوياً.'
+          : 'We could not submit your application right now. Please try again shortly, or email hello@nx.sa and we will register it manually.');
         try {
           if (window.NXApi) {
             try {
@@ -997,9 +965,9 @@
             } catch (err) {
               if (err.status === 409) setMsg('info', ar ? 'يوجد حساب بهذا البريد بالفعل — جرّب تسجيل الدخول.' : 'An account with this email already exists — try logging in.');
               else if (apiResponded(err)) setMsg('info', err.message || (ar ? 'تعذّر إرسال الطلب' : 'Could not submit the application'));
-              else await zohoFallback(); // no/broken backend → capture as a lead
+              else backendDown();
             }
-          } else { await zohoFallback(); }
+          } else { backendDown(); }
         } finally {
           if (btn) { btn.disabled = false; btn.textContent = btn.dataset.orig; }
         }

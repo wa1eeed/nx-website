@@ -15,14 +15,10 @@
    Mirrors [data-nx-form]'s idiom so a second solution is one line of
    markup, not a copy of the form.
 
-   Every submission goes to BOTH destinations through window.NXLead
-   (defined in nx-form.js, so the Zoho credentials and field map stay
-   in exactly one file):
-     • the NX Partners backend — the admin's Requests queue, which
-       receives the request whether or not a partner code is present,
-       with each form answer carried in `meta` so the admin sees the
-       form the way the CRM does;
-     • Zoho CRM — the same web-to-lead path the site contact form uses.
+   Every submission goes to the NX Business Hub through window.NXLead
+   (defined in nx-form.js): the admin's Requests queue receives the
+   request whether or not a partner code is present, with each form
+   answer carried in `meta`.
 
    The partner code is prefilled from window.NX.getRef() (URL → cookie
    → localStorage) and stays editable, so a client who was given a code
@@ -226,8 +222,8 @@
     var kind = kindSel ? kindSel.value : '';
     var note = form.note.value.trim();
 
-    // Zoho takes one free-text field, so the request is composed into it. The
-    // backend gets the same answers as discrete values in `meta` instead.
+    // The request is composed into one note; the backend also gets the same
+    // answers as discrete values in `meta`.
     var lines = [T.lblRequest + ': ' + PRODUCT];
     if (kind) lines.push(T.lblKind + ': ' + (T.kinds[kind] || kind));
     if (note) lines.push(T.lblNote + ': ' + note);
@@ -242,12 +238,11 @@
     var payload = api && api.enrich ? api.enrich(data) : data;
 
     if (api && api.toPartners) {
-      api.toPartners(Object.assign({}, payload, {
+      await api.toPartners(Object.assign({}, payload, {
         service: SERVICE, note: note, direct: true, ref_source: data.ref_source,
         meta: { form: 'product', product: PRODUCT, kind: kind, kind_label: T.kinds[kind] || '' },
       }));
     }
-    try { if (api && api.toZoho) await api.toZoho(payload); } catch (err) {}
 
     pane.hidden = true;
     done.hidden = false;
