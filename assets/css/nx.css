@@ -1223,7 +1223,7 @@ html[dir="rtl"] .project-row:nth-of-type(even) .device-phone{left:auto;right:8%}
 }
 
 /* =================================================================
-   CONTACT PAGE (Zoho Desk widget + side info card)
+   CONTACT PAGE (form card + side info card)
    ================================================================= */
 .contact-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:32px;align-items:start}
 .contact-info{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:30px 32px;position:sticky;top:88px}

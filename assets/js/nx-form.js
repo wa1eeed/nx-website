@@ -1,75 +1,11 @@
 /* NX Solutions — onboarding contact form
    Renders into any element with [data-nx-form]. Three steps, visual
    selectors, synthesized success chime, EN/AR aware via <html lang>.
-
-   To wire to your Zoho CRM Web-to-Lead form, fill the constants below.
-   Until then the form runs in DEMO mode (logs payload, shows success).
+   Every submission goes to the NX Business Hub only (/landing/_form/site-request),
+   where it becomes a request and the team is notified by email.
 */
 
 (function () {
-  // ---------- Zoho CRM Web-to-Lead wiring ----------
-  // Production-ready config from the form generated at
-  // Setup → Channels → Web Forms (NX Website Leads Form).
-  const ZOHO_ENDPOINT = 'https://crm.zoho.sa/crm/WebToLeadForm';
-  const ZOHO_HIDDEN = {
-    xnQsjsdp:      '36f4791acdeae3763cabf4060054bc5d64a461f3c2070ca9b0e586363277411f',
-    xmIwtLD:       '57f9abfce5eb0339c8cb29cab7256fd07c9617d7bb7efc2911992a699b5ea084eae79b8c12ee8b80f7f5a7bce75ec1c4',
-    actionType:    'TGVhZHM=',
-    returnURL:     'null',
-    zc_gad:        '',
-    // Zoho honeypot — bots fill it, we leave it empty
-    'aG9uZXlwb3Q': '',
-  };
-  // Internal field name → Zoho lead-field API name from the generated form.
-  // (Note: Zoho uses spaces in some names, e.g. 'Last Name'.)
-  const ZOHO_FIELD_MAP = {
-    name:         'Last Name',
-    email:        'Email',
-    phone:        'Phone',
-    company:      'Company',
-    role:         'LEADCF10',    // Role
-    sector:       'LEADCF12',    // Sector
-    stage:        'LEADCF9',     // Company Stage
-    service:      'LEADCF7',     // Service Interest
-    time:         'LEADCF8',     // Best Time
-    details:      'LEADCF11',    // Note (textarea)
-    source_page:  'LEADCF1',     // Source Page
-    utm_source:   'LEADCF2',     // UTM_Source
-    utm_campaign: 'LEADCF3',     // UTM_Campaign
-    utm_medium:   'LEADCF4',     // UTM_Medium
-    referrer:     'LEADCF5',     // Referrer_URL
-    language:     'LEADCF6',     // Lang_Code
-    // ref:       'LEADCF13',    // ← Referral code. Create a "Referral Code" custom
-    //                           //   field in Zoho CRM, then uncomment to file it in
-    //                           //   its own column. Until then we append it to the
-    //                           //   note (LEADCF11) so sales still sees it, and the
-    //                           //   affiliate backend records it separately.
-  };
-  // Picklist value mapping: internal value → Zoho picklist label.
-  const ZOHO_VALUE_MAP = {
-    stage: {
-      pre:    'Pre-launch',
-      live:   'live-platform',
-      invest: 'Pre-investment',
-    },
-    service: {
-      launch:  'launch',
-      grow:    'grow',
-      auto:    'automation',
-      connect: 'connect',
-      scale:   'scale',
-      unsure:  'Not Sure',
-    },
-    time: {
-      morning:   'Morning',
-      noon:      'Noon',
-      afternoon: 'Afternoon',
-      evening:   'Evening',
-      any:       'Any Time',
-    },
-  };
-  // -----------------------------------------------------------
-
   // A page may load this file only for the shared lead plumbing (window.NXLead)
   // without hosting the onboarding form — render() runs per host, so an empty
   // list is fine and we must not bail before exposing the API.
@@ -285,64 +221,6 @@
     } catch (e) { /* audio blocked, fine */ }
   }
 
-  // ---------- iframe POST helper (cross-origin without CORS) ----------
-  // Renders a hidden <form> + <iframe>, populates the form with all
-  // fields, submits to ZOHO_ENDPOINT and watches the iframe for load
-  // before resolving. Mirrors exactly what Zoho's own embed code does.
-  function submitViaIframe(data) {
-    return new Promise(resolve => {
-      const frameName = 'nxf-frame-' + Math.random().toString(36).slice(2);
-      const iframe = document.createElement('iframe');
-      iframe.name = frameName;
-      iframe.style.cssText = 'position:absolute;left:-9999px;top:-9999px;width:0;height:0;border:0';
-      document.body.appendChild(iframe);
-
-      const form = document.createElement('form');
-      form.action = ZOHO_ENDPOINT;
-      form.method = 'POST';
-      form.target = frameName;
-      form.acceptCharset = 'UTF-8';
-      form.style.display = 'none';
-
-      const add = (name, value) => {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = name;
-        input.value = value == null ? '' : String(value);
-        form.appendChild(input);
-      };
-
-      Object.entries(ZOHO_HIDDEN).forEach(([k, v]) => add(k, v));
-      Object.entries(data).forEach(([k, v]) => {
-        if (v == null || v === '') return;
-        const zKey = ZOHO_FIELD_MAP[k];
-        if (!zKey) return;
-        const vm = ZOHO_VALUE_MAP[k];
-        const mapped = vm && vm[v] != null ? vm[v] : v;
-        add(zKey, mapped);
-      });
-      console.log('[nx-form] → Zoho POST via iframe', Object.fromEntries(
-        Array.from(form.querySelectorAll('input')).map(i => [i.name, i.value])
-      ));
-
-      document.body.appendChild(form);
-
-      let resolved = false;
-      const done = ok => {
-        if (resolved) return;
-        resolved = true;
-        setTimeout(() => { form.remove(); iframe.remove(); }, 1500);
-        resolve(ok);
-      };
-      iframe.addEventListener('load', () => done(true), { once: true });
-      // safety timeout — treat as success since Zoho rarely errors on
-      // valid web-to-lead POSTs and we cannot read the response anyway
-      setTimeout(() => done(true), 5000);
-
-      form.submit();
-    });
-  }
-
   // ---------- UTM capture (sticky for the session) ----------
   function captureUTM() {
     const params = new URLSearchParams(location.search);
@@ -367,8 +245,8 @@
     const m = location.search.match(/[?&]ref=([^&]+)/);
     return m ? decodeURIComponent(m[1]) : '';
   }
-  // Records every site lead in the NX Business Hub (same origin, nx.sa/landing/_form/…),
-  // next to the Zoho Web-to-Lead post. The Hub attributes the lead to a marketer from
+  // Records every site lead in the NX Business Hub (same origin, nx.sa/landing/_form/…).
+  // The Hub attributes the lead to a marketer from
   // its own first-party visit record (90-day first valid touch, set when the visitor
   // arrived with ?ref=); a code the visitor merely remembers or types is kept on the
   // lead for sales to review and never attributes on its own.
@@ -713,11 +591,9 @@
 
     const data = collect(form);
 
-    // Record the lead independently of Zoho — the visitor completed the form, so it
-    // should stand even if the CRM POST hiccups. `direct: true` means the admin
-    // queue receives every contact-form lead, not only referred ones; an unreferred
-    // one lands there tagged "direct" and earns nobody a commission.
-    // `details` carries the referral tag appended for Zoho's benefit, so the note
+    // The Hub is the only destination. `direct: true` means the admin queue
+    // receives every contact-form lead, not only referred ones; an unreferred
+    // one lands there tagged "direct" and earns nobody a commission. The note
     // sent here is the visitor's own text, and the rest of the answers ride in meta.
     const hub = sendLead(Object.assign({}, data, {
       direct: true,
@@ -727,29 +603,8 @@
       answers: { role: data.role || '', sector: data.sector || '', stage: data.stage || '', service: data.service || '', best_time: data.time || '' },
     }));
 
-    let ok = false;
-    try {
-      if (ZOHO_ENDPOINT) {
-        // Submit via a real <form> POSTing into a hidden <iframe>.
-        // This is the classic web-to-lead pattern — it bypasses every
-        // CORS/no-cors quirk because it's a native browser navigation
-        // inside the iframe. Zoho receives an identical request to
-        // what its own embed code would send.
-        ok = await submitViaIframe(data);
-      } else {
-        // DEMO: just simulate latency + log
-        await new Promise(r => setTimeout(r, 1100));
-        console.log('[nx-form demo] would POST to Zoho:', data);
-        ok = true;
-      }
-    } catch (e) {
-      console.warn('nx-form submit failed', e);
-      ok = false;
-    }
-
-    // the Hub (/admin → طلبات الموقع) is the system of record; Zoho is a copy for the CRM
     const h = await hub;
-    ok = ok || h.ok;
+    const ok = h.ok;
     if (h.ref) { $('[data-ref-code]', form).textContent = h.ref; $('[data-ref]', form).hidden = false; }
 
     submitBtn.disabled = false;
@@ -774,11 +629,9 @@
       referrer:     document.referrer || '',
       language:     lang,
       source:       'Website',
-      ref:          ref,               // → affiliate backend (not a Zoho field)
+      ref:          ref,               // → affiliate backend
     });
-    // Surface the referral in the CRM note so sales sees it (Zoho has no dedicated
-    // referral field yet). `ref` itself is not in ZOHO_FIELD_MAP, so it is NOT sent
-    // to Zoho as a stray field — only the affiliate backend receives it directly.
+    // Surface the referral in the note so sales sees it in the request.
     if (ref) {
       const tag = (lang === 'ar' ? 'كود الإحالة' : 'Referral code') + ': ' + ref;
       obj.details = obj.details ? (obj.details + '\n\n— ' + tag) : ('— ' + tag);
@@ -800,15 +653,11 @@
   }
 
   // ---------- shared lead plumbing ----------
-  // Other forms on the site (e.g. the plate-platform request) reuse the exact same
-  // two destinations rather than re-declaring the Zoho credentials and field map:
-  //   toZoho()     → Zoho CRM web-to-lead, via the hidden-iframe POST
-  //   toPartners() → the NX Business Hub (/landing/_form/site-request): the lead lands
-  //                  in /admin → Leads and is attributed from the Hub's own visit record
-  // `details` is the only free-text field Zoho takes, so callers put their own
-  // context there; enrich() adds the UTM/source/referral envelope for them.
+  // Other forms on the site (e.g. the plate-platform request) reuse the same
+  // destination: toPartners() → the NX Business Hub (/landing/_form/site-request),
+  // where the lead lands in /admin and is attributed from the Hub's own visit
+  // record. enrich() adds the UTM/source/referral envelope for callers.
   window.NXLead = {
-    toZoho: (data) => (ZOHO_ENDPOINT ? submitViaIframe(data) : Promise.resolve(true)),
     toPartners: sendLead,
     getRef,
     enrich(data) {
