@@ -397,6 +397,13 @@ async function reduceCommission(db, c, newH, why, actorLabel, refs = {}) {
   const bucket = BUCKET[c.status] || 'pending_delta';
   await ledger(db, { profile_id: c.profile_id, commission_id: c.id, ...refs, type: newH === 0 ? 'reversed' : 'adjusted', deltas: { [bucket]: -diff, reversed_delta: diff }, currency: c.currency, reason: why, actor: actorLabel });
   await db.query(`UPDATE commission_records SET amount=$2, status=CASE WHEN $2::numeric = 0 THEN 'reversed' ELSE status END, status_reason=$3, updated_at=now() WHERE id=$1`, [c.id, S(newH), why]);
+  // Mirror into the journal (owner 6.126): the earned entry is reversed by
+  // the same amount, so commission expense/payable never drift from the ledger.
+  const inv = (await db.query('SELECT invoice_id FROM payment_records WHERE id=$1', [c.payment_id])).rows[0];
+  await accountingEntry(db, { type: newH === 0 ? 'commission_reversed' : 'commission_adjusted',
+    debit: 'Commission payable', credit: 'Commission expense', amountH: diff, currency: c.currency,
+    invoiceId: (inv && inv.invoice_id) || null, paymentId: c.payment_id, commissionId: c.id,
+    memo: `commission ${newH === 0 ? 'reversed' : 'reduced'}: ${why}`, actor: actorLabel });
 }
 
 async function refundPayment(actor, id, input = {}, opts = {}) {
@@ -512,7 +519,9 @@ async function approveCommission(actor, id, { note } = {}) {
     if (!['pending', 'under_review'].includes(c.status)) fail(409, `a ${c.status} commission cannot be approved`, 'conflict');
     if (c.amount == null) fail(422, 'this commission has no amount yet: create and activate a rule, then recalculate', 'no_rule');
     const prof = (await db.query('SELECT status FROM affiliate_profiles WHERE id=$1', [c.profile_id])).rows[0];
-    if (prof.status === 'closed' || prof.status === 'rejected') fail(409, `affiliate is ${prof.status}`, 'conflict');
+    // Closure preserves earned commissions (contract): staff may still
+    // approve and settle them. A rejected applicant never earned (6.126).
+    if (prof.status === 'rejected') fail(409, `affiliate is ${prof.status}`, 'conflict');
     const refRow = (await db.query('SELECT status FROM referrals WHERE id=$1', [c.referral_id])).rows[0];
     if (refRow && refRow.status === 'under_review') fail(409, 'referral is under review; resolve the referral review first', 'conflict');
     const a = H(c.amount);
@@ -554,6 +563,12 @@ async function adjustCommission(actor, id, { delta, reason } = {}) {
     const bucket = BUCKET[c.status] || 'pending_delta';
     await ledger(db, { profile_id: c.profile_id, commission_id: c.id, type: 'adjusted', deltas: dH < 0 ? { [bucket]: dH, reversed_delta: -dH } : { [bucket]: dH }, currency: c.currency, reason: why, actor: actor.label });
     await db.query(`UPDATE commission_records SET amount=$2, status_reason=$3, updated_at=now() WHERE id=$1`, [c.id, S(newH), why]);
+    const inv = (await db.query('SELECT invoice_id FROM payment_records WHERE id=$1', [c.payment_id])).rows[0];
+    await accountingEntry(db, { type: 'commission_adjusted',
+      debit: dH > 0 ? 'Commission expense' : 'Commission payable',
+      credit: dH > 0 ? 'Commission payable' : 'Commission expense',
+      amountH: Math.abs(dH), currency: c.currency, invoiceId: (inv && inv.invoice_id) || null,
+      paymentId: c.payment_id, commissionId: c.id, memo: `commission adjusted ${S(dH)}: ${why}`, actor: actor.label });
     await audit(db, actor, 'commission.adjust', { entityType: 'commission', entityId: c.id, before: { amount: c.amount }, after: { amount: S(newH), delta: S(dH), reason: why } });
   });
   return getCommission(actor, id);
@@ -598,7 +613,7 @@ async function releaseDue(now = today()) {
       await db.query(`UPDATE commission_records SET status='approved', approved_by=$2, approved_at=now(), updated_at=now() WHERE id=$1`, [c.id, sys]);
     }
     const due = (await db.query(`SELECT c.* FROM commission_records c JOIN affiliate_profiles ap ON ap.id=c.profile_id
-      WHERE c.status='approved' AND ap.status='active' AND (c.hold_until IS NULL OR c.hold_until <= $1) FOR UPDATE OF c SKIP LOCKED`, [now])).rows;
+      WHERE c.status='approved' AND ap.status IN ('active','closed') AND (c.hold_until IS NULL OR c.hold_until <= $1) FOR UPDATE OF c SKIP LOCKED`, [now])).rows;
     for (const c of due) {
       const a = H(c.amount);
       await ledger(db, { profile_id: c.profile_id, commission_id: c.id, type: 'payable', deltas: { approved_delta: -a, payable_delta: a }, currency: c.currency, reason: 'holding period ended', actor: sys });
@@ -824,11 +839,24 @@ async function createInvoice(actor, input = {}) {
     const row = (await db.query(`INSERT INTO invoices(ref, number, customer_id, opportunity_id, lead_id, product_id, subtotal, vat_amount, total, currency, issued_at, due_at, notes, created_by)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id, ref`,
     [ref('INV-'), number, customerId, opp ? opp.id : null, leadId, input.product_id || null, S(subtotalH), S(vatH), S(totalH), currency, issuedAt, dueAt, clean(input.notes, 2000), actor.label])).rows[0];
-    // The invoice is the deal value of record for its opportunity.
-    if (opp) await db.query('UPDATE opportunities SET value=$2, updated_at=now() WHERE id=$1', [opp.id, S(totalH)]);
+    // The invoice fills an empty opportunity value but never overwrites a
+    // value staff already agreed/recorded (owner 6.126): a second or partial
+    // invoice must not silently rewrite the deal size.
+    if (opp) await db.query('UPDATE opportunities SET value=$2, updated_at=now() WHERE id=$1 AND (value IS NULL OR value = 0)', [opp.id, S(totalH)]);
+    // Journal splits VAT out of revenue (owner 6.126).
     await accountingEntry(db, { type: 'invoice_issued', debit: 'Accounts receivable', credit: 'Revenue',
-      amountH: totalH, currency, invoiceId: row.id, date: issuedAt, actor: actor.label,
-      memo: `invoice ${number || row.ref} issued: net ${S(subtotalH)} + VAT ${S(vatH)}` });
+      amountH: subtotalH, currency, invoiceId: row.id, date: issuedAt, actor: actor.label,
+      memo: `invoice ${number || row.ref} issued: net ${S(subtotalH)}` });
+    await accountingEntry(db, { type: 'vat_output', debit: 'Accounts receivable', credit: 'VAT payable',
+      amountH: vatH, currency, invoiceId: row.id, date: issuedAt, actor: actor.label,
+      memo: `invoice ${number || row.ref} output VAT ${S(vatH)}` });
+    // The referral is now literally awaiting payment (owner 6.126 wires the
+    // previously dead state): an open referral on this deal moves there until
+    // a confirmed payment succeeds it or the invoice is voided.
+    await db.query(`UPDATE referrals SET status='awaiting_payment', status_reason=$3, updated_at=now()
+      WHERE status IN ('interested_lead','qualified','in_progress')
+        AND (($1::bigint IS NOT NULL AND opportunity_id=$1) OR ($2::bigint IS NOT NULL AND lead_id=$2))`,
+      [opp ? opp.id : null, leadId, `invoice ${number || row.ref} issued`]);
     await audit(db, actor, 'invoice.create', { entityType: 'invoice', entityId: row.id,
       after: { ref: row.ref, number, customer_id: customerId, opportunity_id: opp && Number(opp.id), lead_id: leadId, subtotal: S(subtotalH), vat: S(vatH), total: S(totalH), currency } });
     await emit(db, 'invoice.issued', { aggregateType: 'invoice', aggregateId: row.id, payload: { invoice_id: Number(row.id), customer_id: customerId, total: S(totalH), currency } });
@@ -933,8 +961,15 @@ async function voidInvoice(actor, id, { reason } = {}) {
       WHERE invoice_id=$1 AND status='pending'`, [inv.id, actor.label]);
     await db.query(`UPDATE invoices SET status='void', voided_by=$2, voided_at=now(), void_reason=$3, updated_at=now() WHERE id=$1`, [inv.id, actor.label, why]);
     await accountingEntry(db, { type: 'invoice_void', debit: 'Revenue', credit: 'Accounts receivable',
-      amountH: H(inv.total), currency: inv.currency, invoiceId: inv.id, actor: actor.label,
+      amountH: H(inv.subtotal), currency: inv.currency, invoiceId: inv.id, actor: actor.label,
       memo: `invoice ${inv.number || inv.ref} voided: ${why}` });
+    await accountingEntry(db, { type: 'vat_output', debit: 'VAT payable', credit: 'Accounts receivable',
+      amountH: H(inv.vat_amount), currency: inv.currency, invoiceId: inv.id, actor: actor.label,
+      memo: `invoice ${inv.number || inv.ref} voided: output VAT reversed` });
+    await db.query(`UPDATE referrals SET status='in_progress', status_reason=$3, updated_at=now()
+      WHERE status='awaiting_payment'
+        AND (($1::bigint IS NOT NULL AND opportunity_id=$1) OR ($2::bigint IS NOT NULL AND lead_id=$2))`,
+      [inv.opportunity_id, inv.lead_id, `invoice ${inv.number || inv.ref} voided`]);
     await audit(db, actor, 'invoice.void', { entityType: 'invoice', entityId: inv.id, before: { status: inv.status }, after: { status: 'void', reason: why } });
     await emit(db, 'invoice.voided', { aggregateType: 'invoice', aggregateId: inv.id, payload: { invoice_id: Number(inv.id) } });
   });
@@ -1103,10 +1138,10 @@ async function portalWallet(profileId, profileStatus) {
   };
 }
 
-async function createWithdrawal(actor, profileId, profileStatus, input = {}) {
+async function createWithdrawal(actor, profileId, profileStatus, input = {}, opts = {}) {
   const fs = await financeSettings();
-  if (!fs.withdrawals_enabled) fail(403, 'withdrawals are currently disabled', 'withdrawals_disabled');
-  if (profileStatus !== 'active') fail(403, 'your account must be active to request a withdrawal', 'inactive');
+  if (!fs.withdrawals_enabled && !opts.admin) fail(403, 'withdrawals are currently disabled', 'withdrawals_disabled');
+  if (profileStatus !== 'active' && !opts.admin) fail(403, 'your account must be active to request a withdrawal', 'inactive');
   const wanted = [...new Set((input.commission_ids || []).map(Number).filter(Number.isInteger))];
   const currency = String(input.currency || fs.default_currency).toUpperCase();
   if (!/^[A-Z]{3}$/.test(currency)) fail(400, 'currency must be a 3-letter code');
@@ -1139,7 +1174,10 @@ async function createWithdrawal(actor, profileId, profileStatus, input = {}) {
     const cur = cs[0].currency;
     const totalH = cs.reduce((s, c) => s + H(c.amount), 0);
     const minH = H(String(fs.min_withdrawal == null ? '100.00' : fs.min_withdrawal));
-    if (totalH < Math.max(minH, 1)) fail(422, `the minimum withdrawal is ${S(minH)} ${cur}`, 'below_minimum');
+    // Final settlement of a non-active account waives the minimum (6.126):
+    // a closed marketer's last balance must not strand below the threshold.
+    if (totalH < Math.max(minH, 1) && !(opts.admin && profileStatus !== 'active'))
+      fail(422, `the minimum withdrawal is ${S(minH)} ${cur}`, 'below_minimum');
     const bal = (await balances(db, profileId)).find(b => b.currency === cur);
     if (!bal || Hs(bal.payable) < totalH) fail(409, `payable balance after reversals is ${bal ? bal.payable : '0.00'} ${cur}; the withdrawal cannot exceed it`, 'conflict');
     const w = (await db.query(`INSERT INTO withdrawal_requests(ref, profile_id, amount, currency, beneficiary_name, bank_name, iban_sealed, iban_last4, iban_country)
@@ -1149,7 +1187,8 @@ async function createWithdrawal(actor, profileId, profileStatus, input = {}) {
       await db.query('INSERT INTO withdrawal_request_commissions(withdrawal_id, commission_id, amount) VALUES ($1,$2,$3)', [w.id, c.id, c.amount]);
     }
     await audit(db, actor, 'withdrawal.request', { entityType: 'withdrawal', entityId: w.id,
-      after: { ref: w.ref, amount: S(totalH), currency: cur, commissions: cs.map(c => Number(c.id)), iban_last4: details.iban_last4 } });
+      after: { ref: w.ref, amount: S(totalH), currency: cur, commissions: cs.map(c => Number(c.id)), iban_last4: details.iban_last4,
+        ...(opts.admin ? { on_behalf_of: Number(profileId), profile_status: profileStatus, reason: opts.reason } : {}) } });
     await emit(db, 'withdrawal.requested', { aggregateType: 'withdrawal', aggregateId: w.id,
       payload: { withdrawal_id: Number(w.id), profile_id: Number(profileId), amount: S(totalH), currency: cur } });
     return w.id;
@@ -1158,6 +1197,20 @@ async function createWithdrawal(actor, profileId, profileStatus, input = {}) {
   return { ...presentWithdrawal(w), commissions: await withdrawalCommissions({ query }, out) };
 }
 
+// Clear admin path for money already payable when the marketer cannot (or
+// may no longer) self-serve (owner 6.126): staff create the withdrawal on
+// the marketer's behalf against the bank details on file, with a reason;
+// approval and payment remain the separate existing steps, so no single
+// action both creates and pays. The closed marketer is emailed by the
+// existing payout notice when it is paid.
+async function createWithdrawalForAdmin(actor, profileId, input = {}) {
+  requirePerm(actor, 'commissions.approve');
+  const reason = clean(input.reason, 500);
+  if (!reason) fail(400, 'a reason is required to create a withdrawal on a marketer\'s behalf');
+  const prof = (await query('SELECT id, status FROM affiliate_profiles WHERE id=$1', [Number(profileId) || 0])).rows[0];
+  if (!prof) fail(404, 'affiliate not found', 'not_found');
+  return createWithdrawal(actor, Number(prof.id), prof.status, input, { admin: true, reason });
+}
 async function cancelWithdrawal(actor, profileId, id) {
   const out = await tx(async (db) => {
     const w = (await db.query('SELECT * FROM withdrawal_requests WHERE id=$1 FOR UPDATE', [Number(id) || 0])).rows[0];
@@ -1400,6 +1453,6 @@ module.exports = { METHODS, financeSettings, findRule, calc, snapshot, balances,
   listCommissions, getCommission, approveCommission, reverseCommission, adjustCommission, recalculateCommission, releaseDue,
   createPayout, listPayouts, getPayout, affiliateFinance, financeOverview, getFinanceSettings, updateFinanceSettings,
   validIban, normalizeIban, savePayoutDetails, payoutDetailsRow, presentPayoutDetails, portalWallet, createWithdrawal, cancelWithdrawal,
-  listWithdrawals, getWithdrawal, reviewWithdrawal, payWithdrawal, holdCommission, releaseCommissionHold, affiliateStatements,
+  listWithdrawals, getWithdrawal, reviewWithdrawal, payWithdrawal, createWithdrawalForAdmin, holdCommission, releaseCommissionHold, affiliateStatements,
   portalCommissions, pageCommissionInfo, processConfirmed, previewCommission,
   createInvoice, listInvoices, getInvoice, recordInvoicePayment, voidInvoice, listAccountingEntries };

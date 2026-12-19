@@ -142,8 +142,20 @@ async function affiliateTouch(db, { visitorId, visitId, code, linkId, pageId, bo
 
   // serialize per visitor (two tabs at once must not create two attributions)
   await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['attr:' + visitorId]);
-  await db.query(`UPDATE affiliate_attributions SET status='expired', status_reason='window ended', updated_at=now()
-    WHERE visitor_id=$1 AND status='active' AND expires_at <= now() AND locked_at IS NULL`, [visitorId]);
+  // Free the visitor when the standing attribution can no longer earn (owner
+  // 6.126): its window ended, its marketer is no longer active (a suspended/
+  // closed marketer must not block other marketers), or it locked to a
+  // referral more than one window ago (a lock protects that referral, it does
+  // not capture the visitor permanently). Locked referrals are untouched.
+  await db.query(`UPDATE affiliate_attributions a SET status='expired',
+      status_reason=CASE WHEN a.locked_at IS NOT NULL THEN 'locked attribution window ended'
+                         WHEN p.status <> 'active' THEN 'affiliate no longer active: attribution released'
+                         ELSE 'window ended' END, updated_at=now()
+    FROM affiliate_profiles p
+    WHERE p.id=a.profile_id AND a.visitor_id=$1 AND a.status='active'
+      AND ((a.locked_at IS NULL AND (a.expires_at <= now() OR p.status <> 'active'))
+        OR (a.locked_at IS NOT NULL AND a.locked_at + make_interval(days => a.window_days) <= now()
+            AND a.expires_at <= now()))`, [visitorId]);
   const active = (await db.query(`SELECT * FROM affiliate_attributions WHERE visitor_id=$1 AND status='active'`, [visitorId])).rows[0];
   if (active) {
     if (String(active.profile_id) === String(c.profile_id) && visitId && String(active.visit_id) === String(visitId)) return { outcome: 'repeat', profile_id: c.profile_id, attribution_id: active.id, reason: 'same click (short link to page)' };
@@ -217,15 +229,25 @@ async function codeIsValid(code) {
 
 /** Expire attributions whose window ended (lifecycle job). Locked ones stay with their opportunity. */
 async function expireAttributions() {
-  const { rowCount } = await query(`UPDATE affiliate_attributions SET status='expired', status_reason='window ended', updated_at=now()
-    WHERE status='active' AND expires_at <= now() AND locked_at IS NULL`);
+  const { rowCount } = await query(`UPDATE affiliate_attributions a SET status='expired',
+      status_reason=CASE WHEN a.locked_at IS NOT NULL THEN 'locked attribution window ended'
+                         WHEN p.status <> 'active' THEN 'affiliate no longer active: attribution released'
+                         ELSE 'window ended' END, updated_at=now()
+    FROM affiliate_profiles p
+    WHERE p.id=a.profile_id AND a.status='active'
+      AND ((a.locked_at IS NULL AND (a.expires_at <= now() OR p.status <> 'active'))
+        OR (a.locked_at IS NOT NULL AND a.locked_at + make_interval(days => a.window_days) <= now()
+            AND a.expires_at <= now()))`);
   return rowCount;
 }
 
 /** The visitor's attribution right now (M4 uses it to lock leads). */
 async function activeAttribution(db, visitorId) {
   if (!isUuid(visitorId)) return null;
-  const { rows } = await db.query(`SELECT * FROM affiliate_attributions WHERE visitor_id=$1 AND status='active' AND (expires_at > now() OR locked_at IS NOT NULL)`, [visitorId]);
+  // A locked attribution stays usable for its referral's window after the
+  // lock, not forever (owner 6.126).
+  const { rows } = await db.query(`SELECT * FROM affiliate_attributions WHERE visitor_id=$1 AND status='active'
+    AND (expires_at > now() OR (locked_at IS NOT NULL AND locked_at + make_interval(days => window_days) > now()))`, [visitorId]);
   return rows[0] || null;
 }
 

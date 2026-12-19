@@ -47,6 +47,7 @@ router.post('/landing/_form/:key', limiter(20), express.json({ limit: '24kb' }),
     const out = await svc.submitForm({
       key: req.params.key, body: b, visitorId: pv.visitorId, optedOut: pv.optedOut, ip: req.ip, ua: req.get('user-agent'), acceptLanguage: req.get('accept-language'),
       pageId: /^\d+$/.test(String(b._page || '')) ? Number(b._page) : null, path: back ? back.split('?')[0] : null, query, referrer: null, ownHost: TP.ownHost(),
+      idempotencyKey: req.get('idempotency-key') || null,
     });
     await TP.setVisitorCookie(res, out.visitorId);
     if (wantsJson(req)) return res.json({ ok: true, message: out.message, redirect: out.redirect, ref: out.ref || null });

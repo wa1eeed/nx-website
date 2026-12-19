@@ -100,7 +100,12 @@ async function deleteCustomer(actor, id, x = {}) {
     if (c.deleted_at) fail(409, 'customer is already deleted', 'conflict');
     const open = Number((await db.query(`SELECT count(*) FROM opportunities WHERE customer_id=$1 AND status='open'`, [c.id])).rows[0].count);
     const live = Number((await db.query(`SELECT count(*) FROM payment_records WHERE customer_id=$1 AND status IN ('pending','confirmed','partially_refunded')`, [c.id])).rows[0].count);
-    if (open || live) fail(409, `cannot delete: ${open} open opportunities and ${live} live payments. Close or settle them first.`, 'conflict');
+    // Money guards (owner 6.126): outstanding invoices and open commissions
+    // block deletion too, not only open opportunities/live payments.
+    const inv = Number((await db.query(`SELECT count(*) FROM invoices WHERE customer_id=$1 AND status IN ('issued','partially_paid')`, [c.id])).rows[0].count);
+    const com = Number((await db.query(`SELECT count(*) FROM commission_records c JOIN referrals r ON r.id=c.referral_id
+      WHERE r.customer_id=$1 AND c.status IN ('pending','under_review','approved','payable')`, [c.id])).rows[0].count);
+    if (open || live || inv || com) fail(409, `cannot delete: ${open} open opportunities, ${live} live payments, ${inv} outstanding invoices and ${com} open commissions. Close or settle them first.`, 'money_attached');
     await db.query('UPDATE customers SET deleted_at=now(), deleted_by=$2, delete_reason=$3, updated_at=now() WHERE id=$1', [c.id, actor.label, reason]);
     await audit(db, actor, 'customer.delete', { entityType: 'customer', entityId: c.id, before: { name: c.name, status: c.status }, after: { deleted: true, reason } });
   });
@@ -111,6 +116,10 @@ async function restoreCustomer(actor, id) {
   await tx(async (db) => {
     const c = await customerRow(db, id, { allowDeleted: true });
     if (!c.deleted_at) fail(409, 'customer is not deleted', 'conflict');
+    const clash = (await db.query(`SELECT id FROM customers WHERE id<>$1 AND deleted_at IS NULL
+        AND (($2::text IS NOT NULL AND lower(email)=lower($2)) OR ($3::text IS NOT NULL AND phone=$3)) LIMIT 1`,
+      [c.id, c.email, c.phone])).rows[0];
+    if (clash) fail(409, `a live customer #${clash.id} already carries this email/phone; restoring would duplicate it`, 'duplicate');
     await db.query('UPDATE customers SET deleted_at=NULL, deleted_by=NULL, delete_reason=NULL, updated_at=now() WHERE id=$1', [c.id]);
     await audit(db, actor, 'customer.restore', { entityType: 'customer', entityId: c.id, after: { deleted: false } });
   });

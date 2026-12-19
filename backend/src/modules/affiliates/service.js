@@ -104,6 +104,16 @@ async function setStatusTx(db, profile, to, reason, actorLabel) {
     await db.query(`INSERT INTO affiliate_codes(profile_id, code) VALUES ($1,$2)`, [profile.id, c]);
     code = { code: c };
   }
+  // A marketer who stops being active releases their UNLOCKED attributions at
+  // once (owner 6.126): those visitors may be attributed by another marketer
+  // instead of being blocked until the window ends. Attributions already
+  // locked to a referral, and the referrals/commissions themselves, stand.
+  if (['suspended', 'closed', 'rejected'].includes(to)) {
+    await db.query(`UPDATE affiliate_attributions SET status='expired',
+        status_reason=$2, updated_at=now()
+      WHERE profile_id=$1 AND status='active' AND locked_at IS NULL`,
+      [profile.id, `affiliate ${to}: attribution released`]);
+  }
   // rejected / closed accounts are signed out; suspended ones keep read-only portal access to their history
   if ((to === 'closed' || to === 'rejected') && profile.user_id) await db.query(`DELETE FROM user_sessions WHERE user_id=$1`, [profile.user_id]);
   await emit(db, `affiliate.${to === 'active' ? (from === 'suspended' || from === 'rejected' ? 'reactivated' : 'approved') : to}`, {
@@ -418,7 +428,20 @@ async function listReferrals(actor, f = {}) {
     locked_at: r.locked_at, opportunity_id: r.opportunity_id && Number(r.opportunity_id), created_at: r.created_at })) };
 }
 // Admin resolves disputes / reviews (§42 admin handling). Never sets successful (needs payment, M6).
+// Transition matrix (owner 6.126): review may move a referral forward through
+// the open stages or close it, and may reopen a closed referral back to an
+// open stage for a second look — but never backwards between open stages
+// (that would rewrite sales history), and never out of successful/reversed/
+// awaiting_payment, which change only through payments/invoices.
 const REVIEW_TARGETS = ['interested_lead', 'qualified', 'in_progress', 'rejected', 'cancelled'];
+const REVIEW_MATRIX = {
+  under_review: REVIEW_TARGETS,
+  interested_lead: ['qualified', 'in_progress', 'rejected', 'cancelled'],
+  qualified: ['in_progress', 'rejected', 'cancelled'],
+  in_progress: ['rejected', 'cancelled'],
+  rejected: ['interested_lead', 'qualified', 'in_progress'],
+  cancelled: ['interested_lead', 'qualified', 'in_progress'],
+};
 async function reviewReferral(actor, id, { status, reason } = {}) {
   requirePerm(actor, 'referrals.manage');
   if (!REVIEW_TARGETS.includes(status)) fail(400, `status must be one of ${REVIEW_TARGETS.join(', ')} (successful needs a confirmed payment)`, 'bad_request');
@@ -428,6 +451,8 @@ async function reviewReferral(actor, id, { status, reason } = {}) {
     const r = (await db.query('SELECT * FROM referrals WHERE id=$1 FOR UPDATE', [Number(id)])).rows[0];
     if (!r) fail(404, 'referral not found', 'not_found');
     if (['successful', 'reversed', 'awaiting_payment'].includes(r.status)) fail(409, `referral is ${r.status}; change it through payments`, 'conflict');
+    if (r.status !== status && !(REVIEW_MATRIX[r.status] || []).includes(status))
+      fail(409, `referral cannot move ${r.status} → ${status} in review`, 'conflict');
     await db.query(`UPDATE referrals SET status=$2, status_reason=$3, updated_at=now() WHERE id=$1`, [r.id, status, why]);
     await db.query(`INSERT INTO lead_activities(lead_id, actor_label, kind, body, data) VALUES ($1,$2,'referral',$3,$4)`, [r.lead_id, actor.label, `مراجعة الإحالة: ${r.status} ← ${status}`, { referral_id: Number(r.id), reason: why }]);
     await audit(db, actor, 'referral.review', { entityType: 'referral', entityId: r.id, before: { status: r.status }, after: { status, reason: why } });

@@ -161,7 +161,8 @@ function present(r, full = false) {
 }
 
 function filters(f = {}, userId) {
-  const args = []; const where = ['s.lead_id IS NOT NULL', f.deleted === '1' ? 's.deleted_at IS NOT NULL' : 's.deleted_at IS NULL'];
+  const args = []; const where = [f.status === 'spam' ? 's.lead_id IS NULL' : 's.lead_id IS NOT NULL',
+    f.deleted === '1' ? 's.deleted_at IS NOT NULL' : 's.deleted_at IS NULL'];
   if (f.followup === 'due') where.push(`s.status IN ('new','in_progress','replied','waiting') AND s.next_follow_up_at IS NOT NULL AND s.next_follow_up_at <= now()`);
   else if (f.followup === 'set') where.push('s.next_follow_up_at IS NOT NULL');
   if (f.unread === '1' || f.unread === 'yes') where.push('s.reply_unread_at IS NOT NULL');
@@ -386,6 +387,36 @@ async function bulkUpdate(actor, x = {}) {
   });
 }
 
+// Spam false-positive recovery (owner 6.126): staff release a submission the
+// filters caught; it then runs the normal intake (dedupe, referral rules do
+// not apply — no live attribution is claimed for a recovered submission) and
+// joins the requests inbox as a new request.
+async function releaseSpam(actor, ref) {
+  requirePerm(actor, 'leads.write');
+  const LD = require('../leads/service');
+  const out = await tx(async (db) => {
+    const s = (await db.query(`SELECT s.*, f.key AS form_key, f.settings AS form_settings FROM form_submissions s
+      JOIN forms f ON f.id=s.form_id WHERE s.id::text=$1 OR s.ref_code=upper($1) FOR UPDATE OF s`, [String(ref)])).rows[0];
+    if (!s) fail(404, 'request not found', 'not_found');
+    if (s.status !== 'spam' || s.lead_id) fail(409, 'this request is not held as spam', 'conflict');
+    const d = s.data || {};
+    const r = await LD.intake(db, { source: 'form', name: d.name, email: d.email, phone: d.phone,
+      company: d.company, message: d.message,
+      interest: d.interest || (s.form_settings || {}).interest || null,
+      pageId: s.page_id, formKey: s.form_key, contactAt: s.created_at }, actor.label);
+    await db.query(`UPDATE form_submissions SET status='new', is_spam=false, lead_id=$2, duplicate=$3, updated_at=now() WHERE id=$1`,
+      [s.id, r.lead.id, !!r.duplicate]);
+    await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body, data) VALUES ($1,$2,'received',$3,$4)`,
+      [s.id, actor.label, `released from spam (${s.spam_reason || 'filter'}) by staff`, { lead_id: Number(r.lead.id), duplicate: !!r.duplicate }]);
+    await emit(db, 'request.received', { aggregateType: 'request', aggregateId: s.id,
+      payload: { submission_id: Number(s.id), lead_id: Number(r.lead.id), form: s.form_key, duplicate: !!r.duplicate },
+      idempotencyKey: `request.received:${s.id}` });
+    await audit(db, actor, 'request.release_spam', { entityType: 'request', entityId: s.id,
+      before: { status: 'spam', spam_reason: s.spam_reason }, after: { status: 'new', lead_id: Number(r.lead.id) } });
+    return s.id;
+  });
+  return get(actor, String(out));
+}
 /**
  * Soft delete (owner 6.90): settings.manage only, reason required, audited.
  * Hides the request everywhere; the lead and the customer are untouched.
@@ -471,6 +502,7 @@ async function sendEmail(actor, ref, x = {}) {
     await audit(db, actor, 'request.email', { entityType: 'request', entityId: r.id, after: { subject, ok: !!res.ok } });
   });
   if (!res.ok) fail(502, res.skipped ? 'email is not configured: add the Resend key in /admin → الإعدادات → البريد' : 'Resend did not accept the message; it is saved as failed in the conversation', 'mail_failed');
+  if (res.id) await reconcileEmailEvents(res.id).catch(() => {});
   return get(actor, ref);
 }
 
@@ -518,7 +550,14 @@ async function trackEvent(ev, svixId) {
       await db.query(`UPDATE outbound_emails SET delivery=$2, last_event=$3${failedNow ? ", status='failed', error=COALESCE($4, error)" : ''} WHERE id=$1`,
         failedNow ? [ob.id, dl, type, (keep.bounce && keep.bounce.message) || (keep.failed && keep.failed.reason) || EV_AR[type]] : [ob.id, dl, type]);
       // a complaint is an unsubscribe: no more team emails to that address
-      if (type === 'email.complained' && ob.lead_id) await db.query(`UPDATE hub_leads SET email_opt_out_at=COALESCE(email_opt_out_at, now()) WHERE id=$1`, [ob.lead_id]);
+      if (type === 'email.complained') {
+        // Opt-out is per address (owner 6.126), not per lead.
+        const addr = clean(Array.isArray(d.to) ? d.to[0] : d.to, 300);
+        if (addr) await db.query(`INSERT INTO email_optouts(email, source, lead_id) VALUES (lower($1),'complaint',$2)
+          ON CONFLICT (email) DO NOTHING`, [addr, ob.lead_id]);
+        await db.query(`UPDATE hub_leads SET email_opt_out_at=COALESCE(email_opt_out_at, now())
+          WHERE ($1::bigint IS NOT NULL AND id=$1) OR ($2::text IS NOT NULL AND lower(email)=lower($2))`, [ob.lead_id, addr]);
+      }
       if (first && PROBLEM.has(type) && ob.lead_id) {
         await db.query(`INSERT INTO lead_activities(lead_id, actor_label, kind, body) VALUES ($1,'Resend','note',$2)`, [ob.lead_id, EV_AR[type]]);
         await emit(db, 'lead.email_problem', { aggregateType: 'lead', aggregateId: ob.lead_id, payload: { lead_id: Number(ob.lead_id), outbound_id: Number(ob.id), type }, idempotencyKey: `lead.email_problem:${ob.id}:${type}` });
@@ -541,6 +580,25 @@ async function trackEvent(ev, svixId) {
     if (first && PROBLEM.has(type)) await emit(db, 'request.email_problem', { aggregateType: 'request', aggregateId: m.submission_id, payload: { submission_id: Number(m.submission_id), message_id: Number(m.id), type }, idempotencyKey: `request.email_problem:${m.id}:${type}` });
     return { status: 200, outcome: 'tracked' };
   });
+}
+// Delivery events can arrive before the send path stores the provider id
+// (owner 6.126): they are logged unmatched, then replayed here once the id
+// is known, so delivered/opened/clicked are never lost to that race.
+async function reconcileEmailEvents(emailId) {
+  if (!emailId) return 0;
+  const rows = (await query(`SELECT svix_id, type, recipient, subject, data, occurred_at FROM email_events
+    WHERE email_id=$1 AND type <> 'email.received' AND message_id IS NULL AND outbound_id IS NULL ORDER BY id`,
+    [String(emailId)])).rows;
+  let n = 0;
+  for (const r of rows) {
+    await query('DELETE FROM email_events WHERE svix_id=$1', [r.svix_id]);
+    const d = r.data || {};
+    const out = await trackEvent({ type: r.type, created_at: r.occurred_at,
+      data: { email_id: String(emailId), to: r.recipient ? [r.recipient] : [], subject: r.subject,
+        click: d.click, bounce: d.bounce, failed: d.failed, tags: d.tags } }, r.svix_id);
+    if (out.outcome === 'tracked') n++;
+  }
+  return n;
 }
 /** Recent Resend events for /admin → البريد (troubleshooting, owner 6.123): each row says where it
  * came from (request reply, email center/campaign, lead reply, or honestly unmatched — an unmatched
@@ -604,17 +662,29 @@ async function inbound(headers, raw) {
   const d = ev.data;
   // body comes from the Received emails API (the webhook carries metadata only)
   let text = null;
-  try { const full = await mailer.getReceived(d.email_id); text = full && (full.text || (full.html || '').replace(/<[^>]+>/g, ' ')); } catch (_) {}
+  try { const full = await mailer.getReceived(d.email_id);
+    if (!full) return { status: 502, outcome: 'body_unavailable' };   // do not ack: Resend retries, body is not lost (6.126)
+    text = full.text || (full.html || '').replace(/<[^>]+>/g, ' ');
+  } catch (_) { return { status: 502, outcome: 'body_unavailable' }; }
   const from = addrOf(d.from); const subject = clean(d.subject, 300) || '';
   const refM = REF_RE.exec(subject) || REF_RE.exec(text || '');
-  let sub = refM ? (await query(`SELECT id, status, lead_id FROM form_submissions WHERE ref_code=$1 AND deleted_at IS NULL`, [refM[0]])).rows[0] : null;
+  let sub = refM ? (await query(`SELECT s.id, s.status, s.lead_id, s.data, l.email AS lead_email FROM form_submissions s
+      LEFT JOIN hub_leads l ON l.id=s.lead_id WHERE s.ref_code=$1 AND s.deleted_at IS NULL`, [refM[0]])).rows[0] : null;
+  // A reference in the subject is not proof of identity (owner 6.126): the
+  // sender must be the customer on that request, else fall through to
+  // sender-based matching (their own record, if any).
+  if (sub) {
+    const expected = addrOf((sub.data || {}).email || sub.lead_email || '');
+    if (!expected || !from || expected !== from) sub = null;
+  }
   if (!sub && from) sub = (await query(`SELECT id, status, lead_id FROM form_submissions WHERE lower(data->>'email')=$1 AND status<>'spam' AND lead_id IS NOT NULL AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1`, [from])).rows[0];
   // a reply to an email-center message (sent from the lead page) may have no request: match the
   // lead itself by its reference in the text, else by sender address, preferring a lead we emailed
   let lead = null;
   if (!sub) {
     const lm = /NX-L-[A-Z0-9]{6}/.exec(subject) || /NX-L-[A-Z0-9]{6}/.exec(text || '');
-    if (lm) lead = (await query(`SELECT id, ref_code, name, assigned_to FROM hub_leads WHERE ref_code=$1 AND deleted_at IS NULL AND merged_into_id IS NULL`, [lm[0]])).rows[0];
+    if (lm) lead = (await query(`SELECT id, ref_code, name, assigned_to, email FROM hub_leads WHERE ref_code=$1 AND deleted_at IS NULL AND merged_into_id IS NULL`, [lm[0]])).rows[0];
+    if (lead && (!from || addrOf(lead.email || '') !== from)) lead = null;   // sender must own the reference (6.126)
     if (!lead && from) lead = (await query(`SELECT l.id, l.ref_code, l.name, l.assigned_to FROM hub_leads l
       WHERE lower(l.email)=$1 AND l.status<>'spam' AND l.deleted_at IS NULL AND l.merged_into_id IS NULL
       ORDER BY EXISTS (SELECT 1 FROM outbound_emails o WHERE o.lead_id=l.id) DESC, l.updated_at DESC LIMIT 1`, [from])).rows[0];
@@ -677,4 +747,4 @@ async function forLead(actor, leadRef) {
   return { requests, messages, visits };
 }
 
-module.exports = { forLead, STATUSES, OPEN, list, stats, get, update, bulkUpdate, deleteRequest, restoreRequest, notifyStatus, addNote, markSeen, attention, remindStale, followUpDeadline, followUpDue, recentEmailEvents, EV_AR, sendEmail, inbound, verifySvix, present, answers };
+module.exports = { reconcileEmailEvents, releaseSpam, forLead, STATUSES, OPEN, list, stats, get, update, bulkUpdate, deleteRequest, restoreRequest, notifyStatus, addNote, markSeen, attention, remindStale, followUpDeadline, followUpDue, recentEmailEvents, EV_AR, sendEmail, inbound, verifySvix, present, answers };

@@ -302,13 +302,11 @@ test('suspend then close: attribution stops, history and money survive, login en
 });
 
 test('customer archive/delete/restore keep referral and money intact', async () => {
-  assert.equal((await admin('POST', `/leads/${leadRef}/archive`, { reason: 'TEST' })).status, 200);
-  assert.equal((await admin('POST', `/leads/${leadRef}/unarchive`, {})).status, 200);
+  // Money guards (owner 6.126): outstanding invoice + open commission block
+  // both archive and delete; the record stays findable with its money.
+  assert.equal((await admin('POST', `/leads/${leadRef}/archive`, { reason: 'TEST' })).status, 409, 'archive blocked while money outstanding');
   const del = await admin('POST', `/leads/${leadRef}/delete`, { reason: 'TEST حذف' });
-  assert.ok([200, 409, 422].includes(del.status), JSON.stringify(del.json));
-  if (del.status === 200) {
-    assert.equal((await admin('POST', `/leads/${leadRef}/restore`, {})).status, 200);
-  }
+  assert.equal(del.status, 409, 'delete blocked while money attached');
   assert.equal(Number((await pool.query(`SELECT count(*) FROM referrals WHERE lead_id=$1`, [leadId])).rows[0].count), 1, 'referral survives lead archive/delete cycle');
   const inv = (await admin('GET', `/invoices/${invoice.id}`)).json;
   assert.equal(inv.collected, '5750.00');

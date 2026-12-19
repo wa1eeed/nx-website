@@ -80,17 +80,49 @@
     if (!r.ok || j.ok === false) throw new ApiError(j, r.status);
     return j;
   }
-  let toastTimer;
-  function toast(msg, isErr) {
-    document.querySelectorAll('.nx-toast').forEach(t => t.remove());
-    const t = h('div', { class: 'toast' + (isErr ? ' err' : ''), role: isErr ? 'alert' : 'status' }, msg);
-    document.body.appendChild(t);
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.remove(), isErr ? 9000 : 3500);
+  // Sonner-style stacked toasts (owner 6.127): notices queue instead of replacing
+  // each other, pause on hover/focus, and can be dismissed. Page-level notices
+  // (.msg/.alert slots) are untouched; toasts only augment them.
+  function toastStack() {
+    let box = document.querySelector('.nx-toasts');
+    if (!box) { box = h('div', { class: 'nx-toasts', 'aria-live': 'polite' }); document.body.appendChild(box); }
+    return box;
   }
+  function toast(msg, isErr) {
+    const box = toastStack();
+    while (box.children.length >= 4) box.firstChild.remove(); // oldest gives way, never an unbounded pile
+    const t = h('div', { class: 'toast' + (isErr ? ' err' : ''), role: isErr ? 'alert' : 'status' },
+      icon(isErr ? 'alert-triangle' : 'circle-check'), h('span', { class: 'nx-toast-t' }, msg),
+      h('button', { class: 'nx-toast-x', type: 'button', 'aria-label': 'إغلاق التنبيه', onclick: () => dismiss() }, icon('x')));
+    let timer = 0; let left = isErr ? 9000 : 4000; let started = 0;
+    const dismiss = () => { clearTimeout(timer); t.classList.add('out'); setTimeout(() => t.remove(), 180); };
+    const arm = () => { started = Date.now(); clearTimeout(timer); timer = setTimeout(dismiss, left); };
+    const pause = () => { clearTimeout(timer); left = Math.max(600, left - (Date.now() - started)); };
+    t.addEventListener('mouseenter', pause); t.addEventListener('mouseleave', arm);
+    t.addEventListener('focusin', pause); t.addEventListener('focusout', arm);
+    box.appendChild(t); arm();
+    return t;
+  }
+  // Money/state guards (409, owner 6.126) speak Arabic first; the server detail
+  // (amounts, refs) stays visible underneath so nothing is hidden by translation.
+  const ERR_AR = {
+    money_attached: 'لا يمكن إتمام هذا الإجراء: توجد أموال مرتبطة بهذا السجل (فواتير أو عمولات). سوِّها أو أغلقها أولًا، أو استخدم الأرشفة بدل الحذف إن كانت متاحة.',
+    on_hold: 'هذه العمولة موقوفة مؤقتًا عن الصرف. ألغِ الإيقاف أولًا ثم أعد المحاولة.',
+    duplicate: 'يوجد سجل قائم يطابق هذا السجل، وإتمام الإجراء سيكرره. ادمج السجلين أو أبقِ هذا السجل كما هو.',
+    payout_details_missing: 'بيانات الصرف البنكية غير مسجلة لهذا المسوق، فلا يمكن إنشاء طلب سحب حتى تُسجَّل.',
+    nothing_payable: 'لا يوجد رصيد مستحق الصرف متاح للسحب حاليًا.',
+    below_minimum: 'المبلغ أقل من الحد الأدنى للسحب.',
+    withdrawals_disabled: 'طلبات السحب متوقفة حاليًا من الإعدادات.',
+    inactive: 'حساب المسوق غير نشط، فلا يستطيع طلب السحب بنفسه.',
+  };
+  const errText = (e) => (e && ERR_AR[e.code]) || (e && e.status === 409
+    ? 'تعذّر إتمام الإجراء لأن حالة السجل تغيّرت أو لا تسمح به الآن. حدّث الصفحة وراجع الحالة ثم أعد المحاولة.'
+    : (e && e.message) || 'خطأ');
   function errBox(e) {
     const details = (e && e.details && (Array.isArray(e.details) ? e.details : e.details.critical_issues)) || [];
-    return h('div', { class: 'msg err', role: 'alert' }, h('strong', null, (e && e.message) || 'خطأ'),
+    const ar = e && (ERR_AR[e.code] || e.status === 409);
+    return h('div', { class: 'msg err', role: 'alert' }, h('strong', null, errText(e)),
+      ar && e.message && e.message !== errText(e) ? h('div', { class: 'small muted nx-err-detail', dir: 'ltr' }, e.message) : null,
       details.length ? h('ul', { class: 'issues' }, details.slice(0, 20).map(d => h('li', null, String(d)))) : null);
   }
   // Run an action; show its error in `slot` (or a toast) and return its result.
@@ -98,7 +130,8 @@
     if (slot) clear(slot);
     try { const r = await fn(); if (okMsg) toast(okMsg); return r; } catch (e) {
       if (e.status === 401) return null;
-      if (slot) slot.appendChild(errBox(e)); else toast(e.message, true);
+      if (slot) { slot.appendChild(errBox(e)); if (e.code === 'money_attached' || e.code === 'on_hold') toast(errText(e), true); }
+      else toast(errText(e), true);
       return null;
     }
   }
@@ -300,6 +333,8 @@
       nav,
       h('div', { class: 'side-foot' }, h('a', { href: '/landing/', target: '_blank', rel: 'noopener' }, icon('external-link'), h('span', null, 'عرض صفحات الهبوط'))));
     const bell = h('a', { class: 'tb-btn', href: '#/notifications', 'aria-label': 'الإشعارات', title: 'الإشعارات' }, icon('bell'));
+    const cmdBtn = h('button', { class: 'tb-cmdk', type: 'button', 'aria-label': 'بحث وتنقل سريع (Ctrl+K)', title: 'بحث وتنقل سريع', onclick: () => openPalette() },
+      icon('search'), h('span', { class: 'tb-cmdk-t' }, 'بحث سريع'), h('kbd', { dir: 'ltr' }, 'Ctrl K'));
     const menu = h('details', { class: 'tb-user' }, h('summary', { 'aria-label': 'الحساب' }, h('span', { class: 'avatar avatar-sm' }, initials(S.me.name || S.me.email)),
       h('span', { class: 'tb-user-t' }, h('b', null, S.me.name || S.me.email), h('small', null, roles)), icon('chevron-down', 'tb-caret')),
       h('div', { class: 'tb-menu' }, h('div', { class: 'tb-menu-h' }, h('b', null, S.me.name || ''), h('small', { class: 'mono' }, S.me.email)),
@@ -309,7 +344,7 @@
         h('button', { type: 'button', onclick: logout }, icon('logout'), 'تسجيل الخروج')));
     const top = h('header', { class: 'topbar' },
       h('button', { class: 'tb-btn menu-btn', type: 'button', 'aria-label': 'فتح القائمة', 'aria-controls': 'side', onclick: () => document.body.classList.toggle('nav-open') }, icon('menu-2')),
-      h('img', { src: '/assets/images/logo.png', alt: 'NX', class: 'mlogo' }), h('span', { class: 'spacer' }), bell, menu);
+      h('img', { src: '/assets/images/logo.png', alt: 'NX', class: 'mlogo' }), h('span', { class: 'spacer' }), cmdBtn, bell, menu);
     const acts = actions ? [].concat(actions).filter(Boolean) : [];
     const head = h('div', { class: 'page-head' }, h('div', null, h('div', { class: 'page-pretitle' }, pretitle || groupOfPage || 'لوحة التحكم'), h('h1', { class: 'page-title' }, title)),
       acts.length ? h('div', { class: 'nx-row actions' }, acts) : null);
@@ -360,7 +395,7 @@
   // Tables become cards on phones: each cell is labelled with its column header.
   function labelTables(root) {
     root.querySelectorAll('table').forEach(t => {
-      const heads = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+      const heads = [...t.querySelectorAll('thead th')].map(th => th.dataset.label || th.textContent.trim());
       if (!heads.length) { t.classList.add('plain'); return; }
       t.classList.add('cards');
       const tb = t.querySelector('tbody');
@@ -372,6 +407,217 @@
   new MutationObserver(() => { clearTimeout(labelTimer); labelTimer = setTimeout(() => labelTables($app), 30); }).observe($app, { childList: true, subtree: true });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeNav(); document.querySelectorAll('details.tb-user[open]').forEach(d => { d.open = false; }); } });
   document.addEventListener('click', (e) => document.querySelectorAll('details.tb-user[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+
+  // ---------------- admin UX layer (owner 6.127) ----------------
+  // Additive only: the liked overview/blog/calendar/creative pages keep their
+  // layout; this layer adds a command palette, opt-in table sorting/filtering
+  // and Recharts-style SVG donuts without restyling existing surfaces.
+  const arNorm = (v) => String(v == null ? '' : v).toLowerCase()
+    .replace(/[ً-ٰٟ]/g, '').replace(/ـ/g, '')
+    .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+  function paletteItems() {
+    const items = [];
+    for (const [group, links] of NAV) for (const [href, label, ic, perm] of links)
+      if (allowed(perm)) items.push({ group: group || 'الرئيسية', label, ic, href, kw: href });
+    for (const [group, links] of SETTINGS) for (const [key, label, ic, perm, desc] of links)
+      if (can(perm)) items.push({ group: 'الإعدادات · ' + group, label, ic, href: `#/settings/${key}`, kw: desc || '' });
+    const go = (href) => () => { if (location.hash === href) route(); else location.hash = href; };
+    const acts = [
+      ['طلبات مزعجة للمراجعة والتحرير', 'inbox', 'leads.read', go('#/requests?status=spam'), 'spam مزعج تحرير'],
+      ['إحالات بانتظار الدفع', 'hourglass', 'referrals.read', go('#/referrals?status=awaiting_payment'), 'awaiting payment فاتورة'],
+      ['طلبات سحب بانتظار المراجعة', 'wallet', 'commissions.read', go('#/payouts'), 'withdrawal صرف سحب'],
+      ['صفحة هبوط جديدة', 'plus', 'landing.write', go('#/pages?new=1'), 'landing create'],
+      ['رابط تتبع جديد', 'link', 'tracking.write', go('#/links?new=1'), 'tracking link utm'],
+      ['تسجيل عميل محتمل يدويًا', 'user-check', 'leads.write', () => manualLeadDialog(), 'lead manual'],
+      ['إصدار فاتورة', 'receipt', 'payments.record', () => invoiceDialog(), 'invoice'],
+      ['تسجيل دفعة', 'credit-card', 'payments.record', () => paymentDialog(), 'payment'],
+      ['مراسلة جديدة', 'mail', 'leads.read', go('#/emails/new'), 'email compose'],
+      ['تحديث الصفحة الحالية', 'refresh', null, () => route(), 'reload refresh'],
+    ];
+    for (const [label, ic, perm, run, kw] of acts)
+      if (!perm || can(perm)) items.push({ group: 'إجراءات سريعة', label, ic, run, kw });
+    return items;
+  }
+  let paletteEl = null; let paletteState = null;
+  function closePalette() {
+    if (!paletteEl || paletteEl.hidden) return;
+    paletteEl.hidden = true;
+    const back = paletteState && paletteState.back;
+    paletteState = null;
+    if (back && document.contains(back)) back.focus();
+  }
+  function openPalette() {
+    if (!S.me) return;
+    if (document.querySelector('dialog[open]')) return; // a modal owns the screen; palette stays under it
+    if (!paletteEl) {
+      const input = h('input', { class: 'nx-cmdk-in', type: 'search', placeholder: 'ابحث عن صفحة أو إجراء…', 'aria-label': 'بحث سريع',
+        role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'nx-cmdk-list', autocomplete: 'off' });
+      const list = h('div', { class: 'nx-cmdk-list', id: 'nx-cmdk-list', role: 'listbox', 'aria-label': 'النتائج' });
+      paletteEl = h('div', { class: 'nx-cmdk-backdrop', hidden: true, onclick: (e) => { if (e.target === paletteEl) closePalette(); } },
+        h('div', { class: 'nx-cmdk', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'البحث والتنقل السريع' },
+          h('div', { class: 'nx-cmdk-head' }, icon('search'), input, h('kbd', { dir: 'ltr' }, 'Esc')),
+          list,
+          h('div', { class: 'nx-cmdk-foot' }, h('span', null, '↑↓ للتنقل'), h('span', null, 'Enter للفتح'), h('span', null, 'Esc للإغلاق'))));
+      document.body.appendChild(paletteEl);
+      const draw = () => {
+        const q = arNorm(input.value); const toks = q ? q.split(/\s+/) : [];
+        const all = paletteState.items.filter(it => !toks.length
+          || toks.every(t => arNorm(`${it.label} ${it.group} ${it.kw || ''}`).includes(t)));
+        paletteState.shown = all.slice(0, 40);
+        if (paletteState.at >= paletteState.shown.length) paletteState.at = Math.max(0, paletteState.shown.length - 1);
+        clear(list);
+        if (!paletteState.shown.length) list.appendChild(h('div', { class: 'nx-cmdk-none' }, 'لا نتائج مطابقة. جرّب كلمة أخرى.'));
+        let lastGroup = null;
+        paletteState.shown.forEach((it, i) => {
+          if (it.group !== lastGroup) { lastGroup = it.group; list.appendChild(h('div', { class: 'nx-cmdk-g', 'aria-hidden': 'true' }, it.group)); }
+          const row = h('div', { class: 'nx-cmdk-r' + (i === paletteState.at ? ' on' : ''), id: 'nx-cmdk-' + i,
+            role: 'option', 'aria-selected': i === paletteState.at ? 'true' : 'false',
+            onmouseenter: () => { paletteState.at = i; draw(); },
+            onclick: () => pick(i) }, icon(it.ic || 'arrow-left'), h('span', { class: 'nx-cmdk-l' }, it.label),
+            it.href ? h('small', { class: 'mono', dir: 'ltr' }, it.href.replace('#', '')) : h('small', null, 'إجراء'));
+          list.appendChild(row);
+        });
+        input.setAttribute('aria-activedescendant', paletteState.shown.length ? 'nx-cmdk-' + paletteState.at : '');
+        const on = list.querySelector('.nx-cmdk-r.on');
+        if (on) on.scrollIntoView({ block: 'nearest' });
+      };
+      const pick = (i) => {
+        const it = paletteState.shown[i]; if (!it) return;
+        closePalette();
+        if (it.run) it.run();
+        else if (location.hash === it.href) route();
+        else location.hash = it.href;
+      };
+      const move = (d) => { const n = paletteState.shown.length; if (!n) return;
+        paletteState.at = (paletteState.at + d + n) % n; draw(); };
+      input.addEventListener('input', () => { paletteState.at = 0; draw(); });
+      input.addEventListener('keydown', (e) => {
+        // RTL-aware: the list is vertical, so ↑/↓ (and Ctrl+N/P, Ctrl+J/K) move;
+        // ←/→ keep their text-editing meaning inside the Arabic query.
+        if (e.key === 'ArrowDown' || (e.ctrlKey && ['n', 'j'].includes(e.key.toLowerCase()))) { e.preventDefault(); move(1); }
+        else if (e.key === 'ArrowUp' || (e.ctrlKey && e.key.toLowerCase() === 'p')) { e.preventDefault(); move(-1); }
+        else if (e.key === 'Home') { e.preventDefault(); paletteState.at = 0; draw(); }
+        else if (e.key === 'End') { e.preventDefault(); paletteState.at = Math.max(0, paletteState.shown.length - 1); draw(); }
+        else if (e.key === 'PageDown') { e.preventDefault(); move(8); }
+        else if (e.key === 'PageUp') { e.preventDefault(); move(-8); }
+        else if (e.key === 'Enter') { e.preventDefault(); pick(paletteState.at); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePalette(); }
+        else if (e.key === 'Tab') { e.preventDefault(); move(e.shiftKey ? -1 : 1); }
+      });
+      paletteEl._input = input; paletteEl._draw = draw;
+    }
+    paletteState = { items: paletteItems(), shown: [], at: 0, back: document.activeElement };
+    paletteEl.hidden = false;
+    paletteEl._input.value = '';
+    paletteEl._draw();
+    paletteEl._input.focus();
+  }
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+      if (!S.me) return;
+      e.preventDefault();
+      if (paletteEl && !paletteEl.hidden) closePalette(); else openPalette();
+    }
+  });
+  // Generic opt-in sortable/filterable table (owner 6.127). Sorting/filtering
+  // act on the rows already loaded, so server filters and pagination are
+  // preserved exactly; a third click on a header restores the original order.
+  function sortVal(cell) {
+    const raw = cell && cell.dataset && cell.dataset.sortValue != null ? cell.dataset.sortValue : (cell ? cell.textContent : '');
+    const t = arNorm(raw).replace(/,/g, '');
+    if (/^-?\d+(\.\d+)?$/.test(t)) return { n: parseFloat(t), t };
+    const numM = t.match(/-?\d+(\.\d+)?/);
+    const date = Date.parse(String(raw).trim());
+    if (!isNaN(date) && /\d{4}-\d{2}-\d{2}/.test(String(raw))) return { n: date, t };
+    return { n: numM && /^[^a-z\u0600-\u06ff]*-?\d/.test(t) ? parseFloat(numM[0]) : null, t };
+  }
+  function sortableTable(table, { filter = false, label = 'الجدول' } = {}) {
+    if (!table || table.dataset.nxSortable) return table;
+    const thead = table.querySelector('thead'); const tbody = table.querySelector('tbody');
+    if (!thead || !tbody) return table;
+    table.dataset.nxSortable = '1';
+    table.classList.add('nx-sortable');
+    const rows = () => [...tbody.children].filter(tr => !tr.classList.contains('empty-row')
+      && !tr.classList.contains('nx-no-match') && !(tr.children.length === 1 && tr.children[0].hasAttribute('colspan')));
+    rows().forEach((tr, i) => { tr.dataset.nxIdx = i; });
+    let cur = { col: -1, dir: 0 };
+    const heads = [...thead.querySelectorAll('th')];
+    heads.forEach((th, col) => {
+      const text = th.textContent.trim();
+      th.dataset.label = text;
+      if (!text) return;
+      const arrow = h('span', { class: 'nx-sort-ar', 'aria-hidden': 'true' }, '↕');
+      const btn = h('button', { class: 'nx-sort-btn', type: 'button', title: `فرز حسب ${text}`,
+        'aria-label': `فرز حسب ${text}`, onclick: () => {
+          const dir = cur.col === col ? (cur.dir === 1 ? -1 : cur.dir === -1 ? 0 : 1) : 1;
+          cur = { col: dir ? col : -1, dir };
+          heads.forEach((x, i) => { x.removeAttribute('aria-sort');
+            const a = x.querySelector('.nx-sort-ar'); if (a) a.textContent = i === cur.col ? (dir === 1 ? '↑' : '↓') : '↕';
+            const b = x.querySelector('.nx-sort-btn'); if (b) b.classList.toggle('on', i === cur.col); });
+          if (dir) th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+          const data = rows();
+          data.sort((a, b) => {
+            if (!dir) return Number(a.dataset.nxIdx) - Number(b.dataset.nxIdx);
+            const va = sortVal(a.children[col]); const vb = sortVal(b.children[col]);
+            let c = va.n != null && vb.n != null ? va.n - vb.n : va.t.localeCompare(vb.t, 'ar');
+            if (!c) c = Number(a.dataset.nxIdx) - Number(b.dataset.nxIdx);
+            return c * dir;
+          });
+          data.forEach(tr => tbody.appendChild(tr));
+          const no = tbody.querySelector('.nx-no-match'); if (no) tbody.appendChild(no);
+        } }, h('span', null, text), arrow);
+      clear(th).appendChild(btn);
+    });
+    if (!filter) return table;
+    const q = h('input', { type: 'search', class: 'nx-tbl-q', placeholder: `تصفية فورية في المعروض من ${label}…`,
+      'aria-label': `تصفية ${label}` });
+    const count = h('span', { class: 'small muted nx-tbl-count', 'aria-live': 'polite' });
+    const apply = () => {
+      const toks = arNorm(q.value).split(/\s+/).filter(Boolean);
+      let shown = 0;
+      rows().forEach(tr => {
+        const hit = !toks.length || toks.every(t => arNorm(tr.textContent).includes(t));
+        tr.hidden = !hit; if (hit) shown++;
+      });
+      let no = tbody.querySelector('.nx-no-match');
+      if (!shown && rows().length) {
+        if (!no) { no = h('tr', { class: 'nx-no-match' }, h('td', { colspan: heads.length, class: 'muted' }, 'لا صفوف مطابقة للتصفية.')); tbody.appendChild(no); }
+        no.hidden = false;
+      } else if (no) no.hidden = true;
+      count.textContent = toks.length ? `عرض ${num(shown)} من ${num(rows().length)}` : '';
+    };
+    q.addEventListener('input', apply);
+    const clearBtn = h('button', { class: 'btn sm', type: 'button', onclick: () => { q.value = ''; apply(); q.focus(); } }, icon('x'), 'مسح');
+    return h('div', { class: 'nx-tbl' }, h('div', { class: 'nx-tbl-bar' }, icon('filter'), q, count, clearBtn), table);
+  }
+  // Recharts-style donut (owner 6.127): SVG arcs, centre total, legend with
+  // shares; values come only from data the page already loaded.
+  const DONUT_COLORS = ['#205295', '#2C74B3', '#1F7A4D', '#E59A00', '#7C5CFC', '#D64570', '#0E7C86', '#8A94A6'];
+  function donutChart(parts, { label = 'التوزيع', format = (v) => num(v) } = {}) {
+    const data = (parts || []).map(([l, v]) => [l, Math.max(0, parseFloat(v) || 0)]).filter(([, v]) => v > 0);
+    const total = data.reduce((a, [, v]) => a + v, 0);
+    if (!total) return h('p', { class: 'small muted' }, 'لا بيانات كافية للرسم بعد.');
+    const R = 62, C = 2 * Math.PI * R; let off = 0;
+    const mk = (t, a) => { const e = document.createElementNS(SVGNS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); return e; };
+    const svg = mk('svg', { viewBox: '0 0 160 160', class: 'nx-donut', role: 'img', 'aria-label': label });
+    svg.appendChild(mk('circle', { cx: 80, cy: 80, r: R, class: 'nx-donut-bg' }));
+    data.forEach(([l, v], i) => {
+      const frac = v / total;
+      const seg = mk('circle', { cx: 80, cy: 80, r: R, class: 'nx-donut-seg',
+        stroke: DONUT_COLORS[i % DONUT_COLORS.length],
+        'stroke-dasharray': `${Math.max(0, frac * C - 2).toFixed(1)} ${C.toFixed(1)}`,
+        'stroke-dashoffset': (-off * C).toFixed(1) });
+      const fv = format(v); const t = mk('title', {}); t.textContent = `${l}: ${fv && fv.nodeType ? fv.textContent : fv} (${Math.round(frac * 100)}%)`; seg.appendChild(t);
+      svg.appendChild(seg); off += frac;
+    });
+    const c1 = mk('text', { x: 80, y: 78, class: 'nx-donut-total' }); const ft = format(total); c1.textContent = ft && ft.nodeType ? ft.textContent : ft; svg.appendChild(c1);
+    const c2 = mk('text', { x: 80, y: 96, class: 'nx-donut-cap' }); c2.textContent = 'الإجمالي'; svg.appendChild(c2);
+    return h('div', { class: 'nx-donut-wrap' }, svg,
+      h('ul', { class: 'nx-donut-legend' }, data.map(([l, v], i) =>
+        h('li', null, h('span', { class: 'fin-dot nx-donut-dot c' + (i % DONUT_COLORS.length) }),
+          h('span', null, l), h('b', null, format(v)), h('small', { class: 'muted' }, `${Math.round(v / total * 100)}%`)))));
+  }
   async function logout() { await act(() => api('POST', '/auth/logout')); S.me = null; S.cache = {}; renderLogin(); }
 
   function renderLogin() {
@@ -566,6 +812,19 @@
     if (o.series) main.appendChild(h('div', { class: 'nx-grid2 charts' },
       h('div', { class: 'card raw' }, h('div', { class: 'card-header' }, h('h3', { class: 'card-title' }, 'الزيارات اليومية'), h('span', { class: 'spacer' }), h('span', { class: 'small text-secondary' }, 'آخر 14 يوماً')), h('div', { class: 'card-body' }, barChart(o.series, 'visits', 'زيارة'))),
       h('div', { class: 'card raw' }, h('div', { class: 'card-header' }, h('h3', { class: 'card-title' }, 'العملاء المحتملون يومياً'), h('span', { class: 'spacer' }), h('span', { class: 'small text-secondary' }, 'آخر 14 يوماً')), h('div', { class: 'card-body' }, barChart(o.series, 'leads', 'عميل محتمل')))));
+    // Additive distribution donuts (6.127) below the existing charts; the
+    // KPI/chart layout above is unchanged.
+    const donutCards = [];
+    if (o.pages && o.pages.length) donutCards.push(h('div', { class: 'card raw' },
+      h('div', { class: 'card-header' }, h('h3', { class: 'card-title' }, 'توزيع صفحات الهبوط حسب الحالة')),
+      h('div', { class: 'card-body' }, donutChart(o.pages.map(r => [T.status[r.status] || r.status, r.n]), { label: 'توزيع صفحات الهبوط حسب الحالة' }))));
+    if (o.finance && o.finance.commission_amounts) { const ca = o.finance.commission_amounts;
+      donutCards.push(h('div', { class: 'card raw' },
+        h('div', { class: 'card-header' }, h('h3', { class: 'card-title' }, 'توزيع مبالغ العمولات')),
+        h('div', { class: 'card-body' }, donutChart([['مستحقة الصرف', ca.payable], ['معتمدة', ca.approved],
+          ['تحت المراجعة والمعلقة', Number(ca.under_review || 0) + Number(ca.pending || 0)], ['مدفوعة', ca.paid]],
+          { label: 'توزيع مبالغ العمولات', format: (v) => moneyEl(String(Math.round(v * 100) / 100)) })))); }
+    if (donutCards.length) main.appendChild(h('div', { class: 'nx-grid2 charts' }, donutCards));
     const panel = (title, href, body) => h('div', { class: 'card raw' }, h('div', { class: 'card-header' }, h('h3', { class: 'card-title' }, title), h('span', { class: 'spacer' }), href ? h('a', { class: 'btn sm', href }, 'عرض الكل', icon('chevron-left')) : null), body);
     const lists = [];
     if (o.recent_leads && o.recent_leads.length) lists.push(panel('آخر العملاء المحتملين', '#/leads', leadsTable(o.recent_leads)));
@@ -588,7 +847,7 @@
         h('li', null, 'لإعادة ترتيب المميزة كلها دفعة واحدة: صفحة «واجهة الصفحات والتصنيفات»، قسم «العروض المميزة»، بالأسهم ثم حفظ الترتيب.'))));
   }
 
-  function pagesTable(items, { featured = false } = {}) {
+  function pagesTable(items, { featured = false, enhance = false } = {}) {
     const canFeat = featured && can('hub.manage');
     const featCell = (p) => {
       const eligible = p.status === 'published' && p.visibility !== 'unlisted';
@@ -607,7 +866,7 @@
             p.featured ? 'إزالة التمييز' : 'تمييز')) : null);
     };
     const cols = ['الصفحة', 'الرابط', 'اللغة', 'الحالة', ...(featured ? ['عرض مميز'] : []), 'آخر تعديل'];
-    return h('table', null, h('thead', null, h('tr', null, cols.map(t => h('th', null, t)))),
+    const tbl = h('table', null, h('thead', null, h('tr', null, cols.map(t => h('th', null, t)))),
       h('tbody', null, items.length ? items.map(p => h('tr', null,
         h('td', null, h('a', { href: `#/pages/${p.id}` }, p.title || p.internal_name || p.slug), p.page_type ? h('div', { class: 'small muted' }, p.page_type) : null,
           // AR/EN pair: badge + one-click scaffold of the missing version as a draft.
@@ -625,7 +884,8 @@
         h('td', null, badge(p.status), p.visibility === 'unlisted' ? h('div', { class: 'small muted' }, 'غير مدرجة') : null,
           p.has_unpublished_changes ? h('div', { class: 'small muted' }, 'تعديلات غير منشورة') : null),
         featured ? featCell(p) : null,
-        h('td', { class: 'small' }, fmtDate(p.updated_at)))) : h('tr', null, h('td', { colspan: cols.length, class: 'muted' }, 'لا توجد صفحات.'))));
+        h('td', { class: 'small', 'data-sort-value': p.updated_at || '' }, fmtDate(p.updated_at)))) : h('tr', null, h('td', { colspan: cols.length, class: 'muted' }, 'لا توجد صفحات.'))));
+    return enhance ? sortableTable(tbl, { filter: true, label: 'صفحات الهبوط' }) : tbl;
   }
 
   const GOALS = [['book_demo', 'حجز عرض توضيحي'], ['request_quote', 'طلب عرض سعر'], ['whatsapp', 'محادثة واتساب'], ['lead_form', 'تعبئة نموذج'], ['call', 'اتصال']];
@@ -704,7 +964,7 @@
       q, status, lang, feat, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
     main.appendChild(featuredHow());
     main.appendChild(h('p', { class: 'small muted' }, `${list.total} صفحة`));
-    main.appendChild(pagesTable(list.items, { featured: true }));
+    main.appendChild(pagesTable(list.items, { featured: true, enhance: true }));
     if (qs.get('new') && can('landing.write')) newPageDialog(meta);
   }
 
@@ -2653,16 +2913,16 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/affiliates' + (v ? '?status=' + v : '') }, l + (v && list.counts[v] != null ? ` (${list.counts[v]})` : '')))));
     const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو البريد أو الكود', value: qs.get('q') || '' });
     main.appendChild(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); const n = new URLSearchParams(qs); if (q.value) n.set('q', q.value); else n.delete('q'); location.hash = '#/affiliates?' + n; } }, h('span', { class: 'spacer' }, q), h('button', { class: 'btn', type: 'submit' }, 'بحث')));
-    main.appendChild(finSection('المسوقون', 'users-group', h('table', { class: 'cards' }, h('thead', null, h('tr', null, ['المسوق', 'الكود', 'النوع', 'القنوات', 'النقرات', 'الإحالات', 'التحويل', 'الحالة', 'التسجيل'].map(t => h('th', null, t)))),
+    main.appendChild(finSection('المسوقون', 'users-group', sortableTable(h('table', { class: 'cards' }, h('thead', null, h('tr', null, ['المسوق', 'الكود', 'النوع', 'القنوات', 'النقرات', 'الإحالات', 'التحويل', 'الحالة', 'التسجيل'].map(t => h('th', null, t)))),
       h('tbody', null, list.items.length ? list.items.map(a => h('tr', null,
         h('td', { 'data-label': 'المسوق' }, h('a', { href: `#/affiliates/${a.id}`, class: 'fin-person-link' }, avatar(a.display_name, a.email || ''))),
         h('td', { 'data-label': 'الكود' }, a.code ? h('span', { class: 'fin-code mono' }, a.code) : '—'),
         h('td', { 'data-label': 'النوع' }, ACC[a.account_type] || a.account_type),
         h('td', { 'data-label': 'القنوات', class: 'small' }, chList(a.channels) || '—'),
-        h('td', { 'data-label': 'النقرات' }, num(a.clicks)), h('td', { 'data-label': 'الإحالات' }, num(a.referrals)),
-        h('td', { 'data-label': 'التحويل' }, a.clicks ? Math.round(a.referrals / a.clicks * 1000) / 10 + '%' : '—'),
-        h('td', { 'data-label': 'الحالة' }, badge(a.status)), h('td', { 'data-label': 'التسجيل', class: 'small' }, fmtDate(a.created_at)))) :
-        h('tr', null, h('td', { colspan: 9, class: 'muted' }, 'لا يوجد مسوقون بهذا الفرز. شارك صفحة برنامج التسويق بالعمولة لبدء استقبال الطلبات.'))))));
+        h('td', { 'data-label': 'النقرات', 'data-sort-value': a.clicks || 0 }, num(a.clicks)), h('td', { 'data-label': 'الإحالات', 'data-sort-value': a.referrals || 0 }, num(a.referrals)),
+        h('td', { 'data-label': 'التحويل', 'data-sort-value': a.clicks ? a.referrals / a.clicks : -1 }, a.clicks ? Math.round(a.referrals / a.clicks * 1000) / 10 + '%' : '—'),
+        h('td', { 'data-label': 'الحالة' }, badge(a.status)), h('td', { 'data-label': 'التسجيل', class: 'small', 'data-sort-value': a.created_at || '' }, fmtDate(a.created_at)))) :
+        h('tr', null, h('td', { colspan: 9, class: 'muted' }, 'لا يوجد مسوقون بهذا الفرز. شارك صفحة برنامج التسويق بالعمولة لبدء استقبال الطلبات.')))), { label: 'المسوقين' })));
   }
   async function viewAffiliate(id) {
     dirtyCheck = null;
@@ -2719,17 +2979,47 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         .map(([l, v]) => h('div', { class: 'card' }, h('div', { class: 'muted small' }, l), h('div', { class: 'stat' }, money(v, b.currency)))))) : h('p', { class: 'muted' }, 'لا توجد حركات مالية بعد.'),
       coms.items.length ? commissionsTable(coms.items) : null);
     }
+    if (a.status === 'closed' && can('commissions.read')) {
+      // Final settlement (6.126 backend, surfaced 6.127): staff create the
+      // withdrawal on the closed marketer's behalf; approval/payment stay separate.
+      const fin2 = await api('GET', `/affiliates/${id}/finance`).catch(() => null);
+      const payable = fin2 ? fin2.balances.filter(b => finNum(b.payable) > 0) : [];
+      main.appendChild(h('div', { class: 'card' }, h('h2', null, icon('wallet'), ' تسوية رصيد مسوق مغلق'),
+        h('p', { class: 'small muted' }, payable.length
+          ? 'لهذا المسوق المغلق رصيد مستحق الصرف. أنشئ طلب سحب نيابة عنه ببياناته البنكية المسجلة، وسيمر بالاعتماد والتحويل كخطوات منفصلة في «الصرف والسحب». الحد الأدنى للسحب لا ينطبق على التسوية النهائية.'
+          : 'لا يوجد رصيد مستحق الصرف لهذا المسوق المغلق حاليًا، فلا حاجة لطلب سحب.'),
+        payable.length ? h('div', { class: 'row' }, payable.map(b => h('span', { class: 'badge payable' }, 'مستحق: ', money(b.payable, b.currency)))) : null,
+        payable.length && can('commissions.approve') ? h('button', { class: 'btn primary', type: 'button',
+          onclick: () => adminWithdrawalDialog(a, payable, out, reload) }, icon('cash'), 'إنشاء طلب سحب نيابة عنه') : null));
+    }
     main.appendChild(finSection('الخط الزمني للحالة', 'history', h('div', { class: 'fin-pad' },
       finTimeline(a.history.map(x => ({ at: x.at, ic: x.to_status === 'active' ? 'circle-check' : 'clock',
         title: (x.from_status ? `${T.status[x.from_status] || x.from_status} ← ` : '') + (T.status[x.to_status] || x.to_status),
         sub: SYS_REASON[x.reason] || x.reason || '', actor: SYS_ACTOR[x.actor_label] || x.actor_label || '' }))))));
   }
+  function adminWithdrawalDialog(a, payable, out, reload) {
+    const cur = h('select', null, payable.map(b => h('option', { value: b.currency }, `${b.currency} — مستحق ${b.payable}`)));
+    cur.value = payable[0].currency;
+    const reason = h('textarea', { required: true, rows: 3, placeholder: 'سبب إنشاء الطلب نيابة عن المسوق المغلق (يُسجّل في التدقيق)' });
+    dialog('إنشاء طلب سحب لمسوق مغلق', [
+      h('p', { class: 'small muted' }, `سيُنشأ طلب سحب بكل العمولات المستحقة الصرف بعملة الاختيار لصالح ${a.display_name}، ببياناته البنكية المسجلة. الاعتماد والتحويل خطوتان منفصلتان بعد ذلك في «الصرف والسحب»، ولا يُصرف شيء من هنا مباشرة.`),
+      h('label', { class: 'f' }, h('span', null, 'العملة والرصيد المستحق'), cur),
+      h('label', { class: 'f' }, h('span', null, 'السبب *'), reason)],
+    async () => {
+      if (!reason.value.trim()) { toast('سبب إنشاء الطلب إلزامي', true); return null; }
+      const x = await api('POST', `/affiliates/${a.id}/withdrawals`, { reason: reason.value.trim(), currency: cur.value });
+      toast('أُنشئ طلب السحب، وينتظر الاعتماد في «الصرف والسحب»');
+      if (reload) reload();
+      return x;
+    }, 'إنشاء الطلب');
+  }
   function referralsTable(items) {
-    return h('table', null, h('thead', null, h('tr', null, ['الإحالة', 'المسوق', 'العميل المحتمل', 'الصفحة', 'الحالة', 'التاريخ', ''].map(t => h('th', null, t)))),
+    return sortableTable(h('table', null, h('thead', null, h('tr', null, ['الإحالة', 'المسوق', 'العميل المحتمل', 'الصفحة', 'الحالة', 'التاريخ', ''].map(t => h('th', null, t)))),
       h('tbody', null, items.length ? items.map(r => h('tr', null, h('td', { class: 'mono' }, `R-${String(r.id).padStart(5, '0')}`), h('td', null, h('a', { href: `#/affiliates/${r.affiliate_id}` }, r.affiliate_name)),
         h('td', null, h('a', { class: 'mono', href: `#/leads/${r.lead_id}` }, r.lead_ref), r.interest ? h('div', { class: 'small muted' }, r.interest) : null), h('td', { class: 'mono small' }, r.page_slug ? `/landing/${r.page_slug}/` : '—'),
-        h('td', null, badge(r.status), r.status_reason ? h('div', { class: 'small muted' }, r.status_reason) : null), h('td', { class: 'small' }, fmtDate(r.created_at)),
-        h('td', null, can('referrals.manage') && !['successful', 'reversed', 'awaiting_payment'].includes(r.status) ? h('button', { class: 'btn sm', type: 'button', onclick: () => reviewDialog(r) }, 'مراجعة') : null))) : h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا توجد إحالات.'))));
+        h('td', null, badge(r.status), r.status === 'awaiting_payment' ? h('div', { class: 'small muted' }, 'صدرت فاتورة، وبانتظار تحصيل الدفعة لتأكيد النجاح') : null,
+          r.status_reason ? h('div', { class: 'small muted' }, r.status_reason) : null), h('td', { class: 'small', 'data-sort-value': r.created_at || '' }, fmtDate(r.created_at)),
+        h('td', null, can('referrals.manage') && !['successful', 'reversed', 'awaiting_payment'].includes(r.status) ? h('button', { class: 'btn sm', type: 'button', onclick: () => reviewDialog(r) }, 'مراجعة') : null))) : h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا توجد إحالات.')))), { label: 'الإحالات' });
   }
   function reviewDialog(r) {
     const st = h('select', null, ['interested_lead', 'qualified', 'in_progress', 'rejected', 'cancelled'].map(s => h('option', { value: s }, T.status[s])));
@@ -2758,7 +3048,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     main.appendChild(finFunnel('قمع الإحالات المعروضة', [['مهتم', byStatus('interested_lead')],
       ['مؤهل', byStatus('qualified')], ['قيد التنفيذ', byStatus('in_progress')],
       ['بانتظار الدفع', byStatus('awaiting_payment')], ['ناجحة', byStatus('successful')]]));
-    main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['under_review', 'قيد المراجعة'], ['interested_lead', 'عميل مهتم'], ['qualified', 'مؤهل'], ['in_progress', 'قيد التنفيذ'], ['successful', 'ناجحة'], ['rejected', 'مرفوضة']]
+    main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['under_review', 'قيد المراجعة'], ['interested_lead', 'عميل مهتم'], ['qualified', 'مؤهل'], ['in_progress', 'قيد التنفيذ'], ['awaiting_payment', 'بانتظار الدفع'], ['successful', 'ناجحة'], ['rejected', 'مرفوضة']]
       .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/referrals' + (v ? '?status=' + v : '') }, l))));
     main.appendChild(h('p', { class: 'small muted' }, 'تُنشأ الإحالة عندما يسجّل العميل اهتمامه خلال مدة الإسناد، وتثبت للمسوق. الإحالات قيد المراجعة تشمل العملاء الحاليين والإحالة الذاتية المحتملة والمسوقين غير النشطين.'));
     const rq = h('input', { type: 'search', placeholder: 'تصفية فورية بالمسوق أو العميل أو الصفحة' });
@@ -3244,8 +3534,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   }
 
   // ---------- leads list and board ----------
-  function leadsTable(items) {
-    return h('table', null, h('thead', null, h('tr', null, ['المرجع', 'الاسم', 'المصدر', 'مرحلة المتابعة', 'المسوق', 'المسؤول', 'التاريخ'].map(t => h('th', null, t)))),
+  function leadsTable(items, { enhance = false } = {}) {
+    const tbl = h('table', null, h('thead', null, h('tr', null, ['المرجع', 'الاسم', 'المصدر', 'مرحلة المتابعة', 'المسوق', 'المسؤول', 'التاريخ'].map(t => h('th', null, t)))),
       h('tbody', null, items.length ? items.map(l => h('tr', null,
         h('td', null, h('a', { href: `#/leads/${l.id}`, class: 'mono' }, l.ref_code),
           l.deleted_at ? h('div', null, h('span', { class: 'badge spam' }, 'محذوف')) : null,
@@ -3259,7 +3549,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
           l.is_stale && !l.follow_up_overdue ? h('div', null, h('span', { class: 'badge rq-stale' }, icon('bell'), ' راكد بلا حركة')) : null),
         h('td', { class: 'small' }, l.affiliate_name ? [l.affiliate_name, h('div', null, badge(l.referral_status))] : 'بدون مسوق'),
         h('td', { class: 'small' }, l.assigned_name || l.assigned_email || 'بدون مسؤول'),
-        h('td', { class: 'small' }, fmtDate(l.created_at)))) : h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا يوجد عملاء محتملون بهذه التصفية.'))));
+        h('td', { class: 'small', 'data-sort-value': l.created_at || '' }, fmtDate(l.created_at)))) : h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا يوجد عملاء محتملون بهذه التصفية.'))));
+    return enhance ? sortableTable(tbl, { filter: true, label: 'العملاء المحتملين' }) : tbl;
   }
   async function viewLeads() {
     dirtyCheck = null;
@@ -3331,7 +3622,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       const total = (board.stages || []).reduce((a, s) => a + (Number(s.count) || 0), 0);
       main.append(h('p', { class: 'small muted' }, `${num(total)} سجل في اللوحة بمراحلها السبع.`), crmBoard(board, () => viewLeads()));
     } else {
-      main.append(h('p', { class: 'small muted' }, deleted ? `${list.total} سجل محذوف. افتح السجل لاستعادته.` : archived ? `${list.total} سجل مؤرشف. افتح السجل لإخراجه من الأرشيف، أو اتركه: يعود تلقائياً إن تواصل العميل من جديد.` : `${list.total} نتيجة.`), leadsTable(list.items));
+      main.append(h('p', { class: 'small muted' }, deleted ? `${list.total} سجل محذوف. افتح السجل لاستعادته.` : archived ? `${list.total} سجل مؤرشف. افتح السجل لإخراجه من الأرشيف، أو اتركه: يعود تلقائياً إن تواصل العميل من جديد.` : `${list.total} نتيجة.`), leadsTable(list.items, { enhance: true }));
       const off = Number(qs.get('offset') || 0);
       if (list.total > off + list.items.length) { const n = new URLSearchParams(qs); n.set('offset', off + 50); main.appendChild(h('a', { class: 'btn', href: '#/leads?' + n }, 'التالي')); }
     }
@@ -3354,6 +3645,17 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   const ago = (v) => { if (!v) return ''; const m = Math.round((Date.now() - new Date(v)) / 60000);
     return m < 1 ? 'الآن' : m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
   const srcChip = (s) => h('span', { class: 'rq-src ' + s.kind }, icon(s.kind === 'landing' ? 'rocket' : 'world'), s.label);
+  // Spam false-positive release (owner 6.126 backend, surfaced 6.127): normal
+  // intake creates/links the lead; no retroactive attribution is claimed.
+  function releaseSpamBtn(r, after) {
+    if (r.status !== 'spam' || r.deleted_at || !can('leads.write')) return null;
+    return h('button', { class: 'btn sm', type: 'button', onclick: (e) => { e.stopPropagation();
+      dialog('تحرير طلب من المزعج', [h('p', null, 'سيُعامل هذا الطلب كطلب حقيقي: ينشأ سجل عميل محتمل أو ينضم إلى سجل قائم بنفس البريد أو الجوال، ويظهر في قائمة الطلبات كطلب جديد.'),
+        h('p', { class: 'small muted' }, 'لا يُنسب الطلب بأثر رجعي إلى أي مسوق؛ الإسناد يبدأ من التواصل التالي فقط.')],
+      async () => { const x = await api('POST', `/requests/${r.ref_code}/release-spam`, {});
+        toast('حُرّر الطلب من المزعج وأصبح طلبًا جديدًا'); if (after) after(); return x; }, 'تحرير الطلب'); } },
+      icon('inbox'), 'ليس مزعجًا — تحرير');
+  }
   async function viewRequests() {
     dirtyCheck = null;
     const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
@@ -3422,9 +3724,9 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
           if (await act(() => api('POST', '/requests/bulk', body), 'طُبق على الطلبات المحددة', bulkOut)) route();
         } }, 'تطبيق')));
     }
-    main.append(h('div', { class: 'table-wrap' }, h('table', { class: 'rq-table' },
+    main.append(h('div', { class: 'table-wrap' }, sortableTable(h('table', { class: 'rq-table' },
       h('thead', null, h('tr', null, ['', 'الطلب', 'العميل', 'نوع الطلب', 'من أين', 'الحالة والمتابعة', 'الوقت'].map(t => h('th', null, t)))),
-      h('tbody', null, list.items.length ? list.items.map(r => h('tr', { class: r.reply_unread_at ? 'rq-replied-row' : r.status === 'new' ? 'rq-unread' : null, onclick: (e) => { if (!e.target.closest('a') && !e.target.closest('input')) location.hash = `#/requests/${r.id}`; } },
+      h('tbody', null, list.items.length ? list.items.map(r => h('tr', { class: r.reply_unread_at ? 'rq-replied-row' : r.status === 'new' ? 'rq-unread' : null, onclick: (e) => { if (r.status !== 'spam' && !e.target.closest('a') && !e.target.closest('input') && !e.target.closest('button')) location.hash = `#/requests/${r.id}`; } },
         h('td', null, can('leads.write') && qs.get('deleted') !== '1' ? h('input', { type: 'checkbox', 'aria-label': 'تحديد الطلب ' + r.ref_code, onchange: (e) => { if (e.target.checked) picked.add(r.id); else picked.delete(r.id); } }) : null),
         h('td', null, h('a', { href: `#/requests/${r.id}`, class: 'mono nowrap' }, r.ref_code),
           r.deleted_at ? h('div', null, h('span', { class: 'badge spam' }, 'محذوف')) : null,
@@ -3435,10 +3737,10 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
             r.known_customer ? h('div', null, h('span', { class: 'badge open' }, 'عميل سابق')) : null))),
         h('td', null, h('div', null, r.type), r.message ? h('div', { class: 'small muted rq-snip' }, r.message) : null),
         h('td', null, srcChip(r.source), h('div', { class: 'small muted' }, r.source.title)),
-        h('td', null, rsBadge(r.status), r.follow_up_due ? h('div', null, h('span', { class: 'badge rq-stale' }, icon('bell'), ' متأخر بلا رد')) : null, followBadge(r),
+        h('td', null, rsBadge(r.status), (() => { const b = releaseSpamBtn(r, () => route()); return b ? h('div', { class: 'nx-spam-rel' }, b) : null; })(), r.follow_up_due ? h('div', null, h('span', { class: 'badge rq-stale' }, icon('bell'), ' متأخر بلا رد')) : null, followBadge(r),
           r.assigned_email ? h('div', { class: 'small muted' }, r.assigned_email) : null),
-        h('td', { class: 'small nowrap' }, fmtDate(r.created_at), h('div', { class: 'muted' }, ago(r.created_at)))))
-        : h('tr', null, h('td', { colspan: 7, class: 'muted' }, qs.get('deleted') === '1' ? 'لا طلبات محذوفة.' : 'لا توجد طلبات بهذه التصفية.'))))));
+        h('td', { class: 'small nowrap', 'data-sort-value': r.created_at || '' }, fmtDate(r.created_at), h('div', { class: 'muted' }, ago(r.created_at)))))
+        : h('tr', null, h('td', { colspan: 7, class: 'muted' }, qs.get('deleted') === '1' ? 'لا طلبات محذوفة.' : 'لا توجد طلبات بهذه التصفية.')))), { label: 'الطلبات' })));
     const off = Number(qs.get('offset') || 0);
     if (list.total > off + list.items.length) { const n = new URLSearchParams(qs); n.set('offset', off + 50); main.appendChild(h('a', { class: 'btn', href: '#/requests?' + n }, 'التالي')); }
   }
@@ -4261,12 +4563,13 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   const METHOD = { bank_transfer: 'تحويل بنكي', payment_gateway: 'بوابة دفع', card: 'بطاقة', other: 'أخرى' };
   const money = moneyEl;
   const comRef = (c) => h('a', { class: 'mono', href: `#/commissions/${c.id}` }, c.ref);
-  function paymentsTable(items) {
-    return h('table', null, h('thead', null, h('tr', null, ['الدفعة', 'العميل', 'المبلغ', 'الصافي المؤهل', 'الطريقة', 'التاريخ', 'الحالة', 'المسوق'].map(t => h('th', null, t)))),
+  function paymentsTable(items, { enhance = false } = {}) {
+    const tbl = h('table', null, h('thead', null, h('tr', null, ['الدفعة', 'العميل', 'المبلغ', 'الصافي المؤهل', 'الطريقة', 'التاريخ', 'الحالة', 'المسوق'].map(t => h('th', null, t)))),
       h('tbody', null, items.length ? items.map(p => h('tr', null, h('td', null, h('a', { class: 'mono', href: `#/payments/${p.id}` }, p.ref)),
-        h('td', null, p.customer_name, p.opportunity_title ? h('div', { class: 'small muted' }, p.opportunity_title) : null), h('td', null, money(p.amount, p.currency)),
-        h('td', null, money(p.net_after_refunds, p.currency)), h('td', { class: 'small' }, METHOD[p.method] || p.method), h('td', { class: 'small' }, p.paid_at),
+        h('td', null, p.customer_name, p.opportunity_title ? h('div', { class: 'small muted' }, p.opportunity_title) : null), h('td', { 'data-sort-value': p.amount }, money(p.amount, p.currency)),
+        h('td', { 'data-sort-value': p.net_after_refunds }, money(p.net_after_refunds, p.currency)), h('td', { class: 'small' }, METHOD[p.method] || p.method), h('td', { class: 'small', 'data-sort-value': p.paid_at || '' }, p.paid_at),
         h('td', null, badge(p.status)), h('td', null, p.affiliate_name ? h('a', { href: `#/affiliates/${p.affiliate_id}` }, p.affiliate_name) : '—'))) : h('tr', null, h('td', { colspan: 8, class: 'muted' }, 'لا توجد دفعات.'))));
+    return enhance ? sortableTable(tbl, { filter: true, label: 'المدفوعات' }) : tbl;
   }
   async function paymentDialog() {
     const out = { customer: null };
@@ -4394,12 +4697,12 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       main.appendChild(h('div', { class: 'kpi-grid fin-kpis' },
         kpi({ ic: 'book', title: 'قيود مسجلة', value: num(list.items.length), foot: 'لا تُعدّل ولا تُحذف، والعكس بقيد مقابل' }),
         kpi({ ic: 'arrows-exchange', title: 'إجمالي حركة القيود', value: money(debit, (list.items[0] || {}).currency || 'SAR') })));
-      main.appendChild(h('table', null, h('thead', null, h('tr', null, ['التاريخ', 'القيد', 'مدين', 'دائن', 'المبلغ', 'الفاتورة', 'البيان'].map(t => h('th', null, t)))),
+      main.appendChild(sortableTable(h('table', null, h('thead', null, h('tr', null, ['التاريخ', 'القيد', 'مدين', 'دائن', 'المبلغ', 'الفاتورة', 'البيان'].map(t => h('th', null, t)))),
         h('tbody', null, list.items.length ? list.items.map(e => h('tr', null, h('td', { class: 'small' }, e.entry_date),
           h('td', null, ENTRY_AR[e.entry_type] || e.entry_type), h('td', { class: 'small' }, e.debit_account), h('td', { class: 'small' }, e.credit_account),
-          h('td', null, money(e.amount, e.currency)),
+          h('td', { 'data-sort-value': e.amount }, money(e.amount, e.currency)),
           h('td', null, e.invoice_id ? h('a', { class: 'mono', href: `#/invoices/${e.invoice_id}` }, e.invoice_number || e.invoice_ref) : '—'),
-          h('td', { class: 'small muted' }, e.memo || ''))) : h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا قيود بعد.')))));
+          h('td', { class: 'small muted' }, e.memo || ''))) : h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا قيود بعد.')))), { filter: true, label: 'القيود المحاسبية' }));
       return;
     }
     const list = await api('GET', '/invoices?' + qs);
@@ -4417,13 +4720,13 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     });
     main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['issued', 'صادرة'], ['partially_paid', 'مدفوعة جزئيًا'], ['paid', 'مدفوعة'], ['void', 'ملغاة']]
       .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/invoices' + (v ? '?status=' + v : '') }, l))));
-    main.appendChild(h('table', null, h('thead', null, h('tr', null, ['الفاتورة', 'العميل', 'الإجمالي', 'المحصّل', 'المتبقي', 'التحصيل', 'الإصدار', 'الحالة', 'المسوق'].map(t => h('th', null, t)))),
+    main.appendChild(sortableTable(h('table', null, h('thead', null, h('tr', null, ['الفاتورة', 'العميل', 'الإجمالي', 'المحصّل', 'المتبقي', 'التحصيل', 'الإصدار', 'الحالة', 'المسوق'].map(t => h('th', null, t)))),
       h('tbody', null, list.items.length ? list.items.map(i => h('tr', null,
         h('td', null, h('a', { class: 'mono', href: `#/invoices/${i.id}` }, i.number || i.ref), i.number ? h('div', { class: 'small muted mono' }, i.ref) : null),
         h('td', null, i.customer_name, i.opportunity_title ? h('div', { class: 'small muted' }, i.opportunity_title) : null),
-        h('td', null, money(i.total, i.currency)), h('td', null, money(i.collected, i.currency)), h('td', null, money(i.outstanding, i.currency)),
-        h('td', null, invProgress(i)), h('td', { class: 'small' }, i.issued_at), h('td', null, invBadge(i.status)),
-        h('td', null, i.affiliate_name || '—'))) : h('tr', null, h('td', { colspan: 9, class: 'muted' }, 'لا فواتير بعد. أصدر أول فاتورة من قيمة صفقة متفق عليها.')))));
+        h('td', { 'data-sort-value': i.total }, money(i.total, i.currency)), h('td', { 'data-sort-value': i.collected }, money(i.collected, i.currency)), h('td', { 'data-sort-value': i.outstanding }, money(i.outstanding, i.currency)),
+        h('td', { 'data-sort-value': finNum(i.total) ? finNum(i.collected) / finNum(i.total) : 0 }, invProgress(i)), h('td', { class: 'small', 'data-sort-value': i.issued_at || '' }, i.issued_at), h('td', null, invBadge(i.status)),
+        h('td', null, i.affiliate_name || '—'))) : h('tr', null, h('td', { colspan: 9, class: 'muted' }, 'لا فواتير بعد. أصدر أول فاتورة من قيمة صفقة متفق عليها.')))), { filter: true, label: 'الفواتير' }));
   }
   async function viewInvoice(id) {
     dirtyCheck = null;
@@ -4489,7 +4792,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       ['مستردة', payBy('refunded') + payBy('partially_refunded')], ['معكوسة/فاشلة', payBy('reversed') + payBy('failed')]]));
     main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['pending', 'معلّقة'], ['confirmed', 'مؤكدة'], ['partially_refunded', 'مستردة جزئيا'], ['refunded', 'مستردة'], ['reversed', 'معكوسة'], ['failed', 'فاشلة']]
       .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/payments' + (v ? '?status=' + v : '') }, l))));
-    main.appendChild(paymentsTable(list.items));
+    main.appendChild(paymentsTable(list.items, { enhance: true }));
   }
   async function viewPayment(id) {
     dirtyCheck = null;
@@ -4546,12 +4849,13 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     main.append(h('h2', null, 'سجل الدفعة'), h('table', null, h('tbody', null, p.history.map(x => h('tr', null, h('td', { class: 'small' }, fmtDate(x.at)), h('td', null, PAY_ACT[x.action] || x.action),
       h('td', null, x.to_status ? badge(x.to_status) : ''), h('td', { class: 'small mono' }, JSON.stringify(x.detail)), h('td', { class: 'mono small' }, x.actor_label))))));
   }
-  function commissionsTable(items, { pick, actions } = {}) {
-    return h('table', null, h('thead', null, h('tr', null, [pick ? '' : null, 'العمولة', 'المسوق', 'الدفعة', 'الأساس', 'العمولة', 'الحالة', 'موعد الاستحقاق', '', actions ? 'التحكم بالصرف' : null].filter(x => x !== null).map(t => h('th', null, t)))),
+  function commissionsTable(items, { pick, actions, enhance = false } = {}) {
+    const tbl = h('table', null, h('thead', null, h('tr', null, [pick ? '' : null, 'العمولة', 'المسوق', 'الدفعة', 'الأساس', 'العمولة', 'الحالة', 'موعد الاستحقاق', '', actions ? 'التحكم بالصرف' : null].filter(x => x !== null).map(t => h('th', null, t)))),
       h('tbody', null, items.length ? items.map(c => h('tr', null, pick ? h('td', null, pick(c)) : null, h('td', null, comRef(c)), h('td', null, h('a', { href: `#/affiliates/${c.affiliate_id}` }, c.affiliate_name)),
-        h('td', null, h('a', { class: 'mono', href: `#/payments/${c.payment_id}` }, c.payment_ref)), h('td', null, money(c.base_amount, c.currency)), h('td', null, c.amount == null ? h('span', { class: 'muted' }, 'تحتاج قاعدة') : money(c.amount, c.currency)),
-        h('td', null, badge(c.status), c.status_reason ? h('div', { class: 'small muted' }, c.status_reason) : null), h('td', { class: 'small' }, c.paid_date ? `صُرفت ${c.paid_date}` : (c.hold_until || '—')),
+        h('td', null, h('a', { class: 'mono', href: `#/payments/${c.payment_id}` }, c.payment_ref)), h('td', { 'data-sort-value': c.base_amount }, money(c.base_amount, c.currency)), h('td', { 'data-sort-value': c.amount == null ? '' : c.amount }, c.amount == null ? h('span', { class: 'muted' }, 'تحتاج قاعدة') : money(c.amount, c.currency)),
+        h('td', null, badge(c.status), c.status_reason ? h('div', { class: 'small muted' }, c.status_reason) : null), h('td', { class: 'small', 'data-sort-value': c.paid_date || c.hold_until || '' }, c.paid_date ? `صُرفت ${c.paid_date}` : (c.hold_until || '—')),
         h('td', { class: 'small' }, c.rule ? c.rule.name : ''), actions ? h('td', null, holdBtn(c)) : null)) : h('tr', null, h('td', { colspan: 9, class: 'muted' }, 'لا توجد عمولات.'))));
+    return enhance ? sortableTable(tbl, { filter: true, label: 'العمولات' }) : tbl;
   }
   async function viewCommissions() {
     dirtyCheck = null;
@@ -4576,7 +4880,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['under_review', 'تحتاج مراجعة'], ['pending', 'بانتظار الاعتماد'], ['approved', 'معتمدة (فترة الانتظار)'], ['payable', 'مستحقة الصرف'], ['paid', 'مدفوعة'], ['reversed', 'معكوسة']]
       .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/commissions' + (v ? '?status=' + v : '') }, l))));
     main.appendChild(h('p', { class: 'small muted' }, 'تُنشأ العمولة تلقائيا عند تأكيد دفعة مرتبطة بإحالة ناجحة، على الصافي المدفوع فعليا وحسب قاعدة معتمدة. الأرصدة تُحسب من السجل المالي ولا تُعدّل مباشرة.'));
-    main.appendChild(commissionsTable(list.items, { actions: true }));
+    main.appendChild(commissionsTable(list.items, { actions: true, enhance: true }));
   }
   async function viewCommission(id) {
     dirtyCheck = null;
@@ -4775,7 +5079,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
           h('span', null, 'عندما يطلب مسوق سحب عمولاته المستحقة يظهر طلبه هنا للمراجعة والاعتماد والتحويل.')));
         return;
       }
-      wdSlot.appendChild(h('table', { class: 'cards' }, h('thead', null, h('tr', null,
+      wdSlot.appendChild(sortableTable(h('table', { class: 'cards' }, h('thead', null, h('tr', null,
         ['الطلب', 'المسوق', 'المبلغ', 'عمولات', 'بيانات الصرف', 'تاريخ الطلب', 'الحالة', ''].map(t => h('th', null, t)))),
         h('tbody', null, items.map(w => {
           const pd = w.payout_details || w.payout || {};
@@ -4809,7 +5113,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
               reason ? h('div', { class: 'small muted' }, reason) : null,
               paidAt ? h('div', { class: 'small muted' }, `حُوّل ${String(paidAt).slice(0, 10)}${payRef ? ' · ' + payRef : ''}`) : null),
             h('td', null, acts.length ? h('div', { class: 'row wd-acts' }, acts) : null));
-        }))));
+        }))), { label: 'طلبات السحب' }));
     };
     const chips = h('div', { class: 'row wd-chips' },
       [['', 'الكل'], ['pending', 'بانتظار المراجعة'], ['approved', 'معتمدة'], ['paid', 'تم تحويلها'], ['rejected', 'مرفوضة'], ['cancelled', 'ملغاة']]
@@ -5263,6 +5567,9 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     if (tab === 'overview') body.append(
       h('div', { class: 'an-split' }, anTrend(d), anChannels(qs, d, 9)),
       h('div', { class: 'nx-grid2' }, anTopPages(qs, d, 8), anTopSources(qs, d, 8)),
+      h('div', { class: 'nx-grid2' },
+        card('حصة القنوات من الزيارات', 'chart-bar', donutChart(d.channels.map(c => [(CH[c.key] || [c.key])[0], c.visits]), { label: 'حصة القنوات من الزيارات' })),
+        card('حصة الأجهزة من الزيارات', 'device-mobile', donutChart(d.devices.map(x => [DEV[x.key] || x.key, x.visits]), { label: 'حصة الأجهزة من الزيارات' }))),
       h('div', { class: 'an-split rev' }, card('آخر الزيارات', 'route', await visitsFeed(qs, d, d.recent.slice(0, 6)), h('a', { class: 'btn sm', href: anHash(qs, { tab: 'visits' }) }, 'كل الزيارات', icon('chevron-left'))),
         h('div', null, card('الأجهزة', 'device-mobile', barList(d.devices, { label: (x) => drill(qs, 'device', x.key, DEV[x.key] || x.key) })),
           card('الدول', 'flag-3', barList(d.countries.slice(0, 6), { label: (x) => drill(qs, 'country', x.key, flag(x.key) + countryName(x.key)) })))));
@@ -5399,13 +5706,13 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         const n = new URLSearchParams(Object.entries({ q: q.value, status: qs.get('status') || '', deleted: qs.get('deleted') || '' }).filter(([, v]) => v));
         location.hash = '#/customers' + (n.toString() ? '?' + n : ''); } }, q, h('button', { class: 'btn', type: 'submit' }, 'بحث')),
       h('p', { class: 'small muted' }, qs.get('deleted') === '1' ? 'العملاء المحذوفون. افتح العميل لاستعادته.' : 'العملاء يُنشأون فقط بتحويل عميل محتمل من قسم العملاء المحتملين.'),
-      h('table', null, h('thead', null, h('tr', null, ['العميل', 'الحالة', 'التواصل', 'الفرص والطلبات', 'المسوق', 'أُضيف'].map(t => h('th', null, t)))),
+      sortableTable(h('table', null, h('thead', null, h('tr', null, ['العميل', 'الحالة', 'التواصل', 'الفرص والطلبات', 'المسوق', 'أُضيف'].map(t => h('th', null, t)))),
         h('tbody', null, list.items.length ? list.items.map(c => h('tr', null, h('td', null, h('a', { href: `#/customers/${c.id}` }, c.name), c.company_name ? h('div', { class: 'small muted' }, c.company_name) : null,
             c.deleted_at ? h('div', null, h('span', { class: 'badge spam' }, 'محذوف')) : null),
           h('td', null, badge(c.status, CUST_ST[c.status] || c.status)),
           h('td', { class: 'small ltr' }, c.email || '', c.phone ? h('div', null, c.phone) : null),
           h('td', null, `${c.open_opportunities} فرصة مفتوحة / ${c.opportunities}`, h('div', { class: 'small muted' }, `${num(c.requests || 0)} طلب`)),
-          h('td', null, c.affiliate_name || '—'), h('td', { class: 'small' }, fmtDate(c.created_at)))) : h('tr', null, h('td', { colspan: 6, class: 'muted' }, 'لا يوجد عملاء بهذه التصفية.')))));
+          h('td', null, c.affiliate_name || '—'), h('td', { class: 'small', 'data-sort-value': c.created_at || '' }, fmtDate(c.created_at)))) : h('tr', null, h('td', { colspan: 6, class: 'muted' }, 'لا يوجد عملاء بهذه التصفية.')))), { filter: true, label: 'العملاء' }));
   }
   const TOUCH_AR = { attributed: 'نُسبت له', repeat: 'تكرار لنفس المسوق', kept_existing: 'بقيت لمسوق سابق', invalid: 'غير صالحة', bot: 'آلية', suspicious: 'مشبوهة', opted_out: 'رفض التتبع' };
   async function viewCustomer(id) {

@@ -1,0 +1,239 @@
+'use strict';
+/* DOM simulation for the admin panel (owner 6.127): boots admin.js against a
+ * minimal DOM + mocked /api/hub (no database, no live sends) and exercises
+ * the overview, command palette, stacked toasts, sortable/filterable tables,
+ * donut charts, spam release, money-guard messaging, awaiting_payment and
+ * the closed-marketer withdrawal. Run directly: node test/admin-dom.test.js
+ * (it exits explicitly because toast timers would otherwise hold the loop). */
+'use strict';
+const fs = require('fs'); const vm = require('vm'); const assert = require('node:assert/strict');
+class Node { constructor(){ this.parentNode=null; } }
+class TextNode extends Node { constructor(t){ super(); this.nodeType=3; this.textContent=String(t); } }
+function matchSimple(el, sel){
+  if(!(el instanceof Element)) return false;
+  sel=sel.trim();
+  const not=sel.match(/:not\(([^)]+)\)/); if(not){ if(matchSimple(el,not[1])) return false; sel=sel.replace(not[0],''); }
+  const parts=sel.match(/(^[a-zA-Z][\w-]*)|(\.[\w-]+)|(#[\w-]+)|(\[[^\]]+\])/g)||[];
+  if(parts.join('')!==sel) return false;
+  for(const p of parts){
+    if(p[0]==='.') { if(!el.classList.contains(p.slice(1))) return false; }
+    else if(p[0]==='#') { if(el.id!==p.slice(1)) return false; }
+    else if(p[0]==='['){ const m=p.slice(1,-1).match(/^([\w-]+)(?:="([^"]*)")?$/); if(!m) return false;
+      if(!el.hasAttribute(m[1])) return false; if(m[2]!=null && el.getAttribute(m[1])!==m[2]) return false; }
+    else if(el.tagName!==p.toUpperCase()) return false;
+  }
+  return true;
+}
+function matchSel(el, sel){
+  return sel.split(',').some(one=>{
+    const seq=one.trim().split(/\s+/); let cur=el;
+    if(!matchSimple(el,seq[seq.length-1])) return false;
+    for(let i=seq.length-2;i>=0;i--){ let found=null;
+      for(let n=cur;n;n=n.parentNode){ if(matchSimple(n,seq[i])){ found=n; break; } }
+      if(!found) return false; cur=found.parentNode; }
+    return true;
+  });
+}
+class Element extends Node {
+  constructor(tag){ super(); this.tagName=String(tag).toUpperCase(); this.nodeType=1;
+    this.childNodes=[]; this.attributes={}; this.dataset={}; this.style={}; this._listeners={};
+    this._classes=new Set(); this.value=''; this.checked=false; this.disabled=false; this.hidden=false; this.open=false;
+    this.scrollTop=0; this.scrollLeft=0; this.scrollWidth=0; this.clientWidth=0; this.scrollHeight=0;
+    const self=this;
+    this.classList={ add:(...c)=>{c.forEach(x=>x&&self._classes.add(x));}, remove:(...c)=>{c.forEach(x=>self._classes.delete(x));},
+      toggle:(c,f)=>{ const on=f==null?!self._classes.has(c):!!f; on?self._classes.add(c):self._classes.delete(c); return on; },
+      contains:(c)=>self._classes.has(c) };
+  }
+  get className(){ return [...this._classes].join(' '); }
+  set className(v){ this._classes=new Set(String(v||'').split(/\s+/).filter(Boolean)); }
+  get id(){ return this.attributes.id||''; } set id(v){ this.attributes.id=String(v); }
+  get children(){ return this.childNodes.filter(n=>n instanceof Element); }
+  get firstChild(){ return this.childNodes[0]||null; }
+  get textContent(){ return this.childNodes.map(n=>n.textContent).join(''); }
+  set textContent(v){ this.childNodes=[]; if(v!==''&&v!=null){ const t=new TextNode(v); t.parentNode=this; this.childNodes.push(t);} }
+  setAttribute(k,v){ this.attributes[k]=String(v);
+    if(k==='class') this.className=v;
+    if(k==='hidden') this.hidden=true;
+    if(k==='open') this.open=true;
+    if(k.startsWith('data-')){ const key=k.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase()); this.dataset[key]=String(v); }
+    if(k==='value') this.value=String(v);
+  }
+  getAttribute(k){ return k in this.attributes?this.attributes[k]:null; }
+  hasAttribute(k){ return k in this.attributes; }
+  removeAttribute(k){ delete this.attributes[k]; if(k==='hidden')this.hidden=false; if(k==='open')this.open=false; }
+  appendChild(n){ if(n.parentNode) n.parentNode.childNodes=n.parentNode.childNodes.filter(x=>x!==n);
+    n.parentNode=this; this.childNodes.push(n); return n; }
+  append(...ns){ for(const n of ns.flat(Infinity)){ if(n==null||n===false) continue;
+    this.appendChild(n instanceof Node?n:new TextNode(n)); } }
+  replaceChildren(...ns){ this.childNodes=[]; this.append(...ns); }
+  removeChild(n){ this.childNodes=this.childNodes.filter(x=>x!==n); n.parentNode=null; return n; }
+  remove(){ if(this.parentNode){ this.parentNode.childNodes=this.parentNode.childNodes.filter(x=>x!==this); this.parentNode=null; } }
+  contains(n){ for(let x=n;x;x=x.parentNode) if(x===this) return true; return false; }
+  closest(sel){ for(let x=this;x;x=x.parentNode) if(matchSel(x,sel)) return x; return null; }
+  querySelectorAll(sel){ const out=[]; const walk=(n)=>{ for(const c of n.childNodes||[]){ if(c instanceof Element){ if(matchSel(c,sel)) out.push(c); walk(c);} } };
+    walk(this); return out; }
+  querySelector(sel){ return this.querySelectorAll(sel)[0]||null; }
+  addEventListener(t,fn){ (this._listeners[t]=this._listeners[t]||[]).push(fn); }
+  removeEventListener(){}
+  dispatch(t,ev={}){ ev.type=t; ev.target=ev.target||this; ev.preventDefault=ev.preventDefault||(()=>{ev.defaultPrevented=true;});
+    ev.stopPropagation=ev.stopPropagation||(()=>{ev._stop=true;});
+    let n=this; while(n){ for(const fn of [...(n._listeners&&n._listeners[t]||[])]) fn(ev); if(ev._stop) break; n=n.parentNode; }
+    if(!ev._stop && document._listeners[t]) for(const fn of [...document._listeners[t]]) fn(ev);
+    return ev; }
+  click(){ this.dispatch('click',{}); }
+  focus(){ document.activeElement=this; }
+  select(){}
+  scrollIntoView(){}
+  getBoundingClientRect(){ return {top:0,bottom:100,left:0,right:100,width:100,height:100}; }
+  showModal(){ this.open=true; this.setAttribute('open',''); }
+  close(){ this.open=false; this.removeAttribute('open'); this.dispatch('close',{}); }
+}
+const document={ _listeners:{}, title:'', activeElement:null,
+  createElement:(t)=>new Element(t), createElementNS:(ns,t)=>new Element(t), createTextNode:(t)=>new TextNode(t),
+  addEventListener(t,fn){ (this._listeners[t]=this._listeners[t]||[]).push(fn); },
+  dispatch(t,ev={}){ ev.type=t; ev.target=ev.target||this; ev.preventDefault=ev.preventDefault||(()=>{ev.defaultPrevented=true;});
+    ev.stopPropagation=ev.stopPropagation||(()=>{}); for(const fn of [...(this._listeners[t]||[])]) fn(ev); return ev; },
+  getElementById(id){ return this.documentElement.querySelectorAll('#'+id)[0]||null; },
+  querySelector(sel){ return this.documentElement.querySelector(sel); },
+  querySelectorAll(sel){ return this.documentElement.querySelectorAll(sel); },
+  contains(n){ return this.documentElement.contains(n); },
+};
+document.documentElement=new Element('html'); document.body=new Element('body');
+document.documentElement.appendChild(document.body);
+const app=new Element('div'); app.id='app'; document.body.appendChild(app);
+document.activeElement=document.body;
+
+const PERMS=['content.read','content.write','content.manage','content.approve','site.read','site.write','site.publish','landing.read','landing.write','landing.publish','hub.manage','media.write','leads.read','leads.write','customers.read','customers.write','forms.read','forms.write','tracking.read','tracking.write','campaigns.read','campaigns.write','analytics.read','affiliates.read','affiliates.manage','referrals.read','referrals.manage','payments.read','payments.record','payments.confirm','commissions.read','commissions.approve','commissions.pay','commissions.manage','audit.read','settings.manage','notifications.manage','users.manage','knowledge.read','knowledge.write','knowledge.approve','pricing.read','pricing.write','pricing.publish','integrations.manage'];
+const calls=[];
+let spamReleased=false;
+const series=Array.from({length:14},(_,i)=>({day:`2026-12-${String(i+1).padStart(2,'0')}`,visits:10+i,leads:i%5}));
+async function fetchMock(url,opts={}){
+  const method=opts.method||'GET'; calls.push({method,url,body:opts.body?JSON.parse(opts.body):undefined});
+  const path=url.replace('/api/hub','');
+  const ok=(j)=>({ok:true,status:200,json:async()=>({ok:true,...j})});
+  const err=(status,j)=>({ok:false,status,json:async()=>({ok:false,...j})});
+  if(path==='/auth/me') return ok({user:{name:'Waleed Al Harbi',email:'w@example.com',roles:['super_admin'],permissions:PERMS},site_url:'https://nx.sa',mcp_url:''});
+  if(path==='/overview') return ok({traffic:{visits:300,prev:250,visitors:200,landing:120,campaign:40},
+    leads:{month:30,prev:20,new:3,unassigned:1,qualified:5,converted:2},
+    finance:{month:[{collected:'5000',gross:'5500',currency:'SAR',n:4}],payments:{pending:1},pending_amount:'900',
+      commissions:{under_review:2,pending:1},commission_amounts:{payable:'700',approved:'300',under_review:'200',pending:'100',paid:'1000'}},
+    affiliates:{active:9,pending:1,suspended:1,referrals:{open:4,successful:6}},
+    pages:[{status:'published',n:12},{status:'draft',n:3},{status:'archived',n:1}],knowledge_pending:0,series,
+    recent_leads:[],recent_pages:[],recent_activity:[]});
+  if(path.startsWith('/content/next')) return err(500,{error:'nope'});
+  if(path==='/requests/attention') return ok({new:0,unread_replies:0});
+  if(path.startsWith('/notifications')) return ok({unread:0});
+  if(path.startsWith('/requests/stats')) return ok({total:5,new:1,stale:0,working:2,done:1,open:3,from_landing:3,known:1,by_form:[{name:'ابدأ مشروعك',n:5}],unread_replies:0,followups_due:0,notify:{mail_configured:true,rule_active:true,recipients:['w@example.com']}});
+  if(path.startsWith('/requests?')) return ok({total:spamReleased?0:1,forms:[],items:spamReleased?[]:[{id:11,ref_code:'NX-R-11',status:'spam',created_at:'2026-12-19T10:00:00Z',type:'طلب مشروع',message:'مرحبًا',customer:{name:'عميل حقيقي',company:'شركة',email:'c@example.com',phone:'0555'},source:{kind:'landing',label:'صفحة هبوط',title:'عرض'},lead:null,assigned_email:null,replies_in:0}]});
+  if(path==='/requests/NX-R-11/release-spam'){ spamReleased=true; return ok({id:11,status:'new'}); }
+  if(path.startsWith('/customers?')) return ok({counts:{active:3},items:[
+    {id:1,name:'سارة',company_name:'أ',status:'active',email:'s@x.com',phone:'1',open_opportunities:1,opportunities:2,requests:3,affiliate_name:null,created_at:'2026-12-01T00:00:00Z'},
+    {id:2,name:'أحمد',company_name:'ب',status:'active',email:'a@x.com',phone:'2',open_opportunities:0,opportunities:1,requests:1,affiliate_name:'مسوق',created_at:'2026-12-03T00:00:00Z'},
+    {id:3,name:'محمد',company_name:'ج',status:'inactive',email:'m@x.com',phone:'3',open_opportunities:2,opportunities:4,requests:5,affiliate_name:null,created_at:'2026-12-02T00:00:00Z'}]});
+  if(path.startsWith('/referrals')) return ok({items:[{id:5,affiliate_id:7,affiliate_name:'مسوق مغلق',lead_id:9,lead_ref:'NX-L-9',interest:'منصة',page_slug:'offer',status:'awaiting_payment',status_reason:null,created_at:'2026-12-18T00:00:00Z'}]});
+  if(path==='/affiliates/7') return ok({id:7,display_name:'مسوق مغلق',email:'m@x.com',phone:'055',account_type:'individual',company_name:null,country:'SA',code:'M7',codes:[{code:'M7',status:'active'}],channels:[],website:null,social_profiles:[],experience:null,terms_version:'2',terms_accepted_at:'2026-12-01T00:00:00Z',status:'closed',status_reason:'إغلاق',stats:{clicks:10,unique_visitors:8,active_attributions:0,interested_leads:2,successful_referrals:1,conversion_rate:10},touch_outcomes:{},pages:[],referrals:[],history:[{at:'2026-12-10T00:00:00Z',from_status:'active',to_status:'closed',reason:'',actor_label:'admin'}]});
+  if(path==='/affiliates/7/finance') return ok({balances:[{currency:'SAR',pending:'0',approved:'0',payable:'450.00',paid:'100',reversed:'0'}]});
+  if(path.startsWith('/commissions?')) return ok({items:[]});
+  if(path==='/affiliates/7/withdrawals') return ok({id:99,ref:'WD-99',status:'pending',amount:'450.00',currency:'SAR'});
+  return err(404,{error:'not mocked '+path});
+}
+const listeners={};
+const location={hash:'#/',origin:'https://nx.sa',replace(h){this.hash=h;}};
+const ctx={console,setTimeout,clearTimeout,setInterval,clearInterval,document,location,Node,Element,
+  history:{state:null,replaceState(s){this.state=s;}},navigator:{clipboard:{writeText:async()=>{}}},
+  sessionStorage:{getItem:()=>null,setItem:()=>{}},localStorage:{getItem:()=>null,setItem:()=>{}},
+  MutationObserver:class{observe(){}disconnect(){}},requestAnimationFrame:(cb)=>cb(),
+  fetch:fetchMock,confirm:()=>true,prompt:()=>'سبب',URL,URLSearchParams,Blob:class{},Intl,Date,Math,JSON,
+  addEventListener(t,fn){(listeners[t]=listeners[t]||[]).push(fn);},
+  dispatch(t,ev={}){ev.preventDefault=ev.preventDefault||(()=>{});for(const fn of listeners[t]||[])fn(ev);},
+  innerHeight:900,scrollY:0,scrollTo(){},open(){},matchMedia:()=>({matches:false})};
+ctx.window=ctx; ctx.globalThis=ctx;
+vm.createContext(ctx);
+let src=fs.readFileSync(require('path').join(__dirname,'../src/admin/public/admin.js'),'utf8');
+src=src.replace(/\n  route\(\);\n\}\)\(\);/, '\n  window.__nx={toast,sortableTable,donutChart,openPalette,closePalette,errBox,act,arNorm};\n  route();\n})();');
+assert.ok(src.includes('__nx'));
+vm.runInContext(src,ctx);
+const tick=async(n=6)=>{for(let i=0;i<n;i++)await new Promise(r=>setTimeout(r,0));};
+const findText=(txt)=>document.querySelectorAll('button').find(b=>b.textContent.includes(txt))
+  ||document.querySelectorAll('a').find(b=>b.textContent.includes(txt));
+(async()=>{
+  await tick(10);
+  // boot regression + overview preserved + donuts additive
+  assert.ok(app.textContent.includes('نظرة عامة')||app.textContent.includes('صباح الخير')||app.textContent.includes('مساء الخير'),'overview booted');
+  assert.ok(app.textContent.includes('الزيارات اليومية'),'existing overview chart kept');
+  assert.ok(app.textContent.includes('توزيع صفحات الهبوط حسب الحالة'),'pages donut');
+  assert.ok(app.textContent.includes('توزيع مبالغ العمولات'),'commission donut');
+  const segs=document.querySelectorAll('.nx-donut-seg'); assert.ok(segs.length>=6,'donut segments '+segs.length);
+  assert.ok(document.querySelector('.tb-cmdk'),'palette topbar button');
+  console.log('boot+overview+donuts ok, segments',segs.length);
+
+  // palette: Ctrl+K, Arabic-normalized search, keyboard nav, Enter to spam list
+  document.dispatch('keydown',{key:'k',ctrlKey:true});
+  const pal=document.querySelector('.nx-cmdk-backdrop'); assert.ok(pal&&!pal.hidden,'palette open');
+  const input=document.querySelector('.nx-cmdk-in');
+  input.value='مزعجه'; input.dispatch('input',{});
+  let rows=document.querySelectorAll('.nx-cmdk-r');
+  assert.ok(rows.some(r=>r.textContent.includes('طلبات مزعجة')),'palette finds spam action: '+rows.map(r=>r.textContent).join('|'));
+  input.dispatch('keydown',{key:'ArrowDown'}); input.dispatch('keydown',{key:'ArrowUp'});
+  input.dispatch('keydown',{key:'Enter'});
+  assert.equal(location.hash,'#/requests?status=spam');
+  assert.ok(pal.hidden,'palette closed after pick');
+  ctx.dispatch('hashchange',{}); await tick(10);
+  const rel=findText('ليس مزعجًا — تحرير'); assert.ok(rel,'spam release button');
+  rel.click(); await tick(3);
+  const dlg=document.querySelector('dialog'); assert.ok(dlg&&dlg.open,'release confirm dialog');
+  const form=dlg.querySelector('form'); form.dispatch('submit',{}); await tick(10);
+  assert.ok(calls.some(c=>c.method==='POST'&&c.url.includes('/requests/NX-R-11/release-spam')),'release-spam called');
+  assert.ok(document.querySelector('.nx-toasts').textContent.includes('حُرّر الطلب'),'spam toast');
+  console.log('palette+spam ok');
+
+  // toasts stack cap + dismiss
+  for(let i=0;i<6;i++) ctx.__nx.toast('تنبيه '+i);
+  let toasts=document.querySelectorAll('.nx-toast'); assert.equal(toasts.length,4,'toast cap 4');
+  toasts[0].querySelector('.nx-toast-x').click(); await new Promise(r=>setTimeout(r,220));
+  assert.equal(document.querySelectorAll('.nx-toast').length,3,'toast dismiss');
+  console.log('toasts ok');
+
+  // money-guard messaging
+  const slot=document.createElement('div'); document.body.appendChild(slot);
+  const e=new Error('this lead carries money (2 invoice(s))'); e.code='money_attached'; e.status=409;
+  await ctx.__nx.act(async()=>{throw e;},null,slot);
+  assert.ok(slot.textContent.includes('توجد أموال مرتبطة'),'arabic guard in slot');
+  assert.ok(slot.textContent.includes('this lead carries money'),'server detail kept');
+  assert.ok(document.querySelector('.nx-toasts').textContent.includes('توجد أموال مرتبطة'),'guard toast augments slot');
+  console.log('money guard ok');
+
+  // customers sortable/filterable, server list preserved
+  location.hash='#/customers'; ctx.dispatch('hashchange',{}); await tick(10);
+  let names=()=>document.querySelectorAll('tbody tr').filter(r=>!r.hidden).map(r=>r.children[0].children[0].textContent.trim());
+  assert.deepEqual(names(),['سارة','أحمد','محمد'],'original order');
+  const nameBtn=document.querySelectorAll('.nx-sort-btn').find(b=>b.textContent.includes('الاسم')||b.textContent.includes('العميل'));
+  nameBtn.click(); const asc=names(); nameBtn.click(); const desc=names(); nameBtn.click();
+  assert.deepEqual(names(),['سارة','أحمد','محمد'],'third click restores');
+  assert.notDeepEqual(asc,desc,'asc != desc');
+  const q=document.querySelector('.nx-tbl-q'); assert.ok(q,'filter input');
+  q.value='احمد'; q.dispatch('input',{}); assert.deepEqual(names(),['أحمد'],'arabic-normalized filter');
+  q.value='لا يوجد'; q.dispatch('input',{});
+  assert.ok(document.querySelector('.nx-no-match')&&!document.querySelector('.nx-no-match').hidden,'no-match row');
+  console.log('sort/filter ok',asc,desc);
+
+  // referrals awaiting_payment
+  location.hash='#/referrals'; ctx.dispatch('hashchange',{}); await tick(10);
+  assert.ok(app.textContent.includes('بانتظار الدفع'),'awaiting label');
+  assert.ok(app.textContent.includes('صدرت فاتورة'),'awaiting explanation');
+  assert.ok(document.querySelectorAll('a').some(a=>a.getAttribute('href')==='#/referrals?status=awaiting_payment'),'awaiting chip');
+  console.log('referrals ok');
+
+  // closed marketer admin withdrawal
+  location.hash='#/affiliates/7'; ctx.dispatch('hashchange',{}); await tick(12);
+  assert.ok(app.textContent.includes('تسوية رصيد مسوق مغلق'),'settlement card: '+app.textContent.slice(0,400));
+  const wb=findText('إنشاء طلب سحب نيابة عنه'); assert.ok(wb,'create withdrawal button');
+  wb.click(); await tick(3);
+  const dlg2=document.querySelectorAll('dialog').find(d=>d.open); assert.ok(dlg2,'withdrawal dialog');
+  const reason=dlg2.querySelector('textarea'); reason.value='تسوية نهائية بعد الإغلاق';
+  dlg2.querySelector('form').dispatch('submit',{}); await tick(12);
+  const wd=calls.find(c=>c.method==='POST'&&c.url.includes('/affiliates/7/withdrawals'));
+  assert.ok(wd,'withdrawal POST'); assert.equal(wd.body.reason,'تسوية نهائية بعد الإغلاق'); assert.equal(wd.body.currency,'SAR');
+  console.log('closed withdrawal ok',JSON.stringify(wd.body));
+  console.log('ALL DOM SIM OK'); process.exit(0);
+})().catch(e=>{console.error(e);process.exit(1);});

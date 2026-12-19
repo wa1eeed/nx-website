@@ -81,10 +81,23 @@ async function findDuplicate(db, email, phone, days, excludeId = null) {
   // reactivates their archived record instead of spawning a duplicate beside it.
   const { rows } = await db.query(`SELECT * FROM hub_leads WHERE status <> 'spam' AND duplicate_of IS NULL AND deleted_at IS NULL AND merged_into_id IS NULL AND ($3::bigint IS NULL OR id <> $3)
       AND (($1::text IS NOT NULL AND lower(email)=lower($1)) OR ($2::text IS NOT NULL AND phone=$2))
-      AND (created_at > now() - make_interval(days => $4) OR archived_at IS NOT NULL)
+      AND (GREATEST(created_at, updated_at,
+             COALESCE((SELECT max(s.created_at) FROM form_submissions s WHERE s.lead_id=hub_leads.id), created_at))
+           > now() - make_interval(days => $4) OR archived_at IS NOT NULL)
       ORDER BY (status IN ('new','contacted','qualified','proposal','negotiation') AND archived_at IS NULL) DESC,
         (status IN ('new','contacted','qualified','proposal','negotiation')) DESC, created_at LIMIT 1`, [email, phone, excludeId, days]);
   return rows[0] || null;
+}
+
+// Email and phone can point at two DIFFERENT people (shared family phone,
+// mistyped email). OR-matching them into one record would hand one person's
+// history to another (owner 6.126): intake detects the split and keeps the
+// new contact separate for staff to merge deliberately.
+async function identitySplit(db, email, phone, days) {
+  if (!email || !phone) return null;
+  const byEmail = await findDuplicate(db, email, null, days);
+  const byPhone = await findDuplicate(db, null, phone, days);
+  return byEmail && byPhone && Number(byEmail.id) !== Number(byPhone.id) ? { byEmail, byPhone } : null;
 }
 
 // ---------- lead lock / referral (§42 rules 8–10, §43) ----------
@@ -97,7 +110,11 @@ async function findDuplicate(db, email, phone, days, excludeId = null) {
 async function lockReferral(db, lead, attribution, { contactAt = new Date(), actorLabel = 'system', review = null } = {}) {
   if (!attribution) return { outcome: 'none' };
   if (attribution.status === 'invalid' || attribution.status === 'tracked') return { outcome: 'none', reason: 'attribution not valid' };
-  if (new Date(contactAt) > new Date(attribution.expires_at)) return { outcome: 'none', reason: 'contact after the attribution window' };
+  const deadline = attribution.locked_at
+    ? Math.max(new Date(attribution.expires_at).getTime(),
+        new Date(attribution.locked_at).getTime() + (attribution.window_days || 0) * 864e5)
+    : new Date(attribution.expires_at).getTime();
+  if (new Date(contactAt).getTime() > deadline) return { outcome: 'none', reason: 'contact after the attribution window' };
   const exists = (await db.query('SELECT id FROM referrals WHERE lead_id=$1', [lead.id])).rows[0];
   if (exists) return { outcome: 'exists', referralId: Number(exists.id) };
   const profile = (await db.query(`SELECT p.*, u.email AS user_email, u.phone AS user_phone FROM affiliate_profiles p LEFT JOIN users u ON u.id=p.user_id WHERE p.id=$1`, [attribution.profile_id])).rows[0];
@@ -133,8 +150,14 @@ async function intake(db, input, actorLabel) {
   const st = await leadsSettings(db);
   const email = input.email ? String(input.email).toLowerCase() : null;
   const phone = input.phone || null;
-  const dup = await findDuplicate(db, email, phone, st.duplicate_window_days);
-  if (dup && OPEN.includes(dup.status) && !input.forceNew) {
+  // Serialize intakes for the same identity (owner 6.126): two simultaneous
+  // submits must not both miss the duplicate check and create two leads.
+  // Locks are taken in a fixed order (email, then phone) to avoid deadlock.
+  if (email) await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['lead-email:' + email]);
+  if (phone) await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['lead-phone:' + phone]);
+  const split = input.forceNew ? null : await identitySplit(db, email, phone, st.duplicate_window_days);
+  const dup = split ? split.byEmail : await findDuplicate(db, email, phone, st.duplicate_window_days);
+  if (dup && OPEN.includes(dup.status) && !input.forceNew && !split) {
     if (dup.archived_at) {
       // Returning lead (owner 6.93): unarchive instead of silently absorbing the
       // new request into a hidden record.
@@ -164,6 +187,9 @@ async function intake(db, input, actorLabel) {
   const lead = rows[0];
   await activity(db, lead.id, actorLabel, 'created', `سُجّل عميل محتمل عبر ${SRC_AR[input.source] || input.source}`, { page_id: input.pageId || null, form: input.formKey || null });
   if (dup) await activity(db, lead.id, actorLabel, 'duplicate', `تكرار محتمل للسجل ${dup.ref_code}${OPEN.includes(dup.status) ? '' : ' (مغلق)'}`, { lead_id: Number(dup.id) });
+  if (split) await activity(db, lead.id, actorLabel, 'duplicate',
+    `تعارض هوية: البريد يطابق ${split.byEmail.ref_code} والجوال يطابق ${split.byPhone.ref_code}؛ أُبقي هذا التواصل منفصلاً حتى يدمجه الموظفون يدوياً.`,
+    { identity_conflict: true, email_lead_id: Number(split.byEmail.id), phone_lead_id: Number(split.byPhone.id) });
   if (input.notes) await activity(db, lead.id, actorLabel, 'note', input.notes);
   if (customer) await activity(db, lead.id, actorLabel, 'customer', `مطابق لعميل قائم #${customer.id}`, { customer_id: Number(customer.id) });
   if (input.enteredCode) await activity(db, lead.id, actorLabel, 'referral', `أدخل العميل كود الإحالة ${input.enteredCode}: ${CODE_RESULT_AR[input.enteredCodeResult] || 'لم يُتحقق منه'}`, { code: input.enteredCode, result: input.enteredCodeResult || null });
@@ -223,6 +249,17 @@ async function pageIdFromPath(path) {
  * input: { key, body, visitorId, optedOut, ip, ua, pageId, path, query, referrer, ownHost }
  * Returns { ok, message, redirect, visitorId } or throws 422 with field errors.
  */
+// The client-supplied _page is a claim, not a fact (owner 6.126): it counts
+// only when that page is published AND its published document actually
+// carries this form. Otherwise the submission is still accepted as a lead,
+// but with no page attribution, campaign or page interest attached.
+async function boundPageId(pageId, formKey) {
+  if (!pageId) return null;
+  const p = (await query('SELECT status, published_snapshot AS doc FROM landing_pages WHERE id=$1', [pageId])).rows[0];
+  if (!p || p.status !== 'published') return null;
+  const sections = (p.doc && p.doc.sections) || [];
+  return sections.some(s => s.type === 'lead_form' && s.props && s.props.form_key === formKey) ? pageId : null;
+}
 async function submitForm(input) {
   const form = (await query(`SELECT * FROM forms WHERE key=$1 AND status='active'`, [String(input.key || '')])).rows[0];
   if (!form) fail(404, 'form not found', 'not_found');
@@ -241,32 +278,59 @@ async function submitForm(input) {
   const spamReason = (body._hp && String(body._hp).trim()) ? 'honeypot'
     : (Number.isFinite(elapsed) && elapsed >= 0 && elapsed < st.min_fill_ms) ? 'filled too fast'
       : T.isBot(input.ua) ? 'automated client' : null;
-  const pageId = Number.isInteger(input.pageId) ? input.pageId : await pageIdFromPath(input.path);
+  const claimedPageId = Number.isInteger(input.pageId) ? input.pageId : await pageIdFromPath(input.path);
+  const pageId = await boundPageId(claimedPageId, form.key);
+  // Client idempotency key (owner 6.126): a retried/double submit returns the
+  // first request instead of creating a second request + duplicate contact.
+  const idemKey = /^[A-Za-z0-9_-]{8,80}$/.test(String(body._idem || input.idempotencyKey || ''))
+    ? String(body._idem || input.idempotencyKey) : null;
+  if (idemKey) {
+    const prior = (await query('SELECT ref_code FROM form_submissions WHERE form_id=$1 AND idempotency_key=$2', [form.id, idemKey])).rows[0];
+    if (prior) {
+      const s2 = form.settings || {};
+      return { ok: true, duplicate: true, ref: prior.ref_code, visitorId: input.visitorId || null,
+        message: s2.success_message || (form.lang === 'en' ? 'Thank you. We will contact you soon.' : 'شكرا لك، سنتواصل معك قريبا.'),
+        redirect: s2.thank_you_path || null };
+    }
+  }
   const settings = form.settings || {};
   const done = { ok: true, message: settings.success_message || (form.lang === 'en' ? 'Thank you. We will contact you soon.' : 'شكرا لك، سنتواصل معك قريبا.'), redirect: settings.thank_you_path || null };
   if (spamReason) {
     const src = await submissionSource(input, null);
     await query(`INSERT INTO form_submissions(form_id, form_version, page_id, data, consent, is_spam, spam_reason, ip_hash, ref_code, status, source_path,
-        utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id, referrer_host)
-      VALUES ($1,$2,$3,$4,$5,true,$6,$7,$8,'spam',$9,$10,$11,$12,$13,$14,$15,$16)`,
+        utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id, referrer_host, idempotency_key)
+      VALUES ($1,$2,$3,$4,$5,true,$6,$7,$8,'spam',$9,$10,$11,$12,$13,$14,$15,$16,$17)
+      ON CONFLICT (form_id, idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING`,
     [form.id, form.version, pageId, data, consent, spamReason, ipH, refCode('NX-R-'), cleanText(input.path, 300),
-      src.utm_source, src.utm_medium, src.utm_campaign, src.utm_content, src.utm_term, src.utm_id, src.referrer_host]);
+      src.utm_source, src.utm_medium, src.utm_campaign, src.utm_content, src.utm_term, src.utm_id, src.referrer_host, idemKey]);
     return { ...done, visitorId: null };
   }
   // the conversion event also opens/continues the visit and keeps the visitor id
-  const typedCode = typeof data.referral_code === 'string' && data.referral_code.trim() ? data.referral_code.trim().toUpperCase().slice(0, 40) : null;
+  const fieldCode = typeof data.referral_code === 'string' && data.referral_code.trim() ? data.referral_code.trim().toUpperCase().slice(0, 40) : null;
+  // A ?ref= carried on the form address itself, with no prior landing touch,
+  // attributes the same way a typed code does (owner 6.126): first valid
+  // touch wins, and a referral created from this claim alone opens under
+  // review. An existing attribution to the same marketer stays clean.
+  const urlRef = !fieldCode && typeof (input.query || {}).ref === 'string' && input.query.ref.trim()
+    ? input.query.ref.trim().toUpperCase().slice(0, 40) : null;
+  const typedCode = fieldCode || urlRef;
   const tr = await T.record({ visitorId: input.visitorId, optedOut: input.optedOut, query: input.query || {}, path: input.path, referrer: input.referrer, ownHost: input.ownHost,
     pageId, eventType: 'form_submit', eventData: { form: form.key }, ip: input.ip, ua: input.ua, navigation: false, typedCode });
   const typedResult = typedCode ? codeResult(tr.affiliate) : null;
   const extra = {}; for (const [k, v] of Object.entries(data)) if (!F.LEAD_KEYS.includes(k)) extra[k] = v;
   const src = await submissionSource(input, tr.visitId);   // owner 6.83, before the transaction so it can never abort it
   const out = await tx(async (db) => {
+    if (idemKey) {
+      await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`form-idem:${form.id}:${idemKey}`]);
+      const prior = (await db.query('SELECT ref_code, lead_id FROM form_submissions WHERE form_id=$1 AND idempotency_key=$2', [form.id, idemKey])).rows[0];
+      if (prior) return { duplicate: true, request: prior.ref_code, lead: { id: prior.lead_id, ref_code: prior.ref_code } };
+    }
     const ctx = VC.build(input.optedOut ? {} : body._ctx, input.ua, input.acceptLanguage);   // owner 6.50
     const sub = (await db.query(`INSERT INTO form_submissions(form_id, form_version, page_id, visitor_id, visit_id, data, consent, ip_hash, ref_code, source_path, context,
-        utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id, referrer_host)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING id, ref_code`,
+        utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id, referrer_host, idempotency_key)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) RETURNING id, ref_code`,
     [form.id, form.version, pageId, tr.visitorId, tr.visitId, data, consent, ipH, refCode('NX-R-'), cleanText(input.path, 300), ctx,
-      src.utm_source, src.utm_medium, src.utm_campaign, src.utm_content, src.utm_term, src.utm_id, src.referrer_host])).rows[0];
+      src.utm_source, src.utm_medium, src.utm_campaign, src.utm_content, src.utm_term, src.utm_id, src.referrer_host, idemKey])).rows[0];
     const tc = await touches(db, tr.visitorId, tr.visitId);
     const page = pageId ? (await db.query('SELECT campaign_id FROM campaign_pages WHERE page_id=$1 ORDER BY campaign_id LIMIT 1', [pageId])).rows[0] : null;
     const attribution = tr.visitorId ? await T.activeAttribution(db, tr.visitorId) : null;
@@ -277,7 +341,9 @@ async function submitForm(input) {
       firstTouch: tc.first, lastTouch: tc.last, attribution, contactAt: new Date(),
       enteredCode: typedCode, enteredCodeResult: typedResult,
       // a referral that exists only because of a typed code is opened under review (owner 6.34, rule §6)
-      referralReview: typedResult === 'referral_review' ? 'referral code typed on the site form: confirm with the customer before it counts' : null,
+      referralReview: typedResult === 'referral_review'
+        ? (urlRef ? 'referral code arrived on the form address with no prior landing touch: confirm with the customer before it counts'
+                  : 'referral code typed on the site form: confirm with the customer before it counts') : null,
     }, 'public:form');
     await db.query('UPDATE form_submissions SET lead_id=$2, duplicate=$3 WHERE id=$1', [sub.id, r.lead.id, !!r.duplicate]);
     // the answers stay on the request and on the customer's timeline, also for a known customer (owner 6.49)
@@ -603,6 +669,13 @@ async function mergeLead(actor, ref, input = {}) {
     if (refs.length > 1) fail(409, 'both leads have a referral; resolve the attribution first', 'conflict');
     const moved = (await db.query('UPDATE form_submissions SET lead_id=$2, updated_at=now() WHERE lead_id=$1 RETURNING id', [src.id, dst.id])).rows.length;
     await db.query('UPDATE interaction_refs SET lead_id=$2 WHERE lead_id=$1', [src.id, dst.id]);
+    // Correspondence and reminders follow the person (owner 6.126): a merge
+    // must not strand the customer's emails or the team's follow-ups on the
+    // merged-away record.
+    const movedMail = (await db.query('UPDATE lead_messages SET lead_id=$2 WHERE lead_id=$1 RETURNING id', [src.id, dst.id])).rows.length;
+    const movedOut = (await db.query('UPDATE outbound_emails SET lead_id=$2 WHERE lead_id=$1 RETURNING id', [src.id, dst.id])).rows.length;
+    const movedRem = (await db.query('UPDATE lead_reminders SET lead_id=$2 WHERE lead_id=$1 AND done_at IS NULL RETURNING id', [src.id, dst.id])).rows.length;
+    await db.query('UPDATE email_events SET lead_id=$2 WHERE lead_id=$1', [src.id, dst.id]);
     await db.query('UPDATE opportunities SET lead_id=$2, updated_at=now() WHERE lead_id=$1', [src.id, dst.id]);
     if (refs.length && Number(refs[0].lead_id) === Number(src.id)) await db.query('UPDATE referrals SET lead_id=$2, updated_at=now() WHERE id=$1', [refs[0].id, dst.id]);
     const rank = { high: 0, normal: 1, low: 2 };
@@ -614,7 +687,7 @@ async function mergeLead(actor, ref, input = {}) {
       [dst.id, src.name, src.email, src.phone, src.company, src.interest, src.customer_id, src.affiliate_profile_id, src.attribution_id,
         rank[src.priority || 'normal'] < rank[dst.priority || 'normal'] ? src.priority : (dst.priority || 'normal'), followUp]);
     await db.query('UPDATE hub_leads SET merged_into_id=$2, duplicate_of=$2, updated_at=now() WHERE id=$1', [src.id, dst.id]);
-    await activity(db, dst.id, actor.label, 'duplicate', `دُمج السجل المكرر ${src.ref_code} في هذا السجل، ونُقلت ${moved} من طلباته إليه.`, { merged_from: Number(src.id), requests_moved: moved });
+    await activity(db, dst.id, actor.label, 'duplicate', `دُمج السجل المكرر ${src.ref_code} في هذا السجل، ونُقلت ${moved} من طلباته إليه.`, { merged_from: Number(src.id), requests_moved: moved, messages_moved: movedMail + movedOut, reminders_moved: movedRem });
     await activity(db, src.id, actor.label, 'duplicate', `دُمج هذا السجل في ${dst.ref_code}.`, { merged_into: Number(dst.id), requests_moved: moved });
     await audit(db, actor, 'lead.merge', { entityType: 'lead', entityId: src.id, before: { ref_code: src.ref_code }, after: { merged_into: Number(dst.id), requests_moved: moved } });
     return dst.id;
@@ -627,6 +700,21 @@ async function mergeLead(actor, ref, input = {}) {
  * The lead leaves the lists; its requests stay in the requests inbox, and a
  * linked customer is not deleted.
  */
+// Money attached to a lead (owner 6.126): invoices/payments through its
+// customer/opportunity, and commissions through its referral.
+async function leadMoney(db, leadId) {
+  const r = (await db.query(`SELECT
+    (SELECT count(*)::int FROM invoices i WHERE i.lead_id=$1 OR i.opportunity_id IN (SELECT id FROM opportunities WHERE lead_id=$1)) AS invoices,
+    (SELECT COALESCE(sum(i.total - COALESCE((SELECT sum(p.amount) FROM payment_records p WHERE p.invoice_id=i.id AND p.status IN ('confirmed','partially_refunded')),0)
+        + COALESCE((SELECT sum(x.amount) FROM refund_records x JOIN payment_records p ON p.id=x.payment_id WHERE p.invoice_id=i.id),0)),0)
+       FROM invoices i WHERE i.status <> 'void' AND (i.lead_id=$1 OR i.opportunity_id IN (SELECT id FROM opportunities WHERE lead_id=$1))) AS outstanding,
+    (SELECT count(*)::int FROM commission_records c JOIN referrals r ON r.id=c.referral_id
+       WHERE r.lead_id=$1 AND c.status IN ('pending','under_review','approved','payable')) AS open_commissions,
+    (SELECT count(*)::int FROM commission_records c JOIN referrals r ON r.id=c.referral_id
+       WHERE r.lead_id=$1 AND c.status='paid') AS paid_commissions`, [leadId])).rows[0];
+  return { invoices: r.invoices, outstanding: Number(r.outstanding) || 0,
+    openCommissions: r.open_commissions, paidCommissions: r.paid_commissions };
+}
 async function deleteLead(actor, ref, x = {}) {
   requirePerm(actor, 'settings.manage');
   const reason = cleanText(x.reason, 500);
@@ -634,6 +722,11 @@ async function deleteLead(actor, ref, x = {}) {
   await tx(async (db) => {
     const l = await getLeadRow(db, ref, { allowDeleted: true });
     if (l.deleted_at) fail(409, 'lead is already deleted', 'conflict');
+    // A record carrying money is never deleted, even softly (owner 6.126):
+    // archive it instead so invoices/commissions stay findable.
+    const money = await leadMoney(db, l.id);
+    if (money.invoices || money.openCommissions || money.paidCommissions)
+      fail(409, `this lead carries money (${money.invoices} invoice(s), ${money.openCommissions} open and ${money.paidCommissions} paid commission(s)); archive it instead of deleting`, 'money_attached');
     await db.query('UPDATE hub_leads SET deleted_at=now(), deleted_by=$2, delete_reason=$3, updated_at=now() WHERE id=$1', [l.id, actor.label, reason]);
     await activity(db, l.id, actor.label, 'note', `حُذف السجل (حذف ناعم): ${reason}`, { deleted: true });
     await audit(db, actor, 'lead.delete', { entityType: 'lead', entityId: l.id, before: { ref_code: l.ref_code, status: l.status }, after: { deleted: true, reason } });
@@ -645,6 +738,13 @@ async function restoreLead(actor, ref) {
   await tx(async (db) => {
     const l = await getLeadRow(db, ref, { allowDeleted: true });
     if (!l.deleted_at) fail(409, 'lead is not deleted', 'conflict');
+    // Restoring must not resurrect a duplicate beside the live record that
+    // replaced it while it was deleted (owner 6.126).
+    const clash = (await db.query(`SELECT ref_code FROM hub_leads WHERE id<>$1 AND deleted_at IS NULL
+        AND merged_into_id IS NULL AND status <> 'spam' AND duplicate_of IS NULL
+        AND (($2::text IS NOT NULL AND lower(email)=lower($2)) OR ($3::text IS NOT NULL AND phone=$3))
+      ORDER BY id LIMIT 1`, [l.id, l.email, l.phone])).rows[0];
+    if (clash) fail(409, `a live lead ${clash.ref_code} already carries this email/phone; merge or keep this record deleted`, 'duplicate');
     await db.query('UPDATE hub_leads SET deleted_at=NULL, deleted_by=NULL, delete_reason=NULL, updated_at=now() WHERE id=$1', [l.id]);
     await activity(db, l.id, actor.label, 'note', 'استُعيد السجل من المحذوفات.', { restored: true });
     await audit(db, actor, 'lead.restore', { entityType: 'lead', entityId: l.id, after: { deleted: false } });
@@ -670,6 +770,12 @@ async function archiveLead(actor, ref, x = {}) {
     if (l.deleted_at) fail(409, 'a deleted lead cannot be archived; restore it first', 'conflict');
     if (l.merged_into_id) fail(409, 'a merged lead cannot be archived', 'conflict');
     if (l.archived_at) fail(409, 'lead is already archived', 'conflict');
+    // Archiving hides a record from operational lists: not while money is
+    // still owed on it or a commission is still open (owner 6.126). Settled
+    // records archive freely.
+    const money = await leadMoney(db, l.id);
+    if (money.outstanding > 0 || money.openCommissions)
+      fail(409, `this lead still has ${money.outstanding.toFixed(2)} outstanding and ${money.openCommissions} open commission(s); settle them before archiving`, 'money_attached');
     await db.query('UPDATE hub_leads SET archived_at=now(), archived_by=$2, archive_reason=$3, updated_at=now() WHERE id=$1', [l.id, actor.label, reason]);
     await activity(db, l.id, actor.label, 'note', `أُرشف السجل: ${reason}`, { archived: true });
     await audit(db, actor, 'lead.archive', { entityType: 'lead', entityId: l.id, before: { ref_code: l.ref_code, status: l.status }, after: { archived: true, reason } });

@@ -81,7 +81,9 @@ test('invoice: deal value + VAT, journal entry, opportunity value set', async ()
   const opp = (await pool.query('SELECT value FROM opportunities WHERE id=$1', [deal.opportunity])).rows[0];
   assert.equal(opp.value, '11500.00');
   const entries = (await owner('GET', `/accounting-entries?invoice=${invoice.id}`)).json.items;
-  assert.equal(entries.length, 1); assert.equal(entries[0].entry_type, 'invoice_issued'); assert.equal(entries[0].amount, '11500.00');
+  assert.equal(entries.length, 2);   // net revenue + VAT payable split (6.126)
+  assert.equal(entries.find(e => e.entry_type === 'invoice_issued').amount, '10000.00');
+  assert.equal(entries.find(e => e.entry_type === 'vat_output').amount, '1500.00');
   // duplicate number rejected
   assert.equal((await owner('POST', '/invoices', { customer_id: deal.customer, number: 'INV-2026-001', subtotal: '10' })).status, 409);
 });
@@ -97,7 +99,7 @@ test('instalment: confirmed collection earns commission on net, invoice partiall
   assert.equal(r.json.invoice.commissions[0].amount, '500.00');
   assert.equal(r.json.invoice.commissions[0].invoice_number, 'INV-2026-001');
   const types = r.json.invoice.accounting_entries.map(e => e.entry_type);
-  assert.deepEqual(types, ['invoice_issued', 'commission_earned', 'payment_received']);
+  assert.deepEqual(types, ['invoice_issued', 'vat_output', 'commission_earned', 'payment_received']);   // VAT split out of revenue (6.126)
   const ref = (await pool.query('SELECT status FROM referrals WHERE opportunity_id=$1', [deal.opportunity])).rows[0];
   assert.equal(ref.status, 'successful');
 });
@@ -142,7 +144,7 @@ test('void: fresh invoice voids with reversing entry; portal source is masked', 
   assert.equal(r.status, 200, JSON.stringify(r.json));
   const v = await owner('POST', `/invoices/${r.json.id}/void`, { reason: 'issued in error' });
   assert.equal(v.status, 200); assert.equal(v.json.status, 'void');
-  assert.deepEqual(v.json.accounting_entries.map(e => e.entry_type), ['invoice_issued', 'invoice_void']);
+  assert.deepEqual(v.json.accounting_entries.map(e => e.entry_type), ['invoice_issued', 'vat_output', 'invoice_void', 'vat_output']);
   assert.equal((await owner('POST', `/invoices/${r.json.id}/payments`, { amount: '10.00' })).status, 409);
 
   const F = require('../src/modules/finance/service');

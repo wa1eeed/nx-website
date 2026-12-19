@@ -117,6 +117,7 @@ test('a bounced lead email raises a lead problem notice and timeline note', asyn
 
 test('all-events gaps (owner 6.123): delayed/suppressed/scheduled KPIs, filters and campaign stats; replies include lead replies', async () => {
   await pool.query(`UPDATE hub_leads SET email_opt_out_at=NULL WHERE id IN (1,2)`);
+  await pool.query(`DELETE FROM email_optouts`);   // opt-out is per address now (6.126)
   const camp = await EM.compose(admin(), { kind: 'all', subject: 'حملة الأحداث', body: 'أهلاً {{name}}' });
   await drain();
   const rows = (await pool.query(`SELECT id, lead_id, provider_id FROM outbound_emails WHERE campaign_id=$1 ORDER BY lead_id`, [camp.id])).rows;

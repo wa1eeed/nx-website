@@ -31,7 +31,17 @@ function leadOfToken(tok) {
 const unsubUrl = (leadId) => `${siteUrl()}/t/u/${unsubToken(leadId)}`;
 async function unsubscribe(tok) {
   const id = leadOfToken(tok); if (!id) return { ok: false };
-  await query(`UPDATE hub_leads SET email_opt_out_at=COALESCE(email_opt_out_at, now()) WHERE id=$1`, [id]);
+  // Opt-out is per address (owner 6.126): every lead sharing it is opted
+  // out, and a future lead with the same address inherits it.
+  const lead = (await query('SELECT email FROM hub_leads WHERE id=$1', [id])).rows[0];
+  if (lead && lead.email) {
+    await query(`INSERT INTO email_optouts(email, source, lead_id) VALUES (lower($1),'unsubscribe',$2)
+      ON CONFLICT (email) DO NOTHING`, [lead.email, id]);
+    await query(`UPDATE hub_leads SET email_opt_out_at=COALESCE(email_opt_out_at, now())
+      WHERE lower(email)=lower($1)`, [lead.email]);
+  } else {
+    await query(`UPDATE hub_leads SET email_opt_out_at=COALESCE(email_opt_out_at, now()) WHERE id=$1`, [id]);
+  }
   await query(`INSERT INTO lead_activities(lead_id, actor_label, kind, body) VALUES ($1,'customer','note',$2)`, [id, 'ألغى العميل الاشتراك في رسائل البريد من رابط الإلغاء']);
   return { ok: true };
 }
@@ -50,7 +60,8 @@ async function render({ lang = 'ar', subject, body, cta, ref, refLabel, leadId, 
 
 // ---------- audience ----------
 function audienceWhere(f = {}) {
-  const args = []; const w = [`l.email IS NOT NULL`, `l.email <> ''`, `l.email_opt_out_at IS NULL`, `l.status <> 'spam'`, `l.duplicate_of IS NULL`, `l.deleted_at IS NULL`, `l.merged_into_id IS NULL`, `l.archived_at IS NULL`];
+  const args = []; const w = [`l.email IS NOT NULL`, `l.email <> ''`, `l.email_opt_out_at IS NULL`,
+    `NOT EXISTS (SELECT 1 FROM email_optouts o WHERE o.email=lower(l.email))`, `l.status <> 'spam'`, `l.duplicate_of IS NULL`, `l.deleted_at IS NULL`, `l.merged_into_id IS NULL`, `l.archived_at IS NULL`];
   const add = (sql, v) => { args.push(v); w.push(sql.replace('$?', `$${args.length}`)); };
   const statuses = (Array.isArray(f.statuses) ? f.statuses : f.statuses ? String(f.statuses).split(',') : []).filter(s => /^[a-z_]{2,20}$/.test(s));
   if (statuses.length) add(`l.status = ANY($?::text[])`, statuses);
@@ -120,7 +131,8 @@ async function deliver(id) {
   const o = (await query(`SELECT o.*, c.kind, c.cta, l.email_opt_out_at FROM outbound_emails o LEFT JOIN email_campaigns c ON c.id=o.campaign_id LEFT JOIN hub_leads l ON l.id=o.lead_id WHERE o.id=$1`, [id])).rows[0];
   if (!o || o.status !== 'queued') return;
   const bulk = o.kind !== 'single';
-  if (bulk && o.email_opt_out_at) { await query(`UPDATE outbound_emails SET status='skipped', error='unsubscribed' WHERE id=$1`, [id]); return finish(o.campaign_id); }
+  const addrOptedOut = bulk && (await query('SELECT 1 FROM email_optouts WHERE email=lower($1)', [o.to_addr])).rows[0];
+  if (bulk && (o.email_opt_out_at || addrOptedOut)) { await query(`UPDATE outbound_emails SET status='skipped', error='unsubscribed' WHERE id=$1`, [id]); return finish(o.campaign_id); }
   const m = (await getSetting({ query }, 'mail')) || {};
   const { html, text } = await render({ lang: o.lang, subject: o.subject, body: o.body_text, cta: o.cta, leadId: o.lead_id, unsub: bulk });
   const headers = { 'X-NX-Email': String(o.id) };
@@ -128,6 +140,8 @@ async function deliver(id) {
   const res = await mailer.send({ to: o.to_addr, subject: o.subject, text, html, from: m.customer_from || undefined, replyTo: m.inbound_address || undefined, headers });
   await query(`UPDATE outbound_emails SET status=$2, provider_id=$3, error=$4, sent_at=now() WHERE id=$1`,
     [id, res.ok ? 'sent' : 'failed', res.id || null, res.ok ? null : String(res.error || res.status || (res.skipped ? 'email is not configured' : 'failed')).slice(0, 300)]);
+  // Events that beat the provider-id store are replayed now (owner 6.126).
+  if (res.ok && res.id) await require('../requests/service').reconcileEmailEvents(res.id).catch(() => {});
   await finish(o.campaign_id);
   if (!res.ok && !bulk) fail(502, res.skipped ? 'email is not configured: add the Resend key in /admin → الإعدادات → البريد' : 'Resend did not accept the message; it is saved as failed', 'mail_failed');
 }

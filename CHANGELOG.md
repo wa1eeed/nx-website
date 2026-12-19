@@ -11,6 +11,67 @@ are named here.
 
 ## [Unreleased]
 
+### Admin UX layer + Phase 1 UI surfacing (owner 6.127, 2026-12-19)
+
+- Command palette (cmdk-style, vanilla): Ctrl/Cmd+K or the topbar search
+  button opens a dark, RTL-aware palette over every permission-allowed page,
+  settings section and quick action (spam review, awaiting-payment referrals,
+  pending withdrawals, new landing page/tracking link/lead/invoice/payment/
+  email, refresh). Arabic-normalised search (diacritics, ة/ه, ي/ى, hamza forms),
+  arrow/Home/End/Page keys, Enter, Esc, focus restore; never opens under a modal.
+- Sonner-style stacked toasts: notices queue (max four) with icons, dismiss
+  buttons and pause on hover/focus instead of replacing each other. Page-level
+  notices are unchanged; money-guard errors additionally toast so they are seen.
+- Generic opt-in sortable/filterable tables on the key admin lists (landing
+  pages, marketers, referrals, leads, requests, customers, invoices, ledger
+  entries, payments, commissions, withdrawal requests): header sort with
+  `aria-sort`, third click restores the original order, numeric/date/money
+  aware via `data-sort-value`, and an instant Arabic-normalised filter where
+  the page has no instant filter of its own. Sorting/filtering act on loaded
+  rows only, so server filters and pagination are preserved exactly.
+- Recharts-style SVG donut charts, additive only: landing-page status and
+  commission-amount distribution below the existing overview charts (the liked
+  overview layout above them is unchanged), and channel/device visit shares on
+  the analytics overview. Legend, shares, centre total and hover titles; data
+  comes only from what each page already loaded. The blog, content calendar
+  and partners/finance creative pages are not restyled.
+- Phase 1 (6.126) surfaced in the UI: spam requests get a «ليس مزعجًا — تحرير»
+  release button with a confirmation explaining normal intake and no
+  retroactive attribution; a closed marketer's page shows a final-settlement
+  card and, with `commissions.approve`, creates a withdrawal on their behalf
+  (reason required, currency chosen, approval/payment remain separate steps);
+  money/state guard errors (`money_attached`, `on_hold`, `duplicate`, generic
+  409 and withdrawal blockers) speak Arabic first with the server detail kept
+  underneath; referrals gain the «بانتظار الدفع» (`awaiting_payment`) filter
+  chip and an in-table explanation that success waits for collected payment.
+- Asset versions bumped (`admin.js?v=40`, `admin.css?v=34`). No API, schema or
+  permission change. Tests: `admin-static` UX-layer/preservation checks plus
+  `admin-dom.test.js`, a DOM simulation (mocked API, no database) covering
+  boot, overview/donuts, palette keyboard flow, toast stacking, sort/filter,
+  spam release, money-guard messaging, awaiting-payment and the closed-marketer
+  withdrawal.
+
+### Smoke-journey gap fixes (owner 6.126, 2026-12-19)
+
+- Migration `053_smoke_gap_fixes`: per-address email opt-outs, form-submit
+  idempotency keys, journal VAT/commission-adjustment entry types, and
+  `adjusted` removed from commission statuses (ledger-only; legacy rows
+  return to `pending`).
+- Affiliate: suspend/close/reject releases unlocked attributions and locked
+  attributions free the visitor after one window; earned money after closure
+  settles via an admin-created withdrawal (reason required, minimum waived
+  for final settlement); referral review transition matrix;
+  `awaiting_payment` wired to invoice issue/void/payment.
+- Customer: form-address `?ref=` attributes under review, `_page` bound to
+  published pages carrying the form, spam release, submit idempotency,
+  dedupe concurrency/identity-split/last-contact window, merge moves
+  correspondence and reminders, invoice/journal VAT split and commission
+  mirroring without overwriting opportunity value, Resend race replay,
+  inbound body-loss retry (502), reply sender check, per-address opt-out,
+  delete/archive money guards and restore duplication guard.
+- Tests: `hub-smoke-gaps.test.js` (13 targeted tests) plus journey/invoice/
+  email expectation updates. Admin UI surfacing is Phase 2 (not in this batch).
+
 ### Partners & finance admin design sweep (owner 6.124, 2026-12-19)
 
 - Fix: the sweep renamed the shared `initials` helper to `finInitials`

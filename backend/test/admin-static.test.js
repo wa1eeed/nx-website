@@ -239,3 +239,42 @@ test('boot regression (owner 6.124 fix): shell initials helper is declared under
   const calls = (SRC.match(/\binitials\(/g) || []).length;
   assert.ok(calls >= 8, `initials callers present (${calls})`);
 });
+
+test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, donuts, Phase 1 surfacing', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
+  // asset version bump per repo pattern
+  assert.match(html, /admin\.js\?v=40/); assert.match(html, /admin\.css\?v=34/);
+  // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
+  for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
+    "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
+    'إحالات بانتظار الدفع']) assert.ok(SRC.includes(m), `palette marker ${m}`);
+  assert.match(SRC, /allowed\(perm\)/, 'palette pages respect permissions');
+  assert.match(SRC, /dialog\[open\]/, 'palette never opens under a modal');
+  // stacked toasts augment, never replace page notices
+  for (const m of ['nx-toasts', 'box.children.length >= 4', 'nx-toast-x', 'mouseenter']) assert.ok(SRC.includes(m), `toast marker ${m}`);
+  assert.doesNotMatch(SRC, /querySelectorAll\('\.nx-toast'\)\.forEach\(t => t\.remove\(\)\)/, 'old replace-all toast is gone');
+  // generic opt-in sortable/filterable tables on key lists, server filters kept
+  for (const m of ['function sortableTable(table', 'aria-sort', 'nx-no-match', 'data-sort-value',
+    "{ filter: true, label: 'العملاء' }", "label: 'الفواتير'", "label: 'المدفوعات'",
+    "label: 'العمولات'", "label: 'الطلبات'", "label: 'المسوقين'", "label: 'الإحالات'", "label: 'طلبات السحب'"])
+    assert.ok(SRC.includes(m), `table marker ${m}`);
+  // donut charts additive on overview + analytics
+  for (const m of ['function donutChart(parts', 'توزيع صفحات الهبوط حسب الحالة', 'توزيع مبالغ العمولات',
+    'حصة القنوات من الزيارات', 'حصة الأجهزة من الزيارات', 'nx-donut-seg']) assert.ok(SRC.includes(m), `chart marker ${m}`);
+  // Phase 1 (6.126) UI surfacing
+  for (const m of ['releaseSpamBtn', '/release-spam', 'ليس مزعجًا — تحرير', 'adminWithdrawalDialog',
+    '/withdrawals`', 'إنشاء طلب سحب نيابة عنه', 'تسوية رصيد مسوق مغلق', "money_attached:", "on_hold:",
+    "['awaiting_payment', 'بانتظار الدفع']", 'صدرت فاتورة، وبانتظار تحصيل الدفعة'])
+    assert.ok(SRC.includes(m), `phase1 marker ${m}`);
+  assert.match(SRC, /can\('commissions\.approve'\)/, 'admin withdrawal gated by approve permission');
+  assert.match(SRC, /can\('leads\.write'\)/, 'spam release gated by leads.write');
+  // CSS: scoped new classes, [hidden] always wins, dark palette readable, reduced motion
+  assert.match(css, /\.nx-cmdk-backdrop\[hidden\],\.nx-sortable tbody tr\[hidden\][^{]*\{display:none!important\}/, 'hidden guard');
+  assert.match(css, /\.nx-cmdk\{[^}]*background:#0E2B50;color:#F2F7FF/, 'dark palette readable');
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\.nx-toasts/, 'reduced motion respected');
+  // preservation: liked overview/blog/calendar/creative surfaces untouched in structure
+  for (const m of ['الزيارات اليومية', 'العملاء المحتملون يومياً', "['#/content/calendar', 'تقويم المحتوى'",
+    "['#/content/blog', 'المدونة'", 'finHero', 'finFunnel', 'قمع شركاء التسويق', 'تقدم التحصيل'])
+    assert.ok(SRC.includes(m), `preserved marker ${m}`);
+});
