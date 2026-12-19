@@ -50,6 +50,15 @@ The Hub checks, schedules and publishes; never publish through another connector
 The pass times in اتصالات MCP tell the Hub when to expect the worker; keep them equal to the task's schedule. If the task is
 deleted or fails, the Hub reports the unfinished run.
 
+**Executor scope (owner 6.97).** The executor is only the assistant that runs
+scheduled content work: blog articles, article sharing, social posts, and
+owner create-now requests (including landing-page requests). It is not
+platform control: pinning grants no access to settings, users or keys,
+finances, or data changes beyond the assistant's own MCP connection
+permission bundle, which remains its actual powers. Pinning decides only who
+receives scheduled work. Both executor cards state this in one shared
+«يشمل» / «لا يشمل» (includes / does not include) block.
+
 **Where the executor is managed (owner 6.96).** The «المنفّذ والمرور» (Executor and passes) management card stays in the
 MCP connections tab, deliberately: the executor is itself an MCP connection (key, permission bundle, instant-start
 link, STOP/START orders, pass registry), and it governs all scheduled work — blog, article sharing, social,

@@ -11,6 +11,15 @@ are named here.
 
 ## [Unreleased]
 
+### Executor scope clarity (owner 6.97, 2026-12-19)
+- Both executor cards (summary in «المدونة والسوشال ميديا», management in
+  اتصالات MCP) now open with one shared scope block: the executor only decides
+  who runs scheduled content work (blog articles, article sharing, social
+  posts, owner create-now requests including landing pages) and grants no
+  platform control — no settings, users or keys, finances, or data changes
+  beyond the connection's own permission bundle, which remains each
+  assistant's actual powers. Pinning decides only who receives scheduled work.
+
 ### Blog and social media tab rename, executor summary (owner 6.96, 2026-12-19)
 - The AI settings tab «المدونة وBuffer» is now «المدونة والسوشال ميديا» (Blog and
   social media); the route key is unchanged and Buffer is named inside the tab

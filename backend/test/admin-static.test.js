@@ -56,5 +56,18 @@ test('AI settings: blog and social media tab, executor summary there, management
   assert.doesNotMatch(SRC, /المدونة وBuffer/, 'old tab name gone from the panel');
   assert.match(SRC, /المساعد المنفّذ الحالي للمدونة والسوشال/, 'executor summary on the blog/social tab');
   assert.match(SRC, /إدارة المنفّذ والمرور في اتصالات MCP/, 'summary links back to MCP management');
-  assert.match(SRC, /إدارة المنفّذ هنا مع اتصالات MCP عمداً/, 'MCP card explains why management stays there');
+  assert.match(SRC, /الإدارة هنا لأن المنفّذ اتصال MCP/, 'MCP card explains why management stays there');
+});
+
+test('executor scope: shared يشمل/لا يشمل block in both cards, no platform-control confusion (owner 6.97)', () => {
+  assert.match(SRC, /يحدد من ينفّذ العمل المجدول فقط، ولا يمنح تحكماً بالمنصة/, 'scope line');
+  for (const x of ['مقالات المدونة', 'مشاركة المقالات', 'منشورات السوشال', 'طلبات «إنشاء الآن» ومنها صفحات الهبوط',
+    'الإعدادات', 'المستخدمون والمفاتيح', 'المالية', 'تغيير البيانات خارج صلاحيات الاتصال',
+    'صلاحيات كل مساعد هي حزمة صلاحيات اتصال MCP الخاصة به']) {
+    assert.ok(SRC.includes(x), `scope wording: ${x}`);
+  }
+  assert.equal((SRC.match(/executorScope\(\)/g) || []).length, 2, 'scope block used in summary and management cards');
+  assert.match(SRC, /الإدارة في اتصالات MCP؛ هنا ملخص فقط/, 'summary card is summary only');
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  assert.match(css, /\.exec-scope-cols\{display:grid/, 'scope columns styled');
 });

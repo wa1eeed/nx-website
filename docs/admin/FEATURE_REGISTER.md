@@ -49,23 +49,27 @@ Arabic appears only as an exact quotation of dashboard text, with an English glo
 | 21 | Due Diligence readiness landing page published (NX Scale offer) | — | `/landing/due-diligence-readiness/` | landing document in database, media on R2 | — |
 | 22 | Lead detail professional redesign (header primary actions, work in main column, information in side column) and reversible lead archive with automatic reactivation on a new request | 6.93 | Lead detail (`#/leads/:id`), leads list archived chip | `modules/leads/service.js`, `admin.js`, `admin.css`, `mcp/tools.js` | 043 |
 | 23 | Next-step vs reminders card clarity (commitment to the lead vs personal alarms) and lead email reply routing with customer-page correspondence | 6.94 | Lead detail cards and messages tab, customer page correspondence, notifications | `modules/requests/service.js`, `modules/notifications/service.js`, `admin.js`, `admin.css` | 044 |
+| 24 | Executor scope clarity: shared includes/excludes block in summary and management cards; executor runs scheduled content work only, never platform control | 6.97 | Settings → AI and connections → Blog and social media; MCP connections | `admin/public/admin.js`, `admin.css` | — |
 
 ## Executor protocol (summary)
 
 Full detail: [CONTENT_ENGINE.md](CONTENT_ENGINE.md) and
 [MCP_SERVER.md](MCP_SERVER.md).
 
-1. One pinned executor for scheduled work; a create/run-now request may choose a
+1. Scope: the executor runs scheduled content work only (blog, sharing, social,
+   create-now requests incl. landing pages). It grants no platform control;
+   each assistant's powers are its MCP connection permission bundle.
+2. One pinned executor for scheduled work; a create/run-now request may choose a
    different eligible assistant for that request only.
-2. Every assistant registers its pass once (`register_executor_pass`) and calls
+3. Every assistant registers its pass once (`register_executor_pass`) and calls
    `get_executor_status` first at every pass.
-3. Mode `active` claims work. Mode `standby` stops immediately and checks again
+4. Mode `active` claims work. Mode `standby` stops immediately and checks again
    only at the standby times (06:00 and 18:00 Asia/Riyadh by default).
-4. A platform order overrides the mode: STOP disables the assistant's own
+5. A platform order overrides the mode: STOP disables the assistant's own
    scheduled pass task until START; START re-enables its usual stored schedule.
    Changing the pinned executor issues STOP to the previous assistant and START
    to the new one, audited as `executor.change`.
-5. Instant start is per connection: any provider that accepts an external
+6. Instant start is per connection: any provider that accepts an external
    trigger can be linked; providers without one use the scheduled pass. The Hub
    cannot start or stop a task inside another provider's account; an order is
    delivered at the assistant's next check-in, or immediately through its

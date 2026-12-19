@@ -1990,6 +1990,16 @@
   // permission preset, expiry and revocation, plus who runs scheduled work.
   const MCP_CLIENT_AR = { muse: 'Muse', claude: 'Claude', chatgpt: 'ChatGPT', custom: 'مساعد آخر', env: 'Claude' };
   const MCP_PRESET_AR = { full: 'كاملة (كل صلاحيات MCP agent)', content: 'المحتوى والمدونة والسوشال', landing: 'صفحات الهبوط والتسويق', read_only: 'قراءة فقط' };
+  // Executor scope (owner 6.97): one shared, scannable block in both cards so
+  // nobody mistakes scheduled-work execution for platform control.
+  const executorScope = () => h('div', { class: 'exec-scope' },
+    h('p', { class: 'small exec-scope-line' }, h('b', null, 'نطاق المنفّذ: '), 'يحدد من ينفّذ العمل المجدول فقط، ولا يمنح تحكماً بالمنصة.'),
+    h('div', { class: 'exec-scope-cols' },
+      h('div', null, h('span', { class: 'exec-scope-h ok' }, 'يشمل'),
+        h('div', { class: 'row exec-scope-chips' }, ['مقالات المدونة', 'مشاركة المقالات', 'منشورات السوشال', 'طلبات «إنشاء الآن» ومنها صفحات الهبوط'].map(x => h('span', { class: 'ct-tag ok' }, x)))),
+      h('div', null, h('span', { class: 'exec-scope-h bad' }, 'لا يشمل'),
+        h('div', { class: 'row exec-scope-chips' }, ['الإعدادات', 'المستخدمون والمفاتيح', 'المالية', 'تغيير البيانات خارج صلاحيات الاتصال'].map(x => h('span', { class: 'ct-tag bad' }, x))))),
+    h('p', { class: 'small muted' }, 'صلاحيات كل مساعد هي حزمة صلاحيات اتصال MCP الخاصة به، والتثبيت يقرر فقط من يستلم العمل المجدول.'));
   async function aiMcp(main, st) {
     const mcp = S.mcpUrl || 'https://nx.sa/mcp';
     main.appendChild(h('p', { class: 'small muted' }, 'اللوحة تستخدم معيار MCP المفتوح: أنشئ اتصالاً مستقلاً لكل مساعد، وكل اتصال له مفتاحه وصلاحياته وحالته، ويمكنك إيقافه وحده دون أن يتأثر غيره.'));
@@ -2096,8 +2106,8 @@
             }))))
             : h('p', { class: 'muted' }, 'لا توجد اتصالات بعد.')),
         conn ? h('section', { class: 'card' }, h('h2', null, 'المنفّذ والمرور'),
-          h('p', { class: 'small' }, 'العمل الجاهز، من محتوى مجدول وأوامر، يُسلَّم لمساعد واحد فقط حتى لا يتكرر. اختر المساعد المنفّذ من الاتصالات المؤهلة، أو اترك الاختيار لأي اتصال مؤهل يمر أولاً. كل مساعد يسجّل طريقة مروره ومواعيده عند اللوحة، فتبديل المنفّذ يصدر أوامر صريحة ولا يهدر رصيد أحد.'),
-          h('p', { class: 'small muted' }, 'إدارة المنفّذ هنا مع اتصالات MCP عمداً: المنفّذ اتصال MCP بمفتاح وصلاحيات وبدء فوري وأوامر إيقاف وتفعيل، ولا يقتصر عمله على المدونة والسوشال، بل يشمل الأوامر وطلبات صفحات الهبوط. وفي تبويب «المدونة والسوشال ميديا» ملخص للمنفّذ الحالي ومواعيد مروره مع رابط يعود إلى هنا للإدارة.'),
+          executorScope(),
+          h('p', { class: 'small muted' }, 'الإدارة هنا لأن المنفّذ اتصال MCP؛ وفي تبويب «المدونة والسوشال ميديا» ملخص فقط.'),
           fld('منفّذ العمل المجدول', workerSel, 'الاتصالات المؤهلة هي الفعّالة التي عندها صلاحية كتابة المحتوى.'),
           registry.length ? h('div', { class: 'table-responsive' }, h('table', { class: 'table' },
             h('thead', null, h('tr', null, ['المساعد', 'النوع', 'الوضع', 'الطريقة', 'مواعيد المرور', 'مواعيد الاحتياط', 'أمر المنصة', 'آخر فحص', 'آخر استلام'].map(x => h('th', null, x)))),
@@ -5510,8 +5520,9 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         h('p', { class: 'small' }, pinned
           ? ['المساعد المنفّذ الحالي للمدونة والسوشال وكل العمل المجدول: ', h('b', null, pinned.name), ` (${MCP_CLIENT_AR[pinned.client_type] || pinned.client_type})، ومواعيد مروره: ${(pinned.pass_times || []).join('، ')} بتوقيت الرياض.`]
           : 'لا يوجد منفّذ مثبّت: أول اتصال MCP مؤهل يمر يستلم عمل المدونة والسوشال وكل العمل المجدول.'),
+        executorScope(),
         pending ? h('p', { class: 'small' }, `أوامر منصة بانتظار تأكيد الاستلام: ${num(pending)}. تصل عند فحص المساعد القادم أو فوراً عبر رابط تشغيله.`) : null,
-        h('p', { class: 'small muted' }, 'تثبيت المنفّذ وتبديله وأوامر الإيقاف والتفعيل ومواعيد المرور والاحتياط تُدار من بطاقة «المنفّذ والمرور» في تبويب اتصالات MCP، لأن المنفّذ نفسه اتصال MCP ويحكم الأوامر وطلبات صفحات الهبوط أيضاً، لا المدونة والسوشال وحدهما.'),
+        h('p', { class: 'small muted' }, 'الإدارة في اتصالات MCP؛ هنا ملخص فقط.'),
         h('a', { class: 'btn', href: '#/ai?tab=mcp' }, icon('plug'), 'إدارة المنفّذ والمرور في اتصالات MCP')));
     }
     const test = (w) => ctBtn('refresh', 'اختبار', async () => { const r = await act(() => api('POST', `/content/connections/${w}/test`)); if (r) toast(r.ok ? 'الاتصال يعمل' : r.error, !r.ok); });
