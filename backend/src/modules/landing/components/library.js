@@ -20,17 +20,13 @@ def({
   render: (p, s, ctx) => `<div class="lp-announce lp-announce-${s.variant || 'info'}"><div class="wrap"><p>${inline(p.text)}</p>${p.cta ? S.button(p.cta, ctx, 'ghost') : ''}</div></div>`,
 });
 const heroJourney = (title, steps) => `<figure class="lp-journey" aria-label="${esc(title || '')}">${title ? `<figcaption class="eyebrow">${esc(title)}</figcaption>` : ''}<ol>${steps.map((x, i) => `<li><span class="lp-journey-n mono" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span><strong>${esc(x.title)}</strong>${x.text ? `<small>${esc(x.text)}</small>` : ''}</span></li>`).join('')}</ol></figure>`;
-// Hero AI assistant (owner 6.70): an avatar (our own character, or an animated orb) above a dark pill that
-// shows one event at a time: what an AI assistant on the customer's site does for them. Events cycle in
-// landing.js; without JS or with reduced motion the first event stays.
+// Hero AI assistant (owner 6.70, orb removed 6.104): a dark pill that shows one event at a time:
+// what an AI assistant on the customer's site does for them. Events cycle in landing.js; without JS
+// or with reduced motion the first event stays. No avatar/orb element (owner: remove it entirely).
 const TONE_IC = { ai: 'chat', ok: 'check', warn: 'bolt', info: 'clock' };
 function agentPill(a, ctx) {
   const ev = a.events.slice(0, 8);
-  const av = a.avatar && a.avatar.src
-    ? `<img src="${esc(a.avatar.src)}" alt="${esc(a.avatar.alt || a.name || '')}" width="160" height="160" loading="eager" decoding="async">`
-    : '<span class="lpx-orb" aria-hidden="true"><i></i><i></i><i></i><b></b></span>';
   return `<div class="lpx-agent" data-lpx-agent aria-label="${esc(a.name || (ctx.lang === 'en' ? 'AI assistant' : 'المساعد الذكي'))}">
-<div class="lpx-agent-av${a.avatar && a.avatar.src ? ' has-img' : ''}">${av}<span class="lpx-agent-live" aria-hidden="true"></span></div>
 <div class="lpx-agent-pill" aria-live="polite">${ev.map((e, i) => `<p class="lpx-agent-ev lpx-tone-${e.tone || 'ai'}${i === 0 ? ' is-on' : ''}"${i ? ' hidden' : ''}><span class="lpx-agent-tag">${icon(TONE_IC[e.tone || 'ai'] || 'chat', 'lpx-agent-ic')}${esc(e.tag)}</span>${e.who ? `<b>${esc(e.who)}</b>` : ''}<span class="lpx-agent-tx" data-text="${esc(e.text)}">${esc(e.text)}</span></p>`).join('')}</div>
 ${a.name ? `<p class="lpx-agent-name">${esc(a.name)}</p>` : ''}</div>`;
 }
@@ -46,9 +42,8 @@ def({
     visual_steps: list({ type: 'object', required: ['title'], properties: { title: T(60, 2), text: T(120, 1) } }, 5, 2),
     visual_title: T(60, 2, { description: 'Caption above visual_steps.' }),
     visual_flow: { ...M.FLOW, description: 'Animated integration stage beside the text (variant cinematic or split).' },
-    agent: { type: 'object', required: ['events'], description: 'AI assistant under the hero visual: an avatar with a live notification pill that cycles through what the assistant does for the business (owner 6.70). Illustrative events in the customer\'s world; never present them as real customer data or results.',
-      properties: { name: T(40, 2, { description: 'Assistant label, e.g. "مساعدك الذكي".' }), avatar: { ...IMAGE, description: 'Optional character image (square, transparent PNG, our own artwork). Without it an animated AI orb is shown.' },
-        events: list({ type: 'object', required: ['tag', 'text'], properties: { tag: T(30, 2), tone: { type: 'string', enum: ['ai', 'ok', 'warn', 'info'] }, who: T(40, 2), text: T(90, 2) } }, 8, 2) } },
+    agent: { type: 'object', required: ['events'], description: 'AI assistant under the hero visual: a live notification pill that cycles through what the assistant does for the business (owner 6.70; avatar/orb removed 6.104). Illustrative events in the customer\'s world; never present them as real customer data or results.',
+      properties: { name: T(40, 2, { description: 'Assistant label, e.g. "مساعدك الذكي".' }), events: list({ type: 'object', required: ['tag', 'text'], properties: { tag: T(30, 2), tone: { type: 'string', enum: ['ai', 'ok', 'warn', 'info'] }, who: T(40, 2), text: T(90, 2) } }, 8, 2) } },
   } },
   render: (p, s, ctx) => {
     let v = s.variant || 'centered';

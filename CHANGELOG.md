@@ -11,6 +11,17 @@ are named here.
 
 ## [Unreleased]
 
+### Partner hero ecosystem message, red play mark, AI orb removed (owner 6.104, 2026-12-19)
+
+- Hero film play affordance is now a red YouTube-like play mark on the physical
+  right of the video frame, keeping expand-with-sound behaviour.
+- The hero AI orb/avatar element is removed entirely; the agent live-event
+  pill remains on its own.
+- Partner landing drafts retitled around the integrated-ecosystem message:
+  AI coding is fast, but the business needs a deeper harmonised ecosystem
+  (customer website, internal operations systems, government/third-party
+  integration) as a growth engine for efficiency and compliance.
+
 ### Landing asset cache-busting and simulation framing (owner 6.103, 2026-12-19)
 
 - Landing CSS/JS asset version is now a content hash computed at boot, so any

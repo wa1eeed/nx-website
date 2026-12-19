@@ -286,7 +286,6 @@
         cur.classList.remove('is-on', 'is-out'); cur.hidden = true;
         i = (i + 1) % evs.length; var n = evs[i]; n.hidden = false; void n.offsetWidth; n.classList.add('is-on');
         var tx = n.querySelector('.lpx-agent-tx'); clearTimeout(timer); type(tx, tx.getAttribute('data-text') || tx.textContent, 0);
-        ag.classList.remove('is-ping'); void ag.offsetWidth; ag.classList.add('is-ping');
       }, 320);
     }
     var iv = null;

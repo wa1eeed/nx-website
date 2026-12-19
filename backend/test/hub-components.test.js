@@ -111,27 +111,26 @@ test('affiliate share kit: the partner link is filled in or appended', () => {
 });
 
 // ---- owner 6.70: conversion kit ----
-test('hero agent: avatar orb (or our own image) with a live pill, first event visible, rest hidden', () => {
+test('hero agent: live pill only, no avatar/orb element, first event visible, rest hidden (owner 6.104)', () => {
   const agent = { name: 'مساعدك الذكي', events: [{ tag: 'حجز جديد', tone: 'ok', who: 'سلمان', text: 'حجز صيانة بكرة' }, { tag: 'استفسار', text: 'سأل عن السعر' }] };
   const html = hero('cinematic', { agent, visual_flow: { source: { title: 'أ' }, core: { title: 'ب' }, target: { title: 'ج' } } });
   assert.match(html, /<div class="lp-hero-media">.*lpx-stage.*data-lpx-agent/s, 'agent sits under the hero visual');
-  assert.match(html, /lpx-orb/);
+  assert.doesNotMatch(html, /lpx-orb|lpx-agent-av/);
   assert.match(html, /class="lpx-agent-ev lpx-tone-ok is-on"><span class="lpx-agent-tag">.*حجز جديد.*<b>سلمان<\/b>/s);
   assert.match(html, /lpx-tone-ai"\s*hidden/);
-  const withImg = hero('cinematic', { agent: { ...agent, avatar: { src: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/a.png', alt: 'المساعد' } } });
-  assert.match(withImg, /lpx-agent-av has-img"><img src="https:\/\/pub-/);
-  assert.doesNotMatch(withImg, /lpx-orb/);
 });
 
-test('hero film: play circle affordance, expand-with-sound hooks, smaller orb styles (owner 6.102)', () => {
+test('hero film: red YouTube-like play mark on frame right, expand-with-sound hooks, no orb (owner 6.104)', () => {
   const html = hero('cinematic', { video: { src: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/film.mp4', poster: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/film.jpg', title: 'فيلم الشركة' } });
   assert.match(html, /data-lpx-herovid/);
   assert.match(html, /data-lpx-herovid-play[^>]*aria-label="تشغيل الفيديو بالصوت"/);
-  assert.match(html, /lpx-herovid-ring/);
+  assert.match(html, /lpx-herovid-badge/);
   assert.match(html, /data-lpx-herovid-close[^>]*hidden/);
   assert.match(html, /muted loop playsinline[^>]*data-lpx-autoplay/, 'muted preview preserved');
   const fs = require('fs'); const css = fs.readFileSync(__dirname + '/../src/modules/landing/assets/page.css', 'utf8');
-  assert.match(css, /\.lpx-orb\{[^}]*width:52px;height:52px/);
+  assert.doesNotMatch(css, /\.lpx-orb\{/);
+  assert.match(css, /\.lpx-herovid-play\{[^}]*right:18px/);
+  assert.match(css, /\.lpx-herovid-badge\{[^}]*background:#FF0000/);
   assert.match(css, /\.lpx-herovid\.is-open\{transform:scale\(1\.1\)/);
 });
 
