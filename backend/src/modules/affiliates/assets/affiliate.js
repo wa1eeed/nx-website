@@ -595,7 +595,8 @@
     return el;
   }
   function sectionCard(title, sub, actions, body) {
-    return h('section', { class: 'aff-panel' },
+    var sid = actions && actions.id; if (sid) actions = null;
+    return h('section', { class: 'aff-panel', id: sid || null },
       h('div', { class: 'aff-panel-head' }, h('div', null, h('h2', null, title), sub ? h('p', null, sub) : null),
         actions ? h('div', { class: 'aff-row aff-panel-acts' }, actions) : null),
       h('div', { class: 'aff-panel-body' }, body));
@@ -1121,10 +1122,20 @@
       } else tools.push(h('div', { class: 'aff-msg' }, t('تظهر روابطك الخاصة بعد تفعيل حسابك.', 'Your personal links appear once your account is active.')));
       main.appendChild(sectionCard(t('رابطك المتتبَّع لهذا العرض', 'Your tracked link for this offer'),
         t('رابط مباشر للخدمة يسهّل تحويل اهتمام العميل إلى طلب', 'A direct link to the service converts interest into requests more easily'), null, tools));
-      var kit = sharePanel(p); if (kit) main.appendChild(kit);
+      var jump = h('nav', { class: 'aff-od-jump', 'aria-label': t('أقسام تفاصيل العرض', 'Offer detail sections') },
+        [['aff-od-link', t('رابطك المتتبَّع', 'Your tracked link')], ['aff-od-texts', t('نصوص الاستهداف', 'Targeting texts')],
+         ['aff-od-materials', t('المواد التسويقية', 'Marketing materials')], ['aff-od-guide', t('تعليمات التسويق', 'Instructions')]]
+        .map(function (x) { var b = h('button', { type: 'button', class: 'aff-chip-btn' }, x[1]);
+          b.addEventListener('click', function () { var el = document.getElementById(x[0]);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return b; }));
+      main.appendChild(jump);
+      var kit = sharePanel(p);
+      main.appendChild(kit || sectionCard(t('نصوص الاستهداف الجاهزة', 'Ready targeting texts'),
+        t('نص يبيع لكل قناة ورابطك داخله', 'A selling text per channel with your link inside'), { id: 'aff-od-texts' },
+        h('p', { class: 'aff-note' }, t('تظهر نصوص الاستهداف الجاهزة هنا فور تفعيل حسابك وصدور كود الإحالة الخاص بك.', 'Ready targeting texts appear here once your account is active and your referral code is issued.'))));
       var as = (p.assets || []).slice().sort(function (a, b) { return (a.kind === 'video' ? 0 : 1) - (b.kind === 'video' ? 0 : 1); });
-      if (as.length) main.appendChild(sectionCard(t('المواد التسويقية الجاهزة', 'Ready marketing materials'),
-        t('فيديو وصور العرض للتحميل والمشاركة في محتواك', 'Offer video and images to download and share in your content'), null,
+      main.appendChild(as.length ? sectionCard(t('المواد التسويقية الجاهزة', 'Ready marketing materials'),
+        t('فيديو وصور العرض للتحميل والمشاركة في محتواك', 'Offer video and images to download and share in your content'), { id: 'aff-od-materials' },
         h('div', { class: 'aff-assets' }, as.map(function (a) {
           return h('figure', { class: 'aff-asset' + (a.kind === 'video' ? ' wide' : '') },
             a.kind === 'video'
@@ -1133,7 +1144,9 @@
             h('figcaption', null, h('span', null, a.label),
               h('a', { class: 'btn btn-ghost aff-sm', href: a.src, target: '_blank', rel: 'noopener', download: '' }, t('تحميل', 'Download')),
               copyBtn(a.src, t('نسخ الرابط', 'Copy link'))));
-        }))));
+        }))) : sectionCard(t('المواد التسويقية الجاهزة', 'Ready marketing materials'),
+        t('فيديو وصور العرض للتحميل والمشاركة في محتواك', 'Offer video and images to download and share in your content'), { id: 'aff-od-materials' },
+        h('p', { class: 'aff-note' }, t('لا مواد مرفقة بهذا العرض بعد؛ عند مشاركة رابطك تظهر صورة العرض تلقائيًا، ويمكنك معاينة صفحة العرض لالتقاط ما يناسب محتواك.', 'No materials attached to this offer yet; sharing your link shows the offer image automatically, and you can preview the offer page for content ideas.'))));
       var notes = String(p.marketing_notes || '').split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
       var guide = notes.length ? notes : [
         t('شارك الرابط المباشر لهذا العرض مع جمهور يطابق الفئة المستهدفة، ولا تكتفِ بالرابط العام.', 'Share this offer\'s direct link with an audience matching who it is for; do not rely on the general link alone.'),
@@ -1144,7 +1157,7 @@
       }))];
       if (p.terms) guideBody.push(h('p', { class: 'aff-note' }, p.terms));
       main.appendChild(sectionCard(t('تعليمات التسويق', 'Marketing instructions'),
-        t('كيف تسوّق هذا العرض باحتراف وتحمي عمولتك', 'How to market this offer professionally and protect your commission'), null, guideBody));
+        t('كيف تسوّق هذا العرض باحتراف وتحمي عمولتك', 'How to market this offer professionally and protect your commission'), { id: 'aff-od-guide' }, guideBody));
       var rail = h('aside', { class: 'aff-od-rail' },
         h('section', { class: 'aff-od-comm' },
           h('span', { class: 'aff-od-comm-k' }, svgIcon(IC.coins, 'lpx-ai aff-ic'), t('عمولتك من هذا العرض', 'Your commission on this offer')),
@@ -1236,7 +1249,7 @@
     draw(CHS[0]);
     return sectionCard(t('نصوص الاستهداف الجاهزة', 'Ready targeting texts'),
       t('نص يبيع لكل قناة ورابطك داخله، عدّله بصوتك قبل النشر', 'A selling text per channel with your link inside; make it yours before posting'),
-      null, [tabs, pane]);
+      { id: 'aff-od-texts' }, [tabs, pane]);
   }
   function tabReferrals(body) {
     body.appendChild(skeleton(3));
@@ -1591,6 +1604,12 @@
       api('PUT', '/wallet/payout-details', { beneficiary_name: fd.get('beneficiary_name'), bank_name: fd.get('bank_name'), iban: fd.get('iban') })
         .then(function () { toast(t('حُفظت البيانات البنكية', 'Bank details saved')); viewDashboard(); })
         .catch(function (e) { toast(e.message, 'bad'); }); });
+    var contractJump = h('button', { type: 'button', class: 'btn btn-primary aff-sm' }, svgIcon(IC.shield, 'lpx-ai aff-ic'),
+      t('عقد التسويق بالعمولة: تفعيل وتوقيع', 'Affiliate contract: activate and sign'));
+    contractJump.addEventListener('click', function () { var el = document.getElementById('aff-account-contract');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    body.appendChild(h('div', { class: 'aff-msg aff-contract-jump' },
+      h('span', null, t('عقدك الإلكتروني وبياناتك الشخصية والبنكية في هذه الصفحة. ', 'Your electronic contract, personal and bank details are on this page. ')), contractJump));
     body.appendChild(h('div', { class: 'aff-grid2' },
       h('div', null,
         sectionCard(t('معلوماتي الشخصية', 'My personal information'), t('البيانات التي سجلت بها في البرنامج', 'The details you registered with'), null,
@@ -1606,7 +1625,7 @@
   function contractSection(body) {
     var slot = h('div', { class: 'aff-contract-slot' }, skeleton(3));
     body.appendChild(sectionCard(t('عقد التسويق بالعمولة', 'Affiliate marketing contract'),
-      t('عقدك الإلكتروني مع شركة ان اكس سوليوشنز', 'Your electronic contract with NX Solutions'), null, slot));
+      t('عقدك الإلكتروني مع شركة ان اكس سوليوشنز', 'Your electronic contract with NX Solutions'), { id: 'aff-account-contract' }, slot));
     Promise.all([api('GET', '/contract'), api('GET', '/options').catch(function () { return { countries: [] }; })]).then(function (res) {
       var d = res[0], countries = res[1].countries || [];
       var cur = bankCur(d); var bc = document.getElementById('aff-bank-cur'); if (bc) bc.textContent = cur;

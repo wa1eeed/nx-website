@@ -56,7 +56,11 @@ const TITLES = { register: ['التقديم على برنامج التسويق �
   forgot: ['استعادة كلمة المرور', 'Forgot password'], reset: ['كلمة مرور جديدة', 'New password'], dashboard: ['لوحة المسوق', 'Affiliate dashboard'],
   verify: ['تأكيد البريد الإلكتروني', 'Email confirmation'] };
 const { LPX_FONTS, pageCss } = require('../landing/render');
-const AUTH_V = '17';
+// Asset version is a content fingerprint (owner 6.116): any affiliate.js/css
+// change busts browser cache automatically, no manual bump to forget.
+const AUTH_V = (() => { const h = require('crypto').createHash('sha256');
+  for (const f of ['affiliate.js', 'affiliate.css']) h.update(fs.readFileSync(path.join(ASSETS, f)));
+  return h.digest('hex').slice(0, 12); })();
 // Account pages (register, sign in, recovery) use the campaign design system in a split layout
 // (owner 6.24); the dashboard keeps the site header and footer.
 function appPage(view, L, extra = '') {

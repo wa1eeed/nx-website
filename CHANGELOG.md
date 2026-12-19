@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+### Offer texts/materials and contract discoverability (owner 6.116, 2026-12-19)
+
+- Investigation: live affiliate asset v=17 was byte-identical to local and
+  contained the targeting texts, materials and contract; the sections sat
+  below the fold with no signpost, and empty states rendered nothing.
+- Offer detail now opens with section jump chips (tracked link, targeting
+  texts, marketing materials, instructions); targeting-texts and materials
+  cards always render, with an honest note when the account is not yet
+  active or no materials are attached. Account page opens with a contract
+  banner jumping to the electronic contract section.
+- Affiliate asset version is now a content fingerprint of affiliate.js/css,
+  so cache can never serve a stale portal after deploy.
+
 ### Offer targeting tabs and compact offer hero (owner 6.115, 2026-12-19)
 
 - Ready targeting texts are five channel tabs — WhatsApp, Twitter/X

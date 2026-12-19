@@ -103,4 +103,10 @@ test('affiliate offers: strict language filter, product-page detail (owner 6.114
     assert.ok(detail.includes(marker), `detail has ${marker}`);
   }
   assert.match(js, /function sharePanel\(p\)/, 'channel-tabbed share texts');
+  // owner 6.116: texts/materials/contract must be discoverable, never silently absent
+  for (const marker of ['aff-od-jump', 'aff-od-texts', 'aff-od-materials', 'aff-account-contract', 'aff-contract-jump']) {
+    assert.ok(js.includes(marker), `discoverability marker ${marker}`);
+  }
+  const pub = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/public.js'), 'utf8');
+  assert.match(pub, /content fingerprint/, 'affiliate asset version is a content fingerprint');
 });

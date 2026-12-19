@@ -766,3 +766,6 @@ body.aff-dash-on .aff-item:hover{border-color:#C8D6E8;box-shadow:0 14px 34px -18
   .aff-od-rail{animation-delay:.08s}
 }
 @keyframes affOdIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.aff-od-jump{display:flex;flex-wrap:wrap;gap:.45rem}
+.aff-contract-jump{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem}
+.aff-panel[id]{scroll-margin-top:90px}
