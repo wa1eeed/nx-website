@@ -127,11 +127,23 @@ quoted in the panel) and the route stays `#/leads`.
   event, WhatsApp, phone, email), service interest, notes, next step, expected
   value, priority. A phone/email match warns first: open the existing lead or
   create anyway (`force_new`).
-- **Lead detail page:** stage stepper, next step with due date, reminders
-  (`lead_reminders`: add, done, snooze; `lead.reminder` notice once when due,
-  snoozing re-arms), contact-event logging (call, meeting, WhatsApp, email with
-  outcome), unified timeline, linked requests/opportunity/customer, source and
-  UTM, contact editing, merge, soft delete and restore.
+- **Lead detail page (redesigned owner 6.93):** header with name, company,
+  reference, stage and priority badges, owner, next step with its due date, and
+  the primary actions «تسجيل تواصل» (log contact; scrolls to and focuses the
+  contact form) and convert when eligible, with email and back as secondary
+  actions. The main column holds the work: stage stepper, next-step card,
+  contact log and reminders (`lead_reminders`: add, done, snooze;
+  `lead.reminder` notice once when due, snoozing re-arms), the
+  timeline/requests/messages/visits/log/opportunities tabs, and follow-up
+  drafts. The side column holds information: contact, company, source and UTM,
+  referral, linked customer, requests and opportunities, contact editing, one
+  «الإدارة» (management) card grouping owner and priority assignment plus
+  «إغلاق السجل» (close record: lost with reason, unqualified, spam; the stepper
+  covers the open stages, so there is no duplicate stage select), duplicate
+  merge, related records, the internal note, and «الأرشفة والحذف» (archive and
+  delete) last. Responsive: the side column stacks below the main column and
+  the stepper fits a phone without horizontal scrolling; focus-visible and
+  `prefers-reduced-motion` are respected.
 - **Metrics:** stage conversion funnel, first-response average and median
   (`first_response_at`), wins by source, stale count, open pipeline value.
   Empty states are honest; no invented numbers.
@@ -142,3 +154,44 @@ quoted in the panel) and the route stays `#/leads`.
   after one business day (Sunday-Thursday, Asia/Riyadh) raises `request.stale`
   at most once per day, never on Friday or Saturday, with an age filter and an
   overdue badge in the requests list.
+
+## Lead archive (owner 6.93, migration 043)
+
+Archive is the reversible default for a lead that is dead, paused, or a handled
+duplicate. It is not deletion.
+
+- **Model:** `archived_at`, `archived_by`, `archive_reason` on `hub_leads`
+  (migration `043_lead_archive`, additive, partial index on archived rows).
+  Archiving needs `leads.write` and a reason, is audited (`lead.archive` /
+  `lead.unarchive`), and is recorded on the timeline. Converted leads may be
+  archived (a closed record parked away); deleted or merged records may not,
+  and an already archived lead cannot be archived again.
+- **Exclusions:** archived leads leave the default list, the pipeline board,
+  status counts, CRM metrics (funnel cohort, stale count, open pipeline),
+  lead/site-request statistics, dashboard operational counts and recent leads,
+  stale and due reminders, duplicate/merge candidates, the manual-create
+  duplicate warning, and email-campaign audiences. Historical acquisition
+  analytics keep counting them: archiving parks a record, it does not rewrite
+  history. `GET /api/hub/leads?archived=1` lists archived leads only; list and
+  board responses carry `archived_count` (also `counts.archived` on the list).
+  The detail page stays viewable with an archive banner and an unarchive
+  action. Merging into an archived lead is refused until it is unarchived;
+  merging an archived duplicate into a live record stays allowed.
+- **Reactivation:** intake matches an archived lead however old it is. A new
+  form request (or manual registration) for an archived open lead unarchives
+  it, joins the request to the same record, and adds the timeline note
+  «أُعيد تفعيله بطلب جديد» (reactivated by a new request), so a returning
+  person never spawns a duplicate beside their history and never silently
+  disappears into a hidden record. A closed archived lead (lost, unqualified,
+  converted) follows the existing closed-duplicate rule: a new lead is
+  created pointing at it.
+- **Archive versus delete:** delete stays soft, `settings.manage` only, with a
+  required reason, trash and restore, and is for erroneous, spam or test
+  records. The panel explains the distinction in the leads how-it-works
+  section «الأرشفة والحذف», in the detail archive/delete card, and in both
+  confirmation dialogs. The leads page has a «المؤرشفة (n)» (archived) chip
+  next to the trash chip and an archived badge in the table.
+- **API and MCP:** `POST /api/hub/leads/:ref/archive` (reason required) and
+  `POST /api/hub/leads/:ref/unarchive`; MCP tools `archive_lead` and
+  `unarchive_lead` (`leads.write`), and `list_leads` accepts `archived=1`.
+  There is deliberately no MCP delete tool.

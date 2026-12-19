@@ -710,6 +710,9 @@
 | `expected_value` | numeric | yes |  |  |
 | `first_response_at` | timestamp with time zone | yes |  |  |
 | `stage_changed_at` | timestamp with time zone | yes |  |  |
+| `archived_at` | timestamp with time zone | yes |  |  |
+| `archived_by` | text | yes |  |  |
+| `archive_reason` | text | yes |  |  |
 
 ## idempotency_keys
 

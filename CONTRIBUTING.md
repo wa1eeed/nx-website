@@ -41,9 +41,12 @@ on changed CSS or JS. For the control panel: check desktop (1440 px) and mobile 
 
 ## Documentation is part of the change
 
-Owner instruction: documentation is updated continuously and in sync with every development,
-change or update, without gaps. A pull request that changes behaviour without its
-documentation is not complete.
+Owner standing rule (mandatory, restated 2026-12-19): after every change, the
+documentation files must be updated to match whatever was added, modified or corrected
+on the platform. This is a required step of every future change, by any developer or
+assistant (human, Claude, Muse, or any other), in the same change, without gaps or
+exceptions. A change that alters behaviour, interface, data, routes, tools or rules
+without its documentation update is not complete and must not be presented as done.
 
 | You changed | Update in the same pull request |
 |---|---|
@@ -54,6 +57,7 @@ documentation is not complete.
 | A module's business rules | that module's document in `docs/admin/` |
 | A requirement's status | [`docs/admin/REQUIREMENTS_TRACEABILITY_MATRIX.md`](docs/admin/REQUIREMENTS_TRACEABILITY_MATRIX.md) |
 | An owner instruction or decision | [`docs/admin/OWNER_DECISIONS.md`](docs/admin/OWNER_DECISIONS.md) |
+| A feature added or changed in the 2026-12-18/19 programme | [`docs/admin/FEATURE_REGISTER.md`](docs/admin/FEATURE_REGISTER.md) |
 | Deployment or recovery | [`docs/admin/OPERATIONS_RUNBOOK.md`](docs/admin/OPERATIONS_RUNBOOK.md) |
 
 `backend/test/docs-sync.test.js` fails the build when the generated references, the

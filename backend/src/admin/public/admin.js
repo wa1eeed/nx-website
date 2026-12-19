@@ -2653,15 +2653,15 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     h('span', { class: 'spacer' }),
     h('button', { class: 'btn sm primary', type: 'button', onclick: async () => { if (await act(() => api('POST', restoreUrl), 'استُعيد السجل')) route(); } }, 'استعادة'),
     h('a', { class: 'btn sm', href: backHash }, 'المحذوفات'));
-  function deleteCard(title, lines, url, backHash) {
+  function deleteCard(title, lines, url, backHash, opts = {}) {
     if (!can('settings.manage')) return null;
     const reason = h('input', { type: 'text', placeholder: 'سبب الحذف (إلزامي)', maxlength: 500 });
     const out = h('div');
-    return h('div', { class: 'card' }, h('h3', null, icon('trash'), ' ', title), out,
+    return h('div', { class: opts.bare ? 'ld-delete' : 'card' }, h(opts.bare ? 'h4' : 'h3', null, icon('trash'), ' ', title), out,
       h('ul', { class: 'small muted' }, lines.map(l => h('li', null, l))), reason,
       h('button', { class: 'btn danger w-100', type: 'button', onclick: () => {
         if (!reason.value.trim()) { toast('اكتب سبب الحذف أولاً', true); return; }
-        dialog(title, [h('p', null, 'سيختفي السجل من القوائم والإحصاءات، ويمكن استعادته من المحذوفات. السبب: ', h('b', null, reason.value.trim()))],
+        dialog(title, [h('p', null, 'الحذف للسجل الخاطئ أو المزعج أو التجريبي، وهو لصاحب صلاحية الإعدادات فقط. إن كان السجل صحيحاً لكنه منتهٍ أو متوقف، فالأرشفة أنسب: قابلة للتراجع ويعود السجل بطلب جديد.'), h('p', null, 'سيختفي السجل من القوائم والإحصاءات، ويمكن استعادته من المحذوفات. السبب: ', h('b', null, reason.value.trim()))],
           async () => { const r = await api('POST', url, { reason: reason.value.trim() }); toast('حُذف السجل'); location.hash = backHash; return r; }, 'تأكيد الحذف');
       } }, 'حذف السجل'));
   }
@@ -2671,6 +2671,16 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const q = new URLSearchParams(); if (!on) q.set('deleted', '1');
     return h('a', { class: 'btn sm' + (on ? ' primary' : ''), href: base + (q.toString() ? '?' + q : '') }, icon('trash'), on ? ' الخروج من المحذوفات' : ' المحذوفات');
   };
+  const archivedChip = (qs, count) => {
+    const on = qs.get('archived') === '1';
+    return h('a', { class: 'btn sm' + (on ? ' primary' : ''), href: on ? '#/leads' : '#/leads?archived=1&view=list' },
+      icon('history'), on ? ' الخروج من المؤرشفة' : ` المؤرشفة${count != null ? ` (${num(count)})` : ''}`);
+  };
+  const LC_ARCHIVE = [
+    'الأرشفة هي الخيار المعتاد للسجل المنتهي أو المتوقف أو المكرر الذي عولج: يخرج من اللوحة وقوائم العمل والمؤشرات والتذكيرات، ويبقى تاريخه كاملاً في «المؤرشفة».',
+    'الأرشفة قابلة للتراجع في أي وقت من ملف السجل، وتتطلب سبباً يُسجل في الخط الزمني وسجل التدقيق، ومتاحة لمن له صلاحية العمل على العملاء المحتملين.',
+    'إن أرسل العميل المؤرشف طلباً جديداً عاد سجله تلقائياً إلى المتابعة بملاحظة «أُعيد تفعيله بطلب جديد»، فلا يضيع تاريخه ولا ينشأ سجل مكرر بجانبه.',
+    'الحذف مختلف: لصاحب صلاحية الإعدادات فقط، وللسجل الخاطئ أو المزعج أو التجريبي، ويبقى في «المحذوفات» للاستعادة.'];
   const followUpCard = (x, patchUrl, reload, out) => {
     const at = h('input', { type: 'date', value: x.next_follow_up_at ? new Date(new Date(x.next_follow_up_at).getTime() + 3 * 3600e3).toISOString().slice(0, 10) : '' });
     return h('div', { class: 'card' }, h('h3', null, icon('bell'), ' موعد المتابعة القادمة'),
@@ -2919,7 +2929,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const channel = h('select', null, Object.entries(CRM_CHANNEL).map(([k, [label]]) => h('option', { value: k }, label)));
     const outcome = h('input', { type: 'text', maxlength: 200, placeholder: 'النتيجة، مثال: طلب عرض سعر مفصلاً' });
     const body = h('textarea', { rows: 3, maxlength: 2000, placeholder: 'تفاصيل التواصل وما اتُّفق عليه' });
-    return h('div', { class: 'card' }, h('h3', null, icon('messages'), ' تسجيل تواصل'),
+    return h('div', { class: 'card crm-event-card' }, h('h3', null, icon('messages'), ' تسجيل تواصل'),
       h('p', { class: 'small muted' }, 'وثّق كل مكالمة واجتماع ورسالة هنا. التوثيق هو ما يبني الخط الزمني ويُحتسب في سرعة أول رد.'),
       h('label', { class: 'f' }, h('span', null, 'القناة'), channel),
       h('label', { class: 'f' }, h('span', null, 'النتيجة'), outcome),
@@ -3016,7 +3026,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     return h('table', null, h('thead', null, h('tr', null, ['المرجع', 'الاسم', 'المصدر', 'مرحلة المتابعة', 'المسوق', 'المسؤول', 'التاريخ'].map(t => h('th', null, t)))),
       h('tbody', null, items.length ? items.map(l => h('tr', null,
         h('td', null, h('a', { href: `#/leads/${l.id}`, class: 'mono' }, l.ref_code),
-          l.deleted_at ? h('div', null, h('span', { class: 'badge spam' }, 'محذوف')) : null),
+          l.deleted_at ? h('div', null, h('span', { class: 'badge spam' }, 'محذوف')) : null,
+          l.archived_at ? h('div', null, h('span', { class: 'badge ld-archived-badge' }, icon('history'), ' مؤرشف')) : null),
         h('td', null, l.name || 'غير محدد', l.company ? h('div', { class: 'small muted' }, l.company) : null,
           l.next_step ? h('div', { class: 'small crm-table-next' }, icon('target'), ' ', l.next_step) : null,
           l.is_fresh ? h('div', null, h('span', { class: 'badge rq-new' }, 'وصل حديثاً')) : null),
@@ -3032,10 +3043,11 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     dirtyCheck = null;
     const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
     const deleted = qs.get('deleted') === '1';
-    const view = deleted || qs.get('view') === 'list' ? 'list' : 'board';
+    const archived = !deleted && qs.get('archived') === '1';
+    const view = deleted || archived || qs.get('view') === 'list' ? 'list' : 'board';
     const [people, metrics] = await Promise.all([
       cached('assignees', '/leads/assignees').catch(() => []),
-      deleted ? Promise.resolve(null) : api('GET', '/leads/metrics?days=90').catch(() => null),
+      deleted || archived ? Promise.resolve(null) : api('GET', '/leads/metrics?days=90').catch(() => null),
     ]);
     let list = null; let board = null;
     if (view === 'board') {
@@ -3059,10 +3071,11 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         'طلب جديد من شخص معروف ينضم إلى سجله القائم ولا ينشئ سجلاً مكرراً، والتسجيل اليدوي ينبهك عند وجود سجل مطابق قبل الإنشاء.',
         'إن وجد سجلان للشخص نفسه، ادمجهما من ملف أحدهما: تنتقل الطلبات إلى السجل الباقي ويختفي المكرر من القوائم.',
         'نقرة واتساب ليست عميلاً محتملاً: سجل المحادثة يدوياً برقم المرجع الظاهر في رسالة العميل.']],
-      ['الحذف والاستعادة', LC_DELETE]]));
+      ['الأرشفة والحذف', LC_ARCHIVE.concat(LC_DELETE)]]));
     const metricsEl = crmMetrics(metrics);
     if (metricsEl) main.appendChild(metricsEl);
-    const toggleHref = (v) => { const q = new URLSearchParams(qs); q.delete('offset'); q.set('view', v); return '#/leads?' + q; };
+    const toggleHref = (v) => { const q = new URLSearchParams(qs); q.delete('offset'); if (v === 'board') q.delete('archived'); q.set('view', v); return '#/leads?' + q; };
+    const archivedCount = list ? list.archived_count : board ? board.archived_count : null;
     const toggle = h('div', { class: 'crm-toggle', role: 'group', 'aria-label': 'طريقة العرض' },
       h('a', { class: 'crm-toggle-a' + (view === 'board' ? ' on' : ''), href: toggleHref('board'), 'aria-current': view === 'board' ? 'page' : null }, icon('layout-grid'), 'اللوحة'),
       h('a', { class: 'crm-toggle-a' + (view === 'list' ? ' on' : ''), href: toggleHref('list'), 'aria-current': view === 'list' ? 'page' : null }, icon('list-details'), 'القائمة'));
@@ -3070,7 +3083,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       .map(([v, l]) => { const q = new URLSearchParams(qs); q.delete('offset'); q.set('view', 'list'); if (v) q.set('status', v); else q.delete('status');
         const n = v && list.counts[v] != null ? ` (${list.counts[v]})` : '';
         return h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/leads?' + q }, l + n); })
-      .concat([trashChip('#/leads', qs)])) : h('div', { class: 'row' }, trashChip('#/leads', qs));
+      .concat([archivedChip(qs, archivedCount), trashChip('#/leads', qs)])) : h('div', { class: 'row' }, archivedChip(qs, archivedCount), trashChip('#/leads', qs));
     const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو البريد أو الجوال أو المرجع', value: qs.get('q') || '' });
     const src = h('select', null, h('option', { value: '' }, 'كل المصادر'), Object.entries(T.source).map(([k, v]) => h('option', { value: k }, v)));
     src.value = qs.get('source') || '';
@@ -3088,7 +3101,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const from = h('input', { type: 'date', value: qs.get('from') || '' }); const to = h('input', { type: 'date', value: qs.get('to') || '' });
     main.append(h('div', { class: 'crm-viewbar' }, toggle, chips));
     main.append(h('form', { class: 'card row filters', onsubmit: (e) => { e.preventDefault();
-      const n = new URLSearchParams(Object.entries({ view, status: qs.get('status') || '', deleted: qs.get('deleted') || '', q: q.value, source: src.value, assigned: asg.value, affiliate: aff.value, priority: prio.value, followup: fol.value, sort: srt.value, from: from.value, to: to.value }).filter(([, v]) => v));
+      const n = new URLSearchParams(Object.entries({ view, status: qs.get('status') || '', deleted: qs.get('deleted') || '', archived: qs.get('archived') || '', q: q.value, source: src.value, assigned: asg.value, affiliate: aff.value, priority: prio.value, followup: fol.value, sort: srt.value, from: from.value, to: to.value }).filter(([, v]) => v));
       location.hash = '#/leads?' + n; } },
       h('span', { class: 'spacer' }, q), src, asg, view === 'list' ? aff : null, prio, fol,
       view === 'list' ? [srt, from, to] : null, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
@@ -3096,7 +3109,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       const total = (board.stages || []).reduce((a, s) => a + (Number(s.count) || 0), 0);
       main.append(h('p', { class: 'small muted' }, `${num(total)} سجل في اللوحة بمراحلها السبع.`), crmBoard(board, () => viewLeads()));
     } else {
-      main.append(h('p', { class: 'small muted' }, deleted ? `${list.total} سجل محذوف. افتح السجل لاستعادته.` : `${list.total} نتيجة.`), leadsTable(list.items));
+      main.append(h('p', { class: 'small muted' }, deleted ? `${list.total} سجل محذوف. افتح السجل لاستعادته.` : archived ? `${list.total} سجل مؤرشف. افتح السجل لإخراجه من الأرشيف، أو اتركه: يعود تلقائياً إن تواصل العميل من جديد.` : `${list.total} نتيجة.`), leadsTable(list.items));
       const off = Number(qs.get('offset') || 0);
       if (list.total > off + list.items.length) { const n = new URLSearchParams(qs); n.set('offset', off + 50); main.appendChild(h('a', { class: 'btn', href: '#/leads?' + n }, 'التالي')); }
     }
@@ -3634,51 +3647,86 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   }
   const KIND = { created: 'تسجيل', note: 'ملاحظة', status: 'تغيير الحالة', assign: 'إسناد', duplicate: 'تكرار', customer: 'عميل', opportunity: 'فرصة تجارية', referral: 'إحالة', whatsapp: 'واتساب', event: 'تواصل', reminder: 'تذكير', follow_up: 'موعد المتابعة', priority: 'الأولوية', convert: 'تحويل إلى عميل', lost: 'خسارة', next_step: 'الخطوة التالية' };
   const touchText = (t) => (t ? Object.entries(t).filter(([, x]) => x && typeof x !== 'object').map(([k, x]) => `${k}=${x}`).join(' · ') || '—' : '—');
-  // Customer profile (owner 6.53): inspired by the request page, built around the person. Hero card,
-  // then tabs for every request (with its full request-page data), the whole conversation, visits,
-  // the activity log and opportunities. Actions stay in the side column.
+  // Lead detail (owner 6.53 profile; redesigned owner 6.93): header with the
+  // primary actions, work in the main column (stage stepper, next step, contact
+  // log and reminders, tabs, drafts), information in the side column (record
+  // facts, edit, management, duplicates, note, archive and delete last).
   async function viewLead(id) {
     dirtyCheck = null;
     const [l, p] = await Promise.all([api('GET', `/leads/${id}`), api('GET', `/leads/${id}/profile`)]);
     const out = h('div');
     const reload = () => viewLead(id);
-    const main = shell(`ملف العميل ${l.ref_code}`, [can('leads.write') && l.email ? h('a', { class: 'btn primary', href: `#/emails/new?lead=${l.id}` }, icon('send'), 'مراسلة بالبريد') : null, h('a', { class: 'btn', href: '#/leads' }, icon('arrow-right'), 'إدارة العملاء المحتملين')]);
+    const writable = can('leads.write') && !l.deleted_at && !l.merged_into_id;
+    const archived = !!l.archived_at && !l.deleted_at;
+    const canConvert = writable && !archived && can('customers.write') && l.status !== 'converted' && l.status !== 'spam';
+    let eventCard = null;
+    const goLogContact = () => {
+      if (!eventCard) return;
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      eventCard.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      const field = eventCard.querySelector('select, input, textarea');
+      if (field) field.focus({ preventScroll: true });
+    };
+    const unarchive = async () => { if (await act(() => api('POST', `/leads/${id}/unarchive`), 'أُخرج السجل من الأرشيف', out)) reload(); };
+    const main = shell(`ملف العميل ${l.ref_code}`, [
+      archived && can('leads.write') ? h('button', { class: 'btn primary', type: 'button', onclick: unarchive }, icon('repeat'), 'إخراج من الأرشيف') : null,
+      writable && !archived ? h('button', { class: 'btn primary', type: 'button', onclick: goLogContact }, icon('messages'), 'تسجيل تواصل') : null,
+      canConvert ? h('button', { class: 'btn primary ld-convert', type: 'button', onclick: () => crmConvertDialog(l, reload) }, icon('circle-check'), 'تحويل إلى عميل') : null,
+      can('leads.write') && l.email ? h('a', { class: 'btn', href: `#/emails/new?lead=${l.id}` }, icon('send'), 'مراسلة بالبريد') : null,
+      h('a', { class: 'btn', href: archived ? '#/leads?archived=1&view=list' : '#/leads' }, icon('arrow-right'), archived ? 'المؤرشفة' : 'إدارة العملاء المحتملين')]);
     main.appendChild(out);
     if (l.deleted_at) main.appendChild(deletedBanner(l, `/leads/${id}/restore`, '#/leads?deleted=1'));
+    if (archived) main.appendChild(h('div', { class: 'rq-alert in ld-archived-banner' }, icon('history'),
+      h('b', null, `هذا السجل مؤرشف منذ ${fmtDate(l.archived_at)}${l.archived_by ? ' بواسطة ' + l.archived_by : ''}.`),
+      l.archive_reason ? ` السبب: ${l.archive_reason}.` : '',
+      ' لا يظهر في اللوحة ولا القوائم ولا المؤشرات، ويعود تلقائياً إلى المتابعة إن تواصل العميل من جديد.',
+      h('span', { class: 'spacer' }),
+      can('leads.write') ? h('button', { class: 'btn sm primary', type: 'button', onclick: unarchive }, 'إخراج من الأرشيف') : null,
+      h('a', { class: 'btn sm', href: '#/leads?archived=1&view=list' }, 'المؤرشفة')));
     if (l.merged_into_id) main.appendChild(h('div', { class: 'rq-alert in' }, icon('info-circle'),
       h('b', null, 'هذا السجل مدمج في سجل آخر، فلا يظهر في القوائم. '),
       h('a', { href: `#/leads/${l.merged_into_id}` }, 'فتح السجل الباقي')));
     const last = p.requests[0]; const dev = last && last.visit ? last.visit.device || {} : {};
     const lastAt = [l.updated_at, ...(p.messages.map(m => m.at)), ...(p.visits.map(v => v.last_activity_at))].filter(Boolean).sort().pop();
-    const stat = (label, value, sub) => h('div', null, h('small', null, label), h('span', null, value), sub ? h('em', null, sub) : null);
-    main.appendChild(h('section', { class: 'rq-hero cp-hero' },
+    const ownerName = l.assigned_name || l.assigned_email || 'بدون مسؤول';
+    const nextDue = l.next_follow_up_at ? fmtDay(l.next_follow_up_at) : null;
+    const sumItem = (label, value, sub) => h('div', { class: 'ld-sum-item' }, h('small', null, label), h('span', null, value), sub ? h('em', null, sub) : null);
+    main.appendChild(h('section', { class: 'rq-hero cp-hero ld-hero' },
       h('div', { class: 'rq-hero-top' },
         h('span', { class: 'rq-av lg' }, initials(l.name)),
-        h('div', { class: 'rq-hero-id' }, h('div', { class: 'rq-hero-ref mono' }, l.ref_code), h('h2', null, l.name || l.email || l.phone || 'عميل بدون اسم'),
+        h('div', { class: 'rq-hero-id' }, h('div', { class: 'rq-hero-ref mono' }, l.ref_code),
+          h('h2', null, l.name || l.email || l.phone || 'عميل بدون اسم'),
           l.company ? h('div', { class: 'rq-hero-co' }, icon('building'), ' ', l.company) : null),
-        h('span', { class: 'spacer' }), badge(l.status)),
+        h('span', { class: 'spacer' }),
+        h('div', { class: 'ld-hero-badges' }, badge(l.status),
+          archived ? h('span', { class: 'badge ld-archived-badge' }, icon('history'), ' مؤرشف') : null,
+          crmPrioBadge(l))),
       l.interest ? h('div', { class: 'rq-hero-type' }, h('small', null, 'مهتم بـ'), h('b', null, l.interest)) : null,
-      h('div', { class: 'rq-hero-meta cp-stats' },
-        stat('الطلبات', num(p.requests.length), last ? `آخرها ${ago(last.created_at)}` : null),
-        stat('الرسائل', num(p.messages.length), p.messages.some(m => m.direction === 'in') ? `${num(p.messages.filter(m => m.direction === 'in').length)} من العميل` : null),
-        stat('الزيارات', num(p.visits.length), p.visits[0] ? `آخرها ${ago(p.visits[0].started_at)}` : null),
-        stat('أول تواصل', fmtDate(l.created_at).split('،')[0], T.source[l.source] || l.source),
-        stat('آخر نشاط', lastAt ? ago(lastAt) : '—', null),
-        stat('المسؤول', l.assigned_name || l.assigned_email || 'بدون مسؤول', null),
-        stat('القيمة المتوقعة', l.expected_value != null && l.expected_value !== '' ? moneyEl(l.expected_value) : 'غير محددة', l.next_step ? 'الخطوة التالية محددة' : 'لا خطوة تالية')),
+      h('div', { class: 'ld-summary' },
+        sumItem('المسؤول', ownerName, null),
+        sumItem('الخطوة التالية', l.next_step || 'غير محددة', nextDue ? (l.follow_up_overdue ? `موعدها ${nextDue} وقد حان` : `موعدها ${nextDue}`) : 'لا موعد محدد'),
+        sumItem('القيمة المتوقعة', l.expected_value != null && l.expected_value !== '' ? moneyEl(l.expected_value) : 'غير محددة', null),
+        sumItem('الطلبات والمراسلات', `${num(p.requests.length)} طلب · ${num(p.messages.length)} رسالة`, last ? `آخر طلب ${ago(last.created_at)}` : null),
+        sumItem('أول تواصل', fmtDate(l.created_at).split('،')[0], T.source[l.source] || l.source),
+        sumItem('آخر نشاط', lastAt ? ago(lastAt) : '—', p.visits[0] ? `آخر زيارة ${ago(p.visits[0].started_at)}` : null)),
       h('div', { class: 'rq-hero-contact' },
         l.phone ? h('a', { class: 'rq-pill', href: 'tel:' + l.phone }, icon('phone'), h('span', { class: 'ltr mono' }, l.phone)) : null,
         l.phone ? h('a', { class: 'rq-pill wa', href: 'https://wa.me/' + l.phone.replace(/[^\d]/g, ''), target: '_blank', rel: 'noopener' }, icon('brand-whatsapp'), 'واتساب') : null,
         l.email ? h('a', { class: 'rq-pill', href: 'mailto:' + l.email }, icon('mail'), h('span', { class: 'mono' }, l.email)) : null,
         dev.type ? h('span', { class: 'rq-pill' }, icon((RDEV[dev.type] || [])[1] || 'device-desktop'), (RDEV[dev.type] || ['جهاز'])[0], dev.os ? ` · ${dev.os}` : '') : null,
-        prioBadge(l.priority), followBadge(l),
+        followBadge(l),
         l.is_fresh ? h('span', { class: 'badge rq-new' }, 'وصل حديثاً') : null,
         l.customer_id && !l.customer_deleted ? h('a', { class: 'rq-pill', href: `#/customers/${l.customer_id}` }, icon('user-check'), 'العميل: ', l.customer_name || ('#' + l.customer_id), l.customer_status ? ' · ' + (CUST_ST[l.customer_status] || l.customer_status) : '')
           : l.customer_id ? h('span', { class: 'rq-pill' }, icon('user-check'), 'عميل محذوف') : null)));
-    main.appendChild(crmStepper(l, reload));
-    const left = h('div', { class: 'rq-main' }); const right = h('aside', { class: 'rq-side' });
-    main.appendChild(h('div', { class: 'rq-layout' }, left, right));
-    // tabs
+    const left = h('div', { class: 'rq-main ld-main' }); const right = h('aside', { class: 'rq-side ld-side', 'aria-label': 'معلومات السجل' });
+    main.appendChild(h('div', { class: 'rq-layout ld-layout' }, left, right));
+    // ----- main column: stage, next step, contact log and reminders, tabs, drafts -----
+    left.appendChild(crmStepper(l, reload));
+    if (writable) {
+      eventCard = crmEventCard(l, reload, out);
+      left.append(crmNextStepCard(l, reload, out),
+        h('div', { class: 'ld-work' }, eventCard, crmRemindersCard(l, reload, out)));
+    }
     const panes = {}; const bar = h('div', { class: 'tabs cp-tabs', role: 'tablist' }); const box = h('div');
     const tab = (key, label, n, build) => { panes[key] = build;
       bar.appendChild(h('button', { type: 'button', role: 'tab', 'data-k': key, onclick: () => show(key) }, label, n != null ? h('span', { class: 'cp-n' }, num(n)) : null)); };
@@ -3725,71 +3773,111 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     tab('log', 'السجل', null, () => h('div', { class: 'card' }, h('ol', { class: 'rq-tl rq-scroll' }, l.activities.slice().reverse().map(a =>
       h('li', { class: 'rq-ev' }, h('span', { class: 'rq-ev-ic' }, icon(a.kind === 'note' ? 'note' : a.kind === 'status' ? 'arrows-exchange' : a.kind === 'event' ? 'messages' : a.kind === 'reminder' ? 'bell' : 'point')),
         h('div', null, h('div', null, h('b', null, KIND[a.kind] || a.kind), ' ', h('span', { class: 'small muted' }, `${fmtDate(a.at)} · ${a.actor || 'system'}`)),
-          a.kind === 'status' && a.data ? h('div', { class: 'small' }, `${T.status[a.data.from] || a.data.from} ← ${T.status[a.data.to] || a.data.to}`) : null,
+          a.kind === 'status' && a.data ? h('div', { class: 'small' }, `${crmStageLabel(a.data.from)} ← ${crmStageLabel(a.data.to)}`) : null,
           a.body ? h('div', { class: 'pre' + (a.kind === 'note' ? ' rq-note' : '') }, a.body) : null))))));
     if (l.opportunities.length) tab('opps', 'الفرص التجارية', l.opportunities.length, () => h('div', { class: 'card' }, h('table', null, h('tbody', null, l.opportunities.map(o =>
-      h('tr', null, h('td', { class: 'mono' }, `#${o.id}`), h('td', null, o.title), h('td', null, badge(o.status)), h('td', { class: 'small' }, fmtDate(o.created_at))))))));
+      h('tr', null, h('td', { class: 'mono' }, `#${o.id}`), h('td', null, o.title), h('td', null, badge(o.status)),
+        h('td', null, o.value != null ? moneyEl(o.value) : '—'), h('td', { class: 'small' }, fmtDate(o.created_at))))))));
     left.append(bar, box); show('timeline');
-    // side column: status, assignee, convert, note, attribution, related records
+    if (!l.deleted_at && !l.merged_into_id) left.appendChild(crmDraftsCard(l));
+    // ----- side column: information first, then management, archive last -----
+    const kv = (label, value) => (value == null || value === '' ? null
+      : h('div', { class: 'ld-kv' }, h('dt', null, label), h('dd', null, value)));
+    right.appendChild(h('div', { class: 'card ld-info' }, h('h3', null, icon('id-badge-2'), ' معلومات السجل'),
+      h('dl', { class: 'ld-kvs' },
+        kv('الاسم', l.name), kv('الشركة', l.company),
+        kv('الجوال', l.phone ? h('a', { href: 'tel:' + l.phone, class: 'ltr mono' }, l.phone) : null),
+        kv('البريد الإلكتروني', l.email ? h('a', { href: 'mailto:' + l.email, class: 'mono ld-break' }, l.email) : null),
+        kv('الاهتمام أو الخدمة', l.interest),
+        kv('المصدر', T.source[l.source] || l.source),
+        kv('صفحة الهبوط', l.page_slug ? h('a', { class: 'ltr', href: `/landing/${l.page_slug}/`, target: '_blank', rel: 'noopener' }, `/landing/${l.page_slug}/`) : null),
+        kv('المسوق والإحالة', l.referral
+          ? h('span', null, l.referral.affiliate_name, ' ', badge(l.referral.status),
+              h('span', { class: 'small muted ld-block' }, `مثبتة منذ ${fmtDate(l.referral.locked_at)} · سياسة الإسناد v${l.referral.policy_version}`))
+          : 'بدون مسوق'),
+        kv('كود أدخله العميل', l.entered_code
+          ? h('span', null, h('span', { class: 'mono' }, l.entered_code), ' ',
+              RQ.code[l.entered_code_result] ? badge(RQ.code[l.entered_code_result][1], RQ.code[l.entered_code_result][0]) : null) : null),
+        kv('أول مصدر', h('span', { class: 'mono small ld-break' }, touchText(l.first_touch))),
+        kv('آخر مصدر', h('span', { class: 'mono small ld-break' }, touchText(l.last_touch))),
+        kv('مرجع واتساب', l.interaction_refs.length ? l.interaction_refs.map(r => h('span', { class: 'mono' }, r.code + ' ')) : null),
+        kv('العميل المرتبط', l.customer_id && !l.customer_deleted
+          ? h('a', { href: `#/customers/${l.customer_id}` }, (l.customer_name || ('#' + l.customer_id)) + (l.customer_status ? ' · ' + (CUST_ST[l.customer_status] || l.customer_status) : ''))
+          : l.customer_id ? 'عميل محذوف' : 'لا يوجد بعد، ينشأ عند التحويل'),
+        kv('الطلبات', p.requests.length
+          ? h('button', { class: 'ld-linkbtn', type: 'button', onclick: () => { show('requests'); bar.scrollIntoView({ block: 'center' }); } }, `${num(p.requests.length)} طلب، آخرها ${ago(p.requests[0].created_at)}`)
+          : 'لا طلبات من نماذج الموقع'),
+        kv('الفرص التجارية', l.opportunities.length
+          ? l.opportunities.map(o => h('span', { class: 'ld-block' }, `#${o.id} ${o.title} `, badge(o.status), o.value != null ? h('span', null, ' ', moneyEl(o.value)) : null))
+          : 'لا فرص بعد'),
+        kv('سُجّل', `${fmtDate(l.created_at)}${l.created_by ? ' · ' + l.created_by : ''}`),
+        kv('الأرشفة', archived ? `${fmtDate(l.archived_at)}${l.archived_by ? ' · ' + l.archived_by : ''}${l.archive_reason ? ' · ' + l.archive_reason : ''}` : null))));
+    if (writable) right.appendChild(crmEditCard(l, reload, out));
     if (can('leads.write') && !l.deleted_at && !l.merged_into_id) {
-      right.append(crmNextStepCard(l, reload, out), crmRemindersCard(l, reload, out), crmEventCard(l, reload, out));
-    }
-    if (can('leads.write')) {
-      const st = h('select', null, ['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'unqualified', 'lost', 'spam'].map(s => h('option', { value: s }, T.status[s])));
-      const stageHint = h('p', { class: 'small muted' }, 'المراحل: جديد، ثم تم التواصل، ثم مؤهل، ثم عرض سعر، ثم تفاوض. الإغلاق خسارة يتطلب سبباً. التحويل إلى عميل من بطاقة التحويل فقط.');
-      st.value = l.status === 'converted' ? 'negotiation' : l.status;
-      const reason = h('input', { type: 'text', placeholder: 'سبب التغيير، وإلزامي عند الخسارة' });
-      if (l.status === 'lost' && l.lost_reason) reason.value = l.lost_reason;
-      if (l.status !== 'converted') right.appendChild(h('div', { class: 'card' }, h('h3', null, 'مرحلة المتابعة'), stageHint, st, reason,
-        h('button', { class: 'btn primary w-100', type: 'button', onclick: async () => {
-          if (st.value === 'lost' && !reason.value.trim()) { toast('اكتب سبب الخسارة أولاً', true); return; }
-          if (await act(() => api('PATCH', `/leads/${id}`, { status: st.value, reason: reason.value.trim() || undefined }), 'حُدّثت الحالة', out)) reload();
-        } }, 'حفظ الحالة')));
       const people = await cached('assignees', '/leads/assignees');
       const asg = h('select', null, h('option', { value: '' }, 'بدون مسؤول'), people.map(u => h('option', { value: u.id }, u.name ? `${u.name} (${u.email})` : u.email)));
       asg.value = l.assigned_to || '';
-      right.appendChild(h('div', { class: 'card' }, h('h3', null, 'المسؤول'), asg,
-        h('button', { class: 'btn w-100', type: 'button', onclick: async () => { if (await act(() => api('PATCH', `/leads/${id}`, { assigned_to: asg.value ? Number(asg.value) : null }), 'حُدّث المسؤول', out)) reload(); } }, 'إسناد')));
-      if (!l.deleted_at && !l.merged_into_id) {
-        const prio = h('select', null, Object.entries(PRIO).map(([k, v]) => h('option', { value: k }, 'أولوية ' + v)));
-        prio.value = l.priority || 'normal';
-        right.appendChild(h('div', { class: 'card' }, h('h3', null, 'الأولوية'), crmSuggestionBox(l, reload, out), prio,
-          h('button', { class: 'btn w-100', type: 'button', onclick: async () => { if (await act(() => api('PATCH', `/leads/${id}`, { priority: prio.value }), 'حُفظت الأولوية', out)) reload(); } }, 'حفظ الأولوية')));
-        right.appendChild(followUpCard(l, `/leads/${id}`, reload, out));
-        right.appendChild(crmEditCard(l, reload, out));
-      }
-      if (l.status !== 'converted' && l.status !== 'spam' && !l.deleted_at && !l.merged_into_id && can('customers.write')) {
-        right.appendChild(h('div', { class: 'card' }, h('h3', null, 'تحويل إلى عميل'),
-          h('p', { class: 'small muted' }, 'عند الاتفاق معه: ينشئ التحويل سجل عميل في قسم العملاء وفرصة تجارية مفتوحة بقيمتها، ويصبح هذا السجل «تحوّل إلى عميل» ويخرج من قيد المتابعة. طلباته ومراسلاته تبقى هنا وترتبط بالعميل.'),
-          h('button', { class: 'btn primary w-100', type: 'button', onclick: () => crmConvertDialog(l, reload) }, icon('circle-check'), 'تحويل إلى عميل وإنشاء فرصة')));
-      }
-      if ((l.duplicate_candidates || []).length && !l.deleted_at && !l.merged_into_id) {
-        right.appendChild(h('div', { class: 'card' }, h('h3', null, icon('info-circle'), ' سجلات مكررة محتملة'),
-          h('p', { class: 'small muted' }, 'سجلات بنفس البريد أو الجوال. إن كانت للشخص نفسه، ادمجها في هذا السجل: تنتقل طلباتها إليه ويختفي المكرر من القوائم، وتبقى ملاحظة الدمج في السجلين.'),
-          l.duplicate_candidates.map(d => h('div', { class: 'row' },
-            h('a', { class: 'mono', href: `#/leads/${d.id}` }, d.ref_code), badge(d.status),
-            h('small', { class: 'muted' }, (d.match === 'email' ? 'نفس البريد' : 'نفس الجوال') + ' · ' + fmtDate(d.created_at)),
-            h('span', { class: 'spacer' }),
-            h('button', { class: 'btn sm', type: 'button', onclick: () => dialog('دمج السجل المكرر', [h('p', null, `سيُدمج ${d.ref_code} في هذا السجل ${l.ref_code}، وتنتقل طلباته إليه. لا يمكن التراجع من الواجهة.`)],
-              async () => { const r = await api('POST', `/leads/${d.id}/merge`, { into: l.id }); toast('دُمج السجل المكرر'); reload(); return r; }, 'دمج') }, 'دمج في هذا السجل')))));
-      }
+      const prio = h('select', null, Object.entries(PRIO).map(([k, v]) => h('option', { value: k }, 'أولوية ' + v)));
+      prio.value = l.priority || 'normal';
+      const closeBtn = (status, label, explain) => (l.status === status || l.status === 'converted' || l.deleted_at || l.merged_into_id ? null
+        : h('button', { class: 'btn sm', type: 'button', onclick: () => {
+            if (status === 'lost') return crmLostDialog(l, reload);
+            return dialog(label, [h('p', null, explain)], async () => {
+              const r = await api('PATCH', `/leads/${id}`, { status }); toast('أُغلق السجل'); reload(); return r;
+            }, label);
+          } }, label));
+      right.appendChild(h('div', { class: 'card ld-manage' }, h('h3', null, icon('adjustments'), ' الإدارة'),
+        h('label', { class: 'f' }, h('span', null, 'المسؤول'), asg),
+        crmSuggestionBox(l, reload, out),
+        h('label', { class: 'f' }, h('span', null, 'الأولوية'), prio),
+        h('button', { class: 'btn w-100', type: 'button', onclick: async () => {
+          if (await act(() => api('PATCH', `/leads/${id}`, { assigned_to: asg.value ? Number(asg.value) : null, priority: prio.value }), 'حُفظت الإدارة', out)) reload();
+        } }, 'حفظ المسؤول والأولوية'),
+        l.status !== 'converted' && !l.deleted_at && !l.merged_into_id ? h('div', { class: 'ld-close' },
+          h('h4', null, 'إغلاق السجل'),
+          h('p', { class: 'small muted' }, 'المراحل المفتوحة من شريط المراحل في الأعلى. الإغلاق هنا لما لا يظهر فيه:'),
+          h('div', { class: 'ld-close-btns' },
+            closeBtn('lost', 'إغلاق كخسارة'),
+            closeBtn('unqualified', 'غير مناسب', 'سيُغلق السجل كغير مناسب لخدماتنا، وتُرفض إحالته إن وجدت. يمكنك إعادته لاحقاً من شريط المراحل، أو أرشفته لإخراجه من قوائم العمل.'),
+            closeBtn('spam', 'مزعج، غير حقيقي', 'سيُغلق السجل كمزعج غير حقيقي ويختفي من القوائم الافتراضية، وتُرفض إحالته إن وجدت. إن كان سجلاً خاطئاً تماماً فالحذف في بطاقة «الأرشفة والحذف» أنسب.')))
+          : null));
+    }
+    if (writable && (l.duplicate_candidates || []).length) {
+      right.appendChild(h('div', { class: 'card' }, h('h3', null, icon('info-circle'), ' سجلات مكررة محتملة'),
+        h('p', { class: 'small muted' }, 'سجلات بنفس البريد أو الجوال. إن كانت للشخص نفسه، ادمجها في هذا السجل: تنتقل طلباتها إليه ويختفي المكرر من القوائم، وتبقى ملاحظة الدمج في السجلين.'),
+        l.duplicate_candidates.map(d => h('div', { class: 'row' },
+          h('a', { class: 'mono', href: `#/leads/${d.id}` }, d.ref_code), badge(d.status),
+          h('small', { class: 'muted' }, (d.match === 'email' ? 'نفس البريد' : 'نفس الجوال') + ' · ' + fmtDate(d.created_at)),
+          h('span', { class: 'spacer' }),
+          h('button', { class: 'btn sm', type: 'button', onclick: () => dialog('دمج السجل المكرر', [h('p', null, `سيُدمج ${d.ref_code} في هذا السجل ${l.ref_code}، وتنتقل طلباته إليه. لا يمكن التراجع من الواجهة.`)],
+            async () => { const r = await api('POST', `/leads/${d.id}/merge`, { into: l.id }); toast('دُمج السجل المكرر'); reload(); return r; }, 'دمج') }, 'دمج في هذا السجل')))));
+    }
+    if (l.related.length) right.appendChild(h('div', { class: 'card' }, h('h3', null, icon('link'), ' سجلات مرتبطة'),
+      h('div', { class: 'rq-scroll sm' }, l.related.map(r => h('a', { class: 'rq-other', href: `#/leads/${r.id}` }, h('span', { class: 'mono' }, r.ref_code), badge(r.status), h('small', { class: 'muted' }, fmtDate(r.created_at)))))));
+    if (can('leads.write')) {
       const note = h('textarea', { rows: 3, placeholder: 'ملاحظة داخلية لا يراها العميل' });
       right.appendChild(h('div', { class: 'card rq-notecard' }, h('h3', null, icon('lock'), ' ملاحظة داخلية'), note,
         h('button', { class: 'btn w-100', type: 'button', onclick: async () => { if (!note.value.trim()) return; if (await act(() => api('POST', `/leads/${id}/notes`, { body: note.value }), 'أُضيفت الملاحظة', out)) reload(); } }, 'إضافة ملاحظة')));
     }
-    if (!l.deleted_at && !l.merged_into_id) right.appendChild(crmDraftsCard(l));
-    right.appendChild(h('div', { class: 'card' }, h('h3', null, 'الإحالة والتتبع'),
-      l.referral ? h('div', { class: 'small' }, 'المسوق: ', l.referral.affiliate_name, ' ', badge(l.referral.status),
-        h('div', { class: 'small muted' }, `مثبتة منذ ${fmtDate(l.referral.locked_at)} · سياسة الإسناد v${l.referral.policy_version}`)) : h('div', { class: 'small' }, 'المسوق: بدون مسوق'),
-      l.entered_code ? h('div', { class: 'small' }, 'كود أدخله العميل: ', h('span', { class: 'mono' }, l.entered_code), ' ', RQ.code[l.entered_code_result] ? badge(RQ.code[l.entered_code_result][1], RQ.code[l.entered_code_result][0]) : null) : null,
-      l.page_slug ? h('div', { class: 'small' }, 'صفحة الهبوط: ', h('a', { class: 'ltr', href: `/landing/${l.page_slug}/`, target: '_blank', rel: 'noopener' }, `/landing/${l.page_slug}/`)) : null,
-      h('div', { class: 'small muted' }, 'أول مصدر: ', h('span', { class: 'mono' }, touchText(l.first_touch))),
-      h('div', { class: 'small muted' }, 'آخر مصدر: ', h('span', { class: 'mono' }, touchText(l.last_touch))),
-      l.interaction_refs.length ? h('div', { class: 'small' }, 'مرجع واتساب: ', l.interaction_refs.map(r => h('span', { class: 'mono' }, r.code + ' '))) : null));
-    if (l.related.length) right.appendChild(h('div', { class: 'card' }, h('h3', null, 'سجلات مرتبطة (تكرار)'),
-      h('div', { class: 'rq-scroll sm' }, l.related.map(r => h('a', { class: 'rq-other', href: `#/leads/${r.id}` }, h('span', { class: 'mono' }, r.ref_code), badge(r.status), h('small', { class: 'muted' }, fmtDate(r.created_at)))))));
-    if (!l.deleted_at) { const dc = deleteCard('حذف هذا العميل المحتمل', ['يختفي من قوائم العملاء المحتملين وإحصاءاتهم ويمكن استعادته من المحذوفات.', 'طلباته تبقى في قسم الطلبات كما هي.', 'إن كان محولاً إلى عميل، فالعميل لا يُحذف معه.', 'الحذف داخل المنصة فقط، ولا توجد نسخة خارجية تُحذف أو تُزامن.'], `/leads/${id}/delete`, '#/leads?deleted=1');
-      if (dc) right.appendChild(dc); }
+    // archive and delete, last: archive is the reversible default, delete is owner-only
+    const archReason = h('input', { type: 'text', placeholder: 'سبب الأرشفة (إلزامي)، مثال: توقف المشروع', maxlength: 500 });
+    const archCard = h('div', { class: 'card ld-archive' }, h('h3', null, icon('history'), ' الأرشفة والحذف'),
+      h('p', { class: 'small muted' }, 'الأرشفة هي الخيار المعتاد للسجل المنتهي أو المتوقف: يخرج من اللوحة والقوائم والمؤشرات والتذكيرات، ويبقى تاريخه كاملاً، ويعود تلقائياً إن تواصل العميل من جديد. الحذف لصاحب صلاحية الإعدادات فقط، للسجل الخاطئ أو المزعج أو التجريبي.'),
+      archived
+        ? h('button', { class: 'btn primary w-100', type: 'button', onclick: unarchive }, icon('repeat'), 'إخراج من الأرشيف')
+        : can('leads.write') && !l.deleted_at && !l.merged_into_id ? h('div', null, archReason,
+            h('button', { class: 'btn w-100', type: 'button', onclick: () => {
+              if (!archReason.value.trim()) { toast('اكتب سبب الأرشفة أولاً', true); return; }
+              dialog('أرشفة هذا السجل', [
+                h('p', null, 'سيخرج السجل من اللوحة وقوائم العمل والمؤشرات والتذكيرات، ويبقى في «المؤرشفة» بتاريخه كاملاً. الأرشفة قابلة للتراجع في أي وقت، ويعود السجل تلقائياً إلى المتابعة إن أرسل العميل طلباً جديداً.'),
+                h('p', null, 'السبب: ', h('b', null, archReason.value.trim()))],
+                async () => { const r = await api('POST', `/leads/${id}/archive`, { reason: archReason.value.trim() }); toast('أُرشف السجل'); reload(); return r; }, 'أرشفة');
+            } }, icon('history'), 'أرشفة السجل')) : null);
+    if (!l.deleted_at) {
+      const dc = deleteCard('حذف هذا العميل المحتمل', ['يختفي من قوائم العملاء المحتملين وإحصاءاتهم ويمكن استعادته من المحذوفات.', 'إن كان المقصود إخراجه من العمل اليومي فقط فالأرشفة أنسب: قابلة للتراجع ويعود بطلب جديد.', 'طلباته تبقى في قسم الطلبات كما هي.', 'إن كان محولاً إلى عميل، فالعميل لا يُحذف معه.', 'الحذف داخل المنصة فقط، ولا توجد نسخة خارجية تُحذف أو تُزامن.'], `/leads/${id}/delete`, '#/leads?deleted=1', { bare: true });
+      if (dc) archCard.appendChild(dc);
+    }
+    right.appendChild(archCard);
   }
 
   // ---------- forms (M4, Spec §45) ----------

@@ -17,3 +17,25 @@ test('admin.js has no duplicate function names in the same scope level', () => {
   const dup = names.filter((n, i) => names.indexOf(n) !== i);
   assert.deepEqual(dup, [], `duplicate function declarations: ${dup.join(', ')}`);
 });
+
+test('lead detail: work in the main column, information in the side column, archive last (owner 6.93)', () => {
+  const lead = SRC.slice(SRC.indexOf('async function viewLead(id)'), SRC.indexOf('// ---------- forms (M4'));
+  assert.match(lead, /تسجيل تواصل/, 'primary log-contact action in the header');
+  assert.match(lead, /goLogContact/, 'header action scrolls to the contact form');
+  assert.match(lead, /تحويل إلى عميل/, 'convert is a header action');
+  assert.ok(lead.indexOf('crmStepper') < lead.indexOf('crmNextStepCard'), 'stepper then next step in the main column');
+  assert.ok(lead.indexOf('crmEventCard') < lead.indexOf("tab('timeline'"), 'contact log before the tabs');
+  assert.ok(lead.indexOf("tab('timeline'") < lead.indexOf('crmDraftsCard'), 'drafts after the tabs in the main column');
+  assert.ok(lead.indexOf('معلومات السجل') < lead.indexOf("' الإدارة'"), 'information before management in the side column');
+  assert.ok(lead.indexOf("' الإدارة'") < lead.lastIndexOf("' الأرشفة والحذف'"), 'archive and delete last');
+  assert.match(lead, /إغلاق السجل/, 'close actions live in the management card');
+  assert.doesNotMatch(lead, /حفظ الحالة/, 'no duplicate stage select card');
+  assert.match(SRC, /archivedChip/, 'archived filter chip on the leads page');
+  assert.match(SRC, /الأرشفة والحذف/, 'how-it-works explains archive vs delete');
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  assert.match(css, /\.ld-layout\{grid-template-columns:minmax\(0,1fr\) 340px\}/);
+  assert.match(css, /@media \(max-width:992px\)\{[^}]*\.ld-layout\{grid-template-columns:minmax\(0,1fr\)\}/s, 'side stacks below main');
+  assert.match(css, /\.ld-layout \.btn:focus-visible/, 'focus-visible on lead detail controls');
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\s*\.ld-layout/, 'reduced motion respected');
+  assert.match(css, /\.crm-stepper\{min-width:0\}/, 'stepper fits a phone without horizontal scroll');
+});

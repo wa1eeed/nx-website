@@ -164,8 +164,8 @@ router.get('/overview', A(async (a) => {
   }
   if (a.permissions.has('leads.read')) {
     out.leads = (await query(`SELECT count(*) FILTER (WHERE status='new')::int AS new, count(*) FILTER (WHERE created_at > now() - interval '7 days' AND status<>'spam')::int AS week,
-      count(*) FILTER (WHERE status='new' AND assigned_to IS NULL)::int AS unassigned FROM hub_leads WHERE deleted_at IS NULL AND merged_into_id IS NULL`)).rows[0];
-    out.recent_leads = (await query(`SELECT id, ref_code, name, source, status, created_at FROM hub_leads WHERE status<>'spam' AND deleted_at IS NULL AND merged_into_id IS NULL ORDER BY created_at DESC LIMIT 6`)).rows;
+      count(*) FILTER (WHERE status='new' AND assigned_to IS NULL)::int AS unassigned FROM hub_leads WHERE deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL`)).rows[0];
+    out.recent_leads = (await query(`SELECT id, ref_code, name, source, status, created_at FROM hub_leads WHERE status<>'spam' AND deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL ORDER BY created_at DESC LIMIT 6`)).rows;
   }
   if (a.permissions.has('affiliates.read')) out.affiliates = (await query(`SELECT count(*) FILTER (WHERE status='pending_approval')::int AS pending, count(*) FILTER (WHERE status='active')::int AS active FROM affiliate_profiles`)).rows[0];
   if (a.permissions.has('payments.read')) out.finance = await FN.financeOverview(a);
@@ -187,7 +187,7 @@ router.get('/overview', A(async (a) => {
       count(*) FILTER (WHERE created_at >= now() - interval '60 days' AND created_at < now() - interval '30 days')::int AS prev,
       count(*) FILTER (WHERE status='qualified')::int AS qualified, count(*) FILTER (WHERE status='converted')::int AS converted,
       count(*) FILTER (WHERE status='contacted')::int AS contacted
-    FROM hub_leads WHERE status <> 'spam' AND deleted_at IS NULL AND merged_into_id IS NULL`)).rows[0]);
+    FROM hub_leads WHERE status <> 'spam' AND deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL`)).rows[0]);
   if (out.finance) {
     const m = (await query(`SELECT currency, count(*)::int AS n, sum(amount)::text AS gross,
         (sum(amount) - coalesce(sum((SELECT sum(r.amount) FROM refund_records r WHERE r.payment_id = p.id)), 0))::text AS collected
@@ -326,6 +326,8 @@ router.post('/leads/:ref/convert', A((a, r) => LD.convertLead(a, r.params.ref, r
 router.post('/leads/:ref/merge', A((a, r) => LD.mergeLead(a, r.params.ref, r.body || {})));
 router.post('/leads/:ref/delete', A((a, r) => LD.deleteLead(a, r.params.ref, r.body || {})));
 router.post('/leads/:ref/restore', A((a, r) => LD.restoreLead(a, r.params.ref)));
+router.post('/leads/:ref/archive', A((a, r) => LD.archiveLead(a, r.params.ref, r.body || {})));
+router.post('/leads/:ref/unarchive', A((a, r) => LD.unarchiveLead(a, r.params.ref)));
 router.post('/leads/:ref/events', A((a, r) => LD.logEvent(a, r.params.ref, r.body || {})));
 router.post('/leads/:ref/reminders', A((a, r) => LD.createReminder(a, r.params.ref, r.body || {})));
 router.patch('/leads/:ref/reminders/:rid', A((a, r) => LD.updateReminder(a, r.params.ref, r.params.rid, r.body || {})));

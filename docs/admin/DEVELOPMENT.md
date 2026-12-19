@@ -71,8 +71,11 @@ Modules: `landing`, `knowledge`, `media`, `tracking`, `forms`, `leads`, `notific
 
 ## Documentation is part of the change
 
-Owner instruction (2026-12-12): documentation is updated with every development, change or
-update, in the same pull request, without gaps.
+Owner standing rule (2026-12-12, restated as mandatory 2026-12-19): after every change,
+the documentation files must be updated to match whatever was added, modified or
+corrected on the platform. This is a required step of every future change, by any
+developer or assistant (human, Claude, Muse, or any other), in the same change,
+without gaps or exceptions. A change without its documentation update is not complete.
 
 | You changed | Update |
 |---|---|
@@ -83,6 +86,7 @@ update, in the same pull request, without gaps.
 | A module's rules | that module's document in `docs/admin/` |
 | A requirement's status | its row in [REQUIREMENTS_TRACEABILITY_MATRIX.md](REQUIREMENTS_TRACEABILITY_MATRIX.md) |
 | An owner decision or instruction | [OWNER_DECISIONS.md](OWNER_DECISIONS.md) |
+| A feature added or changed in the 2026-12-18/19 programme | [FEATURE_REGISTER.md](FEATURE_REGISTER.md) |
 | Deployment or recovery steps | [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md), [DEPLOY_HUB.md](DEPLOY_HUB.md) |
 
 `backend/test/docs-sync.test.js` enforces the mechanical part: the generated references must
@@ -108,6 +112,7 @@ servers (Tap, S3/R2) or a fetch interceptor (Resend), never by mocking the code 
 | `hub-admin` | panel API: users, tokens, media, settings, bootstrap admin |
 | `hub-tracking` | short links, beacon, 90-day first-valid-touch attribution |
 | `hub-leads` | forms, lead capture, duplicates, lead lock, notifications |
+| `hub-crm-pipeline`, `hub-lead-archive` | CRM board, stages, reminders, metrics; lead archive exclusions and reactivation |
 | `hub-affiliates` | registration, approval, scoped sessions, codes, portal, password reset |
 | `hub-finance`, `hub-tap` | payments, confirmation, commissions, ledger, Tap gateway |
 | `hub-analytics` | analytics, campaigns, customers, webhooks, pixels |

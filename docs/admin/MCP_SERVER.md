@@ -92,7 +92,7 @@ Instant start is generic per connection (owner 6.82): each assistant may carry a
 | Tracking | `list_tracking_destinations`, `create_tracking_link`, `build_tracking_url`, `create_short_link`, `get_tracking_analytics`, `get_attribution_report` | `tracking.*` |
 | Landing hub | `get_landing_hub`, `update_landing_hub`, `set_featured_campaign`, `manage_campaign_categories` | `hub.manage` |
 | Knowledge, standards and design guide | `get_landing_design_guide` (mandatory before `create_landing_page`), `get_marketing_knowledge`, `propose_knowledge_entry`, `get_landing_standards` | `landing.read`, `knowledge.*` |
-| Forms and leads | `create_form`, `attach_form_to_landing_page`, `list_leads`, `assign_lead`, `add_lead_note` | `forms.*`, `leads.*` |
+| Forms and leads | `create_form`, `attach_form_to_landing_page`, `list_leads` (archived excluded unless `archived=1`), `assign_lead`, `add_lead_note`, `archive_lead`, `unarchive_lead` | `forms.*`, `leads.*` |
 | Requests (owner 6.49) | `list_requests`, `get_request`, `update_request` (status, assignee), `add_request_note`. Emailing a customer is kept to people in /admin: no MCP tool | `leads.read`, `leads.write` |
 | Notifications | `list_notification_rules`, `update_notification_rule` | `notifications.manage` |
 | Affiliates | `list_affiliates`, `set_affiliate_status`, `list_referrals`, `review_referral` | `affiliates.*` |

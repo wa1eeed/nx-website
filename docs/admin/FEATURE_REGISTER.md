@@ -47,6 +47,7 @@ Arabic appears only as an exact quotation of dashboard text, with an English glo
 | 19 | Featured offers control (toggle, rank, filter) and same-size carousel on `/landing` | 6.92 | Landing pages list; public `/landing` | `modules/landing/{public,render,service}.js` | — |
 | 20 | Arabic/English pair enforcement for landing pages and blog articles | 6.92 | Landing pages list; blog submit | `modules/landing/service.js`, `modules/content/service.js` | — |
 | 21 | Due Diligence readiness landing page published (NX Scale offer) | — | `/landing/due-diligence-readiness/` | landing document in database, media on R2 | — |
+| 22 | Lead detail professional redesign (header primary actions, work in main column, information in side column) and reversible lead archive with automatic reactivation on a new request | 6.93 | Lead detail (`#/leads/:id`), leads list archived chip | `modules/leads/service.js`, `admin.js`, `admin.css`, `mcp/tools.js` | 043 |
 
 ## Executor protocol (summary)
 
@@ -82,6 +83,10 @@ Full detail: [LEAD_MANAGEMENT.md](LEAD_MANAGEMENT.md).
 - Deletion is soft everywhere: reason required, `settings.manage` only, audited,
   trash with restore, excluded from lists and statistics. Customer deletion is
   blocked by open opportunities or live payments. There is no hard delete.
+- Archive (6.93) is the reversible default for dead or paused leads:
+  `leads.write` with a reason, excluded from operational lists, board, metrics
+  and reminders, history kept, and a new request reactivates the record
+  automatically. Delete remains owner-only for erroneous, spam or test records.
 - Zoho is removed. Historical Zoho copies stay in Zoho untouched; nothing syncs.
   New-request notification is by email, recipients editable in Settings → Email.
 

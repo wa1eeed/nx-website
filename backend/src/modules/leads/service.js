@@ -77,10 +77,13 @@ async function findDuplicate(db, email, phone, days, excludeId = null) {
   if (!email && !phone) return null;
   // prefer a still-open lead over an older closed one, so a repeat contact joins the
   // live record instead of spawning another duplicate next to it
+  // An archived lead matches however old it is (owner 6.93): a returning person
+  // reactivates their archived record instead of spawning a duplicate beside it.
   const { rows } = await db.query(`SELECT * FROM hub_leads WHERE status <> 'spam' AND duplicate_of IS NULL AND deleted_at IS NULL AND merged_into_id IS NULL AND ($3::bigint IS NULL OR id <> $3)
       AND (($1::text IS NOT NULL AND lower(email)=lower($1)) OR ($2::text IS NOT NULL AND phone=$2))
-      AND created_at > now() - make_interval(days => $4)
-      ORDER BY (status IN ('new','contacted','qualified','proposal','negotiation')) DESC, created_at LIMIT 1`, [email, phone, excludeId, days]);
+      AND (created_at > now() - make_interval(days => $4) OR archived_at IS NOT NULL)
+      ORDER BY (status IN ('new','contacted','qualified','proposal','negotiation') AND archived_at IS NULL) DESC,
+        (status IN ('new','contacted','qualified','proposal','negotiation')) DESC, created_at LIMIT 1`, [email, phone, excludeId, days]);
   return rows[0] || null;
 }
 
@@ -130,6 +133,13 @@ async function intake(db, input, actorLabel) {
   const phone = input.phone || null;
   const dup = await findDuplicate(db, email, phone, st.duplicate_window_days);
   if (dup && OPEN.includes(dup.status) && !input.forceNew) {
+    if (dup.archived_at) {
+      // Returning lead (owner 6.93): unarchive instead of silently absorbing the
+      // new request into a hidden record.
+      await db.query('UPDATE hub_leads SET archived_at=NULL, archived_by=NULL, archive_reason=NULL WHERE id=$1', [dup.id]);
+      await activity(db, dup.id, actorLabel, 'note', 'أُعيد تفعيله بطلب جديد: كان مؤرشفاً وعاد العميل للتواصل، فخرج من الأرشيف.', { reactivated: true, source: input.source });
+      dup.archived_at = null; dup.archived_by = null; dup.archive_reason = null;
+    }
     await activity(db, dup.id, actorLabel, 'duplicate', `أرسل مرة أخرى عبر ${SRC_AR[input.source] || input.source}`, { source: input.source, page_id: input.pageId || null, data: input.extra || {} });
     if (input.notes) await activity(db, dup.id, actorLabel, 'note', input.notes);
     await db.query('UPDATE hub_leads SET updated_at=now(), last_touch=COALESCE($2, last_touch) WHERE id=$1', [dup.id, input.lastTouch || null]);
@@ -317,11 +327,12 @@ const presentLead = (l) => ({
   priority: l.priority || 'normal', next_follow_up_at: l.next_follow_up_at || null,
   next_step: l.next_step || null, lost_reason: l.lost_reason || null,
   expected_value: moneyOrNull(l.expected_value), first_response_at: l.first_response_at || null, stage_changed_at: l.stage_changed_at || null,
-  follow_up_overdue: !!(l.next_follow_up_at && OPEN.includes(l.status) && new Date(l.next_follow_up_at) <= new Date()),
-  is_fresh: OPEN.includes(l.status) && (Date.now() - new Date(l.created_at).getTime()) < 48 * 3600e3,
-  is_stale: OPEN.includes(l.status) && !l.deleted_at && !l.merged_into_id && ((l.next_follow_up_at && new Date(l.next_follow_up_at) <= new Date()) || (Date.now() - new Date(l.updated_at).getTime()) > 7 * 86400e3),
+  follow_up_overdue: !!(l.next_follow_up_at && OPEN.includes(l.status) && !l.archived_at && new Date(l.next_follow_up_at) <= new Date()),
+  is_fresh: OPEN.includes(l.status) && !l.archived_at && (Date.now() - new Date(l.created_at).getTime()) < 48 * 3600e3,
+  is_stale: OPEN.includes(l.status) && !l.deleted_at && !l.merged_into_id && !l.archived_at && ((l.next_follow_up_at && new Date(l.next_follow_up_at) <= new Date()) || (Date.now() - new Date(l.updated_at).getTime()) > 7 * 86400e3),
   merged_into_id: l.merged_into_id && Number(l.merged_into_id),
   deleted_at: l.deleted_at || null, deleted_by: l.deleted_by || null, delete_reason: l.delete_reason || null,
+  archived_at: l.archived_at || null, archived_by: l.archived_by || null, archive_reason: l.archive_reason || null,
   customer_name: l.customer_name || null, customer_status: l.customer_status || null, customer_deleted: !!l.customer_deleted_at,
   ...(l.answers !== undefined ? { answers: l.answers || {}, form_key: l.form_key || null } : {}),
 });
@@ -331,7 +342,9 @@ const LEAD_SELECT = `SELECT l.*, p.slug AS page_slug, ap.display_name AS affilia
   LEFT JOIN referrals r ON r.lead_id=l.id LEFT JOIN users u ON u.id=l.assigned_to LEFT JOIN customers cu ON cu.id=l.customer_id`;
 
 function leadFilters(f = {}) {
-  const args = []; const where = [f.deleted === '1' ? 'l.deleted_at IS NOT NULL' : 'l.deleted_at IS NULL AND l.merged_into_id IS NULL'];
+  const args = []; const where = [f.deleted === '1' ? 'l.deleted_at IS NOT NULL'
+    : f.archived === '1' ? 'l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.archived_at IS NOT NULL'
+    : 'l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.archived_at IS NULL'];
   if (f.priority && PRIORITIES.includes(f.priority)) { args.push(f.priority); where.push(`l.priority=$${args.length}`); }
   if (f.followup === 'due') where.push(`l.status IN ${OPEN_SQL} AND l.next_follow_up_at IS NOT NULL AND l.next_follow_up_at <= now()`);
   else if (f.followup === 'stale') where.push(`l.status IN ${OPEN_SQL} AND ((l.next_follow_up_at IS NOT NULL AND l.next_follow_up_at <= now()) OR l.updated_at < now() - interval '7 days')`);
@@ -366,8 +379,10 @@ async function listLeads(actor, f = {}) {
     : LEAD_SELECT;
   const order = f.sort === 'priority' ? `CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END, l.created_at DESC` : 'l.created_at DESC';
   const { rows } = await query(`${sel} ${where} ORDER BY ${order} LIMIT ${limit} OFFSET ${offset}`, args);
-  const counts = (await query(`SELECT status, count(*)::int AS n FROM hub_leads WHERE deleted_at IS NULL AND merged_into_id IS NULL GROUP BY status`)).rows;
-  return { items: rows.map(presentLead), total, counts: Object.fromEntries(counts.map(c => [c.status, c.n])) };
+  const counts = (await query(`SELECT status, count(*)::int AS n FROM hub_leads WHERE deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL GROUP BY status`)).rows;
+  const archivedCount = Number((await query(`SELECT count(*)::int AS n FROM hub_leads WHERE deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NOT NULL`)).rows[0].n);
+  return { items: rows.map(presentLead), total, archived_count: archivedCount,
+    counts: { ...Object.fromEntries(counts.map(c => [c.status, c.n])), archived: archivedCount } };
 }
 async function getLeadRow(db, ref, { allowDeleted = false } = {}) {
   const l = (await db.query(`${LEAD_SELECT} WHERE l.id::text=$1 OR l.ref_code=upper($1)`, [String(ref)])).rows[0];
@@ -413,7 +428,7 @@ async function getLead(actor, ref) {
   const dups = (await query(`SELECT id, ref_code, status, created_at FROM hub_leads WHERE duplicate_of=$1 OR id=$2 OR id=$3`, [l.id, l.duplicate_of || 0, l.merged_into_id || 0])).rows;
   // merge candidates: live leads sharing this email or phone
   const candidates = (await query(`SELECT id, ref_code, status, created_at, email, phone FROM hub_leads
-    WHERE id<>$1 AND deleted_at IS NULL AND merged_into_id IS NULL AND status<>'spam'
+    WHERE id<>$1 AND deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL AND status<>'spam'
       AND (($2::text IS NOT NULL AND lower(email)=lower($2)) OR ($3::text IS NOT NULL AND phone=$3))
     ORDER BY created_at LIMIT 10`, [l.id, l.email, l.phone])).rows;
   return { ...presentLead(l),
@@ -573,6 +588,7 @@ async function mergeLead(actor, ref, input = {}) {
     if (Number(src.id) === Number(dst.id)) fail(400, 'a lead cannot merge into itself', 'bad_request');
     await db.query('SELECT id FROM hub_leads WHERE id = ANY($1::bigint[]) ORDER BY id FOR UPDATE', [[src.id, dst.id]]);
     if (src.status === 'converted') fail(409, 'a converted lead cannot be merged away; merge the other record into it', 'conflict');
+    if (dst.archived_at) fail(409, 'the lead that stays is archived; unarchive it before merging into it', 'conflict');
     if (src.customer_id && dst.customer_id && Number(src.customer_id) !== Number(dst.customer_id)) fail(409, 'both leads belong to different customers', 'conflict');
     const refs = (await db.query('SELECT id, lead_id FROM referrals WHERE lead_id = ANY($1::bigint[])', [[src.id, dst.id]])).rows;
     if (refs.length > 1) fail(409, 'both leads have a referral; resolve the attribution first', 'conflict');
@@ -627,6 +643,44 @@ async function restoreLead(actor, ref) {
   return getLead(actor, ref);
 }
 
+/**
+ * Archive (owner 6.93): the reversible default for dead, paused or
+ * handled-duplicate leads. leads.write, reason required for audit clarity,
+ * audited, and the timeline records it. Archived leads leave the operational
+ * lists, board, metrics and reminders; a new contact reactivates them (intake).
+ * Converted leads may be archived (a closed record parked away); deleted or
+ * merged records may not. Deletion stays settings.manage for erroneous records.
+ */
+async function archiveLead(actor, ref, x = {}) {
+  requirePerm(actor, 'leads.write');
+  const reason = cleanText(x.reason, 500);
+  if (!reason) fail(400, 'archive reason is required', 'bad_request');
+  await tx(async (db) => {
+    const l = await getLeadRow(db, ref, { allowDeleted: true });
+    await db.query('SELECT id FROM hub_leads WHERE id=$1 FOR UPDATE', [l.id]);
+    if (l.deleted_at) fail(409, 'a deleted lead cannot be archived; restore it first', 'conflict');
+    if (l.merged_into_id) fail(409, 'a merged lead cannot be archived', 'conflict');
+    if (l.archived_at) fail(409, 'lead is already archived', 'conflict');
+    await db.query('UPDATE hub_leads SET archived_at=now(), archived_by=$2, archive_reason=$3, updated_at=now() WHERE id=$1', [l.id, actor.label, reason]);
+    await activity(db, l.id, actor.label, 'note', `أُرشف السجل: ${reason}`, { archived: true });
+    await audit(db, actor, 'lead.archive', { entityType: 'lead', entityId: l.id, before: { ref_code: l.ref_code, status: l.status }, after: { archived: true, reason } });
+  });
+  return getLead(actor, ref);
+}
+async function unarchiveLead(actor, ref) {
+  requirePerm(actor, 'leads.write');
+  await tx(async (db) => {
+    const l = await getLeadRow(db, ref, { allowDeleted: true });
+    await db.query('SELECT id FROM hub_leads WHERE id=$1 FOR UPDATE', [l.id]);
+    if (l.deleted_at || l.merged_into_id) fail(409, 'a deleted or merged lead cannot be unarchived', 'conflict');
+    if (!l.archived_at) fail(409, 'lead is not archived', 'conflict');
+    await db.query('UPDATE hub_leads SET archived_at=NULL, archived_by=NULL, archive_reason=NULL, updated_at=now() WHERE id=$1', [l.id]);
+    await activity(db, l.id, actor.label, 'note', 'أُخرج السجل من الأرشيف وعاد إلى قوائم المتابعة.', { archived: false });
+    await audit(db, actor, 'lead.unarchive', { entityType: 'lead', entityId: l.id, after: { archived: false } });
+  });
+  return getLead(actor, ref);
+}
+
 // Stale-lead reminder (owner 6.90), mirroring request.stale: an open lead whose
 // follow-up date has passed, or with no movement for 7 days, raises one lead.stale
 // notice per Riyadh day on business days (Sunday to Thursday, fixed UTC+3).
@@ -636,16 +690,16 @@ async function remindStaleLeads(now = new Date()) {
   if (wall.getUTCDay() > 4) return 0;
   const day = wall.toISOString().slice(0, 10);
   const candidates = (await query(`SELECT id FROM hub_leads
-    WHERE deleted_at IS NULL AND merged_into_id IS NULL AND status IN ('new','contacted','qualified','proposal','negotiation')
+    WHERE deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL AND status IN ('new','contacted','qualified','proposal','negotiation')
       AND ((next_follow_up_at IS NOT NULL AND next_follow_up_at <= $1) OR updated_at < $1::timestamptz - interval '7 days')
     ORDER BY updated_at LIMIT 200`, [now])).rows;
   let sent = 0;
   for (const c of candidates) {
     const raised = await tx(async (db) => {
-      const l = (await db.query('SELECT id, status, next_follow_up_at, updated_at, deleted_at, merged_into_id FROM hub_leads WHERE id=$1 FOR UPDATE', [c.id])).rows[0];
+      const l = (await db.query('SELECT id, status, next_follow_up_at, updated_at, deleted_at, merged_into_id, archived_at FROM hub_leads WHERE id=$1 FOR UPDATE', [c.id])).rows[0];
       const byDate = l && l.next_follow_up_at && new Date(l.next_follow_up_at) <= now;
       const byAge = l && (now.getTime() - new Date(l.updated_at).getTime()) > 7 * 86400e3;
-      if (!l || l.deleted_at || l.merged_into_id || !OPEN.includes(l.status) || (!byDate && !byAge)) return false;
+      if (!l || l.deleted_at || l.merged_into_id || l.archived_at || !OPEN.includes(l.status) || (!byDate && !byAge)) return false;
       const evId = await emit(db, 'lead.stale', { aggregateType: 'lead', aggregateId: l.id,
         payload: { lead_id: Number(l.id), kind: byDate ? 'follow_up' : 'idle' },
         idempotencyKey: `lead.stale:${l.id}:${day}` });
@@ -709,7 +763,7 @@ async function checkDuplicate(actor, input = {}) {
   if (input.phone && !phone) fail(400, 'invalid phone', 'bad_request');
   if (!email && !phone) fail(400, 'email or phone is required', 'bad_request');
   const { rows } = await query(`SELECT id, ref_code, name, status, email, phone, created_at FROM hub_leads
-    WHERE deleted_at IS NULL AND merged_into_id IS NULL AND status <> 'spam'
+    WHERE deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL AND status <> 'spam'
       AND (($1::text IS NOT NULL AND lower(email)=lower($1)) OR ($2::text IS NOT NULL AND phone=$2))
     ORDER BY created_at DESC LIMIT 10`, [email, phone]);
   return { matches: rows.map(r => {
@@ -786,18 +840,18 @@ async function updateReminder(actor, ref, rid, input = {}) {
   });
 }
 
-/** Raise one lead.reminder notice per due reminder. Deleted and merged leads are skipped. */
+/** Raise one lead.reminder notice per due reminder. Deleted, merged and archived leads are skipped. */
 async function remindDueReminders(now = new Date()) {
   const candidates = (await query(`SELECT r.id FROM lead_reminders r JOIN hub_leads l ON l.id=r.lead_id
     WHERE r.done_at IS NULL AND r.notified_at IS NULL AND r.due_at <= $1
-      AND l.deleted_at IS NULL AND l.merged_into_id IS NULL
+      AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.archived_at IS NULL
     ORDER BY r.due_at LIMIT 200`, [now])).rows;
   let sent = 0;
   for (const c of candidates) {
     const raised = await tx(async (db) => {
-      const r = (await db.query(`SELECT r.*, l.deleted_at, l.merged_into_id FROM lead_reminders r JOIN hub_leads l ON l.id=r.lead_id
+      const r = (await db.query(`SELECT r.*, l.deleted_at, l.merged_into_id, l.archived_at FROM lead_reminders r JOIN hub_leads l ON l.id=r.lead_id
         WHERE r.id=$1 FOR UPDATE OF r`, [c.id])).rows[0];
-      if (!r || r.done_at || r.notified_at || new Date(r.due_at) > now || r.deleted_at || r.merged_into_id) return false;
+      if (!r || r.done_at || r.notified_at || new Date(r.due_at) > now || r.deleted_at || r.merged_into_id || r.archived_at) return false;
       const evId = await emit(db, 'lead.reminder', { aggregateType: 'lead', aggregateId: r.lead_id,
         payload: { lead_id: Number(r.lead_id), reminder_id: Number(r.id), due_at: new Date(r.due_at).toISOString(), body: r.body || null },
         idempotencyKey: `lead.reminder:${r.id}:${new Date(r.due_at).toISOString()}` });
@@ -815,7 +869,7 @@ const BOARD_STAGES = ['new', 'contacted', 'qualified', 'proposal', 'negotiation'
 /** Kanban board: one column per stage, honoring the list filters except status. */
 async function board(actor, f = {}) {
   requirePerm(actor, 'leads.read');
-  const { status, limit, offset, sort, ...rest } = f;
+  const { status, limit, offset, sort, archived, deleted, ...rest } = f;
   const { args, where } = leadFilters({ ...rest, userId: actor.userId });
   const stages = [];
   for (const stage of BOARD_STAGES) {
@@ -826,7 +880,8 @@ async function board(actor, f = {}) {
       ORDER BY CASE l.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END, l.updated_at DESC LIMIT 100`, a);
     stages.push({ stage, count: agg.n, value: Number(agg.value), items: rows.map(presentLead) });
   }
-  return { stages };
+  const archivedCount = Number((await query(`SELECT count(*)::int AS n FROM hub_leads WHERE deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NOT NULL`)).rows[0].n);
+  return { stages, archived_count: archivedCount };
 }
 
 /** Funnel, first response, won by source, stale count and open pipeline value.
@@ -836,7 +891,7 @@ async function metrics(actor, f = {}) {
   requirePerm(actor, 'leads.read');
   const days = Math.min(Math.max(parseInt(f.days, 10) || 30, 1), 365);
   const cohort = (await query(`SELECT id, status, source, created_at, first_response_at, expected_value FROM hub_leads
-    WHERE deleted_at IS NULL AND merged_into_id IS NULL AND status <> 'spam'
+    WHERE deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL AND status <> 'spam'
       AND created_at > now() - make_interval(days => $1)`, [days])).rows;
   const ids = cohort.map(l => l.id);
   const reachedIdx = new Map();
@@ -881,10 +936,10 @@ async function metrics(actor, f = {}) {
     won.set(l.source, w);
   }
   const stale = (await query(`SELECT count(*)::int AS n FROM hub_leads
-    WHERE deleted_at IS NULL AND merged_into_id IS NULL AND status IN ${OPEN_SQL}
+    WHERE deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL AND status IN ${OPEN_SQL}
       AND ((next_follow_up_at IS NOT NULL AND next_follow_up_at <= now()) OR updated_at < now() - interval '7 days')`)).rows[0].n;
   const open = (await query(`SELECT count(*)::int AS n, COALESCE(sum(expected_value), 0) AS value FROM hub_leads
-    WHERE deleted_at IS NULL AND merged_into_id IS NULL AND status IN ${OPEN_SQL}`)).rows[0];
+    WHERE deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL AND status IN ${OPEN_SQL}`)).rows[0];
   return { days, funnel, conversions, first_response: firstResponse,
     won_by_source: [...won.values()].sort((a, b) => b.count - a.count),
     stale_count: stale, open_count: open.n, open_pipeline_value: Number(open.value) };
@@ -941,9 +996,9 @@ async function leadStats(actor, { days = 30, page } = {}) {
   const d = Math.min(Math.max(parseInt(days, 10) || 30, 1), 365);
   const args = [d]; let pf = '';
   if (page) { const p = (await query(/^\d+$/.test(String(page)) ? 'SELECT id FROM landing_pages WHERE id=$1' : 'SELECT id FROM landing_pages WHERE slug=$1', [page])).rows[0]; if (!p) fail(404, 'page not found', 'not_found'); args.push(p.id); pf = ` AND page_id=$2`; }
-  const byStatus = (await query(`SELECT status, count(*)::int AS n FROM hub_leads WHERE deleted_at IS NULL AND merged_into_id IS NULL AND created_at > now() - make_interval(days => $1)${pf} GROUP BY status`, args)).rows;
-  const bySource = (await query(`SELECT source, count(*)::int AS n FROM hub_leads WHERE deleted_at IS NULL AND merged_into_id IS NULL AND created_at > now() - make_interval(days => $1) AND status<>'spam'${pf} GROUP BY source`, args)).rows;
-  const byPage = (await query(`SELECT p.slug, count(*)::int AS n FROM hub_leads l JOIN landing_pages p ON p.id=l.page_id WHERE l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.created_at > now() - make_interval(days => $1) AND l.status<>'spam'${pf.replace('page_id', 'l.page_id')} GROUP BY p.slug ORDER BY n DESC LIMIT 20`, args)).rows;
+  const byStatus = (await query(`SELECT status, count(*)::int AS n FROM hub_leads WHERE deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL AND created_at > now() - make_interval(days => $1)${pf} GROUP BY status`, args)).rows;
+  const bySource = (await query(`SELECT source, count(*)::int AS n FROM hub_leads WHERE deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL AND created_at > now() - make_interval(days => $1) AND status<>'spam'${pf} GROUP BY source`, args)).rows;
+  const byPage = (await query(`SELECT p.slug, count(*)::int AS n FROM hub_leads l JOIN landing_pages p ON p.id=l.page_id WHERE l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.archived_at IS NULL AND l.created_at > now() - make_interval(days => $1) AND l.status<>'spam'${pf.replace('page_id', 'l.page_id')} GROUP BY p.slug ORDER BY n DESC LIMIT 20`, args)).rows;
   const subs = (await query(`SELECT count(*) FILTER (WHERE NOT is_spam)::int AS valid, count(*) FILTER (WHERE is_spam)::int AS spam FROM form_submissions WHERE deleted_at IS NULL AND created_at > now() - make_interval(days => $1)${pf}`, args)).rows[0];
   const wa = (await query(`SELECT count(*)::int AS n FROM tracking_events WHERE type='whatsapp_click' AND NOT is_bot AND at > now() - make_interval(days => $1)${pf}`, args)).rows[0].n;
   const referrals = (await query(`SELECT count(*)::int AS n FROM referrals r JOIN hub_leads l ON l.id=r.lead_id WHERE r.created_at > now() - make_interval(days => $1)${pf.replace('page_id', 'l.page_id')}`, args)).rows[0].n;
@@ -956,7 +1011,7 @@ async function leadStats(actor, { days = 30, page } = {}) {
 async function siteRequestStats(actor, { days = 30 } = {}) {
   requirePerm(actor, 'leads.read');
   const d = Math.min(Math.max(parseInt(days, 10) || 30, 1), 365);
-  const base = `FROM hub_leads l WHERE l.status<>'spam' AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.created_at > now() - make_interval(days => $1)
+  const base = `FROM hub_leads l WHERE l.status<>'spam' AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.archived_at IS NULL AND l.created_at > now() - make_interval(days => $1)
     AND EXISTS (SELECT 1 FROM form_submissions fs JOIN forms ff ON ff.id=fs.form_id WHERE fs.lead_id=l.id AND fs.deleted_at IS NULL AND ff.key='site-request')`;
   const t = (await query(`SELECT count(*)::int AS total, count(*) FILTER (WHERE l.status='new')::int AS new,
       count(*) FILTER (WHERE l.status IN ('new','contacted','qualified','proposal','negotiation'))::int AS open,
@@ -991,5 +1046,5 @@ async function updateLeadSettings(actor, input = {}) {
   return tx(async (db) => { await putSetting(db, 'hub_leads', next); await audit(db, actor, 'settings.hub_leads', { entityType: 'setting', entityId: 'hub_leads', before: cur, after: next }); return next; });
 }
 
-module.exports = { STATUSES, SOURCES, PRIORITIES, OPEN, PIPELINE, BOARD_STAGES, submitForm, whatsappClick, intake, lockReferral, listLeads, getLead, updateLead, addNote, convertLead, mergeLead, deleteLead, restoreLead, remindStaleLeads, createLead, checkDuplicate, logEvent, createReminder, updateReminder, remindDueReminders, board, metrics, draftTemplates, prioritySuggestion, lookupRef, exportLeads, leadStats, siteRequestStats,
+module.exports = { STATUSES, SOURCES, PRIORITIES, OPEN, PIPELINE, BOARD_STAGES, submitForm, whatsappClick, intake, lockReferral, listLeads, getLead, updateLead, addNote, convertLead, mergeLead, deleteLead, restoreLead, archiveLead, unarchiveLead, remindStaleLeads, createLead, checkDuplicate, logEvent, createReminder, updateReminder, remindDueReminders, board, metrics, draftTemplates, prioritySuggestion, lookupRef, exportLeads, leadStats, siteRequestStats,
   listAssignees, getLeadSettings, updateLeadSettings, leadsSettings };

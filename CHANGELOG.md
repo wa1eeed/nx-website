@@ -11,6 +11,35 @@ are named here.
 
 ## [Unreleased]
 
+### Lead detail redesign and lead archive (owner 6.93, 2026-12-19)
+- **Lead detail layout.** Header with stage and priority badges, owner, next
+  step and due date, and primary actions «تسجيل تواصل» (scrolls to and focuses
+  the contact form) and convert when eligible; email and back are secondary.
+  The main column holds the work (stage stepper, next step, contact log and
+  reminders, timeline/requests/messages/visits/log/opportunities tabs,
+  drafts); the side column holds information (contact, company, source,
+  referral, linked customer, requests, opportunities), contact editing, one
+  «الإدارة» card (owner, priority, close as lost/unqualified/spam; the
+  duplicate stage select is gone), duplicates, related records, internal note,
+  and «الأرشفة والحذف» last. Responsive stacking, focus-visible and
+  reduced-motion support; the stepper fits a phone without horizontal scroll.
+- **Lead archive.** Migration `043_lead_archive` adds `archived_at`,
+  `archived_by`, `archive_reason`. Archiving needs `leads.write` and a reason,
+  is audited and on the timeline, and removes the lead from the default list,
+  board, counts, metrics, statistics, dashboard operational numbers, reminders,
+  duplicate candidates and email audiences; `archived=1` lists archived leads
+  only and responses carry `archived_count`. A new request from an archived
+  open lead reactivates it automatically with a timeline note. Converted leads
+  may be archived; deleted or merged may not. Routes
+  `POST /leads/:ref/archive` and `/unarchive`; MCP `archive_lead` and
+  `unarchive_lead`. Delete stays owner-only for erroneous, spam or test
+  records, and the panel explains archive versus delete in the how-it-works
+  section, the detail card and both confirmation dialogs.
+- **Documentation rule.** CONTRIBUTING and the development guide now state the
+  owner's standing rule as a mandatory step: after every change, by any
+  developer or assistant, the documentation files are updated in the same
+  change to match whatever was added, modified or corrected.
+
 ### Documentation audit and feature register (2026-12-19)
 - **Feature register.** New `docs/admin/FEATURE_REGISTER.md` indexes everything
   built on 2026-12-18/19 (owner decisions 6.79-6.92) with dashboard surface, code
