@@ -100,7 +100,7 @@ test('S61 Forms: form builder validates definitions; a page with lead_form is bl
   const q2 = await L.validatePage(actorMgr, p.id);
   assert.ok(!q2.critical_issues.some(m => /demo-request/.test(m)), q2.critical_issues.join('\n'));
   await L.submitQualityReview(actorMgr, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
-  await L.publishPage(actorMgr, p.id, {});
+  await L.publishPage(actorMgr, p.id, { pair_override_reason: 'test fixture: single-language page' });
   const html = await (await browser().get('/landing/forms-page/')).text();
   assert.match(html, /<form class="lp-form" method="post" action="\/landing\/_form\/demo-request"/);
   assert.match(html, /name="_hp"/, 'honeypot');

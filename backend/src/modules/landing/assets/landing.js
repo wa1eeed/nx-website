@@ -139,6 +139,51 @@
     requestAnimationFrame(function () { sel(Math.max(0, start)); });
     window.addEventListener('resize', function () { var cur = tabs.filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0]; if (cur) place(cur); });
   });
+  // featured offers carousel on /landing: scroll-snap track with arrows and dots.
+  // Works in RTL and LTR by measuring physical edges; swipe and keyboard scrolling are native.
+  document.querySelectorAll('[data-lpx-feat]').forEach(function (box) {
+    var track = box.querySelector('.lpx-feat-track');
+    var cards = Array.prototype.slice.call(track.querySelectorAll('.lpx-hcard'));
+    if (cards.length < 2) return;
+    box.classList.add('is-js');
+    var prev = box.querySelector('[data-feat-prev]'), next = box.querySelector('[data-feat-next]');
+    var dots = Array.prototype.slice.call(box.querySelectorAll('[data-feat-dot]'));
+    var rtl = document.documentElement.dir === 'rtl';
+    function startDelta(card) { // distance from the track's inline-start edge to the card's
+      var t = track.getBoundingClientRect(), c = card.getBoundingClientRect();
+      return rtl ? t.right - c.right : c.left - t.left;
+    }
+    function current() {
+      var best = 0, bestD = Infinity;
+      cards.forEach(function (c, i) { var d = Math.abs(startDelta(c)); if (d < bestD) { bestD = d; best = i; } });
+      return best;
+    }
+    function goTo(i) {
+      i = Math.max(0, Math.min(cards.length - 1, i));
+      track.scrollBy({ left: rtl ? -startDelta(cards[i]) : startDelta(cards[i]), behavior: RM ? 'auto' : 'smooth' });
+    }
+    function sync() {
+      box.classList.toggle('is-js', track.scrollWidth > track.clientWidth + 2); // no arrows/dots when all cards fit
+      var i = current(), t = track.getBoundingClientRect(), last = cards[cards.length - 1].getBoundingClientRect();
+      var endVisible = rtl ? last.left >= t.left - 2 : last.right <= t.right + 2;
+      if (prev) prev.disabled = i === 0;
+      if (next) next.disabled = endVisible;
+      dots.forEach(function (d, n) {
+        d.classList.toggle('is-on', n === i);
+        if (n === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+      });
+    }
+    if (prev) prev.addEventListener('click', function () { goTo(current() - 1); });
+    if (next) next.addEventListener('click', function () { goTo(current() + 1); });
+    dots.forEach(function (d, i) { d.addEventListener('click', function () { goTo(i); }); });
+    var ticking = false;
+    track.addEventListener('scroll', function () {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () { ticking = false; sync(); });
+    }, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  });
   // qualifier quiz: one question at a time, points add up, best matching outcome shown
   // referral simulator (/affiliate): who gets the referral, from the live window in data-days
   document.querySelectorAll('[data-lpx-sim]').forEach(function (box) {

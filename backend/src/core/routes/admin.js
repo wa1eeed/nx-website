@@ -104,6 +104,7 @@ router.get('/landing/pages/:ref/quality', A((a, r) => L.validatePage(a, r.params
 router.post('/landing/pages/:ref/quality-review', A((a, r) => L.submitQualityReview(a, r.params.ref, r.body)));
 router.post('/landing/pages/:ref/preview', A((a, r) => L.createPreviewLink(a, r.params.ref, r.body)));
 router.post('/landing/pages/:ref/duplicate', A((a, r) => L.duplicatePage(a, r.params.ref, r.body)));
+router.post('/landing/pages/:ref/pair-draft', A((a, r) => L.createPairDraft(a, r.params.ref))); // AR/EN pair scaffold (draft)
 router.post('/landing/pages/:ref/publish', A((a, r) => L.publishPage(a, r.params.ref, r.body)));
 router.post('/landing/pages/:ref/unpublish', A((a, r) => L.unpublishPage(a, r.params.ref, r.body)));
 router.post('/landing/pages/:ref/archive', A((a, r) => L.archivePage(a, r.params.ref, r.body)));

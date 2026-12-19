@@ -75,16 +75,41 @@ function present(p, { full = true } = {}) {
     publish_at: p.publish_at, published_at: p.published_at, expires_at: p.expires_at, expiry_behavior: p.expiry_behavior,
     has_unpublished_changes: p.published_snapshot ? hash(p.published_snapshot) !== hash(p.doc) : p.status !== 'draft' ? false : null,
     published_revision_no: p.published_revision_no, updated_at: p.updated_at, campaign_key: SLUG.campaignKey(p), ...urls(p),
+    first_published_at: p.first_published_at || null,
+    // AR/EN pair (owner: every landing page ships both languages). pair is filled by
+    // getPage/listPages/publishPage; pair_slug is the slug the other language should have.
+    pair_slug: SLUG.pairSlug(p, p.lang === 'ar' ? 'en' : 'ar'),
+    ...(p._pair !== undefined ? { pair: p._pair, pair_missing: !p._pair } : {}),
   };
   if (full) out.doc = p.doc;
   else out.title = (p.doc.seo && p.doc.seo.title) || p.internal_name;
   return out;
 }
 
+// ---------- AR/EN pair ----------
+// The pair is the other-language page in the same translation group, or (for pages
+// created independently) the page holding the expected pair slug (<key> / <key>-en).
+// Archived pages do not count: an archived translation is not a pair.
+async function pairOf(db, page) {
+  const other = page.lang === 'ar' ? 'en' : 'ar';
+  const want = SLUG.pairSlug(page, other);
+  const { rows } = await db.query(
+    `SELECT id, slug, lang, status FROM landing_pages
+      WHERE id<>$1 AND lang=$2 AND status<>'archived' AND (translation_group=$3 OR slug=$4)
+      ORDER BY (translation_group=$3) DESC, id LIMIT 1`, [page.id, other, page.translation_group, want]);
+  const r = rows[0];
+  return r ? { id: Number(r.id), slug: r.slug, lang: r.lang, status: r.status } : null;
+}
+const pairMissingText = (page) => page.lang === 'ar'
+  ? `This Arabic page has no English pair. Create the English version first (expected slug "${SLUG.pairSlug(page, 'en')}", linked with translation_of), or publish with pair_override_reason and the reason is recorded.`
+  : `This English page has no Arabic pair. Create the Arabic version first (expected slug "${SLUG.pairSlug(page, 'ar')}", linked with translation_of), or publish with pair_override_reason and the reason is recorded.`;
+
 // ---------- reads ----------
 async function getPage(actor, ref) {
   requirePerm(actor, 'landing.read');
-  return present(await pageRow({ query }, ref));
+  const page = await pageRow({ query }, ref);
+  page._pair = await pairOf({ query }, page);
+  return present(page);
 }
 
 async function listPages(actor, f = {}) {
@@ -94,7 +119,7 @@ async function listPages(actor, f = {}) {
   if (f.status) add('status = ?', f.status);
   if (f.lang) add('lang = ?', f.lang);
   if (f.visibility) add('visibility = ?', f.visibility);
-  if (f.featured != null) add('featured = ?', !!f.featured);
+  if (f.featured != null && f.featured !== '') add('featured = ?', f.featured === true || f.featured === 'true' || f.featured === 1 || f.featured === '1');
   if (f.page_type) add('page_type = ?', f.page_type);
   if (f.category) add('category_id = (SELECT id FROM landing_categories WHERE slug = ?)', f.category);
   if (f.q) add(`(slug ILIKE ? OR internal_name ILIKE $${args.length + 1} OR doc::text ILIKE $${args.length + 1})`, `%${String(f.q).slice(0, 80)}%`);
@@ -104,6 +129,15 @@ async function listPages(actor, f = {}) {
     ORDER BY updated_at DESC LIMIT ${limit} OFFSET ${offset}`;
   const { rows } = await query(sql, args);
   const total = rows[0] ? Number(rows[0].total) : 0;
+  // Pair status for the list badge: one extra scan, matched by group or pair slug.
+  const all = (await query(`SELECT id, slug, lang, status, translation_group FROM landing_pages WHERE status<>'archived'`)).rows;
+  for (const r of rows) {
+    const other = r.lang === 'ar' ? 'en' : 'ar';
+    const want = SLUG.pairSlug(r, other);
+    const m = all.find(x => Number(x.id) !== Number(r.id) && x.lang === other && x.translation_group === r.translation_group)
+      || all.find(x => Number(x.id) !== Number(r.id) && x.lang === other && x.slug === want);
+    r._pair = m ? { id: Number(m.id), slug: m.slug, lang: m.lang, status: m.status } : null;
+  }
   return { total, limit, offset, next_offset: offset + rows.length < total ? offset + rows.length : null, items: rows.map(r => present(r, { full: false })) };
 }
 
@@ -223,6 +257,29 @@ async function duplicatePage(actor, ref, { slug, internal_name, lang } = {}) {
   return out;
 }
 
+// Scaffold the missing other-language version as a linked draft: same structure and
+// metadata, language flipped, pair slug, title marked as needing translation. The
+// copy is a starting point only; it still needs translation, review and its own publish.
+async function createPairDraft(actor, ref) {
+  requirePerm(actor, 'landing.write');
+  const src = await pageRow({ query }, ref);
+  const existing = await pairOf({ query }, src);
+  if (existing) fail(409, `the ${existing.lang} pair already exists: /landing/${existing.slug}/ (${existing.status})`, 'pair_exists');
+  const other = src.lang === 'ar' ? 'en' : 'ar';
+  const slug = SLUG.pairSlug(src, other);
+  if (slug === src.slug) fail(409, `this English page must first be renamed to "${src.slug}-en" so the Arabic pair can take "${src.slug}"`, 'pair_slug_conflict');
+  const doc = clone(src.doc);
+  if (doc.seo && doc.seo.title) doc.seo = { ...doc.seo, title: `[يحتاج ترجمة] ${doc.seo.title}` };
+  const cat = src.category_id ? (await query('SELECT slug FROM landing_categories WHERE id=$1', [src.category_id])).rows[0] : null;
+  const products = (await query('SELECT product_id FROM landing_page_products WHERE page_id=$1', [src.id])).rows.map(r => r.product_id);
+  const out = await createPage(actor, { slug, lang: other, page_type: src.page_type,
+    internal_name: `${src.internal_name} — ${other === 'en' ? 'النسخة الإنجليزية' : 'النسخة العربية'} (يحتاج ترجمة)`.slice(0, 160),
+    visibility: src.visibility, indexable: src.indexable, priority: src.priority,
+    category: cat ? cat.slug : undefined, doc, translation_of: src.id, product_ids: products });
+  await tx(async (db) => audit(db, actor, 'landing_page.create_pair_draft', { entityType: 'landing_page', entityId: out.id, meta: { from: Number(src.id), from_slug: src.slug } }));
+  return { ...out, pair: { id: Number(src.id), slug: src.slug, lang: src.lang, status: src.status }, pair_missing: false };
+}
+
 // ---------- knowledge / context for checks and rendering ----------
 function knowledgeKeys(doc) {
   const keys = new Set();
@@ -258,6 +315,7 @@ async function qualityReport(db, page, doc = page.doc) {
     `SELECT lower(trim(doc->'seo'->>'primary_keyword')) AS k, slug FROM landing_pages
       WHERE id<>$1 AND status IN ('published','scheduled') AND doc->'seo'->>'primary_keyword' IS NOT NULL`, [page.id])).rows.map(r => [r.k, r.slug]));
   const checks = programmaticChecks(page, doc, ctx);
+  const pair = await pairOf(db, page);
   const docHash = hash(doc);
   const review = (await db.query(`SELECT * FROM landing_quality_reviews WHERE page_id=$1 AND doc_hash=$2 ORDER BY created_at DESC LIMIT 1`, [page.id, docHash])).rows[0];
   const threshold = (await getSetting(db, 'hub_quality')).threshold;
@@ -268,7 +326,8 @@ async function qualityReport(db, page, doc = page.doc) {
     overall_quality_score: review ? review.total : null,
     category_scores: review ? review.scores : null, category_max: CATEGORIES,
     critical_issues: critical,
-    improvement_opportunities: [...checks.warnings.map(w => w.message), ...(review ? review.improvements : [])],
+    pair, pair_missing: !pair, pair_slug: SLUG.pairSlug(page, page.lang === 'ar' ? 'en' : 'ar'),
+    improvement_opportunities: [...(pair ? [] : [pairMissingText(page)]), ...checks.warnings.map(w => w.message), ...(review ? review.improvements : [])],
     recommended_changes: review ? review.recommended_changes : [],
     validation_results: { blocking: checks.blocking, warnings: checks.warnings, passed_count: checks.passed.length },
     editorial_review: review ? { id: Number(review.id), reviewer: review.reviewer, at: review.created_at } : null,
@@ -298,7 +357,7 @@ async function submitQualityReview(actor, ref, input = {}) {
 }
 
 // ---------- lifecycle ----------
-async function publishPage(actor, ref, { publish_at, override_reason } = {}) {
+async function publishPage(actor, ref, { publish_at, override_reason, pair_override_reason } = {}) {
   requirePerm(actor, 'landing.publish');
   return tx(async (db) => {
     const page = await pageRow(db, ref, { lock: true });
@@ -312,6 +371,20 @@ async function publishPage(actor, ref, { publish_at, override_reason } = {}) {
       fail(422, `Editorial score ${report.overall_quality_score} is below the ${report.threshold} target. Improve the page, or publish with an override_reason (recorded in the audit log).`, 'below_threshold');
     }
     if (page.expires_at && new Date(page.expires_at) <= new Date()) fail(409, 'expires_at is in the past; extend it first', 'conflict');
+    // AR/EN pair enforcement: a page going live for the first time (publish or
+    // schedule) must already have its other-language pair, at least as a draft, so a
+    // single-language campaign cannot recur by omission. An intentional exception
+    // needs pair_override_reason, recorded in the audit log. A page that has been
+    // published before is never blocked (existing single-language pages keep working);
+    // it republishes with a pair_warning instead.
+    const pair = await pairOf(db, page);
+    const pairReason = String(pair_override_reason || '').trim().slice(0, 500);
+    let pairWarning = null;
+    if (!pair && !page.first_published_at && !pairReason) {
+      throw Object.assign(new HttpError(422, pairMissingText(page), 'pair_missing'),
+        { details: { missing_lang: page.lang === 'ar' ? 'en' : 'ar', expected_slug: SLUG.pairSlug(page, page.lang === 'ar' ? 'en' : 'ar') } });
+    }
+    if (!pair && page.first_published_at) pairWarning = pairMissingText(page);
     const when = publish_at ? new Date(publish_at) : null;
     if (publish_at && Number.isNaN(when.getTime())) fail(400, 'invalid publish_at', 'bad_request');
     const scheduled = when && when > new Date(Date.now() + 30e3);
@@ -325,15 +398,20 @@ async function publishPage(actor, ref, { publish_at, override_reason } = {}) {
         [page.id, actor.label]));
     }
     const saved = rows[0];
-    const rev = await addRevision(db, saved, 'publish', actor, scheduled ? `scheduled for ${when.toISOString()}` : override_reason ? `override: ${override_reason}` : null);
+    const notes = [scheduled ? `scheduled for ${when.toISOString()}` : null, override_reason ? `override: ${override_reason}` : null,
+      !pair && pairReason ? `pair override: ${pairReason}` : null].filter(Boolean);
+    const rev = await addRevision(db, saved, 'publish', actor, notes.length ? notes.join('; ') : null);
     if (!scheduled) await db.query('UPDATE landing_pages SET published_revision_no=$2 WHERE id=$1', [page.id, rev]);
     // a page already live keeps serving its current snapshot until publish_at
     else await db.query('UPDATE landing_pages SET scheduled_revision_no=$2 WHERE id=$1', [page.id, rev]);
     await audit(db, actor, scheduled ? 'landing_page.schedule' : 'landing_page.publish', { entityType: 'landing_page', entityId: page.id,
-      after: { revision: rev, score: report.overall_quality_score, publish_at: scheduled ? when : null }, meta: override_reason ? { override_reason } : {} });
+      after: { revision: rev, score: report.overall_quality_score, publish_at: scheduled ? when : null },
+      meta: { ...(override_reason ? { override_reason } : {}), ...(!pair && pairReason ? { pair_override_reason: pairReason, pair_missing_slug: SLUG.pairSlug(page, page.lang === 'ar' ? 'en' : 'ar') } : {}),
+        ...(pairWarning ? { pair_warning: true, pair_missing_slug: SLUG.pairSlug(page, page.lang === 'ar' ? 'en' : 'ar') } : {}) } });
     if (!scheduled) await emit(db, 'landing_page.published', { aggregateType: 'landing_page', aggregateId: page.id, payload: { slug: saved.slug, revision: rev } });
     bumpCache();
-    return { ...present({ ...saved, published_revision_no: scheduled ? saved.published_revision_no : rev }), quality: { score: report.overall_quality_score, readiness: report.publishing_readiness } };
+    return { ...present({ ...saved, _pair: pair, published_revision_no: scheduled ? saved.published_revision_no : rev }),
+      quality: { score: report.overall_quality_score, readiness: report.publishing_readiness }, ...(pairWarning ? { pair_warning: pairWarning } : {}) };
   });
 }
 
@@ -371,7 +449,7 @@ async function listRevisions(actor, ref, { limit = 30 } = {}) {
 // Restores a revision's content into the working copy (new revision). With
 // publish:true it also goes live (needs landing.publish + passes the gate).
 // Leads and analytics reference the page id, so they are untouched (Spec §21).
-async function rollbackPage(actor, ref, { rev_no, publish = false, override_reason } = {}) {
+async function rollbackPage(actor, ref, { rev_no, publish = false, override_reason, pair_override_reason } = {}) {
   requirePerm(actor, publish ? 'landing.publish' : 'landing.write');
   const res = await tx(async (db) => {
     const page = await pageRow(db, ref, { lock: true });
@@ -384,7 +462,7 @@ async function rollbackPage(actor, ref, { rev_no, publish = false, override_reas
     bumpCache();
     return present(rows[0]);
   });
-  if (publish) return publishPage(actor, ref, { override_reason });
+  if (publish) return publishPage(actor, ref, { override_reason, pair_override_reason });
   return res;
 }
 
@@ -514,7 +592,7 @@ async function runLifecycle() {
 }
 
 module.exports = {
-  getPage, listPages, createPage, updatePage, duplicatePage, validatePage, submitQualityReview, publishPage,
+  getPage, listPages, createPage, updatePage, duplicatePage, createPairDraft, validatePage, submitQualityReview, publishPage,
   unpublishPage, archivePage, restorePage, listRevisions, rollbackPage, createPreviewLink,
   getHub, updateHub, manageCategories, setFeatured, reorderFeatured, updateVisibility,
   runLifecycle, renderContext, pageRow, present, siteUrl, cacheGeneration, bumpCache, can,

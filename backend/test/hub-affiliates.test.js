@@ -56,7 +56,7 @@ test.before(async () => {
   for (const [slug, en] of [['shipping', true], ['internal-only', false]]) {
     const p = await L.createPage(actorMgr, { slug, lang: 'ar', page_type: 'saas', internal_name: slug, doc: doc(slug, en) });
     await L.submitQualityReview(actorMgr, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
-    await L.publishPage(actorMgr, p.id, {});
+    await L.publishPage(actorMgr, p.id, { pair_override_reason: 'test fixture: single-language page' });
   }
 });
 test.after(async () => { server.close(); await pool.end(); await H.dropDb(); });

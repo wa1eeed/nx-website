@@ -8,7 +8,7 @@ const { ctaHref } = require('./components/shared');
 const siteShell = require('../../core/site-shell');
 const M = require('./components/motion');
 
-const ASSET_V = '23';
+const ASSET_V = '24';
 // The campaign design system plus the identity tokens generated from the landing design guide (owner 6.61).
 // The stamp changes whenever the guide is saved, and saving also clears the page cache, so pages pick it up.
 const pageCss = () => `\n<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}">\n<link rel="stylesheet" href="/landing/_a/identity.css?v=${ASSET_V}.${require('../guide/service').cssStamp()}">`;
@@ -214,17 +214,20 @@ const HUBX = {
   ar: { eyebrow: 'عروض NX', count: 'عرض متاح الآن', cats: 'مجالات', results: (n, q) => `${n} نتيجة لـ "${q}"`,
     emptyH: 'عروض جديدة في الطريق', emptyT: 'نجهّز عروضاً جديدة على حلول NX ومنتجاتها وخدماتها. إن كنت تبحث عن حل محدد فتواصل معنا.', clear: 'عرض كل العروض',
     list: 'كل العروض', newest: 'جديد', featured: 'عروض مميزة', contact: 'تواصل معنا',
+    featPrev: 'العرض المميز السابق', featNext: 'العرض المميز التالي', featGo: (n, total) => `الانتقال إلى العرض المميز ${n} من ${total}`,
     endK: 'لم تجد ما تبحث عنه؟', endH: 'أخبرنا بالتحدي، ونقترح عليك الحل المناسب', endT: 'فريق NX Solutions يساعدك في اختيار الحل أو المنتج أو الخدمة الأنسب لمنشأتك.' },
   en: { eyebrow: 'NX offers', count: 'offers available now', cats: 'areas', results: (n, q) => `${n} results for "${q}"`,
     emptyH: 'New offers are on the way', emptyT: 'New offers on NX solutions, products and services are being prepared. Looking for something specific? Talk to us.', clear: 'Show all offers',
     list: 'All offers', newest: 'New', featured: 'Featured offers', contact: 'Contact us',
+    featPrev: 'Previous featured offer', featNext: 'Next featured offer', featGo: (n, total) => `Go to featured offer ${n} of ${total}`,
     endK: 'Not finding what you need?', endH: 'Tell us the challenge and we will suggest the right solution', endT: 'The NX Solutions team helps you choose the solution, product or service that fits your business.' },
 };
-function hubCard(p, lang, cats, { big = false, isNew = false } = {}) {
+// Every hub card is the same size, in the featured carousel and in the full list alike.
+function hubCard(p, lang, cats, { isNew = false } = {}) {
   const c = p.card || {};
   const cat = p.category_id && cats.get(p.category_id);
   const meta = [c.campaign_type_label, cat && (lang === 'ar' ? cat.name_ar : cat.name_en)].filter(Boolean);
-  return `<article class="lpx-hcard${big ? ' lpx-hcard-big' : ''}">
+  return `<article class="lpx-hcard">
   <a class="lpx-hcard-media" href="${pagePath(p.slug)}" tabindex="-1" aria-hidden="true">${c.cover ? `<img src="${esc(c.cover)}" alt="" loading="lazy" width="1200" height="630">` : `<span class="lpx-hcard-ph">${icon('layers')}</span>`}${isNew ? `<span class="lpx-hcard-new">${HUBX[lang].newest}</span>` : ''}</a>
   <div class="lpx-hcard-body">
     ${meta.length ? `<p class="lpx-hcard-meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</p>` : ''}
@@ -259,8 +262,19 @@ function renderHub({ lang, hub, pages, featured, latest = [], all, categories, q
   const usedCats = categories.filter(c => c.used);
   const deck = latest.filter(p => p.card && p.card.cover).slice(0, 3);
   const h1 = M.headline({ headline: hub.title || t.hub, highlight: hub.highlight });
-  const spotlight = !filtered && featured.length && total > 3 ? featured[0] : null; // with few offers the list alone reads better
-  const restFeatured = spotlight ? featured.slice(1, 3) : [];
+  // Featured offers: a scroll-snap carousel of every featured page (the query caps it at 6,
+  // ordered by featured_rank), shown whenever at least one exists and the list is unfiltered.
+  // Arrows and dots are revealed by landing.js; without JS the track still swipes and scrolls.
+  const feat = !filtered ? featured.slice(0, 6) : [];
+  const featSection = feat.length ? `<section class="lp-s lpx-hub-feat" data-lpx-feat aria-labelledby="lpx-feat-title"><div class="wrap">
+  <div class="lpx-feat-head"><h2 class="eyebrow" id="lpx-feat-title">${x.featured}</h2>${feat.length > 1 ? `<div class="lpx-feat-nav">
+    <button class="lpx-feat-btn" type="button" data-feat-prev aria-label="${esc(x.featPrev)}" aria-controls="lpx-feat-track">${icon('arrow')}</button>
+    <button class="lpx-feat-btn" type="button" data-feat-next aria-label="${esc(x.featNext)}" aria-controls="lpx-feat-track">${icon('arrow')}</button></div>` : ''}</div>
+  <div class="lpx-feat">
+    <div class="lpx-feat-track" id="lpx-feat-track" tabindex="0" role="region" aria-labelledby="lpx-feat-title">${feat.map(p => hubCard(p, lang, cats, { isNew: newIds.has(Number(p.id)) })).join('')}</div>
+    ${feat.length > 1 ? `<div class="lpx-feat-dots">${feat.map((p, i) => `<button class="lpx-feat-dot${i === 0 ? ' is-on' : ''}" type="button" data-feat-dot="${i}" aria-label="${esc(x.featGo(i + 1, feat.length))}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div>` : ''}
+  </div>
+</div></section>` : '';
   return `<!doctype html>
 <html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">
 <head>
@@ -288,7 +302,7 @@ ${site.bodyOpen}
     : `<div class="lpx-deck-c lpx-deck-ph">${icon('layers')}</div><div class="lpx-deck-c lpx-deck-ph">${icon('target')}</div><div class="lpx-deck-c lpx-deck-ph">${icon('bolt')}</div>`}</div>
 </div></section>
 ${usedCats.length ? `<section class="lp-s lp-s-ticker" aria-hidden="true"><div class="lpx-ticker"><div class="lpx-ticker-in"><ul>${usedCats.map(c => `<li>${esc(lang === 'ar' ? c.name_ar : c.name_en)}</li><li class="lpx-dot"></li>`).join('')}</ul><ul>${usedCats.map(c => `<li>${esc(lang === 'ar' ? c.name_ar : c.name_en)}</li><li class="lpx-dot"></li>`).join('')}</ul></div></div></section>` : ''}
-${spotlight ? `<section class="lp-s lpx-hub-feat"><div class="wrap"><div class="lp-head"><p class="eyebrow">${x.featured}</p></div><div class="lpx-hub-feat-grid">${hubCard(spotlight, lang, cats, { big: true, isNew: newIds.has(Number(spotlight.id)) })}${restFeatured.map(p => hubCard(p, lang, cats, { isNew: newIds.has(Number(p.id)) })).join('')}</div></div></section>` : ''}
+${featSection}
 <section class="lp-s lpx-hub-list" id="all"><div class="wrap">
   <div class="lpx-hub-bar"><h2>${q ? esc(x.results(total, q)) : x.list}</h2>
   <nav class="lpx-chips" aria-label="categories"><a href="${qs({ category: null, page: 1 })}#all"${!category ? ' aria-current="page"' : ''}>${t.all}</a>${categories.map(c => `<a href="${qs({ category: c.slug, page: 1 })}#all"${category === c.slug ? ' aria-current="page"' : ''}>${esc(lang === 'ar' ? c.name_ar : c.name_en)}</a>`).join('')}</nav>

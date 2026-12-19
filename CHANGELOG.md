@@ -11,6 +11,26 @@ are named here.
 
 ## [Unreleased]
 
+### عروض مميزة واضحة ونسختا العربية والإنجليزية معًا (owner 6.92, 2026-12-19)
+- **Featured control.** Landing-pages list shows featured badge with rank, quick
+  toggle, inline rank editing, featured filter and a «كيف يعمل قسم عروض مميزة؟»
+  explanation; the ordering section flags pages outside the top six or not
+  published. Fixed `featured=false` query parsing.
+- **Featured carousel.** /landing «عروض مميزة» is now a scroll-snap carousel of
+  up to six featured offers with the same card size as other offers (spotlight
+  big card removed), arrows, dots, RTL, keyboard focus and reduced-motion
+  support; the section shows whenever a featured offer exists.
+- **AR/EN pair enforcement.** First publish or schedule of a landing page
+  without its other-language pair is refused (`422 pair_missing`) unless an
+  override reason is recorded in the audit log; a draft pair unblocks it.
+  Already-published pages without a pair republish with a warning only. Admin
+  list badges missing pairs and offers «إنشاء النسخة الإنجليزية/العربية»
+  creating a linked draft scaffold marked for translation; MCP tool
+  `create_landing_pair_draft` added and pair rule stated in create/publish
+  tool descriptions.
+- **Blog pair check.** `submit_blog_article` now rejects a one-language
+  submission naming the missing language instead of an opaque upstream error.
+
 ### إدارة العملاء المحتملين CRM داخل المنصة (owner 6.91, 2026-12-19)
 - **Pipeline board.** «إدارة العملاء المحتملين» (`#/leads`, route unchanged) is now a full
   in-platform CRM: drag-and-drop stages جديد، تم التواصل، مؤهل، عرض سعر، تفاوض، مكسب

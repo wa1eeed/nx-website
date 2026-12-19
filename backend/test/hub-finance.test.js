@@ -84,7 +84,7 @@ test.before(async () => {
       { id: 'demo', type: 'lead_form', purpose: 'conversion', props: { heading: 'اطلب عرضا توضيحيا', form_key: 'demo', privacy_note: H.PRIVACY } }] };
   const p = await L.createPage(sys, { slug: 'finance-page', lang: 'ar', page_type: 'saas', internal_name: 'finance', doc });
   await L.submitQualityReview(sys, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
-  await L.publishPage(sys, p.id, {});
+  await L.publishPage(sys, p.id, { pair_override_reason: 'test fixture: single-language page' });
   pageId = Number(p.id);
 });
 test.after(async () => { server.close(); await pool.end(); await H.dropDb(); });

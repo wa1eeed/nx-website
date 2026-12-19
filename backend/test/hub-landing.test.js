@@ -120,7 +120,7 @@ test('S29-01/S29-18: create a full page via MCP; gate blocks unsupported claims;
 });
 
 test('S29-05/06/10/11/12/17/21: publish returns URL; live SSR page, hub, sitemap, meta, JSON-LD, RTL — no redeploy', async () => {
-  const p = await call(managerToken, 'publish_landing_page', { page: 'logistics-management-system' });
+  const p = await call(managerToken, 'publish_landing_page', { page: 'logistics-management-system', pair_override_reason: 'test fixture: single-language page' });
   assert.equal(p.isError, false, JSON.stringify(p.data));
   assert.equal(p.data.url, 'https://nx.sa/landing/logistics-management-system/');
   const res = await get('/landing/logistics-management-system/');
@@ -167,7 +167,7 @@ test('S29-02/07/17: second page with a different design; unlisted not in hub; En
   const c = await call(managerToken, 'create_landing_page', { slug: 'insurance-broker-platform', lang: 'en', page_type: 'industry', internal_name: 'IBP', visibility: 'unlisted', doc });
   assert.equal(c.isError, false, JSON.stringify(c.data));
   await call(managerToken, 'submit_quality_review', { page: 'insurance-broker-platform', scores: REVIEW });
-  const p = await call(managerToken, 'publish_landing_page', { page: 'insurance-broker-platform' });
+  const p = await call(managerToken, 'publish_landing_page', { page: 'insurance-broker-platform', pair_override_reason: 'test fixture: single-language page' });
   assert.equal(p.isError, false, JSON.stringify(p.data));
   const html = await (await get('/landing/insurance-broker-platform/')).text();
   assert.match(html, /<html lang="en" dir="ltr">/);
@@ -247,7 +247,7 @@ test('R-21-05/R-10-04: urgency needs a real expiry; expiry + scheduling run in t
   const future = new Date(Date.now() + 864e5).toISOString();
   await call(managerToken, 'update_landing_page', { page: c.data.id, settings: { expires_at: future } });
   await call(managerToken, 'submit_quality_review', { page: c.data.id, scores: REVIEW });
-  const s = await call(managerToken, 'schedule_landing_page', { page: c.data.id, publish_at: new Date(Date.now() + 3600e3).toISOString() });
+  const s = await call(managerToken, 'schedule_landing_page', { page: c.data.id, publish_at: new Date(Date.now() + 3600e3).toISOString(), pair_override_reason: 'test fixture: single-language page' });
   assert.equal(s.data.status, 'scheduled');
   assert.equal((await get('/landing/launch-offer/')).status, 404, 'scheduled page is not live yet');
   await pool.query(`UPDATE landing_pages SET publish_at = now() - interval '1 minute' WHERE id=$1`, [c.data.id]);
@@ -333,4 +333,48 @@ test('Campaign URLs: key from the title or keyword, -en pair for translations, k
   assert.equal(e.data.campaign_key, 'fleet-tracking-shipping-companies', 'both languages share one campaign key');
   const none = await call(aiToken, 'create_landing_page', { lang: 'ar', page_type: 'saas', internal_name: 'صفحة', doc: page1({ seo: { ...page1().seo, primary_keyword: 'كلمة' } }) });
   assert.equal(none.isError, true, 'no Latin words anywhere: the author must write the key');
+});
+
+test('AR/EN pair: first publish blocked without the pair, scaffold draft unblocks, override recorded, republish only warns', async () => {
+  const c = await call(managerToken, 'create_landing_page', { slug: 'pair-rule-check', lang: 'ar', page_type: 'saas', internal_name: 'Pair check', doc: page1() });
+  assert.equal(c.isError, false, JSON.stringify(c.data));
+  await call(managerToken, 'submit_quality_review', { page: c.data.id, scores: REVIEW });
+  const blocked = await call(managerToken, 'publish_landing_page', { page: c.data.id });
+  assert.equal(blocked.isError, true); assert.equal(blocked.data.code, 'pair_missing');
+  assert.match(blocked.data.error, /pair-rule-check-en/);
+  const listed = (await call(managerToken, 'search_landing_pages', { q: 'pair-rule-check' })).data.items.find(x => x.slug === 'pair-rule-check');
+  assert.equal(listed.pair_missing, true); assert.equal(listed.pair_slug, 'pair-rule-check-en');
+  const q = await call(managerToken, 'validate_landing_page', { page: c.data.id });
+  assert.equal(q.data.pair_missing, true);
+  assert.ok(q.data.improvement_opportunities.some(i => /no English pair/.test(i)));
+
+  // scaffold: linked draft, pair slug, structure copied, title marked for translation
+  const pair = await call(managerToken, 'create_landing_pair_draft', { page: c.data.id });
+  assert.equal(pair.isError, false, JSON.stringify(pair.data));
+  assert.equal(pair.data.slug, 'pair-rule-check-en'); assert.equal(pair.data.lang, 'en'); assert.equal(pair.data.status, 'draft');
+  assert.equal(pair.data.translation_group, c.data.translation_group);
+  assert.match(pair.data.doc.seo.title, /يحتاج ترجمة/);
+  assert.deepEqual(pair.data.doc.sections.map(x => x.id), c.data.doc.sections.map(x => x.id));
+  assert.equal((await call(managerToken, 'create_landing_pair_draft', { page: c.data.id })).data.code, 'pair_exists');
+  const pub = await call(managerToken, 'publish_landing_page', { page: c.data.id });
+  assert.equal(pub.isError, false, JSON.stringify(pub.data));
+  assert.equal(pub.data.pair.slug, 'pair-rule-check-en'); assert.equal(pub.data.pair_missing, false);
+
+  // intentional single-language page: override reason is required and audited
+  const solo = await call(managerToken, 'create_landing_page', { slug: 'pair-override-check', lang: 'ar', page_type: 'saas', internal_name: 'Solo', doc: page1() });
+  await call(managerToken, 'submit_quality_review', { page: solo.data.id, scores: REVIEW });
+  assert.equal((await call(managerToken, 'publish_landing_page', { page: solo.data.id })).data.code, 'pair_missing');
+  const over = await call(managerToken, 'publish_landing_page', { page: solo.data.id, pair_override_reason: 'حملة محلية بالعربية فقط' });
+  assert.equal(over.isError, false, JSON.stringify(over.data));
+  const aud = (await pool.query(`SELECT meta FROM audit_logs WHERE entity_type='landing_page' AND entity_id=$1 AND action='landing_page.publish'`, [String(solo.data.id)])).rows;
+  assert.ok(aud.some(r => r.meta.pair_override_reason === 'حملة محلية بالعربية فقط' && r.meta.pair_missing_slug === 'pair-override-check-en'), JSON.stringify(aud));
+
+  // already published without a pair: republish is never blocked, it warns
+  const pg = (await call(managerToken, 'get_landing_page', { page: solo.data.id })).data;
+  assert.equal(pg.pair_missing, true); assert.ok(pg.first_published_at);
+  await call(managerToken, 'update_landing_page', { page: solo.data.id, expected_version: pg.version, operations: [{ op: 'update_section', id: 'hero', props: { headline: 'عنوان محدّث للصفحة العربية' } }] });
+  await call(managerToken, 'submit_quality_review', { page: solo.data.id, scores: REVIEW });
+  const re = await call(managerToken, 'publish_landing_page', { page: solo.data.id });
+  assert.equal(re.isError, false, JSON.stringify(re.data));
+  assert.match(re.data.pair_warning, /no English pair/);
 });

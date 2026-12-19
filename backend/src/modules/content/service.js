@@ -654,8 +654,19 @@ async function submitArticle(actor, { run_id, claim, slug } = {}) {
   await assertRead(run);
   const it = (await query(`SELECT * FROM content_items WHERE run_id=$1 AND kind='article' AND status='in_progress'`, [run.id])).rows[0]; if (!it) throw bad('this run already submitted its article');
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(slug || ''))) throw bad('slug is missing or invalid');
-  const s = (await stream('blog')).settings; const posts = {};
-  for (const lang of ['ar', 'en']) posts[lang] = await outside(() => C.blog('get_post', { slug, lang }));
+  const s = (await stream('blog')).settings; const posts = {}; const missing = [];
+  // AR/EN pair rule: the article must exist in BOTH languages under this one slug.
+  // A missing version is a fixable check issue naming the language, not an upstream
+  // failure, so the writer knows to create that draft and submit again.
+  for (const lang of ['ar', 'en']) {
+    try { posts[lang] = await C.blog('get_post', { slug, lang }); }
+    catch (e) {
+      if (/^No( |$)/i.test(e.message)) { posts[lang] = null; missing.push(lang); }
+      else throw new HttpError(502, e.message, 'upstream');
+    }
+  }
+  if (missing.length) throw bad('the article is missing a language version; both ar and en are required under the same slug', 'checks_failed',
+    missing.map(lang => `${lang === 'ar' ? 'Arabic' : 'English'}: no ${lang} article with slug "${slug}" exists in the blog. Create the ${lang} draft under the same slug, finish it, then submit again.`));
   if (it.slug !== slug && (posts.ar.live || posts.en.live)) throw bad('this slug is already live; choose a new one');
   const issues = [...G.article(posts.ar, 'ar', s), ...G.article(posts.en, 'en', s)];
   if (issues.length) throw bad('the article did not pass the checks; fix these and submit again', 'checks_failed', issues);

@@ -530,10 +530,33 @@ html[lang=ar] .lpx-hub .lpx-hub-text h1{font-size:clamp(2.1rem,4.1vw,3.5rem)}
 .lpx-deck-ph{display:grid;place-items:center;background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 35%,transparent),rgba(124,58,237,.3)),repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 12px,transparent 12px 24px)}
 .lpx .lpx-deck-ph svg{width:56px;height:56px;color:#BAE6FD;opacity:.85}
 @media(prefers-reduced-motion:no-preference){.lp-anim .lpx-deck-c:nth-child(1){animation:lpxFloat 7s ease-in-out infinite}.lp-anim .lpx-deck-c:nth-child(1) img{transition:transform 6s var(--ease)}.lpx-deck:hover .lpx-deck-c:nth-child(1) img{transform:scale(1.06)}}
-/* featured spotlight */
+/* featured offers carousel: same-size cards in a scroll-snap track (swipe, arrows, dots) */
 .lpx-hub-feat{background:linear-gradient(180deg,#F1F5FB,var(--canvas))}
-.lpx-hub-feat-grid{display:grid;gap:1.4rem}
-@media(min-width:900px){.lpx-hub-feat-grid{grid-template-columns:1.5fr 1fr}.lpx-hub-feat-grid .lpx-hcard-big{grid-row:span 2}}
+.lpx-feat-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.6rem}
+.lpx-feat-head h2{margin:0}
+.lpx-feat-nav{display:none;gap:.5rem}
+.lpx-hub-feat.is-js .lpx-feat-nav{display:flex}
+.lpx-feat-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:border-color .3s,background .3s,opacity .3s}
+.lpx-feat-btn:hover:not(:disabled){border-color:#93C5FD;background:#F5F9FF}
+.lpx-feat-btn:disabled{opacity:.35;cursor:default}
+.lpx-feat-btn:focus-visible,.lpx-feat-dot:focus-visible,.lpx-feat-track:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.lpx .lpx-feat-btn svg{width:20px;height:20px;color:currentColor}
+.lpx-feat-btn[data-feat-prev] svg{transform:scaleX(-1)}
+[dir=rtl] .lpx-feat-btn[data-feat-prev] svg{transform:none}
+[dir=rtl] .lpx-feat-btn[data-feat-next] svg{transform:scaleX(-1)}
+.lpx-feat-track{display:flex;gap:1.4rem;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:4px;padding:10px 4px 22px;margin:-10px -4px -22px;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.lpx-feat-track::-webkit-scrollbar{display:none}
+@media(prefers-reduced-motion:no-preference){.lpx-feat-track{scroll-behavior:smooth}}
+/* card width matches the offer grid below (auto-fill minmax(300px,1fr), 1.4rem gap) */
+.lpx-feat-track>.lpx-hcard{flex:0 0 min(360px,86%);scroll-snap-align:start}
+@media(min-width:700px){.lpx-feat-track>.lpx-hcard{flex-basis:calc((100% - 1.4rem)/2)}}
+@media(min-width:1020px){.lpx-feat-track>.lpx-hcard{flex-basis:calc((100% - 2.8rem)/3)}}
+.lpx-feat-dots{display:none;justify-content:center;gap:.45rem;margin-top:1.1rem}
+.lpx-hub-feat.is-js .lpx-feat-dots{display:flex}
+.lpx-feat-dot{width:26px;height:26px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.lpx-feat-dot::before{content:"";width:8px;height:8px;border-radius:999px;background:#C3CFE0;transition:width .3s var(--ease),background .3s}
+.lpx-feat-dot:hover::before{background:#93C5FD}
+.lpx-feat-dot.is-on::before{width:24px;background:var(--acc)}
 /* cards */
 .lpx-hub-list{background:var(--canvas)}
 .lpx-hub-bar{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.4rem;margin-bottom:2rem}
@@ -566,11 +589,6 @@ html[lang=ar] .lpx-hub .lpx-hub-text h1{font-size:clamp(2.1rem,4.1vw,3.5rem)}
 .lpx-hcard:hover .lpx-hcard-cta .lp-ic{transform:translateX(4px)}
 [dir=rtl] .lpx-hcard-cta .lp-ic{transform:scaleX(-1)}
 [dir=rtl] .lpx-hcard:hover .lpx-hcard-cta .lp-ic{transform:scaleX(-1) translateX(4px)}
-.lpx-hcard-big{background:linear-gradient(160deg,#0B1A3A,var(--stage));color:#EAF0FA;border-color:transparent}
-.lpx-hcard-big h3{font-size:clamp(1.4rem,2.4vw,1.9rem)}
-.lpx-hcard-big .lpx-hcard-body>p:not(.lpx-hcard-meta){color:#B4C2D8}
-.lpx-hcard-big .lpx-hcard-meta span{background:rgba(255,255,255,.1);color:#BAE6FD}
-.lpx-hcard-big .lpx-hcard-cta,.lpx-hcard-big h3 a:hover{color:#7DD3FC}
 .lpx-hub-empty{text-align:center;max-width:620px;margin:0 auto;padding:clamp(2.5rem,6vw,4rem) 1.5rem;border-radius:28px;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:1.5px dashed transparent}
 .lpx .lpx-hub-empty>svg{width:52px;height:52px;padding:12px;border-radius:16px;background:var(--grad-soft);color:var(--acc)}
 .lpx-hub-empty h3{font-size:1.4rem}
@@ -581,7 +599,6 @@ html[lang=ar] .lpx-hub .lpx-hub-text h1{font-size:clamp(2.1rem,4.1vw,3.5rem)}
 .lpx-hub .lp-pager span[aria-current]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .lpx .lpx-hub-empty .btn{text-decoration:none;color:#fff}
 .lpx .lpx-search .lp-ic{color:#7DD3FC}
-@media(min-width:900px){.lpx-hub-feat-grid .lpx-hcard-big:only-child{grid-column:1/-1;flex-direction:row}.lpx-hub-feat-grid .lpx-hcard-big:only-child .lpx-hcard-media{flex:0 0 56%;aspect-ratio:auto;min-height:340px}.lpx-hub-feat-grid .lpx-hcard-big:only-child .lpx-hcard-body{justify-content:center;padding:2.2rem 2.4rem}}
 /* closing contact band on the offers hub (owner 6.25) */
 .lpx-hub-end{padding-block:clamp(3rem,6vw,5rem);background:var(--canvas)}
 .lpx .lpx-hub-end-in{position:relative;isolation:isolate;overflow:hidden;display:grid;gap:1.5rem;align-items:center;padding:clamp(1.8rem,4vw,3rem)!important;border-radius:28px;background:linear-gradient(160deg,#0B1A3A,var(--stage));color:#EAF0FA}

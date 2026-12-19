@@ -66,7 +66,7 @@ test.before(async () => {
   const p = await L.createPage(actorMgr, { slug: 'tracked-page', lang: 'ar', page_type: 'saas', internal_name: 'Tracked', doc });
   pageId = p.id;
   await L.submitQualityReview(actorMgr, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
-  await L.publishPage(actorMgr, p.id, {});
+  await L.publishPage(actorMgr, p.id, { pair_override_reason: 'test fixture: single-language page' });
   await affiliate('NX-A1001'); await affiliate('NX-A2002'); await affiliate('NX-S0001', 'suspended');
 });
 test.after(async () => { server.close(); await pool.end(); await H.dropDb(); });

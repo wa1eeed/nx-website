@@ -162,6 +162,20 @@ test('review: an article waits for the owner; the AI cannot approve it unless al
   assert.ok(run.id);
 });
 
+test('AR/EN pair: submitting an article with only one language is refused, naming the missing one', async () => {
+  ok(await ui('POST', '/streams/blog/run')); const w = good(await call('claim_content_run', {})); await readAll(w);
+  const me = { run_id: w.run_id, claim: w.claim };
+  W.blog.set('only-arabic/ar', article('ar', { slug: 'only-arabic' }));
+  const bad = await call('submit_blog_article', { ...me, slug: 'only-arabic' });
+  assert.equal(bad.isError, true); assert.equal(bad.data.code, 'checks_failed');
+  assert.ok(bad.data.details.some(d => /English: no en article with slug "only-arabic"/.test(d)), JSON.stringify(bad.data.details));
+  assert.equal(W.blog.get('only-arabic/ar').status, 'draft', 'nothing was published');
+  // create the missing English draft under the same slug and the same run submits fine
+  W.blog.set('only-arabic/en', article('en', { slug: 'only-arabic' }));
+  const r = good(await call('submit_blog_article', { ...me, slug: 'only-arabic' })); assert.equal(r.status, 'review');
+  good(await call('complete_content_run', { ...me, status: 'done', report: 'تم' }));
+});
+
 test('social: free slots, real file sizes, Buffer queue limit, edits and cancels reach Buffer', async () => {
   ok(await ui('PUT', '/streams/social', { enabled: true })); ok(await ui('PUT', '/connections', { buffer: { queue_limit: 1 } }));
   ok(await ui('POST', '/streams/social/run')); const w = good(await call('claim_content_run', { stream: 'social' })); await readAll(w); const me = { run_id: w.run_id, claim: w.claim };

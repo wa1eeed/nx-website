@@ -560,15 +560,58 @@
     if (o.recent_activity) main.appendChild(h('div', { class: 'hide-m' }, panel('آخر النشاطات', can('audit.read') ? '#/audit' : null, auditTable(o.recent_activity.slice(0, 8)))));
   }
 
-  function pagesTable(items) {
-    return h('table', null, h('thead', null, h('tr', null, ['الصفحة', 'الرابط', 'اللغة', 'الحالة', 'آخر تعديل'].map(t => h('th', null, t)))),
+  // How «عروض مميزة» works, in plain Arabic, shown wherever featured pages are managed.
+  function featuredHow() {
+    return h('details', { class: 'adv ct-how' }, h('summary', null, icon('info-circle'), ' كيف يعمل قسم «عروض مميزة»؟'),
+      h('div', { class: 'ct-how-s' }, h('b', null, 'أين تظهر الصفحات المميزة؟'), h('ul', null,
+        h('li', null, 'تظهر في قسم «عروض مميزة» أعلى صفحة العروض (/landing للعربية و/landing/en للإنجليزية)، في شريط أفقي يمرَّر بالأسهم أو بالسحب، وببطاقات بالحجم نفسه لبقية العروض.'),
+        h('li', null, 'يظهر القسم متى وُجدت صفحة مميزة واحدة مؤهلة على الأقل، ويختفي عند البحث أو التصفية بتصنيف أو اختيار ترتيب «الأحدث» أو الانتقال إلى صفحة تالية من قائمة العروض.'))),
+      h('div', { class: 'ct-how-s' }, h('b', null, 'ما الصفحات المؤهلة؟'), h('ul', null,
+        h('li', null, 'لا تظهر إلا الصفحات المنشورة والعامة وغير المنتهية، وباللغة نفسها لصفحة العروض. تمييز مسودة أو صفحة غير مدرجة لا يُظهرها حتى تُنشر وتصبح عامة.'),
+        h('li', null, 'الحد الأقصى ست صفحات لكل لغة، مرتبة برقم الترتيب من الأصغر إلى الأكبر. ما زاد على ست لا يظهر في القسم، لكنه يبقى في قائمة «كل العروض».'))),
+      h('div', { class: 'ct-how-s' }, h('b', null, 'كيف أتحكم بها؟'), h('ul', null,
+        h('li', null, 'زر التمييز وإلغاؤه ورقم الترتيب في جدول صفحات الهبوط، أو زر التمييز في تبويب «الجودة والنشر» داخل الصفحة نفسها.'),
+        h('li', null, 'لإعادة ترتيب المميزة كلها دفعة واحدة: صفحة «واجهة الصفحات والتصنيفات»، قسم «العروض المميزة»، بالأسهم ثم حفظ الترتيب.'))));
+  }
+
+  function pagesTable(items, { featured = false } = {}) {
+    const canFeat = featured && can('hub.manage');
+    const featCell = (p) => {
+      const eligible = p.status === 'published' && p.visibility !== 'unlisted';
+      const rank = canFeat && p.featured
+        ? h('input', { type: 'number', class: 'feat-rank', min: 1, max: 99, value: p.featured_rank == null ? '' : p.featured_rank, 'aria-label': 'ترتيب العرض المميز', title: 'رقم الترتيب: الأصغر يظهر أولاً',
+            onchange: async (e) => { const v = parseInt(e.target.value, 10);
+              if (!Number.isInteger(v) || v < 1) { toast('رقم الترتيب يجب أن يكون 1 أو أكبر', true); route(); return; }
+              if (await act(() => api('POST', `/landing/pages/${p.id}/featured`, { featured: true, rank: v }), 'حُفظ الترتيب')) route(); } })
+        : null;
+      return h('td', null,
+        p.featured ? badge('featured', `مميزة${p.featured_rank == null ? '' : ` · ترتيب ${p.featured_rank}`}`) : h('span', { class: 'small muted' }, 'غير مميزة'),
+        p.featured && !eligible ? h('div', { class: 'small muted' }, 'لا تظهر في القسم حتى تُنشر وتكون عامة') : null,
+        canFeat ? h('div', { class: 'row feat-ctl' }, rank,
+          h('button', { class: 'btn sm', type: 'button', 'aria-pressed': p.featured ? 'true' : 'false',
+            onclick: async () => { if (await act(() => api('POST', `/landing/pages/${p.id}/featured`, { featured: !p.featured }), p.featured ? 'أُزيلت من العروض المميزة' : 'أصبحت من العروض المميزة')) route(); } },
+            p.featured ? 'إزالة التمييز' : 'تمييز')) : null);
+    };
+    const cols = ['الصفحة', 'الرابط', 'اللغة', 'الحالة', ...(featured ? ['عرض مميز'] : []), 'آخر تعديل'];
+    return h('table', null, h('thead', null, h('tr', null, cols.map(t => h('th', null, t)))),
       h('tbody', null, items.length ? items.map(p => h('tr', null,
-        h('td', null, h('a', { href: `#/pages/${p.id}` }, p.title || p.internal_name || p.slug), p.page_type ? h('div', { class: 'small muted' }, p.page_type) : null),
+        h('td', null, h('a', { href: `#/pages/${p.id}` }, p.title || p.internal_name || p.slug), p.page_type ? h('div', { class: 'small muted' }, p.page_type) : null,
+          // AR/EN pair: badge + one-click scaffold of the missing version as a draft.
+          p.pair_missing ? h('div', { class: 'row' }, badge('needs_confirmation', p.lang === 'ar' ? 'بدون نسخة إنجليزية' : 'بدون نسخة عربية'),
+            can('landing.write') ? h('button', { class: 'btn sm', type: 'button', onclick: async () => {
+              const x = await act(() => api('POST', `/landing/pages/${p.id}/pair-draft`, {}), 'أُنشئت مسودة النسخة الأخرى، وتحتاج إلى ترجمة ومراجعة');
+              if (x) location.hash = `#/pages/${x.id}`;
+            } }, p.lang === 'ar' ? 'إنشاء النسخة الإنجليزية' : 'إنشاء النسخة العربية') : null)
+          // Pair exists but is still a draft while this page is live: flag it so it is not forgotten.
+          : p.pair && p.status === 'published' && p.pair.status === 'draft'
+            ? h('div', { class: 'row' }, badge('needs_confirmation', p.lang === 'ar' ? 'النسخة الإنجليزية غير منشورة' : 'النسخة العربية غير منشورة'),
+              h('a', { class: 'btn sm', href: `#/pages/${p.pair.id}` }, 'فتحها')) : null),
         h('td', { class: 'mono' }, `/landing/${p.slug}/`),
         h('td', null, T.lang[p.lang] || p.lang),
         h('td', null, badge(p.status), p.visibility === 'unlisted' ? h('div', { class: 'small muted' }, 'غير مدرجة') : null,
           p.has_unpublished_changes ? h('div', { class: 'small muted' }, 'تعديلات غير منشورة') : null),
-        h('td', { class: 'small' }, fmtDate(p.updated_at)))) : h('tr', null, h('td', { colspan: 5, class: 'muted' }, 'لا توجد صفحات.'))));
+        featured ? featCell(p) : null,
+        h('td', { class: 'small' }, fmtDate(p.updated_at)))) : h('tr', null, h('td', { colspan: cols.length, class: 'muted' }, 'لا توجد صفحات.'))));
   }
 
   const GOALS = [['book_demo', 'حجز عرض توضيحي'], ['request_quote', 'طلب عرض سعر'], ['whatsapp', 'محادثة واتساب'], ['lead_form', 'تعبئة نموذج'], ['call', 'اتصال']];
@@ -629,7 +672,7 @@
     dirtyCheck = null;
     const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
     const meta = await cached('components', '/landing/components');
-    const f = { status: qs.get('status') || '', lang: qs.get('lang') || '', q: qs.get('q') || '' };
+    const f = { status: qs.get('status') || '', lang: qs.get('lang') || '', q: qs.get('q') || '', featured: ['true', 'false'].includes(qs.get('featured')) ? qs.get('featured') : '' };
     const list = await api('GET', '/landing/pages?' + new URLSearchParams({ ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)), limit: 100 }));
     const main = shell('صفحات الهبوط', can('landing.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: () => claudeDialog(meta) }, icon('sparkles'), 'إنشاء بمساعدة مساعد'),
       h('button', { class: 'btn', type: 'button', onclick: () => newPageDialog(meta) }, icon('plus'), 'صفحة فارغة'), h('a', { class: 'btn', href: '#/settings/landing-guide' }, icon('clipboard-list'), 'دليل التصميم')] : [h('a', { class: 'btn', href: '#/settings/landing-guide' }, icon('clipboard-list'), 'دليل التصميم')]);
@@ -641,11 +684,13 @@
     const status = h('select', null, h('option', { value: '' }, 'كل الحالات'), Object.keys(T.status).slice(0, 5).map(s => h('option', { value: s }, T.status[s])));
     const lang = h('select', null, h('option', { value: '' }, 'كل اللغات'), h('option', { value: 'ar' }, 'عربي'), h('option', { value: 'en' }, 'English'));
     const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو الرابط أو المحتوى', value: f.q });
-    status.value = f.status; lang.value = f.lang;
-    main.appendChild(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); location.hash = '#/pages?' + new URLSearchParams(Object.entries({ status: status.value, lang: lang.value, q: q.value }).filter(([, v]) => v)); } },
-      q, status, lang, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
+    const feat = h('select', { 'aria-label': 'تصفية حسب العروض المميزة' }, h('option', { value: '' }, 'الكل'), h('option', { value: 'true' }, 'المميزة'), h('option', { value: 'false' }, 'غير المميزة'));
+    status.value = f.status; lang.value = f.lang; feat.value = f.featured;
+    main.appendChild(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); location.hash = '#/pages?' + new URLSearchParams(Object.entries({ status: status.value, lang: lang.value, q: q.value, featured: feat.value }).filter(([, v]) => v)); } },
+      q, status, lang, feat, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
+    main.appendChild(featuredHow());
     main.appendChild(h('p', { class: 'small muted' }, `${list.total} صفحة`));
-    main.appendChild(pagesTable(list.items));
+    main.appendChild(pagesTable(list.items, { featured: true }));
     if (qs.get('new') && can('landing.write')) newPageDialog(meta);
   }
 
@@ -879,17 +924,29 @@
       if (can('landing.publish')) {
         const when = h('input', { type: 'datetime-local' });
         const reason = h('input', { type: 'text', placeholder: 'سبب النشر رغم أن التقييم أقل من الهدف (يُسجّل)' });
+        // AR/EN pair: first publish without the other language is blocked unless the
+        // override box is ticked with a reason (recorded). Already-published pages
+        // only warn, so existing single-language pages keep republishing.
+        const pairCheck = h('input', { type: 'checkbox' });
+        const pairReason = h('input', { type: 'text', placeholder: 'سبب النشر دون النسخة الأخرى (يُسجّل)' });
+        const pairPayload = () => (page.pair_missing && pairCheck.checked && pairReason.value.trim() ? { pair_override_reason: pairReason.value.trim() } : {});
         if (['draft', 'published', 'scheduled', 'expired'].includes(page.status)) lifecycle.append(
-          h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => after(() => api('POST', `/landing/pages/${id}/publish`, reason.value ? { override_reason: reason.value } : {}), 'نُشرت الصفحة') }, page.status === 'published' ? 'إعادة النشر بالتعديلات' : 'نشر الآن'),
-            when, h('button', { class: 'btn', type: 'button', onclick: () => { if (!when.value) return toast('اختر وقت النشر', true); after(() => api('POST', `/landing/pages/${id}/publish`, { publish_at: new Date(when.value).toISOString(), ...(reason.value ? { override_reason: reason.value } : {}) }), 'جُدولت الصفحة'); } }, 'جدولة')),
-          q.publishing_readiness === 'below_threshold' ? h('label', { class: 'f' }, h('span', null, 'سبب التجاوز'), reason) : null);
+          page.pair_missing ? h('div', { class: 'msg info' }, page.lang === 'ar' ? 'هذه الصفحة بدون نسخة إنجليزية.' : 'هذه الصفحة بدون نسخة عربية.',
+            page.first_published_at ? ' سبق نشرها، لذا يمكن إعادة نشرها، لكن الأفضل إنشاء النسخة الأخرى من قائمة الصفحات.'
+              : ' لن تُنشر أول مرة قبل إنشاء النسخة الأخرى، أو تفعيل التجاوز مع ذكر السبب.') : null,
+          h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => after(() => api('POST', `/landing/pages/${id}/publish`, { ...(reason.value ? { override_reason: reason.value } : {}), ...pairPayload() }), 'نُشرت الصفحة') }, page.status === 'published' ? 'إعادة النشر بالتعديلات' : 'نشر الآن'),
+            when, h('button', { class: 'btn', type: 'button', onclick: () => { if (!when.value) return toast('اختر وقت النشر', true); after(() => api('POST', `/landing/pages/${id}/publish`, { publish_at: new Date(when.value).toISOString(), ...(reason.value ? { override_reason: reason.value } : {}), ...pairPayload() }), 'جُدولت الصفحة'); } }, 'جدولة')),
+          q.publishing_readiness === 'below_threshold' ? h('label', { class: 'f' }, h('span', null, 'سبب التجاوز'), reason) : null,
+          page.pair_missing && !page.first_published_at ? h('label', { class: 'f' }, h('span', null, pairCheck, ' النشر دون النسخة الأخرى (استثناء مقصود)'), pairReason) : null);
         const row = h('div', { class: 'row' });
         if (['published', 'scheduled', 'expired'].includes(page.status)) row.appendChild(h('button', { class: 'btn', type: 'button', onclick: () => confirm('إلغاء نشر الصفحة؟ ستختفي من /landing ومن sitemap.') && after(() => api('POST', `/landing/pages/${id}/unpublish`, {}), 'أُلغي النشر') }, 'إلغاء النشر'));
         if (page.status !== 'archived') row.appendChild(h('button', { class: 'btn danger', type: 'button', onclick: () => confirm('أرشفة الصفحة؟ ستُرجع 410 للزوار.') && after(() => api('POST', `/landing/pages/${id}/archive`, {}), 'أُرشفت') }, 'أرشفة'));
         else row.appendChild(h('button', { class: 'btn', type: 'button', onclick: () => after(() => api('POST', `/landing/pages/${id}/restore`, {}), 'استُعيدت كمسودة') }, 'استعادة كمسودة'));
         lifecycle.appendChild(row);
       } else lifecycle.appendChild(h('p', { class: 'small muted' }, 'النشر يحتاج صلاحية landing.publish.'));
-      if (can('hub.manage')) lifecycle.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => after(() => api('POST', `/landing/pages/${id}/featured`, { featured: !page.featured }), page.featured ? 'أُزيلت من المميزة' : 'أصبحت مميزة') }, page.featured ? 'إزالة من الحملات المميزة' : 'تمييز في /landing')));
+      if (can('hub.manage')) lifecycle.appendChild(h('div', { class: 'row' },
+        h('button', { class: 'btn', type: 'button', 'aria-pressed': page.featured ? 'true' : 'false', onclick: () => after(() => api('POST', `/landing/pages/${id}/featured`, { featured: !page.featured }), page.featured ? 'أُزيلت من العروض المميزة' : 'أصبحت من العروض المميزة') }, page.featured ? 'إزالة من العروض المميزة' : 'تمييز في «عروض مميزة»'),
+        page.featured ? h('span', { class: 'small muted' }, `مميزة${page.featured_rank == null ? '' : `، ترتيبها ${page.featured_rank}`} — الترتيب يُعدَّل من قائمة صفحات الهبوط، ولا تظهر في القسم إلا وهي منشورة وعامة`) : h('span', { class: 'small muted' }, 'تظهر في قسم «عروض مميزة» أعلى /landing متى كانت منشورة وعامة')));
       if (can('landing.write')) {
         lifecycle.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => {
           const slug = h('input', { type: 'text', class: 'ltr', required: true, value: `${page.slug}-copy` });
@@ -977,14 +1034,16 @@
         h('td', null, editable ? [h('button', { class: 'btn sm', type: 'button', onclick: () => catForm(c) }, 'تعديل'), ' ',
           h('button', { class: 'btn sm danger', type: 'button', onclick: async () => { if (confirm(`حذف التصنيف ${c.slug}؟ الصفحات ستصبح بلا تصنيف.`)) { if (await act(() => api('POST', '/landing/categories', { action: 'delete', slug: c.slug }), 'حُذف', catOut)) viewHub(); } } }, 'حذف')] : null))))));
     if (editable) main.appendChild(h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => catForm() }, icon('plus'), 'تصنيف جديد')));
-    // featured
-    main.appendChild(h('h2', null, 'الحملات المميزة'));
+    // featured offers carousel on /landing: order here, toggle + rank in the pages list
+    main.appendChild(h('h2', null, 'العروض المميزة'));
+    main.appendChild(featuredHow());
     for (const lang of ['ar', 'en']) {
       const items = d.featured.filter(f => f.lang === lang);
-      if (!items.length) { main.appendChild(h('p', { class: 'muted small' }, `${T.lang[lang]}: لا توجد حملات مميزة. ميّز صفحة من تبويب "الجودة والنشر".`)); continue; }
+      if (!items.length) { main.appendChild(h('p', { class: 'muted small' }, `${T.lang[lang]}: لا توجد عروض مميزة، فلن يظهر قسم «عروض مميزة» في صفحة العروض. ميّز صفحة من جدول صفحات الهبوط أو من تبويب «الجودة والنشر» داخل الصفحة.`)); continue; }
       const order = items.map(f => f.id);
       const listEl = h('ol');
       const drawList = () => { clear(listEl); order.forEach((pid, i) => { const f = items.find(x => x.id === pid); listEl.appendChild(h('li', null, h('a', { href: `#/pages/${f.id}` }, f.slug), ' ', badge(f.status), ' ',
+        h('span', { class: 'small muted' }, `ترتيب ${f.featured_rank == null ? '—' : f.featured_rank}${i >= 6 ? ' · خارج الستة الأوائل، لا يظهر في القسم' : ''}${f.status !== 'published' ? ' · لا يظهر حتى يُنشر' : ''}`), ' ',
         editable ? [h('button', { class: 'btn sm', type: 'button', onclick: () => { if (i > 0) { [order[i - 1], order[i]] = [order[i], order[i - 1]]; drawList(); } } }, '↑'),
           h('button', { class: 'btn sm', type: 'button', onclick: () => { if (i < order.length - 1) { [order[i + 1], order[i]] = [order[i], order[i + 1]]; drawList(); } } }, '↓')] : null)); }); };
       drawList();

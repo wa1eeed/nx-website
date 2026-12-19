@@ -165,6 +165,10 @@ ul.issues{margin:.3rem 0;padding-inline-start:1.2rem}
 .badge.scheduled,.badge.new,.badge.interested_lead,.badge.in_progress,.badge.open,.badge.adjusted,.badge.running,.badge.queued{background:#E8EEF6;color:var(--nx-brand-2)}
 .badge.archived,.badge.expired,.badge.retired,.badge.suspended,.badge.closed,.badge.blocked,.badge.below_threshold,.badge.unqualified,.badge.lost,.badge.spam,.badge.cancelled,.badge.reversed,.badge.failed,.badge.refunded,.badge.rejected{background:#FDECEA;color:var(--nx-bad)}
 .badge.ended{background:#EEE;color:#555}
+.badge.featured{background:#FFF3DC;color:#92600A}
+/* featured-offer controls in the landing pages list */
+.feat-ctl{margin-top:.35rem;align-items:center}
+.feat-rank{width:4.2rem}
 
 /* ---------- tabs (page editor, leads) ---------- */
 .tabs{display:flex;gap:.2rem;border-bottom:1px solid var(--nx-line);margin-bottom:1.1rem;flex-wrap:wrap}

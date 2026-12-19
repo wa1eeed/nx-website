@@ -42,7 +42,7 @@ const doc = (title) => ({ summary: 'صفحة اختبار للتحليلات ت�
 async function publish(slug) {
   const p = await L.createPage(sys, { slug, lang: 'ar', page_type: 'saas', internal_name: slug, doc: doc(slug) });
   await L.submitQualityReview(sys, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
-  await L.publishPage(sys, p.id, {});
+  await L.publishPage(sys, p.id, { pair_override_reason: 'test fixture: single-language page' });
   return Number(p.id);
 }
 

@@ -88,7 +88,7 @@ test('admin panel flow: create, edit sections, review, publish, live page (S29 v
   // an editor can write but cannot publish
   assert.equal((await req('POST', `/api/hub/landing/pages/${p.id}/publish`, { cookie: editorCookie, body: {} })).status, 403);
   await req('POST', `/api/hub/landing/pages/${p.id}/quality-review`, { cookie: adminCookie, body: { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } } });
-  const pub = await req('POST', `/api/hub/landing/pages/${p.id}/publish`, { cookie: adminCookie, body: {} });
+  const pub = await req('POST', `/api/hub/landing/pages/${p.id}/publish`, { cookie: adminCookie, body: { pair_override_reason: 'test fixture: single-language page' } });
   assert.equal(pub.status, 200, pub.text);
   const live = await req('GET', '/landing/admin-made-page/');
   assert.equal(live.status, 200); assert.match(live.text, /<link rel="canonical" href="https:\/\/nx.sa\/landing\/admin-made-page\/">/);
