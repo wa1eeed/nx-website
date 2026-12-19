@@ -11,6 +11,38 @@ are named here.
 
 ## [Unreleased]
 
+### Affiliate dashboard overhaul: sidebar, offers, wallet, withdrawals (owner 6.105, 2026-12-19)
+
+- The marketer dashboard is rebuilt in the admin hub design language with a
+  grouped sidebar (overview, offers, links, referrals, wallet, account),
+  KPI cards, an SVG funnel and commission-state donut, toasts, a Ctrl/⌘K
+  palette and a mobile drawer/bottom bar. Patterns are adapted in vanilla
+  JS/CSS (shadcn/Radix surfaces, Tabler-style icons, Tremor KPIs,
+  Recharts-style charts, Sonner toasts); no React/Tailwind build. Legacy
+  hashes `#library` and `#commissions` still resolve.
+- Affiliates get a wallet API (`/api/aff/wallet`): ledger balances with
+  rejected (= reversed) shown separately, held / in-withdrawal / available
+  amounts, commission states, withdrawal history, and masked payout bank
+  details. The IBAN is validated (format + mod-97 checksum), sealed at rest,
+  and only ever returned masked to the portal; finance sees the full IBAN on
+  the admin withdrawal detail (`commissions.pay`, audited).
+- Withdrawal requests (`/api/aff/withdrawals`) reserve selected payable
+  commissions (default: all available), enforce an active account, saved
+  payout details, the finance minimum withdrawal (default 100 SAR) and the
+  withdrawals on/off switch in finance settings. Admin approves, rejects with
+  a reason, or pays an approved request with a bank reference — paying reuses
+  the manual payout path atomically, so a commission can never be paid twice
+  or around an open request.
+- Admin payout hold/release on commissions (`/commissions/:id/hold|release`,
+  reason required): held commissions are excluded from withdrawals and manual
+  payouts until released.
+- Affiliate statements (`/affiliate-statements`, optional `from`/`to` period):
+  per-marketer earnings, revenue, holds, withdrawals and payouts, plus
+  platform confirmed-payment net revenue, commissions by state, payouts and
+  pending withdrawals. Withdrawal events notify finance in-app and email the
+  affiliate on approval/rejection (payment already emailed as a payout).
+  Migration `047_affiliate_wallet.sql`.
+
 ### Partner hero ecosystem message, red play mark, AI orb removed (owner 6.104, 2026-12-19)
 
 - Hero film play affordance is now a red YouTube-like play mark on the physical

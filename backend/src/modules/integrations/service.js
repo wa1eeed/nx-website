@@ -19,7 +19,7 @@ const { HttpError } = require('../../lib/http');
 
 const fail = (s, m, c = 'bad_request') => { throw new HttpError(s, m, c); };
 const EVENTS = ['lead.created', 'referral.registered', 'referral.successful', 'affiliate.registered', 'affiliate.approved', 'affiliate.reactivated', 'affiliate.suspended', 'affiliate.rejected', 'affiliate.closed',
-  'payment.recorded', 'commission.created', 'payout.recorded', 'landing_page.published', 'campaign.activated', 'campaign.expired'];
+  'payment.recorded', 'commission.created', 'payout.recorded', 'withdrawal.requested', 'withdrawal.approved', 'withdrawal.rejected', 'withdrawal.paid', 'withdrawal.cancelled', 'landing_page.published', 'campaign.activated', 'campaign.expired'];
 const TIMEOUT_MS = 8000;
 
 function privateIp(ip) {

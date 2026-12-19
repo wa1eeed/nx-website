@@ -56,7 +56,7 @@ const TITLES = { register: ['التقديم على برنامج التسويق �
   forgot: ['استعادة كلمة المرور', 'Forgot password'], reset: ['كلمة مرور جديدة', 'New password'], dashboard: ['لوحة المسوق', 'Affiliate dashboard'],
   verify: ['تأكيد البريد الإلكتروني', 'Email confirmation'] };
 const { LPX_FONTS, pageCss } = require('../landing/render');
-const AUTH_V = '11';
+const AUTH_V = '12';
 // Account pages (register, sign in, recovery) use the campaign design system in a split layout
 // (owner 6.24); the dashboard keeps the site header and footer.
 function appPage(view, L, extra = '') {
@@ -149,6 +149,11 @@ api.get('/links', J((req) => A.portalLinks(req.affUser.id)));
 api.post('/links', J((req) => A.portalCreateLink(req.affUser.id, req.body || {})));
 api.patch('/links/:id', J((req) => A.portalSetLinkStatus(req.affUser.id, req.params.id, (req.body || {}).status)));
 api.get('/commissions', J((req) => A.portalCommissions(req.affUser.id)));
+api.get('/wallet', J((req) => A.portalWallet(req.affUser.id)));
+api.put('/wallet', J((req) => A.portalSavePayoutDetails(req.affUser.id, req.body || {})));
+api.put('/wallet/payout-details', J((req) => A.portalSavePayoutDetails(req.affUser.id, req.body || {})));
+api.post('/withdrawals', J((req) => A.portalCreateWithdrawal(req.affUser.id, req.body || {})));
+api.post('/withdrawals/:id/cancel', J((req) => A.portalCancelWithdrawal(req.affUser.id, req.params.id)));
 api.get('/referrals', J((req) => A.portalReferrals(req.affUser.id)));
 api.patch('/profile', J((req) => A.portalUpdateProfile(req.affUser.id, req.body || {})));
 api.post('/password', J((req) => A.portalChangePassword(req.affUser.id, req.body || {})));

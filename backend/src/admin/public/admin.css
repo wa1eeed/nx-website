@@ -1238,3 +1238,20 @@ button.crm-step-btn:hover .crm-step-dot{border-color:var(--nx-brand);color:var(-
 .media-tag-social{background:#F3E8FD;color:#6B21A8;border-color:#E2CCFA}
 .media-tag-none,.media-tag-missing{background:#FDECEC;color:#B42318;border-color:#F5C6C2}
 .media-orphan-row{flex-wrap:wrap;gap:.5rem;padding:.35rem 0;border-bottom:1px solid var(--nx-line)}
+
+/* ---------- الصرف والسحب: statements, withdrawal requests, hold control ---------- */
+.badge.requested,.badge.processing,.badge.held,.badge.on_hold{background:#FFF3DC;color:var(--nx-warn)}
+.wd-kpis{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.wd-card{overflow:hidden}
+.wd-card .card-header .icon{color:var(--nx-brand)}
+.wd-card>table{margin:0}
+.wd-chips{flex-wrap:wrap}
+.wd-chips .btn{border-radius:999px}
+.wd-acts{flex-wrap:nowrap}
+.wd-manual{padding:0;overflow:hidden}
+.wd-manual>summary{display:flex;align-items:center;gap:.6rem;padding:1rem 1.2rem;cursor:pointer;list-style:none}
+.wd-manual>summary::-webkit-details-marker{display:none}
+.wd-manual>summary .icon{color:var(--nx-brand)}
+.wd-manual-aff{padding:0 1.2rem 1.1rem;border-top:1px solid var(--nx-line)}
+.wd-manual-aff h3{margin:.9rem 0 .5rem}
+@media(max-width:860px){.wd-acts{flex-wrap:wrap}.wd-chips{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:.2rem}}

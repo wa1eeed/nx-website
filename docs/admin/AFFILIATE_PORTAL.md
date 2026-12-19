@@ -1,20 +1,72 @@
 # Affiliate portal (Spec §37)
 
-- **Routes:** `/affiliate/register/`, `/login/`, `/forgot/`, `/reset`, `/verify`, `/dashboard/`. Add `?lang=en` for English.
-- **Security:** API under `/api/aff/*`, session cookie `nx_aff`, kept separate from the admin session. Pages are `noindex`, `no-store` and framed by nobody.
-- **Sign-up and onboarding (owner 6.24):** `/affiliate/register` is a three-step wizard (account; how you market; review and accept). After sending, an onboarding screen shows the four milestones (received, confirm email, team review, go live), a button to open the applicant's mailbox and a resend button (`POST /api/aff/resend`). The confirmation link signs the applicant in and opens `/affiliate/dashboard?welcome=1`; the dashboard shows the onboarding panel while the application is pending, and the code plus "copy your first link" once active. Step 1 takes the mobile as a dialling-code list plus the number (left to right, validated per country, stored as E.164); step 2 starts with country and city. The code and country default to the visitor's location (local GeoIP, owner 6.26). With `approval_mode` `auto` the milestones are three (received, confirm email, go live) and the code is issued on confirmation. Account pages use the campaign design system (`page.css`); the dashboard keeps the site header and footer.
-- **Isolation:** a marketer only ever reads their own rows. The scope comes from the session's profile id, never from a request parameter.
+- **Routes:** `/affiliate/register`, `/login`, `/forgot`, `/reset`, `/verify`,
+  `/dashboard`. Add `?lang=en` for English.
+- **Security:** API under `/api/aff/*`, session cookie `nx_aff`, kept separate
+  from the admin session. Pages are `noindex`, `no-store` and framed by nobody.
+- **Sign-up and onboarding (owner 6.24):** `/affiliate/register` is a
+  three-step wizard (account; how you market; review and accept). The
+  confirmation link signs the applicant in and opens
+  `/affiliate/dashboard?welcome=1`; the dashboard shows the onboarding panel
+  while the application is pending, and the code plus "copy your first link"
+  once active. Account pages use the campaign design system (`page.css`).
+- **Isolation:** a marketer only ever reads their own rows. The scope comes
+  from the session's profile id, never from a request parameter.
 
-## Tabs
+## Dashboard (owner 6.105)
 
-| Tab | Shows |
+The dashboard uses the admin hub design language with a grouped sidebar
+(overview, offers, links, referrals, wallet, account), KPI cards, an SVG
+funnel and commission-state donut, stacked toasts, a Ctrl/⌘K command palette
+and a mobile drawer with bottom bar. Patterns are adapted in vanilla JS/CSS
+(shadcn/Radix surfaces, Tabler-style icons, Tremor KPI cards, Recharts-style
+charts, Sonner toasts, Magic UI glow); there is no React or Tailwind build.
+Legacy hashes `#library` (offers) and `#commissions` (wallet) still resolve.
+
+| Section | Shows |
 |---|---|
-| Overview | Clicks, visitors, active attributions, interested leads, successful referrals, conversion |
-| Solutions to promote (`#library`) | Every published offer open to affiliates appears automatically as a card: solution name, category, who it is for (`affiliate.audience` or `strategy.icp`), the commission, the marketer's link, copy and share buttons, the commission note, and (when the page has them) a ready-made marketing kit: `affiliate.share_kit` posts for WhatsApp, X, LinkedIn, Instagram and email with the marketer's own link already inside, plus `affiliate.assets` images and motion videos to download. Every campaign page also shows a partner band that sends visitors to `/affiliate/` and partners to this library. |
-| My links | Self-service short links |
-| Referrals | Own referrals, with the customer name masked |
-| Analytics | Per-page clicks and leads with date filters |
-| My commissions | Ledger balances (pending, approved, payable, paid, reversed) and each commission's status |
-| Settings | Profile, password, payout details |
+| Overview | KPI cards (clicks, leads, conversion, available to withdraw), funnel clicks to successful referrals, commission-state donut, per-page clicks/leads |
+| Offers (`#offers`) | Code banner with the general tracked link; every published offer open to affiliates as a card with commission, the marketer's tracked link (copy/share), short-link creation, ready-made marketing kit (`affiliate.share_kit`, `affiliate.assets`) and per-offer clicks/leads |
+| Links (`#links`) | General tracked links for main site pages, make-my-link for any nx.sa page, self-service short links with clicks and pause/resume |
+| Referrals (`#referrals`) | Own referrals with masked customer name, status filter chips |
+| Wallet (`#wallet`) | Balance hero, commission states (pending, approved, available, paid, rejected), withdrawal request over selected payable commissions, payout bank details, withdrawal history with cancel while pending |
+| Account (`#account`) | Profile and password |
 
-Emails are sent when an application is approved, when a referral succeeds and when a payout is recorded.
+## Wallet, withdrawals and payout control (owner 6.105, migration 047)
+
+- `GET /api/aff/wallet` returns ledger balances per currency with held,
+  in-withdrawal and available amounts, commission states (reversed is shown
+  as rejected), selectable payable commissions, withdrawal history, masked
+  payout details, the minimum withdrawal and blockers.
+- Payout details (`PUT /api/aff/wallet/payout-details`): beneficiary, bank and
+  IBAN. The IBAN is validated (format and mod-97 checksum; Saudi IBANs are
+  SA plus 22 digits), sealed at rest with `core/secrets`, and only ever
+  returned masked to the portal. Finance sees the full IBAN on the admin
+  withdrawal detail with `commissions.pay`; each view is audited.
+- Withdrawal requests (`POST /api/aff/withdrawals`) reserve selected payable
+  commissions (empty selection means all available). They require an active
+  account, saved payout details, the finance minimum withdrawal (default
+  100 SAR) and withdrawals enabled in finance settings. A commission can be
+  in only one open request (partial unique index), so double payment is
+  impossible. The marketer can cancel while pending.
+- Admin (payouts and withdrawals, `#/payouts`): withdrawal requests with
+  approve, reject with reason, and pay with a bank reference. Paying reuses
+  the manual payout path atomically and links the payout record. Statements
+  (`GET /affiliate-statements`, optional `from`/`to`) show per-marketer
+  earnings, attributed revenue, holds, withdrawals and payouts, plus platform
+  confirmed-payment net revenue, commissions by state and pending withdrawals.
+- Payout holds (`POST /commissions/:id/hold|release`, reason required): a held
+  commission is excluded from withdrawals and manual payouts until released.
+  Commissions inside an open withdrawal cannot be manually paid, reversed or
+  adjusted; reject the withdrawal first.
+- Events `withdrawal.requested/approved/rejected/paid/cancelled` and
+  `commission.payout_held/payout_hold_released` are audited, notify finance
+  in-app on request, and email the affiliate on approval/rejection; payment
+  is emailed through the existing payout notice.
+
+Attribution is unchanged end to end: tracked click, attribution window, lead,
+referral, confirmed payment, commission from an active rule, approval, holding
+period, payable, withdrawal or manual payout. Both sides see the same states.
+
+Emails are sent when an application is approved, when a referral succeeds,
+when a withdrawal is approved or rejected, and when a payout is recorded.

@@ -525,7 +525,29 @@ async function portalProfile(userId) {
 async function portalMe(userId) {
   const p = await portalProfile(userId);
   const terms = await currentTerms();
-  return { ...presentProfile(p), payout_details_set: false, terms_current: terms ? terms.version : null, needs_terms: !!terms && terms.version !== p.terms_version };
+  const details = await require('../finance/service').payoutDetailsRow({ query }, p.id);
+  return { ...presentProfile(p), payout_details_set: !!details, terms_current: terms ? terms.version : null, needs_terms: !!terms && terms.version !== p.terms_version };
+}
+// Wallet & withdrawals (finance module owns the money rules; here we only
+// resolve the signed-in affiliate to their own profile).
+const portalActor = (userId, p) => ({ type: 'user', id: String(userId), label: `affiliate:${p.id}`, channel: 'affiliate' });
+async function portalWallet(userId) {
+  const p = await portalProfile(userId);
+  return require('../finance/service').portalWallet(p.id, p.status);
+}
+async function portalSavePayoutDetails(userId, input = {}) {
+  const p = await portalProfile(userId);
+  const F = require('../finance/service');
+  const payout_details = await F.savePayoutDetails(portalActor(userId, p), p.id, input);
+  return { payout_details, payout_details_set: true, wallet: await F.portalWallet(p.id, p.status) };
+}
+async function portalCreateWithdrawal(userId, input = {}) {
+  const p = await portalProfile(userId);
+  return require('../finance/service').createWithdrawal(portalActor(userId, p), p.id, p.status, input);
+}
+async function portalCancelWithdrawal(userId, id) {
+  const p = await portalProfile(userId);
+  return require('../finance/service').cancelWithdrawal(portalActor(userId, p), p.id, id);
 }
 async function portalOverview(userId, { days } = {}) {
   const p = await portalProfile(userId);
@@ -694,4 +716,4 @@ async function portalChangePassword(userId, { current, password } = {}) {
 module.exports = { shareKit, mail, STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, signInFromVerify, resendVerification, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
   getAffiliatePage, updateAffiliatePage, previewAffiliatePage, draftForPreview, publishAffiliatePage, discardAffiliateDraft,
   changeCode, retireCode, listReferrals, reviewReferral, getProgram, updateProgram, publishTerms, currentTerms, programSettings,
-  portalMe, portalOverview, portalLibrary, portalCommissions, listGroups, saveGroup, getPageAudience, setPageAudience, portalLinks, portalCreateLink, portalSetLinkStatus, portalReferrals, portalUpdateProfile, portalChangePassword };
+  portalMe, portalOverview, portalLibrary, portalCommissions, portalWallet, portalSavePayoutDetails, portalCreateWithdrawal, portalCancelWithdrawal, listGroups, saveGroup, getPageAudience, setPageAudience, portalLinks, portalCreateLink, portalSetLinkStatus, portalReferrals, portalUpdateProfile, portalChangePassword };

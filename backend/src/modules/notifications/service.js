@@ -18,7 +18,7 @@ const REF_AR = { interested_lead: 'عميل مهتم', under_review: 'قيد ا�
 const amt = (v, c) => `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c === 'SAR' ? 'ريال' : c}`;
 
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
-const EVENT_TYPES = ['request.received', 'request.reply', 'request.stale', 'request.email_problem', 'lead.created', 'lead.stale', 'lead.reminder', 'lead.reply', 'lead.email_problem', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'content.problem', 'content.review', 'command.done', 'executor.changed', 'health.problem', 'backup.problem', 'media.orphan_expiring'];
+const EVENT_TYPES = ['request.received', 'request.reply', 'request.stale', 'request.email_problem', 'lead.created', 'lead.stale', 'lead.reminder', 'lead.reply', 'lead.email_problem', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'withdrawal.requested', 'withdrawal.approved', 'withdrawal.rejected', 'withdrawal.paid', 'withdrawal.cancelled', 'content.problem', 'content.review', 'command.done', 'executor.changed', 'health.problem', 'backup.problem', 'media.orphan_expiring'];
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -173,6 +173,18 @@ async function describe(ev) {
     if (!x) return null;
     return { title: x.amount == null ? `عمولة تحتاج إعداد قاعدة ${x.ref}` : `عمولة جديدة ${x.ref} بانتظار الاعتماد`,
       body: `${x.display_name}${x.amount == null ? ' · لا توجد قاعدة عمولة معتمدة تنطبق على هذه الدفعة' : ` · ${amt(x.amount, x.currency)}`}`, link: `/admin/#/commissions/${p.commission_id}`, extraEmails: [] };
+  }
+  if (ev.type.startsWith('withdrawal.')) {
+    const x = (await query(`SELECT w.ref, w.amount, w.currency, w.status, w.review_reason, ap.display_name
+      FROM withdrawal_requests w JOIN affiliate_profiles ap ON ap.id=w.profile_id WHERE w.id=$1`, [p.withdrawal_id])).rows[0];
+    if (!x) return null;
+    const titles = { 'withdrawal.requested': `طلب سحب جديد ${x.ref} من ${x.display_name}`,
+      'withdrawal.approved': `تمت الموافقة على طلب السحب ${x.ref}`,
+      'withdrawal.rejected': `تم رفض طلب السحب ${x.ref}`,
+      'withdrawal.paid': `تم صرف طلب السحب ${x.ref}`,
+      'withdrawal.cancelled': `ألغى المسوق طلب السحب ${x.ref}` };
+    return { title: titles[ev.type], body: `${x.display_name} · ${amt(x.amount, x.currency)}${x.review_reason ? ` · ${x.review_reason}` : ''}`,
+      link: `/admin/#/payouts`, extraEmails: [] };
   }
   if (['content.problem', 'content.review', 'command.done', 'executor.changed'].includes(ev.type)) return require('../content/notices').describe(ev.type, p);
   if (ev.type === 'backup.problem') return { title: 'فشل النسخ الاحتياطي لقاعدة البيانات', body: `${p.detail || ''} افتح صفحة حالة المنصة، بطاقة النسخ الاحتياطي، لمعرفة السبب وإصلاحه ثم اضغط «نسخ الآن».`.trim(),

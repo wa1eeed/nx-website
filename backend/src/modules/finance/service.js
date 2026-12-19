@@ -23,15 +23,17 @@ const { emit } = require('../../core/events');
 const { getSetting, putSetting } = require('../../core/settings');
 const { HttpError } = require('../../lib/http');
 const M = require('../../lib/money');
+const secrets = require('../../core/secrets');
 
 const fail = (s, m, c = 'bad_request') => { throw new HttpError(s, m, c); };
 const REF_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const ref = (prefix) => prefix + Array.from(crypto.randomBytes(6), b => REF_CHARS[b % REF_CHARS.length]).join('');
 const clean = (v, max) => { if (v == null) return null; const s = String(v).replace(/[\u0000-\u0008\u000b-\u001f<>]/g, '').trim(); return s ? s.slice(0, max) : null; };
 const METHODS = ['bank_transfer', 'payment_gateway', 'card', 'other'];
-const FINANCE_DEFAULTS = { min_success_payment: 0, four_eyes: false, default_currency: 'SAR' };
+const FINANCE_DEFAULTS = { min_success_payment: 0, four_eyes: false, default_currency: 'SAR', min_withdrawal: '100.00', withdrawals_enabled: true };
 const financeSettings = async (db = { query }) => ({ ...FINANCE_DEFAULTS, ...(await getSetting(db, 'hub_finance')) });
 const H = (v) => (v == null ? null : M.toHalalas(String(v)));          // NUMERIC string -> halalas
+const Hs = (v) => { const s = String(v == null ? '0' : v); return s.startsWith('-') ? -H(s.slice(1)) : H(s); }; // signed (ledger balances can go negative)
 const S = (h) => (h == null ? null : M.fromHalalas(h));                  // halalas -> "0.00"
 const isoDate = (v, field) => { const s = String(v || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || isNaN(Date.parse(s))) fail(400, `${field} must be YYYY-MM-DD`); return s; };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -451,7 +453,8 @@ const d10 = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v);
 const presentCommission = (c) => ({ id: Number(c.id), ref: c.ref, affiliate_id: Number(c.profile_id), affiliate_name: c.affiliate_name, referral_id: Number(c.referral_id),
   referral_ref: `R-${String(c.referral_id).padStart(5, '0')}`, payment_id: Number(c.payment_id), payment_ref: c.payment_ref, payment_date: d10(c.paid_at), lead_ref: c.lead_ref, product_name: c.product_name,
   rule_id: c.rule_id && Number(c.rule_id), rule: c.rule_snapshot ? { name: c.rule_snapshot.name, kind: c.rule_snapshot.kind, rate: c.rule_snapshot.rate, fixed_amount: c.rule_snapshot.fixed_amount } : null,
-  base_amount: c.base_amount, amount: c.amount, currency: c.currency, status: c.status, status_reason: c.status_reason, hold_until: d10(c.hold_until), approved_by: c.approved_by, approved_at: c.approved_at,
+  base_amount: c.base_amount, amount: c.amount, currency: c.currency, status: c.status, display_status: c.status === 'reversed' ? 'rejected' : c.status, status_reason: c.status_reason, hold_until: d10(c.hold_until), approved_by: c.approved_by, approved_at: c.approved_at,
+  payout_hold: { held: !!c.payout_hold_at, at: c.payout_hold_at || null, by: c.payout_hold_by || null, reason: c.payout_hold_reason || null },
   payout_id: c.payout_id && Number(c.payout_id), payout_ref: c.payout_ref || null, paid_date: d10(c.payout_date) || null, created_at: c.created_at, updated_at: c.updated_at });
 
 async function listCommissions(actor, f = {}) {
@@ -473,6 +476,11 @@ async function lockCommission(db, id) {
   const c = (await db.query('SELECT * FROM commission_records WHERE id=$1 FOR UPDATE', [Number(id) || 0])).rows[0];
   if (!c) fail(404, 'commission not found', 'not_found');
   return c;
+}
+// The open (pending/approved) withdrawal covering a commission, if any.
+async function openWithdrawalOf(db, commissionId) {
+  return (await db.query(`SELECT w.id, w.ref, w.status FROM withdrawal_request_commissions x
+    JOIN withdrawal_requests w ON w.id=x.withdrawal_id WHERE x.commission_id=$1 AND x.active`, [commissionId])).rows[0] || null;
 }
 async function approveCommission(actor, id, { note } = {}) {
   requirePerm(actor, 'commissions.approve');
@@ -498,6 +506,8 @@ async function reverseCommission(actor, id, { reason } = {}) {
     const c = await lockCommission(db, id);
     if (c.status === 'reversed') return;
     if (c.status === 'paid') fail(409, 'a paid commission is corrected with an adjustment (it becomes an amount owed back), not a reversal', 'conflict');
+    const openW = await openWithdrawalOf(db, c.id);
+    if (openW) fail(409, `commission is covered by open withdrawal ${openW.ref}; reject that withdrawal first`, 'conflict');
     if (c.amount != null && H(c.amount) > 0) await reduceCommission(db, c, 0, why, actor.label);
     else await db.query(`UPDATE commission_records SET status='reversed', status_reason=$2, updated_at=now() WHERE id=$1`, [c.id, why]);
     await audit(db, actor, 'commission.reverse', { entityType: 'commission', entityId: c.id, before: { status: c.status, amount: c.amount }, after: { status: 'reversed', reason: why } });
@@ -514,6 +524,8 @@ async function adjustCommission(actor, id, { delta, reason } = {}) {
     const c = await lockCommission(db, id);
     if (c.amount == null) fail(422, 'no amount to adjust yet', 'no_rule');
     if (c.status === 'reversed') fail(409, 'a reversed commission cannot be adjusted', 'conflict');
+    const openW = await openWithdrawalOf(db, c.id);
+    if (openW && c.status !== 'paid') fail(409, `commission is covered by open withdrawal ${openW.ref}; reject that withdrawal first`, 'conflict');
     const newH = H(c.amount) + dH; if (newH < 0) fail(400, 'the adjusted amount cannot be below zero');
     const bucket = BUCKET[c.status] || 'pending_delta';
     await ledger(db, { profile_id: c.profile_id, commission_id: c.id, type: 'adjusted', deltas: dH < 0 ? { [bucket]: dH, reversed_delta: -dH } : { [bucket]: dH }, currency: c.currency, reason: why, actor: actor.label });
@@ -570,32 +582,43 @@ async function releaseDue(now = today()) {
 }
 
 // ---------------------------------------------------------------- payouts (§50: manual record only)
-async function createPayout(actor, input = {}) {
-  requirePerm(actor, 'commissions.pay');
+// Shared by the manual payout and by paying an approved withdrawal (which passes
+// withdrawalId so its own commissions are the only ones allowed through).
+// Held commissions and commissions covered by another open withdrawal can never
+// be paid here, so a commission cannot be paid twice or around a hold.
+async function createPayoutTx(db, actor, input = {}, { withdrawalId = null } = {}) {
   const ids = [...new Set((input.commission_ids || []).map(Number).filter(Number.isInteger))];
   if (!ids.length) fail(400, 'choose the payable commissions this payout covers');
   const reference = clean(input.reference, 120); if (!reference) fail(400, 'the bank transfer reference is required');
   const method = input.method === 'other' ? 'other' : 'bank_transfer';
-  const out = await tx(async (db) => {
-    const cs = (await db.query('SELECT * FROM commission_records WHERE id = ANY($1::bigint[]) FOR UPDATE', [ids])).rows;
-    if (cs.length !== ids.length) fail(400, 'unknown commission in the list');
-    const profileId = cs[0].profile_id; const currency = cs[0].currency;
-    if (cs.some(c => String(c.profile_id) !== String(profileId))) fail(400, 'a payout covers one affiliate');
-    if (cs.some(c => c.currency !== currency)) fail(400, 'a payout covers one currency');
-    if (cs.some(c => c.status !== 'payable')) fail(409, 'only payable commissions can be paid', 'conflict');
-    const totalH = cs.reduce((s, c) => s + H(c.amount), 0);
-    const bal = (await balances(db, profileId)).find(b => b.currency === currency);
-    if (!bal || H(bal.payable) < totalH) fail(409, `payable balance after reversals is ${bal ? bal.payable : '0.00'} ${currency}; the payout cannot exceed it`, 'conflict');
-    const po = (await db.query(`INSERT INTO payout_records(ref, profile_id, amount, currency, method, reference, paid_at, notes, recorded_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id, ref`,
-      [ref('PO-'), profileId, S(totalH), currency, method, reference, isoDate(input.paid_at || today(), 'paid_at'), clean(input.notes, 1000), actor.label])).rows[0];
-    for (const c of cs) {
-      await ledger(db, { profile_id: profileId, commission_id: c.id, payout_id: po.id, type: 'paid', deltas: { payable_delta: -H(c.amount), paid_delta: H(c.amount) }, currency, reason: `payout ${po.ref} · ${reference}`, actor: actor.label });
-      await db.query(`UPDATE commission_records SET status='paid', payout_id=$2, updated_at=now() WHERE id=$1`, [c.id, po.id]);
-    }
-    await audit(db, actor, 'payout.record', { entityType: 'payout', entityId: po.id, after: { profile_id: Number(profileId), amount: S(totalH), currency, reference, commissions: ids } });
-    await emit(db, 'payout.recorded', { aggregateType: 'payout', aggregateId: po.id, payload: { payout_id: Number(po.id), profile_id: Number(profileId) } });
-    return po;
-  });
+  const cs = (await db.query('SELECT * FROM commission_records WHERE id = ANY($1::bigint[]) ORDER BY id FOR UPDATE', [ids])).rows;
+  if (cs.length !== ids.length) fail(400, 'unknown commission in the list');
+  const profileId = cs[0].profile_id; const currency = cs[0].currency;
+  if (cs.some(c => String(c.profile_id) !== String(profileId))) fail(400, 'a payout covers one affiliate');
+  if (cs.some(c => c.currency !== currency)) fail(400, 'a payout covers one currency');
+  if (cs.some(c => c.status !== 'payable')) fail(409, 'only payable commissions can be paid', 'conflict');
+  const held = cs.find(c => c.payout_hold_at);
+  if (held) fail(409, `commission ${held.ref} is on payout hold${held.payout_hold_reason ? `: ${held.payout_hold_reason}` : ''}; release the hold first`, 'on_hold');
+  const covered = (await db.query(`SELECT x.commission_id, w.ref FROM withdrawal_request_commissions x
+    JOIN withdrawal_requests w ON w.id=x.withdrawal_id
+    WHERE x.active AND x.commission_id = ANY($1::bigint[]) AND ($2::bigint IS NULL OR x.withdrawal_id <> $2)`, [ids, withdrawalId])).rows;
+  if (covered.length) fail(409, `commission is covered by open withdrawal ${covered[0].ref}; pay it through that withdrawal`, 'conflict');
+  const totalH = cs.reduce((s, c) => s + H(c.amount), 0);
+  const bal = (await balances(db, profileId)).find(b => b.currency === currency);
+  if (!bal || Hs(bal.payable) < totalH) fail(409, `payable balance after reversals is ${bal ? bal.payable : '0.00'} ${currency}; the payout cannot exceed it`, 'conflict');
+  const po = (await db.query(`INSERT INTO payout_records(ref, profile_id, amount, currency, method, reference, paid_at, notes, recorded_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id, ref, amount, currency`,
+    [ref('PO-'), profileId, S(totalH), currency, method, reference, isoDate(input.paid_at || today(), 'paid_at'), clean(input.notes, 1000), actor.label])).rows[0];
+  for (const c of cs) {
+    await ledger(db, { profile_id: profileId, commission_id: c.id, payout_id: po.id, type: 'paid', deltas: { payable_delta: -H(c.amount), paid_delta: H(c.amount) }, currency, reason: `payout ${po.ref} · ${reference}`, actor: actor.label });
+    await db.query(`UPDATE commission_records SET status='paid', payout_id=$2, updated_at=now() WHERE id=$1`, [c.id, po.id]);
+  }
+  await audit(db, actor, 'payout.record', { entityType: 'payout', entityId: po.id, after: { profile_id: Number(profileId), amount: S(totalH), currency, reference, commissions: ids, withdrawal_id: withdrawalId && Number(withdrawalId) } });
+  await emit(db, 'payout.recorded', { aggregateType: 'payout', aggregateId: po.id, payload: { payout_id: Number(po.id), profile_id: Number(profileId) } });
+  return po;
+}
+async function createPayout(actor, input = {}) {
+  requirePerm(actor, 'commissions.pay');
+  const out = await tx((db) => createPayoutTx(db, actor, input));
   return getPayout(actor, out.id);
 }
 async function listPayouts(actor, { affiliate } = {}) {
@@ -612,13 +635,21 @@ async function getPayout(actor, id) {
 }
 async function affiliateFinance(actor, profileId) {
   requirePerm(actor, 'commissions.read');
-  return { balances: await balances({ query }, Number(profileId)), payable: (await listCommissions(actor, { affiliate: profileId, status: 'payable' })).items };
+  const prof = (await query('SELECT status FROM affiliate_profiles WHERE id=$1', [Number(profileId)])).rows[0];
+  return { balances: await balances({ query }, Number(profileId)), payable: (await listCommissions(actor, { affiliate: profileId, status: 'payable' })).items,
+    wallet: prof ? await portalWallet(Number(profileId), prof.status) : null };
 }
 async function financeOverview(actor) {
   requirePerm(actor, 'payments.read');
   const pay = (await query(`SELECT count(*) FILTER (WHERE status='pending') AS pending, count(*) FILTER (WHERE status IN ('confirmed','partially_refunded')) AS confirmed FROM payment_records`)).rows[0];
-  const com = can(actor, 'commissions.read') ? (await query(`SELECT count(*) FILTER (WHERE status='under_review') AS review, count(*) FILTER (WHERE status='pending') AS pending, count(*) FILTER (WHERE status='payable') AS payable FROM commission_records`)).rows[0] : null;
-  return { payments: { pending: Number(pay.pending), confirmed: Number(pay.confirmed) }, commissions: com && { under_review: Number(com.review), pending: Number(com.pending), payable: Number(com.payable) } };
+  const com = can(actor, 'commissions.read') ? (await query(`SELECT count(*) FILTER (WHERE status='under_review') AS review, count(*) FILTER (WHERE status='pending') AS pending, count(*) FILTER (WHERE status='payable') AS payable,
+      count(*) FILTER (WHERE payout_hold_at IS NOT NULL AND status IN ('pending','under_review','approved','payable')) AS held,
+      COALESCE(sum(amount) FILTER (WHERE payout_hold_at IS NOT NULL AND status IN ('pending','under_review','approved','payable')),0) AS held_amount FROM commission_records`)).rows[0] : null;
+  const wd = can(actor, 'commissions.read') ? (await query(`SELECT count(*) FILTER (WHERE status='pending') AS pending, count(*) FILTER (WHERE status='approved') AS approved,
+      COALESCE(sum(amount) FILTER (WHERE status IN ('pending','approved')),0) AS open_amount FROM withdrawal_requests`)).rows[0] : null;
+  return { payments: { pending: Number(pay.pending), confirmed: Number(pay.confirmed) },
+    commissions: com && { under_review: Number(com.review), pending: Number(com.pending), payable: Number(com.payable), held: Number(com.held), held_amount: com.held_amount },
+    withdrawals: wd && { pending: Number(wd.pending), approved: Number(wd.approved), open_amount: wd.open_amount } };
 }
 async function getFinanceSettings(actor) { requirePerm(actor, 'payments.read'); return financeSettings(); }
 async function updateFinanceSettings(actor, input = {}) {
@@ -628,6 +659,8 @@ async function updateFinanceSettings(actor, input = {}) {
   if (input.min_success_payment !== undefined) next.min_success_payment = S(M.toHalalas(input.min_success_payment || 0, 'min_success_payment'));
   if (input.four_eyes !== undefined) next.four_eyes = !!input.four_eyes;
   if (input.default_currency !== undefined) { const c = String(input.default_currency).toUpperCase(); if (!/^[A-Z]{3}$/.test(c)) fail(400, 'currency must be a 3-letter code'); next.default_currency = c; }
+  if (input.min_withdrawal !== undefined) next.min_withdrawal = S(M.toHalalas(input.min_withdrawal || 0, 'min_withdrawal'));
+  if (input.withdrawals_enabled !== undefined) next.withdrawals_enabled = !!input.withdrawals_enabled;
   await tx(async (db) => { await putSetting(db, 'hub_finance', next); await audit(db, actor, 'settings.finance', { entityType: 'settings', entityId: 'hub_finance', before: cur, after: next }); });
   return next;
 }
@@ -645,13 +678,420 @@ async function previewCommission(actor, input = {}) {
   return { rule: presentRule(rule), eligible_net: S(netH), commission: S(calc(snapshot(rule), netH)), note: rule.applies_to === 'first_payment' ? 'This rule pays only the first qualifying payment of a referral.' : null };
 }
 
+// ---------------------------------------------------------------- wallet & withdrawals
+// The affiliate's wallet is a read model over the ledger + commission records;
+// a withdrawal request reserves a fixed set of payable commissions until finance
+// approves and pays it (paying reuses createPayoutTx, so the ledger, audit and
+// payout email behave exactly like a manual payout). IBANs are sealed with
+// core/secrets and only ever shown masked, except to commissions.pay on the
+// admin withdrawal detail (audited).
+function normalizeIban(v) { return String(v || '').replace(/[\s-]/g, '').toUpperCase(); }
+function validIban(v) {
+  const iban = normalizeIban(v);
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban) || iban.length < 15 || iban.length > 34) return null;
+  if (iban.startsWith('SA') && !/^SA\d{22}$/.test(iban)) return null;   // Saudi IBAN: SA + 22 digits
+  const rearranged = iban.slice(4) + iban.slice(0, 4);
+  let rem = 0;
+  for (const ch of rearranged) {
+    const digits = ch >= 'A' && ch <= 'Z' ? String(ch.charCodeAt(0) - 55) : ch;
+    for (const d of digits) rem = (rem * 10 + (d.charCodeAt(0) - 48)) % 97;
+  }
+  return rem === 1 ? iban : null;
+}
+const maskIban = (country, last4) => (country && last4 ? `${country}•• •••• •••• ${last4}` : null);
+const presentPayoutDetails = (r, { full = false } = {}) => (r ? {
+  beneficiary_name: r.beneficiary_name, bank_name: r.bank_name,
+  iban_masked: maskIban(r.iban_country, r.iban_last4), iban_last4: r.iban_last4, iban_country: r.iban_country,
+  ...(full ? { iban: secrets.open(r.iban_sealed) } : {}),
+  updated_at: r.updated_at || null,
+} : null);
+const payoutDetailsRow = async (db, profileId) =>
+  (await db.query('SELECT * FROM affiliate_payout_details WHERE profile_id=$1', [profileId])).rows[0] || null;
+
+async function savePayoutDetails(actor, profileId, input = {}) {
+  const beneficiary = clean(input.beneficiary_name, 160);
+  const bank = clean(input.bank_name, 120);
+  if (!beneficiary) fail(422, 'beneficiary_name is required', 'invalid_payout_details');
+  if (!bank) fail(422, 'bank_name is required', 'invalid_payout_details');
+  const iban = validIban(input.iban);
+  if (!iban) fail(422, 'iban is not a valid IBAN (check the country code, length and digits)', 'invalid_iban');
+  const row = await tx(async (db) => {
+    const before = await payoutDetailsRow(db, profileId);
+    const r = (await db.query(`INSERT INTO affiliate_payout_details(profile_id, beneficiary_name, bank_name, iban_sealed, iban_last4, iban_country, updated_by)
+      VALUES ($1,$2,$3,$4,$5,$6,$7)
+      ON CONFLICT (profile_id) DO UPDATE SET beneficiary_name=EXCLUDED.beneficiary_name, bank_name=EXCLUDED.bank_name,
+        iban_sealed=EXCLUDED.iban_sealed, iban_last4=EXCLUDED.iban_last4, iban_country=EXCLUDED.iban_country,
+        updated_by=EXCLUDED.updated_by, updated_at=now()
+      RETURNING *`, [profileId, beneficiary, bank, secrets.seal(iban), iban.slice(-4), iban.slice(0, 2), actor.label])).rows[0];
+    // audit carries the masked form only, never the IBAN itself
+    await audit(db, actor, 'affiliate.payout_details', { entityType: 'affiliate', entityId: profileId,
+      before: presentPayoutDetails(before), after: presentPayoutDetails(r) });
+    return r;
+  });
+  return presentPayoutDetails(row);
+}
+
+const WD_SELECT = `SELECT w.*, ap.display_name AS affiliate_name, u.email AS affiliate_email,
+    (SELECT code FROM affiliate_codes c WHERE c.profile_id=w.profile_id AND c.status='active') AS affiliate_code,
+    po.ref AS payout_ref, po.reference AS payout_reference, po.paid_at AS payout_date,
+    (SELECT count(*) FROM withdrawal_request_commissions x WHERE x.withdrawal_id=w.id) AS commissions_count
+  FROM withdrawal_requests w JOIN affiliate_profiles ap ON ap.id=w.profile_id
+  LEFT JOIN users u ON u.id=ap.user_id LEFT JOIN payout_records po ON po.id=w.payout_id`;
+const presentWithdrawal = (w, { full = false, admin = false } = {}) => ({
+  id: Number(w.id), ref: w.ref, affiliate_id: Number(w.profile_id),
+  ...(admin ? { affiliate_name: w.affiliate_name, affiliate_email: w.affiliate_email || null, affiliate_code: w.affiliate_code || null } : {}),
+  amount: w.amount, currency: w.currency, status: w.status,
+  commissions_count: w.commissions_count != null ? Number(w.commissions_count) : undefined,
+  payout_details: presentPayoutDetails(w, { full }),
+  payout_id: w.payout_id && Number(w.payout_id), payout_ref: w.payout_ref || null,
+  payout_reference: w.payout_reference || null, paid_at: d10(w.payout_date) || null,
+  requested_at: w.requested_at, reviewed_by: admin ? w.reviewed_by : undefined, reviewed_at: w.reviewed_at,
+  review_reason: w.review_reason, cancelled_at: w.cancelled_at, created_at: w.created_at, updated_at: w.updated_at,
+});
+async function withdrawalCommissions(db, withdrawalId) {
+  const { rows } = await db.query(`SELECT c.id, c.ref, c.amount, c.currency, c.status, c.payout_hold_at, x.amount AS requested_amount
+    FROM withdrawal_request_commissions x JOIN commission_records c ON c.id=x.commission_id
+    WHERE x.withdrawal_id=$1 ORDER BY c.id`, [withdrawalId]);
+  return rows.map(c => ({ id: Number(c.id), ref: c.ref, amount: c.amount, requested_amount: c.requested_amount,
+    currency: c.currency, status: c.status, display_status: c.status === 'reversed' ? 'rejected' : c.status, held: !!c.payout_hold_at }));
+}
+
+// Per-currency wallet figures: ledger buckets plus what of the payable bucket is
+// held, already reserved by an open withdrawal, or free to withdraw.
+async function walletFigures(db, profileId) {
+  const bals = await balances(db, profileId);
+  const { rows } = await db.query(`SELECT c.currency,
+      COALESCE(sum(c.amount) FILTER (WHERE c.status='payable' AND c.payout_hold_at IS NOT NULL),0) AS held,
+      COALESCE(sum(c.amount) FILTER (WHERE c.status='payable' AND x.commission_id IS NOT NULL),0) AS in_withdrawal,
+      COALESCE(sum(c.amount) FILTER (WHERE c.status='payable' AND c.payout_hold_at IS NULL AND x.commission_id IS NULL),0) AS available
+    FROM commission_records c
+    LEFT JOIN withdrawal_request_commissions x ON x.commission_id=c.id AND x.active
+    WHERE c.profile_id=$1 GROUP BY c.currency`, [profileId]);
+  const byCur = new Map(bals.map(b => [b.currency, { ...b }]));
+  for (const r of rows) {
+    if (!byCur.has(r.currency)) byCur.set(r.currency, { currency: r.currency, pending: '0.00', approved: '0.00', payable: '0.00', paid: '0.00', reversed: '0.00' });
+    Object.assign(byCur.get(r.currency), { held: r.held, in_withdrawal: r.in_withdrawal, available: r.available });
+  }
+  return [...byCur.values()].map(b => {
+    const held = b.held || '0.00'; const inW = b.in_withdrawal || '0.00';
+    // free commissions, but never more than the ledger payable balance (a
+    // post-payout correction can make the balance smaller than the records)
+    const availableH = Math.max(0, Math.min(H(b.available || '0.00'), Hs(b.payable || '0.00')));
+    return { currency: b.currency, pending: b.pending, approved: b.approved, payable: b.payable, paid: b.paid,
+      reversed: b.reversed, rejected: b.reversed, held, in_withdrawal: inW, available: S(availableH),
+      total_earned: S(Hs(b.pending) + Hs(b.approved) + Hs(b.payable) + Hs(b.paid)) };
+  }).sort((a, b) => a.currency.localeCompare(b.currency));
+}
+
+async function portalWallet(profileId, profileStatus) {
+  const fs = await financeSettings();
+  const figures = await walletFigures({ query }, profileId);
+  const primary = figures.find(f => f.currency === fs.default_currency) || figures[0] ||
+    { currency: fs.default_currency, pending: '0.00', approved: '0.00', payable: '0.00', paid: '0.00', reversed: '0.00', rejected: '0.00', held: '0.00', in_withdrawal: '0.00', available: '0.00', total_earned: '0.00' };
+  const states = (await query(`SELECT status, currency, count(*)::int AS n, COALESCE(sum(amount),0) AS amount
+    FROM commission_records WHERE profile_id=$1 GROUP BY status, currency ORDER BY currency, status`, [profileId])).rows
+    .map(r => ({ status: r.status, display_status: r.status === 'reversed' ? 'rejected' : r.status, currency: r.currency, count: r.n, amount: r.amount }));
+  const payable = (await query(`SELECT c.id, c.ref, c.amount, c.currency, c.created_at, c.payout_hold_at, c.payout_hold_reason, w.id AS withdrawal_id, w.ref AS withdrawal_ref
+    FROM commission_records c
+    LEFT JOIN withdrawal_request_commissions x ON x.commission_id=c.id AND x.active
+    LEFT JOIN withdrawal_requests w ON w.id=x.withdrawal_id
+    WHERE c.profile_id=$1 AND c.status='payable' ORDER BY c.created_at, c.id`, [profileId])).rows
+    .map(c => ({ id: Number(c.id), ref: c.ref, amount: c.amount, currency: c.currency, created_at: c.created_at,
+      held: !!c.payout_hold_at, hold_reason: c.payout_hold_at ? c.payout_hold_reason : null,
+      withdrawal_id: c.withdrawal_id && Number(c.withdrawal_id), withdrawal_ref: c.withdrawal_ref || null,
+      selectable: !c.payout_hold_at && !c.withdrawal_id }));
+  const withdrawals = (await query(`${WD_SELECT} WHERE w.profile_id=$1 ORDER BY w.created_at DESC LIMIT 100`, [profileId])).rows
+    .map(w => presentWithdrawal(w));
+  const details = await payoutDetailsRow({ query }, profileId);
+  const minH = H(String(fs.min_withdrawal == null ? '100.00' : fs.min_withdrawal));
+  const blockers = [];
+  if (!fs.withdrawals_enabled) blockers.push('withdrawals_disabled');
+  if (profileStatus !== 'active') blockers.push('account_not_active');
+  if (!details) blockers.push('payout_details_missing');
+  if (H(primary.available) < Math.max(minH, 1)) blockers.push('below_minimum');
+  return {
+    currency: primary.currency, balances: figures, earnings: primary,
+    commission_states: states, payable_commissions: payable,
+    withdrawal_requests: withdrawals,
+    payout_details: presentPayoutDetails(details), payout_details_set: !!details,
+    min_withdrawal: S(minH), withdrawals_enabled: !!fs.withdrawals_enabled,
+    can_withdraw: blockers.length === 0, withdraw_blockers: blockers,
+  };
+}
+
+async function createWithdrawal(actor, profileId, profileStatus, input = {}) {
+  const fs = await financeSettings();
+  if (!fs.withdrawals_enabled) fail(403, 'withdrawals are currently disabled', 'withdrawals_disabled');
+  if (profileStatus !== 'active') fail(403, 'your account must be active to request a withdrawal', 'inactive');
+  const wanted = [...new Set((input.commission_ids || []).map(Number).filter(Number.isInteger))];
+  const currency = String(input.currency || fs.default_currency).toUpperCase();
+  if (!/^[A-Z]{3}$/.test(currency)) fail(400, 'currency must be a 3-letter code');
+  const out = await tx(async (db) => {
+    // serialize requests per affiliate so two tabs cannot reserve the same money
+    await db.query('SELECT id FROM affiliate_profiles WHERE id=$1 FOR UPDATE', [profileId]);
+    const details = await payoutDetailsRow(db, profileId);
+    if (!details) fail(422, 'add your payout bank details before requesting a withdrawal', 'payout_details_missing');
+    let cs;
+    if (wanted.length) {
+      cs = (await db.query('SELECT * FROM commission_records WHERE id = ANY($1::bigint[]) ORDER BY id FOR UPDATE', [wanted])).rows;
+      if (cs.length !== wanted.length) fail(400, 'unknown commission in the list');
+      if (cs.some(c => String(c.profile_id) !== String(profileId))) fail(403, 'a commission in the list is not yours', 'forbidden');
+      if (cs.some(c => c.currency !== cs[0].currency)) fail(400, 'a withdrawal covers one currency');
+      const bad = cs.find(c => c.status !== 'payable');
+      if (bad) fail(409, `commission ${bad.ref} is ${bad.status}, not payable`, 'conflict');
+      const held = cs.find(c => c.payout_hold_at);
+      if (held) fail(409, `commission ${held.ref} is on payout hold and cannot be withdrawn`, 'on_hold');
+    } else {
+      cs = (await db.query(`SELECT c.* FROM commission_records c
+        WHERE c.profile_id=$1 AND c.status='payable' AND c.currency=$2 AND c.payout_hold_at IS NULL
+          AND NOT EXISTS (SELECT 1 FROM withdrawal_request_commissions x WHERE x.commission_id=c.id AND x.active)
+        ORDER BY c.id FOR UPDATE OF c`, [profileId, currency])).rows;
+    }
+    if (!cs.length) fail(422, 'there is no payable balance available to withdraw', 'nothing_payable');
+    const covered = (await db.query(`SELECT w.ref FROM withdrawal_request_commissions x
+      JOIN withdrawal_requests w ON w.id=x.withdrawal_id
+      WHERE x.active AND x.commission_id = ANY($1::bigint[]) LIMIT 1`, [cs.map(c => Number(c.id))])).rows[0];
+    if (covered) fail(409, `a commission in the list is already covered by open withdrawal ${covered.ref}`, 'conflict');
+    const cur = cs[0].currency;
+    const totalH = cs.reduce((s, c) => s + H(c.amount), 0);
+    const minH = H(String(fs.min_withdrawal == null ? '100.00' : fs.min_withdrawal));
+    if (totalH < Math.max(minH, 1)) fail(422, `the minimum withdrawal is ${S(minH)} ${cur}`, 'below_minimum');
+    const bal = (await balances(db, profileId)).find(b => b.currency === cur);
+    if (!bal || Hs(bal.payable) < totalH) fail(409, `payable balance after reversals is ${bal ? bal.payable : '0.00'} ${cur}; the withdrawal cannot exceed it`, 'conflict');
+    const w = (await db.query(`INSERT INTO withdrawal_requests(ref, profile_id, amount, currency, beneficiary_name, bank_name, iban_sealed, iban_last4, iban_country)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id, ref`,
+    [ref('WD-'), profileId, S(totalH), cur, details.beneficiary_name, details.bank_name, details.iban_sealed, details.iban_last4, details.iban_country])).rows[0];
+    for (const c of cs) {
+      await db.query('INSERT INTO withdrawal_request_commissions(withdrawal_id, commission_id, amount) VALUES ($1,$2,$3)', [w.id, c.id, c.amount]);
+    }
+    await audit(db, actor, 'withdrawal.request', { entityType: 'withdrawal', entityId: w.id,
+      after: { ref: w.ref, amount: S(totalH), currency: cur, commissions: cs.map(c => Number(c.id)), iban_last4: details.iban_last4 } });
+    await emit(db, 'withdrawal.requested', { aggregateType: 'withdrawal', aggregateId: w.id,
+      payload: { withdrawal_id: Number(w.id), profile_id: Number(profileId), amount: S(totalH), currency: cur } });
+    return w.id;
+  });
+  const w = (await query(`${WD_SELECT} WHERE w.id=$1`, [out])).rows[0];
+  return { ...presentWithdrawal(w), commissions: await withdrawalCommissions({ query }, out) };
+}
+
+async function cancelWithdrawal(actor, profileId, id) {
+  const out = await tx(async (db) => {
+    const w = (await db.query('SELECT * FROM withdrawal_requests WHERE id=$1 FOR UPDATE', [Number(id) || 0])).rows[0];
+    if (!w || String(w.profile_id) !== String(profileId)) fail(404, 'withdrawal not found', 'not_found');
+    if (w.status !== 'pending') fail(409, `a ${w.status} withdrawal cannot be cancelled`, 'conflict');
+    await db.query(`UPDATE withdrawal_requests SET status='cancelled', cancelled_at=now(), updated_at=now() WHERE id=$1`, [w.id]);
+    await db.query('UPDATE withdrawal_request_commissions SET active=false WHERE withdrawal_id=$1', [w.id]);
+    await audit(db, actor, 'withdrawal.cancel', { entityType: 'withdrawal', entityId: w.id, before: { status: 'pending' }, after: { status: 'cancelled', amount: w.amount, currency: w.currency } });
+    await emit(db, 'withdrawal.cancelled', { aggregateType: 'withdrawal', aggregateId: w.id,
+      payload: { withdrawal_id: Number(w.id), profile_id: Number(profileId) } });
+    return w.id;
+  });
+  const w = (await query(`${WD_SELECT} WHERE w.id=$1`, [out])).rows[0];
+  return presentWithdrawal(w);
+}
+
+// ---------------- admin: withdrawals, holds, statements ----------------
+async function listWithdrawals(actor, f = {}) {
+  requirePerm(actor, 'commissions.read');
+  const args = []; const where = [];
+  if (f.status) { args.push(String(f.status)); where.push(`w.status=$${args.length}`); }
+  if (f.affiliate) { args.push(Number(f.affiliate) || 0); where.push(`w.profile_id=$${args.length}`); }
+  const { rows } = await query(`${WD_SELECT} ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY w.created_at DESC LIMIT 500`, args);
+  const counts = (await query(`SELECT status, count(*)::int AS n, COALESCE(sum(amount),0) AS amount FROM withdrawal_requests GROUP BY status`)).rows;
+  return { items: rows.map(w => presentWithdrawal(w, { admin: true })),
+    counts: Object.fromEntries(counts.map(c => [c.status, { count: c.n, amount: c.amount }])) };
+}
+async function getWithdrawal(actor, id) {
+  requirePerm(actor, 'commissions.read');
+  const w = (await query(`${WD_SELECT} WHERE w.id=$1 OR w.ref=$2`, [Number(id) || 0, String(id)])).rows[0];
+  if (!w) fail(404, 'withdrawal not found', 'not_found');
+  // the full IBAN is what finance transfers to: commissions.pay only, audited
+  const full = can(actor, 'commissions.pay');
+  if (full) await tx((db) => audit(db, actor, 'withdrawal.iban_view', { entityType: 'withdrawal', entityId: w.id, after: { ref: w.ref, iban_last4: w.iban_last4 } }));
+  return { ...presentWithdrawal(w, { admin: true, full }), commissions: await withdrawalCommissions({ query }, w.id) };
+}
+async function reviewWithdrawal(actor, id, to, { reason } = {}) {
+  requirePerm(actor, 'commissions.approve');
+  const why = clean(reason, 500);
+  if (to === 'rejected' && !why) fail(400, 'a reason is required to reject a withdrawal');
+  await tx(async (db) => {
+    const w = (await db.query('SELECT * FROM withdrawal_requests WHERE id=$1 FOR UPDATE', [Number(id) || 0])).rows[0];
+    if (!w) fail(404, 'withdrawal not found', 'not_found');
+    if (w.status === to) return;
+    const from = to === 'approved' ? ['pending'] : ['pending', 'approved'];
+    if (!from.includes(w.status)) fail(409, `a ${w.status} withdrawal cannot become ${to}`, 'conflict');
+    if (to === 'approved') {
+      const cs = (await db.query(`SELECT c.* FROM withdrawal_request_commissions x JOIN commission_records c ON c.id=x.commission_id
+        WHERE x.withdrawal_id=$1 ORDER BY c.id FOR UPDATE OF c`, [w.id])).rows;
+      const bad = cs.find(c => c.status !== 'payable' || c.payout_hold_at);
+      if (bad) fail(409, `commission ${bad.ref} is ${bad.payout_hold_at ? 'on payout hold' : bad.status}; resolve it or reject the withdrawal`, 'conflict');
+      if (cs.reduce((s, c) => s + H(c.amount), 0) !== H(w.amount)) fail(409, 'the covered commissions no longer add up to the requested amount; reject and ask for a new request', 'conflict');
+    }
+    await db.query(`UPDATE withdrawal_requests SET status=$2, reviewed_by=$3, reviewed_at=now(), review_reason=$4, updated_at=now() WHERE id=$1`,
+      [w.id, to, actor.label, why]);
+    if (to === 'rejected') await db.query('UPDATE withdrawal_request_commissions SET active=false WHERE withdrawal_id=$1', [w.id]);
+    await audit(db, actor, `withdrawal.${to === 'approved' ? 'approve' : 'reject'}`, { entityType: 'withdrawal', entityId: w.id,
+      before: { status: w.status }, after: { status: to, amount: w.amount, currency: w.currency, reason: why } });
+    await emit(db, `withdrawal.${to}`, { aggregateType: 'withdrawal', aggregateId: w.id,
+      payload: { withdrawal_id: Number(w.id), profile_id: Number(w.profile_id), amount: w.amount, currency: w.currency, reason: why } });
+  });
+  return getWithdrawal(actor, id);
+}
+async function payWithdrawal(actor, id, input = {}) {
+  requirePerm(actor, 'commissions.pay');
+  const reference = clean(input.reference, 120);
+  if (!reference) fail(400, 'the bank transfer reference is required');
+  await tx(async (db) => {
+    const w = (await db.query('SELECT * FROM withdrawal_requests WHERE id=$1 FOR UPDATE', [Number(id) || 0])).rows[0];
+    if (!w) fail(404, 'withdrawal not found', 'not_found');
+    if (w.status === 'paid') fail(409, 'this withdrawal is already paid', 'conflict');
+    if (w.status !== 'approved') fail(409, `a ${w.status} withdrawal cannot be paid; approve it first`, 'conflict');
+    const links = (await db.query('SELECT commission_id, amount FROM withdrawal_request_commissions WHERE withdrawal_id=$1 ORDER BY commission_id', [w.id])).rows;
+    const cs = (await db.query('SELECT * FROM commission_records WHERE id = ANY($1::bigint[]) ORDER BY id FOR UPDATE',
+      [links.map(l => Number(l.commission_id))])).rows;
+    if (cs.reduce((s, c) => s + H(c.amount), 0) !== H(w.amount)) fail(409, 'the covered commissions no longer add up to the requested amount; reject and ask for a new request', 'conflict');
+    const po = await createPayoutTx(db, actor,
+      { commission_ids: links.map(l => Number(l.commission_id)), reference, method: input.method, paid_at: input.paid_at, notes: input.notes },
+      { withdrawalId: w.id });
+    await db.query(`UPDATE withdrawal_requests SET status='paid', payout_id=$2, updated_at=now() WHERE id=$1`, [w.id, po.id]);
+    await db.query('UPDATE withdrawal_request_commissions SET active=false WHERE withdrawal_id=$1', [w.id]);
+    await audit(db, actor, 'withdrawal.pay', { entityType: 'withdrawal', entityId: w.id,
+      before: { status: 'approved' }, after: { status: 'paid', amount: w.amount, currency: w.currency, reference, payout_id: Number(po.id), payout_ref: po.ref } });
+    await emit(db, 'withdrawal.paid', { aggregateType: 'withdrawal', aggregateId: w.id,
+      payload: { withdrawal_id: Number(w.id), profile_id: Number(w.profile_id), payout_id: Number(po.id), amount: w.amount, currency: w.currency } });
+  });
+  return getWithdrawal(actor, id);
+}
+
+async function holdCommission(actor, id, { reason } = {}) {
+  requirePerm(actor, 'commissions.approve');
+  const why = clean(reason, 500); if (!why) fail(400, 'a reason is required to hold a commission');
+  await tx(async (db) => {
+    const c = await lockCommission(db, id);
+    if (['paid', 'reversed'].includes(c.status)) fail(409, `a ${c.status} commission cannot be held`, 'conflict');
+    await db.query(`UPDATE commission_records SET payout_hold_at=now(), payout_hold_by=$2, payout_hold_reason=$3, updated_at=now() WHERE id=$1`,
+      [c.id, actor.label, why]);
+    await audit(db, actor, 'commission.hold', { entityType: 'commission', entityId: c.id,
+      before: { held: !!c.payout_hold_at, reason: c.payout_hold_reason }, after: { held: true, reason: why, status: c.status, amount: c.amount } });
+    await emit(db, 'commission.payout_held', { aggregateType: 'commission', aggregateId: c.id,
+      payload: { commission_id: Number(c.id), profile_id: Number(c.profile_id), reason: why } });
+  });
+  return getCommission(actor, id);
+}
+async function releaseCommissionHold(actor, id, { reason } = {}) {
+  requirePerm(actor, 'commissions.approve');
+  const why = clean(reason, 500);
+  await tx(async (db) => {
+    const c = await lockCommission(db, id);
+    if (!c.payout_hold_at) return;
+    await db.query(`UPDATE commission_records SET payout_hold_at=NULL, payout_hold_by=NULL, payout_hold_reason=NULL, updated_at=now() WHERE id=$1`, [c.id]);
+    await audit(db, actor, 'commission.hold_release', { entityType: 'commission', entityId: c.id,
+      before: { held: true, reason: c.payout_hold_reason }, after: { held: false, reason: why } });
+    await emit(db, 'commission.payout_hold_released', { aggregateType: 'commission', aggregateId: c.id,
+      payload: { commission_id: Number(c.id), profile_id: Number(c.profile_id) } });
+  });
+  return getCommission(actor, id);
+}
+
+// Per-marketer statement + platform revenue. Period filters payments by paid_at,
+// commissions by created_at, payouts by paid_at, withdrawals by requested_at and
+// referrals by created_at; commission state amounts are the current amounts of
+// the commissions created in the period. No period = all time.
+async function affiliateStatements(actor, f = {}) {
+  requirePerm(actor, 'commissions.read');
+  const from = f.from ? isoDate(f.from, 'from') : null;
+  const to = f.to ? isoDate(f.to, 'to') : null;
+  if (from && to && to < from) fail(400, 'to is before from');
+  const inPeriod = (col) => `($1::date IS NULL OR ${col} >= $1::date) AND ($2::date IS NULL OR ${col} < $2::date + 1)`;
+  const args = [from, to];
+  const stateMap = (rows) => {
+    const out = {};
+    for (const r of rows) out[r.status === 'reversed' ? 'rejected' : r.status] = { count: Number(r.n), amount: r.amount };
+    for (const s of ['pending', 'under_review', 'approved', 'payable', 'paid', 'rejected']) out[s] = out[s] || { count: 0, amount: '0.00' };
+    return out;
+  };
+  const marketers = (await query(`SELECT ap.id, ap.display_name, ap.status,
+      (SELECT code FROM affiliate_codes c WHERE c.profile_id=ap.id AND c.status='active') AS code,
+      (SELECT count(*) FROM referrals r WHERE r.profile_id=ap.id AND ${inPeriod('r.created_at')}) AS referrals,
+      (SELECT count(*) FROM referrals r WHERE r.profile_id=ap.id AND r.status='successful' AND ${inPeriod('r.created_at')}) AS successful_referrals
+    FROM affiliate_profiles ap ORDER BY ap.id`, args)).rows;
+  const comRows = (await query(`SELECT profile_id, currency, status, count(*) AS n, COALESCE(sum(amount),0) AS amount
+    FROM commission_records WHERE ${inPeriod('created_at')} GROUP BY profile_id, currency, status`, args)).rows;
+  const heldRows = (await query(`SELECT profile_id, currency, COALESCE(sum(amount),0) AS amount FROM commission_records
+    WHERE payout_hold_at IS NOT NULL AND status IN ('pending','under_review','approved','payable') GROUP BY profile_id, currency`)).rows;
+  const wdRows = (await query(`SELECT profile_id, currency, status, count(*) AS n, COALESCE(sum(amount),0) AS amount
+    FROM withdrawal_requests WHERE ${inPeriod('requested_at')} GROUP BY profile_id, currency, status`, args)).rows;
+  const poRows = (await query(`SELECT profile_id, currency, count(*) AS n, COALESCE(sum(amount),0) AS amount
+    FROM payout_records WHERE ${inPeriod('paid_at')} GROUP BY profile_id, currency`, args)).rows;
+  const revRows = (await query(`SELECT r.profile_id, p.currency, count(*) AS n,
+      COALESCE(sum(p.eligible_net_amount - COALESCE((SELECT sum(x.eligible_net_amount) FROM refund_records x WHERE x.payment_id=p.id),0)),0) AS net_revenue
+    FROM payment_records p JOIN referrals r ON r.id=p.referral_id
+    WHERE p.status IN ('confirmed','partially_refunded') AND ${inPeriod('p.paid_at')} GROUP BY r.profile_id, p.currency`, args)).rows;
+  const key = (pid, cur) => `${pid}|${cur}`;
+  const group = (rows) => { const m = new Map(); for (const r of rows) { const k = key(r.profile_id, r.currency); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; };
+  const comBy = group(comRows); const wdBy = group(wdRows);
+  const one = (rows) => new Map(rows.map(r => [key(r.profile_id, r.currency), r]));
+  const heldBy = one(heldRows); const poBy = one(poRows); const revBy = one(revRows);
+  const currenciesOf = (pid) => [...new Set([...comRows, ...wdRows, ...poRows, ...revRows]
+    .filter(r => String(r.profile_id) === String(pid)).map(r => r.currency))].sort();
+  const items = [];
+  for (const ap of marketers) {
+    const curs = currenciesOf(ap.id);
+    if (!curs.length && !Number(ap.referrals)) continue;
+    for (const cur of curs.length ? curs : [(await financeSettings()).default_currency]) {
+      const k = key(ap.id, cur);
+      const states = stateMap(comBy.get(k) || []);
+      const wds = {};
+      for (const r of wdBy.get(k) || []) wds[r.status] = { count: Number(r.n), amount: r.amount };
+      for (const s of ['pending', 'approved', 'rejected', 'cancelled', 'paid']) wds[s] = wds[s] || { count: 0, amount: '0.00' };
+      const earnedH = ['pending', 'under_review', 'approved', 'payable', 'paid'].reduce((s, x) => s + H(states[x].amount), 0);
+      items.push({ affiliate_id: Number(ap.id), affiliate_name: ap.display_name, code: ap.code || null, status: ap.status, currency: cur,
+        referrals: Number(ap.referrals), successful_referrals: Number(ap.successful_referrals),
+        revenue_net: revBy.has(k) ? revBy.get(k).net_revenue : '0.00',
+        commissions: states, earned: S(earnedH), held: heldBy.has(k) ? heldBy.get(k).amount : '0.00',
+        withdrawals: wds, pending_withdrawal_amount: S(H(wds.pending.amount) + H(wds.approved.amount)),
+        payouts: poBy.has(k) ? { count: Number(poBy.get(k).n), amount: poBy.get(k).amount } : { count: 0, amount: '0.00' } });
+    }
+  }
+  let platform = null;
+  if (can(actor, 'payments.read')) {
+    const pay = (await query(`SELECT p.currency, count(*) AS n, COALESCE(sum(p.amount),0) AS gross, COALESCE(sum(p.tax_amount),0) AS tax,
+        COALESCE(sum(p.eligible_net_amount),0) AS eligible_net,
+        COALESCE(sum((SELECT COALESCE(sum(x.eligible_net_amount),0) FROM refund_records x WHERE x.payment_id=p.id)),0) AS refunded_net
+      FROM payment_records p WHERE p.status IN ('confirmed','partially_refunded') AND ${inPeriod('p.paid_at')} GROUP BY p.currency`, args)).rows;
+    const curs = [...new Set([...pay.map(r => r.currency), ...comRows.map(r => r.currency), ...poRows.map(r => r.currency), ...wdRows.map(r => r.currency)])].sort();
+    platform = { by_currency: curs.map(cur => {
+      const p = pay.find(r => r.currency === cur);
+      const states = stateMap(comRows.filter(r => r.currency === cur)
+        .reduce((acc, r) => { const x = acc.find(y => y.status === r.status); if (x) { x.n += Number(r.n); x.amount = S(H(x.amount) + H(r.amount)); } else acc.push({ status: r.status, n: Number(r.n), amount: r.amount }); return acc; }, []));
+      const wds = {};
+      for (const r of wdRows.filter(r => r.currency === cur)) {
+        wds[r.status] = wds[r.status] || { count: 0, amount: '0.00' };
+        wds[r.status].count += Number(r.n); wds[r.status].amount = S(H(wds[r.status].amount) + H(r.amount));
+      }
+      for (const s of ['pending', 'approved', 'rejected', 'cancelled', 'paid']) wds[s] = wds[s] || { count: 0, amount: '0.00' };
+      const pos = poRows.filter(r => r.currency === cur);
+      return { currency: cur,
+        confirmed_payments: p ? { count: Number(p.n), gross: p.gross, tax: p.tax, eligible_net: p.eligible_net,
+          refunded_net: p.refunded_net, net_revenue: S(H(p.eligible_net) - H(p.refunded_net)) }
+          : { count: 0, gross: '0.00', tax: '0.00', eligible_net: '0.00', refunded_net: '0.00', net_revenue: '0.00' },
+        commissions: states,
+        payouts: { count: pos.reduce((s, r) => s + Number(r.n), 0), amount: S(pos.reduce((s, r) => s + H(r.amount), 0)) },
+        withdrawals: wds,
+        pending_withdrawal_amount: S(H(wds.pending.amount) + H(wds.approved.amount)) };
+    }) };
+  }
+  return { period: { from, to }, marketers: items, platform };
+}
+
 // ---------------------------------------------------------------- affiliate portal (§37 commissions view)
 async function portalCommissions(profileId) {
   const { rows } = await query(`${COM_SELECT} WHERE c.profile_id=$1 ORDER BY c.created_at DESC LIMIT 500`, [profileId]);
   return { balances: await balances({ query }, profileId),
-    items: rows.map(c => ({ ref: c.ref, referral_ref: `R-${String(c.referral_id).padStart(5, '0')}`, product: c.product_name || null,
+    items: rows.map(c => ({ id: Number(c.id), ref: c.ref, referral_ref: `R-${String(c.referral_id).padStart(5, '0')}`, product: c.product_name || null,
       type: c.rule_snapshot ? c.rule_snapshot.kind : null, rate: c.rule_snapshot && c.rule_snapshot.kind === 'percentage' ? c.rule_snapshot.rate : null,
-      amount: c.amount, currency: c.currency, status: c.status, created_at: c.created_at, approved_at: c.approved_at,
+      amount: c.amount, currency: c.currency, status: c.status, display_status: c.status === 'reversed' ? 'rejected' : c.status,
+      held: !!c.payout_hold_at, hold_reason: c.payout_hold_at ? c.payout_hold_reason : null, created_at: c.created_at, approved_at: c.approved_at,
       expected_payable: d10(c.hold_until), paid_date: d10(c.payout_date) || null, payout_ref: c.payout_ref || null,
       reason: ['reversed', 'under_review'].includes(c.status) ? c.status_reason : null })) };
 }
@@ -665,4 +1105,6 @@ module.exports = { METHODS, financeSettings, findRule, calc, snapshot, balances,
   listRules, saveRule, setRuleStatus, createPayment, updatePayment, confirmPayment, failPayment, refundPayment, listPayments, getPayment,
   listCommissions, getCommission, approveCommission, reverseCommission, adjustCommission, recalculateCommission, releaseDue,
   createPayout, listPayouts, getPayout, affiliateFinance, financeOverview, getFinanceSettings, updateFinanceSettings,
+  validIban, normalizeIban, savePayoutDetails, payoutDetailsRow, presentPayoutDetails, portalWallet, createWithdrawal, cancelWithdrawal,
+  listWithdrawals, getWithdrawal, reviewWithdrawal, payWithdrawal, holdCommission, releaseCommissionHold, affiliateStatements,
   portalCommissions, pageCommissionInfo, processConfirmed, previewCommission };

@@ -29,3 +29,20 @@ on('payout.recorded', 'affiliate-email', async (ev) => {
     { label: en ? 'Open my commissions' : 'عمولاتي', url: `${siteUrl()}/affiliate/dashboard${en ? '?lang=en' : ''}#commissions` });
   if (r && r.ok === false && !r.skipped) throw new Error('affiliate email failed');
 });
+for (const kind of ['approved', 'rejected']) {
+  on(`withdrawal.${kind}`, 'affiliate-email', async (ev) => {
+    const a = await affiliate(ev.payload.profile_id);
+    if (!a || a.notify_email === false || !a.email) return;
+    const w = (await query('SELECT ref, amount, currency, review_reason FROM withdrawal_requests WHERE id=$1', [ev.payload.withdrawal_id])).rows[0];
+    if (!w) return;
+    const en = a.lang === 'en';
+    const r = await require('../affiliates/service').mail(a.email, a.lang,
+      en ? `Withdrawal ${w.ref} ${kind}` : kind === 'approved' ? `تمت الموافقة على طلب السحب ${w.ref}` : `تم رفض طلب السحب ${w.ref}`,
+      [en ? `Amount: ${w.amount} ${w.currency}.` : `المبلغ: ${w.amount} ${w.currency}.`,
+        ...(kind === 'approved'
+          ? [en ? 'The transfer will be made to your saved bank account; you will get another message with the bank reference.' : 'سيُحوّل المبلغ إلى حسابك البنكي المحفوظ، وستصلك رسالة أخرى بمرجع التحويل.']
+          : [en ? 'The amount is back in your available balance.' : 'عاد المبلغ إلى رصيدك المتاح للسحب.', ...(w.review_reason ? [w.review_reason] : [])])],
+      { label: en ? 'Open my wallet' : 'محفظتي', url: `${siteUrl()}/affiliate/dashboard${en ? '?lang=en' : ''}#wallet` });
+    if (r && r.ok === false && !r.skipped) throw new Error('affiliate email failed');
+  });
+}

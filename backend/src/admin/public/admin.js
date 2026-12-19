@@ -110,7 +110,7 @@
       new: 'جديد، لم يتواصل بعد', contacted: 'تم التواصل معه', qualified: 'مؤهل للشراء', proposal: 'عرض سعر', negotiation: 'تفاوض', unqualified: 'غير مناسب', converted: 'تحوّل إلى عميل', lost: 'خسارة، لم يتم', spam: 'مزعج، غير حقيقي', inactive: 'سابق، غير نشط', blocked: 'محظور',
       interested_lead: 'عميل مهتم', under_review: 'قيد المراجعة', in_progress: 'قيد التنفيذ', awaiting_payment: 'بانتظار الدفع', successful: 'ناجحة',
       cancelled: 'ملغاة', reversed: 'معكوسة', open: 'مفتوحة', won: 'رابحة',
-      pending: 'معلّقة', confirmed: 'مؤكدة', failed: 'فاشلة', partially_refunded: 'مستردة جزئيا', refunded: 'مستردة', payable: 'مستحقة الصرف', paid: 'مدفوعة', adjusted: 'معدّلة',
+      pending: 'معلّقة', requested: 'بانتظار المراجعة', processing: 'قيد التحويل', held: 'موقوفة مؤقتًا', on_hold: 'موقوفة مؤقتًا', confirmed: 'مؤكدة', failed: 'فاشلة', partially_refunded: 'مستردة جزئيا', refunded: 'مستردة', payable: 'مستحقة الصرف', paid: 'مدفوعة', adjusted: 'معدّلة',
       verified: 'موثّقة', unverified: 'غير موثّقة', not_imported: 'صفحة ثابتة (غير مستوردة)', changed: 'فيها تعديلات غير منشورة' },
     source: { form: 'نموذج', whatsapp: 'واتساب', phone: 'اتصال', email: 'بريد', manual: 'يدوي', referral: 'إحالة', event: 'فعالية' },
     visibility: { public: 'عامة (تظهر في الـ Hub)', unlisted: 'غير مدرجة (بالرابط فقط)' },
@@ -250,7 +250,7 @@
     ['التسويق', [['#/links', 'روابط التتبع', 'link', 'tracking.read'], ['#/campaigns', 'الحملات', 'speakerphone', 'campaigns.read'], ['#/analytics', 'التحليلات', 'chart-bar', 'analytics.read'],
       ['#/landing-performance', 'أداء صفحات الهبوط', 'target', 'analytics.read']]],
     ['شركاء التسويق', [['#/affiliates', 'المسوقون', 'users-group', 'affiliates.read'], ['#/referrals', 'الإحالات', 'arrows-split-2', 'referrals.read'], ['#/affiliate-program', 'برنامج التسويق بالعمولة', 'award', 'affiliates.read']]],
-    ['المالية', [['#/payments', 'المدفوعات', 'credit-card', 'payments.read'], ['#/commissions', 'العمولات', 'coins', 'commissions.read'], ['#/payouts', 'الصرف', 'cash', 'commissions.read']]],
+    ['المالية', [['#/payments', 'المدفوعات', 'credit-card', 'payments.read'], ['#/commissions', 'العمولات', 'coins', 'commissions.read'], ['#/payouts', 'الصرف والسحب', 'cash', 'commissions.read']]],
     ['النظام', [['#/ai', 'الذكاء الاصطناعي والربط', 'sparkles', 'content.manage'], ['#/health', 'حالة المنصة', 'server', 'content.manage'], ['#/settings', 'الإعدادات', 'settings', '*settings'], ['#/audit', 'سجل التدقيق', 'history', 'audit.read']]],
   ];
   // Every setting lives in one place: /admin → الإعدادات, grouped and searchable by its side menu.
@@ -4228,12 +4228,12 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     main.append(h('h2', null, 'سجل الدفعة'), h('table', null, h('tbody', null, p.history.map(x => h('tr', null, h('td', { class: 'small' }, fmtDate(x.at)), h('td', null, PAY_ACT[x.action] || x.action),
       h('td', null, x.to_status ? badge(x.to_status) : ''), h('td', { class: 'small mono' }, JSON.stringify(x.detail)), h('td', { class: 'mono small' }, x.actor_label))))));
   }
-  function commissionsTable(items, { pick } = {}) {
-    return h('table', null, h('thead', null, h('tr', null, [pick ? '' : null, 'العمولة', 'المسوق', 'الدفعة', 'الأساس', 'العمولة', 'الحالة', 'موعد الاستحقاق', ''].filter(x => x !== null).map(t => h('th', null, t)))),
+  function commissionsTable(items, { pick, actions } = {}) {
+    return h('table', null, h('thead', null, h('tr', null, [pick ? '' : null, 'العمولة', 'المسوق', 'الدفعة', 'الأساس', 'العمولة', 'الحالة', 'موعد الاستحقاق', '', actions ? 'التحكم بالصرف' : null].filter(x => x !== null).map(t => h('th', null, t)))),
       h('tbody', null, items.length ? items.map(c => h('tr', null, pick ? h('td', null, pick(c)) : null, h('td', null, comRef(c)), h('td', null, h('a', { href: `#/affiliates/${c.affiliate_id}` }, c.affiliate_name)),
         h('td', null, h('a', { class: 'mono', href: `#/payments/${c.payment_id}` }, c.payment_ref)), h('td', null, money(c.base_amount, c.currency)), h('td', null, c.amount == null ? h('span', { class: 'muted' }, 'تحتاج قاعدة') : money(c.amount, c.currency)),
         h('td', null, badge(c.status), c.status_reason ? h('div', { class: 'small muted' }, c.status_reason) : null), h('td', { class: 'small' }, c.paid_date ? `صُرفت ${c.paid_date}` : (c.hold_until || '—')),
-        h('td', { class: 'small' }, c.rule ? c.rule.name : ''))) : h('tr', null, h('td', { colspan: 9, class: 'muted' }, 'لا توجد عمولات.'))));
+        h('td', { class: 'small' }, c.rule ? c.rule.name : ''), actions ? h('td', null, holdBtn(c)) : null)) : h('tr', null, h('td', { colspan: 9, class: 'muted' }, 'لا توجد عمولات.'))));
   }
   async function viewCommissions() {
     dirtyCheck = null;
@@ -4243,7 +4243,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['under_review', 'تحتاج مراجعة'], ['pending', 'بانتظار الاعتماد'], ['approved', 'معتمدة (فترة الانتظار)'], ['payable', 'مستحقة الصرف'], ['paid', 'مدفوعة'], ['reversed', 'معكوسة']]
       .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/commissions' + (v ? '?status=' + v : '') }, l))));
     main.appendChild(h('p', { class: 'small muted' }, 'تُنشأ العمولة تلقائيا عند تأكيد دفعة مرتبطة بإحالة ناجحة، على الصافي المدفوع فعليا وحسب قاعدة معتمدة. الأرصدة تُحسب من السجل المالي ولا تُعدّل مباشرة.'));
-    main.appendChild(commissionsTable(list.items));
+    main.appendChild(commissionsTable(list.items, { actions: true }));
   }
   async function viewCommission(id) {
     dirtyCheck = null;
@@ -4257,11 +4257,12 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       if (c.amount != null && c.status !== 'reversed') { const d = h('input', { dir: 'ltr', placeholder: '-25.00 أو 10' });
         acts.push(h('button', { class: 'btn', type: 'button', onclick: () => withReason('تعديل العمولة', `/commissions/${c.id}/adjust`, [h('label', { class: 'f' }, h('span', null, 'مقدار التعديل (+/-)'), d)], () => ({ delta: d.value })) }, 'تعديل')); }
       if (!['reversed', 'paid'].includes(c.status)) acts.push(h('button', { class: 'btn danger', type: 'button', onclick: () => withReason('عكس العمولة', `/commissions/${c.id}/reverse`) }, 'عكس'));
+      const hb = holdBtn(c); if (hb) acts.push(hb);
     }
     const main = shell(`العمولة ${c.ref}`, acts);
     main.appendChild(out);
     main.appendChild(h('div', { class: 'grid2' },
-      h('div', { class: 'card' }, h('h2', null, 'العمولة'), h('div', null, 'الحالة: ', badge(c.status)), c.status_reason ? h('div', { class: 'small muted' }, c.status_reason) : null,
+      h('div', { class: 'card' }, h('h2', null, 'العمولة'), h('div', null, 'الحالة: ', badge(c.status), isHeld(c) ? [' ', h('span', { class: 'badge on_hold' }, 'موقوفة مؤقتًا عن الصرف')] : null), c.hold_reason ? h('div', { class: 'small muted' }, `سبب الإيقاف: ${c.hold_reason}`) : null, c.status_reason ? h('div', { class: 'small muted' }, c.status_reason) : null,
         h('div', null, 'المبلغ: ', c.amount == null ? 'تحتاج قاعدة عمولة' : money(c.amount, c.currency)), h('div', null, 'الأساس (الصافي المدفوع): ', money(c.base_amount, c.currency)),
         h('div', null, `المسوق: `, h('a', { href: `#/affiliates/${c.affiliate_id}` }, c.affiliate_name), ` · الإحالة ${c.referral_ref}`),
         h('div', null, 'الدفعة: ', h('a', { class: 'mono', href: `#/payments/${c.payment_id}` }, c.payment_ref), ` (${c.payment_date})`),
@@ -4327,26 +4328,227 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
           h('button', { class: 'btn sm', type: 'button', onclick: () => act(async () => { const x = await api('POST', `/commission-rules/${r.id}/status`, { status: 'archived' }); route(); return x; }, 'أُرشفت القاعدة') }, 'أرشفة')) : null)))
         : h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا توجد قواعد بعد.')))));
   }
+  // Commission hold/release (payout control): a held commission cannot be withdrawn or paid
+  // until released. Shapes are read defensively (status or a held flag/reason).
+  const isHeld = (c) => !!c && (c.status === 'on_hold' || c.status === 'held' || c.held === true || c.on_hold === true || !!c.hold_reason);
+  function holdBtn(c, after) {
+    if (!can('commissions.approve') && !can('commissions.pay') && !can('commissions.manage')) return null;
+    if (['paid', 'reversed'].includes(c.status)) return null;
+    const held = isHeld(c);
+    return h('button', { class: 'btn sm' + (held ? ' primary' : ''), type: 'button', onclick: () => {
+      const reason = h('textarea', { required: !held, placeholder: held ? 'سبب الإفراج (اختياري)' : 'سبب الإيقاف المؤقت، يظهر في سجل العمولة' });
+      dialog(held ? `إفراج عن العمولة ${c.ref || ''}` : `إيقاف العمولة ${c.ref || ''} مؤقتًا`, [
+        h('p', { class: 'small muted' }, held
+          ? 'تعود العمولة إلى حالتها السابقة وتصبح قابلة للسحب والصرف من جديد.'
+          : 'العمولة الموقوفة لا تدخل طلبات السحب ولا تُصرف حتى تفرج عنها. لا يتغير مبلغها ولا حالتها المالية.'),
+        c.hold_reason ? h('p', { class: 'notice' }, `سبب الإيقاف الحالي: ${c.hold_reason}`) : null,
+        h('label', { class: 'f' }, h('span', null, 'السبب'), reason),
+      ], async () => {
+        const x = await api('POST', `/commissions/${c.id}/${held ? 'release' : 'hold'}`, { reason: reason.value || undefined });
+        toast(held ? 'أُفرج عن العمولة' : 'أُوقفت العمولة مؤقتًا');
+        if (after) after(); else route();
+        return x;
+      }, held ? 'إفراج' : 'إيقاف مؤقت');
+    } }, icon(held ? 'circle-check' : 'clock'), held ? 'إفراج' : 'إيقاف مؤقت');
+  }
+  // الصرف والسحب: affiliate statements (revenue + commission states per marketer),
+  // withdrawal requests with approve/reject/pay control, direct manual payout, payout history.
+  // New endpoints are read defensively: any of them may be absent, the rest still renders.
   async function viewPayouts() {
     dirtyCheck = null;
-    const [list, payable] = await Promise.all([api('GET', '/payouts'), api('GET', '/commissions?status=payable')]);
-    const main = shell('الصرف');
-    main.appendChild(h('p', { class: 'small muted' }, 'الصرف يدوي في هذه المرحلة: حوّل المبلغ من البنك، ثم سجّل الصرف هنا مع رقم التحويل. لا تحويلات آلية ولا محافظ.'));
-    if (can('commissions.pay') && payable.items.length) {
-      const byAff = {}; payable.items.forEach(c => { (byAff[c.affiliate_id] = byAff[c.affiliate_id] || []).push(c); });
-      main.appendChild(h('h2', null, 'مستحقة الصرف'));
-      for (const [aid, cs] of Object.entries(byAff)) {
-        const picked = new Set(cs.map(c => c.id));
-        const pick = (c) => { const cb = h('input', { type: 'checkbox', checked: true }); cb.addEventListener('change', () => { cb.checked ? picked.add(c.id) : picked.delete(c.id); }); return cb; };
-        const ref = h('input', { dir: 'ltr', placeholder: 'رقم التحويل البنكي', required: true }); const date = h('input', { type: 'date', value: new Date().toISOString().slice(0, 10) }); const slot = h('div');
-        main.appendChild(h('div', { class: 'card' }, h('h3', null, cs[0].affiliate_name), commissionsTable(cs, { pick }), slot,
-          h('div', { class: 'row' }, ref, date, h('button', { class: 'btn primary', type: 'button', onclick: () => act(async () => { const x = await api('POST', '/payouts', { commission_ids: [...picked], reference: ref.value, paid_at: date.value }); route(); return x; }, 'سُجّل الصرف', slot) }, 'تسجيل الصرف'))));
-        void aid;
+    const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const [wdRes, stRes, list, payable] = await Promise.all([
+      api('GET', '/withdrawals' + (qs.get('status') ? '?status=' + encodeURIComponent(qs.get('status')) : '')).catch(e => ({ __err: e, items: [] })),
+      api('GET', '/affiliate-statements').catch(() => null),
+      api('GET', '/payouts').catch(() => ({ items: [] })),
+      api('GET', '/commissions?status=payable').catch(() => ({ items: [] })),
+    ]);
+    const main = shell('الصرف والسحب');
+    const pick = (o, keys) => { if (!o) return undefined; for (const k of keys) if (o[k] != null) return o[k]; return undefined; };
+    const n = (v) => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
+    const WD = { pending: 'بانتظار المراجعة', requested: 'بانتظار المراجعة', approved: 'معتمد، بانتظار التحويل',
+      processing: 'قيد التحويل', paid: 'تم التحويل', rejected: 'مرفوض', cancelled: 'ملغي', canceled: 'ملغي' };
+    const wdItems = (wdRes && (wdRes.items || wdRes.withdrawals || wdRes.requests)) || [];
+    const stItems = (stRes && (stRes.items || stRes.affiliates || stRes.statements || stRes.rows)) || [];
+    const stTotals = (stRes && (stRes.totals || stRes.summary || stRes.total)) || {};
+    const sumOf = (keys) => {
+      const t = pick(stTotals, keys);
+      if (t != null) return n(t);
+      return stItems.reduce((a, s) => a + n(pick(s, keys)), 0);
+    };
+    const currency = pick(stTotals, ['currency']) || (stItems[0] && stItems[0].currency) || 'SAR';
+    const revenue = sumOf(['revenue', 'total_revenue', 'attributed_revenue', 'collected', 'gross_revenue', 'sales']);
+    const earned = sumOf(['commissions_total', 'total_commissions', 'earned', 'commissions', 'commission_total']);
+    const payableSum = sumOf(['payable', 'available', 'due']) ||
+      (payable.items || []).reduce((a, c) => a + n(c.amount), 0);
+    const paidSum = sumOf(['paid', 'paid_total', 'total_paid']) ||
+      (list.items || []).reduce((a, p) => a + n(p.amount), 0);
+    const pendingWd = wdItems.filter(w => ['pending', 'requested'].includes(w.status));
+    const pendingWdSum = pendingWd.reduce((a, w) => a + n(pick(w, ['amount', 'total', 'total_amount'])), 0);
+    main.appendChild(h('p', { class: 'small muted' },
+      'كشوف المسوقين وطلبات السحب والتحويلات في مكان واحد: راجع الطلب واعتمده، ثم حوّل من البنك وسجّل التحويل بمرجعه. لا تحويلات آلية.'));
+    main.appendChild(h('div', { class: 'kpi-grid wd-kpis' },
+      kpi({ ic: 'trending-up', title: 'إيرادات منسوبة للمسوقين', value: money(revenue, currency),
+        foot: 'من دفعات مؤكدة مرتبطة بإحالات', rows: [['مسوقون في الكشف', num(stItems.length)]] }),
+      kpi({ ic: 'coins', title: 'عمولات مستحقة الصرف', value: money(payableSum, currency), href: '#/commissions?status=payable',
+        rows: [['إجمالي العمولات المحتسبة', money(earned, currency)],
+          ['بانتظار الاعتماد', money(sumOf(['pending', 'under_review']), currency), 'warn']] }),
+      kpi({ ic: 'cash', title: 'مدفوعة للمسوقين', value: money(paidSum, currency),
+        rows: [['عمليات صرف مسجلة', num((list.items || []).length)]] }),
+      kpi({ ic: 'clock', title: 'طلبات سحب بانتظار المراجعة', value: num(pendingWd.length),
+        rows: [['قيمتها', money(pendingWdSum, currency), pendingWd.length ? 'warn' : ''],
+          ['كل الطلبات', num(wdItems.length)]] })));
+
+    // ---- withdrawal requests ----
+    const wdSlot = h('div');
+    let wdFilter = qs.get('status') || '';
+    const canReview = can('commissions.approve') || can('commissions.pay') || can('commissions.manage');
+    const canPay = can('commissions.pay') || can('commissions.manage');
+    const wdDialog = (w, kind) => {
+      const amount = pick(w, ['amount', 'total', 'total_amount']);
+      const ref = h('input', { dir: 'ltr', required: kind === 'pay', placeholder: 'رقم التحويل البنكي' });
+      const date = h('input', { type: 'date', value: new Date().toISOString().slice(0, 10) });
+      const reason = h('textarea', { required: kind === 'reject',
+        placeholder: kind === 'reject' ? 'سبب الرفض، يصل إلى المسوق' : 'ملاحظة (اختياري)' });
+      const titles = { approve: 'اعتماد طلب السحب', reject: 'رفض طلب السحب', pay: 'تسجيل تحويل طلب السحب' };
+      dialog(titles[kind], [
+        h('p', null, `${pick(w, ['affiliate_name', 'display_name', 'name']) || 'مسوق'} · `, money(amount, w.currency || currency),
+          w.commission_ids || w.commissions ? ` · ${(w.commission_ids || w.commissions).length} عمولة` : ''),
+        kind === 'pay' ? h('p', { class: 'small muted' }, 'حوّل المبلغ من البنك أولًا إلى حساب المسوق المسجل، ثم سجّل المرجع هنا. تُعلَّم عمولات الطلب مدفوعة.') : null,
+        kind === 'reject' ? h('p', { class: 'small muted' }, 'تعود عمولات الطلب إلى رصيد المسوق المتاح، ويمكنه طلب سحبها لاحقًا.') : null,
+        kind === 'pay' ? h('label', { class: 'f' }, h('span', null, 'مرجع التحويل البنكي'), ref) : null,
+        kind === 'pay' ? h('label', { class: 'f' }, h('span', null, 'تاريخ التحويل'), date) : null,
+        h('label', { class: 'f' }, h('span', null, kind === 'reject' ? 'سبب الرفض' : 'السبب / ملاحظة'), reason),
+      ], async () => {
+        const body = kind === 'pay'
+          ? { reference: ref.value, paid_at: date.value, reason: reason.value || undefined }
+          : { reason: reason.value || undefined };
+        const x = await api('POST', `/withdrawals/${w.id}/${kind}`, body);
+        toast(kind === 'approve' ? 'اعتُمد طلب السحب' : kind === 'reject' ? 'رُفض طلب السحب' : 'سُجّل التحويل');
+        route();
+        return x;
+      }, kind === 'approve' ? 'اعتماد' : kind === 'reject' ? 'رفض الطلب' : 'تسجيل التحويل');
+    };
+    const drawWithdrawals = (items, err) => {
+      clear(wdSlot);
+      if (err) {
+        wdSlot.appendChild(h('p', { class: 'notice' }, `طلبات السحب غير متاحة حاليًا (${err.message}). يبقى الصرف اليدوي المباشر في الأسفل متاحًا.`));
+        return;
       }
+      if (!items.length) {
+        wdSlot.appendChild(h('div', { class: 'empty' }, icon('wallet'),
+          h('b', null, wdFilter ? 'لا طلبات بهذه الحالة' : 'لا طلبات سحب بعد'),
+          h('span', null, 'عندما يطلب مسوق سحب عمولاته المستحقة يظهر طلبه هنا للمراجعة والاعتماد والتحويل.')));
+        return;
+      }
+      wdSlot.appendChild(h('table', { class: 'cards' }, h('thead', null, h('tr', null,
+        ['الطلب', 'المسوق', 'المبلغ', 'عمولات', 'بيانات الصرف', 'تاريخ الطلب', 'الحالة', ''].map(t => h('th', null, t)))),
+        h('tbody', null, items.map(w => {
+          const pd = w.payout_details || w.payout || {};
+          const ben = pick(w, ['beneficiary_name']) || pd.beneficiary_name;
+          const bank = pick(w, ['bank_name']) || pd.bank_name;
+          const last4 = pick(w, ['iban_last4']) || pd.iban_last4;
+          const masked = pick(w, ['iban_masked']) || pd.iban_masked || (last4 ? `•••• ${last4}` : null);
+          const acts = [];
+          if (canReview && ['pending', 'requested'].includes(w.status)) {
+            acts.push(h('button', { class: 'btn sm primary', type: 'button', onclick: () => wdDialog(w, 'approve') }, icon('circle-check'), 'اعتماد'));
+            acts.push(h('button', { class: 'btn sm danger', type: 'button', onclick: () => wdDialog(w, 'reject') }, icon('x'), 'رفض'));
+          }
+          if (canPay && ['approved', 'processing'].includes(w.status))
+            acts.push(h('button', { class: 'btn sm primary', type: 'button', onclick: () => wdDialog(w, 'pay') }, icon('cash'), 'تسجيل التحويل'));
+          const reason = pick(w, ['reason', 'rejection_reason', 'status_reason']);
+          const paidAt = pick(w, ['paid_at', 'paid_date']);
+          const payRef = pick(w, ['payout_ref', 'payment_reference', 'reference']);
+          return h('tr', null,
+            h('td', { 'data-label': 'الطلب', class: 'mono' }, pick(w, ['ref', 'code']) || `#${w.id}`),
+            h('td', { 'data-label': 'المسوق' }, w.affiliate_id
+              ? h('a', { href: `#/affiliates/${w.affiliate_id}` }, pick(w, ['affiliate_name', 'display_name', 'name']) || `#${w.affiliate_id}`)
+              : (pick(w, ['affiliate_name', 'display_name', 'name']) || '—'),
+              pick(w, ['affiliate_code', 'code']) && w.affiliate_id ? h('div', { class: 'small muted mono' }, pick(w, ['affiliate_code'])) : null),
+            h('td', { 'data-label': 'المبلغ' }, money(pick(w, ['amount', 'total', 'total_amount']), w.currency || currency)),
+            h('td', { 'data-label': 'عمولات' }, num(pick(w, ['commissions_count', 'commission_count']) ??
+              ((w.commission_ids || w.commissions || []).length || '—'))),
+            h('td', { 'data-label': 'بيانات الصرف', class: 'small' }, ben || bank || masked
+              ? [ben, bank, masked].filter(Boolean).join(' · ') : h('span', { class: 'muted' }, 'غير مسجلة')),
+            h('td', { 'data-label': 'تاريخ الطلب', class: 'small' }, fmtDate(pick(w, ['created_at', 'requested_at', 'date']))),
+            h('td', { 'data-label': 'الحالة' }, h('span', { class: 'badge ' + w.status }, WD[w.status] || w.status),
+              reason ? h('div', { class: 'small muted' }, reason) : null,
+              paidAt ? h('div', { class: 'small muted' }, `حُوّل ${String(paidAt).slice(0, 10)}${payRef ? ' · ' + payRef : ''}`) : null),
+            h('td', null, acts.length ? h('div', { class: 'row wd-acts' }, acts) : null));
+        }))));
+    };
+    const chips = h('div', { class: 'row wd-chips' },
+      [['', 'الكل'], ['pending', 'بانتظار المراجعة'], ['approved', 'معتمدة'], ['paid', 'تم تحويلها'], ['rejected', 'مرفوضة'], ['cancelled', 'ملغاة']]
+        .map(([v, l]) => {
+          const b = h('button', { type: 'button', class: 'btn sm' + (wdFilter === v ? ' primary' : ''), onclick: async () => {
+            wdFilter = v;
+            chips.querySelectorAll('.btn').forEach(x => x.classList.remove('btn-primary'));
+            b.classList.add('btn-primary');
+            clear(wdSlot).appendChild(h('p', { class: 'small muted' }, 'جار التحميل…'));
+            const r = await api('GET', '/withdrawals' + (v ? '?status=' + v : ''))
+              .catch(e => ({ __err: e, items: [] }));
+            drawWithdrawals((r && (r.items || r.withdrawals || r.requests)) || [], r && r.__err);
+          } }, l);
+          return b;
+        }));
+    main.append(h('div', { class: 'card raw wd-card' },
+      h('div', { class: 'card-header' }, icon('wallet'), h('h3', { class: 'card-title' }, 'طلبات السحب'),
+        h('span', { class: 'spacer' }), chips),
+      h('div', { class: 'card-body' }, wdSlot)));
+    drawWithdrawals(wdItems, wdRes && wdRes.__err);
+
+    // ---- affiliate statements ----
+    if (stItems.length) {
+      const cell = (s, keys) => { const v = pick(s, keys); return v == null ? '—' : money(v, s.currency || currency); };
+      main.append(h('div', { class: 'card raw wd-card' },
+        h('div', { class: 'card-header' }, icon('receipt'), h('h3', { class: 'card-title' }, 'كشوف المسوقين'),
+          h('span', { class: 'spacer' }), h('span', { class: 'small text-secondary' }, 'الإيرادات والعمولات بحالاتها لكل مسوق')),
+        h('table', { class: 'cards' }, h('thead', null, h('tr', null,
+          ['المسوق', 'إحالات ناجحة', 'إيرادات منسوبة', 'بانتظار الاعتماد', 'معتمدة', 'متاحة للسحب', 'مدفوعة', 'مرفوضة / معكوسة']
+            .map(t => h('th', null, t)))),
+          h('tbody', null, stItems.map(s => h('tr', null,
+            h('td', { 'data-label': 'المسوق' }, pick(s, ['affiliate_id', 'id'])
+              ? h('a', { href: `#/affiliates/${pick(s, ['affiliate_id', 'id'])}` }, pick(s, ['affiliate_name', 'display_name', 'name']) || '—')
+              : (pick(s, ['affiliate_name', 'display_name', 'name']) || '—'),
+              pick(s, ['affiliate_code', 'code']) ? h('div', { class: 'small muted mono' }, pick(s, ['affiliate_code', 'code'])) : null),
+            h('td', { 'data-label': 'إحالات ناجحة' }, num(pick(s, ['successful_referrals', 'referrals_successful', 'successful']) ?? '—')),
+            h('td', { 'data-label': 'إيرادات منسوبة' }, cell(s, ['revenue', 'total_revenue', 'attributed_revenue', 'collected'])),
+            h('td', { 'data-label': 'بانتظار الاعتماد' }, cell(s, ['pending', 'under_review'])),
+            h('td', { 'data-label': 'معتمدة' }, cell(s, ['approved'])),
+            h('td', { 'data-label': 'متاحة للسحب' }, h('b', null, cell(s, ['payable', 'available', 'due']))),
+            h('td', { 'data-label': 'مدفوعة' }, cell(s, ['paid'])),
+            h('td', { 'data-label': 'مرفوضة / معكوسة' }, cell(s, ['rejected', 'reversed']))))))));
     }
-    main.append(h('h2', null, 'عمليات الصرف المسجلة'), h('table', null, h('thead', null, h('tr', null, ['المرجع', 'المسوق', 'المبلغ', 'التحويل', 'التاريخ', 'عمولات', 'بواسطة'].map(t => h('th', null, t)))),
-      h('tbody', null, list.items.length ? list.items.map(p => h('tr', null, h('td', { class: 'mono' }, p.ref), h('td', null, h('a', { href: `#/affiliates/${p.affiliate_id}` }, p.affiliate_name)), h('td', null, money(p.amount, p.currency)),
-        h('td', { class: 'mono small' }, p.reference), h('td', { class: 'small' }, p.paid_at), h('td', null, p.commissions), h('td', { class: 'mono small' }, p.recorded_by))) : h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا توجد عمليات صرف بعد.')))));
+
+    // ---- direct manual payout (no withdrawal request) ----
+    if (can('commissions.pay') && (payable.items || []).length) {
+      const byAff = {}; payable.items.forEach(c => { (byAff[c.affiliate_id] = byAff[c.affiliate_id] || []).push(c); });
+      const manual = h('details', { class: 'card wd-manual', open: !wdItems.length ? true : null },
+        h('summary', null, icon('cash'), h('b', null, 'صرف يدوي مباشر'), h('span', { class: 'small muted' }, 'عمولات مستحقة لم تدخل طلب سحب')));
+      for (const cs of Object.values(byAff)) {
+        const picked = new Set(cs.map(c => c.id));
+        const pickCb = (c) => { const cb = h('input', { type: 'checkbox', checked: true }); cb.addEventListener('change', () => { cb.checked ? picked.add(c.id) : picked.delete(c.id); }); return cb; };
+        const ref = h('input', { dir: 'ltr', placeholder: 'رقم التحويل البنكي', required: true });
+        const date = h('input', { type: 'date', value: new Date().toISOString().slice(0, 10) });
+        const slot = h('div');
+        manual.appendChild(h('div', { class: 'wd-manual-aff' }, h('h3', null, cs[0].affiliate_name),
+          commissionsTable(cs, { pick: pickCb }), slot,
+          h('div', { class: 'row' }, ref, date, h('button', { class: 'btn primary', type: 'button',
+            onclick: () => act(async () => { const x = await api('POST', '/payouts', { commission_ids: [...picked], reference: ref.value, paid_at: date.value }); route(); return x; }, 'سُجّل الصرف', slot) }, 'تسجيل الصرف'))));
+      }
+      main.appendChild(manual);
+    }
+    main.append(h('h2', null, 'عمليات الصرف المسجلة'), h('table', { class: 'cards' },
+      h('thead', null, h('tr', null, ['المرجع', 'المسوق', 'المبلغ', 'التحويل', 'التاريخ', 'عمولات', 'بواسطة'].map(t => h('th', null, t)))),
+      h('tbody', null, (list.items || []).length ? list.items.map(p => h('tr', null,
+        h('td', { 'data-label': 'المرجع', class: 'mono' }, p.ref),
+        h('td', { 'data-label': 'المسوق' }, h('a', { href: `#/affiliates/${p.affiliate_id}` }, p.affiliate_name)),
+        h('td', { 'data-label': 'المبلغ' }, money(p.amount, p.currency)),
+        h('td', { 'data-label': 'التحويل', class: 'mono small' }, p.reference),
+        h('td', { 'data-label': 'التاريخ', class: 'small' }, p.paid_at),
+        h('td', { 'data-label': 'عمولات' }, p.commissions),
+        h('td', { 'data-label': 'بواسطة', class: 'mono small' }, p.recorded_by)))
+        : h('tr', null, h('td', { colspan: 7, class: 'muted' }, 'لا توجد عمليات صرف بعد.')))));
   }
   // audit actions in words (journey test); the raw code stays under it for searching
   const AUD_E = { auth: 'الحساب', user: 'مستخدم', payment: 'دفعة', payout: 'صرف', lead: 'عميل محتمل', request: 'طلب', affiliate: 'مسوق', affiliate_group: 'مجموعة مسوقين', commission: 'عمولة', commission_rule: 'قاعدة عمولة',

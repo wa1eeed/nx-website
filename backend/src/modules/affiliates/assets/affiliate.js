@@ -385,15 +385,102 @@
     p.appendChild(form);
   }
 
-  // ---------------- dashboard ----------------
+  // ---------------- dashboard: hub-style shell (sidebar, KPI cards, wallet) ----------------
+  // Design language mirrors the admin hub (navy sidebar, brand blues, KPI cards, badges)
+  // with vanilla adaptations of shadcn/Radix patterns, Tabler icons, Tremor KPI cards,
+  // Recharts-style SVG charts, Sonner toasts, a cmdk-style palette and a Vaul-like bottom bar.
   var ME = null;
+  Object.assign(IC, {
+    home: 'M4 4h6v6H4z|M14 4h6v6h-6z|M4 14h6v6H4z|M14 14h6v6h-6z',
+    gift: 'M4 10h16v4H4z|M6 14v7h12v-7|M12 10v11|M12 10a3 3 0 1 1 3-3c0 2-3 3-3 3z|M12 10a3 3 0 1 0-3-3c0 2 3 3 3 3z',
+    users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M2.5 20a6.5 6.5 0 0 1 13 0|M16 4.5a3.5 3.5 0 0 1 0 6.6|M17.5 14.2A6.5 6.5 0 0 1 21.5 20',
+    wallet: 'M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2|M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z|M16.5 14h.01',
+    copy: 'M9 9h10v11H9z|M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
+    share: 'M12 15V4|M7.5 8.5L12 4l4.5 4.5|M5 13v7h14v-7',
+    search: 'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12z|M20 20l-3.8-3.8',
+    menu: 'M4 6h16|M4 12h16|M4 18h16', x: 'M6 6l12 12|M18 6L6 18',
+    logout: 'M14 4H6v16h8|M10 12h11|M17 8l4 4-4 4',
+    clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z|M12 7v5l3 2',
+    alert: 'M12 4L2.5 20h19z|M12 10v4|M12 17.5h.01',
+    target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z|M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z|M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',
+    click: 'M9 9l10 3-4.5 1.5L13 18z|M5 3v3|M3 7h3|M7.5 4.5L6 3',
+    trend: 'M4 17l6-6 4 4 6-7|M15 8h5v5',
+    shield: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z|M9 12l2 2 4-4',
+    send: 'M21 3L10 14|M21 3l-7 18-4-7-7-4z',
+    coins: 'M9 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z|M15 9a6 6 0 1 1-6 6|M9 6v6|M7 8h4',
+    pause: 'M9 5v14|M15 5v14', play: 'M7 4l13 8-13 8z'
+  });
+  var WSTATUS = { pending: t('بانتظار المراجعة', 'Pending review'), requested: t('بانتظار المراجعة', 'Pending review'),
+    approved: t('معتمد، بانتظار التحويل', 'Approved, awaiting transfer'), processing: t('قيد التحويل', 'Processing'),
+    paid: t('تم التحويل', 'Paid'), rejected: t('مرفوض', 'Rejected'), cancelled: t('ملغي', 'Cancelled'), canceled: t('ملغي', 'Cancelled') };
+  Object.assign(CSTATUS, { rejected: t('مرفوضة', 'Rejected'), on_hold: t('موقوفة مؤقتًا', 'On hold'), held: t('موقوفة مؤقتًا', 'On hold'),
+    withdrawal_requested: t('ضمن طلب سحب', 'In a withdrawal request'), requested: t('ضمن طلب سحب', 'In a withdrawal request') });
+  var n = function (v) { var x = parseFloat(v); return isNaN(x) ? 0 : x; };
+  var numFmt = function (v) { return n(v).toLocaleString(EN ? 'en-GB' : 'ar-SA-u-nu-latn'); };
+  var firstOf = function (o, keys) { if (!o) return undefined; for (var i = 0; i < keys.length; i++) if (o[keys[i]] != null) return o[keys[i]]; return undefined; };
+
+  // Sonner-style stacked toasts (bottom corner, auto-dismiss, close button).
+  function toast(msg, kind) {
+    var box = document.querySelector('.aff-toasts');
+    if (!box) { box = h('div', { class: 'aff-toasts', 'aria-live': 'polite' }); document.body.appendChild(box); }
+    var el = h('div', { class: 'aff-toast ' + (kind || 'ok'), role: kind === 'bad' ? 'alert' : 'status' },
+      svgIcon(kind === 'bad' ? IC.alert : IC.check, 'lpx-ai aff-toast-ic'), h('span', null, msg),
+      h('button', { type: 'button', class: 'aff-toast-x', 'aria-label': t('إغلاق', 'Close'), onclick: function () { el.remove(); } }, svgIcon(IC.x, 'lpx-ai')));
+    box.appendChild(el);
+    setTimeout(function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 300); }, kind === 'bad' ? 7000 : 3600);
+  }
   function copy(text, btn) {
-    var done = function () { var o = btn.textContent; btn.textContent = t('نُسخ ✓', 'Copied ✓'); setTimeout(function () { btn.textContent = o; }, 1500); };
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { prompt('', text); }); else prompt('', text);
+    var done = function () { toast(t('نُسخ إلى الحافظة', 'Copied to clipboard')); if (btn && btn.dataset && btn.dataset.swap) { var o = btn.textContent; btn.textContent = t('نُسخ ✓', 'Copied ✓'); setTimeout(function () { btn.textContent = o; }, 1500); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { prompt('', text); });
+    else prompt('', text);
+  }
+  function shareLink(title, url) {
+    if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
+    copy(url);
+  }
+  function copyBtn(text, label, primary) {
+    var b = h('button', { class: 'btn ' + (primary ? 'btn-primary' : 'btn-ghost') + ' aff-sm', type: 'button' }, svgIcon(IC.copy, 'lpx-ai aff-ic'), label || t('نسخ', 'Copy'));
+    b.addEventListener('click', function () { copy(text, b); });
+    return b;
+  }
+  function shareBtn(title, url, label) {
+    var b = h('button', { class: 'btn btn-ghost aff-sm', type: 'button' }, svgIcon(IC.share, 'lpx-ai aff-ic'), label || t('مشاركة', 'Share'));
+    b.addEventListener('click', function () { shareLink(title, url); });
+    return b;
+  }
+  function linkRow(url, title) {
+    return h('div', { class: 'aff-linkrow' },
+      h('input', { class: 'aff-link', readonly: true, value: url, dir: 'ltr', 'aria-label': t('رابطك الخاص', 'Your link'), onfocus: function (e) { e.target.select(); } }),
+      copyBtn(url, t('نسخ الرابط', 'Copy link'), true), shareBtn(title || 'NX', url));
+  }
+  function badge(status, label) { return h('span', { class: 'aff-badge ' + status }, label || CSTATUS[status] || STATUS[status] || WSTATUS[status] || status); }
+  function emptyState(ic, title, sub, action) {
+    return h('div', { class: 'aff-empty' }, h('span', { class: 'aff-empty-ic' }, svgIcon(ic || IC.chart, 'lpx-ai')),
+      h('b', null, title), sub ? h('p', null, sub) : null, action || null);
+  }
+  function skeleton(rows) {
+    var s = h('div', { class: 'aff-skel', 'aria-hidden': 'true' });
+    for (var i = 0; i < (rows || 3); i++) s.appendChild(h('i'));
+    return s;
+  }
+  // Radix-dialog-style confirm (native <dialog>, bottom sheet on phones via CSS).
+  function confirmDlg(title, body, okLabel, danger) {
+    return new Promise(function (resolve) {
+      if (!window.HTMLDialogElement) { resolve(window.confirm(title)); return; }
+      var dlg = h('dialog', { class: 'aff-dlg' },
+        h('div', { class: 'aff-dlg-head' }, h('h2', null, title),
+          h('button', { type: 'button', class: 'aff-dlg-x', 'aria-label': t('إغلاق', 'Close'), onclick: function () { dlg.close(); } }, svgIcon(IC.x, 'lpx-ai'))),
+        h('div', { class: 'aff-dlg-body' }, body),
+        h('div', { class: 'aff-dlg-foot' },
+          h('button', { type: 'button', class: 'btn btn-ghost', onclick: function () { dlg.close(); } }, t('إلغاء', 'Cancel')),
+          h('button', { type: 'button', class: 'btn ' + (danger ? 'aff-btn-danger' : 'btn-primary'), onclick: function () { dlg.dataset.ok = '1'; dlg.close(); } }, okLabel || t('تأكيد', 'Confirm'))));
+      dlg.addEventListener('close', function () { var ok = dlg.dataset.ok === '1'; dlg.remove(); resolve(ok); });
+      document.body.appendChild(dlg); dlg.showModal();
+    });
   }
   // phones show table rows as cards: repeat each column header beside its value
-  function labelCells(root) {
-    Array.prototype.forEach.call((root || document).querySelectorAll('table.aff-table'), function (tb) {
+  function labelCells(rootEl) {
+    Array.prototype.forEach.call((rootEl || document).querySelectorAll('table.aff-table'), function (tb) {
       var heads = Array.prototype.map.call(tb.querySelectorAll('thead th'), function (th) { return th.textContent; });
       Array.prototype.forEach.call(tb.querySelectorAll('tbody tr'), function (tr) { Array.prototype.forEach.call(tr.children, function (td, i) { if (heads[i]) td.setAttribute('data-label', heads[i]); }); });
     });
@@ -402,39 +489,249 @@
   // Saudi riyal: the official SAMA symbol drawn as SVG, placed after the amount.
   const RIYAL_D = 'M0,0M750,1119 C730,1163,716,1211,711,1262 C711,1262,1136,1172,1136,1172 C1156,1127,1169,1079,1174,1028 C1174,1028,750,1119,750,1119Z M1136,901 C1136,901,1136,901,1136,901 C1156,857,1169,809,1174,758 C1174,758,843,828,843,828 C843,828,843,693,843,693 C843,693,1136,631,1136,631 C1156,587,1169,538,1174,488 C1174,488,843,558,843,558 C843,558,843,72,843,72 C793,100,748,138,711,183 C711,183,711,586,711,586 C711,586,579,614,579,614 C579,614,579,6,579,6 C528,34,483,72,447,117 C447,117,447,642,447,642 C447,642,151,705,151,705 C131,750,117,798,112,849 C112,849,447,777,447,777 C447,777,447,948,447,948 C447,948,88,1024,88,1024 C68,1068,55,1117,50,1167 C50,1167,425,1088,425,1088 C456,1081,482,1063,499,1038 C499,1038,568,936,568,936 C568,936,568,936,568,936 C575,926,579,913,579,899 C579,899,579,749,579,749 C579,749,711,721,711,721 C711,721,711,992,711,992 C711,992,1136,901,1136,901Z ';
   function money(v, c) {
-    const cur = String(c || 'SAR').toUpperCase(); const [i, d] = String(v).split('.');
-    const txt = i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d && !/^0+$/.test(d) ? '.' + d : '');
+    const cur = String(c || 'SAR').toUpperCase(); const neg = n(v) < 0;
+    const [i, d] = String(Math.abs(n(v)).toFixed(2)).split('.');
+    const txt = (neg ? '-' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d && !/^0+$/.test(d) ? '.' + d.replace(/0+$/, '') : '');
     const wrap = h('span', { class: 'aff-money' }, h('bdi', null, txt));
     if (cur !== 'SAR') { wrap.appendChild(document.createTextNode(' ' + cur)); return wrap; }
     const ns = 'http://www.w3.org/2000/svg'; const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '40 0 1150 1270'); svg.setAttribute('class', 'aff-sar');
-    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'ريال سعودي'); const path = document.createElementNS(ns, 'path'); path.setAttribute('d', RIYAL_D); path.setAttribute('fill', 'currentColor'); svg.appendChild(path);
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', t('ريال سعودي', 'Saudi riyal')); const path = document.createElementNS(ns, 'path'); path.setAttribute('d', RIYAL_D); path.setAttribute('fill', 'currentColor'); svg.appendChild(path);
     wrap.appendChild(svg); return wrap;
   }
-  function stat(label, value, hint) { return h('div', { class: 'aff-stat' }, h('div', { class: 'aff-stat-l' }, label), h('div', { class: 'aff-stat-v' }, value), hint ? h('small', null, hint) : null); }
+  // Balances arrive in several shapes across endpoints; normalise defensively.
+  function normBalances(x) {
+    if (!x) return [];
+    if (Array.isArray(x)) return x.filter(Boolean);
+    if (Array.isArray(x.balances)) return x.balances;
+    if (x.currency || x.pending != null || x.payable != null || x.paid != null || x.available != null) return [x];
+    return Object.keys(x).filter(function (k) { return x[k] && typeof x[k] === 'object'; })
+      .map(function (k) { var o = Object.assign({}, x[k]); if (!o.currency && /^[A-Z]{3}$/.test(k)) o.currency = k; return o; });
+  }
+  function pickBalance(list) {
+    list = normBalances(list);
+    return list.filter(function (b) { return String(b.currency || 'SAR').toUpperCase() === 'SAR'; })[0] || list[0] ||
+      { currency: 'SAR', pending: 0, approved: 0, payable: 0, paid: 0, reversed: 0 };
+  }
+  function stateAmounts(b) {
+    b = b || {};
+    return {
+      pending: n(b.pending) + n(b.under_review),
+      approved: n(b.approved),
+      payable: n(firstOf(b, ['payable', 'available', 'available_balance', 'balance', 'withdrawable'])),
+      paid: n(b.paid),
+      rejected: n(b.rejected) + n(b.reversed)
+    };
+  }
+  function totalEarnings(wallet, b) {
+    var e = wallet && wallet.earnings;
+    var v = typeof e === 'number' || typeof e === 'string' ? n(e)
+      : e ? n(firstOf(e, ['total', 'total_earnings', 'lifetime', 'earned', 'all'])) : 0;
+    if (!v && e && typeof e === 'object') v = n(e.pending) + n(e.approved) + n(e.payable) + n(e.paid);
+    if (!v) { var s = stateAmounts(b); v = s.pending + s.approved + s.payable + s.paid; }
+    return v;
+  }
+  // Tremor-style KPI card: icon chip, headline value, breakdown rows, optional link.
+  function kpi(o) {
+    var el = h(o.href ? 'a' : 'div', { class: 'aff-kpi' + (o.tone ? ' tone-' + o.tone : ''), href: o.href || null },
+      h('div', { class: 'aff-kpi-top' }, h('span', { class: 'aff-kpi-ic' }, svgIcon(o.ic || IC.chart, 'lpx-ai')),
+        h('span', { class: 'aff-kpi-t' }, o.title), o.pill || null),
+      h('div', { class: 'aff-kpi-v' }, o.value),
+      o.foot ? h('div', { class: 'aff-kpi-foot' }, o.foot) : null,
+      o.rows && o.rows.length ? h('div', { class: 'aff-kpi-rows' }, o.rows.filter(Boolean).map(function (r) {
+        return h('div', { class: 'aff-kpi-r' + (r[2] ? ' ' + r[2] : '') }, h('span', null, r[0]), h('b', null, r[1]));
+      })) : null);
+    return el;
+  }
+  function sectionCard(title, sub, actions, body) {
+    return h('section', { class: 'aff-panel' },
+      h('div', { class: 'aff-panel-head' }, h('div', null, h('h2', null, title), sub ? h('p', null, sub) : null),
+        actions ? h('div', { class: 'aff-row aff-panel-acts' }, actions) : null),
+      h('div', { class: 'aff-panel-body' }, body));
+  }
+  function svgEl(tag, attrs, text) {
+    var e = document.createElementNS(SVGNS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // Recharts-style funnel: clicks -> visitors -> leads -> in progress -> successful.
+  function funnelChart(steps) {
+    var max = Math.max(1, Math.max.apply(null, steps.map(function (s) { return n(s[1]); })));
+    return h('div', { class: 'aff-funnel' }, steps.map(function (s, i) {
+      var pct = Math.max(n(s[1]) ? 4 : 0, Math.round(n(s[1]) / max * 100));
+      var conv = i && n(steps[i - 1][1]) ? Math.round(n(s[1]) / n(steps[i - 1][1]) * 100) + '%' : null;
+      return h('div', { class: 'aff-funnel-r' },
+        h('span', { class: 'aff-funnel-l' }, s[0]),
+        h('span', { class: 'aff-funnel-track' }, h('i', { class: 'f' + i, style: 'width:' + pct + '%' })),
+        h('b', { class: 'aff-funnel-v' }, numFmt(s[1])),
+        h('span', { class: 'aff-funnel-c' }, conv || ''));
+    }));
+  }
+  // Commission states donut (SVG stroke segments) + legend.
+  function donutChart(parts, centerLabel, centerValue, currency) {
+    var total = parts.reduce(function (a, p) { return a + Math.max(0, n(p[1])); }, 0);
+    var R = 52, C = 2 * Math.PI * R, off = 0;
+    var svg = svgEl('svg', { viewBox: '0 0 140 140', class: 'aff-donut', role: 'img', 'aria-label': centerLabel });
+    svg.appendChild(svgEl('circle', { cx: 70, cy: 70, r: R, class: 'aff-donut-bg' }));
+    if (!total) svg.appendChild(svgEl('circle', { cx: 70, cy: 70, r: R, class: 'aff-donut-seg s-empty', 'stroke-dasharray': C + ' ' + C }));
+    parts.forEach(function (p, i) {
+      var v = Math.max(0, n(p[1])); if (!v || !total) return;
+      var len = v / total * C;
+      var seg = svgEl('circle', { cx: 70, cy: 70, r: R, class: 'aff-donut-seg s' + i,
+        'stroke-dasharray': Math.max(0, len - 2) + ' ' + (C - len + 2), 'stroke-dashoffset': -off });
+      seg.appendChild(svgEl('title', {}, p[0] + ': ' + v));
+      svg.appendChild(seg); off += len;
+    });
+    var wrap = h('div', { class: 'aff-donut-wrap' },
+      h('div', { class: 'aff-donut-box' }, svg,
+        h('div', { class: 'aff-donut-center' }, h('small', null, centerLabel), h('b', null, centerValue))),
+      h('ul', { class: 'aff-legend' }, parts.map(function (p, i) {
+        return h('li', null, h('i', { class: 'dot s' + i }), h('span', null, p[0]), h('b', null, money(p[1], currency)));
+      })));
+    return wrap;
+  }
+  // Area chart when a daily series exists (defensive: several field names).
+  function areaChart(series) {
+    var pts = series.map(function (d) {
+      return { day: String(firstOf(d, ['day', 'date', 'd']) || ''), v: n(firstOf(d, ['clicks', 'visits', 'value', 'n'])) };
+    }).filter(function (p) { return p.day; });
+    if (pts.length < 2) return null;
+    var W = 560, H = 150, pad = 14, max = Math.max(1, Math.max.apply(null, pts.map(function (p) { return p.v; })));
+    var X = function (i) { return EN ? pad + i * (W - 2 * pad) / (pts.length - 1) : W - pad - i * (W - 2 * pad) / (pts.length - 1); };
+    var Y = function (v) { return H - 22 - (H - 44) * v / max; };
+    var line = pts.map(function (p, i) { return X(i).toFixed(1) + ',' + Y(p.v).toFixed(1); }).join(' ');
+    var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'aff-chart', role: 'img', 'aria-label': t('النقرات اليومية', 'Daily clicks') });
+    [0, .5, 1].forEach(function (f) { svg.appendChild(svgEl('line', { x1: 0, x2: W, y1: Y(max * f), y2: Y(max * f), class: 'grid-l' })); });
+    svg.appendChild(svgEl('polygon', { points: X(0) + ',' + (H - 22) + ' ' + line + ' ' + X(pts.length - 1) + ',' + (H - 22), class: 'aff-area' }));
+    svg.appendChild(svgEl('polyline', { points: line, class: 'aff-line' }));
+    pts.forEach(function (p, i) {
+      var c = svgEl('circle', { cx: X(i), cy: Y(p.v), r: 3.5, class: 'aff-dot' });
+      c.appendChild(svgEl('title', {}, p.day + ': ' + numFmt(p.v)));
+      svg.appendChild(c);
+      if (i % Math.ceil(pts.length / 7) === 0 || i === pts.length - 1)
+        svg.appendChild(svgEl('text', { x: X(i), y: H - 6, class: 'ax' }, p.day.slice(8) + '/' + p.day.slice(5, 7)));
+    });
+    svg.appendChild(svgEl('text', { x: EN ? pad : W - pad, y: 12, class: 'ax', 'text-anchor': EN ? 'start' : 'end' }, numFmt(max)));
+    return svg;
+  }
+
+  var NAV = [
+    [t('الرئيسية', 'Main'), [['overview', t('نظرة عامة', 'Overview'), IC.home], ['offers', t('العروض', 'Offers'), IC.gift], ['links', t('روابطي', 'My links'), IC.link]]],
+    [t('الأداء والمال', 'Performance & money'), [['referrals', t('إحالاتي', 'My referrals'), IC.users], ['wallet', t('المحفظة والسحب', 'Wallet & withdrawals'), IC.wallet]]],
+    [t('الحساب', 'Account'), [['account', t('حسابي', 'Account'), IC.user]]]
+  ];
+  var TITLES = { overview: [t('نظرة عامة', 'Overview'), t('أداؤك وعمولاتك في لمحة', 'Your performance and commissions at a glance')],
+    offers: [t('العروض المتاحة للتسويق', 'Offers to promote'), t('كل عرض برابط تتبّع خاص بك، جاهز للنسخ والمشاركة', 'Every offer with your own tracked link, ready to copy and share')],
+    links: [t('روابطي', 'My links'), t('روابط الإحالة العامة والمختصرة وحالة كل رابط', 'General and short referral links, and the status of each')],
+    referrals: [t('إحالاتي', 'My referrals'), t('حالة كل عميل وصل من روابطك', 'The status of every customer who came through your links')],
+    wallet: [t('المحفظة والسحب', 'Wallet & withdrawals'), t('رصيدك وعمولاتك وطلبات السحب وبيانات الصرف', 'Your balance, commissions, withdrawal requests and payout details')],
+    account: [t('حسابي', 'Account'), t('بياناتك وقنواتك وكلمة المرور', 'Your details, channels and password')] };
+  var ALIAS = { library: 'offers', commissions: 'wallet' };
+
   function viewDashboard() {
     api('GET', '/me').then(function (me) {
       ME = me;
       if (me.lang && me.lang !== L && !/lang=/.test(location.search)) { location.replace('/affiliate/dashboard' + (me.lang === 'en' ? '?lang=en' : '')); return; }
-      var m = page();
-      var tabs = [['overview', t('نظرة عامة', 'Overview')], ['library', t('الحلول المتاحة للتسويق', 'Solutions to promote')], ['referrals', t('إحالاتي', 'My referrals')], ['commissions', t('عمولاتي', 'My commissions')], ['account', t('حسابي', 'Account')]];
-      var cur = (location.hash || '#overview').slice(1);
-      if (!tabs.some(function (x) { return x[0] === cur; })) cur = 'overview';
-      var head = h('div', { class: 'aff-head' }, h('div', null, h('h1', null, t('مرحبا ', 'Hello ') + me.display_name), me.code ? h('p', null, t('كود الإحالة: ', 'Referral code: '), h('strong', { class: 'aff-code', dir: 'ltr' }, me.code)) : null),
-        h('button', { class: 'btn btn-ghost', type: 'button', onclick: function () { api('POST', '/logout').then(function () { location.href = '/affiliate/login' + q; }); } }, t('تسجيل الخروج', 'Sign out')));
-      m.appendChild(head);
+      document.body.classList.add('aff-dash-on');
+      var cur = (location.hash || '#overview').slice(1).split('?')[0];
+      cur = ALIAS[cur] || cur;
+      if (!TITLES[cur]) cur = 'overview';
+      clear(root);
+      var closeNav = function () { document.body.classList.remove('aff-nav-open'); };
+      var nav = h('nav', { class: 'aff-snav', 'aria-label': t('القائمة الرئيسية', 'Main menu') });
+      NAV.forEach(function (g) {
+        nav.appendChild(h('div', { class: 'aff-snav-h' }, g[0]));
+        g[1].forEach(function (x) {
+          nav.appendChild(h('a', { href: '#' + x[0], class: 'aff-snav-a' + (x[0] === cur ? ' on' : ''),
+            'aria-current': x[0] === cur ? 'page' : null, onclick: closeNav }, svgIcon(x[2], 'lpx-ai'), h('span', null, x[1])));
+        });
+      });
+      var initials = String(me.display_name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
+      var side = h('aside', { class: 'aff-side', id: 'aff-side' },
+        h('a', { class: 'aff-side-brand', href: EN ? '/affiliate/en/' : '/affiliate/' },
+          h('img', { src: '/assets/images/logo.png', alt: 'NX Solutions' }), h('span', null, t('بوابة المسوّق', 'Partner portal'))),
+        nav,
+        me.code ? h('div', { class: 'aff-side-code' }, h('small', null, t('كود الإحالة', 'Referral code')),
+          h('div', { class: 'aff-row' }, h('strong', { dir: 'ltr' }, me.code), copyBtn(me.code, t('نسخ', 'Copy')))) : null,
+        h('div', { class: 'aff-side-foot' },
+          h('div', { class: 'aff-user' }, h('span', { class: 'aff-avatar' }, initials),
+            h('span', { class: 'aff-user-t' }, h('b', null, me.display_name), h('small', null, STATUS[me.status] || me.status))),
+          h('button', { class: 'aff-logout', type: 'button', 'aria-label': t('تسجيل الخروج', 'Sign out'), title: t('تسجيل الخروج', 'Sign out'),
+            onclick: function () { api('POST', '/logout').then(function () { location.href = '/affiliate/login' + q; }); } }, svgIcon(IC.logout, 'lpx-ai'))));
+      var paletteBtn = h('button', { type: 'button', class: 'aff-cmdk-btn', onclick: openPalette },
+        svgIcon(IC.search, 'lpx-ai'), h('span', null, t('بحث سريع', 'Quick search')), h('kbd', null, 'Ctrl K'));
+      var top = h('header', { class: 'aff-topbar' },
+        h('button', { type: 'button', class: 'aff-icon-btn aff-menu-btn', 'aria-label': t('فتح القائمة', 'Open menu'), 'aria-controls': 'aff-side',
+          onclick: function () { document.body.classList.toggle('aff-nav-open'); } }, svgIcon(IC.menu, 'lpx-ai')),
+        h('img', { src: '/assets/images/logo.png', alt: 'NX', class: 'aff-mlogo' }),
+        h('div', { class: 'aff-page-head' }, h('h1', null, TITLES[cur][0]), h('p', null, TITLES[cur][1])),
+        h('span', { class: 'aff-spacer' }), paletteBtn,
+        h('a', { class: 'aff-lang-pill', href: location.pathname + (EN ? '' : '?lang=en') + location.hash }, EN ? 'العربية' : 'English'),
+        h('span', { class: 'aff-avatar aff-avatar-top', title: me.display_name }, initials));
+      var main = h('main', { class: 'aff-dmain', id: 'main' });
       var welcome = /[?&]welcome=1/.test(location.search);
-      if (me.status === 'pending_approval' || (welcome && me.status === 'active')) m.appendChild(welcomePanel(me, welcome));
-      else if (me.status === 'suspended') m.appendChild(h('div', { class: 'aff-msg bad' }, t('حسابك موقوف حاليا: لا تُنسب زيارات جديدة لروابطك، وتبقى إحالاتك السابقة ظاهرة هنا.', 'Your account is suspended: new visits through your links are not attributed; your past referrals remain visible.')));
-      if (me.needs_terms) m.appendChild(h('div', { class: 'aff-msg' }, t('صدر إصدار جديد من شروط البرنامج. ', 'A new version of the program terms was published. '),
+      if (me.status === 'pending_approval' || (welcome && me.status === 'active')) main.appendChild(welcomePanel(me, welcome));
+      else if (me.status === 'suspended') main.appendChild(h('div', { class: 'aff-msg bad' }, t('حسابك موقوف حاليًا: لا تُنسب زيارات جديدة لروابطك، وتبقى إحالاتك السابقة ظاهرة هنا.', 'Your account is suspended: new visits through your links are not attributed; your past referrals remain visible.')));
+      if (me.needs_terms) main.appendChild(h('div', { class: 'aff-msg' }, t('صدر إصدار جديد من شروط البرنامج. ', 'A new version of the program terms was published. '),
         h('a', { href: EN ? '/affiliate/en/terms/' : '/affiliate/terms/', target: '_blank' }, t('اقرأها', 'Read it')), ' ',
-        h('button', { class: 'btn btn-ghost aff-sm', type: 'button', onclick: function () { api('PATCH', '/profile', { accept_terms: true }).then(function () { location.reload(); }); } }, t('أوافق', 'I accept'))));
-      var nav = h('nav', { class: 'aff-tabs', role: 'tablist' }, tabs.map(function (x) { return h('a', { href: '#' + x[0], role: 'tab', 'aria-selected': x[0] === cur ? 'true' : 'false', class: x[0] === cur ? 'on' : null }, x[1]); }));
+        h('button', { class: 'btn btn-ghost aff-sm', type: 'button', onclick: function () { api('PATCH', '/profile', { accept_terms: true }).then(function () { toast(t('سُجّلت موافقتك على الشروط', 'Your acceptance was recorded')); location.reload(); }); } }, t('أوافق', 'I accept'))));
       var body = h('div', { class: 'aff-body' });
-      m.appendChild(nav); m.appendChild(body);
-      ({ overview: tabOverview, library: tabLibrary, referrals: tabReferrals, commissions: tabCommissions, account: tabAccount })[cur](body);
-    }).catch(function (e) { if (e.status === 401) location.href = '/affiliate/login' + q; else errBox(page(), e); });
+      main.appendChild(body);
+      var bottom = h('nav', { class: 'aff-bottomnav', 'aria-label': t('التنقل السريع', 'Quick navigation') },
+        [['overview', t('نظرة عامة', 'Overview'), IC.home], ['offers', t('العروض', 'Offers'), IC.gift],
+         ['links', t('روابطي', 'Links'), IC.link], ['wallet', t('المحفظة', 'Wallet'), IC.wallet],
+         ['account', t('حسابي', 'Account'), IC.user]].map(function (x) {
+          return h('a', { href: '#' + x[0], class: x[0] === cur ? 'on' : null, 'aria-current': x[0] === cur ? 'page' : null },
+            svgIcon(x[2], 'lpx-ai'), h('span', null, x[1]));
+        }));
+      root.appendChild(h('div', { class: 'aff-layout' }, side,
+        h('div', { class: 'aff-scrim', onclick: closeNav }),
+        h('div', { class: 'aff-page' }, top, main), bottom));
+      ({ overview: tabOverview, offers: tabOffers, links: tabLinks, referrals: tabReferrals, wallet: tabWallet, account: tabAccount })[cur](body);
+    }).catch(function (e) { if (e.status === 401) location.href = '/affiliate/login' + q; else { document.body.classList.add('aff-dash-on'); errBox(clear(root), e); } });
   }
   window.addEventListener('hashchange', function () { if (VIEW === 'dashboard') viewDashboard(); });
+  // cmdk-style command palette: jump to any section or copy the code / general link.
+  function openPalette() {
+    if (document.querySelector('.aff-palette')) return;
+    var items = [];
+    NAV.forEach(function (g) { g[1].forEach(function (x) { items.push({ label: x[1], hint: g[0], ic: x[2], run: function () { location.hash = '#' + x[0]; } }); }); });
+    if (ME && ME.code) {
+      items.push({ label: t('نسخ كود الإحالة', 'Copy referral code'), hint: ME.code, ic: IC.copy, run: function () { copy(ME.code); } });
+      items.push({ label: t('نسخ رابطي العام', 'Copy my general link'), hint: 'nx.sa', ic: IC.link,
+        run: function () { copy(location.origin + (EN ? '/en/' : '/ar/') + '?ref=' + ME.code); } });
+      items.push({ label: t('طلب سحب جديد', 'New withdrawal request'), hint: t('المحفظة', 'Wallet'), ic: IC.wallet, run: function () { location.hash = '#wallet'; } });
+    }
+    var list = h('div', { class: 'aff-palette-list', role: 'listbox' });
+    var input = h('input', { type: 'search', placeholder: t('ابحث عن قسم أو إجراء…', 'Search sections and actions…'), 'aria-label': t('بحث سريع', 'Quick search') });
+    var draw = function () {
+      var qv = input.value.trim().toLowerCase(); clear(list);
+      var shown = items.filter(function (x) { return !qv || (x.label + ' ' + x.hint).toLowerCase().indexOf(qv) >= 0; });
+      if (!shown.length) list.appendChild(h('p', { class: 'aff-note aff-palette-none' }, t('لا نتائج مطابقة.', 'No matching results.')));
+      shown.forEach(function (x) {
+        list.appendChild(h('button', { type: 'button', class: 'aff-palette-item', role: 'option',
+          onclick: function () { close(); x.run(); } }, svgIcon(x.ic, 'lpx-ai'), h('span', null, x.label), h('small', null, x.hint)));
+      });
+    };
+    var overlay = h('div', { class: 'aff-palette', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('بحث سريع', 'Quick search') },
+      h('div', { class: 'aff-palette-card' }, h('div', { class: 'aff-palette-head' }, svgIcon(IC.search, 'lpx-ai'), input,
+        h('button', { type: 'button', class: 'aff-dlg-x', 'aria-label': t('إغلاق', 'Close'), onclick: function () { close(); } }, svgIcon(IC.x, 'lpx-ai'))), list));
+    function close() { overlay.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e) {
+      if (e.key === 'Escape') close();
+      if (e.key === 'Enter') { var f = list.querySelector('.aff-palette-item'); if (f) f.click(); }
+    }
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+    input.addEventListener('input', draw);
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(overlay); draw(); input.focus();
+  }
+  if (!window.__affCmdk) {
+    window.__affCmdk = true;
+    document.addEventListener('keydown', function (e) {
+      if (VIEW === 'dashboard' && (e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+    });
+  }
   // onboarding panel on the dashboard (owner 6.24): where the application stands and what to do next
   function welcomePanel(me, fresh) {
     var active = me.status === 'active';
@@ -445,201 +742,610 @@
       ? t('كود الإحالة الخاص بك ', 'Your referral code is ') : t('نراجع الطلب ونرسل لك القرار بالبريد. حتى ذلك الحين استكشف العروض وجهّز جمهورك؛ روابطك تظهر هنا فور الموافقة.', 'We review it and email you the decision. Meanwhile, explore the offers and prepare your audience; your links appear here as soon as you are approved.'),
       active && me.code ? h('strong', { class: 'aff-code', dir: 'ltr' }, me.code) : null));
     box.appendChild(active ? timeline(3, null, true) : timeline(2));
-    box.appendChild(h('div', { class: 'aff-onb-ctas' }, h('a', { class: 'btn btn-primary', href: '#library' }, active ? t('انسخ رابطك الأول', 'Copy your first link') : t('استكشف العروض المتاحة', 'Explore the offers')),
+    box.appendChild(h('div', { class: 'aff-onb-ctas' }, h('a', { class: 'btn btn-primary', href: '#offers' }, active ? t('انسخ رابطك الأول', 'Copy your first link') : t('استكشف العروض المتاحة', 'Explore the offers')),
       h('a', { class: 'btn btn-ghost', href: EN ? '/affiliate/en/' : '/affiliate/' }, t('كيف يعمل البرنامج', 'How the program works'))));
     return box;
   }
+  function codeBanner() {
+    if (!ME.code) return null;
+    var url = location.origin + (EN ? '/en/' : '/ar/') + '?ref=' + encodeURIComponent(ME.code);
+    var wa = 'https://wa.me/?text=' + encodeURIComponent(t('تعرّف على حلول NX: ', 'Discover NX solutions: ') + url);
+    return h('section', { class: 'aff-code-banner' },
+      h('div', { class: 'aff-code-banner-t' },
+        h('p', { class: 'aff-code-k' }, svgIcon(IC.link, 'lpx-ai aff-ic'), t('رابطك العام المتتبَّع', 'Your tracked general link'),
+          h('span', { class: 'aff-badge ' + ME.status }, STATUS[ME.status] || ME.status)),
+        h('h2', null, t('كودك ', 'Your code '), h('span', { class: 'aff-code-big', dir: 'ltr' }, ME.code)),
+        h('p', null, t('أي زيارة تصل من رابط يحمل كودك تُنسب إليك طوال مدة الإسناد، ولكل عرض في الأسفل رابط خاص به.', 'Every visit through a link carrying your code is attributed to you for the attribution window, and each offer below has its own link.'))),
+      h('div', { class: 'aff-code-banner-a' }, linkRow(url, 'NX Solutions'),
+        h('div', { class: 'aff-row' },
+          h('a', { class: 'btn btn-ghost aff-sm aff-on-dark', href: wa, target: '_blank', rel: 'noopener' }, svgIcon(IC.send, 'lpx-ai aff-ic'), t('مشاركة عبر واتساب', 'Share on WhatsApp')),
+          h('a', { class: 'btn btn-ghost aff-sm aff-on-dark', href: 'https://x.com/intent/post?text=' + encodeURIComponent(url), target: '_blank', rel: 'noopener' }, t('مشاركة على X', 'Share on X')),
+          copyBtn(ME.code, t('نسخ الكود فقط', 'Copy code only')))));
+  }
 
   function tabOverview(body) {
-    var days = h('select', { 'aria-label': t('المدة', 'Period') }, [[30, t('آخر 30 يوما', 'Last 30 days')], [90, t('آخر 90 يوما', 'Last 90 days')], [365, t('آخر سنة', 'Last year')]].map(function (x) { return h('option', { value: x[0] }, x[1]); }));
+    var days = h('select', { 'aria-label': t('المدة', 'Period'), class: 'aff-select' },
+      [[30, t('آخر 30 يومًا', 'Last 30 days')], [90, t('آخر 90 يومًا', 'Last 90 days')], [365, t('آخر سنة', 'Last year')]]
+        .map(function (x) { return h('option', { value: x[0] }, x[1]); }));
     days.value = '90';
-    var out = h('div');
+    var out = h('div', null, skeleton(4));
     var load = function () {
-      api('GET', '/overview?days=' + days.value).then(function (o) {
-        var s = o.stats; clear(out);
-        out.appendChild(h('div', { class: 'aff-stats' },
-          stat(t('النقرات', 'Clicks'), s.clicks), stat(t('زوار فريدون', 'Unique visitors'), s.unique_visitors),
-          stat(t('زوار ضمن مدة الإسناد الآن', 'Visitors in attribution now'), s.active_attributions),
-          stat(t('عملاء مهتمون', 'Interested leads'), s.interested_leads), stat(t('إحالات قيد التنفيذ', 'Referrals in progress'), s.referrals_in_progress),
-          stat(t('إحالات ناجحة', 'Successful referrals'), s.successful_referrals), stat(t('نسبة التحويل', 'Conversion rate'), s.conversion_rate + '%', t('عملاء مهتمون ÷ زوار فريدون', 'interested leads ÷ unique visitors'))));
-        (s.commissions || []).forEach(function (b) {
-          out.appendChild(h('div', { class: 'aff-stats' }, stat(t('عمولات معلّقة', 'Pending commissions'), money(b.pending, b.currency)), stat(t('معتمدة', 'Approved'), money(b.approved, b.currency)),
-            stat(t('مستحقة الصرف', 'Payable'), money(b.payable, b.currency)), stat(t('مدفوعة', 'Paid'), money(b.paid, b.currency))));
-        });
-        out.appendChild(h('p', { class: 'aff-note' }, t('تُحتسب العمولة فقط بعد دفعة مؤكدة من العميل، على الصافي المدفوع فعليا. التفاصيل في تبويب عمولاتي.', 'A commission is calculated only after a confirmed customer payment, on the net amount actually paid. Details are in My commissions.')));
-        if (o.pages.length) out.appendChild(h('table', { class: 'aff-table' }, h('thead', null, h('tr', null, h('th', null, t('الصفحة', 'Page')), h('th', null, t('النقرات', 'Clicks')), h('th', null, t('عملاء مهتمون', 'Leads')))),
-          h('tbody', null, o.pages.map(function (p) { return h('tr', null, h('td', null, p.title), h('td', null, p.clicks), h('td', null, p.leads)); }))));
-      }).catch(function (e) { errBox(out, e); });
+      clear(out).appendChild(skeleton(4));
+      Promise.all([api('GET', '/overview?days=' + days.value),
+        api('GET', '/wallet').catch(function () { return null; })]).then(function (res) {
+        var o = res[0], wallet = res[1], s = o.stats || {};
+        var bal = pickBalance(wallet ? wallet.balances : s.commissions);
+        var st = stateAmounts(bal);
+        clear(out);
+        out.appendChild(h('div', { class: 'aff-kpis' },
+          kpi({ ic: IC.click, title: t('النقرات', 'Clicks'), value: numFmt(s.clicks), href: '#links',
+            rows: [[t('زوار فريدون', 'Unique visitors'), numFmt(s.unique_visitors)],
+              [t('ضمن مدة الإسناد الآن', 'In attribution now'), numFmt(s.active_attributions)]] }),
+          kpi({ ic: IC.users, title: t('عملاء مهتمون', 'Interested leads'), value: numFmt(s.interested_leads), href: '#referrals',
+            rows: [[t('قيد التنفيذ', 'In progress'), numFmt(s.referrals_in_progress)],
+              [t('إحالات ناجحة', 'Successful referrals'), numFmt(s.successful_referrals), 'good']] }),
+          kpi({ ic: IC.target, title: t('نسبة التحويل', 'Conversion rate'), value: n(s.conversion_rate) + '%',
+            foot: t('عملاء مهتمون ÷ زوار فريدون', 'interested leads ÷ unique visitors'),
+            rows: [[t('من النقرات إلى عميل مهتم', 'Click to lead'),
+              s.clicks ? Math.round(n(s.interested_leads) / n(s.clicks) * 1000) / 10 + '%' : '—']] }),
+          kpi({ ic: IC.wallet, title: t('المتاح للسحب', 'Available to withdraw'), value: money(st.payable, bal.currency), href: '#wallet', tone: 'glow',
+            rows: [[t('إجمالي أرباحك', 'Total earnings'), money(totalEarnings(wallet, bal), bal.currency)],
+              [t('مدفوعة لك', 'Paid to you'), money(st.paid, bal.currency), 'good']] })));
+        var series = o.series || o.daily || s.series || s.daily;
+        var chart = Array.isArray(series) ? areaChart(series) : null;
+        var left = chart
+          ? sectionCard(t('النقرات اليومية', 'Daily clicks'), t('حركة روابطك خلال المدة المختارة', 'Your link activity in the selected period'), null, chart)
+          : sectionCard(t('قمع التحويل', 'Conversion funnel'), t('من النقرة حتى الإحالة الناجحة', 'From click to successful referral'), null,
+              funnelChart([[t('النقرات', 'Clicks'), s.clicks], [t('زوار فريدون', 'Unique visitors'), s.unique_visitors],
+                [t('عملاء مهتمون', 'Interested leads'), s.interested_leads], [t('قيد التنفيذ', 'In progress'), s.referrals_in_progress],
+                [t('إحالات ناجحة', 'Successful referrals'), s.successful_referrals]]));
+        var right = sectionCard(t('حالات العمولات', 'Commission states'), t('أين تقف أرباحك الآن', 'Where your earnings stand now'),
+          h('a', { class: 'btn btn-ghost aff-sm', href: '#wallet' }, t('المحفظة', 'Wallet')),
+          donutChart([[t('بانتظار الاعتماد', 'Pending'), st.pending], [t('معتمدة (فترة الانتظار)', 'Approved (holding)'), st.approved],
+            [t('متاحة للسحب', 'Available'), st.payable], [t('مدفوعة', 'Paid'), st.paid], [t('مرفوضة / معكوسة', 'Rejected / reversed'), st.rejected]],
+            t('إجمالي الأرباح', 'Total earnings'), money(totalEarnings(wallet, bal), bal.currency), bal.currency));
+        out.appendChild(h('div', { class: 'aff-grid2' }, left, right));
+        var pages = o.pages || [];
+        if (pages.length) {
+          var maxC = Math.max(1, Math.max.apply(null, pages.map(function (p) { return n(p.clicks); })));
+          out.appendChild(sectionCard(t('أداء الصفحات', 'Page performance'), t('النقرات والعملاء المهتمون لكل صفحة', 'Clicks and leads per page'),
+            h('a', { class: 'btn btn-ghost aff-sm', href: '#offers' }, t('العروض', 'Offers')),
+            h('div', { class: 'aff-scroll' }, h('table', { class: 'aff-table' },
+              h('thead', null, h('tr', null, [t('الصفحة', 'Page'), t('النقرات', 'Clicks'), '', t('عملاء مهتمون', 'Leads')]
+                .map(function (x) { return h('th', null, x); }))),
+              h('tbody', null, pages.map(function (p) {
+                return h('tr', null, h('td', null, p.title), h('td', null, numFmt(p.clicks)),
+                  h('td', { class: 'aff-barcell' }, h('span', { class: 'aff-minibar' }, h('i', { style: 'width:' + Math.round(n(p.clicks) / maxC * 100) + '%' }))),
+                  h('td', null, numFmt(p.leads)));
+              }))))));
+        } else {
+          out.appendChild(sectionCard(t('ابدأ أول حملة', 'Start your first campaign'), null, null,
+            emptyState(IC.gift, t('لا نقرات بعد في هذه المدة', 'No clicks yet in this period'),
+              t('انسخ رابط أي عرض وشاركه مع جمهورك، وستظهر النقرات والإحالات هنا أولًا بأول.', 'Copy any offer link and share it with your audience; clicks and referrals will appear here as they happen.'),
+              h('a', { class: 'btn btn-primary aff-sm', href: '#offers' }, t('تصفح العروض', 'Browse offers')))));
+        }
+        out.appendChild(h('p', { class: 'aff-note' }, t('تُحتسب العمولة فقط بعد دفعة مؤكدة من العميل، على الصافي المدفوع فعليًا. التفاصيل وطلب السحب في المحفظة.', 'A commission is calculated only after a confirmed customer payment, on the net amount actually paid. Details and withdrawals are in your wallet.')));
+      }).catch(function (e) { clear(out); errBox(out, e); });
     };
     days.addEventListener('change', load);
-    body.appendChild(h('div', { class: 'aff-row' }, days)); body.appendChild(out); load();
-    if (ME.status === 'active' && ME.code) body.appendChild(refLinks());
+    body.appendChild(h('div', { class: 'aff-toolbar' },
+      h('p', { class: 'aff-toolbar-t' }, t('مرحبًا ', 'Hello '), h('b', null, ME.display_name)),
+      h('span', { class: 'aff-spacer' }), days));
+    body.appendChild(out); load();
   }
-  // General referral links (journey test): any nx.sa page with ?ref=CODE is attributed to the marketer,
-  // so the overview offers ready links to the main pages and a field for any other page of the site.
+  // General referral links: any nx.sa page with ?ref=CODE is attributed to the marketer.
   function refLinks() {
     var base = location.origin, pre = EN ? '/en' : '/ar';
     var mk = function (path) { var u = new URL(path || '/', base); u.searchParams.set('ref', ME.code); return u.href; };
     var row = function (label, path) {
-      var url = mk(path); var cp = h('button', { class: 'btn btn-ghost aff-sm', type: 'button' }, t('نسخ', 'Copy'));
-      cp.addEventListener('click', function () { copy(url, cp); });
-      return h('tr', null, h('td', null, label), h('td', { dir: 'ltr', class: 'aff-mono' }, url.replace(/^https?:\/\//, '')), h('td', null, cp));
+      var url = mk(path);
+      return h('tr', null, h('td', null, label), h('td', { dir: 'ltr', class: 'aff-mono' }, url.replace(/^https?:\/\//, '')),
+        h('td', null, h('span', { class: 'aff-badge active' }, t('يعمل', 'Live'))),
+        h('td', null, h('div', { class: 'aff-row' }, copyBtn(url), shareBtn(label, url))));
     };
-    var box = h('section', { class: 'aff-reflinks' }, h('h3', null, t('روابط الإحالة العامة', 'General referral links')),
-      h('p', { class: 'aff-note' }, t('أي صفحة في nx.sa تضيف لها ?ref=' + ME.code + ' تُنسب زياراتها لك لمدة الإسناد. استخدم روابط العروض في تبويب الحلول المتاحة للتسويق للحملات المخصصة.', 'Any nx.sa page with ?ref=' + ME.code + ' is attributed to you for the attribution window. Use the offer links in Solutions to promote for focused campaigns.')));
-    var tb = h('tbody', null, row(t('الصفحة الرئيسية', 'Home page'), pre + '/'), row(t('الخدمات', 'Services'), pre + '/services/'), row(t('القطاعات', 'Sectors'), pre + '/sectors/'),
-      row(t('الحلول', 'Solutions'), pre + '/solutions/'), row(t('العروض', 'Offers'), '/landing/'), row(t('تواصل معنا', 'Contact'), pre + '/contact/'));
-    box.appendChild(h('table', { class: 'aff-table' }, tb));
     var inp = h('input', { type: 'url', dir: 'ltr', placeholder: base + pre + '/sectors/booking/', 'aria-label': t('رابط أي صفحة من الموقع', 'Any page on the site') });
     var res = h('div');
-    var go = h('button', { class: 'btn btn-primary aff-sm', type: 'button' }, t('أنشئ رابطي', 'Make my link'));
+    var go = h('button', { class: 'btn btn-primary aff-sm', type: 'button' }, svgIcon(IC.link, 'lpx-ai aff-ic'), t('أنشئ رابطي', 'Make my link'));
     go.addEventListener('click', function () {
       clear(res); var u;
       try { u = new URL(inp.value.trim() || pre + '/', base); } catch (e) { u = null; }
-      if (!u || u.origin !== base) { res.appendChild(h('div', { class: 'aff-msg bad' }, t('ضع رابط صفحة من ' + location.host + ' فقط.', 'Use a page on ' + location.host + ' only.'))); return; }
-      var url = mk(u.pathname + u.search); var cp = h('button', { class: 'btn btn-ghost aff-sm', type: 'button' }, t('نسخ', 'Copy'));
-      cp.addEventListener('click', function () { copy(url, cp); });
-      res.appendChild(h('div', { class: 'aff-row' }, h('code', { dir: 'ltr', class: 'aff-mono' }, url), cp));
+      if (!u || u.origin !== base) { toast(t('ضع رابط صفحة من ', 'Use a page on ') + location.host + t(' فقط.', ' only.'), 'bad'); return; }
+      res.appendChild(linkRow(mk(u.pathname + u.search), 'NX'));
+      toast(t('رابطك جاهز للنسخ والمشاركة', 'Your link is ready to copy and share'));
     });
-    box.appendChild(h('div', { class: 'aff-row' }, inp, go)); box.appendChild(res);
-    return box;
+    return sectionCard(t('روابط الإحالة العامة', 'General referral links'),
+      t('أي صفحة في nx.sa تضيف لها ?ref=' + ME.code + ' تُنسب زياراتها إليك لمدة الإسناد. للحملات المخصصة استخدم روابط العروض.', 'Any nx.sa page with ?ref=' + ME.code + ' is attributed to you for the attribution window. Use offer links for focused campaigns.'),
+      null,
+      [h('div', { class: 'aff-scroll' }, h('table', { class: 'aff-table' },
+        h('thead', null, h('tr', null, [t('الصفحة', 'Page'), t('رابطك المتتبَّع', 'Your tracked link'), t('الحالة', 'Status'), '']
+          .map(function (x) { return h('th', null, x); }))),
+        h('tbody', null, row(t('الصفحة الرئيسية', 'Home page'), pre + '/'), row(t('الخدمات', 'Services'), pre + '/services/'),
+          row(t('القطاعات', 'Sectors'), pre + '/sectors/'), row(t('الحلول', 'Solutions'), pre + '/solutions/'),
+          row(t('العروض', 'Offers'), '/landing/'), row(t('تواصل معنا', 'Contact'), pre + '/contact/')))),
+       h('div', { class: 'aff-makelink' }, h('label', null, t('رابط لأي صفحة أخرى من الموقع', 'A link for any other page on the site')),
+         h('div', { class: 'aff-row' }, inp, go), res)]);
   }
   // Self-service short links (nx.sa/go/XXXX) per page and channel; own links only.
   function linksBox(slot) {
-    slot.textContent = '';
-    if (ME.status !== 'active') return;
+    clear(slot);
+    if (ME.status !== 'active') {
+      slot.appendChild(sectionCard(t('روابطي المختصرة', 'My short links'), null, null,
+        emptyState(IC.link, t('تظهر روابطك بعد تفعيل حسابك', 'Your links appear once your account is active'), null)));
+      return;
+    }
+    slot.appendChild(skeleton(2));
     api('GET', '/links').then(function (r) {
-      if (!r.items.length) return;
-      slot.appendChild(h('h3', null, t('روابطي المختصرة', 'My short links')));
-      slot.appendChild(h('table', { class: 'aff-table' }, h('thead', null, h('tr', null, [t('الرابط', 'Link'), t('الاسم', 'Name'), t('النقرات', 'Clicks'), t('الحالة', 'Status'), ''].map(function (x) { return h('th', null, x); }))),
-        h('tbody', null, r.items.map(function (l) {
-          var cp = h('button', { class: 'btn btn-ghost aff-sm', type: 'button' }, t('نسخ', 'Copy')); cp.addEventListener('click', function () { copy(l.short_url, cp); });
-          var tg = h('button', { class: 'btn btn-ghost aff-sm', type: 'button' }, l.status === 'active' ? t('إيقاف', 'Pause') : t('تفعيل', 'Resume'));
-          tg.addEventListener('click', function () { tg.disabled = true; api('PATCH', '/links/' + l.id, { status: l.status === 'active' ? 'paused' : 'active' }).then(function () { linksBox(slot); }).catch(function (e) { tg.disabled = false; errBox(slot, e); }); });
-          return h('tr', null, h('td', { dir: 'ltr', class: 'aff-mono' }, l.short_url.replace(/^https?:\/\//, '')), h('td', null, l.name), h('td', null, l.human_clicks),
-            h('td', null, l.status === 'active' ? t('يعمل', 'Active') : t('موقوف', 'Paused')), h('td', null, h('div', { class: 'aff-row' }, cp, tg)));
-        }))));
-    }).catch(function (e) { errBox(slot, e); });
+      clear(slot);
+      var items = r.items || [];
+      var bodyEl = items.length
+        ? h('div', { class: 'aff-scroll' }, h('table', { class: 'aff-table' },
+            h('thead', null, h('tr', null, [t('الرابط المختصر', 'Short link'), t('الاسم', 'Name'), t('النقرات', 'Clicks'), t('الحالة', 'Status'), '']
+              .map(function (x) { return h('th', null, x); }))),
+            h('tbody', null, items.map(function (l) {
+              var tg = h('button', { class: 'btn btn-ghost aff-sm', type: 'button' },
+                svgIcon(l.status === 'active' ? IC.pause : IC.play, 'lpx-ai aff-ic'), l.status === 'active' ? t('إيقاف', 'Pause') : t('تفعيل', 'Resume'));
+              tg.addEventListener('click', function () {
+                tg.disabled = true;
+                api('PATCH', '/links/' + l.id, { status: l.status === 'active' ? 'paused' : 'active' })
+                  .then(function () { toast(l.status === 'active' ? t('أُوقف الرابط', 'Link paused') : t('فُعّل الرابط', 'Link resumed')); linksBox(slot); })
+                  .catch(function (e) { tg.disabled = false; toast(e.message, 'bad'); });
+              });
+              return h('tr', null, h('td', { dir: 'ltr', class: 'aff-mono' }, String(l.short_url || '').replace(/^https?:\/\//, '')),
+                h('td', null, l.name || '—'), h('td', null, numFmt(l.human_clicks)),
+                h('td', null, h('span', { class: 'aff-badge ' + (l.status === 'active' ? 'active' : 'paused') }, l.status === 'active' ? t('يعمل', 'Active') : t('موقوف', 'Paused'))),
+                h('td', null, h('div', { class: 'aff-row' }, copyBtn(l.short_url), shareBtn(l.name || 'NX', l.short_url), tg)));
+            }))))
+        : emptyState(IC.link, t('لا روابط مختصرة بعد', 'No short links yet'),
+            t('أنشئ رابطًا مختصرًا من أي عرض، وسيظهر هنا مع نقراته وحالته.', 'Create a short link from any offer; it will appear here with its clicks and status.'),
+            h('a', { class: 'btn btn-primary aff-sm', href: '#offers' }, t('إلى العروض', 'Go to offers')));
+      slot.appendChild(sectionCard(t('روابطي المختصرة', 'My short links'),
+        t('رابط قصير لكل قناة، لتعرف من أين تأتي نقراتك', 'A short link per channel, so you know where clicks come from'), null, bodyEl));
+    }).catch(function (e) { clear(slot); errBox(slot, e); });
+  }
+  function tabLinks(body) {
+    var banner = codeBanner(); if (banner) body.appendChild(banner);
+    if (ME.status === 'active' && ME.code) body.appendChild(refLinks());
+    var slot = h('div', { class: 'aff-links' });
+    body.appendChild(slot); linksBox(slot);
   }
   function shortLinkForm(p, onDone) {
-    var sel = h('select', { 'aria-label': t('القناة', 'Channel') }, h('option', { value: '' }, t('القناة (اختياري)', 'Channel (optional)')),
+    var sel = h('select', { 'aria-label': t('القناة', 'Channel'), class: 'aff-select' },
+      h('option', { value: '' }, t('القناة (اختياري)', 'Channel (optional)')),
       Object.keys(CH).map(function (k) { return h('option', { value: k }, CH[k]); }));
-    var btn = h('button', { class: 'btn btn-ghost aff-sm', type: 'button' }, t('إنشاء رابط مختصر', 'Create short link'));
+    var btn = h('button', { class: 'btn btn-ghost aff-sm', type: 'button' }, svgIcon(IC.link, 'lpx-ai aff-ic'), t('إنشاء رابط مختصر', 'Create short link'));
     var out = h('div');
     btn.addEventListener('click', function () {
       btn.disabled = true;
       api('POST', '/links', { page_id: p.page_id, channel: sel.value || undefined }).then(function (l) {
-        btn.disabled = false; out.textContent = '';
-        var cp = h('button', { class: 'btn btn-primary aff-sm', type: 'button' }, t('نسخ', 'Copy')); cp.addEventListener('click', function () { copy(l.short_url, cp); });
-        out.appendChild(h('div', { class: 'aff-row' }, h('input', { class: 'aff-link', readonly: true, value: l.short_url, dir: 'ltr', onfocus: function (e) { e.target.select(); } }), cp));
-        onDone();
-      }).catch(function (e) { btn.disabled = false; errBox(out, e); });
+        btn.disabled = false; clear(out);
+        out.appendChild(linkRow(l.short_url, p.title));
+        toast(t('أُنشئ رابطك المختصر', 'Your short link was created'));
+        if (onDone) onDone();
+      }).catch(function (e) { btn.disabled = false; toast(e.message, 'bad'); });
     });
-    return h('div', null, h('div', { class: 'aff-row' }, sel, btn), out);
+    return h('div', { class: 'aff-shortform' }, h('div', { class: 'aff-row' }, sel, btn), out);
   }
-  function tabLibrary(body) {
+  function tabOffers(body) {
+    var banner = codeBanner(); if (banner) body.appendChild(banner);
     var linksSlot = h('div', { class: 'aff-links' });
-    body.appendChild(linksSlot); linksBox(linksSlot);
+    var search = h('input', { type: 'search', class: 'aff-search', placeholder: t('ابحث في العروض…', 'Search offers…'), 'aria-label': t('ابحث في العروض', 'Search offers') });
+    var grid = h('div', null, skeleton(3));
+    body.appendChild(h('div', { class: 'aff-toolbar' }, h('div', { class: 'aff-search-wrap' }, svgIcon(IC.search, 'lpx-ai'), search),
+      h('span', { class: 'aff-spacer' }), h('a', { class: 'btn btn-ghost aff-sm', href: '#links' }, svgIcon(IC.link, 'lpx-ai aff-ic'), t('روابطي المختصرة', 'My short links'))));
+    body.appendChild(grid); body.appendChild(linksSlot);
+    search.addEventListener('input', function () {
+      var qv = search.value.trim().toLowerCase();
+      grid.querySelectorAll('.aff-item').forEach(function (card) {
+        card.hidden = !!qv && (card.dataset.search || '').indexOf(qv) < 0;
+      });
+      var none = grid.querySelector('.aff-no-results');
+      var any = Array.prototype.some.call(grid.querySelectorAll('.aff-item'), function (c) { return !c.hidden; });
+      if (none) none.hidden = any;
+    });
     api('GET', '/library').then(function (r) {
-      if (!r.items.length) { body.appendChild(h('p', null, t('لا توجد عروض متاحة للتسويق حاليا. يظهر هنا كل عرض جديد تلقائيا فور نشره.', 'No offers are open to affiliates right now. Every new offer appears here automatically when published.'))); return; }
-      if (!r.affiliate_link_ready && ME.status !== 'active') body.appendChild(h('p', { class: 'aff-note' }, t('تظهر روابطك الخاصة بعد تفعيل حسابك.', 'Your personal links appear once your account is active.')));
-      body.appendChild(h('div', { class: 'aff-lib' }, r.items.map(function (p) {
+      clear(grid);
+      var items = r.items || [];
+      if (!items.length) {
+        grid.appendChild(sectionCard(t('العروض', 'Offers'), null, null,
+          emptyState(IC.gift, t('لا عروض متاحة للتسويق حاليًا', 'No offers are open to affiliates right now'),
+            t('يظهر هنا كل عرض جديد تلقائيًا فور نشره.', 'Every new offer appears here automatically when published.'))));
+        return;
+      }
+      if (!r.affiliate_link_ready && ME.status !== 'active')
+        grid.appendChild(h('div', { class: 'aff-msg' }, t('تظهر روابطك الخاصة بعد تفعيل حسابك.', 'Your personal links appear once your account is active.')));
+      grid.appendChild(h('div', { class: 'aff-lib' }, items.map(function (p) {
         var link = p.affiliate_link;
-        var share = link && navigator.share ? h('button', { class: 'btn btn-ghost aff-sm', type: 'button', onclick: function () { navigator.share({ title: p.title, url: link }).catch(function () {}); } }, t('مشاركة', 'Share')) : null;
-        var cp = link ? h('button', { class: 'btn btn-primary aff-sm', type: 'button' }, t('نسخ الرابط', 'Copy link')) : null;
-        if (cp) cp.addEventListener('click', function () { copy(link, cp); });
-        return h('article', { class: 'aff-item' },
-          p.cover ? h('img', { src: p.cover, alt: p.cover_alt || '', loading: 'lazy', width: 1200, height: 630 }) : h('div', { class: 'aff-ph' }),
+        var stats = p.stats || {};
+        return h('article', { class: 'aff-item', 'data-search': ((p.title || '') + ' ' + (p.summary || '') + ' ' + (p.category || '')).toLowerCase() },
+          p.cover ? h('img', { src: p.cover, alt: p.cover_alt || '', loading: 'lazy', width: 1200, height: 630 }) : h('div', { class: 'aff-ph' }, svgIcon(IC.gift, 'lpx-ai')),
           h('div', { class: 'aff-item-b' },
-            h('p', { class: 'aff-meta' }, [p.category, p.campaign_type, p.lang === 'en' ? 'EN' : 'AR'].filter(Boolean).join(' · ')),
-            h('h3', null, p.title), h('p', null, p.summary),
+            h('div', { class: 'aff-row aff-item-meta' },
+              h('p', { class: 'aff-meta' }, [p.category, p.campaign_type, p.lang === 'en' ? 'EN' : 'AR'].filter(Boolean).join(' · ')),
+              h('span', { class: 'aff-spacer' }),
+              link ? h('span', { class: 'aff-badge active' }, t('رابطك يعمل', 'Your link is live')) : h('span', { class: 'aff-badge paused' }, t('بانتظار التفعيل', 'Awaiting activation'))),
+            h('h3', null, p.title), h('p', { class: 'aff-item-sum' }, p.summary),
             p.audience ? h('p', { class: 'aff-aud' }, h('b', null, t('الفئة المستهدفة: ', 'Who it is for: ')), p.audience) : null,
             p.marketing_notes ? h('p', { class: 'aff-notes' }, p.marketing_notes) : null,
-            h('p', { class: 'aff-commission' }, t('العمولة: ', 'Commission: ') + (p.commission || t('تُعلن في لوحتك عند اعتمادها', 'shown here once set'))),
+            h('div', { class: 'aff-offer-stats' },
+              h('span', { class: 'aff-commission-pill' }, svgIcon(IC.coin, 'lpx-ai aff-ic'),
+                t('العمولة: ', 'Commission: ') + (p.commission || t('تُعلن في لوحتك عند اعتمادها', 'shown here once set'))),
+              h('span', null, svgIcon(IC.click, 'lpx-ai aff-ic'), numFmt(stats.clicks) + t(' نقرة', ' clicks')),
+              h('span', null, svgIcon(IC.users, 'lpx-ai aff-ic'), numFmt(stats.leads) + t(' عميل مهتم', ' leads'))),
             p.terms ? h('p', { class: 'aff-note' }, p.terms) : null,
-            p.eligible_until || p.expires_at ? h('p', { class: 'aff-note' }, t('متاحة حتى ', 'Open until ') + fmt(p.eligible_until || p.expires_at)) : null,
-            link ? h('input', { class: 'aff-link', readonly: true, value: link, dir: 'ltr', 'aria-label': t('رابطك الخاص', 'Your link'), onfocus: function (e) { e.target.select(); } }) : null,
-            h('div', { class: 'aff-row' }, cp, share, h('a', { class: 'btn btn-ghost aff-sm', href: p.preview_url, target: '_blank', rel: 'noopener' }, t('معاينة', 'Preview'))),
+            p.eligible_until || p.expires_at ? h('p', { class: 'aff-note' }, svgIcon(IC.clock, 'lpx-ai aff-ic'), t(' متاحة حتى ', ' Open until ') + fmt(p.eligible_until || p.expires_at)) : null,
+            link ? linkRow(link, p.title) : null,
+            h('div', { class: 'aff-row' },
+              link ? h('a', { class: 'btn btn-ghost aff-sm', href: 'https://wa.me/?text=' + encodeURIComponent(p.title + '\n' + link), target: '_blank', rel: 'noopener' },
+                svgIcon(IC.send, 'lpx-ai aff-ic'), t('واتساب', 'WhatsApp')) : null,
+              h('a', { class: 'btn btn-ghost aff-sm', href: p.preview_url, target: '_blank', rel: 'noopener' }, svgIcon(IC.eye, 'lpx-ai aff-ic'), t('معاينة العرض', 'Preview'))),
             link ? shortLinkForm(p, function () { linksBox(linksSlot); }) : null,
-            kitBox(p),
-            h('p', { class: 'aff-note' }, t('آخر 90 يوما: ', 'Last 90 days: ') + p.stats.clicks + t(' نقرة · ', ' clicks · ') + p.stats.leads + t(' عميل مهتم', ' leads'))));
+            kitBox(p)));
       })));
-    }).catch(function (e) { errBox(body, e); });
+      grid.appendChild(h('p', { class: 'aff-note aff-no-results', hidden: true }, t('لا عروض مطابقة لبحثك.', 'No offers match your search.')));
+      linksBox(linksSlot);
+    }).catch(function (e) { clear(grid); errBox(grid, e); });
   }
   // Ready-made posts (with the partner's link already inside) and downloadable creatives.
   function kitBox(p) {
     var k = p.share_kit, as = p.assets || [];
     if (!k && !as.length) return null;
-    var CH = [['whatsapp', t('واتساب', 'WhatsApp')], ['x', 'X'], ['linkedin', 'LinkedIn'], ['instagram', t('إنستغرام / سناب', 'Instagram / Snap')], ['email_body', t('البريد', 'Email')]];
+    var CHS = [['whatsapp', t('واتساب', 'WhatsApp')], ['x', 'X'], ['linkedin', 'LinkedIn'], ['instagram', t('إنستغرام / سناب', 'Instagram / Snap')], ['email_body', t('البريد', 'Email')]];
     var box = h('details', { class: 'aff-kit' }, h('summary', null, t('حزمة التسويق الجاهزة', 'Ready-made marketing kit')));
-    if (k) CH.forEach(function (c) {
+    if (k) CHS.forEach(function (c) {
       var text = k[c[0]]; if (!text) return;
-      var cp = h('button', { class: 'btn btn-ghost aff-sm', type: 'button' }, t('نسخ النص', 'Copy text'));
-      cp.addEventListener('click', function () { copy(c[0] === 'email_body' && k.email_subject ? k.email_subject + '\n\n' + text : text, cp); });
       var open = c[0] === 'whatsapp' ? h('a', { class: 'btn btn-primary aff-sm', href: 'https://wa.me/?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, t('أرسل عبر واتساب', 'Send on WhatsApp'))
         : c[0] === 'x' ? h('a', { class: 'btn btn-primary aff-sm', href: 'https://x.com/intent/post?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, t('انشر على X', 'Post on X'))
         : c[0] === 'linkedin' && p.affiliate_link ? h('a', { class: 'btn btn-primary aff-sm', href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(p.affiliate_link), target: '_blank', rel: 'noopener' }, t('شارك على LinkedIn', 'Share on LinkedIn')) : null;
-      box.appendChild(h('div', { class: 'aff-kit-i' }, h('p', { class: 'aff-meta' }, c[1]), h('pre', { class: 'aff-kit-t', dir: 'auto' }, text), h('div', { class: 'aff-row' }, cp, open)));
+      box.appendChild(h('div', { class: 'aff-kit-i' }, h('p', { class: 'aff-meta' }, c[1]), h('pre', { class: 'aff-kit-t', dir: 'auto' }, text),
+        h('div', { class: 'aff-row' }, copyBtn(c[0] === 'email_body' && k.email_subject ? k.email_subject + '\n\n' + text : text, t('نسخ النص', 'Copy text')), open)));
     });
     if (as.length) box.appendChild(h('div', { class: 'aff-kit-i' }, h('p', { class: 'aff-meta' }, t('تصاميم وفيديو للتحميل', 'Creatives to download')),
       h('div', { class: 'aff-row' }, as.map(function (a) { return h('a', { class: 'btn btn-ghost aff-sm', href: a.src, target: '_blank', rel: 'noopener', download: '' }, (a.kind === 'video' ? '▶ ' : '') + a.label); }))));
     return box;
   }
   function tabReferrals(body) {
+    body.appendChild(skeleton(3));
     api('GET', '/referrals').then(function (r) {
-      body.appendChild(h('p', { class: 'aff-note' }, t('لحماية خصوصية العملاء نعرض اسما مختصرا وحالة الإحالة فقط. الإحالة تنجح بعد تسجيل دفعة مؤكدة من العميل.', 'To protect customer privacy we show a shortened name and the referral status only. A referral succeeds once a confirmed payment is recorded.')));
-      if (!r.items.length) { body.appendChild(h('p', null, t('لا توجد إحالات بعد.', 'No referrals yet.'))); return; }
-      body.appendChild(h('table', { class: 'aff-table' }, h('thead', null, h('tr', null, [t('المرجع', 'Reference'), t('العميل', 'Customer'), t('الاهتمام', 'Interest'), t('الصفحة', 'Page'), t('الحالة', 'Status'), t('التاريخ', 'Date')].map(function (x) { return h('th', null, x); }))),
-        h('tbody', null, r.items.map(function (x) { return h('tr', null, h('td', { dir: 'ltr' }, x.reference), h('td', null, x.customer), h('td', null, x.interest || '—'), h('td', null, x.page_title || '—'), h('td', null, h('span', { class: 'aff-badge ' + x.status }, STATUS[x.status] || x.status)), h('td', null, fmt(x.created_at))); }))));
-    }).catch(function (e) { errBox(body, e); });
+      clear(body);
+      var items = r.items || [];
+      var count = function (sts) { return items.filter(function (x) { return sts.indexOf(x.status) >= 0; }).length; };
+      body.appendChild(h('div', { class: 'aff-kpis aff-kpis-4' },
+        kpi({ ic: IC.users, title: t('كل الإحالات', 'All referrals'), value: numFmt(items.length) }),
+        kpi({ ic: IC.clock, title: t('قيد المتابعة', 'In follow-up'), value: numFmt(count(['interested_lead', 'under_review', 'qualified', 'in_progress', 'awaiting_payment'])) }),
+        kpi({ ic: IC.check, title: t('ناجحة', 'Successful'), value: numFmt(count(['successful'])), tone: 'good' }),
+        kpi({ ic: IC.x, title: t('مرفوضة / ملغاة', 'Rejected / cancelled'), value: numFmt(count(['rejected', 'cancelled', 'reversed'])) })));
+      var filter = 'all';
+      var tableSlot = h('div');
+      var chips = h('div', { class: 'aff-chips-row', role: 'tablist' },
+        [['all', t('الكل', 'All')], ['open', t('قيد المتابعة', 'In follow-up')], ['successful', t('ناجحة', 'Successful')], ['closed', t('مغلقة', 'Closed')]]
+          .map(function (x) {
+            var b = h('button', { type: 'button', class: 'aff-chip-btn' + (x[0] === filter ? ' on' : ''), role: 'tab' }, x[1]);
+            b.addEventListener('click', function () {
+              filter = x[0];
+              chips.querySelectorAll('.aff-chip-btn').forEach(function (c) { c.classList.toggle('on', c === b); });
+              draw();
+            });
+            return b;
+          }));
+      function draw() {
+        clear(tableSlot);
+        var shown = items.filter(function (x) {
+          return filter === 'all' ? true
+            : filter === 'successful' ? x.status === 'successful'
+            : filter === 'closed' ? ['rejected', 'cancelled', 'reversed'].indexOf(x.status) >= 0
+            : ['rejected', 'cancelled', 'reversed', 'successful'].indexOf(x.status) < 0;
+        });
+        if (!shown.length) {
+          tableSlot.appendChild(emptyState(IC.users, t('لا إحالات في هذا التصنيف', 'No referrals in this group'),
+            t('شارك روابطك، وستظهر هنا كل إحالة وحالتها أولًا بأول.', 'Share your links and every referral will appear here with its status.'),
+            h('a', { class: 'btn btn-primary aff-sm', href: '#offers' }, t('تصفح العروض', 'Browse offers'))));
+          return;
+        }
+        tableSlot.appendChild(h('div', { class: 'aff-scroll' }, h('table', { class: 'aff-table' },
+          h('thead', null, h('tr', null, [t('المرجع', 'Reference'), t('العميل', 'Customer'), t('الاهتمام', 'Interest'), t('الصفحة', 'Page'), t('الحالة', 'Status'), t('التاريخ', 'Date')]
+            .map(function (x) { return h('th', null, x); }))),
+          h('tbody', null, shown.map(function (x) {
+            return h('tr', null, h('td', { dir: 'ltr', class: 'aff-mono' }, x.reference), h('td', null, x.customer),
+              h('td', null, x.interest || '—'), h('td', null, x.page_title || '—'),
+              h('td', null, badge(x.status)), h('td', null, fmt(x.created_at)));
+          })))));
+      }
+      body.appendChild(sectionCard(t('سجل الإحالات', 'Referral history'),
+        t('لحماية خصوصية العملاء نعرض اسمًا مختصرًا وحالة الإحالة فقط. تنجح الإحالة بعد تسجيل دفعة مؤكدة من العميل.', 'To protect customer privacy we show a shortened name and the referral status only. A referral succeeds once a confirmed payment is recorded.'),
+        chips, tableSlot));
+      draw();
+    }).catch(function (e) { clear(body); errBox(body, e); });
   }
-  function tabCommissions(body) {
-    api('GET', '/commissions').then(function (r) {
-      body.appendChild(h('p', { class: 'aff-note' }, t('مراحل العمولة: تُسجّل عند تأكيد دفعة العميل، ثم تعتمدها الإدارة، ثم تصبح مستحقة الصرف بعد فترة الانتظار، ثم تُصرف بتحويل بنكي. إذا استُرد مبلغ من العميل تُعدّل العمولة بنفس النسبة.',
-        'Commission stages: recorded when the customer payment is confirmed, approved by NX, payable after the holding period, then paid by bank transfer. If the customer gets a refund, the commission is adjusted in proportion.')));
-      r.balances.forEach(function (b) {
-        body.appendChild(h('div', { class: 'aff-stats' }, stat(t('معلّقة', 'Pending'), money(b.pending, b.currency)), stat(t('معتمدة', 'Approved'), money(b.approved, b.currency)),
-          stat(t('مستحقة الصرف', 'Payable'), money(b.payable, b.currency)), stat(t('مدفوعة', 'Paid'), money(b.paid, b.currency)), stat(t('معكوسة', 'Reversed'), money(b.reversed, b.currency))));
+
+  // ---------------- wallet ----------------
+  function withdrawalRow(w, onChange) {
+    var status = String(firstOf(w, ['status', 'state']) || 'pending');
+    var amount = firstOf(w, ['amount', 'total', 'total_amount']);
+    var ref = firstOf(w, ['ref', 'reference', 'code']) || (w.id != null ? '#' + w.id : '—');
+    var when = firstOf(w, ['created_at', 'requested_at', 'request_date', 'date']);
+    var paidAt = firstOf(w, ['paid_at', 'paid_date']);
+    var payRef = firstOf(w, ['payout_ref', 'payment_reference', 'transfer_reference']);
+    var reason = firstOf(w, ['reason', 'rejection_reason', 'status_reason', 'note']);
+    var count = firstOf(w, ['commissions_count', 'commission_count']) ||
+      (Array.isArray(w.commission_ids) ? w.commission_ids.length : Array.isArray(w.commissions) ? w.commissions.length : null);
+    var canCancel = ['pending', 'requested'].indexOf(status) >= 0 && w.id != null;
+    var cancel = canCancel ? h('button', { class: 'btn btn-ghost aff-sm', type: 'button' }, t('إلغاء الطلب', 'Cancel request')) : null;
+    if (cancel) cancel.addEventListener('click', function () {
+      confirmDlg(t('إلغاء طلب السحب؟', 'Cancel this withdrawal request?'),
+        h('p', null, t('ستعود عمولات هذا الطلب إلى رصيدك المتاح، ويمكنك طلب سحبها لاحقًا.', 'The commissions in this request return to your available balance and can be withdrawn later.')),
+        t('إلغاء الطلب', 'Cancel request'), true).then(function (ok) {
+        if (!ok) return;
+        cancel.disabled = true;
+        api('POST', '/withdrawals/' + w.id + '/cancel', {})
+          .then(function () { toast(t('أُلغي طلب السحب', 'Withdrawal request cancelled')); onChange(); })
+          .catch(function (e) { cancel.disabled = false; toast(e.message, 'bad'); });
       });
-      if (!r.items.length) { body.appendChild(h('p', null, t('لا توجد عمولات بعد. تظهر هنا عند تأكيد أول دفعة من عميل أحلته.', 'No commissions yet. They appear here once a customer you referred makes a confirmed payment.'))); return; }
-      body.appendChild(h('div', { class: 'aff-scroll' }, h('table', { class: 'aff-table' }, h('thead', null, h('tr', null, [t('المرجع', 'Reference'), t('الإحالة', 'Referral'), t('المنتج', 'Product'), t('النوع', 'Type'), t('المبلغ', 'Amount'), t('الحالة', 'Status'), t('موعد الاستحقاق', 'Payable from'), t('تاريخ الصرف', 'Paid on')].map(function (x) { return h('th', null, x); }))),
-        h('tbody', null, r.items.map(function (c) {
-          return h('tr', null, h('td', { dir: 'ltr' }, c.ref), h('td', { dir: 'ltr' }, c.referral_ref), h('td', null, c.product || '—'),
-            h('td', null, c.type === 'percentage' ? Number(c.rate) + '%' : c.type === 'fixed' ? t('مبلغ ثابت', 'Fixed') : '—'),
-            h('td', null, c.amount == null ? t('قيد الإعداد', 'Being set up') : money(c.amount, c.currency)),
-            h('td', null, h('span', { class: 'aff-badge ' + c.status }, CSTATUS[c.status] || c.status), c.reason ? h('div', { class: 'aff-note' }, c.reason) : null),
-            h('td', null, c.expected_payable ? fmt(c.expected_payable) : '—'), h('td', null, c.paid_date ? fmt(c.paid_date) + (c.payout_ref ? ' · ' + c.payout_ref : '') : '—'));
-        })))));
-    }).catch(function (e) { errBox(body, e); });
+    });
+    return h('tr', null,
+      h('td', { dir: 'ltr', class: 'aff-mono' }, ref),
+      h('td', null, amount == null ? '—' : money(amount, w.currency)),
+      h('td', null, count == null ? '—' : numFmt(count)),
+      h('td', null, h('span', { class: 'aff-badge ' + status }, WSTATUS[status] || status),
+        reason && status === 'rejected' ? h('div', { class: 'aff-note' }, reason) : null),
+      h('td', null, fmt(when)),
+      h('td', null, paidAt ? fmt(paidAt) + (payRef ? ' · ' + payRef : '') : '—'),
+      h('td', null, cancel));
+  }
+  function tabWallet(body) {
+    body.appendChild(skeleton(4));
+    var load = function () {
+      Promise.all([
+        api('GET', '/wallet').catch(function (e) { return { __err: e }; }),
+        api('GET', '/commissions').catch(function () { return null; })
+      ]).then(function (res) {
+        var wallet = res[0] && !res[0].__err ? res[0] : null;
+        var coms = res[1] || {};
+        if (!wallet && !res[1]) { clear(body); errBox(body, res[0].__err); return; }
+        clear(body);
+        var bal = pickBalance(wallet ? wallet.balances : coms.balances);
+        var st = stateAmounts(bal);
+        var currency = bal.currency || 'SAR';
+        var items = (wallet && Array.isArray(wallet.commissions) && wallet.commissions.length ? wallet.commissions : coms.items) || [];
+        var withdrawals = (wallet && (wallet.withdrawals || wallet.withdrawal_requests)) || [];
+        var payout = (wallet && (wallet.payout_details || wallet.payout)) || null;
+        var minRaw = wallet ? firstOf(wallet, ['min_withdrawal', 'minimum_withdrawal', 'min_amount']) : null;
+        var minVal = minRaw && typeof minRaw === 'object' ? n(firstOf(minRaw, ['amount', 'value'])) : n(minRaw);
+        var enabled = !wallet || wallet.withdrawals_enabled !== false;
+        var payoutSet = !!(payout && (payout.set || payout.iban_last4 || payout.iban_masked || payout.beneficiary_name));
+
+        // balance hero (Magic-UI style soft glow on the hub navy)
+        var hero = h('section', { class: 'aff-wallet-hero' },
+          h('div', { class: 'aff-wallet-hero-t' },
+            h('p', { class: 'aff-code-k' }, svgIcon(IC.wallet, 'lpx-ai aff-ic'), t('رصيدك المتاح للسحب', 'Your available balance'),
+              h('span', { class: 'aff-badge ' + (enabled ? 'active' : 'paused') }, enabled ? t('السحب متاح', 'Withdrawals open') : t('السحب متوقف مؤقتًا', 'Withdrawals paused'))),
+            h('div', { class: 'aff-wallet-amount' }, money(st.payable, currency)),
+            h('p', null, minVal ? t('الحد الأدنى لطلب السحب ', 'Minimum withdrawal ') : t('اطلب سحب عمولاتك المستحقة، ويصلك التحويل بعد مراجعة الطلب واعتماده.', 'Request a withdrawal of your due commissions; the transfer follows review and approval.'),
+              minVal ? money(minVal, currency) : null)),
+          h('div', { class: 'aff-wallet-hero-stats' },
+            [[t('إجمالي الأرباح', 'Total earnings'), totalEarnings(wallet, bal)],
+             [t('بانتظار الاعتماد', 'Pending approval'), st.pending],
+             [t('معتمدة (فترة الانتظار)', 'Approved (holding)'), st.approved],
+             [t('مدفوعة لك', 'Paid to you'), st.paid]].map(function (x) {
+              return h('div', null, h('small', null, x[0]), h('b', null, money(x[1], currency)));
+            })));
+        body.appendChild(hero);
+        if (!wallet) body.appendChild(h('div', { class: 'aff-msg' },
+          t('نعرض أرصدتك من سجل العمولات. طلبات السحب وبيانات الصرف تظهر هنا فور تفعيلها لحسابك.', 'Showing balances from your commission record. Withdrawal requests and payout details appear here once enabled for your account.')));
+
+        // commission states as selectable tiles (also filter the table below)
+        var stateFilter = 'all';
+        var tableSlot = h('div');
+        var tiles = [['all', t('كل العمولات', 'All commissions'), totalEarnings(wallet, bal), IC.coins],
+          ['pending', t('بانتظار الاعتماد', 'Pending'), st.pending, IC.clock],
+          ['approved', t('معتمدة', 'Approved'), st.approved, IC.shield],
+          ['payable', t('متاحة للسحب', 'Available'), st.payable, IC.wallet],
+          ['paid', t('مدفوعة', 'Paid'), st.paid, IC.check],
+          ['rejected', t('مرفوضة / معكوسة', 'Rejected / reversed'), st.rejected, IC.x]];
+        var tileRow = h('div', { class: 'aff-state-tiles', role: 'tablist', 'aria-label': t('حالات العمولات', 'Commission states') },
+          tiles.map(function (x) {
+            var b = h('button', { type: 'button', class: 'aff-state-tile s-' + x[0] + (x[0] === stateFilter ? ' on' : ''), role: 'tab' },
+              h('span', { class: 'aff-state-ic' }, svgIcon(x[3], 'lpx-ai')),
+              h('span', { class: 'aff-state-l' }, x[1]), h('b', null, money(x[2], currency)));
+            b.addEventListener('click', function () {
+              stateFilter = x[0];
+              tileRow.querySelectorAll('.aff-state-tile').forEach(function (c) { c.classList.toggle('on', c === b); });
+              drawCommissions();
+            });
+            return b;
+          }));
+        body.appendChild(tileRow);
+
+        // withdrawal request: pick payable commissions
+        var payableItems = items.filter(function (c) {
+          return c.status === 'payable' && !c.withdrawal_id && ['pending', 'approved', 'requested'].indexOf(c.withdrawal_status || '') < 0;
+        });
+        var picked = new Set(payableItems.map(function (c) { return c.id; }));
+        var totalEl = h('b', null);
+        var submit = h('button', { class: 'btn btn-primary', type: 'submit' }, svgIcon(IC.send, 'lpx-ai aff-ic'), t('إرسال طلب السحب', 'Send withdrawal request'));
+        var hint = h('p', { class: 'aff-note' });
+        var syncWithdraw = function () {
+          var total = payableItems.filter(function (c) { return picked.has(c.id); })
+            .reduce(function (a, c) { return a + n(c.amount); }, 0);
+          clear(totalEl).appendChild(money(total, currency));
+          var problem = !enabled ? t('طلبات السحب متوقفة مؤقتًا من الإدارة.', 'Withdrawal requests are temporarily paused by NX.')
+            : wallet && payout && !payoutSet ? t('أضف بيانات الصرف أولًا في الأسفل، حتى نعرف إلى أي حساب نحوّل.', 'Add your payout details below first, so we know where to transfer.')
+            : payableItems.length && !picked.size ? t('اختر عمولة واحدة على الأقل.', 'Select at least one commission.')
+            : minVal && total < minVal ? t('المبلغ المختار أقل من الحد الأدنى للسحب.', 'The selected amount is below the minimum withdrawal.')
+            : '';
+          hint.textContent = problem;
+          submit.disabled = !!problem || (!payableItems.length && st.payable <= 0);
+        };
+        var pickRows = payableItems.map(function (c) {
+          var cb = h('input', { type: 'checkbox', checked: true, 'aria-label': t('اختيار العمولة ', 'Select commission ') + (c.ref || c.id) });
+          cb.addEventListener('change', function () { if (cb.checked) picked.add(c.id); else picked.delete(c.id); syncWithdraw(); });
+          return h('label', { class: 'aff-pick' }, cb,
+            h('span', { class: 'aff-pick-t' }, h('b', { dir: 'ltr', class: 'aff-mono' }, c.ref || ('#' + c.id)),
+              h('small', null, [c.product, c.referral_ref].filter(Boolean).join(' · ') || t('عمولة مستحقة', 'Due commission'))),
+            h('b', null, money(c.amount, c.currency || currency)));
+        });
+        var selectAll = h('button', { type: 'button', class: 'btn btn-ghost aff-sm' }, t('اختيار الكل', 'Select all'));
+        selectAll.addEventListener('click', function () {
+          payableItems.forEach(function (c) { picked.add(c.id); });
+          withdrawForm.querySelectorAll('.aff-pick input').forEach(function (cb) { cb.checked = true; });
+          syncWithdraw();
+        });
+        var withdrawForm = h('form', { class: 'aff-form' },
+          payableItems.length ? h('div', { class: 'aff-picks' }, pickRows)
+            : emptyState(IC.wallet, st.payable > 0 ? t('رصيدك جاهز للسحب', 'Your balance is ready to withdraw') : t('لا عمولات متاحة للسحب بعد', 'No commissions available to withdraw yet'),
+                st.payable > 0 ? t('أرسل الطلب وسنراجعه ونحوّل المبلغ إلى حسابك.', 'Send the request and we will review it and transfer the amount to your account.')
+                  : t('تصبح العمولة متاحة بعد اعتمادها وانتهاء فترة الانتظار.', 'A commission becomes available after approval and the holding period.')),
+          h('div', { class: 'aff-withdraw-foot' },
+            h('span', null, t('إجمالي الطلب: ', 'Request total: '), totalEl),
+            h('span', { class: 'aff-spacer' }), payableItems.length ? selectAll : null, submit),
+          hint);
+        withdrawForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          confirmDlg(t('إرسال طلب السحب؟', 'Send this withdrawal request?'),
+            h('p', null, t('سنراجع الطلب ثم نحوّل ', 'We will review the request and transfer '),
+              money(payableItems.filter(function (c) { return picked.has(c.id); }).reduce(function (a, c) { return a + n(c.amount); }, 0) || st.payable, currency),
+              t(' إلى حسابك المسجل في بيانات الصرف.', ' to the account in your payout details.')),
+            t('إرسال الطلب', 'Send request')).then(function (ok) {
+            if (!ok) return;
+            submit.disabled = true;
+            var payload = picked.size ? { commission_ids: Array.from(picked) } : {};
+            api('POST', '/withdrawals', payload)
+              .then(function () { toast(t('أُرسل طلب السحب، وسنبلغك عند اعتماده وتحويله', 'Withdrawal requested; we will notify you on approval and transfer')); load(); })
+              .catch(function (e) { submit.disabled = false; toast(e.message, 'bad'); });
+          });
+        });
+
+        // payout details (masked once saved)
+        var pd = payout || {};
+        var ibanMasked = pd.iban_masked || (pd.iban_last4 ? '•••• •••• •••• ' + pd.iban_last4 : '');
+        var pdForm = h('form', { class: 'aff-form', id: 'aff-payout-form' },
+          payoutSet ? h('div', { class: 'aff-payout-current' }, svgIcon(IC.bank, 'lpx-ai'),
+            h('div', null, h('b', null, pd.beneficiary_name || t('بيانات صرف محفوظة', 'Payout details saved')),
+              h('small', null, [pd.bank_name, ibanMasked].filter(Boolean).join(' · '))),
+            h('span', { class: 'aff-badge active' }, t('محفوظة', 'Saved'))) : null,
+          input('beneficiary_name', t('اسم المستفيد (كما في الحساب البنكي)', 'Beneficiary name (as on the bank account)'),
+            { autocomplete: 'name', required: true, value: pd.beneficiary_name || '' }),
+          input('bank_name', t('اسم البنك', 'Bank name'), { autocomplete: 'organization', required: true, value: pd.bank_name || '' }),
+          input('iban', t('رقم الآيبان IBAN', 'IBAN'),
+            { dir: 'ltr', required: true, autocomplete: 'off', placeholder: ibanMasked || 'SA00 0000 0000 0000 0000 0000' },
+            payoutSet ? t('لأمانك لا نعرض الآيبان كاملًا. أدخله كاملًا عند أي تعديل.', 'For your safety we never show the full IBAN. Enter it in full when making a change.')
+              : t('يُستخدم فقط لتحويل عمولاتك، ويظهر لك لاحقًا مختصرًا.', 'Used only to transfer your commissions; shown to you later in masked form.')),
+          h('button', { class: 'btn btn-primary', type: 'submit' }, svgIcon(IC.shield, 'lpx-ai aff-ic'),
+            payoutSet ? t('تحديث بيانات الصرف', 'Update payout details') : t('حفظ بيانات الصرف', 'Save payout details')));
+        var ibanInput = pdForm.querySelector('[name="iban"]');
+        ibanInput.addEventListener('input', function () {
+          var raw = ibanInput.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 34);
+          ibanInput.value = raw.replace(/(.{4})/g, '$1 ').trim();
+        });
+        pdForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var fd = new FormData(pdForm);
+          var iban = String(fd.get('iban') || '').replace(/\s+/g, '').toUpperCase();
+          if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) { toast(t('تحقق من رقم الآيبان، يبدو غير مكتمل.', 'Check the IBAN; it looks incomplete.'), 'bad'); ibanInput.focus(); return; }
+          var btn = pdForm.querySelector('button[type="submit"]'); btn.disabled = true;
+          api('PUT', '/wallet/payout-details', { beneficiary_name: String(fd.get('beneficiary_name') || '').trim(),
+            bank_name: String(fd.get('bank_name') || '').trim(), iban: iban })
+            .then(function () { toast(t('حُفظت بيانات الصرف', 'Payout details saved')); load(); })
+            .catch(function (e) { btn.disabled = false; fieldErrors(pdForm, e); toast(e.message, 'bad'); });
+        });
+
+        body.appendChild(h('div', { class: 'aff-grid2 aff-wallet-grid' },
+          sectionCard(t('طلب سحب', 'Withdrawal request'),
+            t('اختر العمولات المستحقة التي تريد سحبها الآن', 'Choose the due commissions to withdraw now'), null, withdrawForm),
+          sectionCard(t('بيانات الصرف', 'Payout details'),
+            t('الحساب الذي نحوّل إليه عمولاتك', 'The account we transfer your commissions to'), null, pdForm)));
+        syncWithdraw();
+
+        // withdrawal history
+        body.appendChild(sectionCard(t('طلبات السحب', 'Withdrawal requests'),
+          t('حالة كل طلب من الإرسال حتى التحويل', 'Each request from submission to transfer'), null,
+          withdrawals.length
+            ? h('div', { class: 'aff-scroll' }, h('table', { class: 'aff-table' },
+                h('thead', null, h('tr', null, [t('المرجع', 'Reference'), t('المبلغ', 'Amount'), t('عمولات', 'Commissions'), t('الحالة', 'Status'), t('تاريخ الطلب', 'Requested'), t('التحويل', 'Transfer'), '']
+                  .map(function (x) { return h('th', null, x); }))),
+                h('tbody', null, withdrawals.map(function (w) { return withdrawalRow(w, load); }))))
+            : emptyState(IC.clock, t('لا طلبات سحب بعد', 'No withdrawal requests yet'),
+                t('عند إرسال أول طلب سيظهر هنا وتتابع حالته حتى يصلك التحويل.', 'Your first request will appear here; follow it until the transfer arrives.'))));
+
+        // full commission record
+        function drawCommissions() {
+          clear(tableSlot);
+          var shown = items.filter(function (c) {
+            if (stateFilter === 'all') return true;
+            if (stateFilter === 'pending') return ['pending', 'under_review'].indexOf(c.status) >= 0;
+            if (stateFilter === 'rejected') return ['rejected', 'reversed'].indexOf(c.status) >= 0;
+            return c.status === stateFilter;
+          });
+          if (!shown.length) {
+            tableSlot.appendChild(emptyState(IC.coins, t('لا عمولات في هذه الحالة', 'No commissions in this state'),
+              t('تظهر العمولة هنا عند تأكيد أول دفعة من عميل أحلته، ثم تتقدم مراحلها حتى الصرف.', 'A commission appears here once a referred customer makes a confirmed payment, then moves through its stages to payout.')));
+            return;
+          }
+          tableSlot.appendChild(h('div', { class: 'aff-scroll' }, h('table', { class: 'aff-table' },
+            h('thead', null, h('tr', null, [t('المرجع', 'Reference'), t('الإحالة', 'Referral'), t('المنتج', 'Product'), t('النوع', 'Type'), t('المبلغ', 'Amount'), t('الحالة', 'Status'), t('موعد الاستحقاق', 'Payable from'), t('تاريخ الصرف', 'Paid on')]
+              .map(function (x) { return h('th', null, x); }))),
+            h('tbody', null, shown.map(function (c) {
+              return h('tr', null, h('td', { dir: 'ltr', class: 'aff-mono' }, c.ref || ('#' + c.id)),
+                h('td', { dir: 'ltr', class: 'aff-mono' }, c.referral_ref || '—'), h('td', null, c.product || '—'),
+                h('td', null, c.type === 'percentage' ? Number(c.rate) + '%' : c.type === 'fixed' ? t('مبلغ ثابت', 'Fixed') : '—'),
+                h('td', null, c.amount == null ? t('قيد الإعداد', 'Being set up') : money(c.amount, c.currency || currency)),
+                h('td', null, badge(c.status), c.reason || c.status_reason ? h('div', { class: 'aff-note' }, c.reason || c.status_reason) : null),
+                h('td', null, c.expected_payable || c.hold_until ? fmt(c.expected_payable || c.hold_until) : '—'),
+                h('td', null, c.paid_date ? fmt(c.paid_date) + (c.payout_ref ? ' · ' + c.payout_ref : '') : '—'));
+            })))));
+        }
+        body.appendChild(sectionCard(t('سجل العمولات', 'Commission record'),
+          t('مراحل العمولة: تُسجّل عند تأكيد دفعة العميل، ثم تعتمدها الإدارة، ثم تصبح متاحة للسحب بعد فترة الانتظار. إذا استُرد مبلغ من العميل تُعدّل العمولة بنفس النسبة.',
+            'Stages: recorded when the customer payment is confirmed, approved by NX, then available after the holding period. Refunds adjust the commission in proportion.'),
+          null, tableSlot));
+        drawCommissions();
+      });
+    };
+    load();
   }
   function tabAccount(body) {
-    var slot = h('div');
-    var chans = h('fieldset', { class: 'aff-f aff-chips' }, h('legend', null, t('قنوات التسويق', 'Marketing channels')), Object.keys(CH).map(function (x) { return h('label', null, h('input', { type: 'checkbox', name: 'channels', value: x, checked: ME.channels.indexOf(x) >= 0 }), ' ' + CH[x]); }));
+    var chans = h('fieldset', { class: 'aff-f aff-chips' }, h('legend', null, t('قنوات التسويق', 'Marketing channels')),
+      Object.keys(CH).map(function (x) { return h('label', null, h('input', { type: 'checkbox', name: 'channels', value: x, checked: (ME.channels || []).indexOf(x) >= 0 }), ' ' + CH[x]); }));
     var form = h('form', { class: 'aff-form' },
-      h('p', null, t('البريد: ', 'Email: '), h('strong', { dir: 'ltr' }, ME.email), ' · ', t('نوع الحساب: ', 'Account type: '), TYPES[ME.account_type]),
-      input('phone', t('رقم الجوال', 'Mobile number'), { type: 'tel', value: ME.phone, dir: 'ltr' }),
-      input('website', t('الموقع الإلكتروني', 'Website'), { type: 'url', value: ME.website || '', dir: 'ltr' }),
+      h('div', { class: 'aff-account-id' }, h('span', { class: 'aff-avatar' }, String(ME.display_name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase()),
+        h('div', null, h('b', null, ME.display_name),
+          h('small', { dir: 'ltr' }, ME.email),
+          h('small', null, t('نوع الحساب: ', 'Account type: ') + (TYPES[ME.account_type] || ME.account_type) +
+            (ME.code ? t(' · الكود: ', ' · Code: ') + ME.code : ''))),
+        h('span', { class: 'aff-badge ' + ME.status }, STATUS[ME.status] || ME.status)),
+      h('div', { class: 'lpx-grid2' },
+        input('phone', t('رقم الجوال', 'Mobile number'), { type: 'tel', value: ME.phone, dir: 'ltr' }),
+        input('website', t('الموقع الإلكتروني', 'Website'), { type: 'url', value: ME.website || '', dir: 'ltr' })),
       input('social_profiles', t('روابط حساباتك', 'Profile links'), { tag: 'textarea', rows: 2, dir: 'ltr', value: (ME.social_profiles || []).join('\n') }),
       chans,
-      h('div', { class: 'aff-f' }, h('label', { for: 'a-lang' }, t('لغة الرسائل واللوحة', 'Language of emails and dashboard')), h('select', { id: 'a-lang', name: 'lang', value: ME.lang }, h('option', { value: 'ar' }, 'العربية'), h('option', { value: 'en' }, 'English'))),
-      slot, h('button', { class: 'btn btn-primary', type: 'submit' }, t('حفظ', 'Save')));
+      h('div', { class: 'aff-f' }, h('label', { for: 'a-lang' }, t('لغة الرسائل واللوحة', 'Language of emails and dashboard')),
+        h('select', { id: 'a-lang', name: 'lang', class: 'aff-select' }, h('option', { value: 'ar' }, 'العربية'), h('option', { value: 'en' }, 'English'))),
+      h('button', { class: 'btn btn-primary', type: 'submit' }, t('حفظ التغييرات', 'Save changes')));
     form.querySelector('#a-lang').value = ME.lang;
     form.addEventListener('submit', function (ev) {
       ev.preventDefault(); var fd = new FormData(form);
-      api('PATCH', '/profile', { phone: fd.get('phone'), website: fd.get('website'), social_profiles: String(fd.get('social_profiles') || '').split(/\s+/).filter(Boolean), channels: fd.getAll('channels'), lang: fd.get('lang') })
-        .then(function (me) { ME = me; clear(slot).appendChild(h('div', { class: 'aff-msg' }, t('حُفظت التغييرات.', 'Saved.'))); }).catch(function (e) { errBox(slot, e); });
+      api('PATCH', '/profile', { phone: fd.get('phone'), website: fd.get('website'),
+        social_profiles: String(fd.get('social_profiles') || '').split(/\s+/).filter(Boolean),
+        channels: fd.getAll('channels'), lang: fd.get('lang') })
+        .then(function (me) { ME = me; toast(t('حُفظت التغييرات', 'Changes saved')); })
+        .catch(function (e) { fieldErrors(form, e); toast(e.message, 'bad'); });
     });
-    var slot2 = h('div');
-    var pw = h('form', { class: 'aff-form' }, h('h2', null, t('تغيير كلمة المرور', 'Change password')),
+    var pw = h('form', { class: 'aff-form' },
       input('current', t('كلمة المرور الحالية', 'Current password'), { type: 'password', autocomplete: 'current-password' }),
-      input('password', t('كلمة المرور الجديدة', 'New password'), { type: 'password', autocomplete: 'new-password', minlength: 10 }), slot2,
-      h('button', { class: 'btn btn-ghost', type: 'submit' }, t('تغيير', 'Change')));
+      input('password', t('كلمة المرور الجديدة', 'New password'), { type: 'password', autocomplete: 'new-password', minlength: 10 },
+        t('عشرة أحرف على الأقل', 'At least 10 characters')),
+      h('button', { class: 'btn btn-ghost', type: 'submit' }, t('تغيير كلمة المرور', 'Change password')));
     pw.addEventListener('submit', function (ev) {
       ev.preventDefault(); var fd = new FormData(pw);
-      api('POST', '/password', { current: fd.get('current'), password: fd.get('password') }).then(function () { pw.reset(); clear(slot2).appendChild(h('div', { class: 'aff-msg' }, t('تم تغيير كلمة المرور.', 'Password changed.'))); }).catch(function (e) { errBox(slot2, e); });
+      api('POST', '/password', { current: fd.get('current'), password: fd.get('password') })
+        .then(function () { pw.reset(); toast(t('تم تغيير كلمة المرور', 'Password changed')); })
+        .catch(function (e) { toast(e.message, 'bad'); });
     });
-    body.appendChild(h('div', { class: 'aff-card' }, form)); body.appendChild(h('div', { class: 'aff-card' }, pw));
-    body.appendChild(h('p', { class: 'aff-note' }, t('بيانات صرف المستحقات تُطلب لاحقا عند وجود عمولة مستحقة الصرف.', 'Payout details are requested later, once a commission is due for payout.')));
+    body.appendChild(h('div', { class: 'aff-grid2' },
+      sectionCard(t('بياناتي', 'My details'), null, null, form),
+      h('div', null,
+        sectionCard(t('الأمان', 'Security'), t('كلمة مرور حسابك في بوابة المسوّق', 'Your partner portal password'), null, pw),
+        sectionCard(t('بيانات الصرف', 'Payout details'), t('الحساب الذي نحوّل إليه عمولاتك، يُدار من المحفظة', 'The account we transfer your commissions to, managed in your wallet'),
+          null, h('a', { class: 'btn btn-primary aff-sm', href: '#wallet' }, svgIcon(IC.wallet, 'lpx-ai aff-ic'), t('فتح المحفظة', 'Open wallet'))))));
   }
 
   ({ register: viewRegister, login: viewLogin, forgot: viewForgot, reset: viewReset, verify: viewVerify, dashboard: viewDashboard })[VIEW]();
