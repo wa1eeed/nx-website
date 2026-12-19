@@ -11,6 +11,20 @@ are named here.
 
 ## [Unreleased]
 
+### Marketer account page, electronic contract and terms editor (owner 6.113, 2026-12-19)
+
+- Account tab: registered personal information, bank details in place
+  (IBAN sealed/masked), and a designed electronic affiliate contract
+  (NX logo, company first party, marketer second party, numbered terms
+  clauses, certified-electronic footer) with print/PDF.
+- "Activate and sign" flow: nationality (Saudi Arabia first), ID type
+  (national ID/iqama/passport) and ID number reflected masked into the
+  contract; validated, sealed, snapshotted with timestamp/IP/user agent
+  (migration `050_affiliate_contracts.sql`), audited.
+- Admin terms editor clarified with next-version suggestion and previews;
+  a new version reflects on the public terms page and new contracts,
+  signed contracts keep their snapshot, re-signing is requested.
+
 ### Marketer offers page overhaul (owner 6.112, 2026-12-19)
 
 - Offers are compact cards (name, brief, commission, stats) with a

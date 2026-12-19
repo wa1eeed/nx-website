@@ -56,7 +56,7 @@ const TITLES = { register: ['التقديم على برنامج التسويق �
   forgot: ['استعادة كلمة المرور', 'Forgot password'], reset: ['كلمة مرور جديدة', 'New password'], dashboard: ['لوحة المسوق', 'Affiliate dashboard'],
   verify: ['تأكيد البريد الإلكتروني', 'Email confirmation'] };
 const { LPX_FONTS, pageCss } = require('../landing/render');
-const AUTH_V = '14';
+const AUTH_V = '15';
 // Account pages (register, sign in, recovery) use the campaign design system in a split layout
 // (owner 6.24); the dashboard keeps the site header and footer.
 function appPage(view, L, extra = '') {
@@ -156,6 +156,8 @@ api.post('/withdrawals', J((req) => A.portalCreateWithdrawal(req.affUser.id, req
 api.post('/withdrawals/:id/cancel', J((req) => A.portalCancelWithdrawal(req.affUser.id, req.params.id)));
 api.get('/referrals', J((req) => A.portalReferrals(req.affUser.id)));
 api.patch('/profile', J((req) => A.portalUpdateProfile(req.affUser.id, req.body || {})));
+api.get('/contract', J((req) => A.portalContract(req.affUser.id)));
+api.post('/contract/sign', J((req) => A.portalSignContract(req.affUser.id, req.body || {}, { ip: req.ip, userAgent: req.get('user-agent') })));
 api.post('/password', J((req) => A.portalChangePassword(req.affUser.id, req.body || {})));
 api.use((err, req, res, _next) => {
   const status = err.status && err.status < 600 ? err.status : 500;

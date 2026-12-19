@@ -286,5 +286,21 @@ test('Affiliate: password reset, auto-approval setting, terms versions, MCP tool
     assert.match(r.headers.get('content-security-policy'), /script-src 'self'/);
     assert.doesNotMatch(r.text, /<script>|\son[a-z]+="/, 'no inline script');
   }
+  // electronic contract (owner 6.113): sign, masked id, snapshot, re-sign on new version
+  const ct = await c.get('/api/aff/contract');
+  assert.equal(ct.json.needs_signing, true); assert.equal(ct.json.terms.version, '3');
+  assert.equal((await c.post('/api/aff/contract/sign', { nationality: 'SA', id_type: 'national_id', id_number: '123' })).status, 422, 'bad id refused');
+  const signed = await c.post('/api/aff/contract/sign', { nationality: 'SA', id_type: 'national_id', id_number: '1045678901' });
+  assert.equal(signed.status, 200); assert.equal(signed.json.contract.id_masked, '••••••8901');
+  assert.doesNotMatch(JSON.stringify(signed.json), /1045678901/, 'full id never returned');
+  assert.ok(signed.json.contract.snapshot.terms_ar.includes('الثالث'));
+  const again = await c.post('/api/aff/contract/sign', { nationality: 'SA', id_type: 'national_id', id_number: '1045678901' });
+  assert.equal(again.json.already_signed, true);
+  assert.equal((await c.get('/api/aff/me')).json.contract_signed, true);
+  await admin('POST', '/affiliate-program/terms', { version: '4', lang_ar: 'نص الشروط العربي للإصدار الرابع من برنامج التسويق بالعمولة لدى NX Solutions.', lang_en: 'English text of version four of the NX Solutions affiliate program terms and rules.' });
+  const ct2 = await c.get('/api/aff/contract');
+  assert.equal(ct2.json.needs_signing, true, 'new terms version requires re-signing');
+  assert.equal(ct2.json.previous_contracts[0].terms_version, '3', 'signed snapshot kept');
+  assert.ok(ct2.json.previous_contracts[0].snapshot.terms_ar.includes('الثالث'), 'old snapshot unchanged');
   assert.equal((await c.post('/api/aff/login', { email: REG.email, password: 'x' }, { 'sec-fetch-site': 'cross-site' })).status, 403, 'cross-site POST refused');
 });

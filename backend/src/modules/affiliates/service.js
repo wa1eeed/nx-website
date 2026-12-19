@@ -526,7 +526,8 @@ async function portalMe(userId) {
   const p = await portalProfile(userId);
   const terms = await currentTerms();
   const details = await require('../finance/service').payoutDetailsRow({ query }, p.id);
-  return { ...presentProfile(p), payout_details_set: !!details, terms_current: terms ? terms.version : null, needs_terms: !!terms && terms.version !== p.terms_version };
+  const contract = terms ? (await query('SELECT id FROM affiliate_contracts WHERE profile_id=$1 AND terms_version=$2', [p.id, terms.version])).rows[0] : null;
+  return { ...presentProfile(p), payout_details_set: !!details, terms_current: terms ? terms.version : null, needs_terms: !!terms && terms.version !== p.terms_version, contract_signed: !!contract };
 }
 // Wallet & withdrawals (finance module owns the money rules; here we only
 // resolve the signed-in affiliate to their own profile).
@@ -751,7 +752,62 @@ async function portalChangePassword(userId, { current, password } = {}) {
   return { ok: true };
 }
 
+// ---------------- electronic contract (owner 6.113) ----------------
+const COMPANY = { name_ar: 'شركة ان اكس سوليوشنز', name_en: 'NX Solutions', site: 'nx.sa', email: 'hello@nx.sa', city_ar: 'الرياض، المملكة العربية السعودية', city_en: 'Riyadh, Saudi Arabia' };
+const ID_TYPES = ['national_id', 'iqama', 'passport'];
+function validIdNumber(type, raw) {
+  const v = String(raw || '').replace(/[\s-]/g, '').toUpperCase();
+  if (type === 'national_id') return /^1\d{9}$/.test(v) ? v : null;
+  if (type === 'iqama') return /^2\d{9}$/.test(v) ? v : null;
+  if (type === 'passport') return /^[A-Z0-9]{5,20}$/.test(v) ? v : null;
+  return null;
+}
+const presentContract = (r) => r ? { id: Number(r.id), terms_version: r.terms_version, nationality: r.nationality, id_type: r.id_type,
+  id_masked: '••••••' + r.id_last4, snapshot: r.snapshot, signed_at: r.signed_at } : null;
+async function portalContract(userId) {
+  const p = await portalProfile(userId);
+  const terms = await currentTerms();
+  const rows = (await query('SELECT * FROM affiliate_contracts WHERE profile_id=$1 ORDER BY signed_at DESC', [p.id])).rows;
+  const current = terms ? rows.find(r => r.terms_version === terms.version) : null;
+  const F = require('../finance/service');
+  const details = await F.payoutDetailsRow({ query }, p.id);
+  return { company: COMPANY, profile: presentProfile(p),
+    payout_details: details ? { beneficiary_name: details.beneficiary_name, bank_name: details.bank_name, iban_masked: '••••' + details.iban_last4 } : null,
+    terms: terms ? { version: terms.version, ar: terms.lang_ar, en: terms.lang_en } : null,
+    contract: presentContract(current), previous_contracts: rows.filter(r => !current || r.id !== current.id).map(presentContract),
+    needs_signing: !!terms && !current };
+}
+async function portalSignContract(userId, input = {}, meta = {}) {
+  const p = await portalProfile(userId);
+  const nationality = String(input.nationality || '').toUpperCase();
+  if (!require('../../core/geo').isCountry(nationality)) fail(422, 'nationality', 'bad_request', { nationality: 'اختر الجنسية' });
+  const idType = String(input.id_type || '');
+  if (!ID_TYPES.includes(idType)) fail(422, 'id_type', 'bad_request', { id_type: 'اختر نوع الهوية' });
+  const idNumber = validIdNumber(idType, input.id_number);
+  if (!idNumber) fail(422, 'id_number', 'bad_request', { id_number: idType === 'passport' ? 'رقم جواز غير صحيح' : 'رقم هوية غير صحيح: عشرة أرقام' });
+  const secrets = require('../../core/secrets');
+  return tx(async (db) => {
+    const terms = await currentTerms(db);
+    if (!terms) fail(503, 'terms unavailable', 'unavailable');
+    const existing = (await db.query('SELECT * FROM affiliate_contracts WHERE profile_id=$1 AND terms_version=$2', [p.id, terms.version])).rows[0];
+    if (existing) return { contract: presentContract(existing), already_signed: true };
+    const snapshot = { company: COMPANY, marketer: { name: p.display_name, email: p.email, phone: p.phone, code: p.code,
+      account_type: p.account_type, company_name: p.company_name, country: p.country, city: p.city },
+      nationality, id_type: idType, id_masked: '••••••' + idNumber.slice(-4),
+      terms_version: terms.version, terms_ar: terms.lang_ar, terms_en: terms.lang_en };
+    const r = (await db.query(`INSERT INTO affiliate_contracts(profile_id, terms_version, nationality, id_type, id_number_sealed, id_last4, snapshot, ip, user_agent)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+      [p.id, terms.version, nationality, idType, secrets.seal(idNumber), idNumber.slice(-4), JSON.stringify(snapshot),
+       String(meta.ip || '').slice(0, 64) || null, String(meta.userAgent || '').slice(0, 300) || null])).rows[0];
+    await db.query('UPDATE affiliate_profiles SET terms_version=$2, terms_accepted_at=now(), updated_at=now() WHERE id=$1', [p.id, terms.version]);
+    await audit(db, portalActor(userId, p), 'affiliate.contract_sign', { entityType: 'affiliate_contract', entityId: r.id,
+      after: { terms_version: terms.version, nationality, id_type: idType, id_masked: snapshot.id_masked } });
+    return { contract: presentContract(r), already_signed: false };
+  });
+}
+
+
 module.exports = { shareKit, generatedShareKit, deriveAssets, mail, STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, signInFromVerify, resendVerification, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
   getAffiliatePage, updateAffiliatePage, previewAffiliatePage, draftForPreview, publishAffiliatePage, discardAffiliateDraft,
   changeCode, retireCode, listReferrals, reviewReferral, getProgram, updateProgram, publishTerms, currentTerms, programSettings,
-  portalMe, portalOverview, portalLibrary, portalCommissions, portalWallet, portalSavePayoutDetails, portalCreateWithdrawal, portalCancelWithdrawal, listGroups, saveGroup, getPageAudience, setPageAudience, portalLinks, portalCreateLink, portalSetLinkStatus, portalReferrals, portalUpdateProfile, portalChangePassword };
+  portalMe, portalOverview, portalLibrary, portalCommissions, portalWallet, portalSavePayoutDetails, portalCreateWithdrawal, portalCancelWithdrawal, listGroups, saveGroup, getPageAudience, setPageAudience, portalLinks, portalCreateLink, portalSetLinkStatus, portalReferrals, portalUpdateProfile, portalChangePassword, portalContract, portalSignContract, validIdNumber, COMPANY };

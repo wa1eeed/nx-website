@@ -104,3 +104,26 @@ link card explains whole-site marketing and automatic code carriage on any
 request/booking/contact form, with a direct-link targeting tip. The
 email-confirmed welcome card is dismissible and shown once per marketer
 (localStorage); copy-link fields use dark readable text.
+
+## Account page and electronic contract (owner 6.113)
+
+The account tab shows the marketer's registered personal information, bank
+details (beneficiary, bank, IBAN sealed and masked, editable in place), and
+the electronic affiliate contract: NX logo header, NX Solutions as first
+party, the marketer and their registered data as second party, numbered
+clauses taken from the current affiliate terms, and the certified-electronic
+footer statement with company data. "Activate and sign the contract" opens
+nationality (Saudi Arabia first), ID type (national ID / iqama / passport)
+and ID number; values reflect live into the contract fields, masked.
+`POST /api/aff/contract/sign` validates formats (Saudi national ID and iqama
+are ten digits starting 1/2; passport is alphanumeric), seals the ID number,
+stores a snapshot (parties, masked ID, terms version and both language
+texts) with timestamp, IP and user agent in `affiliate_contracts`
+(migration 050), and audits the signing without the full number. Signed
+contracts print or download as PDF from the browser print view.
+
+Terms are edited in the admin affiliate program settings ("Affiliate terms
+and electronic contract"): publishing creates a new immutable version that
+appears immediately on the public terms page and in new contracts, existing
+signed contracts keep their version snapshot, and marketers are asked to
+re-sign the new version (`needs_signing`).

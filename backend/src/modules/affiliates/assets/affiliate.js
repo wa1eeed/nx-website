@@ -1458,12 +1458,120 @@
         .then(function () { pw.reset(); toast(t('تم تغيير كلمة المرور', 'Password changed')); })
         .catch(function (e) { toast(e.message, 'bad'); });
     });
+    var infoRows = [[t('الاسم', 'Name'), ME.display_name], [t('البريد الإلكتروني', 'Email'), ME.email],
+      [t('رقم الجوال', 'Mobile'), ME.phone], [t('نوع الحساب', 'Account type'), TYPES[ME.account_type] || ME.account_type],
+      [t('الجهة', 'Organisation'), ME.company_name], [t('الدولة', 'Country'), ME.country], [t('المدينة', 'City'), ME.city],
+      [t('كود الإحالة', 'Referral code'), ME.code], [t('حالة الحساب', 'Account status'), STATUS[ME.status] || ME.status],
+      [t('إصدار الشروط المقبول', 'Accepted terms version'), ME.terms_version]].filter(function (r) { return r[1]; });
+    var bankForm = h('form', { class: 'aff-form' },
+      h('p', { class: 'aff-note', id: 'aff-bank-cur' }, t('جار تحميل بياناتك البنكية…', 'Loading your bank details…')),
+      input('beneficiary_name', t('اسم المستفيد', 'Beneficiary name'), { value: ME.display_name || '' }),
+      input('bank_name', t('اسم البنك', 'Bank name'), {}),
+      input('iban', t('رقم الآيبان', 'IBAN'), { dir: 'ltr', placeholder: 'SA00 0000 0000 0000 0000 0000' },
+        t('يُحفظ مشفرًا ويظهر مقنعًا دائمًا', 'Stored encrypted and always shown masked')),
+      h('button', { class: 'btn btn-primary', type: 'submit' }, t('حفظ البيانات البنكية', 'Save bank details')));
+    bankForm.addEventListener('submit', function (ev) { ev.preventDefault(); var fd = new FormData(bankForm);
+      api('PUT', '/wallet/payout-details', { beneficiary_name: fd.get('beneficiary_name'), bank_name: fd.get('bank_name'), iban: fd.get('iban') })
+        .then(function () { toast(t('حُفظت البيانات البنكية', 'Bank details saved')); viewDashboard(); })
+        .catch(function (e) { toast(e.message, 'bad'); }); });
     body.appendChild(h('div', { class: 'aff-grid2' },
-      sectionCard(t('بياناتي', 'My details'), null, null, form),
       h('div', null,
-        sectionCard(t('الأمان', 'Security'), t('كلمة مرور حسابك في بوابة المسوّق', 'Your partner portal password'), null, pw),
-        sectionCard(t('بيانات الصرف', 'Payout details'), t('الحساب الذي نحوّل إليه عمولاتك، يُدار من المحفظة', 'The account we transfer your commissions to, managed in your wallet'),
-          null, h('a', { class: 'btn btn-primary aff-sm', href: '#wallet' }, svgIcon(IC.wallet, 'lpx-ai aff-ic'), t('فتح المحفظة', 'Open wallet'))))));
+        sectionCard(t('معلوماتي الشخصية', 'My personal information'), t('البيانات التي سجلت بها في البرنامج', 'The details you registered with'), null,
+          h('dl', { class: 'aff-info' }, infoRows.map(function (r) { return h('div', null, h('dt', null, r[0]), h('dd', null, String(r[1]))); }))),
+        sectionCard(t('بياناتي', 'My details'), null, null, form)),
+      h('div', null,
+        sectionCard(t('بياناتي البنكية', 'My bank details'), t('الحساب الذي نحوّل إليه مستحقاتك وعمولاتك', 'The account we transfer your earnings to'), null, bankForm),
+        sectionCard(t('الأمان', 'Security'), t('كلمة مرور حسابك في بوابة المسوّق', 'Your partner portal password'), null, pw))));
+    contractSection(body);
+  }
+
+  // Electronic affiliate contract (owner 6.113): designed document, sign flow, print/PDF.
+  function contractSection(body) {
+    var slot = h('div', { class: 'aff-contract-slot' }, skeleton(3));
+    body.appendChild(sectionCard(t('عقد التسويق بالعمولة', 'Affiliate marketing contract'),
+      t('عقدك الإلكتروني مع شركة ان اكس سوليوشنز', 'Your electronic contract with NX Solutions'), null, slot));
+    Promise.all([api('GET', '/contract'), api('GET', '/options').catch(function () { return { countries: [] }; })]).then(function (res) {
+      var d = res[0], countries = res[1].countries || [];
+      var cur = bankCur(d); var bc = document.getElementById('aff-bank-cur'); if (bc) bc.textContent = cur;
+      clear(slot);
+      var signed = d.contract;
+      var natName = function (iso) { try { return new Intl.DisplayNames([EN ? 'en' : 'ar'], { type: 'region' }).of(iso); } catch (e) { return iso; } };
+      var IDT = { national_id: t('هوية وطنية', 'National ID'), iqama: t('إقامة', 'Iqama'), passport: t('جواز سفر', 'Passport') };
+      var fNat = h('span', { class: 'aff-contract-field', id: 'cf-nat' }, signed ? natName(signed.nationality) : '…………');
+      var fType = h('span', { class: 'aff-contract-field', id: 'cf-type' }, signed ? IDT[signed.id_type] : '…………');
+      var fNum = h('span', { class: 'aff-contract-field', dir: 'ltr', id: 'cf-num' }, signed ? signed.id_masked : '…………');
+      var termsText = signed && signed.snapshot ? (EN ? signed.snapshot.terms_en : signed.snapshot.terms_ar)
+        : (d.terms ? (EN ? d.terms.en : d.terms.ar) : '');
+      var clauses = String(termsText || '').split(/\n\s*\n/).filter(Boolean).map(function (para, i) {
+        var lines = para.split('\n'); var head = lines[0].replace(/^#+\s*/, '');
+        return h('div', { class: 'aff-clause' }, h('span', { class: 'aff-clause-n' }, String(i + 1)),
+          h('div', null, h('h4', null, head), lines.slice(1).map(function (l) { return h('p', null, l.replace(/^[-*]\s*/, '')); })));
+      });
+      var doc = h('article', { class: 'aff-contract', id: 'aff-contract-doc' },
+        h('header', { class: 'aff-contract-head' },
+          h('img', { class: 'aff-contract-logo', src: '/assets/images/logo-white.png', alt: 'NX Solutions', onerror: function (e) { e.target.remove(); } }),
+          h('div', null, h('h3', null, t('عقد التسويق بالعمولة', 'Affiliate Marketing Contract')),
+            h('p', null, t('إصدار الشروط ', 'Terms version ') + (signed ? signed.terms_version : (d.terms ? d.terms.version : '—')) +
+              (signed ? t(' · وُقّع إلكترونيًا في ', ' · Signed electronically on ') + new Date(signed.signed_at).toLocaleString(EN ? 'en-GB' : 'ar-SA-u-nu-latn') : '')))),
+        h('div', { class: 'aff-parties' },
+          h('div', { class: 'aff-party' }, h('span', { class: 'aff-party-k' }, t('الطرف الأول', 'First party')),
+            h('b', null, EN ? d.company.name_en : d.company.name_ar),
+            h('p', null, (EN ? d.company.city_en : d.company.city_ar) + ' · ' + d.company.site + ' · ' + d.company.email)),
+          h('div', { class: 'aff-party' }, h('span', { class: 'aff-party-k' }, t('الطرف الثاني (المسوّق)', 'Second party (marketer)')),
+            h('b', null, d.profile.display_name),
+            h('p', null, [d.profile.email, d.profile.phone, d.profile.code ? t('كود الإحالة ', 'Code ') + d.profile.code : null].filter(Boolean).join(' · ')),
+            h('p', null, t('الجنسية: ', 'Nationality: '), fNat, ' · ', t('نوع الهوية: ', 'ID type: '), fType, ' · ', t('رقم الهوية: ', 'ID number: '), fNum))),
+        h('div', { class: 'aff-clauses' }, clauses),
+        h('footer', { class: 'aff-contract-foot' },
+          h('p', { class: 'aff-contract-seal' }, svgIcon(IC.shield, 'lpx-ai aff-ic'),
+            t('هذا العقد إلكتروني معتمد وصادر من موقع النظام الإلكتروني لشركة ان اكس سوليوشنز ولا يحتاج توقيع.',
+              'This is a certified electronic contract issued from the NX Solutions electronic system website and requires no signature.')),
+          h('p', null, (EN ? d.company.name_en : d.company.name_ar) + ' · ' + (EN ? d.company.city_en : d.company.city_ar) + ' · ' + d.company.site + ' · ' + d.company.email)));
+      var actions = h('div', { class: 'aff-row aff-contract-actions' });
+      if (signed) {
+        actions.appendChild(h('span', { class: 'aff-badge active' }, t('العقد مفعّل وموقّع ✓', 'Contract active and signed ✓')));
+        actions.appendChild(h('button', { class: 'btn btn-primary aff-sm', type: 'button', onclick: function () { printContract(doc); } },
+          t('طباعة / تنزيل PDF', 'Print / download PDF')));
+      } else {
+        var signBtn = h('button', { class: 'btn btn-primary', type: 'button' }, svgIcon(IC.shield, 'lpx-ai aff-ic'), t('تفعيل وتوقيع العقد', 'Activate and sign the contract'));
+        actions.appendChild(signBtn);
+        var signForm = h('form', { class: 'aff-form aff-sign-form', hidden: true });
+        var natSel = h('select', { name: 'nationality', class: 'aff-select' },
+          [{ iso: 'SA' }].concat(countries.filter(function (c) { return c.iso !== 'SA'; })).map(function (c) {
+            return h('option', { value: c.iso }, natName(c.iso)); }));
+        natSel.value = 'SA';
+        var typeSel = h('select', { name: 'id_type', class: 'aff-select' },
+          Object.keys(IDT).map(function (k) { return h('option', { value: k }, IDT[k]); }));
+        var numIn = h('input', { name: 'id_number', dir: 'ltr', autocomplete: 'off', placeholder: '1xxxxxxxxx' });
+        var reflect = function () { fNat.textContent = natName(natSel.value); fType.textContent = IDT[typeSel.value];
+          fNum.textContent = numIn.value.trim() ? '••••••' + numIn.value.replace(/[\s-]/g, '').slice(-4) : '…………'; };
+        [natSel, typeSel].forEach(function (el) { el.addEventListener('change', reflect); });
+        numIn.addEventListener('input', reflect);
+        signForm.appendChild(h('div', { class: 'lpx-grid2' },
+          h('div', { class: 'aff-f' }, h('label', null, t('الجنسية', 'Nationality')), natSel),
+          h('div', { class: 'aff-f' }, h('label', null, t('نوع الهوية', 'ID type')), typeSel)));
+        signForm.appendChild(h('div', { class: 'aff-f' }, h('label', null, t('رقم الهوية', 'ID number')), numIn,
+          h('small', { class: 'aff-note' }, t('ينعكس في العقد مقنعًا، ويُحفظ مشفرًا.', 'Reflected masked in the contract and stored encrypted.'))));
+        signForm.appendChild(h('button', { class: 'btn btn-primary', type: 'submit' }, t('تأكيد التفعيل والتوقيع', 'Confirm activation and signing')));
+        signBtn.addEventListener('click', function () { signForm.hidden = false; reflect(); signForm.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+        signForm.addEventListener('submit', function (ev) { ev.preventDefault();
+          api('POST', '/contract/sign', { nationality: natSel.value, id_type: typeSel.value, id_number: numIn.value })
+            .then(function () { toast(t('فُعّل عقدك ووُقّع إلكترونيًا ✓', 'Your contract is active and signed ✓')); viewDashboard(); })
+            .catch(function (e) { toast(e.message, 'bad'); }); });
+        slot.appendChild(actions); slot.appendChild(signForm); slot.appendChild(doc); return;
+      }
+      slot.appendChild(actions); slot.appendChild(doc);
+    }).catch(function (e) { clear(slot); slot.appendChild(h('p', { class: 'aff-note' }, e.message)); });
+    function bankCur(d) { return d.payout_details
+      ? t('الحالي: ', 'Current: ') + d.payout_details.beneficiary_name + ' · ' + d.payout_details.bank_name + ' · ' + d.payout_details.iban_masked
+      : t('لم تُدخل بياناتك البنكية بعد.', 'No bank details entered yet.'); }
+    function printContract(doc) {
+      var w = window.open('', '_blank'); if (!w) { window.print(); return; }
+      w.document.write('<!doctype html><html lang="' + (EN ? 'en' : 'ar') + '" dir="' + (EN ? 'ltr' : 'rtl') + '"><head><meta charset="utf-8"><title>' +
+        t('عقد التسويق بالعمولة', 'Affiliate contract') + '</title><link rel="stylesheet" href="/affiliate/_a/affiliate.css"></head><body class="aff-print">' +
+        doc.outerHTML + '<script>window.onload=function(){window.print()}<\/script></body></html>');
+      w.document.close();
+    }
   }
 
   ({ register: viewRegister, login: viewLogin, forgot: viewForgot, reset: viewReset, verify: viewVerify, dashboard: viewDashboard })[VIEW]();
