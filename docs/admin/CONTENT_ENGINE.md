@@ -31,6 +31,9 @@ The panel manages three sections. The Hub decides **when and by which rules**; t
 5. **Approve or publish,** by the section's setting. Articles can need approval by category.
 6. **Deliver.** Articles get their publish time in the blog. Posts are scheduled in Buffer while its queue has room
    (`queue_limit`, 10 on the free plan); the rest wait in the Hub and go when there is room, or at their exact time.
+   Every NX link in a post is UTM-tagged server-side at submission (owner 6.98; convention in
+   [TRACKING_ENGINE.md](TRACKING_ENGINE.md)), so the executor writes clean links and attribution
+   never depends on it; delivery re-tags idempotently for posts approved before tagging.
 7. **Report.** `complete_content_run` closes the run. A run that is open at its alert time is closed as `missed` and
    the owner is notified in the panel and by email.
 

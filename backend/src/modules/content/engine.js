@@ -15,6 +15,7 @@ const { audit } = require('../../core/audit');
 const { systemActor } = require('../../core/actor');
 const C = require('./connections');
 const S = require('./service');
+const { tagText } = require('../tracking/utm');
 
 const CATCH_UP = 30 * 60e3;       // a restart may start a run up to 30 minutes late
 const RETRY = [60, 180, 600];     // seconds between start attempts
@@ -95,8 +96,9 @@ function postInput(it, channelId, now) {
   const thread = it.data.thread || []; const video = it.media.some(m => m.type === 'video'); const meta = {};
   if (it.channel === 'instagram') meta.instagram = { type: video ? 'reel' : 'post', shouldShareToFeed: true };
   if (it.channel === 'tiktok') meta.tiktok = { isBrandOrganic: it.data.promotional === true, isAiGenerated: false };
-  if (it.channel === 'twitter' && thread.length) meta.twitter = { thread: thread.map(t => ({ text: t.text, assets: A(t.media) })) };
-  return { channelId, schedulingType: 'automatic', text: it.text, assets: thread.length ? A(thread[0].media) : A(it.media), ...(Object.keys(meta).length ? { metadata: meta } : {}), ...(now ? { mode: 'shareNow' } : { mode: 'customScheduled', dueAt: new Date(it.publish_at).toISOString() }) };
+  const tag = (t) => tagText(t, { source: it.channel, medium: it.stream === 'blog_social' ? 'blog-share' : 'social' }); // idempotent safety net for posts approved before tagging (owner 6.98)
+  if (it.channel === 'twitter' && thread.length) meta.twitter = { thread: thread.map(t => ({ text: tag(t.text), assets: A(t.media) })) };
+  return { channelId, schedulingType: 'automatic', text: tag(it.text), assets: thread.length ? A(thread[0].media) : A(it.media), ...(Object.keys(meta).length ? { metadata: meta } : {}), ...(now ? { mode: 'shareNow' } : { mode: 'customScheduled', dueAt: new Date(it.publish_at).toISOString() }) };
 }
 const failItem = (it, message) => tx(async (db) => { const r = (await db.query(`UPDATE content_items SET status='failed', error=$2, updated_at=now() WHERE id=$1 AND status IN ('approved','sending') RETURNING id`, [it.id, String(message).slice(0, 500)])).rows[0];
   if (r) await problem(db, { item_id: Number(it.id), what: 'post_failed' }, `item:${it.id}:${Date.now()}`); });

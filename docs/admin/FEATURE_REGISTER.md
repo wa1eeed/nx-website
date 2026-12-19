@@ -49,6 +49,7 @@ Arabic appears only as an exact quotation of dashboard text, with an English glo
 | 21 | Due Diligence readiness landing page published (NX Scale offer) | — | `/landing/due-diligence-readiness/` | landing document in database, media on R2 | — |
 | 22 | Lead detail professional redesign (header primary actions, work in main column, information in side column) and reversible lead archive with automatic reactivation on a new request | 6.93 | Lead detail (`#/leads/:id`), leads list archived chip | `modules/leads/service.js`, `admin.js`, `admin.css`, `mcp/tools.js` | 043 |
 | 23 | Next-step vs reminders card clarity (commitment to the lead vs personal alarms) and lead email reply routing with customer-page correspondence | 6.94 | Lead detail cards and messages tab, customer page correspondence, notifications | `modules/requests/service.js`, `modules/notifications/service.js`, `admin.js`, `admin.css` | 044 |
+| 25 | Unified UTM attribution: server-side tagging of every system-generated link (social posts, article shares, blog share buttons) under one source/medium/campaign convention | 6.98 | Analytics UTM tree; landing-page performance sources | `modules/tracking/utm.js`, `modules/content/{service,engine}.js`, `blog/src/templates.js` | — |
 | 24 | Executor scope clarity: shared includes/excludes block in summary and management cards; executor runs scheduled content work only, never platform control | 6.97 | Settings → AI and connections → Blog and social media; MCP connections | `admin/public/admin.js`, `admin.css` | — |
 
 ## Executor protocol (summary)

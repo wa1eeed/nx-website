@@ -109,20 +109,36 @@ function clip(text, max) {
   return `${(sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,،.؛:;]+$/, '')}…`;
 }
 
+// UTM convention (owner 6.98, same as the Hub): share buttons tag the article
+// link utm_source=<platform>, utm_medium=share-button, utm_campaign=<article slug>,
+// so shared visits are attributed in analytics. Canonical/og URLs stay clean.
+function taggedShare(url, source) {
+  try {
+    const u = new URL(abs(url));
+    const seg = u.pathname.split('/').filter(Boolean);
+    const campaign = seg[seg.length - 1] || 'blog';
+    if (!u.searchParams.has('utm_source')) u.searchParams.set('utm_source', source);
+    if (!u.searchParams.has('utm_medium')) u.searchParams.set('utm_medium', 'share-button');
+    if (!u.searchParams.has('utm_campaign')) u.searchParams.set('utm_campaign', campaign);
+    return u.toString();
+  } catch (_) { return abs(url); }
+}
+
 // What a shared article says: title, a real summary and the link.
 // The link preview (image, title, description) comes from the og: tags.
 function shareMsg(lang, d, url) {
   const t = T[lang];
-  const link = abs(url);
+  const link = taggedShare(url, 'copy');
   const title = String(d.title || '');
   const sum = clip(d.summary || d.description, 340);
   return {
     link, title, sum,
-    wa: `*${title}*\n\n${sum}\n\n${t.readFull}\n${link}`,
+    wa: `*${title}*\n\n${sum}\n\n${t.readFull}\n${taggedShare(url, 'whatsapp')}`,
     x: `${title}\n\n${clip(d.description || sum, Math.max(60, 250 - title.length))}`,
     tg: `${title}\n\n${sum}`,
-    mailBody: `${sum}\n\n${t.readFull}\n${link}`,
-    native: `${title}\n\n${sum}\n\n${t.readFull}\n${link}`,
+    mailBody: `${sum}\n\n${t.readFull}\n${taggedShare(url, 'email')}`,
+    native: `${title}\n\n${sum}\n\n${t.readFull}\n${taggedShare(url, 'native')}`,
+    nativeLink: taggedShare(url, 'native'),
   };
 }
 
@@ -133,12 +149,11 @@ const waHref = (m) => `https://wa.me/?text=${enc(m.wa)}`;
 function shareLinks(lang, url, d, kind = 'icons') {
   const t = T[lang];
   const m = shareMsg(lang, d, url);
-  const u = enc(m.link);
   const items = [
     ['wa', 'WhatsApp', waHref(m)],
-    ['x', 'X', `https://twitter.com/intent/tweet?url=${u}&amp;text=${enc(m.x)}`],
-    ['li', 'LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
-    ['tg', 'Telegram', `https://t.me/share/url?url=${u}&amp;text=${enc(m.tg)}`],
+    ['x', 'X', `https://twitter.com/intent/tweet?url=${enc(taggedShare(url, 'x'))}&amp;text=${enc(m.x)}`],
+    ['li', 'LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${enc(taggedShare(url, 'linkedin'))}`],
+    ['tg', 'Telegram', `https://t.me/share/url?url=${enc(taggedShare(url, 'telegram'))}&amp;text=${enc(m.tg)}`],
     ['mail', lang === 'ar' ? 'البريد' : 'Email', `mailto:?subject=${enc(m.title)}&amp;body=${enc(m.mailBody)}`],
   ];
   const links = items.map(([k, label, href]) => `<a class="bx-s bx-s-${k}" href="${href}" target="_blank" rel="noopener" aria-label="${esc(label)}" title="${esc(label)}">${IC[k]}${kind === 'row' ? `<span>${esc(label)}</span>` : ''}</a>`).join('');
@@ -146,7 +161,7 @@ function shareLinks(lang, url, d, kind = 'icons') {
 }
 
 function nativeBtn(t, m, label, aria) {
-  return `<button type="button" class="bx-s bx-native" data-url="${esc(m.link)}" data-title="${esc(m.title)}" data-text="${esc(m.native)}" aria-label="${esc(aria || t.shareNative)}" title="${esc(aria || t.shareNative)}" hidden>${IC.share}${label ? `<span>${esc(label)}</span>` : ''}</button>`;
+  return `<button type="button" class="bx-s bx-native" data-url="${esc(m.nativeLink || m.link)}" data-title="${esc(m.title)}" data-text="${esc(m.native)}" aria-label="${esc(aria || t.shareNative)}" title="${esc(aria || t.shareNative)}" hidden>${IC.share}${label ? `<span>${esc(label)}</span>` : ''}</button>`;
 }
 
 function followBand(lang) {
@@ -258,7 +273,7 @@ function card(lang, p, { big, feat, cls = '' } = {}) {
       <span class="bx-card-share">
         <a class="bx-s bx-s-wa" href="${waHref(sm)}" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">${IC.wa}</a>
         ${nativeBtn(t, sm, null, t.shareCard)}
-        <button type="button" class="bx-s bx-copy" data-url="${esc(abs(url))}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}" title="${esc(t.copy)}">${IC.copy}</button>
+        <button type="button" class="bx-s bx-copy" data-url="${esc(taggedShare(url, 'copy'))}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}" title="${esc(t.copy)}">${IC.copy}</button>
       </span>
     </div>
     ${big || feat ? `<a class="btn btn-primary bx-read" href="${url}">${esc(t.read)} ${ARROW}</a>` : ''}
@@ -519,7 +534,7 @@ ${relatedHtml}
 <nav class="bx-mbar" aria-label="${esc(t.share)}">
   <a class="bx-s bx-s-wa" href="${waHref(sm)}" target="_blank" rel="noopener" aria-label="WhatsApp">${IC.wa}<span>WhatsApp</span></a>
   ${nativeBtn(t, sm, t.shareNative)}
-  <button type="button" class="bx-s bx-copy bx-mbar-copy" data-url="${esc(abs(url))}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}">${IC.copy}<span>${esc(t.copy)}</span></button>
+  <button type="button" class="bx-s bx-copy bx-mbar-copy" data-url="${esc(taggedShare(url, 'copy'))}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}">${IC.copy}<span>${esc(t.copy)}</span></button>
   ${d.audio ? `<button type="button" class="bx-s bx-mbar-listen" aria-label="${esc(t.listen)}">${IC.play}<span>${esc(t.listen)}</span></button>` : ''}
   <button type="button" class="bx-s bx-top" aria-label="${esc(t.top)}">${IC.up}<span>${esc(t.top)}</span></button>
 </nav>

@@ -12,11 +12,15 @@ const { putSetting } = require('../../core/settings');
 const { HttpError } = require('../../lib/http');
 const C = require('./connections');
 const G = require('./gates');
+const { tagText } = require('../tracking/utm');
 
 const bad = (m, c = 'bad_request', details) => { const e = new HttpError(400, m, c); if (details) e.details = details; return e; };
 const notFound = (m) => new HttpError(404, m, 'not_found');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
+// Server-side UTM tagging (owner 6.98): the executor writes clean links, the Hub tags
+// every NX link by channel and stream, so attribution never depends on the executor.
+const tagPost = (text, channel, stream) => tagText(text, { source: channel, medium: stream === 'blog_social' ? 'blog-share' : 'social' });
 
 // ---------------- Riyadh time (UTC+3 all year) ----------------
 const OFF = 3 * 3600e3;
@@ -303,7 +307,7 @@ async function updateItem(actor, id, b = {}) {
   const moved = b.publish_at !== undefined && iso(when) !== iso(cur.publish_at);
   if (moved && when && when < new Date()) throw bad('choose a time in the future');
   if (moved && !when && cur.status !== 'planned' && cur.status !== 'changes') throw bad('this content needs a publish time');
-  const text = b.text !== undefined ? String(b.text).trim() : cur.text;
+  const text = b.text !== undefined ? (cur.kind === 'post' ? tagPost(String(b.text).trim(), cur.channel, cur.stream) : String(b.text).trim()) : cur.text;
   if (cur.kind === 'post' && b.text !== undefined) {
     if ((cur.data.thread || []).length) throw bad('edit a thread by cancelling it and submitting it again');
     const issues = G.post({ ...cur, text }, (await stream(cur.stream)).settings); if (issues.length) throw bad(issues.join('; '), 'checks_failed', issues);
@@ -718,9 +722,9 @@ async function submitPosts(actor, { run_id, claim, posts } = {}) {
     const tag = `post ${i + 1} (${p && p.channel})`;
     try {
       if (!p || !on.has(p.channel)) throw new Error(`channel must be one of ${[...on].join(', ')}`);
-      const x = { channel: p.channel, data: asked ? { command: true } : {}, text: String(p.text || (p.thread && p.thread[0] && p.thread[0].text) || '').trim(), media: [], thread: [] };
+      const x = { channel: p.channel, data: asked ? { command: true } : {}, text: tagPost(String(p.text || (p.thread && p.thread[0] && p.thread[0].text) || '').trim(), p.channel, flow), media: [], thread: [] };
       for (const m of p.media || []) x.media.push(await probe(m));
-      for (const t of p.thread || []) { const ms = []; for (const m of t.media || []) ms.push(await probe(m)); x.thread.push({ text: String(t.text || '').trim(), media: ms }); }
+      for (const t of p.thread || []) { const ms = []; for (const m of t.media || []) ms.push(await probe(m)); x.thread.push({ text: tagPost(String(t.text || '').trim(), p.channel, flow), media: ms }); }
       for (const k of ['pillar', 'concept', 'sound']) if (p[k]) x.data[k] = String(p[k]).slice(0, 400);
       if (p.topic_id !== undefined && p.topic_id !== null) { if (flow !== 'social' || asked) throw new Error('topic_id is for the daily social run only'); x.topic_id = Number(p.topic_id) || 0; }
       if (p.promotional === true) x.data.promotional = true; if (x.topic_id) x.data.topic_id = x.topic_id;

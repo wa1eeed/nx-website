@@ -11,6 +11,18 @@ are named here.
 
 ## [Unreleased]
 
+### UTM attribution wiring (owner 6.98, 2026-12-19)
+- Every link the system generates now carries UTM parameters under one naming
+  convention: `utm_source` is the platform (`x`, `instagram`, `tiktok`, …),
+  `utm_medium` is how it left (`social`, `blog-share`, `share-button`), and
+  `utm_campaign` is the offer/article slug (landing campaign key, so both
+  languages roll up together). Tagging is server-side at post submission, on
+  post edit, idempotently again at Buffer delivery, and in the blog share
+  buttons; existing parameters are preserved, external and short tracking
+  links are untouched, and canonical URLs stay clean. Manual tracking links
+  and automatic tags report together in the analytics UTM tree and in
+  landing-page performance (visits and form requests by source/medium/campaign).
+
 ### Executor scope clarity (owner 6.97, 2026-12-19)
 - Both executor cards (summary in «المدونة والسوشال ميديا», management in
   اتصالات MCP) now open with one shared scope block: the executor only decides

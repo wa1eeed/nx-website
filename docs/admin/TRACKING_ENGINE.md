@@ -16,6 +16,25 @@
 - **Filtering:** bots are classified by user agent. Suspicious bursts per hashed IP are capped (default 20 per hour). Both are stored but excluded from reports and attribution.
 - **Caching:** plain page responses stay public-cacheable. A response that sets a visitor cookie is `private, no-store`. HTML is identical with or without tracking parameters, and the canonical URL never carries them (§55).
 - **Short links:** destinations must be paths on nx.sa (no open redirect). Parameters and the marketer code are kept. One click is one visit, and history is kept.
+- **UTM convention (owner 6.98):** every link the system generates is tagged server-side by
+  `modules/tracking/utm.js` under one naming convention — `utm_source` is the platform
+  (`x`, `instagram`, `tiktok`, `linkedin`, `facebook`, `threads`, `whatsapp`, `telegram`,
+  `email`, `copy`, `native`; Buffer's `twitter` service is named `x`, matching the manual
+  tracking-link builder), `utm_medium` is how it left (`social` for daily social posts,
+  `blog-share` for article-sharing posts, `share-button` for blog share/copy buttons), and
+  `utm_campaign` is the offer/article slug the link points at (the landing campaign key
+  without the `-en` suffix, so both languages roll up into one campaign; other site paths
+  use their path segments, the home page is `home`). Tagging happens at
+  `submit_social_posts`, on post edit in /admin, again idempotently at Buffer delivery
+  (covers posts approved before tagging), and in the blog share buttons
+  (`blog/src/templates.js`). It is idempotent: existing `utm_*` values are never
+  overwritten, other parameters and the hash are preserved, and external links, `/go/…`
+  short links (already attributed), admin/API paths and canonical/og URLs are never
+  tagged. The executor writes clean links; attribution does not depend on it. Manual
+  tracking links keep their own parameters and record the same visit fields, so automatic
+  and manual links appear together, without duplication, in the analytics UTM tree
+  (source → medium → campaign, with leads) and in landing-page performance (source /
+  medium / campaign with visits and form requests). See [ANALYTICS.md](ANALYTICS.md).
 - **Link destinations (owner 6.57):** a link can point to any page of the site, not only landing pages.
   `GET /api/hub/tracking/destinations` (MCP `list_tracking_destinations`, `tracking.read`, optional
   `lang=ar|en`) returns the pages grouped by section: published landing pages first, then the site

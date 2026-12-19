@@ -43,6 +43,11 @@ Fixed rules, first match wins:
 4. `ai`: `utm_source` or referrer is ChatGPT, OpenAI, Perplexity, Claude, Gemini, Copilot, You.com, Phind.
 5. `social`: `utm_medium` social, or a social source/referrer (Facebook, Instagram, X, LinkedIn, TikTok, Snapchat, YouTube, WhatsApp, Telegram, Reddit, Pinterest, Threads).
 6. `campaign`: any other `utm_source`.
+
+System-generated links (social posts, article shares, blog share buttons) are UTM-tagged
+server-side under the convention in [TRACKING_ENGINE.md](TRACKING_ENGINE.md) (owner 6.98),
+so they appear in the UTM tree and landing-page performance next to manual tracking links,
+which record the same visit fields — one report, no duplication.
 7. `organic`: a search-engine referrer (Google, Bing, Yahoo, DuckDuckGo, Yandex, Baidu, Ecosia, Naver, Brave).
 8. `referral`: any other referrer. 9. `direct`: nothing of the above.
 
