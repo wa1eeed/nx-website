@@ -5,9 +5,16 @@
  *   secret  env PAYMENT_WEBHOOK_SECRET_<PROVIDER> (uppercase); no secret = provider disabled
  *   body    { "id": "<provider event id>", "type": "payment.confirmed" | "payment.failed" | "payment.refunded",
  *             "data": { "external_reference": "...", "amount": "100.00", "refund_reference": "...", "reason": "..." } }
- * The payment record must already exist (created in /admin with the same provider +
- * external_reference, e.g. when a payment link is issued): a webhook never invents a
- * customer or opportunity. Each event id is processed once (replay-safe). Confirmation
+ * The payment record normally already exists (created in /admin with the same
+ * provider + external_reference, e.g. when a payment link is issued). For a
+ * future paid landing page, payment.confirmed may instead carry an existing
+ * invoice (data.invoice_id / data.invoice_ref) or an existing customer +
+ * opportunity (data.customer_id + data.opportunity_id) with amount/tax_amount:
+ * the intake then creates the payment against that record and confirms it in
+ * the same path, so commissions earn automatically. It never invents a
+ * customer, opportunity or invoice. external_reference is required for that
+ * creation path and makes it idempotent. Each event id is processed once
+ * (replay-safe). Confirmation
  * runs the SAME business logic as a manual confirmation. A redirect or "thank you" page
  * is never treated as proof of payment. Provider-specific adapters can map their own
  * payload/signature to this shape later. */
@@ -48,10 +55,30 @@ router.post('/api/hub/payments/webhooks/:provider', express.raw({ type: '*/*', l
   const done = (outcome, detail) => query(`UPDATE inbound_webhooks SET outcome=$2, detail=$3 WHERE id=$1`, [ins.rows[0].id, outcome, detail ? String(detail).slice(0, 500) : null]);
   try {
     const d = ev.data || {};
-    const p = (await query(`SELECT id, status FROM payment_records WHERE provider=$1 AND external_reference=$2`, [provider, String(d.external_reference || '')])).rows[0];
-    if (!p) { await done('ignored', 'no payment record with this external_reference'); return res.json({ ok: true, ignored: true }); }
     const actor = systemActor(`webhook:${provider}`);
-    const opts = { trustedSource: true, source: `webhook:${provider}:${id}` };
+    const opts = { trustedSource: true, source: `webhook:${provider}:${id}`, provider };
+    let p = (await query(`SELECT id, status, amount FROM payment_records WHERE provider=$1 AND external_reference=$2`, [provider, String(d.external_reference || '')])).rows[0];
+    if (!p && type === 'payment.confirmed' && d.external_reference && d.amount != null && (d.invoice_id || d.invoice_ref)) {
+      const r = await F.recordInvoicePayment(actor, d.invoice_id || d.invoice_ref,
+        { amount: d.amount, tax_amount: d.tax_amount, external_reference: String(d.external_reference),
+          paid_at: d.paid_at, method: d.method || 'payment_gateway', provider, confirm: true }, opts);
+      await done('processed', `created payment ${r.payment.ref} on invoice`);
+      return res.json({ ok: true, payment_id: r.payment.id, created: true });
+    }
+    if (!p && type === 'payment.confirmed' && d.external_reference && d.amount != null && d.customer_id && d.opportunity_id) {
+      const created = await F.createPayment(actor, { customer_id: Number(d.customer_id), opportunity_id: Number(d.opportunity_id),
+        lead_id: d.lead_id ? Number(d.lead_id) : undefined, product_id: d.product_id || undefined,
+        amount: d.amount, tax_amount: d.tax_amount, eligible_net_amount: d.eligible_net_amount,
+        currency: d.currency, method: d.method || 'payment_gateway', provider,
+        external_reference: String(d.external_reference), invoice_ref: d.invoice_ref, paid_at: d.paid_at,
+        notes: `provider event ${id}` });
+      p = { id: created.id, status: created.status, amount: created.amount };
+    }
+    if (!p) { await done('ignored', 'no payment record with this external_reference'); return res.json({ ok: true, ignored: true }); }
+    if (d.amount != null && type === 'payment.confirmed' && Number(d.amount) !== Number(p.amount)) {
+      await done('ignored', `amount mismatch: event ${d.amount} vs record ${p.amount}`);
+      return res.json({ ok: true, ignored: true, error: 'amount mismatch' });
+    }
     if (type === 'payment.confirmed') await F.confirmPayment(actor, p.id, { note: `provider event ${id}` }, opts);
     else if (type === 'payment.failed') await F.failPayment(actor, p.id, { reason: d.reason || `provider event ${id}` }, opts);
     else if (type === 'payment.refunded') await F.refundPayment(actor, p.id, { amount: d.amount, reason: d.reason || `provider refund ${id}`, external_reference: d.refund_reference || id }, opts);

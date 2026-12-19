@@ -11,6 +11,27 @@ are named here.
 
 ## [Unreleased]
 
+### Invoices, accounting entries, payment-event intake, sidebar scroll, compact affiliate header (owner 6.109, 2026-12-19)
+
+- Migration `049_invoices_accounting.sql`: invoices (deal value excl. VAT, VAT,
+  total, number, customer/opportunity/lead links, issued/partially_paid/paid/
+  void) and an append-only accounting journal. Admin records each collected
+  instalment against an invoice; confirming it earns the affiliate commission
+  on the collected net (proportional VAT share), partial payments earn per
+  instalment, refunds reopen the invoice and reverse the commission, void
+  writes a reversing entry. Statements report invoiced/collected/outstanding.
+- Generic signed payment-event intake now also creates + confirms a payment
+  against an existing invoice or customer+opportunity (idempotent external
+  reference, amount checked), so a future paid landing page earns commissions
+  automatically through the same path. No provider is faked.
+- Admin Finance gains «الفواتير والقيود» (invoices + journal), invoice detail
+  with instalments/commissions/entries, and issue-invoice from the customer
+  page. Marketer wallet shows the masked source invoice reference.
+- Admin sidebar scroll position is preserved across navigation and the active
+  item is revealed with the smallest adjustment instead of resetting to top.
+- Affiliate page header register/login buttons are compact pills with shorter
+  labels, responsive, so they no longer crowd the main menu sections.
+
 ### Affiliate register and sign-in pages redesign (owner 6.108, 2026-12-19)
 
 - Split-screen auth pages (register, sign in, forgot, reset, verify) gain an

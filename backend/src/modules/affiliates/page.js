@@ -382,7 +382,7 @@ function shell(L, { title, description, canonical, alternates = [], ld = [], bod
   const other = switchTo || (L === 'en' ? '/affiliate/' : '/affiliate/en/');
   const c = COPY[L]; const q = L === 'en' ? '?lang=en' : '';
   const site = siteShell.chrome(L, { switchTo: other, analytics: !/noindex/.test(robots),
-    cta: [{ href: `/affiliate/login${q}`, label: c.login, aff: true }, { href: `/affiliate/register${q}`, label: c.register, primary: true, aff: true }] });
+    cta: [{ href: `/affiliate/login${q}`, label: L === 'en' ? 'Affiliate login' : 'دخول المسوقين', aff: true }, { href: `/affiliate/register${q}`, label: L === 'en' ? 'Join as affiliate' : 'سجّل كمسوّق', primary: true, aff: true }] });
   return `<!doctype html>
 <html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}">
 <head>

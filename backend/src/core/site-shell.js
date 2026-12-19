@@ -68,11 +68,15 @@ function chrome(lang, { switchTo, active, analytics = true, cta = null } = {}) {
   // with their own actions; the language switch stays. cta = [{href,label,primary?,aff?}]
   if (cta && cta.length) {
     const escA = (x) => String(x).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-    const btns = cta.map(b => `<a href="${escA(b.href)}" class="btn ${b.primary ? 'btn-primary' : 'btn-ghost nav-login'}"${b.aff ? ' data-aff-cta' : ''}>${escA(b.label)}</a>`).join('');
+    const btns = cta.map(b => `<a href="${escA(b.href)}" class="btn ${b.primary ? 'btn-primary' : 'btn-ghost nav-login'}${b.aff ? ' aff-head-cta' : ''}"${b.aff ? ' data-aff-cta' : ''}>${escA(b.label)}</a>`).join('');
     nav = nav.replace(/<a href="\/(?:ar|en)\/#contact" class="btn btn-primary">[\s\S]*?<\/a>/, btns);
   }
   return {
-    head: [s.fonts || '', s.css || '<link rel="stylesheet" href="/assets/css/nx.css">', analytics ? s.gtmHead || '' : ''].filter(Boolean).join('\n'),
+    head: [s.fonts || '', s.css || '<link rel="stylesheet" href="/assets/css/nx.css">',
+      // Compact affiliate header actions (owner 6.109): the register/login pair must
+      // sit inside the main menu without crowding its sections.
+      cta && cta.some(b => b.aff) ? '<style>nav.bar a.aff-head-cta{padding:.42rem .85rem;font-size:.85rem;line-height:1.25;white-space:nowrap;border-radius:999px}nav.bar a.aff-head-cta+.aff-head-cta{margin-inline-start:.45rem}@media(max-width:1100px){nav.bar a.aff-head-cta{padding:.38rem .7rem;font-size:.8rem}}@media(max-width:640px){nav.bar a.aff-head-cta{padding:.34rem .6rem;font-size:.76rem}nav.bar a.aff-head-cta+.aff-head-cta{margin-inline-start:.3rem}}</style>' : '',
+      analytics ? s.gtmHead || '' : ''].filter(Boolean).join('\n'),
     bodyOpen: [analytics ? s.gtmBody || '' : '', nav].filter(Boolean).join('\n'),
     footer: s.footer || '',
     script: s.script || '<script src="/assets/js/nx.js" defer></script>',

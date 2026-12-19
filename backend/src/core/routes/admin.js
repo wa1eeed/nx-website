@@ -405,6 +405,12 @@ router.put('/landing/pages/:id/affiliate-audience', A((a, r) => AF.setPageAudien
 router.get('/finance/overview', A((a) => FN.financeOverview(a)));
 router.get('/finance/settings', A((a) => FN.getFinanceSettings(a)));
 router.put('/finance/settings', A((a, r) => FN.updateFinanceSettings(a, r.body || {})));
+router.get('/invoices', A((a, r) => FN.listInvoices(a, r.query)));
+router.post('/invoices', A((a, r) => FN.createInvoice(a, r.body || {})));
+router.get('/invoices/:id', A((a, r) => FN.getInvoice(a, r.params.id)));
+router.post('/invoices/:id/payments', A((a, r) => FN.recordInvoicePayment(a, r.params.id, r.body || {})));
+router.post('/invoices/:id/void', A((a, r) => FN.voidInvoice(a, r.params.id, r.body || {})));
+router.get('/accounting-entries', A((a, r) => FN.listAccountingEntries(a, r.query)));
 router.get('/payments', A((a, r) => FN.listPayments(a, r.query)));
 router.post('/payments', A((a, r) => FN.createPayment(a, r.body || {})));
 // Payment dialog lookup (needs payments.record, not customers.read).

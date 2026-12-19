@@ -1337,7 +1337,7 @@
               .map(function (x) { return h('th', null, x); }))),
             h('tbody', null, shown.map(function (c) {
               return h('tr', null, h('td', { dir: 'ltr', class: 'aff-mono' }, c.ref || ('#' + c.id)),
-                h('td', { dir: 'ltr', class: 'aff-mono' }, c.referral_ref || '—'), h('td', null, c.product || '—'),
+                h('td', { dir: 'ltr', class: 'aff-mono' }, c.referral_ref || '—'), h('td', null, c.product || '—', c.source_invoice ? h('div', { class: 'aff-note', dir: 'ltr' }, c.source_invoice + (c.source_payment_date ? ' · ' + c.source_payment_date : '')) : null),
                 h('td', null, c.type === 'percentage' ? Number(c.rate) + '%' : c.type === 'fixed' ? t('مبلغ ثابت', 'Fixed') : '—'),
                 h('td', null, c.amount == null ? t('قيد الإعداد', 'Being set up') : money(c.amount, c.currency || currency)),
                 h('td', null, badge(c.status), c.reason || c.status_reason ? h('div', { class: 'aff-note' }, c.reason || c.status_reason) : null),

@@ -183,15 +183,15 @@ async function setRuleStatus(actor, id, status) {
 
 // ---------------------------------------------------------------- payments (§47)
 const PAY_SELECT = `SELECT p.*, c.name AS customer_name, c.company_name, o.title AS opportunity_title, pr.name_ar AS product_name,
-  ap.display_name AS affiliate_name, r.profile_id AS affiliate_id, r.status AS referral_status,
+  ap.display_name AS affiliate_name, r.profile_id AS affiliate_id, r.status AS referral_status, inv.ref AS invoice_platform_ref, inv.number AS invoice_number, inv.status AS invoice_status,
   (SELECT COALESCE(sum(amount),0) FROM refund_records x WHERE x.payment_id=p.id) AS refunded_amount,
   (SELECT COALESCE(sum(eligible_net_amount),0) FROM refund_records x WHERE x.payment_id=p.id) AS refunded_net
   FROM payment_records p JOIN customers c ON c.id=p.customer_id LEFT JOIN opportunities o ON o.id=p.opportunity_id LEFT JOIN products pr ON pr.id=p.product_id
-  LEFT JOIN referrals r ON r.id=p.referral_id LEFT JOIN affiliate_profiles ap ON ap.id=r.profile_id`;
+  LEFT JOIN referrals r ON r.id=p.referral_id LEFT JOIN affiliate_profiles ap ON ap.id=r.profile_id LEFT JOIN invoices inv ON inv.id=p.invoice_id`;
 const presentPayment = (p) => ({ id: Number(p.id), ref: p.ref, customer_id: Number(p.customer_id), customer_name: p.customer_name, company_name: p.company_name,
   opportunity_id: p.opportunity_id && Number(p.opportunity_id), opportunity_title: p.opportunity_title, lead_id: p.lead_id && Number(p.lead_id),
   referral_id: p.referral_id && Number(p.referral_id), referral_status: p.referral_status || null, affiliate_id: p.affiliate_id && Number(p.affiliate_id), affiliate_name: p.affiliate_name || null,
-  product_id: p.product_id, product_name: p.product_name, invoice_ref: p.invoice_ref, provider: p.provider, external_reference: p.external_reference,
+  product_id: p.product_id, product_name: p.product_name, invoice_ref: p.invoice_ref, invoice_id: p.invoice_id && Number(p.invoice_id), invoice_platform_ref: p.invoice_platform_ref || null, invoice_number: p.invoice_number || null, invoice_status: p.invoice_status || null, provider: p.provider, external_reference: p.external_reference,
   amount: p.amount, tax_amount: p.tax_amount, eligible_net_amount: p.eligible_net_amount, refunded_amount: S(H(p.refunded_amount)), net_after_refunds: S(H(p.eligible_net_amount) - H(p.refunded_net)),
   currency: p.currency, method: p.method, paid_at: p.paid_at instanceof Date ? p.paid_at.toISOString().slice(0, 10) : p.paid_at, status: p.status, verification_status: p.verification_status,
   recorded_by: p.recorded_by, verified_by: p.verified_by, verified_at: p.verified_at, notes: p.notes, created_at: p.created_at, updated_at: p.updated_at });
@@ -201,7 +201,9 @@ async function history(db, paymentId, action, from, to, detail, actorLabel) {
 }
 async function createPayment(actor, input = {}) {
   requirePerm(actor, 'payments.record');
-  return tx(async (db) => {
+  return tx((db) => createPaymentTx(db, actor, input));
+}
+async function createPaymentTx(db, actor, input = {}) {
     const fs = await financeSettings(db);
     const customer = (await db.query('SELECT id FROM customers WHERE id=$1', [Number(input.customer_id) || 0])).rows[0];
     if (!customer) fail(400, 'customer_id is required (convert the lead to a customer first)');
@@ -222,15 +224,14 @@ async function createPayment(actor, input = {}) {
     const currency = String(input.currency || fs.default_currency).toUpperCase(); if (!/^[A-Z]{3}$/.test(currency)) fail(400, 'currency must be a 3-letter code');
     const ext = clean(input.external_reference, 120);
     if (ext && (await db.query('SELECT 1 FROM payment_records WHERE provider=$1 AND external_reference=$2', [provider, ext])).rows[0]) fail(409, 'a payment with this external reference is already recorded', 'duplicate');
-    const row = (await db.query(`INSERT INTO payment_records(ref, customer_id, opportunity_id, lead_id, product_id, invoice_ref, provider, external_reference, amount, tax_amount, eligible_net_amount, currency, method, paid_at, recorded_by, notes)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING id`,
-    [ref('PAY-'), customer.id, opp ? opp.id : null, leadId, input.product_id || null, clean(input.invoice_ref, 80), provider, ext, S(amountH), S(taxH), S(netH), currency, method,
+    const row = (await db.query(`INSERT INTO payment_records(ref, customer_id, opportunity_id, lead_id, product_id, invoice_ref, invoice_id, provider, external_reference, amount, tax_amount, eligible_net_amount, currency, method, paid_at, recorded_by, notes)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING id`,
+    [ref('PAY-'), customer.id, opp ? opp.id : null, leadId, input.product_id || null, clean(input.invoice_ref, 80), input.invoice_id || null, provider, ext, S(amountH), S(taxH), S(netH), currency, method,
       isoDate(input.paid_at || today(), 'paid_at'), actor.label, clean(input.notes, 2000)])).rows[0];
     await history(db, row.id, 'recorded', null, 'pending', { amount: S(amountH), currency }, actor.label);
     await audit(db, actor, 'payment.record', { entityType: 'payment', entityId: row.id, after: { amount: S(amountH), tax: S(taxH), net: S(netH), currency, method, provider, external_reference: ext } });
     await emit(db, 'payment.recorded', { aggregateType: 'payment', aggregateId: row.id, payload: { payment_id: Number(row.id) } });
     return presentPayment((await db.query(`${PAY_SELECT} WHERE p.id=$1`, [row.id])).rows[0]);
-  });
 }
 async function updatePayment(actor, id, input = {}) {
   requirePerm(actor, 'payments.record');
@@ -331,6 +332,7 @@ async function processConfirmed(db, pay, actorLabel) {
   out.commission = Number(c.id);
   await history(db, pay.id, 'processed', 'confirmed', 'confirmed', { result: amountH == null ? 'commission needs review' : 'commission created', commission_id: Number(c.id), amount: S(amountH) }, actorLabel);
   // 9–10. portal reads live; notifications through the outbox
+  if (amountH) await accountingEntry(db, { type: 'commission_earned', debit: 'Commission expense', credit: 'Commission payable', amountH, currency: pay.currency, invoiceId: pay.invoice_id || null, paymentId: pay.id, commissionId: c.id, memo: `commission on payment ${pay.ref}`, actor: actorLabel, date: paidAt });
   await emit(db, 'commission.created', { aggregateType: 'commission', aggregateId: c.id, payload: { commission_id: Number(c.id), profile_id: Number(r.profile_id) } });
   return out;
 }
@@ -348,6 +350,7 @@ async function confirmPayment(actor, id, { note } = {}, opts = {}) {
     await db.query(`UPDATE payment_records SET status='confirmed', verification_status='verified', verified_by=$2, verified_at=now(), updated_at=now() WHERE id=$1`, [p.id, actor.label]);
     await history(db, p.id, 'confirmed', 'pending', 'confirmed', { note: clean(note, 500), source: opts.source || 'manual' }, actor.label);
     const out = await processConfirmed(db, { ...p, status: 'confirmed' }, actor.label);
+    if (p.invoice_id) await invoicePaymentReceived(db, p, actor.label);
     await audit(db, actor, 'payment.confirm', { entityType: 'payment', entityId: p.id, before: { status: 'pending' }, after: { status: 'confirmed', ...out } });
     return out;
   });
@@ -414,6 +417,7 @@ async function refundPayment(actor, id, input = {}, opts = {}) {
       const other = (await db.query(`SELECT 1 FROM payment_records WHERE referral_id=$1 AND id<>$2 AND status IN ('confirmed','partially_refunded')`, [p.referral_id, p.id])).rows[0];
       if (!other) await db.query(`UPDATE referrals SET status='reversed', status_reason=$2, updated_at=now() WHERE id=$1 AND status='successful'`, [p.referral_id, `payment ${p.ref} ${to}`]);
     }
+    if (p.invoice_id) await invoiceRefunded(db, p, refH, why, actor.label);
     await audit(db, actor, `payment.${kind}`, { entityType: 'payment', entityId: p.id, before: { status: p.status }, after: { status: to, amount: S(refH), eligible_net: S(refNetH), reason: why } });
     return { refund_id: Number(rr.id) };
   });
@@ -446,12 +450,12 @@ async function getPayment(actor, id, { skipPerm } = {}) {
 }
 
 // ---------------------------------------------------------------- commissions (§49, §50)
-const COM_SELECT = `SELECT c.*, ap.display_name AS affiliate_name, p.ref AS payment_ref, p.paid_at, l.ref_code AS lead_ref, pr.name_ar AS product_name, po.ref AS payout_ref, po.paid_at AS payout_date
+const COM_SELECT = `SELECT c.*, ap.display_name AS affiliate_name, p.ref AS payment_ref, p.paid_at, inv.ref AS invoice_ref, inv.number AS invoice_number, l.ref_code AS lead_ref, pr.name_ar AS product_name, po.ref AS payout_ref, po.paid_at AS payout_date
   FROM commission_records c JOIN affiliate_profiles ap ON ap.id=c.profile_id JOIN payment_records p ON p.id=c.payment_id JOIN referrals r ON r.id=c.referral_id
-  JOIN hub_leads l ON l.id=r.lead_id LEFT JOIN products pr ON pr.id=p.product_id LEFT JOIN payout_records po ON po.id=c.payout_id`;
+  JOIN hub_leads l ON l.id=r.lead_id LEFT JOIN products pr ON pr.id=p.product_id LEFT JOIN payout_records po ON po.id=c.payout_id LEFT JOIN invoices inv ON inv.id=p.invoice_id`;
 const d10 = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v);
 const presentCommission = (c) => ({ id: Number(c.id), ref: c.ref, affiliate_id: Number(c.profile_id), affiliate_name: c.affiliate_name, referral_id: Number(c.referral_id),
-  referral_ref: `R-${String(c.referral_id).padStart(5, '0')}`, payment_id: Number(c.payment_id), payment_ref: c.payment_ref, payment_date: d10(c.paid_at), lead_ref: c.lead_ref, product_name: c.product_name,
+  referral_ref: `R-${String(c.referral_id).padStart(5, '0')}`, payment_id: Number(c.payment_id), payment_ref: c.payment_ref, payment_date: d10(c.paid_at), lead_ref: c.lead_ref, product_name: c.product_name, invoice_ref: c.invoice_ref || null, invoice_number: c.invoice_number || null,
   rule_id: c.rule_id && Number(c.rule_id), rule: c.rule_snapshot ? { name: c.rule_snapshot.name, kind: c.rule_snapshot.kind, rate: c.rule_snapshot.rate, fixed_amount: c.rule_snapshot.fixed_amount } : null,
   base_amount: c.base_amount, amount: c.amount, currency: c.currency, status: c.status, display_status: c.status === 'reversed' ? 'rejected' : c.status, status_reason: c.status_reason, hold_until: d10(c.hold_until), approved_by: c.approved_by, approved_at: c.approved_at,
   payout_hold: { held: !!c.payout_hold_at, at: c.payout_hold_at || null, by: c.payout_hold_by || null, reason: c.payout_hold_reason || null },
@@ -647,7 +651,10 @@ async function financeOverview(actor) {
       COALESCE(sum(amount) FILTER (WHERE payout_hold_at IS NOT NULL AND status IN ('pending','under_review','approved','payable')),0) AS held_amount FROM commission_records`)).rows[0] : null;
   const wd = can(actor, 'commissions.read') ? (await query(`SELECT count(*) FILTER (WHERE status='pending') AS pending, count(*) FILTER (WHERE status='approved') AS approved,
       COALESCE(sum(amount) FILTER (WHERE status IN ('pending','approved')),0) AS open_amount FROM withdrawal_requests`)).rows[0] : null;
+  const inv = (await query(`SELECT count(*) FILTER (WHERE status='issued') AS issued, count(*) FILTER (WHERE status='partially_paid') AS partial,
+      count(*) FILTER (WHERE status='paid') AS paid, COALESCE(sum(total) FILTER (WHERE status IN ('issued','partially_paid')),0) AS open_total FROM invoices`)).rows[0];
   return { payments: { pending: Number(pay.pending), confirmed: Number(pay.confirmed) },
+    invoices: { issued: Number(inv.issued), partially_paid: Number(inv.partial), paid: Number(inv.paid), open_total: inv.open_total },
     commissions: com && { under_review: Number(com.review), pending: Number(com.pending), payable: Number(com.payable), held: Number(com.held), held_amount: com.held_amount },
     withdrawals: wd && { pending: Number(wd.pending), approved: Number(wd.approved), open_amount: wd.open_amount } };
 }
@@ -676,6 +683,256 @@ async function previewCommission(actor, input = {}) {
   const rule = await findRule({ query }, { profileId, productId: input.product_id || null, pageId: input.page_id || null, date: input.paid_at ? isoDate(input.paid_at, 'paid_at') : today(), currency: String(input.currency || 'SAR').toUpperCase() });
   if (!rule) return { rule: null, eligible_net: S(netH), commission: null, note: 'No active rule applies: the referral can still succeed, and the commission waits for a rule (no rate is assumed).' };
   return { rule: presentRule(rule), eligible_net: S(netH), commission: S(calc(snapshot(rule), netH)), note: rule.applies_to === 'first_payment' ? 'This rule pays only the first qualifying payment of a referral.' : null };
+}
+
+
+// ---------------------------------------------------------------- invoices & accounting (owner 6.109)
+// The deal record for pages without prices or online payment: admin enters the
+// deal value, issues the invoice (accounting entry), then records each
+// collected instalment against it. Confirming an instalment runs the same
+// processConfirmed path as any payment, so the affiliate commission is earned
+// per collected instalment on its eligible net (excl. its VAT share). A future
+// paid page feeds the identical path through the generic signed payment-event
+// intake (webhooks.js), which can create + confirm the payment against an
+// invoice/opportunity; no provider-specific code lives here.
+async function accountingEntry(db, e) {
+  if (!e.amountH || e.amountH <= 0) return;
+  await db.query(`INSERT INTO accounting_entries(entry_date, entry_type, debit_account, credit_account, amount, currency, invoice_id, payment_id, commission_id, memo, actor_label)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+  [e.date || today(), e.type, e.debit, e.credit, S(e.amountH), e.currency || 'SAR', e.invoiceId || null, e.paymentId || null, e.commissionId || null, clean(e.memo, 500), e.actor]);
+}
+// Collected so far on an invoice: confirmed instalments minus refunds (gross).
+async function invoiceCollected(db, invoiceId) {
+  const r = (await db.query(`SELECT COALESCE(sum(p.amount),0) AS gross,
+      COALESCE(sum((SELECT COALESCE(sum(x.amount),0) FROM refund_records x WHERE x.payment_id=p.id)),0) AS refunded,
+      COALESCE(sum(p.eligible_net_amount),0) AS net,
+      COALESCE(sum((SELECT COALESCE(sum(x.eligible_net_amount),0) FROM refund_records x WHERE x.payment_id=p.id)),0) AS refunded_net
+    FROM payment_records p WHERE p.invoice_id=$1 AND p.status IN ('confirmed','partially_refunded')`, [invoiceId])).rows[0];
+  return { grossH: H(r.gross) - H(r.refunded), netH: H(r.net) - H(r.refunded_net) };
+}
+async function syncInvoiceStatus(db, invoiceId) {
+  const inv = (await db.query('SELECT * FROM invoices WHERE id=$1 FOR UPDATE', [invoiceId])).rows[0];
+  if (!inv || inv.status === 'void') return inv;
+  const { grossH } = await invoiceCollected(db, invoiceId);
+  const status = grossH >= H(inv.total) ? 'paid' : grossH > 0 ? 'partially_paid' : 'issued';
+  if (status !== inv.status) await db.query('UPDATE invoices SET status=$2, updated_at=now() WHERE id=$1', [invoiceId, status]);
+  return { ...inv, status };
+}
+async function invoicePaymentReceived(db, pay, actorLabel) {
+  await accountingEntry(db, { type: 'payment_received', debit: 'Bank / cash', credit: 'Accounts receivable',
+    amountH: H(pay.amount), currency: pay.currency, invoiceId: pay.invoice_id, paymentId: pay.id,
+    memo: `instalment ${pay.ref} received`, actor: actorLabel, date: d10(pay.paid_at) });
+  await syncInvoiceStatus(db, pay.invoice_id);
+}
+async function invoiceRefunded(db, pay, amountH, why, actorLabel) {
+  await accountingEntry(db, { type: 'refund', debit: 'Accounts receivable', credit: 'Bank / cash',
+    amountH, currency: pay.currency, invoiceId: pay.invoice_id, paymentId: pay.id,
+    memo: `refund on ${pay.ref}: ${why}`, actor: actorLabel });
+  await syncInvoiceStatus(db, pay.invoice_id);
+}
+
+const INV_SELECT = `SELECT i.*, c.name AS customer_name, c.company_name, o.title AS opportunity_title,
+    l.ref_code AS lead_ref, pr.name_ar AS product_name,
+    (SELECT COALESCE(sum(p.amount),0) FROM payment_records p WHERE p.invoice_id=i.id AND p.status IN ('confirmed','partially_refunded')) AS paid_gross,
+    (SELECT COALESCE(sum(x.amount),0) FROM refund_records x JOIN payment_records p ON p.id=x.payment_id WHERE p.invoice_id=i.id AND p.status IN ('confirmed','partially_refunded')) AS refunded_gross,
+    (SELECT count(*) FROM payment_records p WHERE p.invoice_id=i.id) AS payments_count,
+    (SELECT ap.display_name FROM referrals r JOIN affiliate_profiles ap ON ap.id=r.profile_id
+       WHERE r.opportunity_id=i.opportunity_id OR (i.lead_id IS NOT NULL AND r.lead_id=i.lead_id) LIMIT 1) AS affiliate_name
+  FROM invoices i JOIN customers c ON c.id=i.customer_id
+  LEFT JOIN opportunities o ON o.id=i.opportunity_id LEFT JOIN hub_leads l ON l.id=i.lead_id
+  LEFT JOIN products pr ON pr.id=i.product_id`;
+const presentInvoice = (i) => {
+  const collectedH = H(i.paid_gross || '0') - H(i.refunded_gross || '0');
+  return { id: Number(i.id), ref: i.ref, number: i.number, customer_id: Number(i.customer_id), customer_name: i.customer_name,
+    company_name: i.company_name, opportunity_id: i.opportunity_id && Number(i.opportunity_id), opportunity_title: i.opportunity_title,
+    lead_id: i.lead_id && Number(i.lead_id), lead_ref: i.lead_ref, product_id: i.product_id, product_name: i.product_name,
+    subtotal: i.subtotal, vat_amount: i.vat_amount, total: i.total, currency: i.currency,
+    collected: S(collectedH), outstanding: S(Math.max(0, H(i.total) - collectedH)),
+    issued_at: d10(i.issued_at), due_at: d10(i.due_at), status: i.status, notes: i.notes,
+    affiliate_name: i.affiliate_name || null, payments_count: Number(i.payments_count || 0),
+    created_by: i.created_by, voided_by: i.voided_by, voided_at: i.voided_at, void_reason: i.void_reason,
+    created_at: i.created_at, updated_at: i.updated_at };
+};
+
+async function createInvoice(actor, input = {}) {
+  requirePerm(actor, 'payments.record');
+  return tx(async (db) => {
+    const fs = await financeSettings(db);
+    // Resolve the deal context: opportunity wins, then customer, then a lead
+    // that already converted (its opportunity carries the customer).
+    let opp = null;
+    if (input.opportunity_id) {
+      opp = (await db.query('SELECT id, customer_id, lead_id, title FROM opportunities WHERE id=$1', [Number(input.opportunity_id) || 0])).rows[0];
+      if (!opp) fail(400, 'opportunity not found');
+    }
+    let lead = null;
+    const leadId = input.lead_id ? Number(input.lead_id) : (opp && opp.lead_id) || null;
+    if (leadId) {
+      lead = (await db.query('SELECT id, customer_id FROM hub_leads WHERE id=$1', [leadId])).rows[0];
+      if (!lead) fail(400, 'lead not found');
+      if (!opp) opp = (await db.query('SELECT id, customer_id, lead_id, title FROM opportunities WHERE lead_id=$1 ORDER BY id DESC LIMIT 1', [leadId])).rows[0] || null;
+    }
+    const customerId = input.customer_id ? Number(input.customer_id) : (opp && Number(opp.customer_id)) || (lead && lead.customer_id && Number(lead.customer_id)) || null;
+    if (!customerId) fail(400, 'customer_id is required (convert the lead to a customer first, or pass its opportunity)');
+    const customer = (await db.query('SELECT id FROM customers WHERE id=$1 AND deleted_at IS NULL', [customerId])).rows[0];
+    if (!customer) fail(400, 'customer not found');
+    if (opp && String(opp.customer_id) !== String(customerId)) fail(400, 'the opportunity belongs to another customer');
+    if (input.product_id && !(await db.query('SELECT 1 FROM products WHERE id=$1', [Number(input.product_id)])).rows[0]) fail(400, 'product not found');
+    // Deal value: subtotal excl. VAT, plus VAT (explicit amount, or rate, default 15%).
+    const subtotalH = M.toHalalas(input.subtotal != null ? input.subtotal : input.deal_value, 'subtotal');
+    if (subtotalH <= 0) fail(400, 'subtotal (deal value excl. VAT) must be above 0');
+    let vatH;
+    if (input.vat_amount != null && input.vat_amount !== '') vatH = M.toHalalas(input.vat_amount, 'vat_amount');
+    else {
+      const rate = input.vat_rate == null || input.vat_rate === '' ? 15 : Number(input.vat_rate);
+      if (!Number.isFinite(rate) || rate < 0 || rate > 100) fail(400, 'vat_rate must be 0-100');
+      vatH = Math.round(subtotalH * rate / 100);
+    }
+    const totalH = subtotalH + vatH;
+    if (input.total != null && input.total !== '' && M.toHalalas(input.total, 'total') !== totalH) fail(400, 'total must equal subtotal + VAT');
+    const currency = String(input.currency || fs.default_currency).toUpperCase();
+    if (!/^[A-Z]{3}$/.test(currency)) fail(400, 'currency must be a 3-letter code');
+    const number = clean(input.number, 80);
+    if (number && (await db.query('SELECT 1 FROM invoices WHERE number=$1', [number])).rows[0]) fail(409, 'an invoice with this number already exists', 'duplicate');
+    const issuedAt = isoDate(input.issued_at || today(), 'issued_at');
+    const dueAt = input.due_at ? isoDate(input.due_at, 'due_at') : null;
+    if (dueAt && dueAt < issuedAt) fail(400, 'due_at is before issued_at');
+    const row = (await db.query(`INSERT INTO invoices(ref, number, customer_id, opportunity_id, lead_id, product_id, subtotal, vat_amount, total, currency, issued_at, due_at, notes, created_by)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id, ref`,
+    [ref('INV-'), number, customerId, opp ? opp.id : null, leadId, input.product_id || null, S(subtotalH), S(vatH), S(totalH), currency, issuedAt, dueAt, clean(input.notes, 2000), actor.label])).rows[0];
+    // The invoice is the deal value of record for its opportunity.
+    if (opp) await db.query('UPDATE opportunities SET value=$2, updated_at=now() WHERE id=$1', [opp.id, S(totalH)]);
+    await accountingEntry(db, { type: 'invoice_issued', debit: 'Accounts receivable', credit: 'Revenue',
+      amountH: totalH, currency, invoiceId: row.id, date: issuedAt, actor: actor.label,
+      memo: `invoice ${number || row.ref} issued: net ${S(subtotalH)} + VAT ${S(vatH)}` });
+    await audit(db, actor, 'invoice.create', { entityType: 'invoice', entityId: row.id,
+      after: { ref: row.ref, number, customer_id: customerId, opportunity_id: opp && Number(opp.id), lead_id: leadId, subtotal: S(subtotalH), vat: S(vatH), total: S(totalH), currency } });
+    await emit(db, 'invoice.issued', { aggregateType: 'invoice', aggregateId: row.id, payload: { invoice_id: Number(row.id), customer_id: customerId, total: S(totalH), currency } });
+    return presentInvoice((await db.query(`${INV_SELECT} WHERE i.id=$1`, [row.id])).rows[0]);
+  });
+}
+
+async function listInvoices(actor, f = {}) {
+  requirePerm(actor, 'payments.read');
+  const args = []; const where = [];
+  const add = (sql, v) => { args.push(v); where.push(sql.split('$?').join(`$${args.length}`)); };
+  if (f.status) add('i.status=$?', String(f.status));
+  if (f.customer) add('i.customer_id=$?', Number(f.customer) || 0);
+  if (f.opportunity) add('i.opportunity_id=$?', Number(f.opportunity) || 0);
+  if (f.lead) add('i.lead_id=$?', Number(f.lead) || 0);
+  if (f.q) add('(i.ref ILIKE $? OR i.number ILIKE $? OR c.name ILIKE $? OR c.company_name ILIKE $?)', `%${String(f.q).slice(0, 80)}%`);
+  const { rows } = await query(`${INV_SELECT} ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY i.issued_at DESC, i.id DESC LIMIT 300`, args);
+  const totals = (await query(`SELECT currency, count(*)::int AS n,
+      COALESCE(sum(total) FILTER (WHERE status <> 'void'),0) AS invoiced,
+      COALESCE(sum(subtotal) FILTER (WHERE status <> 'void'),0) AS invoiced_net,
+      COALESCE(sum(vat_amount) FILTER (WHERE status <> 'void'),0) AS vat,
+      COALESCE((SELECT sum(p.amount) FROM payment_records p JOIN invoices x ON x.id=p.invoice_id
+        WHERE x.currency=invoices.currency AND p.status IN ('confirmed','partially_refunded')),0)
+      - COALESCE((SELECT sum(r.amount) FROM refund_records r JOIN payment_records p ON p.id=r.payment_id
+        JOIN invoices x ON x.id=p.invoice_id WHERE x.currency=invoices.currency AND p.status IN ('confirmed','partially_refunded')),0) AS collected
+    FROM invoices GROUP BY currency`)).rows
+    .map(t => ({ ...t, outstanding: S(Math.max(0, H(t.invoiced) - H(t.collected))) }));
+  return { items: rows.map(presentInvoice), totals };
+}
+
+async function getInvoice(actor, id, { skipPerm } = {}) {
+  if (!skipPerm) requirePerm(actor, 'payments.read');
+  const inv = (await query(`${INV_SELECT} WHERE i.id=$1 OR i.ref=$2 OR i.number=$2`, [Number(id) || 0, String(id)])).rows[0];
+  if (!inv) fail(404, 'invoice not found', 'not_found');
+  const payments = (await query(`${PAY_SELECT} WHERE p.invoice_id=$1 ORDER BY p.paid_at, p.id`, [inv.id])).rows.map(presentPayment);
+  const entries = (await query(`SELECT id, entry_date, entry_type, debit_account, credit_account, amount, currency, payment_id, commission_id, memo, actor_label, created_at
+    FROM accounting_entries WHERE invoice_id=$1 ORDER BY id`, [inv.id])).rows
+    .map(e => ({ ...e, id: Number(e.id), entry_date: d10(e.entry_date), payment_id: e.payment_id && Number(e.payment_id), commission_id: e.commission_id && Number(e.commission_id) }));
+  const commissions = can(actor, 'commissions.read')
+    ? (await query(`${COM_SELECT} WHERE p.invoice_id=$1 ORDER BY c.id`, [inv.id])).rows.map(presentCommission) : [];
+  return { ...presentInvoice(inv), payments, accounting_entries: entries, commissions };
+}
+
+// Record one collected instalment against an invoice. The VAT share defaults
+// to the invoice proportion, so the eligible net (commission base) is the
+// collected amount excl. VAT. With confirm=true (payments.confirm) the
+// instalment is confirmed in the same transaction and earns its commission.
+async function recordInvoicePayment(actor, invoiceId, input = {}, opts = {}) {
+  if (!opts.trustedSource) requirePerm(actor, 'payments.record');
+  const confirm = input.confirm === true || opts.confirm === true;
+  if (confirm && !opts.trustedSource) requirePerm(actor, 'payments.confirm');
+  const created = await tx(async (db) => {
+    const inv = (await db.query('SELECT * FROM invoices WHERE id=$1 OR ref=$2 OR number=$2 FOR UPDATE', [Number(invoiceId) || 0, String(invoiceId)])).rows[0];
+    if (!inv) fail(404, 'invoice not found', 'not_found');
+    if (inv.status === 'void') fail(409, 'a void invoice cannot receive payments', 'conflict');
+    if (!inv.opportunity_id) fail(422, 'link the invoice to an opportunity before recording payments (commission attribution needs it)', 'unlinked');
+    const amountH = M.toHalalas(input.amount, 'amount');
+    if (amountH <= 0) fail(400, 'amount must be above 0');
+    const { grossH: collectedH } = await invoiceCollected(db, inv.id);
+    const pendingH = H((await db.query(`SELECT COALESCE(sum(amount),0) AS a FROM payment_records WHERE invoice_id=$1 AND status='pending'`, [inv.id])).rows[0].a);
+    if (collectedH + pendingH + amountH > H(inv.total)) {
+      fail(422, `instalments would exceed the invoice total: collected ${S(collectedH)}, pending ${S(pendingH)}, total ${inv.total} ${inv.currency}`, 'overpayment');
+    }
+    let taxH;
+    if (input.tax_amount != null && input.tax_amount !== '') taxH = M.toHalalas(input.tax_amount, 'tax_amount');
+    else taxH = H(inv.total) > 0 ? M.share(H(inv.vat_amount), amountH, H(inv.total)) : 0;
+    if (taxH > amountH) fail(400, 'tax_amount cannot exceed the instalment amount');
+    const pay = await createPaymentTx(db, actor, {
+      customer_id: Number(inv.customer_id), opportunity_id: Number(inv.opportunity_id), lead_id: inv.lead_id && Number(inv.lead_id),
+      product_id: input.product_id || inv.product_id || undefined, invoice_id: Number(inv.id),
+      invoice_ref: inv.number || inv.ref, amount: S(amountH), tax_amount: S(taxH),
+      eligible_net_amount: S(amountH - taxH), currency: inv.currency,
+      method: input.method || (opts.trustedSource ? 'payment_gateway' : 'bank_transfer'),
+      provider: input.provider || (opts.trustedSource ? opts.provider : 'manual'),
+      external_reference: input.external_reference, paid_at: input.paid_at || today(), notes: input.notes,
+    });
+    if (!confirm) return { pay, confirmed: false };
+    const p = (await db.query('SELECT * FROM payment_records WHERE id=$1 FOR UPDATE', [pay.id])).rows[0];
+    const fs = await financeSettings(db);
+    if (fs.four_eyes && !opts.trustedSource && p.recorded_by === actor.label) fail(403, 'four-eyes rule: another finance user must confirm this payment', 'forbidden');
+    await db.query(`UPDATE payment_records SET status='confirmed', verification_status='verified', verified_by=$2, verified_at=now(), updated_at=now() WHERE id=$1`, [p.id, actor.label]);
+    await history(db, p.id, 'confirmed', 'pending', 'confirmed', { source: opts.source || 'invoice' }, actor.label);
+    const out = await processConfirmed(db, { ...p, status: 'confirmed' }, actor.label);
+    await invoicePaymentReceived(db, p, actor.label);
+    await audit(db, actor, 'payment.confirm', { entityType: 'payment', entityId: p.id, before: { status: 'pending' }, after: { status: 'confirmed', invoice_id: Number(inv.id), ...out } });
+    return { pay, confirmed: true, result: out };
+  });
+  const payment = await getPayment(actor, created.pay.id, { skipPerm: opts.trustedSource });
+  return { payment, invoice: await getInvoice(actor, invoiceId, { skipPerm: opts.trustedSource }), confirmed: created.confirmed, result: created.result || null };
+}
+
+async function voidInvoice(actor, id, { reason } = {}) {
+  requirePerm(actor, 'payments.confirm');
+  const why = clean(reason, 500); if (!why) fail(400, 'a reason is required to void an invoice');
+  await tx(async (db) => {
+    const inv = (await db.query('SELECT * FROM invoices WHERE id=$1 OR ref=$2 FOR UPDATE', [Number(id) || 0, String(id)])).rows[0];
+    if (!inv) fail(404, 'invoice not found', 'not_found');
+    if (inv.status === 'void') return;
+    const { grossH } = await invoiceCollected(db, inv.id);
+    if (grossH > 0) fail(409, 'this invoice has collected money; refund the instalments first, then void', 'conflict');
+    await db.query(`UPDATE payment_records SET status='failed', verification_status='rejected', verified_by=$2, verified_at=now(), updated_at=now()
+      WHERE invoice_id=$1 AND status='pending'`, [inv.id, actor.label]);
+    await db.query(`UPDATE invoices SET status='void', voided_by=$2, voided_at=now(), void_reason=$3, updated_at=now() WHERE id=$1`, [inv.id, actor.label, why]);
+    await accountingEntry(db, { type: 'invoice_void', debit: 'Revenue', credit: 'Accounts receivable',
+      amountH: H(inv.total), currency: inv.currency, invoiceId: inv.id, actor: actor.label,
+      memo: `invoice ${inv.number || inv.ref} voided: ${why}` });
+    await audit(db, actor, 'invoice.void', { entityType: 'invoice', entityId: inv.id, before: { status: inv.status }, after: { status: 'void', reason: why } });
+    await emit(db, 'invoice.voided', { aggregateType: 'invoice', aggregateId: inv.id, payload: { invoice_id: Number(inv.id) } });
+  });
+  return getInvoice(actor, id);
+}
+
+async function listAccountingEntries(actor, f = {}) {
+  requirePerm(actor, 'payments.read');
+  const args = []; const where = [];
+  const add = (sql, v) => { args.push(v); where.push(sql.split('$?').join(`$${args.length}`)); };
+  if (f.invoice) add('e.invoice_id=$?', Number(f.invoice) || 0);
+  if (f.type) add('e.entry_type=$?', String(f.type));
+  if (f.from) add('e.entry_date >= $?::date', isoDate(f.from, 'from'));
+  if (f.to) add('e.entry_date <= $?::date', isoDate(f.to, 'to'));
+  const { rows } = await query(`SELECT e.*, i.ref AS invoice_ref, i.number AS invoice_number, p.ref AS payment_ref
+    FROM accounting_entries e LEFT JOIN invoices i ON i.id=e.invoice_id LEFT JOIN payment_records p ON p.id=e.payment_id
+    ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY e.entry_date DESC, e.id DESC LIMIT 500`, args);
+  return { items: rows.map(e => ({ id: Number(e.id), entry_date: d10(e.entry_date), entry_type: e.entry_type,
+    debit_account: e.debit_account, credit_account: e.credit_account, amount: e.amount, currency: e.currency,
+    invoice_id: e.invoice_id && Number(e.invoice_id), invoice_ref: e.invoice_ref, invoice_number: e.invoice_number,
+    payment_id: e.payment_id && Number(e.payment_id), payment_ref: e.payment_ref,
+    commission_id: e.commission_id && Number(e.commission_id), memo: e.memo, actor_label: e.actor_label, created_at: e.created_at })) };
 }
 
 // ---------------------------------------------------------------- wallet & withdrawals
@@ -1059,7 +1316,12 @@ async function affiliateStatements(actor, f = {}) {
         COALESCE(sum(p.eligible_net_amount),0) AS eligible_net,
         COALESCE(sum((SELECT COALESCE(sum(x.eligible_net_amount),0) FROM refund_records x WHERE x.payment_id=p.id)),0) AS refunded_net
       FROM payment_records p WHERE p.status IN ('confirmed','partially_refunded') AND ${inPeriod('p.paid_at')} GROUP BY p.currency`, args)).rows;
-    const curs = [...new Set([...pay.map(r => r.currency), ...comRows.map(r => r.currency), ...poRows.map(r => r.currency), ...wdRows.map(r => r.currency)])].sort();
+    const invRows = (await query(`SELECT currency, count(*)::int AS n,
+        COALESCE(sum(total) FILTER (WHERE status <> 'void'),0) AS invoiced,
+        COALESCE(sum(subtotal) FILTER (WHERE status <> 'void'),0) AS invoiced_net,
+        COALESCE(sum(vat_amount) FILTER (WHERE status <> 'void'),0) AS vat
+      FROM invoices WHERE ${inPeriod('issued_at')} GROUP BY currency`, args)).rows;
+    const curs = [...new Set([...pay.map(r => r.currency), ...comRows.map(r => r.currency), ...poRows.map(r => r.currency), ...wdRows.map(r => r.currency), ...invRows.map(r => r.currency)])].sort();
     platform = { by_currency: curs.map(cur => {
       const p = pay.find(r => r.currency === cur);
       const states = stateMap(comRows.filter(r => r.currency === cur)
@@ -1075,6 +1337,11 @@ async function affiliateStatements(actor, f = {}) {
         confirmed_payments: p ? { count: Number(p.n), gross: p.gross, tax: p.tax, eligible_net: p.eligible_net,
           refunded_net: p.refunded_net, net_revenue: S(H(p.eligible_net) - H(p.refunded_net)) }
           : { count: 0, gross: '0.00', tax: '0.00', eligible_net: '0.00', refunded_net: '0.00', net_revenue: '0.00' },
+        invoices: (() => { const iv = invRows.find(r => r.currency === cur);
+          const collected = p ? S(H(p.eligible_net) - H(p.refunded_net) + H(p.tax)) : '0.00';
+          return iv ? { count: iv.n, invoiced: iv.invoiced, invoiced_net: iv.invoiced_net, vat: iv.vat,
+            collected_gross: collected, outstanding: S(Math.max(0, H(iv.invoiced) - H(collected))) }
+            : { count: 0, invoiced: '0.00', invoiced_net: '0.00', vat: '0.00', collected_gross: collected, outstanding: '0.00' }; })(),
         commissions: states,
         payouts: { count: pos.reduce((s, r) => s + Number(r.n), 0), amount: S(pos.reduce((s, r) => s + H(r.amount), 0)) },
         withdrawals: wds,
@@ -1093,7 +1360,7 @@ async function portalCommissions(profileId) {
       amount: c.amount, currency: c.currency, status: c.status, display_status: c.status === 'reversed' ? 'rejected' : c.status,
       held: !!c.payout_hold_at, hold_reason: c.payout_hold_at ? c.payout_hold_reason : null, created_at: c.created_at, approved_at: c.approved_at,
       expected_payable: d10(c.hold_until), paid_date: d10(c.payout_date) || null, payout_ref: c.payout_ref || null,
-      reason: ['reversed', 'under_review'].includes(c.status) ? c.status_reason : null })) };
+      source_invoice: c.invoice_ref || null, source_payment_date: d10(c.paid_at), reason: ['reversed', 'under_review'].includes(c.status) ? c.status_reason : null })) };
 }
 // Commission info shown on a library card: only an ACTIVE rule that applies to this affiliate and page today.
 async function pageCommissionInfo(profileId, pageId, lang) {
@@ -1107,4 +1374,5 @@ module.exports = { METHODS, financeSettings, findRule, calc, snapshot, balances,
   createPayout, listPayouts, getPayout, affiliateFinance, financeOverview, getFinanceSettings, updateFinanceSettings,
   validIban, normalizeIban, savePayoutDetails, payoutDetailsRow, presentPayoutDetails, portalWallet, createWithdrawal, cancelWithdrawal,
   listWithdrawals, getWithdrawal, reviewWithdrawal, payWithdrawal, holdCommission, releaseCommissionHold, affiliateStatements,
-  portalCommissions, pageCommissionInfo, processConfirmed, previewCommission };
+  portalCommissions, pageCommissionInfo, processConfirmed, previewCommission,
+  createInvoice, listInvoices, getInvoice, recordInvoicePayment, voidInvoice, listAccountingEntries };
