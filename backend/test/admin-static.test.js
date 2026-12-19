@@ -18,6 +18,17 @@ test('admin.js has no duplicate function names in the same scope level', () => {
   assert.deepEqual(dup, [], `duplicate function declarations: ${dup.join(', ')}`);
 });
 
+test('sidebar: marketing directly above marketing partners, renamed section (owner 6.95)', () => {
+  const nav = SRC.slice(SRC.indexOf('const NAV = ['), SRC.indexOf('const SETTINGS = ['));
+  const groups = [...nav.matchAll(/^\s{4}\['([^']+)',/gm)].map(m => m[1]);
+  assert.deepEqual(groups, ['المحتوى', 'المبيعات', 'التسويق', 'شركاء التسويق', 'المالية', 'النظام']);
+  assert.doesNotMatch(nav, /\['الشركاء',/, 'old partners section name is gone');
+  // routes unchanged
+  for (const r of ['#/links', '#/campaigns', '#/analytics', '#/landing-performance', '#/affiliates', '#/referrals', '#/affiliate-program']) {
+    assert.ok(nav.includes(`'${r}'`), `route ${r} kept`);
+  }
+});
+
 test('lead detail: work in the main column, information in the side column, archive last (owner 6.93)', () => {
   const lead = SRC.slice(SRC.indexOf('async function viewLead(id)'), SRC.indexOf('// ---------- forms (M4'));
   assert.match(lead, /تسجيل تواصل/, 'primary log-contact action in the header');

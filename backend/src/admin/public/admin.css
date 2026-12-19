@@ -1202,3 +1202,24 @@ button.crm-step-btn:hover .crm-step-dot{border-color:var(--nx-brand);color:var(-
 @media (prefers-reduced-motion:reduce){
   .ld-layout .btn,.ld-hero .rq-pill{transition:none}
 }
+
+/* next step (commitment to the lead) vs reminders (personal alarms), owner 2026-12-19 */
+.crm-card-head{display:flex;gap:.7rem;align-items:flex-start;margin-bottom:.75rem}
+.crm-card-head h3{margin:0}
+.crm-card-sub{margin:.15rem 0 0;font-size:.82rem;color:var(--nx-muted);line-height:1.6}
+.crm-card-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.crm-card-ic .icon{width:1.15rem;height:1.15rem}
+.crm-card-ic.next{background:linear-gradient(135deg,var(--nx-brand),var(--nx-brand-2));color:#fff;box-shadow:0 6px 14px rgba(31,95,214,.28)}
+.crm-card-ic.remind{background:#FFF3DC;color:#B26A00;border:1px dashed #E8B34B}
+.crm-card-tag{margin-inline-start:auto;flex:none;font-size:.72rem;font-weight:800;border-radius:999px;padding:.2rem .6rem}
+.crm-card-tag.next{background:#EAF2FF;color:var(--nx-brand)}
+.crm-card-tag.remind{background:#FFF3DC;color:#8A5600}
+.crm-next-card{border:1px solid #C9DDF5;border-inline-start:5px solid var(--nx-brand);background:linear-gradient(180deg,#F7FAFF,#fff)}
+.crm-next-card.is-overdue{border-color:#F3C6C1;border-inline-start-color:var(--nx-bad);background:linear-gradient(180deg,#FDF6F5,#fff)}
+.crm-next-card.is-overdue .crm-card-tag.next{background:#FDECEA;color:var(--nx-bad)}
+.crm-next-now small{display:block;margin-top:.3rem;font-weight:600;color:var(--nx-muted)}
+.crm-next-card.is-overdue .crm-next-now small{color:var(--nx-bad)}
+.crm-next-empty{display:flex;gap:.45rem;align-items:flex-start;background:#FFF8EA;border:1px dashed #E8B34B;color:#7A4B00;border-radius:9px;padding:.6rem .75rem;font-size:.88rem;line-height:1.65;margin-bottom:.8rem}
+.crm-reminders-card{border:1px dashed #E8C87E;background:#FFFDF7}
+.crm-reminders-card .crm-reminder-ic{background:#FFF3DC;color:#B26A00}
+@media (max-width:560px){.crm-card-tag{display:none}}

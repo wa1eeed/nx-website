@@ -85,6 +85,38 @@ one contact, a segment (status, source, form, converted, marketer, created betwe
 messages are sent one by one through the outbox (`email.outbound`) and carry an unsubscribe link.
 `{{name}}` in the subject or body is replaced with the contact's name.
 
+### Lead email replies and Resend events (owner 6.94, migration 044)
+
+A single email sent from the lead page goes through the email center with Reply-To set to the
+configured inbound address. A reply (`email.received`, Svix-signed) is matched in this order:
+request reference `NX-R-…` in subject/body, the sender's latest request, lead reference `NX-L-…`,
+then the sender's lead (preferring a lead the center has emailed). A request match is stored in
+`request_messages`, reopens the request, sets the unread flag, adds a lead timeline activity and
+emits `request.reply`. A lead-only match (no request, e.g. a manually created lead) is stored in
+`lead_messages`, adds a lead timeline activity, unarchives an open archived lead and emits
+`lead.reply`. Both kinds appear merged in the lead «المراسلات» tab and in the customer page
+correspondence card, so a reply is visible on the lead, its request (when one exists) and the
+customer. The owner is notified in-app and by email per the notification rules (assignee included);
+the reply does not arrive in the owner's personal mailbox unless that mailbox is a rule recipient.
+
+Every Resend delivery event (`email.sent`, `delivered`, `opened`, `clicked`, `bounced`,
+`complained`, `delivery_delayed`, `failed`, `suppressed`, `scheduled`) is stored once per Svix id
+in `email_events` and reflected on the message `delivery` JSON, which the request page, lead
+messages tab, customer correspondence and email center all render as delivery chips; the message
+detail page lists the full event timeline. First-time events on a request email also add a request
+timeline entry. A bounce/complaint/failure/suppression raises `request.email_problem` for request
+emails and `lead.email_problem` (plus a lead timeline note) for email-center messages; a complaint
+also unsubscribes the lead. Events for team notices are logged for troubleshooting only
+(settings → البريد, latest events).
+
+**Owner Resend setup (required once):** in Resend, verify the sending domain (SPF/DKIM), create a
+sending API key and save it in الإعدادات ← البريد الإلكتروني with the customer sender; under
+Receiving, copy the inbound address (`…@….resend.app` or a receiving domain with its MX records)
+into «عنوان استقبال الردود»; under Webhooks, add `https://nx.sa/api/hub/webhooks/resend`, select
+**All events** (including `email.received`), and paste the signing secret (`whsec_…`) into the
+same settings card. Without the inbound address and webhook, replies go to the sender mailbox and
+never reach the Hub; without All events, delivery states stay blank.
+
 
 ## Lifecycle refinement (owner 6.90, migration 041)
 

@@ -11,6 +11,29 @@ are named here.
 
 ## [Unreleased]
 
+### Sidebar order and Marketing partners rename (owner 6.95, 2026-12-19)
+- The hub sidebar now reads المحتوى (Content), المبيعات (Sales), التسويق
+  (Marketing), شركاء التسويق (Marketing partners), المالية (Finance), النظام
+  (System): the Marketing section sits directly above the partners section,
+  renamed from «الشركاء» to «شركاء التسويق». Routes are unchanged and page
+  pretitle breadcrumbs follow the sidebar group automatically.
+
+### Lead cards clarity and Resend reply routing (owner 6.94, 2026-12-19)
+- **Next step vs reminders.** The two lead-detail cards are now unmistakable: «الخطوة التالية»
+  is a blue commitment card (one action owed to the lead plus its due date, overdue state,
+  drives the stale alerts) and «تذكيراتي» is a dashed amber personal-alarm card (several
+  reminders for the owner, snooze/done, no effect on the lead's plan or stage). Each card
+  carries a one-line explanation and the next-step field shows a full example.
+- **Lead email replies (migration `044_lead_email_replies`).** A reply to an email-center
+  message sent from the lead page now lands on the lead even with no form request
+  (`lead_messages`, timeline activity, `lead.reply` notification, unarchives an open lead);
+  request replies keep attaching to the request and now also add a lead timeline activity.
+  The customer page gained a correspondence card (messages, replies, delivery chips).
+  A bounce/complaint/failure/suppression on an email-center message raises
+  `lead.email_problem` with a lead timeline note. See
+  [LEAD_MANAGEMENT.md](docs/admin/LEAD_MANAGEMENT.md) for the event matrix and the one-time
+  Resend dashboard setup (inbound address, All-events webhook, signing secret).
+
 ### Lead detail redesign and lead archive (owner 6.93, 2026-12-19)
 - **Lead detail layout.** Header with stage and priority badges, owner, next
   step and due date, and primary actions «تسجيل تواصل» (scrolls to and focuses

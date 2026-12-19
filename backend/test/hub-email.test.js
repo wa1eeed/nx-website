@@ -86,3 +86,29 @@ test('unsubscribe link: GET asks, POST records (and one-click works), bad tokens
   const bad = await fetch(`${base}/t/u/2.${'A'.repeat(24)}`, { method: 'POST' }); assert.equal(bad.status, 400);
   assert.equal(EM.leadOfToken('1.' + EM.unsubToken(2).split('.')[1]), null, 'a token is bound to its customer');
 });
+
+test('a reply to a lead-page email with no request lands on the lead, timeline and notification', async () => {
+  mailer.getReceived = async () => ({ text: 'شكراً، العرض مناسب ونبدأ الأسبوع القادم.\n\nOn Thu, NX wrote:\n> عرضك جاهز' });
+  const b = JSON.stringify({ type: 'email.received', data: { email_id: 'in_lead_1', from: 'Sara <sara@clinic.example>', to: ['requests@x.resend.app'], subject: 'Re: عرضك جاهز' } });
+  const r = await fetch(base + '/api/hub/webhooks/resend', { method: 'POST', headers: sign(b), body: b });
+  assert.equal(r.status, 200);
+  const lm = (await pool.query(`SELECT lead_id, body_text FROM lead_messages WHERE provider_id='in_lead_1'`)).rows;
+  assert.equal(lm.length, 1); assert.equal(Number(lm[0].lead_id), 1);
+  assert.match(lm[0].body_text, /العرض مناسب/); assert.doesNotMatch(lm[0].body_text, /عرضك جاهز/, 'quoted history stripped');
+  assert.ok((await pool.query(`SELECT 1 FROM lead_activities WHERE lead_id=1 AND body LIKE 'رد بالبريد%'`)).rows.length, 'lead timeline activity');
+  assert.ok((await pool.query(`SELECT 1 FROM domain_events WHERE type='lead.reply'`)).rows.length, 'lead.reply notification event');
+  const prof = await require('../src/modules/requests/service').forLead(admin(), '1');
+  assert.ok(prof.messages.some(m => m.direction === 'in' && /العرض مناسب/.test(m.body || '')), 'shown in lead/customer correspondence');
+  // duplicate webhook delivery does not duplicate the reply
+  const b2 = JSON.stringify({ type: 'email.received', data: { email_id: 'in_lead_1', from: 'sara@clinic.example', to: ['requests@x.resend.app'], subject: 'Re: عرضك جاهز' } });
+  await fetch(base + '/api/hub/webhooks/resend', { method: 'POST', headers: sign(b2), body: b2 });
+  assert.equal(Number((await pool.query(`SELECT count(*) FROM lead_messages WHERE provider_id='in_lead_1'`)).rows[0].count), 1);
+});
+
+test('a bounced lead email raises a lead problem notice and timeline note', async () => {
+  await EM.compose(admin(), { kind: 'single', lead_id: 2, subject: 'متابعة', body: 'أهلاً محمد' });
+  const e = (await pool.query(`SELECT id, provider_id FROM outbound_emails WHERE lead_id=2 AND provider_id IS NOT NULL ORDER BY id DESC LIMIT 1`)).rows[0];
+  await hook('email.bounced', e.provider_id, { bounce: { type: 'Permanent', subType: 'General', message: 'mailbox not found' } });
+  assert.ok((await pool.query(`SELECT 1 FROM domain_events WHERE type='lead.email_problem'`)).rows.length);
+  assert.ok((await pool.query(`SELECT 1 FROM lead_activities WHERE lead_id=2 AND body LIKE '%الرسالة%'`)).rows.length);
+});

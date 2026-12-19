@@ -43,7 +43,11 @@ scrolled into view. Views must not call `window.scrollTo` themselves.
 - Money uses the official **Saudi riyal symbol** (SAMA), drawn as SVG and placed after the amount. The admin uses `moneyEl()` and the affiliate portal uses `money()`.
 - Legacy class names in the views map onto Tabler classes in one place, `mapCls()` in `admin.js`. Fields, tables and checkboxes get their Tabler classes automatically in `h()`.
 - Navigation:
-  - The sidebar is grouped by workflow: المحتوى، التسويق، المبيعات، الشركاء، المالية، النظام.
+  - The sidebar is grouped by workflow: المحتوى (Content), المبيعات (Sales),
+    التسويق (Marketing), شركاء التسويق (Marketing partners), المالية (Finance),
+    النظام (System). Marketing sits directly above Marketing partners
+    (owner 6.95, 2026-12-19); routes are unchanged, and each page's pretitle
+    breadcrumb is derived from its sidebar group, so the rename propagates.
   - All settings live under **/admin → الإعدادات** (`#/settings/<section>`), with a grouped side menu. The old routes (`#/tokens`, `#/users`, `#/tracking`, `#/commission-rules`, `#/integrations`, `#/knowledge`) redirect there.
   - The settings group **مراجع Claude** holds the two references every AI client reads before writing a page: the landing design guide (how) and the marketing knowledge base (what; [KNOWLEDGE_BASE.md](KNOWLEDGE_BASE.md)).
 - The overview has KPI cards (a headline number, its trend against the previous 30 days, and a breakdown) and daily bar charts. The data comes from `GET /api/hub/overview`.

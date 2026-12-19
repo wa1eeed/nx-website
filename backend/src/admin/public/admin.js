@@ -241,15 +241,15 @@
   async function cached(key, path) { if (!S.cache[key]) S.cache[key] = await api('GET', path); return S.cache[key]; }
 
   // ---------------- shell & routing ----------------
-  // Sidebar: sections in the order the business works (content → marketing → sales → partners → money).
+  // Sidebar: sections in the order the business works (content → sales → marketing → marketing partners → money).
   const NAV = [
     [null, [['#/', 'نظرة عامة', 'layout-dashboard', null], ['#/commands', 'الأوامر', 'bolt', 'content.read']]],
     ['المحتوى', [['#/content/calendar', 'تقويم المحتوى', 'calendar-event', 'content.read'], ['#/content/blog', 'المدونة', 'book', 'content.read'], ['#/content/social', 'السوشال ميديا', 'device-mobile', 'content.read'], ['#/site', 'صفحات الموقع', 'world', 'site.read'], ['#/pages', 'صفحات الهبوط', 'file-text', 'landing.read'], ['#/hub', 'واجهة الصفحات والتصنيفات', 'layout-grid', 'landing.read'],
       ['#/media', 'مكتبة الوسائط', 'photo', 'landing.read']]],
+    ['المبيعات', [['#/requests', 'الطلبات', 'inbox', 'leads.read'], ['#/leads', 'إدارة العملاء المحتملين', 'user-search', 'leads.read'], ['#/emails', 'المراسلات', 'mail', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
     ['التسويق', [['#/links', 'روابط التتبع', 'link', 'tracking.read'], ['#/campaigns', 'الحملات', 'speakerphone', 'campaigns.read'], ['#/analytics', 'التحليلات', 'chart-bar', 'analytics.read'],
       ['#/landing-performance', 'أداء صفحات الهبوط', 'target', 'analytics.read']]],
-    ['المبيعات', [['#/requests', 'الطلبات', 'inbox', 'leads.read'], ['#/leads', 'إدارة العملاء المحتملين', 'user-search', 'leads.read'], ['#/emails', 'المراسلات', 'mail', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
-    ['الشركاء', [['#/affiliates', 'المسوقون', 'users-group', 'affiliates.read'], ['#/referrals', 'الإحالات', 'arrows-split-2', 'referrals.read'], ['#/affiliate-program', 'برنامج التسويق بالعمولة', 'award', 'affiliates.read']]],
+    ['شركاء التسويق', [['#/affiliates', 'المسوقون', 'users-group', 'affiliates.read'], ['#/referrals', 'الإحالات', 'arrows-split-2', 'referrals.read'], ['#/affiliate-program', 'برنامج التسويق بالعمولة', 'award', 'affiliates.read']]],
     ['المالية', [['#/payments', 'المدفوعات', 'credit-card', 'payments.read'], ['#/commissions', 'العمولات', 'coins', 'commissions.read'], ['#/payouts', 'الصرف', 'cash', 'commissions.read']]],
     ['النظام', [['#/ai', 'الذكاء الاصطناعي والربط', 'sparkles', 'content.manage'], ['#/health', 'حالة المنصة', 'server', 'content.manage'], ['#/settings', 'الإعدادات', 'settings', '*settings'], ['#/audit', 'سجل التدقيق', 'history', 'audit.read']]],
   ];
@@ -2462,7 +2462,7 @@
     {
       const nr = await api('GET', '/notification-rules');
       const roles = can('users.manage') ? ((await cached('roles', '/roles')).items || []) : ['super_admin', 'marketing_manager', 'marketing_editor', 'sales_agent', 'finance_manager', 'finance_viewer'].map(k => ({ key: k, name: k }));
-      const EV = { 'request.received': 'طلب جديد من نموذج', 'request.reply': 'رد العميل على رسالة', 'request.stale': 'تذكير بمتابعة طلب', 'lead.stale': 'تذكير بمتابعة عميل محتمل', 'request.email_problem': 'رسالتنا للعميل لم تصل', 'lead.created': 'عميل محتمل جديد (يدوي)', 'referral.registered': 'إحالة جديدة من مسوق', 'command.done': 'اكتمل طلب من صفحة الأوامر', 'content.problem': 'مشكلة في تشغيل المحتوى أو نشره', 'content.review': 'محتوى ينتظر الاعتماد' };
+      const EV = { 'request.received': 'طلب جديد من نموذج', 'request.reply': 'رد العميل على رسالة', 'request.stale': 'تذكير بمتابعة طلب', 'lead.stale': 'تذكير بمتابعة عميل محتمل', 'request.email_problem': 'رسالتنا للعميل لم تصل', 'lead.created': 'عميل محتمل جديد (يدوي)', 'lead.reply': 'رد العميل المحتمل على رسالة بريد', 'lead.email_problem': 'رسالتنا للعميل المحتمل لم تصل', 'lead.reminder': 'تذكير شخصي بمتابعة عميل محتمل', 'referral.registered': 'إحالة جديدة من مسوق', 'command.done': 'اكتمل طلب من صفحة الأوامر', 'content.problem': 'مشكلة في تشغيل المحتوى أو نشره', 'content.review': 'محتوى ينتظر الاعتماد' };
       const card = h('div', { class: 'card' }, h('h2', null, 'قواعد الإشعارات'),
         h('p', { class: 'small muted' }, nr.email.configured ? `البريد مفعّل (المرسل: ${nr.email.from}).` : ['البريد غير مفعّل بعد: الإشعارات داخل اللوحة تعمل، ورسائل البريد تُسجّل كـ «تخطي». ', h('a', { href: '#/settings/email' }, 'فعّل البريد')]));
       for (const ev of nr.event_types) for (const ch of ['in_app', 'email']) {
@@ -2890,23 +2890,31 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       l.status === 'lost' && l.lost_reason ? h('div', { class: 'crm-lost-reason' }, icon('info-circle'), h('span', null, h('b', null, 'سبب الخسارة: '), l.lost_reason)) : null);
   }
   function crmNextStepCard(l, reload, out) {
-    const step = h('textarea', { rows: 2, maxlength: 500, placeholder: 'مثال: إرسال عرض السعر بعد اجتماع الخميس' });
+    const step = h('textarea', { rows: 2, maxlength: 500, placeholder: 'مثال: إرسال عرض سعر الموقع الذكي مع باقة الحضور، ومتابعته إن لم يرد خلال يومين' });
     step.value = l.next_step || '';
     const at = h('input', { type: 'date', value: l.next_follow_up_at ? new Date(new Date(l.next_follow_up_at).getTime() + 3 * 3600e3).toISOString().slice(0, 10) : '' });
-    return h('div', { class: 'card crm-next-card' }, h('h3', null, icon('target'), ' الخطوة التالية'),
-      l.next_step ? h('p', { class: 'crm-next-now' }, l.next_step) : h('p', { class: 'small muted' }, 'لا خطوة تالية محددة. السجل بلا خطوة تالية يركد عادة، فحددها الآن.'),
-      h('label', { class: 'f' }, h('span', null, 'الخطوة التالية'), step),
-      h('label', { class: 'f' }, h('span', null, 'موعد تنفيذها'), at),
+    const overdue = l.next_follow_up_at && new Date(l.next_follow_up_at) <= new Date();
+    return h('section', { class: 'card crm-next-card' + (overdue ? ' is-overdue' : ''), 'aria-label': 'الخطوة التالية، التزام تجاه العميل' },
+      h('div', { class: 'crm-card-head' }, h('span', { class: 'crm-card-ic next' }, icon('target')),
+        h('div', null, h('h3', null, 'الخطوة التالية'), h('p', { class: 'crm-card-sub' }, 'التزام واحد تجاه العميل: ماذا ستفعل له، ومتى؟')),
+        h('span', { class: 'crm-card-tag next' }, overdue ? 'حان موعدها' : 'خطة المتابعة')),
+      l.next_step ? h('p', { class: 'crm-next-now' }, l.next_step, l.next_follow_up_at ? h('small', null, `${overdue ? 'كان موعدها' : 'موعدها'} ${fmtDate(l.next_follow_up_at)}`) : null)
+        : h('p', { class: 'crm-next-empty' }, icon('alert-triangle'), ' لا خطوة محددة بعد. حدد إجراءً واحداً وموعداً حتى لا يركد السجل، وسيُنبهك النظام إن تأخر.'),
+      h('label', { class: 'f' }, h('span', null, 'الإجراء الذي التزمت به للعميل'), step),
+      h('label', { class: 'f' }, h('span', null, 'موعد تنفيذ الالتزام'), at),
       h('button', { class: 'btn primary w-100', type: 'button', onclick: async () => {
         if (await act(() => api('PATCH', `/leads/${l.id}`, { next_step: step.value.trim() || null, next_follow_up_at: at.value ? at.value + 'T09:00:00+03:00' : null }), 'حُفظت الخطوة التالية', out)) reload();
       } }, 'حفظ الخطوة والموعد'));
   }
   function crmRemindersCard(l, reload, out) {
     const reminders = (l.reminders || []).slice().sort((a, b) => (a.done_at ? 1 : 0) - (b.done_at ? 1 : 0) || new Date(a.due_at) - new Date(b.due_at));
-    const body = h('input', { type: 'text', maxlength: 300, placeholder: 'نص التذكير، مثال: الاتصال لمتابعة عرض السعر' });
+    const body = h('input', { type: 'text', maxlength: 300, placeholder: 'مثال: ذكرني بمراجعة عقده نهاية الشهر' });
     const due = h('input', { type: 'datetime-local' });
     const patch = async (r, payload, msg) => { if (await act(() => api('PATCH', `/leads/${l.id}/reminders/${r.id}`, payload), msg, out)) reload(); };
-    return h('div', { class: 'card' }, h('h3', null, icon('bell'), ' التذكيرات'),
+    return h('section', { class: 'card crm-reminders-card', 'aria-label': 'التذكيرات، منبهات شخصية لك' },
+      h('div', { class: 'crm-card-head' }, h('span', { class: 'crm-card-ic remind' }, icon('bell')),
+        h('div', null, h('h3', null, 'تذكيراتي'), h('p', { class: 'crm-card-sub' }, 'منبهات شخصية لك أنت، ويمكن أن تكون عدة. لا تغير خطة العميل ولا مرحلته.')),
+        h('span', { class: 'crm-card-tag remind' }, 'منبه لك')),
       reminders.length ? h('ul', { class: 'crm-reminders' }, reminders.map(r => {
         const over = !r.done_at && new Date(r.due_at) <= new Date();
         return h('li', { class: 'crm-reminder' + (r.done_at ? ' done' : over ? ' over' : '') },
@@ -2916,10 +2924,10 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
           !r.done_at && can('leads.write') ? h('span', { class: 'crm-reminder-a' },
             h('button', { class: 'btn sm', type: 'button', title: 'تأجيل يوماً واحداً', onclick: () => patch(r, { snooze_days: 1 }, 'أُجّل التذكير يوماً') }, 'تأجيل يوم'),
             h('button', { class: 'btn sm primary', type: 'button', onclick: () => patch(r, { done: true }, 'أُنجز التذكير') }, icon('check'), 'تم')) : null);
-      })) : h('p', { class: 'small muted' }, 'لا تذكيرات لهذا السجل. أضف تذكيراً بموعد محدد حتى لا تضيع المتابعة.'),
+      })) : h('p', { class: 'small muted' }, 'لا منبهات بعد. أضف منبهاً لنفسك، مثل: ذكرني قبل اجتماعه بيوم.'),
       can('leads.write') ? h('div', { class: 'crm-reminder-add' },
-        h('label', { class: 'f' }, h('span', null, 'تذكير جديد'), body),
-        h('label', { class: 'f' }, h('span', null, 'الموعد'), due),
+        h('label', { class: 'f' }, h('span', null, 'منبه جديد لنفسي'), body),
+        h('label', { class: 'f' }, h('span', null, 'موعد المنبه'), due),
         h('button', { class: 'btn w-100', type: 'button', onclick: async () => {
           if (!due.value) { toast('حدد موعد التذكير أولاً', true); return; }
           if (await act(() => api('POST', `/leads/${l.id}/reminders`, { due_at: new Date(due.value).toISOString(), body: body.value.trim() || undefined }), 'أُضيف التذكير', out)) reload();
@@ -4837,11 +4845,25 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
           h('td', null, r.form_name), h('td', null, rsBadge(r.status)),
           h('td', null, r.lead_deleted ? h('span', { class: 'mono small' }, r.lead_ref + ' (محذوف)') : h('a', { class: 'mono', href: `#/leads/${r.lead_id}` }, r.lead_ref)),
           h('td', { class: 'small' }, fmtDate(r.created_at)))) : h('tr', null, h('td', { colspan: 5, class: 'muted' }, 'لا طلبات مسجلة لهذا العميل.')))),
+      h('h2', null, 'المراسلات بالبريد'),
+      h('div', { class: 'card rq-conv', id: 'cust-mail' }, h('p', { class: 'small muted' }, liveLead ? 'جار تحميل مراسلات العميل وردوده وحالة كل رسالة...' : 'لا ملف عميل محتمل حي مرتبط، فلا مراسلات لعرضها هنا.')),
       h('h2', null, 'العملاء المحتملون المرتبطون'),
       h('ul', null, c.leads.map(l => h('li', null,
         l.deleted || l.merged ? h('span', { class: 'mono' }, l.ref_code) : h('a', { class: 'mono', href: `#/leads/${l.id}` }, l.ref_code),
         ' ', badge(l.status), l.deleted ? h('span', { class: 'badge spam' }, 'محذوف') : null, l.merged ? h('span', { class: 'badge closed' }, 'مدمج') : null,
         ' ', T.source[l.source] || l.source, ' · ', fmtDate(l.created_at)))));
+    if (liveLead) api('GET', `/leads/${liveLead.id}/profile`).then(p => {
+      const box = document.getElementById('cust-mail'); if (!box) return; clear(box);
+      if (!p.messages.length) { box.appendChild(h('p', { class: 'small muted' }, 'لا مراسلات بالبريد بعد. الرسائل المرسلة للعميل وردوده تظهر هنا وفي ملفه.')); return; }
+      const th = h('div', { class: 'rq-scroll rq-thread' }); box.appendChild(th);
+      p.messages.slice().reverse().forEach(m => th.appendChild(h('div', { class: 'rq-bubble ' + m.direction + (m.status === 'failed' ? ' failed' : '') },
+        h('div', { class: 'rq-bub-h' }, h('b', null, m.direction === 'in' ? (c.name || m.from) : (m.by || 'NX')), h('span', { class: 'muted small' }, fmtDate(m.at)),
+          m.request ? h('a', { class: 'badge cp-refb mono', href: `#/requests/${m.request.id}` }, m.request.ref_code) : h('span', { class: 'badge cp-refb' }, 'مركز المراسلات'),
+          m.key ? h('a', { class: 'small', href: `#/emails/${m.key}` }, 'تتبع الرسالة') : null, m.status === 'failed' ? h('span', { class: 'badge failed' }, 'لم تُرسل') : null),
+        m.subject ? h('div', { class: 'small muted' }, m.subject) : null, h('div', { class: 'pre' }, m.body || ''),
+        m.direction === 'out' ? deliveryChips(m) : null)));
+      th.scrollTop = th.scrollHeight;
+    }).catch(() => { const box = document.getElementById('cust-mail'); if (box) { clear(box); box.appendChild(h('p', { class: 'small muted' }, 'تعذر تحميل المراسلات الآن. افتح الملف الكامل لعرضها.')); } });
     if (!c.deleted_at) { const dc = deleteCard('حذف هذا العميل', ['يختفي من قائمة العملاء ويمكن استعادته من المحذوفات.', 'لا يحذف عملاءه المحتملين ولا طلباتهم، وتبقى سجلاتهم كما هي.', 'يُمنع الحذف إن كانت له فرصة مفتوحة أو دفعة قائمة.', 'الحذف داخل المنصة فقط، ولا توجد نسخة خارجية تُحذف أو تُزامن.'], `/customers/${id}/delete`, '#/customers?deleted=1');
       if (dc) main.appendChild(dc); }
   }

@@ -516,6 +516,10 @@ async function trackEvent(ev, svixId) {
         failedNow ? [ob.id, dl, type, (keep.bounce && keep.bounce.message) || (keep.failed && keep.failed.reason) || EV_AR[type]] : [ob.id, dl, type]);
       // a complaint is an unsubscribe: no more team emails to that address
       if (type === 'email.complained' && ob.lead_id) await db.query(`UPDATE hub_leads SET email_opt_out_at=COALESCE(email_opt_out_at, now()) WHERE id=$1`, [ob.lead_id]);
+      if (first && PROBLEM.has(type) && ob.lead_id) {
+        await db.query(`INSERT INTO lead_activities(lead_id, actor_label, kind, body) VALUES ($1,'Resend','note',$2)`, [ob.lead_id, EV_AR[type]]);
+        await emit(db, 'lead.email_problem', { aggregateType: 'lead', aggregateId: ob.lead_id, payload: { lead_id: Number(ob.lead_id), outbound_id: Number(ob.id), type }, idempotencyKey: `lead.email_problem:${ob.id}:${type}` });
+      }
       return { status: 200, outcome: 'tracked' };
     }
     await db.query(`UPDATE request_messages SET delivery=$2, last_event=$3${failedNow ? ", status='failed', error=COALESCE($4, error)" : ''} WHERE id=$1`,
@@ -560,18 +564,42 @@ async function inbound(headers, raw) {
   try { const full = await mailer.getReceived(d.email_id); text = full && (full.text || (full.html || '').replace(/<[^>]+>/g, ' ')); } catch (_) {}
   const from = addrOf(d.from); const subject = clean(d.subject, 300) || '';
   const refM = REF_RE.exec(subject) || REF_RE.exec(text || '');
-  let sub = refM ? (await query(`SELECT id, status FROM form_submissions WHERE ref_code=$1 AND deleted_at IS NULL`, [refM[0]])).rows[0] : null;
-  if (!sub && from) sub = (await query(`SELECT id, status FROM form_submissions WHERE lower(data->>'email')=$1 AND status<>'spam' AND lead_id IS NOT NULL AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1`, [from])).rows[0];
-  await query(`INSERT INTO email_events(svix_id, type, email_id, recipient, subject, submission_id, occurred_at) VALUES ($1,'email.received',$2,$3,$4,$5,now()) ON CONFLICT (svix_id) DO NOTHING`,
-    [String(headers['svix-id'] || '').slice(0, 120) || null, String(d.email_id).slice(0, 120), from, subject, sub ? sub.id : null]).catch(() => {});
+  let sub = refM ? (await query(`SELECT id, status, lead_id FROM form_submissions WHERE ref_code=$1 AND deleted_at IS NULL`, [refM[0]])).rows[0] : null;
+  if (!sub && from) sub = (await query(`SELECT id, status, lead_id FROM form_submissions WHERE lower(data->>'email')=$1 AND status<>'spam' AND lead_id IS NOT NULL AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1`, [from])).rows[0];
+  // a reply to an email-center message (sent from the lead page) may have no request: match the
+  // lead itself by its reference in the text, else by sender address, preferring a lead we emailed
+  let lead = null;
+  if (!sub) {
+    const lm = /NX-L-[A-Z0-9]{6}/.exec(subject) || /NX-L-[A-Z0-9]{6}/.exec(text || '');
+    if (lm) lead = (await query(`SELECT id, ref_code, name, assigned_to FROM hub_leads WHERE ref_code=$1 AND deleted_at IS NULL AND merged_into_id IS NULL`, [lm[0]])).rows[0];
+    if (!lead && from) lead = (await query(`SELECT l.id, l.ref_code, l.name, l.assigned_to FROM hub_leads l
+      WHERE lower(l.email)=$1 AND l.status<>'spam' AND l.deleted_at IS NULL AND l.merged_into_id IS NULL
+      ORDER BY EXISTS (SELECT 1 FROM outbound_emails o WHERE o.lead_id=l.id) DESC, l.updated_at DESC LIMIT 1`, [from])).rows[0];
+  }
+  await query(`INSERT INTO email_events(svix_id, type, email_id, recipient, subject, submission_id, lead_id, occurred_at) VALUES ($1,'email.received',$2,$3,$4,$5,$6,now()) ON CONFLICT (svix_id) DO NOTHING`,
+    [String(headers['svix-id'] || '').slice(0, 120) || null, String(d.email_id).slice(0, 120), from, subject, sub ? sub.id : null, lead ? lead.id : (sub ? sub.lead_id : null)]).catch(() => {});
+  const body0 = clean(String(text || '').split(/\n(?:On .+wrote:|في .+ كتب:|-{2,}\s*Original Message|>)/)[0], 8000);
+  if (!sub && lead) {
+    await tx(async (db) => {
+      const ins = await db.query(`INSERT INTO lead_messages(lead_id, direction, from_addr, to_addr, subject, body_text, provider_id, status) VALUES ($1,'in',$2,$3,$4,$5,$6,'received')
+        ON CONFLICT (provider_id) WHERE provider_id IS NOT NULL DO NOTHING RETURNING id`,
+        [lead.id, from, (d.to || []).join(', ').slice(0, 300), subject, body0, String(d.email_id)]);
+      if (!ins.rows[0]) return;
+      await db.query(`INSERT INTO lead_activities(lead_id, actor_label, kind, body) VALUES ($1,$2,'event',$3)`, [lead.id, from || 'customer', `رد بالبريد: ${subject || '(بلا موضوع)'}`]);
+      await db.query(`UPDATE hub_leads SET archived_at=NULL, archived_by=NULL, archive_reason=NULL, updated_at=now() WHERE id=$1 AND archived_at IS NOT NULL AND status NOT IN ('converted','lost','spam')`, [lead.id]);
+      await emit(db, 'lead.reply', { aggregateType: 'lead', aggregateId: lead.id, payload: { lead_id: Number(lead.id), message_id: Number(ins.rows[0].id) }, idempotencyKey: `lead.reply:${ins.rows[0].id}` });
+    });
+    return { status: 200, outcome: 'matched_lead' };
+  }
   if (!sub) return { status: 200, outcome: 'unmatched' };
   // strip the quoted history so the conversation shows the new text
-  const body = clean(String(text || '').split(/\n(?:On .+wrote:|في .+ كتب:|-{2,}\s*Original Message|>)/)[0], 8000);
+  const body = body0;
   await tx(async (db) => {
     const ins = await db.query(`INSERT INTO request_messages(submission_id, direction, from_addr, to_addr, subject, body_text, provider_id, status) VALUES ($1,'in',$2,$3,$4,$5,$6,'received')
       ON CONFLICT (provider_id) WHERE provider_id IS NOT NULL AND direction='in' DO NOTHING RETURNING id`, [sub.id, from, (d.to || []).join(', ').slice(0, 300), subject, body, String(d.email_id)]);
     if (!ins.rows[0]) return;
     await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body) VALUES ($1,$2,'email_in',$3)`, [sub.id, from || 'customer', subject]);
+    if (sub.lead_id) await db.query(`INSERT INTO lead_activities(lead_id, actor_label, kind, body) VALUES ($1,$2,'event',$3)`, [sub.lead_id, from || 'customer', `رد بالبريد على طلب: ${subject || '(بلا موضوع)'}`]);
     await db.query('UPDATE form_submissions SET reply_unread_at=COALESCE(reply_unread_at, now()) WHERE id=$1', [sub.id]);
     await emit(db, 'request.reply', { aggregateType: 'request', aggregateId: sub.id, payload: { submission_id: Number(sub.id), message_id: Number(ins.rows[0].id) }, idempotencyKey: `request.reply:${ins.rows[0].id}` });
     if (['replied', 'waiting', 'done'].includes(sub.status)) {
@@ -593,7 +621,9 @@ async function forLead(actor, leadRef) {
   for (const x of ids) requests.push(await get(actor, String(x.id)));
   const center = (await query(`SELECT * FROM outbound_emails WHERE lead_id=$1 ORDER BY created_at DESC LIMIT 50`, [l.id])).rows
     .map(o => ({ id: Number(o.id), key: `e${o.id}`, direction: 'out', to: o.to_addr, subject: o.subject, body: o.body_text, status: o.status === 'sent' ? 'sent' : o.status, error: o.error, by: o.sent_by, at: o.sent_at || o.created_at, delivery: o.delivery || {}, last_event: o.last_event, request: null }));
-  const messages = [...requests.flatMap(r => r.messages.map(m => ({ ...m, key: m.direction === 'out' ? `r${m.id}` : null, request: { id: r.id, ref_code: r.ref_code } }))), ...center]
+  const leadIn = (await query(`SELECT * FROM lead_messages WHERE lead_id=$1 ORDER BY created_at DESC LIMIT 50`, [l.id])).rows
+    .map(o => ({ id: Number(o.id), key: null, direction: 'in', from: o.from_addr, to: o.to_addr, subject: o.subject, body: o.body_text, status: o.status, error: null, by: null, at: o.created_at, delivery: {}, last_event: 'email.received', request: null }));
+  const messages = [...requests.flatMap(r => r.messages.map(m => ({ ...m, key: m.direction === 'out' ? `r${m.id}` : null, request: { id: r.id, ref_code: r.ref_code } }))), ...center, ...leadIn]
     .sort((a, b) => (new Date(b.at) - new Date(a.at)) || (b.id - a.id));
   const vids = (await query(`SELECT DISTINCT visitor_id FROM form_submissions WHERE lead_id=$1 AND visitor_id IS NOT NULL`, [l.id])).rows.map(v => v.visitor_id);
   const visits = vids.length ? (await query(`SELECT v.*, t.name AS link_name, (SELECT count(*)::int FROM tracking_events e WHERE e.visit_id=v.id AND e.type='page_view') AS views

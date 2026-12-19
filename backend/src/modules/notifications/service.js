@@ -18,7 +18,7 @@ const REF_AR = { interested_lead: 'عميل مهتم', under_review: 'قيد ا�
 const amt = (v, c) => `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c === 'SAR' ? 'ريال' : c}`;
 
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
-const EVENT_TYPES = ['request.received', 'request.reply', 'request.stale', 'request.email_problem', 'lead.created', 'lead.stale', 'lead.reminder', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'content.problem', 'content.review', 'command.done', 'executor.changed', 'health.problem', 'backup.problem'];
+const EVENT_TYPES = ['request.received', 'request.reply', 'request.stale', 'request.email_problem', 'lead.created', 'lead.stale', 'lead.reminder', 'lead.reply', 'lead.email_problem', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'content.problem', 'content.review', 'command.done', 'executor.changed', 'health.problem', 'backup.problem'];
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -87,6 +87,27 @@ async function describe(ev) {
       link: `/admin/#/leads/${p.lead_id}`, assigned: l.assigned_to, extraEmails: [],
       sections: [{ title: 'العميل المحتمل', rows: [['المرجع', l.ref_code], ['الاسم', l.name], ['المنشأة', l.company], ['مهتم بـ', l.interest]] }],
       badge: `تذكير متابعة · ${l.ref_code}`, cta: 'فتح ملف العميل المحتمل', subject: `تذكير: متابعة العميل المحتمل ${l.ref_code}` };
+  }
+  if (ev.type === 'lead.reply') {
+    const l = (await query(`SELECT ref_code, name, company, assigned_to, deleted_at, merged_into_id FROM hub_leads WHERE id=$1`, [p.lead_id])).rows[0];
+    const m = (await query(`SELECT from_addr, subject, body_text FROM lead_messages WHERE id=$1`, [p.message_id])).rows[0];
+    if (!l || !m || l.deleted_at || l.merged_into_id) return null;
+    return { title: `رد بالبريد من ${l.name || m.from_addr || 'عميل محتمل'} (${l.ref_code})`, mailTitle: `${l.name || 'العميل'} رد على رسالتك`,
+      body: `رد ${l.name || 'العميل المحتمل'}${l.company ? ` من ${l.company}` : ''} على رسالتك بالبريد. الرد ظاهر في تبويب المراسلات في ملفه.`,
+      link: `/admin/#/leads/${p.lead_id}`, assigned: l.assigned_to, extraEmails: [], quote: m.body_text || '(رسالة بدون نص)', quoteTitle: 'رد العميل',
+      sections: [{ title: 'العميل المحتمل', rows: [['المرجع', l.ref_code], ['الاسم', l.name], ['المنشأة', l.company], ['الموضوع', m.subject], ['من', m.from_addr]] }],
+      badge: `رد جديد · ${l.ref_code}`, cta: 'فتح ملف العميل المحتمل', subject: `رد من ${l.name || m.from_addr || 'عميل محتمل'} على رسالتك` };
+  }
+  if (ev.type === 'lead.email_problem') {
+    const l = (await query(`SELECT ref_code, name, email, assigned_to, deleted_at, merged_into_id FROM hub_leads WHERE id=$1`, [p.lead_id])).rows[0];
+    const o = (await query(`SELECT subject, to_addr, error, delivery FROM outbound_emails WHERE id=$1`, [p.outbound_id])).rows[0];
+    if (!l || !o || l.deleted_at || l.merged_into_id) return null;
+    const R = require('../requests/service'); const what = R.EV_AR[p.type] || p.type;
+    return { title: `رسالتنا لم تصل إلى ${l.name || o.to_addr} (${l.ref_code})`, mailTitle: what,
+      body: `رسالة إلى ${o.to_addr}: ${what}. تواصل مع العميل بالجوال أو واتساب، أو تحقق من عنوانه.`,
+      link: `/admin/#/leads/${p.lead_id}`, assigned: l.assigned_to, extraEmails: [],
+      sections: [{ title: 'الرسالة', rows: [['المرجع', l.ref_code], ['الموضوع', o.subject], ['إلى', o.to_addr], ['ما حدث', what], ['السبب', o.error]] }],
+      badge: `تنبيه بريد · ${l.ref_code}`, cta: 'فتح ملف العميل المحتمل', subject: `${what}: ${l.ref_code}` };
   }
   if (ev.type === 'lead.reminder') {
     const r = (await query(`SELECT r.body AS reminder_body, r.due_at, r.done_at, l.ref_code, l.name, l.company, l.interest, l.assigned_to, l.deleted_at, l.merged_into_id
