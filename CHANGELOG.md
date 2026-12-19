@@ -11,6 +11,23 @@ are named here.
 
 ## [Unreleased]
 
+### Affiliate terms creative legal design (owner 6.111, 2026-12-19)
+
+- Affiliate terms page redesigned in the creative legal language of
+  `/ar/legal/terms` (legal-v2): dark dotted hero with breadcrumb, compliance
+  kicker, version/date meta and rings art; sticky numbered contents rail;
+  "in short" summary card; numbered clause cards with target highlight;
+  related-documents cards and an ask banner; print and reduced-motion rules.
+  Arabic + English. The compact heading scale from owner 6.110 is kept.
+  No content, route, or terms-version change.
+
+### Affiliate terms heading scale (owner 6.110, 2026-12-19)
+
+- Terms page headings shrunk to a legal-document hierarchy: page title
+  clamp(1.55rem, 2.4vw, 2rem) and clause headings clamp(1.05rem, 1.4vw, 1.2rem)
+  via scoped CSS that outranks the generic landing h1/h2 clamp; contents
+  links .95rem. No content or route change.
+
 ### Invoices, accounting entries, payment-event intake, sidebar scroll, compact affiliate header (owner 6.109, 2026-12-19)
 
 - Migration `049_invoices_accounting.sql`: invoices (deal value excl. VAT, VAT,

@@ -452,23 +452,61 @@ async function renderTerms(L) {
     else if (cur) cur.lines.push(line);
     else { cur = { title: '', lines: [line] }; secs.push(cur); }
   }
-  const toc = secs.filter(x => x.title).map((x, i) => `<li><a href="#term-${i + 1}">${esc(x.title)}</a></li>`).join('');
-  const bodySecs = secs.map((x, i) => `${x.title ? `<h2 id="term-${i + 1}" class="lpx-term-h">${esc(x.title)}</h2>` : ''}${x.lines.map(p => `<p>${esc(p)}</p>`).join('')}`).join('');
+  // Creative legal layout matching /ar/legal/terms (owner 6.111): dark dotted hero with
+  // rings art, sticky numbered contents rail, summary card, numbered clause cards,
+  // related-documents cards and an ask banner. Heading scale stays the compact
+  // legal-document hierarchy from owner 6.110. Content/version/routes unchanged.
+  const titled = secs.filter(x => x.title);
+  const toc = titled.map((x, i) => `<li><a href="#term-${i + 1}"><span>${i + 1}</span>${esc(x.title)}</a></li>`).join('');
+  let n = 0;
+  const bodySecs = secs.map((x) => {
+    const paras = x.lines.map(p => `<p>${esc(p)}</p>`).join('');
+    if (!x.title) return `<section class="lpx-term-s">${paras}</section>`;
+    n += 1;
+    return `<section class="lpx-term-s" id="term-${n}"><h2 class="lpx-term-h"><span class="lpx-term-n">${n}</span>${esc(x.title)}</h2>${paras}</section>`;
+  }).join('');
   const chips = L === 'en'
     ? ['90-day attribution window', 'Commission on collected amounts', 'Wallet, holds and withdrawals', 'Saudi governing law']
     : ['نافذة نسبة 90 يوما', 'عمولة على المبالغ المحصلة', 'محفظة وحجز وسحب', 'القانون السعودي الحاكم'];
-  const body = `<section class="lp-s lp-sp-md"><div class="wrap lp-narrow">
-<div class="lp-head"><p class="eyebrow">${esc(c.eyebrow)}</p><h1>${esc(c.terms)}</h1>${t ? `<p class="mono">v${esc(t.version)} · ${new Date(t.created_at).toISOString().slice(0, 10)}</p>` : ''}
-<div class="lpx-term-chips">${chips.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>
-${toc ? `<nav class="lpx-term-toc" aria-label="${esc(c.terms)}"><ol>${toc}</ol></nav>` : ''}
+  const ui = L === 'en'
+    ? { crumbHome: 'Home', kicker: 'Policies and compliance', contents: 'Contents', summary: 'In short',
+        summaryNote: 'This summary is for clarity; the full text below is the reference.',
+        updated: 'Version', related: 'Related documents', ask: 'A question about this document?', askText: 'Write to us and we will clarify what you need.', contact: 'Contact us',
+        docs: [['Privacy policy', 'What data we collect, why, and your rights in it.', '/en/legal/privacy/'],
+               ['Terms of use', 'The general terms for using the NX Solutions website.', '/en/legal/terms/'],
+               ['Affiliate program', 'Offers, your tracked links, wallet and withdrawals.', '/affiliate/en/']] }
+    : { crumbHome: 'الرئيسية', kicker: 'السياسات والامتثال', contents: 'المحتويات', summary: 'باختصار',
+        summaryNote: 'هذا الملخص للتوضيح، والنص الكامل أدناه هو المرجع.',
+        updated: 'الإصدار', related: 'وثائق ذات صلة', ask: 'عندك سؤال عن هذه الوثيقة؟', askText: 'راسلنا وسنوضح لك ما تحتاجه.', contact: 'تواصل معنا',
+        docs: [['سياسة الخصوصية', 'ما البيانات التي نجمعها، ولماذا، وكيف نحميها، وحقوقك فيها.', '/ar/legal/privacy/'],
+               ['شروط الاستخدام', 'الشروط العامة لاستخدام موقع NX Solutions.', '/ar/legal/terms/'],
+               ['برنامج التسويق بالعمولة', 'العروض وروابطك المتتبعة والمحفظة والسحب.', '/affiliate/']] };
+  const docIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/></svg>';
+  const body = `<section class="lpx-term-hero"><span class="lpx-term-grid-bg" aria-hidden="true"></span><div class="wrap lpx-term-hero-in">
+<div><nav class="lpx-term-crumb" aria-label="breadcrumb"><a href="/${L}/">${esc(ui.crumbHome)}</a><span aria-hidden="true">/</span><a href="${L === 'en' ? '/affiliate/en/' : '/affiliate/'}">${esc(c.title)}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(c.terms)}</span></nav>
+<span class="lpx-term-kicker">${esc(ui.kicker)}</span>
+<div class="lp-head lpx-terms-head"><h1>${esc(c.terms)}</h1></div>
+${t ? `<div class="lpx-term-meta"><span><b>${esc(ui.updated)}:</b> v${esc(t.version)}</span><span><time datetime="${new Date(t.created_at).toISOString().slice(0, 10)}">${new Date(t.created_at).toISOString().slice(0, 10)}</time></span></div>` : ''}</div>
+<div class="lpx-term-art" aria-hidden="true"><span class="lpx-term-ring r1"></span><span class="lpx-term-ring r2"></span><span class="lpx-term-ring r3"></span>${docIcon.replace('<svg', '<svg class="lpx-term-art-ic"')}</div>
+</div></section>
+<section class="lpx-term-body"><div class="wrap lpx-term-grid">
+${toc ? `<aside class="lpx-term-rail"><div class="lpx-term-rail-in"><p class="lpx-term-rail-h">${esc(ui.contents)}</p><ol class="lpx-term-toc">${toc}</ol></div></aside>` : ''}
+<article class="lpx-term-doc">
+<div class="lpx-term-sum"><p class="lpx-term-sum-h">${esc(ui.summary)}</p><ul>${chips.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="lpx-term-sum-n">${esc(ui.summaryNote)}</p></div>
 <div class="lp-prose lpx-terms">${bodySecs}</div>
 <p class="lpx-term-cta"><a class="btn btn-primary" href="/affiliate/register${L === 'en' ? '?lang=en' : ''}">${esc(c.register)}</a>
-<a class="btn btn-ghost" href="/affiliate/login${L === 'en' ? '?lang=en' : ''}">${esc(c.login)}</a></p></div></section>`;
+<a class="btn btn-ghost" href="/affiliate/login${L === 'en' ? '?lang=en' : ''}">${esc(c.login)}</a></p>
+</article></div></section>
+<section class="lpx-term-more-s"><div class="wrap">
+<h2 class="lpx-term-more-h">${esc(ui.related)}</h2>
+<div class="lpx-term-more">${ui.docs.map(d => `<a class="lpx-term-m" href="${d[2]}">${docIcon}<b>${esc(d[0])}</b><span>${esc(d[1])}</span></a>`).join('')}</div>
+<div class="lpx-term-ask"><div><b>${esc(ui.ask)}</b><p>${esc(ui.askText)}</p></div><a href="/${L}/contact/">${esc(ui.contact)}</a></div>
+</div></section>`;
   const canonical = `${siteUrl()}${L === 'en' ? '/affiliate/en/terms/' : '/affiliate/terms/'}`;
   const description = L === 'en' ? 'Terms of the NX Solutions affiliate program: who can join, how referrals are attributed, when a commission is earned and how it is paid.'
     : 'شروط برنامج NX Solutions للتسويق بالعمولة: من يمكنه الانضمام، وكيف تُنسب الإحالات، ومتى تُستحق العمولة وكيف تُصرف.';
   const progUrl = `${siteUrl()}${L === 'en' ? '/affiliate/en/' : '/affiliate/'}`;
-  return shell(L, { title: `${c.terms} | NX Solutions`, description, canonical, body, dark: false, crumb: c.terms, switchTo: L === 'en' ? '/affiliate/terms/' : '/affiliate/en/terms/',
+  return shell(L, { title: `${c.terms} | NX Solutions`, description, canonical, body, dark: true, crumb: c.terms, switchTo: L === 'en' ? '/affiliate/terms/' : '/affiliate/en/terms/',
     alternates: [{ lang: 'ar', href: `${siteUrl()}/affiliate/terms/` }, { lang: 'en', href: `${siteUrl()}/affiliate/en/terms/` }, { lang: 'x-default', href: `${siteUrl()}/affiliate/terms/` }],
     ld: [{ '@context': 'https://schema.org', '@graph': [organization(siteUrl()),
       { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: c.terms, description, inLanguage: L, publisher: { '@id': `${siteUrl()}/#organization` },
