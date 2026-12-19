@@ -73,7 +73,7 @@
 | `add_request_note` | `leads.write` | `request`, `body` | Add an internal note to a request (never sent to the customer). |
 | `list_leads` | `leads.read` | none | Lead inbox with filters (contains personal data: use only for the task at hand). |
 | `get_lead` | `leads.read` | `lead` | One lead with activity timeline, form submissions, referral and opportunities. |
-| `update_lead_status` | `leads.write` | `lead`, `status` | Change a lead status (new\|contacted\|qualified\|unqualified\|lost\|spam) with a reason. The referral follows (qualified/rejected/cancelled) but never becomes successful without a confirmed payment. |
+| `update_lead_status` | `leads.write` | `lead`, `status` | Change a lead status (new\|contacted\|qualified\|proposal\|negotiation\|unqualified\|lost\|spam) with a reason; lost requires a reason. Conversion to customer is separate (won). The referral follows (qualified/rejected/cancelled) but never becomes successful without a confirmed payment. |
 | `assign_lead` | `leads.write` | `lead`, `user_id` | Assign a lead to a user who can work on leads (null to unassign). |
 | `add_lead_note` | `leads.write` | `lead`, `body` | Add an internal note to a lead timeline. |
 | `create_manual_lead` | `leads.write` | `source` | Register a lead from a WhatsApp conversation, call or email. Pass the NX-WA reference from the customer message to link page, campaign and affiliate (locks the referral if the click was inside the attribution window). |

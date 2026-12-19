@@ -110,3 +110,35 @@ a lead is converted, which also creates an opportunity. Spam submissions create 
   inbox and does not delete the customer; deleting a customer keeps lead/request history
   and is blocked while open opportunities or live payments exist. Deletion is platform
   only: nothing is synced to or from any external system.
+
+## CRM pipeline (owner 6.91, migration 042)
+
+The leads section is the in-platform CRM; there is no separate system and no
+external sync. The panel section is named "Lead management" (Arabic UI label
+quoted in the panel) and the route stays `#/leads`.
+
+- **Stages:** `new` → `contacted` → `qualified` → `proposal` → `negotiation` →
+  won, where won is the existing conversion (customer + opportunity), not a
+  separate status. `lost` requires a reason; `unqualified` and `spam` remain.
+- **Pipeline board:** drag-and-drop columns with exit-criteria hints, counts and
+  expected value per stage, board/list toggle, owner/source/priority/stale/due
+  filters, and a keyboard-accessible stage select on every card.
+- **Manual creation:** name, phone, email, company, source (manual, referral,
+  event, WhatsApp, phone, email), service interest, notes, next step, expected
+  value, priority. A phone/email match warns first: open the existing lead or
+  create anyway (`force_new`).
+- **Lead detail page:** stage stepper, next step with due date, reminders
+  (`lead_reminders`: add, done, snooze; `lead.reminder` notice once when due,
+  snoozing re-arms), contact-event logging (call, meeting, WhatsApp, email with
+  outcome), unified timeline, linked requests/opportunity/customer, source and
+  UTM, contact editing, merge, soft delete and restore.
+- **Metrics:** stage conversion funnel, first-response average and median
+  (`first_response_at`), wins by source, stale count, open pipeline value.
+  Empty states are honest; no invented numbers.
+- **Smart touches:** an explainable priority suggestion with manual override,
+  stale alerts, and follow-up draft templates prepared for owner approval.
+  Nothing is ever auto-sent in the owner's name.
+- **Request stale reminder (owner 6.86, migration 037):** a request still `new`
+  after one business day (Sunday-Thursday, Asia/Riyadh) raises `request.stale`
+  at most once per day, never on Friday or Saturday, with an age filter and an
+  overdue badge in the requests list.

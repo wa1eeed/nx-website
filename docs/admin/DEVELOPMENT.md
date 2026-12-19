@@ -47,7 +47,8 @@ backend/
 ```
 
 Modules: `landing`, `knowledge`, `media`, `tracking`, `forms`, `leads`, `notifications`,
-`affiliates`, `finance`, `analytics`, `campaigns`, `customers`, `integrations`, `ai`.
+`affiliates`, `finance`, `analytics`, `campaigns`, `customers`, `integrations`, `ai`,
+`content`, `requests`, `health`, `backup`, `email`, `guide`, `pricing`, `site`.
 
 ## Rules that apply to every change
 
@@ -127,3 +128,26 @@ servers (Tap, S3/R2) or a fetch interceptor (Resend), never by mocking the code 
 ## Branches and pull requests
 
 See [CONTRIBUTING.md](../../CONTRIBUTING.md).
+
+
+## Multi-developer workflow (Claude, Muse, humans)
+
+The platform is developed from source by the owner with Claude, فارس (Muse),
+other assistants, and human programmers. To avoid conflicts and regressions:
+
+1. Read [FEATURE_REGISTER.md](FEATURE_REGISTER.md) and the relevant owner decision
+   before changing a feature built on 2026-12-18/19.
+2. Work on a branch, run the targeted suites plus `docs-sync`, and update the
+   module document, [OWNER_DECISIONS.md](OWNER_DECISIONS.md) when a decision
+   changes, and `CHANGELOG.md` in the same change.
+3. All documentation is written in professional technical English. Arabic is
+   quoted only for exact dashboard text, with an English gloss.
+4. Push to `main` only with owner approval. Deployment is manual in Coolify per
+   application (Hub, site, blog); say explicitly which applications a change
+   needs. Hub migrations run automatically on boot.
+5. Tests must never touch live external services. The 2026-12-18 incident, where
+   a local test run filed test leads into the then-live Zoho CRM, is the reason:
+   test helpers clear external-service variables, and Zoho has since been
+   removed entirely (owner 6.90).
+6. CI (`.github/workflows/test.yml`) runs the full backend suite with
+   PostgreSQL 16 on push to `main` and on pull requests.

@@ -65,7 +65,7 @@ and `form_standard` (base fields name, phone, email; custom fields; limits). `cr
 The panel page الذكاء الاصطناعي والربط → اتصالات MCP shows the same steps per assistant, with copy buttons.
 The same page chooses the scheduled content worker: any eligible connection, or one pinned
 connection (an active key with `content.write`); only that connection may then claim runs.
-Claude's routine start link stays available as an optional instant start when Claude is the executor.
+Instant start is generic per connection (owner 6.82): each assistant may carry a trigger link plus sealed secret; the legacy Claude routine link remains a fallback for a Claude executor. See the executor protocol in [CONTENT_ENGINE.md](CONTENT_ENGINE.md) and [FEATURE_REGISTER.md](FEATURE_REGISTER.md).
 
 ## Tokens and permissions
 

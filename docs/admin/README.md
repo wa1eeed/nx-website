@@ -2,8 +2,8 @@
 
 The NX Business Hub is the backend and control panel of **nx.sa**. It runs the marketing
 landing pages (Campaign Engine), tracking and attribution, lead capture, the affiliate
-program, payments and commissions, analytics, and an MCP server through which Claude writes
-and manages content. It is one Express + PostgreSQL 16 modular monolith in [`backend/`](../../backend).
+program, payments and commissions, analytics, and an MCP server through which AI assistants (Claude, Muse, ChatGPT, or a custom assistant) write
+and manage content. It is one Express + PostgreSQL 16 modular monolith in [`backend/`](../../backend).
 
 **Naming and scope:** *NX Business Hub* is the name the binding specification gives to the
 platform; this folder is `docs/admin/` because the platform is, first of all, the nx.sa control
@@ -19,7 +19,7 @@ by step, so `/admin` becomes the control panel for the whole site. The code live
 | `nx.sa/ar/...`, `nx.sa/en/...` | The main site; a page published in `/admin → صفحات الموقع` is served by the Hub, every other page stays static ([SITE_PAGES.md](SITE_PAGES.md)) |
 | `nx.sa/landing`, `nx.sa/landing/{slug}` | Landing hub of cards and the landing pages |
 | `nx.sa/affiliate` | Affiliate program page, registration and marketer portal |
-| `nx.sa/mcp` | MCP server for Claude |
+| `nx.sa/mcp` | MCP server for AI assistants |
 | `nx.sa/go/{code}` | Tracking short links |
 
 ## Start here
@@ -30,7 +30,9 @@ by step, so `/admin` becomes the control panel for the whole site. The code live
 | Run it locally and make a change | [DEVELOPMENT.md](DEVELOPMENT.md), then [CONTRIBUTING.md](../../CONTRIBUTING.md) |
 | Configure it (environment and panel settings) | [CONFIGURATION.md](CONFIGURATION.md) |
 | Deploy it or recover from an incident | [DEPLOY_HUB.md](DEPLOY_HUB.md), [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md) |
-| Connect Claude through MCP | [MCP_SERVER.md](MCP_SERVER.md) |
+| Connect an AI assistant through MCP | [MCP_SERVER.md](MCP_SERVER.md) |
+| See everything built on 2026-12-18/19 in one index | [FEATURE_REGISTER.md](FEATURE_REGISTER.md) |
+| Check platform health / back up and restore | [HEALTH_MONITORING.md](HEALTH_MONITORING.md), [BACKUP_RESTORE.md](BACKUP_RESTORE.md) |
 | Review its security | [SECURITY_AND_PERMISSIONS.md](SECURITY_AND_PERMISSIONS.md), [/SECURITY.md](../../SECURITY.md) |
 | Know what the owner asked for and decided | [OWNER_DECISIONS.md](OWNER_DECISIONS.md) |
 | See what changed and when | [/CHANGELOG.md](../../CHANGELOG.md) |
@@ -54,13 +56,13 @@ by step, so `/admin` becomes the control panel for the whole site. The code live
 | Control panel | [ADMIN_PORTAL_ARCHITECTURE.md](ADMIN_PORTAL_ARCHITECTURE.md) |
 | Main site pages | [SITE_PAGES.md](SITE_PAGES.md) |
 | Landing pages and conversion | [LANDING_DESIGN_GUIDE.md](LANDING_DESIGN_GUIDE.md) (the owner's binding rules, edited in /admin), [KNOWLEDGE_BASE.md](KNOWLEDGE_BASE.md) (the approved facts about NX), [PRICING.md](PRICING.md) (prices and packages per service), [CONVERSION_ENGINE.md](CONVERSION_ENGINE.md), standards in [`backend/standards/`](../../backend/standards) |
-| Blog and social media content | [CONTENT_ENGINE.md](CONTENT_ENGINE.md) (plan, schedule, instructions, approval, Claude runs, Buffer) |
+| Blog and social media content | [CONTENT_ENGINE.md](CONTENT_ENGINE.md) (plan, schedule, instructions, approval, executor runs, Buffer) |
 | Analytics | [ANALYTICS.md](ANALYTICS.md) (360 view, definitions, channels, filters) |
 | Tracking and attribution | [TRACKING_ENGINE.md](TRACKING_ENGINE.md), [TRACKING_PARAMETER_STANDARDS.md](TRACKING_PARAMETER_STANDARDS.md), [AFFILIATE_ATTRIBUTION_RULES.md](AFFILIATE_ATTRIBUTION_RULES.md) |
-| Leads and notifications | [LEAD_MANAGEMENT.md](LEAD_MANAGEMENT.md), [NOTIFICATION_ENGINE.md](NOTIFICATION_ENGINE.md) |
+| CRM (requests, leads, customers) and notifications | [LEAD_MANAGEMENT.md](LEAD_MANAGEMENT.md), [NOTIFICATION_ENGINE.md](NOTIFICATION_ENGINE.md) |
 | Affiliate program | [AFFILIATE_PROGRAM_ARCHITECTURE.md](AFFILIATE_PROGRAM_ARCHITECTURE.md), [AFFILIATE_PORTAL.md](AFFILIATE_PORTAL.md), [AFFILIATE_COMMISSION_RULES.md](AFFILIATE_COMMISSION_RULES.md), [AFFILIATE_FINANCIAL_LEDGER.md](AFFILIATE_FINANCIAL_LEDGER.md) |
 | Payments | [PAYMENT_RECORDS.md](PAYMENT_RECORDS.md), [PAYMENT_GATEWAY_TAP.md](PAYMENT_GATEWAY_TAP.md) |
-| AI | [AI_CLAUDE_API.md](AI_CLAUDE_API.md), [MCP_SERVER.md](MCP_SERVER.md) |
+| AI assistants and executor protocol | [MCP_SERVER.md](MCP_SERVER.md), [CONTENT_ENGINE.md](CONTENT_ENGINE.md), [AI_CLAUDE_API.md](AI_CLAUDE_API.md) (Claude API only) |
 | Events | [DOMAIN_EVENTS.md](DOMAIN_EVENTS.md) |
 
 ## Reference (generated from the code)

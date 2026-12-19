@@ -11,7 +11,17 @@ are named here.
 
 ## [Unreleased]
 
-### عروض مميزة واضحة ونسختا العربية والإنجليزية معًا (owner 6.92, 2026-12-19)
+### Documentation audit and feature register (2026-12-19)
+- **Feature register.** New `docs/admin/FEATURE_REGISTER.md` indexes everything
+  built on 2026-12-18/19 (owner decisions 6.79-6.92) with dashboard surface, code
+  paths and migrations, for Claude, Muse, other assistants and human programmers.
+- **Docs refreshed in English.** README index, MCP server, content engine, lead
+  management (CRM pipeline), configuration and owner-decision statuses updated to
+  the shipped multi-assistant platform; stale Claude-only and Zoho statements fixed.
+- **MCP fix.** `update_lead_status` now advertises the `proposal` and
+  `negotiation` pipeline stages in its description and schema enum.
+
+### Featured offers control and Arabic/English pairs (owner 6.92, 2026-12-19)
 - **Featured control.** Landing-pages list shows featured badge with rank, quick
   toggle, inline rank editing, featured filter and a «كيف يعمل قسم عروض مميزة؟»
   explanation; the ordering section flags pages outside the top six or not
@@ -31,7 +41,7 @@ are named here.
 - **Blog pair check.** `submit_blog_article` now rejects a one-language
   submission naming the missing language instead of an opaque upstream error.
 
-### إدارة العملاء المحتملين CRM داخل المنصة (owner 6.91, 2026-12-19)
+### Leads become an in-platform CRM (owner 6.91, 2026-12-19)
 - **Pipeline board.** «إدارة العملاء المحتملين» (`#/leads`, route unchanged) is now a full
   in-platform CRM: drag-and-drop stages جديد، تم التواصل، مؤهل، عرض سعر، تفاوض، مكسب
   (conversion to customer + opportunity), خسارة with a required reason; stage exit-criteria
@@ -55,7 +65,7 @@ are named here.
   staleness, stage and expected value, with manual override. Follow-up draft templates
   prepared for owner approval; nothing is sent automatically.
 
-### دورة حياة الطلبات والعملاء المحتملين والعملاء، وإزالة Zoho بالكامل (owner 6.90, 2026-12-19)
+### Requests/leads/customers lifecycle and full Zoho removal (owner 6.90, 2026-12-19)
 - **One lifecycle, explained in the panel.** الطلبات, العملاء المحتملون and العملاء each open
   with «كيف يعمل هذا القسم؟»: a request is one form submission, a lead is the person behind
   one or more requests (a repeat contact joins the open lead by phone/email), and a customer
@@ -88,7 +98,7 @@ are named here.
   it returns as a professional settings integration. Privacy and terms pages no longer
   disclose the removed tools.
 
-### تبديل المنفّذ الاحترافي (owner 6.89, 2026-12-19)
+### Professional executor switching (owner 6.89, 2026-12-19)
 - **Executor switching with a pass registry and explicit STOP/START orders.** Migration
   040_executor_pass_registry adds per-connection pass method/times, standby times, last
   check-in/claim and pending platform order columns to `api_tokens`. Assistants register
@@ -110,7 +120,7 @@ are named here.
   cannot reach into a provider account: orders are delivered at the next check-in or
   instantly through a trigger link, and the assistant itself stops or resumes its task.
 
-### فحص المنفّذ قبل المرور (owner 6.88, 2026-12-19)
+### Executor pre-check before each pass (owner 6.88, 2026-12-19)
 - **No credit waste after an executor change.** New MCP tool `get_executor_status`: one tiny
   call at the start of a scheduled pass returning the pinned executor, whether the caller is
   it, pass times and next run times. A non-executor stops immediately; `claim_content_run`
@@ -119,7 +129,7 @@ are named here.
   assistant's pass task lives in its own account and must be stopped there. The Hub cannot
   disable another assistant's scheduled task remotely.
 
-### النسخ الاحتياطي (owner 6.85, 2026-12-18)
+### Database backup (owner 6.85, 2026-12-18)
 - **Daily database backup.** The Hub now runs `pg_dump -Fc` (PostgreSQL 16 client added to
   `backend/Dockerfile`) every day at 03:30 Asia/Riyadh with catch-up, uploads the compressed
   dump over the R2 S3 API to a separate private bucket under `db-backups/` (never a public
@@ -134,7 +144,7 @@ are named here.
   [BACKUP_RESTORE.md](docs/admin/BACKUP_RESTORE.md). Owner must create the private R2 bucket
   and token, deploy the Hub, then set the bucket in the card and run «نسخ الآن» once.
 
-### مراقبة صحة المنصة (owner 6.84, 2026-12-18)
+### Platform health monitoring (owner 6.84, 2026-12-18)
 - **Health monitoring.** `GET /api/health` is now mounted before rate limiting and the module
   mounts, pings PostgreSQL with a 2 second timeout, and answers only `ok`, service, version,
   uptime and database state (`503` with `"db":"down"` when the database does not answer,
@@ -149,7 +159,7 @@ are named here.
   state, last run per content stream and last errors. No migration; notice rules seed
   idempotently. Manual Coolify healthcheck and external monitor steps:
   [HEALTH_MONITORING.md](docs/admin/HEALTH_MONITORING.md). Deploy the Hub first, then the site.
-### قياس تحويل صفحات الهبوط
+### Landing page conversion measurement
 - **Landing page conversion measurement (owner 6.83, 2026-12-18).** New «أداء صفحات الهبوط»
   view in /admin (التسويق) ties every published landing page to its visits (distinct sessions
   that viewed it), page views, form submissions/requests, conversion rate and top sources
@@ -160,7 +170,7 @@ are named here.
   from each request's visit, and the public form captures them server-side from the page
   address and the visit (best effort, never blocking a submission); the page is also resolved
   from the source path when the form carries no page id. API: `GET /analytics/landing-performance`.
-### متابعة الطلبات
+### Request follow-up
 - **Follow-up reminder for unanswered requests (2026-12-18).** The instant notice on a new
   request (`request.received`, in-app and email) and the status workflow
   (جديد / قيد المتابعة / تم الرد / بانتظار العميل / مكتمل / مغلق / مزعج) already existed and are
@@ -241,10 +251,10 @@ are named here.
   test suite (including `docs-sync`) on every push to `main` and every pull request: Node 20
   (matching `backend/Dockerfile`), `npm ci` with the npm cache, and a PostgreSQL 16 service
   container for the throwaway per-file test databases. No production secrets are provided and
-  `NX_ZOHO_SYNC_IN_TEST` stays unset, so CI can never file test leads into the live Zoho CRM
-  or reach any other external service; `backend/test/helpers.js` now also clears inherited
-  external-service variables so a local run is equally safe. `NX_ZOHO_SYNC_IN_TEST` and
-  `TEST_ADMIN_DATABASE_URL` are documented in `docs/admin/CONFIGURATION.md`, migration
+  tests cannot reach any external service (Zoho was removed entirely in owner 6.90);
+  `backend/test/helpers.js` clears inherited external-service variables so a local run is
+  equally safe. `TEST_ADMIN_DATABASE_URL` is documented in
+  `docs/admin/CONFIGURATION.md`, migration
   `035_instant_start.sql` is named in full above, and the generated references in
   `docs/admin/reference/` are refreshed — the three pre-existing docs-sync failures that
   would have made CI red on arrival. No behaviour change.

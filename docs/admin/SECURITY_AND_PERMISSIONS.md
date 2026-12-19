@@ -251,3 +251,27 @@ These are outside the code and are listed so nothing is forgotten:
 4. Enable automated PostgreSQL backups on the Hub database in Coolify.
 5. Restrict the Cloudflare R2 token to *Object Read & Write* on the media bucket only, and the
    Resend key to *sending access* only.
+
+## Assistant keys, executor triggers, and soft deletion (2026-12-18/19)
+
+- **Per-assistant MCP connections (owner 6.79):** each assistant has its own key
+  (SHA-256 hash stored, value shown once), permission bundle, optional expiry,
+  and isolated rotation/revocation. Authentication is Bearer at `POST /mcp`;
+  a key in the URL path is not accepted from assistant connectors.
+- **Per-assistant blog keys (owner 6.80):** hashed in `blog_keys` with a sealed
+  value (migration 033) for password-confirmed, audited reveal/replace. The blog
+  verifies non-env keys through the Hub and fails closed; Claude's env key is
+  never revocable from the panel.
+- **Instant-start trigger links (owner 6.82):** per-connection link plus sealed
+  secret, replace-only and never listed. Links are SSRF-guarded: HTTPS only,
+  private/loopback/link-local hosts rejected, timeout, no redirect following.
+- **Executor orders (owner 6.88/6.89):** only the pinned or assigned assistant
+  may claim a run; a non-executor receives a tiny refusal and no instructions.
+  STOP/START orders are stored per connection and acknowledged on delivery.
+- **Soft deletion (owner 6.90):** requests, leads and customers delete softly
+  with a required reason, `settings.manage` only, audited, restorable from the
+  trash. Customer deletion is blocked by open opportunities or live payments.
+- **Health endpoint (owner 6.84):** public `GET /api/health` exposes only
+  service name, version, uptime and database state; no environment or secrets.
+- **Backups (owner 6.85):** dumps go to a separate private R2 bucket with no
+  public URL; see [BACKUP_RESTORE.md](BACKUP_RESTORE.md).

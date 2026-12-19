@@ -15,7 +15,7 @@ The panel manages three sections. The Hub decides **when and by which rules**; t
    row in `content_runs` (`slot_key` is unique). The scheduled worker takes it at its next pass: one scheduled task looks in the Hub
    at fixed times (05:58, 10:58, 18:58, 23:58 Riyadh). The run button and `run_content_now` add a run outside the
    schedule; a chat can take it at once. Publishing times are kept by the Hub and do not depend on the pass times.
-   Optional: with Claude's start link (API trigger) and Claude as executor, the Hub starts Claude at the exact minute; a refused start is retried
+   Optional: with a per-connection instant-start trigger link (owner 6.82), the Hub starts the pinned or chosen executor at the exact minute; a refused start is retried
    after 1, 3 and 10 minutes when the error is temporary, then reported.
 2. **Claim.** Each assistant registers its pass once with `register_executor_pass` (owner 6.89) and first calls
    `get_executor_status`: mode active claims work, mode standby stops at once and reads nothing, checking again only at
@@ -114,7 +114,7 @@ claim, the checks, the approval rules, the alert and the log are the ones above.
 | Decide on Claude's proposal | `POST /:slug/proposals/:run/decide` | `content.write` |
 
 - `base` names the text the save started from; if the article changed meanwhile the save is refused (409), never merged.
-- While Claude writes an article (`in_progress`) it cannot be edited. A person's draft waits as `review` with `manual`.
+- While the executor writes an article (`in_progress`) it cannot be edited. A person's draft waits as `review` with `manual`.
 - A request of kind `edit` gives Claude the article and takes back a proposal (`content_runs.result`). Nothing changes on the
   blog until a person accepts it in the editor and saves.
 - Publishing needs a description, summary, cover and text. The readiness score is advice and does not block a person.
