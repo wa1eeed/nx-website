@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+### Affiliate register and sign-in pages redesign (owner 6.108, 2026-12-19)
+
+- Split-screen auth pages (register, sign in, forgot, reset, verify) gain an
+  animated referral-to-wallet mini simulation on the brand side (visit,
+  referral locked, confirmed payment, wallet ready to withdraw), a mobile
+  value strip, Tabler-style input icons, valid/invalid field states with
+  `aria-invalid`, password visibility with eye/eye-off, a shared strength
+  meter on register and reset, a Caps Lock hint, busy submit states and
+  Sonner-style toasts. Terms/privacy acceptance cards highlight when checked.
+- Auth flows and security are unchanged: same routes, rate limiter,
+  same-origin guard, session cookie and validation rules. Asset version
+  bumped to `v=13`.
+
 ### Affiliate terms v2 and structured terms page (owner 6.107, 2026-12-19)
 
 - Migration `048_affiliate_terms_v2.sql` publishes comprehensive Arabic and

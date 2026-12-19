@@ -56,7 +56,7 @@ const TITLES = { register: ['التقديم على برنامج التسويق �
   forgot: ['استعادة كلمة المرور', 'Forgot password'], reset: ['كلمة مرور جديدة', 'New password'], dashboard: ['لوحة المسوق', 'Affiliate dashboard'],
   verify: ['تأكيد البريد الإلكتروني', 'Email confirmation'] };
 const { LPX_FONTS, pageCss } = require('../landing/render');
-const AUTH_V = '12';
+const AUTH_V = '13';
 // Account pages (register, sign in, recovery) use the campaign design system in a split layout
 // (owner 6.24); the dashboard keeps the site header and footer.
 function appPage(view, L, extra = '') {

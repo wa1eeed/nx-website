@@ -60,8 +60,10 @@
     Object.keys(f).forEach(function (k) { var w = form.querySelector('[data-k="' + k + '"]'); if (w) { w.classList.add('bad'); w.querySelector('.aff-err').textContent = f[k]; } });
   }
   function input(k, label, attrs, help) {
-    var el = attrs && attrs.tag === 'textarea' ? h('textarea', Object.assign({ name: k, id: 'a-' + k }, attrs, { tag: null })) : h('input', Object.assign({ name: k, id: 'a-' + k, type: 'text' }, attrs || {}));
-    return h('div', { class: 'aff-f', 'data-k': k }, h('label', { for: 'a-' + k }, label), el, help ? h('small', null, help) : null, h('small', { class: 'aff-err', role: 'alert' }));
+    attrs = Object.assign({}, attrs || {}); var icon = attrs.icon; delete attrs.icon;
+    var el = attrs.tag === 'textarea' ? h('textarea', Object.assign({ name: k, id: 'a-' + k }, attrs, { tag: null })) : h('input', Object.assign({ name: k, id: 'a-' + k, type: 'text' }, attrs));
+    var body = icon && typeof IC !== 'undefined' && IC[icon] ? h('div', { class: 'lpx-in' }, svgIcon(IC[icon], 'lpx-in-ic'), el) : el;
+    return h('div', { class: 'aff-f', 'data-k': k }, h('label', { for: 'a-' + k }, label), body, help ? h('small', null, help) : null, h('small', { class: 'aff-err', role: 'alert' }));
   }
   function card(title) { var c = h('div', { class: 'aff-card' }); if (title) c.appendChild(h('h1', null, title)); return c; }
   function page() { clear(root); if (!document.getElementById('bar')) root.appendChild(brand()); var m = h('main', { class: 'aff-main', id: 'main' }); root.appendChild(m); return m; }
@@ -73,7 +75,11 @@
   var IC = { check: 'M5 12.5l4.2 4.2L19 7', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1|M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
     coin: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z|M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4|M12 7.5v1.5|M12 15.5V17', chart: 'M4 19h16|M7 16v-5|M12 16V7|M17 16v-3',
     eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z|M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', mail: 'M3 6h18v12H3z|M3 7l9 6 9-6', arrow: 'M5 12h14|M13 6l6 6-6 6',
-    user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z|M4 20a8 8 0 0 1 16 0', building: 'M4 20V5l8-2v17|M12 8h8v12|M7 8h2|M7 12h2|M7 16h2|M15 12h2|M15 16h2', bank: 'M3 9l9-5 9 5|M5 10v7|M9.5 10v7|M14.5 10v7|M19 10v7|M3 20h18' };
+    user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z|M4 20a8 8 0 0 1 16 0', building: 'M4 20V5l8-2v17|M12 8h8v12|M7 8h2|M7 12h2|M7 16h2|M15 12h2|M15 16h2', bank: 'M3 9l9-5 9 5|M5 10v7|M9.5 10v7|M14.5 10v7|M19 10v7|M3 20h18',
+    lock: 'M6 11V8a6 6 0 0 1 12 0v3|M5 11h14v10H5z|M12 15v2.5', eyeOff: 'M3 3l18 18|M10.6 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.9A16.5 16.5 0 0 0 2 12s3.6 7 10 7c1.5 0 2.9-.4 4.1-1|M9.9 9.9a3 3 0 0 0 4.2 4.2',
+    shield: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z|M9 12l2 2 4-4', wallet: 'M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2|M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z|M16.5 14h.01',
+    send: 'M21 3L10 14|M21 3l-7 18-4-7-7-4z', users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M2.5 20a6.5 6.5 0 0 1 13 0' };
+  function busy(btn, on) { if (!btn) return; btn.disabled = !!on; btn.classList.toggle('is-busy', !!on); if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy'); }
   function authPage(kind, attributionDays) {
     clear(root);
     var other = location.pathname + (EN ? '' : '?lang=en');
@@ -93,23 +99,61 @@
       h('div', { class: 'lpx-auth-card', 'aria-hidden': 'true' },
         h('div', { class: 'lpx-auth-card-top' }, h('span', { class: 'lpx-auth-chip' }, svgIcon(IC.link), t('رابطك الخاص', 'Your link')), h('span', { class: 'lpx-auth-live' }, t('نشط', 'Live'))),
         h('div', { class: 'lpx-auth-url', dir: 'ltr' }, 'nx.sa/landing/', h('b', null, 'offer'), '?ref=', h('b', null, 'NX-A•••')),
-        h('div', { class: 'lpx-auth-bars' }, [t('نقرات', 'Clicks'), t('إحالات', 'Referrals'), t('عمولات', 'Commissions')].map(function (x, i) { return h('div', { class: 'lpx-auth-bar b' + i }, h('span', null, x), h('i')); })),
-        h('p', { class: 'lpx-auth-card-note' }, t('مثال توضيحي', 'Illustration'))));
+        h('ol', { class: 'lpx-auth-sim' }, [
+          [IC.link, t('زيارة عبر رابطك', 'Visit through your link'), t('تُسجَّل النقرة', 'Click recorded')],
+          [IC.users, t('العميل يطلب الخدمة', 'Client requests the service'), t('إحالة مقفلة لك', 'Referral locked to you')],
+          [IC.coin, t('دفع مؤكد', 'Confirmed payment'), t('عمولة معتمدة', 'Commission approved')],
+          [IC.wallet, t('محفظتك', 'Your wallet'), t('جاهزة لطلب السحب', 'Ready to withdraw')]
+        ].map(function (x, i) { return h('li', { class: 's' + i }, h('span', { class: 'lpx-auth-sim-ic' }, svgIcon(x[0])), h('span', { class: 'lpx-auth-sim-tx' }, h('b', null, x[1]), h('small', null, x[2])), svgIcon(IC.check, 'lpx-auth-sim-ok')); })),
+        h('p', { class: 'lpx-auth-card-note' }, t('مثال توضيحي لرحلة الإحالة حتى المحفظة', 'Illustration: referral journey to your wallet'))));
     var main = h('main', { class: 'lpx-auth-main', id: 'main' },
       h('div', { class: 'lpx-auth-top' }, h('a', { href: EN ? '/affiliate/en/' : '/affiliate/', class: 'lpx-auth-logo lpx-auth-logo-m', 'aria-label': 'NX Solutions' }, h('img', { src: '/assets/images/logo.png', alt: 'NX Solutions', width: 92, height: 50 })),
         h('a', { class: 'lpx-auth-lang', href: other }, EN ? 'العربية' : 'English')));
     var panel = h('div', { class: 'lpx-auth-panel' }); main.appendChild(panel);
+    panel.appendChild(h('div', { class: 'lpx-auth-strip', 'aria-hidden': 'true' },
+      h('span', null, svgIcon(IC.link), t('رابط لكل عرض', 'Link per offer')),
+      h('span', null, svgIcon(IC.coin), t('عمولة على المحصّل', 'Commission on collected')),
+      h('span', null, svgIcon(IC.wallet), t('محفظة وسحب', 'Wallet & withdrawal'))));
     root.appendChild(h('div', { class: 'lpx-auth-grid' + (kind === 'register' ? ' is-register' : '') }, side, main));
     return panel;
   }
   function authHead(panel, title, sub) { panel.appendChild(h('h1', { class: 'lpx-auth-h' }, title)); if (sub) panel.appendChild(h('p', { class: 'lpx-auth-sub' }, sub)); }
   function pwField(k, label, auto, help) {
-    var f = input(k, label, { type: 'password', autocomplete: auto, required: true, minlength: 10 }, help);
+    var f = input(k, label, { type: 'password', autocomplete: auto, required: true, minlength: 10, icon: 'lock' }, help);
     var inp = f.querySelector('input');
     var eye = h('button', { type: 'button', class: 'lpx-pw-eye', 'aria-label': t('إظهار كلمة المرور', 'Show password'), 'aria-pressed': 'false' }, svgIcon(IC.eye));
-    eye.addEventListener('click', function () { var on = inp.type === 'password'; inp.type = on ? 'text' : 'password'; eye.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    var wrapI = h('div', { class: 'lpx-pw' }); inp.parentNode.insertBefore(wrapI, inp); wrapI.appendChild(inp); wrapI.appendChild(eye);
+    eye.addEventListener('click', function () {
+      var on = inp.type === 'password'; inp.type = on ? 'text' : 'password';
+      eye.setAttribute('aria-pressed', on ? 'true' : 'false');
+      eye.setAttribute('aria-label', on ? t('إخفاء كلمة المرور', 'Hide password') : t('إظهار كلمة المرور', 'Show password'));
+      clear(eye).appendChild(svgIcon(on ? IC.eyeOff : IC.eye)); inp.focus();
+    });
+    var wrapI = f.querySelector('.lpx-in'); wrapI.classList.add('lpx-pw'); wrapI.appendChild(eye);
+    var caps = h('small', { class: 'lpx-caps', hidden: true }, t('تنبيه: مفتاح الأحرف الكبيرة مفعّل', 'Caps Lock is on'));
+    f.insertBefore(caps, f.querySelector('.aff-err'));
+    ['keydown', 'keyup'].forEach(function (ev) { inp.addEventListener(ev, function (e) { if (e.getModifierState) caps.hidden = !e.getModifierState('CapsLock'); }); });
+    inp.addEventListener('blur', function () { caps.hidden = true; });
     return f;
+  }
+  // shared strength meter (register + reset)
+  function pwMeter(f) {
+    var meter = h('div', { class: 'lpx-pw-meter s0', 'aria-live': 'polite' }, h('div', { class: 'lpx-pw-track' }, h('i'), h('i'), h('i'), h('i')), h('span'));
+    f.insertBefore(meter, f.querySelector('small'));
+    var LV = [t('ضعيفة', 'Weak'), t('مقبولة', 'Fair'), t('جيدة', 'Good'), t('قوية', 'Strong'), t('قوية جدًا', 'Very strong')];
+    f.querySelector('input').addEventListener('input', function (e) { var v = e.target.value; var s = v ? strength(v) : 0; meter.className = 'lpx-pw-meter s' + (v ? s : 0) + (v ? ' on' : ''); meter.querySelector('span').textContent = v ? LV[s] : ''; });
+    return meter;
+  }
+  // valid state on blur for the fields we can judge locally; aria-invalid mirrors .bad
+  function wireValid(form) {
+    var rules = { email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); },
+      full_name: function (v) { return v.trim().length >= 3; },
+      password: function (v) { return v.length >= 10; } };
+    form.addEventListener('focusout', function (e) {
+      var inp = e.target, w = inp.closest && inp.closest('.aff-f'); if (!w || !rules[inp.name]) return;
+      var ok = !!inp.value && rules[inp.name](inp.value);
+      w.classList.toggle('ok', ok); inp.setAttribute('aria-invalid', w.classList.contains('bad') ? 'true' : 'false');
+    });
+    form.addEventListener('input', function (e) { var w = e.target.closest && e.target.closest('.aff-f'); if (w) w.classList.remove('ok'); });
   }
   function strength(pw) {
     var s = 0; if (pw.length >= 10) s++; if (pw.length >= 14) s++; if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++; if (/\d/.test(pw)) s++; if (/[^A-Za-z0-9]/.test(pw)) s++;
@@ -148,10 +192,7 @@
     var form = h('form', { class: 'aff-form lpx-wiz', novalidate: true });
     // step 1
     var pw = pwField('password', t('كلمة المرور', 'Password'), 'new-password', t('عشرة أحرف على الأقل، ويُفضّل مزج الحروف والأرقام والرموز', 'At least 10 characters; mix letters, numbers and symbols'));
-    var meter = h('div', { class: 'lpx-pw-meter s0', 'aria-live': 'polite' }, h('div', { class: 'lpx-pw-track' }, h('i'), h('i'), h('i'), h('i')), h('span'));
-    pw.insertBefore(meter, pw.querySelector('small'));
-    var LV = [t('ضعيفة', 'Weak'), t('مقبولة', 'Fair'), t('جيدة', 'Good'), t('قوية', 'Strong'), t('قوية جدًا', 'Very strong')];
-    pw.querySelector('input').addEventListener('input', function (e) { var v = e.target.value; var s = v ? strength(v) : 0; meter.className = 'lpx-pw-meter s' + (v ? s : 0) + (v ? ' on' : ''); meter.querySelector('span').textContent = v ? LV[s] : ''; });
+    pwMeter(pw);
     var COUNTRIES = sortCountries(opt.countries || [{ iso: 'SA', dial: '966' }]);
     var geoIso = opt.geo && opt.geo.country && COUNTRIES.some(function (c) { return c.iso === opt.geo.country; }) ? opt.geo.country : 'SA';
     var dialSel = h('select', { name: 'phone_country', id: 'a-phone_country', class: 'lpx-dial', 'aria-label': t('مفتاح الدولة', 'Country code'), autocomplete: 'tel-country-code' },
@@ -164,9 +205,9 @@
     var phoneField = h('div', { class: 'aff-f', 'data-k': 'phone' }, h('label', { for: 'a-phone' }, t('رقم الجوال', 'Mobile number')),
       h('div', { class: 'lpx-phone', dir: 'ltr' }, h('div', { class: 'lpx-dial-wrap' }, dialShow, dialSel), phoneInp), h('small', { class: 'aff-err', role: 'alert' }));
     var s1 = h('div', { class: 'lpx-wiz-step' },
-      input('full_name', t('الاسم الكامل', 'Full name'), { autocomplete: 'name', required: true, value: draft.full_name }),
+      input('full_name', t('الاسم الكامل', 'Full name'), { autocomplete: 'name', required: true, value: draft.full_name, icon: 'user' }),
       phoneField,
-      input('email', t('البريد الإلكتروني', 'Email'), { type: 'email', autocomplete: 'email', required: true, dir: 'ltr', placeholder: 'name@example.com', value: draft.email }, t('نرسل إليه رابط التأكيد، ومنه تفتح لوحتك.', 'We send the confirmation link here; it opens your dashboard.')),
+      input('email', t('البريد الإلكتروني', 'Email'), { type: 'email', autocomplete: 'email', required: true, dir: 'ltr', placeholder: 'name@example.com', value: draft.email, icon: 'mail' }, t('نرسل إليه رابط التأكيد، ومنه تفتح لوحتك.', 'We send the confirmation link here; it opens your dashboard.')),
       pw);
     // step 2
     var TYPE_IC = { individual: IC.user, company: IC.building, institution: IC.bank };
@@ -205,7 +246,7 @@
     steps.forEach(function (s) { form.appendChild(s); });
     form.appendChild(slot);
     form.appendChild(h('div', { class: 'lpx-wiz-nav' }, back, next));
-    panel.appendChild(form);
+    panel.appendChild(form); wireValid(form);
     panel.appendChild(h('p', { class: 'aff-alt lpx-auth-alt' }, t('لديك حساب؟ ', 'Already have an account? '), h('a', { href: '/affiliate/login' + q }, t('سجّل الدخول', 'Sign in'))));
     var HEAD = [[t('أنشئ حسابك', 'Create your account'), t('بياناتك الأساسية للتواصل وتسجيل الدخول.', 'Your basic details for contact and sign-in.')],
       [t('كيف تسوّق؟', 'How do you market?'), t('يساعدنا هذا على مراجعة طلبك بسرعة واقتراح العروض المناسبة لجمهورك.', 'This helps us review your application quickly and suggest offers that fit your audience.')],
@@ -221,9 +262,9 @@
     function save() { var b = data(); delete b.password; delete b.accept_terms; delete b.accept_privacy; try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(b)); } catch (e) { /* private mode */ } }
     form.addEventListener('input', save); form.addEventListener('change', save);
     // a field's error clears as soon as it is edited
-    var unmark = function (ev) { var w = ev.target.closest && ev.target.closest('.aff-f'); if (w && w.classList.contains('bad')) { w.classList.remove('bad'); var e = w.querySelector('.aff-err'); if (e) e.textContent = ''; } };
+    var unmark = function (ev) { var w = ev.target.closest && ev.target.closest('.aff-f'); if (w && w.classList.contains('bad')) { w.classList.remove('bad'); ev.target.removeAttribute('aria-invalid'); var e = w.querySelector('.aff-err'); if (e) e.textContent = ''; } };
     form.addEventListener('input', unmark); form.addEventListener('change', unmark);
-    function setErr(k, msg) { var w = form.querySelector('[data-k="' + k + '"]'); if (!w) return; w.classList.add('bad'); var e = w.querySelector('.aff-err'); if (e) e.textContent = msg; }
+    function setErr(k, msg) { var w = form.querySelector('[data-k="' + k + '"]'); if (!w) return; w.classList.add('bad'); w.classList.remove('ok'); var inp = w.querySelector('input,select,textarea'); if (inp) inp.setAttribute('aria-invalid', 'true'); var e = w.querySelector('.aff-err'); if (e) e.textContent = msg; }
     function clearErr() { form.querySelectorAll('.aff-f').forEach(function (f) { f.classList.remove('bad'); var s = f.querySelector('.aff-err'); if (s) s.textContent = ''; }); clear(slot); }
     function check(i) {
       var b = data(); var bad = {};
@@ -280,7 +321,7 @@
       var b = data(); next.disabled = true; next.classList.add('is-busy');
       api('POST', '/register', b).then(function () {
         try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ }
-        onboarding(panel, b.email, opt.approval_mode === 'auto');
+        toast(t('استلمنا طلبك، أكّد بريدك للانطلاق', 'Application received, confirm your email to go live')); onboarding(panel, b.email, opt.approval_mode === 'auto');
       }).catch(function (e) {
         next.disabled = false; next.classList.remove('is-busy');
         var f = e.details && e.details.fields;
@@ -329,20 +370,22 @@
   function viewLogin() {
     var p = authPage('login'); authHead(p, t('أهلًا بعودتك', 'Welcome back'), t('سجّل الدخول إلى لوحة المسوّق.', 'Sign in to your partner dashboard.'));
     var slot = h('div', { class: 'lpx-wiz-slot' });
-    var form = h('form', { class: 'aff-form' },
-      input('email', t('البريد الإلكتروني', 'Email'), { type: 'email', autocomplete: 'username', required: true, dir: 'ltr' }),
-      pwField('password', t('كلمة المرور', 'Password'), 'current-password'), slot,
-      h('button', { class: 'btn btn-primary lpx-wide', type: 'submit' }, t('دخول', 'Sign in'), svgIcon(IC.arrow, 'lpx-ai lp-ic-arrow')),
+    var submit = h('button', { class: 'btn btn-primary lpx-wide', type: 'submit' }, t('دخول', 'Sign in'), svgIcon(IC.arrow, 'lpx-ai lp-ic-arrow'));
+    var form = h('form', { class: 'aff-form', novalidate: true },
+      input('email', t('البريد الإلكتروني', 'Email'), { type: 'email', autocomplete: 'username', required: true, dir: 'ltr', placeholder: 'name@example.com', icon: 'mail' }),
+      pwField('password', t('كلمة المرور', 'Password'), 'current-password'), slot, submit,
+      h('p', { class: 'lpx-auth-trust' }, svgIcon(IC.shield), t('جلسة آمنة ومحاولات دخول محمية من الإساءة', 'Secure session, sign-in attempts protected against abuse')),
       h('p', { class: 'aff-alt lpx-auth-alt' }, h('a', { href: '/affiliate/forgot' + q }, t('نسيت كلمة المرور؟', 'Forgot your password?')), ' · ', h('a', { href: '/affiliate/register' + q }, t('قدّم على البرنامج', 'Apply to the program'))));
+    wireValid(form);
     form.addEventListener('submit', function (ev) {
-      ev.preventDefault(); var fd = new FormData(form);
-      api('POST', '/login', { email: fd.get('email'), password: fd.get('password') }).then(function (r) { location.href = '/affiliate/dashboard' + (r.lang === 'en' ? '?lang=en' : ''); })
-        .catch(function (e) {
+      ev.preventDefault(); var fd = new FormData(form); clear(slot); busy(submit, true);
+      api('POST', '/login', { email: fd.get('email'), password: fd.get('password') }).then(function (r) { toast(t('أهلًا بعودتك', 'Welcome back')); location.href = '/affiliate/dashboard' + (r.lang === 'en' ? '?lang=en' : ''); })
+        .catch(function (e) { busy(submit, false);
           if (e.code === 'email_unverified') {
             e.message = t('أكّد بريدك الإلكتروني أولًا من الرابط المرسل إليك.', 'Confirm your email first using the link we sent you.');
             errBox(slot, e);
             var rs = h('button', { type: 'button', class: 'btn btn-ghost' }, t('أرسل رابط التأكيد مجددًا', 'Send the confirmation link again'));
-            rs.addEventListener('click', function () { rs.disabled = true; api('POST', '/resend', { email: fd.get('email'), lang: L }).then(function () { rs.textContent = t('أُرسل ✓', 'Sent ✓'); }); });
+            rs.addEventListener('click', function () { rs.disabled = true; api('POST', '/resend', { email: fd.get('email'), lang: L }).then(function () { rs.textContent = t('أُرسل ✓', 'Sent ✓'); toast(t('أرسلنا رابط التأكيد مجددًا', 'Confirmation link sent again')); }).catch(function (e2) { rs.disabled = false; errBox(slot, e2); }); });
             slot.appendChild(rs); return;
           }
           if (e.status === 401) e.message = t('البريد أو كلمة المرور غير صحيحة.', 'Wrong email or password.'); if (e.code === 'inactive') e.message = t('الحساب غير مفعّل.', 'This account is not active.'); errBox(slot, e);
@@ -353,34 +396,43 @@
   function viewForgot() {
     var p = authPage('login'); authHead(p, t('استعادة كلمة المرور', 'Forgot your password?'), t('أدخل بريدك ونرسل لك رابطًا لاختيار كلمة مرور جديدة.', 'Enter your email and we will send you a link to choose a new password.'));
     var slot = h('div', { class: 'lpx-wiz-slot' });
-    var form = h('form', { class: 'aff-form' }, input('email', t('البريد الإلكتروني', 'Email'), { type: 'email', required: true, dir: 'ltr' }), slot, h('button', { class: 'btn btn-primary lpx-wide', type: 'submit' }, t('أرسل رابط الاستعادة', 'Send reset link')),
+    var submit = h('button', { class: 'btn btn-primary lpx-wide', type: 'submit' }, t('أرسل رابط الاستعادة', 'Send reset link'), svgIcon(IC.send, 'lpx-ai'));
+    var form = h('form', { class: 'aff-form', novalidate: true }, input('email', t('البريد الإلكتروني', 'Email'), { type: 'email', autocomplete: 'email', required: true, dir: 'ltr', placeholder: 'name@example.com', icon: 'mail' }), slot, submit,
       h('p', { class: 'aff-alt lpx-auth-alt' }, h('a', { href: '/affiliate/login' + q }, t('العودة لتسجيل الدخول', 'Back to sign in'))));
+    wireValid(form);
     form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      api('POST', '/forgot', { email: new FormData(form).get('email'), lang: L }).then(function () { clear(slot).appendChild(h('div', { class: 'aff-msg' }, t('إذا كان البريد مسجلًا لدينا ستصلك رسالة خلال دقائق.', 'If this email is registered, a message will arrive in a few minutes.'))); }).catch(function (e) { errBox(slot, e); });
+      ev.preventDefault(); busy(submit, true);
+      api('POST', '/forgot', { email: new FormData(form).get('email'), lang: L }).then(function () { busy(submit, false); toast(t('إذا كان البريد مسجلًا ستصلك رسالة خلال دقائق', 'If registered, a message arrives in a few minutes')); clear(slot).appendChild(h('div', { class: 'aff-msg' }, t('إذا كان البريد مسجلًا لدينا ستصلك رسالة خلال دقائق.', 'If this email is registered, a message will arrive in a few minutes.'))); }).catch(function (e) { busy(submit, false); errBox(slot, e); });
     });
     p.appendChild(form);
   }
   function viewReset() {
     var p = authPage('login'); authHead(p, t('اختر كلمة مرور جديدة', 'Choose a new password'), null);
     var slot = h('div', { class: 'lpx-wiz-slot' });
-    var form = h('form', { class: 'aff-form' }, pwField('password', t('كلمة المرور الجديدة', 'New password'), 'new-password', t('عشرة أحرف على الأقل', 'At least 10 characters')), slot, h('button', { class: 'btn btn-primary lpx-wide', type: 'submit' }, t('حفظ', 'Save')));
+    var pw = pwField('password', t('كلمة المرور الجديدة', 'New password'), 'new-password', t('عشرة أحرف على الأقل، ويُفضّل مزج الحروف والأرقام والرموز', 'At least 10 characters; mix letters, numbers and symbols'));
+    pwMeter(pw);
+    var submit = h('button', { class: 'btn btn-primary lpx-wide', type: 'submit' }, t('حفظ كلمة المرور', 'Save password'));
+    var form = h('form', { class: 'aff-form', novalidate: true }, pw, slot, submit);
+    wireValid(form);
     form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
+      ev.preventDefault(); busy(submit, true);
       api('POST', '/reset', { token: root.getAttribute('data-token'), password: new FormData(form).get('password') }).then(function () {
+        busy(submit, false); toast(t('تم تغيير كلمة المرور', 'Password changed'));
         clear(slot).appendChild(h('div', { class: 'aff-msg' }, t('تم تغيير كلمة المرور. ', 'Your password was changed. '), h('a', { href: '/affiliate/login' + q }, t('سجّل الدخول', 'Sign in'))));
-      }).catch(function (e) { errBox(slot, e); });
+      }).catch(function (e) { busy(submit, false); errBox(slot, e); });
     });
     p.appendChild(form);
   }
   function viewVerify() {
     var p = authPage('login'); authHead(p, t('رابط التأكيد غير صالح أو منتهي', 'This confirmation link is invalid or has expired'), t('ربما استُخدم من قبل. إن كان بريدك مؤكدًا فسجّل الدخول، أو اطلب رابطًا جديدًا.', 'It may have been used already. If your email is confirmed, sign in; otherwise request a new link.'));
     var slot = h('div', { class: 'lpx-wiz-slot' });
-    var form = h('form', { class: 'aff-form' }, input('email', t('البريد الإلكتروني', 'Email'), { type: 'email', required: true, dir: 'ltr' }), slot,
-      h('div', { class: 'lp-ctas' }, h('button', { class: 'btn btn-primary', type: 'submit' }, t('أرسل رابطًا جديدًا', 'Send a new link')), h('a', { class: 'btn btn-ghost', href: '/affiliate/login' + q }, t('تسجيل الدخول', 'Sign in'))));
+    var submit = h('button', { class: 'btn btn-primary', type: 'submit' }, t('أرسل رابطًا جديدًا', 'Send a new link'));
+    var form = h('form', { class: 'aff-form', novalidate: true }, input('email', t('البريد الإلكتروني', 'Email'), { type: 'email', autocomplete: 'email', required: true, dir: 'ltr', placeholder: 'name@example.com', icon: 'mail' }), slot,
+      h('div', { class: 'lp-ctas' }, submit, h('a', { class: 'btn btn-ghost', href: '/affiliate/login' + q }, t('تسجيل الدخول', 'Sign in'))));
+    wireValid(form);
     form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      api('POST', '/resend', { email: new FormData(form).get('email'), lang: L }).then(function () { clear(slot).appendChild(h('div', { class: 'aff-msg' }, t('إذا كان الطلب بانتظار التأكيد فسيصلك رابط جديد خلال دقائق.', 'If the application is waiting for confirmation, a new link will arrive in a few minutes.'))); }).catch(function (e) { errBox(slot, e); });
+      ev.preventDefault(); busy(submit, true);
+      api('POST', '/resend', { email: new FormData(form).get('email'), lang: L }).then(function () { busy(submit, false); toast(t('إذا كان الطلب بانتظار التأكيد فسيصلك رابط جديد', 'If waiting for confirmation, a new link is on its way')); clear(slot).appendChild(h('div', { class: 'aff-msg' }, t('إذا كان الطلب بانتظار التأكيد فسيصلك رابط جديد خلال دقائق.', 'If the application is waiting for confirmation, a new link will arrive in a few minutes.'))); }).catch(function (e) { busy(submit, false); errBox(slot, e); });
     });
     p.appendChild(form);
   }

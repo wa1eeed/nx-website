@@ -588,3 +588,42 @@ body.aff-dash-on .aff-item:hover{border-color:#C8D6E8;box-shadow:0 14px 34px -18
   .aff-palette{padding-top:4vh}
   .aff-wallet-hero,.aff-code-banner{padding:1.15rem}
 }
+
+/* auth upgrade (owner 6.108): referral-to-wallet simulation, input icons, valid states,
+   Sonner-style toasts, caps-lock hint, mobile value strip. Vanilla hub identity. */
+.lpx-auth-sim{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.45rem}
+.lpx-auth-sim li{position:relative;display:flex;align-items:center;gap:.75rem;padding:.6rem .75rem;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.lpx-auth-sim-ic{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:11px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.3);color:#7DD3FC}
+.lpx-auth-sim-ic .lpx-ai{width:17px;height:17px}
+.lpx-auth-sim-tx{flex:1;min-width:0}.lpx-auth-sim-tx b{display:block;font-size:.9rem;color:#fff}.lpx-auth-sim-tx small{color:#9FB2CC;font-size:.78rem}
+.lpx-auth-sim-ok{width:18px;height:18px;color:#34D399;flex:none}
+@media(prefers-reduced-motion:no-preference){
+  .lpx-auth-sim li{animation:lpxSimIn .7s var(--ease) both}
+  .lpx-auth-sim li.s1{animation-delay:.9s}.lpx-auth-sim li.s2{animation-delay:1.8s}.lpx-auth-sim li.s3{animation-delay:2.7s}
+  .lpx-auth-sim-ok{animation:lpxSimOk .5s var(--ease) both}
+  .lpx-auth-sim li.s0 .lpx-auth-sim-ok{animation-delay:.7s}.lpx-auth-sim li.s1 .lpx-auth-sim-ok{animation-delay:1.6s}
+  .lpx-auth-sim li.s2 .lpx-auth-sim-ok{animation-delay:2.5s}.lpx-auth-sim li.s3 .lpx-auth-sim-ok{animation-delay:3.4s}
+}
+@keyframes lpxSimIn{from{opacity:.25;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes lpxSimOk{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.lpx-in{position:relative}
+.lpx-in-ic{position:absolute;inset-inline-start:.95rem;top:50%;transform:translateY(-50%);width:19px;height:19px;color:#94A3B8;pointer-events:none;transition:color .25s}
+.lpx-in input{padding-inline-start:2.9rem !important}
+.lpx-in:focus-within .lpx-in-ic{color:#2563EB}
+.aff-f.ok .lpx-in input{border-color:#34D399}
+.aff-f.ok .lpx-in-ic{color:#059669}
+.aff-f.bad .lpx-in-ic{color:#E11D48}
+.lpx-caps{color:#B45309 !important;font-weight:700}
+.lpx-caps[hidden]{display:none}
+.lpx-auth-trust{display:flex;align-items:center;justify-content:center;gap:.45rem;margin:0;color:var(--muted);font-size:.83rem}
+.lpx-auth-trust .lpx-ai{width:16px;height:16px;color:#059669;flex:none}
+.lpx-auth .btn.is-busy{opacity:.72;pointer-events:none}
+.lpx-auth-strip{display:none}
+@media(max-width:999px){
+  .lpx-auth-strip{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1.2rem}
+  .lpx-auth-strip span{display:inline-flex;align-items:center;gap:.4rem;padding:.42rem .8rem;border-radius:999px;background:#EFF6FF;border:1px solid #DBEAFE;color:#1D4ED8;font-size:.82rem;font-weight:600}
+  .lpx-auth-strip .lpx-ai{width:15px;height:15px}
+}
+.lpx-check{padding:.9rem 1rem;border:1.5px solid #DCE3EE;border-radius:14px;background:#FBFCFE;transition:border-color .25s,background .25s}
+.lpx-check:has(input:checked){border-color:#34D399;background:#F0FDF9}
+.lpx-check.bad{border-color:#E11D48;background:#FFF1F2}

@@ -10,6 +10,14 @@
   `/affiliate/dashboard?welcome=1`; the dashboard shows the onboarding panel
   while the application is pending, and the code plus "copy your first link"
   once active. Account pages use the campaign design system (`page.css`).
+- **Auth pages (owner 6.108):** register, sign in, forgot, reset and verify
+  share a split-screen layout: brand side with an animated
+  referral-to-wallet mini simulation (reduced-motion safe, illustration
+  only, no figures), form side with icon inputs, valid/invalid states,
+  password visibility and strength meter (register and reset), Caps Lock
+  hint, busy states and stacked toasts. A value strip replaces the brand
+  side on mobile. Flows, rate limiting, same-origin guard and the session
+  cookie are unchanged.
 - **Isolation:** a marketer only ever reads their own rows. The scope comes
   from the session's profile id, never from a request parameter.
 
