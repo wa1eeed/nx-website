@@ -272,7 +272,8 @@ test('Affiliate: password reset, auto-approval setting, terms versions, MCP tool
   assert.equal(prof.display_name, 'وكالة تسويق');
   assert.equal(prof.status, 'active');
 
-  const t2 = await admin('POST', '/affiliate-program/terms', { version: '3', lang_ar: 'نص الشروط العربي للإصدار الثالث من برنامج التسويق بالعمولة لدى NX Solutions.', lang_en: 'English text of version three of the NX Solutions affiliate program terms and rules.' });
+  const t2 = await admin('POST', '/affiliate-program/terms', { version: '3', lang_ar: 'نص الشروط العربي للإصدار الثالث من برنامج التسويق بالعمولة لدى NX Solutions.\n\nبند ثانٍ يبقى منظمًا بعد الحفظ.', lang_en: 'English text of version three of the NX Solutions affiliate program terms and rules.\n\nA second clause stays structured after saving.',
+    contract_ar: 'التمهيد والاتفاق\nعقد اتفاقية تسويق بالعمولة مخصص للإصدار الثالث بين الطرف الأول شركة ان اكس سوليوشنز والطرف الثاني المسوّق {{marketer_name}} برقم هوية {{id_number}}.', contract_en: 'Preamble and agreement\nCustom version-three affiliate marketing agreement between NX Solutions as first party and marketer {{marketer_name}}, ID {{id_number}}.' });
   assert.equal(t2.status, 200);
   assert.equal((await admin('POST', '/affiliate-program/terms', { version: '3', lang_ar: 'x'.repeat(60), lang_en: 'y'.repeat(60) })).status, 409, 'versions are immutable');
   const me = await c.get('/api/aff/me');
@@ -286,21 +287,32 @@ test('Affiliate: password reset, auto-approval setting, terms versions, MCP tool
     assert.match(r.headers.get('content-security-policy'), /script-src 'self'/);
     assert.doesNotMatch(r.text, /<script>|\son[a-z]+="/, 'no inline script');
   }
-  // electronic contract (owner 6.113): sign, masked id, snapshot, re-sign on new version
+  // electronic contract (owner 6.113, refined 6.119): full own ID, max ten
+  // characters, editable agreement snapshot, re-sign on new version
   const ct = await c.get('/api/aff/contract');
   assert.equal(ct.json.needs_signing, true); assert.equal(ct.json.terms.version, '3');
+  assert.ok(ct.json.contract_text.ar.includes('عقد اتفاقية تسويق بالعمولة مخصص'), 'admin-edited contract text served');
+  assert.ok(ct.json.terms.ar.includes('\n\nبند ثانٍ'), 'legal paragraph structure preserved');
   assert.equal((await c.post('/api/aff/contract/sign', { nationality: 'SA', id_type: 'national_id', id_number: '123' })).status, 422, 'bad id refused');
+  assert.equal((await c.post('/api/aff/contract/sign', { nationality: 'SA', id_type: 'passport', id_number: 'A1234567890' })).status, 422, 'id over ten characters refused');
   const signed = await c.post('/api/aff/contract/sign', { nationality: 'SA', id_type: 'national_id', id_number: '1045678901' });
-  assert.equal(signed.status, 200); assert.equal(signed.json.contract.id_masked, '••••••8901');
-  assert.doesNotMatch(JSON.stringify(signed.json), /1045678901/, 'full id never returned');
-  assert.ok(signed.json.contract.snapshot.terms_ar.includes('الثالث'));
+  assert.equal(signed.status, 200); assert.equal(signed.json.contract.id_number, '1045678901', 'own full id shown in contract');
+  assert.equal(signed.json.contract.id_masked, '••••••8901', 'masked form retained for audit contexts');
+  assert.ok(signed.json.contract.snapshot.contract_ar.includes('مخصص للإصدار الثالث'), 'agreement snapshot frozen');
+  assert.ok(signed.json.contract.snapshot.terms_ar.includes('الثالث'), 'annexed terms snapshot frozen');
+  assert.equal(signed.json.contract.snapshot.signed_at, signed.json.contract.signed_at, 'automatic signing date in snapshot');
+  assert.doesNotMatch(JSON.stringify(signed.json.contract.snapshot), /1045678901/, 'full id not duplicated in snapshot JSON');
   const again = await c.post('/api/aff/contract/sign', { nationality: 'SA', id_type: 'national_id', id_number: '1045678901' });
   assert.equal(again.json.already_signed, true);
   assert.equal((await c.get('/api/aff/me')).json.contract_signed, true);
-  await admin('POST', '/affiliate-program/terms', { version: '4', lang_ar: 'نص الشروط العربي للإصدار الرابع من برنامج التسويق بالعمولة لدى NX Solutions.', lang_en: 'English text of version four of the NX Solutions affiliate program terms and rules.' });
+  await admin('POST', '/affiliate-program/terms', { version: '4', lang_ar: 'نص الشروط العربي للإصدار الرابع من برنامج التسويق بالعمولة لدى NX Solutions.', lang_en: 'English text of version four of the NX Solutions affiliate program terms and rules.',
+    contract_ar: 'التمهيد والاتفاق\nنص عقد الإصدار الرابع الجديد بين الطرف الأول والطرف الثاني المسوّق، ولا يمس العقود الموقعة سابقًا بأي حال.', contract_en: 'Preamble and agreement\nNew version-four contract text between the first and second parties; it never touches previously signed contracts.' });
   const ct2 = await c.get('/api/aff/contract');
   assert.equal(ct2.json.needs_signing, true, 'new terms version requires re-signing');
+  assert.ok(ct2.json.contract_text.ar.includes('الإصدار الرابع'), 'new contract text for new signings');
   assert.equal(ct2.json.previous_contracts[0].terms_version, '3', 'signed snapshot kept');
+  assert.equal(ct2.json.previous_contracts[0].id_number, '1045678901', 'previous own contract still shows full id');
+  assert.ok(ct2.json.previous_contracts[0].snapshot.contract_ar.includes('مخصص للإصدار الثالث'), 'signed agreement immutable');
   assert.ok(ct2.json.previous_contracts[0].snapshot.terms_ar.includes('الثالث'), 'old snapshot unchanged');
   assert.equal((await c.post('/api/aff/login', { email: REG.email, password: 'x' }, { 'sec-fetch-site': 'cross-site' })).status, 403, 'cross-site POST refused');
 });

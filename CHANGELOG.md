@@ -11,6 +11,28 @@ are named here.
 
 ## [Unreleased]
 
+### Affiliate agreement refinement (owner 6.119, 2026-12-19)
+
+- The marketer contract is now a proper affiliate marketing agreement for
+  NX Solutions as first party (operative clauses from appointment and
+  attribution through commission earning, payout, refunds/set-off, taxes,
+  IP, PDPL, termination, liability, Saudi law/Riyadh courts and electronic
+  execution), with the program terms annexed, parties block, automatic
+  signing/approval date in the header and execution block, and the
+  certified-electronic footer.
+- ID field is capped at ten characters with a live counter and format-aware
+  input; entered nationality/ID type/ID number reflect live and in full in
+  the marketer's own contract. The ID stays sealed at rest, is decrypted only
+  for the owner's own portal/PDF, is not duplicated in snapshot JSON, and
+  audit keeps the masked form.
+- Signing shows the animated «تم تفعيل العقد وتوقيعه بنجاح» success state,
+  removes all signing/activation controls, and offers contract PDF download.
+- Admin affiliate settings edit terms and agreement text as one versioned
+  legal bundle (migration `051_affiliate_contract_text.sql`, token
+  substitution, built-in template fallback); publishing affects the public
+  terms page and new contracts only — signed snapshots are immutable and
+  re-signing is requested. Legal paragraph structure is preserved on save.
+
 ### Affiliate program open-offers carousel (owner 6.118, 2026-12-19)
 
 - The public affiliate page "available offers" section is now an elegant

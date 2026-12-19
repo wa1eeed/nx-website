@@ -249,6 +249,8 @@
 | `is_current` | boolean | no | `false` |  |
 | `created_by` | text | yes |  |  |
 | `created_at` | timestamp with time zone | no | `now()` |  |
+| `contract_ar` | text | yes |  |  |
+| `contract_en` | text | yes |  |  |
 
 ## ai_jobs
 

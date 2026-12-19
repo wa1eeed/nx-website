@@ -133,6 +133,17 @@ test('affiliate portal sections never hidden by site CSS (owner 6.117)', () => {
     assert.ok(account.includes(marker), `account has ${marker}`);
   }
   assert.match(js, /signBtn\.addEventListener\('click'/, 'contract sign button opens the form');
+  // owner 6.119: ten-character ID, full reflection, success state, PDF, annex
+  for (const marker of ['maxlength: 10', "counter.textContent = numIn.value.length + '/10'", 'values.id_number = numIn.value',
+    'تم تفعيل العقد وتوقيعه بنجاح', 'aff-contract-success', 'تحميل العقد PDF', 'ملحق العقد: شروط برنامج التسويق بالعمولة',
+    'تاريخ التوقيع والاعتماد', 'signForm.remove(); signBtn.remove();']) {
+    assert.ok(js.includes(marker), `contract refinement marker ${marker}`);
+  }
+  assert.doesNotMatch(js, /ينعكس في العقد مقنعًا|Reflected masked/, 'id is no longer masked in own contract');
+  const adminJs = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.js'), 'utf8');
+  for (const marker of ['نص عقد اتفاقية التسويق بالعمولة', 'contract_ar: cAr.value', '{{signed_date}}', 'العقود الموقعة سابقًا تحتفظ بلقطتها']) {
+    assert.ok(adminJs.includes(marker), `admin contract editor marker ${marker}`);
+  }
   const detail = js.slice(js.indexOf('function tabOfferDetail'), js.indexOf('function tabReferrals'));
   for (const marker of ['aff-od-main', 'aff-od-rail', 'sharePanel(p)', 'aff-assets', 'aff-od-grid']) {
     assert.ok(detail.includes(marker), `offer detail has ${marker}`);

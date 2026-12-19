@@ -38,6 +38,8 @@ const TRANSITIONS = {
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const programSettings = async (db = { query }) => ({ ...DEFAULTS, ...(await getSetting(db, 'hub_affiliate')) });
 const clean = (v, max) => { if (v == null) return null; const s = String(v).replace(/[\u0000-\u001f<>]/g, '').trim(); return s ? s.slice(0, max) : null; };
+// Legal texts keep their paragraph structure (owner 6.119); only control chars other than tab/newline and angle brackets go.
+const cleanText = (v, max) => { if (v == null) return null; const s = String(v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/g, '').trim(); return s ? s.slice(0, max) : null; };
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const mask = (name) => { const s = String(name || '').trim(); if (!s) return '—'; const parts = s.split(/\s+/); return parts.map(p => [...p][0] + '•••').join(' '); };
 
@@ -383,8 +385,10 @@ async function reviewReferral(actor, id, { status, reason } = {}) {
 
 async function getProgram(actor) {
   requirePerm(actor, 'affiliates.read');
-  const terms = (await query(`SELECT version, is_current, created_by, created_at, lang_ar, lang_en FROM affiliate_terms ORDER BY created_at DESC`)).rows;
-  return { settings: await programSettings(), page: await getSetting({ query }, 'affiliate_page'), terms, channels: CHANNELS };
+  const terms = (await query(`SELECT version, is_current, created_by, created_at, lang_ar, lang_en, contract_ar, contract_en FROM affiliate_terms ORDER BY created_at DESC`)).rows;
+  const ct = require('./contract-template');
+  return { settings: await programSettings(), page: await getSetting({ query }, 'affiliate_page'), terms, channels: CHANNELS,
+    contract_defaults: { ar: ct.CONTRACT_AR, en: ct.CONTRACT_EN } };
 }
 async function updateProgram(actor, input = {}) {
   requirePerm(actor, 'settings.manage');
@@ -420,17 +424,21 @@ async function updateProgram(actor, input = {}) {
   require('./page').bump();
   return getProgram(actor);
 }
-async function publishTerms(actor, { version, lang_ar, lang_en } = {}) {
+async function publishTerms(actor, { version, lang_ar, lang_en, contract_ar, contract_en } = {}) {
   requirePerm(actor, 'settings.manage');
   const v = String(version || '').trim();
   if (!/^[0-9A-Za-z.-]{1,20}$/.test(v)) fail(400, 'version: e.g. 2 or 2026-01', 'bad_request');
-  const ar = clean(lang_ar, 20000); const en = clean(lang_en, 20000);
+  const ar = cleanText(lang_ar, 40000); const en = cleanText(lang_en, 40000);
   if (!ar || ar.length < 50 || !en || en.length < 50) fail(400, 'Arabic and English terms are required', 'bad_request');
+  // Agreement text is versioned with the terms (owner 6.119). Omitted/blank
+  // keeps the built-in agreement template; signed snapshots never change.
+  const cAr = cleanText(contract_ar, 60000); const cEn = cleanText(contract_en, 60000);
+  if ((cAr && cAr.length < 50) || (cEn && cEn.length < 50) || (!!cAr !== !!cEn)) fail(400, 'Arabic and English contract text are both required when editing the contract', 'bad_request');
   await tx(async (db) => {
     if ((await db.query('SELECT 1 FROM affiliate_terms WHERE version=$1', [v])).rows[0]) fail(409, 'this version exists; terms are never edited in place', 'conflict');
     await db.query(`UPDATE affiliate_terms SET is_current=false WHERE is_current`);
-    await db.query(`INSERT INTO affiliate_terms(version, lang_ar, lang_en, is_current, created_by) VALUES ($1,$2,$3,true,$4)`, [v, ar, en, actor.label]);
-    await audit(db, actor, 'affiliate.terms_publish', { entityType: 'affiliate_terms', entityId: v });
+    await db.query(`INSERT INTO affiliate_terms(version, lang_ar, lang_en, contract_ar, contract_en, is_current, created_by) VALUES ($1,$2,$3,$4,$5,true,$6)`, [v, ar, en, cAr, cEn, actor.label]);
+    await audit(db, actor, 'affiliate.terms_publish', { entityType: 'affiliate_terms', entityId: v, after: { contract_customised: !!cAr } });
   });
   require('./page').bump();
   return getProgram(actor);
@@ -761,18 +769,26 @@ async function portalChangePassword(userId, { current, password } = {}) {
   return { ok: true };
 }
 
-// ---------------- electronic contract (owner 6.113) ----------------
+// ---------------- electronic contract (owner 6.113, refined 6.119) ----------------
 const COMPANY = { name_ar: 'شركة ان اكس سوليوشنز', name_en: 'NX Solutions', site: 'nx.sa', email: 'hello@nx.sa', city_ar: 'الرياض، المملكة العربية السعودية', city_en: 'Riyadh, Saudi Arabia' };
 const ID_TYPES = ['national_id', 'iqama', 'passport'];
 function validIdNumber(type, raw) {
   const v = String(raw || '').replace(/[\s-]/g, '').toUpperCase();
+  if (v.length > 10) return null; // owner 6.119: the ID field is at most ten characters
   if (type === 'national_id') return /^1\d{9}$/.test(v) ? v : null;
   if (type === 'iqama') return /^2\d{9}$/.test(v) ? v : null;
-  if (type === 'passport') return /^[A-Z0-9]{5,20}$/.test(v) ? v : null;
+  if (type === 'passport') return /^[A-Z0-9]{5,10}$/.test(v) ? v : null;
   return null;
 }
-const presentContract = (r) => r ? { id: Number(r.id), terms_version: r.terms_version, nationality: r.nationality, id_type: r.id_type,
-  id_masked: '••••••' + r.id_last4, snapshot: r.snapshot, signed_at: r.signed_at } : null;
+// The marketer sees their own ID in full in their contract (owner 6.119).
+// It stays sealed at rest and is decrypted only for the owner's own portal
+// response; audit records keep the masked form.
+const presentContract = (r) => {
+  if (!r) return null;
+  const full = require('../../core/secrets').open(r.id_number_sealed);
+  return { id: Number(r.id), terms_version: r.terms_version, nationality: r.nationality, id_type: r.id_type,
+    id_number: full || ('••••••' + r.id_last4), id_masked: '••••••' + r.id_last4, snapshot: r.snapshot, signed_at: r.signed_at };
+};
 async function portalContract(userId) {
   const p = await portalProfile(userId);
   const terms = await currentTerms();
@@ -780,9 +796,11 @@ async function portalContract(userId) {
   const current = terms ? rows.find(r => r.terms_version === terms.version) : null;
   const F = require('../finance/service');
   const details = await F.payoutDetailsRow({ query }, p.id);
+  const contractText = require('./contract-template').resolveContract(terms);
   return { company: COMPANY, profile: presentProfile(p),
     payout_details: details ? { beneficiary_name: details.beneficiary_name, bank_name: details.bank_name, iban_masked: '••••' + details.iban_last4 } : null,
     terms: terms ? { version: terms.version, ar: terms.lang_ar, en: terms.lang_en } : null,
+    contract_text: contractText,
     contract: presentContract(current), previous_contracts: rows.filter(r => !current || r.id !== current.id).map(presentContract),
     needs_signing: !!terms && !current };
 }
@@ -793,20 +811,26 @@ async function portalSignContract(userId, input = {}, meta = {}) {
   const idType = String(input.id_type || '');
   if (!ID_TYPES.includes(idType)) fail(422, 'id_type', 'bad_request', { id_type: 'اختر نوع الهوية' });
   const idNumber = validIdNumber(idType, input.id_number);
-  if (!idNumber) fail(422, 'id_number', 'bad_request', { id_number: idType === 'passport' ? 'رقم جواز غير صحيح' : 'رقم هوية غير صحيح: عشرة أرقام' });
+  if (!idNumber) fail(422, 'id_number', 'bad_request', { id_number: idType === 'passport' ? 'رقم جواز غير صحيح: خمس إلى عشر خانات' : 'رقم هوية غير صحيح: عشر خانات كحد أقصى' });
   const secrets = require('../../core/secrets');
   return tx(async (db) => {
     const terms = await currentTerms(db);
     if (!terms) fail(503, 'terms unavailable', 'unavailable');
     const existing = (await db.query('SELECT * FROM affiliate_contracts WHERE profile_id=$1 AND terms_version=$2', [p.id, terms.version])).rows[0];
     if (existing) return { contract: presentContract(existing), already_signed: true };
+    const signedAt = new Date();
+    const contractText = require('./contract-template').resolveContract(terms);
+    // Immutable snapshot: parties, agreement text, annexed terms and the
+    // signing date are frozen here. The full ID number is not duplicated in
+    // plaintext JSON; it lives sealed in id_number_sealed.
     const snapshot = { company: COMPANY, marketer: { name: p.display_name, email: p.email, phone: p.phone, code: p.code,
       account_type: p.account_type, company_name: p.company_name, country: p.country, city: p.city },
-      nationality, id_type: idType, id_masked: '••••••' + idNumber.slice(-4),
-      terms_version: terms.version, terms_ar: terms.lang_ar, terms_en: terms.lang_en };
-    const r = (await db.query(`INSERT INTO affiliate_contracts(profile_id, terms_version, nationality, id_type, id_number_sealed, id_last4, snapshot, ip, user_agent)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
-      [p.id, terms.version, nationality, idType, secrets.seal(idNumber), idNumber.slice(-4), JSON.stringify(snapshot),
+      nationality, id_type: idType, id_masked: '••••••' + idNumber.slice(-4), signed_at: signedAt.toISOString(),
+      terms_version: terms.version, contract_ar: contractText.ar, contract_en: contractText.en,
+      terms_ar: terms.lang_ar, terms_en: terms.lang_en };
+    const r = (await db.query(`INSERT INTO affiliate_contracts(profile_id, terms_version, nationality, id_type, id_number_sealed, id_last4, snapshot, signed_at, ip, user_agent)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+      [p.id, terms.version, nationality, idType, secrets.seal(idNumber), idNumber.slice(-4), JSON.stringify(snapshot), signedAt,
        String(meta.ip || '').slice(0, 64) || null, String(meta.userAgent || '').slice(0, 300) || null])).rows[0];
     await db.query('UPDATE affiliate_profiles SET terms_version=$2, terms_accepted_at=now(), updated_at=now() WHERE id=$1', [p.id, terms.version]);
     await audit(db, portalActor(userId, p), 'affiliate.contract_sign', { entityType: 'affiliate_contract', entityId: r.id,
@@ -814,7 +838,6 @@ async function portalSignContract(userId, input = {}, meta = {}) {
     return { contract: presentContract(r), already_signed: false };
   });
 }
-
 
 module.exports = { shareKit, generatedShareKit, deriveAssets, mail, STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, signInFromVerify, resendVerification, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
   getAffiliatePage, updateAffiliatePage, previewAffiliatePage, draftForPreview, publishAffiliatePage, discardAffiliateDraft,

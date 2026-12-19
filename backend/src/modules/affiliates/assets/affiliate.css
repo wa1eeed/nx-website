@@ -680,6 +680,40 @@ body.aff-dash-on .aff-item:hover{border-color:#C8D6E8;box-shadow:0 14px 34px -18
 @media(max-width:720px){.aff-parties,.aff-info{grid-template-columns:1fr}.aff-contract-head{flex-direction:column;align-items:flex-start}}
 @media print{.aff-print{margin:0}.aff-contract{box-shadow:none;border:none;border-radius:0}}
 
+
+/* Affiliate agreement refinement (owner 6.119) */
+.aff-contract-annex{margin:8px 26px 0;padding:18px 20px;border:1px solid #bfdbfe;border-radius:16px;background:linear-gradient(135deg,#eff6ff,#fff)}
+.aff-contract-annex h3{margin:0 0 4px;color:#0b2a52;font-size:18px}
+.aff-contract-annex p{margin:0;color:#475569;font-size:13.5px}
+.aff-contract-exec{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 26px 22px}
+.aff-contract-exec>div{border-top:2px solid #dbeafe;padding-top:12px}
+.aff-contract-exec span{display:block;color:#64748b;font-size:12px;font-weight:700;margin-bottom:4px}
+.aff-contract-exec b{color:#0b1220}
+.aff-contract-exec p{margin:4px 0 0;color:#475569;font-size:13px;line-height:1.7}
+.aff-contract-exec-date{grid-column:1/-1;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:14px;padding:14px 16px !important}
+.aff-id-wrap{position:relative}
+.aff-id-wrap input{width:100%;box-sizing:border-box;padding-inline-end:58px}
+.aff-id-count{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);color:#64748b;font-size:12px;font-weight:700;pointer-events:none}
+.aff-contract-success{display:flex;gap:16px;align-items:center;margin:0 0 16px;padding:18px 20px;border:1px solid #86efac;border-radius:18px;color:#14532d;background:radial-gradient(420px 160px at 90% -60%,rgba(74,222,128,.45),transparent),linear-gradient(135deg,#f0fdf4,#dcfce7);box-shadow:0 18px 42px -24px rgba(22,163,74,.75)}
+.aff-contract-success b{display:block;font-size:18px;margin-bottom:3px}
+.aff-contract-success p{margin:0;color:#166534;line-height:1.8}
+.aff-contract-success-ic{flex:0 0 54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#22c55e,#15803d);box-shadow:0 0 0 8px rgba(34,197,94,.14),0 14px 28px -14px rgba(21,128,61,.9)}
+.aff-contract-success-ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){
+  .aff-contract-success{animation:affContractSuccess .65s cubic-bezier(.22,1,.36,1) both}
+  .aff-contract-success-ic{animation:affContractCheck .8s cubic-bezier(.22,1,.36,1) both}
+}
+@keyframes affContractSuccess{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes affContractCheck{0%{transform:scale(.45) rotate(-14deg);opacity:0}60%{transform:scale(1.14) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@media(max-width:720px){.aff-contract-exec{grid-template-columns:1fr}.aff-contract-success{align-items:flex-start}.aff-contract-annex{margin-inline:14px}.aff-contract-exec{padding-inline:14px}}
+@media print{
+  @page{margin:12mm}
+  .aff-print{background:#fff}
+  .aff-contract{margin:0;box-shadow:none;border:1px solid #dbe4f0;border-radius:0}
+  .aff-clause,.aff-party,.aff-contract-exec>div{break-inside:avoid}
+  .aff-contract-head,.aff-contract-foot,.aff-contract-annex,.aff-contract-exec-date{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 /* Offer detail redesign + strict language filter (owner 6.114) */
 .aff-item[hidden],.aff-no-results[hidden]{display:none !important}
 .aff-lang-n{margin-inline-start:.45rem;font-size:.78rem;font-weight:800;color:#7C8DA6;background:#fff;border-radius:999px;padding:.05rem .45rem}

@@ -117,28 +117,48 @@ request/booking/contact form, with a direct-link targeting tip. The
 email-confirmed welcome card is dismissible and shown once per marketer
 (localStorage); copy-link fields use dark readable text.
 
-## Account page and electronic contract (owner 6.113)
+## Account page and electronic contract (owner 6.113, refined 6.119)
 
 The account tab shows the marketer's registered personal information, bank
 details (beneficiary, bank, IBAN sealed and masked, editable in place), and
-the electronic affiliate contract: NX logo header, NX Solutions as first
-party, the marketer and their registered data as second party, numbered
-clauses taken from the current affiliate terms, and the certified-electronic
-footer statement with company data. "Activate and sign the contract" opens
-nationality (Saudi Arabia first), ID type (national ID / iqama / passport)
-and ID number; values reflect live into the contract fields, masked.
-`POST /api/aff/contract/sign` validates formats (Saudi national ID and iqama
-are ten digits starting 1/2; passport is alphanumeric), seals the ID number,
-stores a snapshot (parties, masked ID, terms version and both language
-texts) with timestamp, IP and user agent in `affiliate_contracts`
-(migration 050), and audits the signing without the full number. Signed
-contracts print or download as PDF from the browser print view.
+the electronic affiliate marketing agreement: NX logo header, NX Solutions
+as first party, the marketer and their registered data as second party,
+operative agreement clauses (appointment and relationship, account and
+tracked links, marketing obligations, attribution, when commission is
+earned, wallet/payout, refunds and set-off, taxes, brand/IP, confidentiality
+and PDPL, term/termination, liability, changes, Saudi governing law and
+Riyadh courts, electronic execution), then the current program terms as a
+numbered annex, an execution block with the automatic signing/approval date,
+and the certified-electronic footer statement with company data.
 
-Terms are edited in the admin affiliate program settings ("Affiliate terms
-and electronic contract"): publishing creates a new immutable version that
-appears immediately on the public terms page and in new contracts, existing
-signed contracts keep their version snapshot, and marketers are asked to
-re-sign the new version (`needs_signing`).
+"Activate and sign the contract" opens nationality (Saudi Arabia first), ID
+type (national ID / iqama / passport) and ID number. The ID field accepts at
+most ten characters (digits for national ID/iqama, alphanumeric for passport)
+with a live counter, and the entered values reflect live and in full into the
+marketer's own contract (owner 6.119). `POST /api/aff/contract/sign`
+validates formats (Saudi national ID and iqama are ten digits starting 1/2;
+passport is 5–10 alphanumeric characters), seals the ID number at rest, and
+stores an immutable snapshot (parties, agreement text, annexed terms, version
+and signing date) with timestamp, IP and user agent in `affiliate_contracts`
+(migration 050). The full ID is decrypted only for the owner's own portal
+response and PDF; it is not duplicated in snapshot JSON, and audit records
+keep the masked form. On success the portal shows the animated
+"تم تفعيل العقد وتوقيعه بنجاح" state, removes every signing/activation
+control, and offers "تحميل العقد PDF" (browser print-to-PDF of the signed
+document, including full ID and signing date).
+
+Terms and agreement text are one versioned legal bundle edited in the admin
+affiliate program settings ("Affiliate terms and electronic contract"):
+public terms ar/en plus agreement ar/en (migration `051_affiliate_contract_text.sql`;
+blank agreement columns use the built-in template in
+`modules/affiliates/contract-template.js`). Optional tokens
+`{{company_name}} {{marketer_name}} {{marketer_code}} {{nationality}}
+{{id_type}} {{id_number}} {{signed_date}} {{terms_version}}` are substituted
+at render/signing. Publishing creates a new immutable version that appears
+immediately on the public terms page and in new contracts, existing signed
+contracts keep their full snapshot unchanged, and marketers are asked to
+re-sign the new version (`needs_signing`). Legal paragraph structure is
+preserved on save.
 
 Stylesheet order warning (owner 6.117): the dashboard shell loads the main
 site stylesheet (`assets/css/nx.css`) before `affiliate.css`, and `nx.css`

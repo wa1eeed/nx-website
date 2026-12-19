@@ -2698,12 +2698,20 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const cur = pr.terms.find(x => x.is_current);
     const nextV = cur && /^\d+$/.test(cur.version) ? String(Number(cur.version) + 1) : '';
     const v = h('input', { type: 'text', class: 'ltr', placeholder: 'مثال: 2', value: nextV }); const ar = h('textarea', { rows: 14 }); const en = h('textarea', { rows: 14, class: 'ltr' });
+    const cAr = h('textarea', { rows: 18 }); const cEn = h('textarea', { rows: 18, class: 'ltr' });
     if (cur) { ar.value = cur.lang_ar; en.value = cur.lang_en; }
+    cAr.value = (cur && cur.contract_ar) || (pr.contract_defaults || {}).ar || '';
+    cEn.value = (cur && cur.contract_en) || (pr.contract_defaults || {}).en || '';
     const out2 = h('div');
-    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'شروط التسويق بالعمولة والعقد الإلكتروني'), h('p', { class: 'small muted' }, `الإصدار الحالي: ${cur ? cur.version : '—'}. عدّل النصين هنا ثم انشر كإصدار جديد، فينعكس تلقائيًا في صفحة الشروط الظاهرة في الموقع وفي عقد كل مسوّق جديد، ويُطلب من المسوقين الحاليين إعادة التوقيع. العقود الموقعة سابقًا تحتفظ بلقطة إصدارها ولا تتغير.`),
+    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'شروط التسويق بالعمولة والعقد الإلكتروني'), h('p', { class: 'small muted' }, `الإصدار الحالي: ${cur ? cur.version : '—'}. الشروط والعقد حزمة قانونية واحدة بإصدار واحد: عدّل هنا ثم انشر كإصدار جديد، فينعكس تلقائيًا في صفحة الشروط الظاهرة في الموقع وفي عقد كل مسوّق جديد، ويُطلب من المسوقين الحاليين إعادة التوقيع. العقود الموقعة سابقًا تحتفظ بلقطتها كاملة ولا تتغير أبدًا.`),
       h('div', { class: 'nx-row' }, h('a', { class: 'btn sm', href: '/affiliate/terms/', target: '_blank', rel: 'noopener' }, 'معاينة صفحة الشروط العربية'), h('a', { class: 'btn sm', href: '/affiliate/en/terms/', target: '_blank', rel: 'noopener' }, 'Preview English terms')), out2,
-      h('label', { class: 'f' }, h('span', null, 'رقم الإصدار الجديد'), v), h('label', { class: 'f' }, h('span', null, 'النص العربي'), ar), h('label', { class: 'f' }, h('span', null, 'English text'), en),
-      can('settings.manage') ? h('button', { class: 'btn', type: 'button', onclick: async () => { if (confirm(`نشر الإصدار ${v.value} من الشروط؟`) && await act(() => api('POST', '/affiliate-program/terms', { version: v.value, lang_ar: ar.value, lang_en: en.value }), 'نُشر الإصدار', out2)) viewProgram(); } }, 'نشر كإصدار جديد') : null,
+      h('label', { class: 'f' }, h('span', null, 'رقم الإصدار الجديد'), v),
+      h('h3', null, 'أولًا: شروط برنامج التسويق بالعمولة'), h('p', { class: 'small muted' }, 'تظهر في صفحة الشروط بالموقع، وتُرفق ملحقًا داخل العقد الموقع. كل بند عنوان في سطر ثم نصه، ويفصل بين البنود سطر فارغ.'),
+      h('label', { class: 'f' }, h('span', null, 'نص الشروط العربي'), ar), h('label', { class: 'f' }, h('span', null, 'English terms text'), en),
+      h('h3', null, 'ثانيًا: نص عقد اتفاقية التسويق بالعمولة'), h('p', { class: 'small muted' }, 'صيغة العقد بين الشركة طرفًا أول والمسوّق طرفًا ثانيًا، وليست نسخًا من الشروط. كل بند عنوان في سطر ثم نصه، ويفصل بين البنود سطر فارغ. تظهر بيانات الطرفين وتاريخ التوقيع والاعتماد آليًا في صدر العقد وخاتمته.'),
+      h('p', { class: 'small muted' }, 'رموز اختيارية داخل النص تُستبدل آليًا عند العرض والتوقيع: ', h('span', { class: 'mono' }, '{{company_name}} {{marketer_name}} {{marketer_code}} {{nationality}} {{id_type}} {{id_number}} {{signed_date}} {{terms_version}}')),
+      h('label', { class: 'f' }, h('span', null, 'نص العقد العربي'), cAr), h('label', { class: 'f' }, h('span', null, 'English contract text'), cEn),
+      can('settings.manage') ? h('button', { class: 'btn primary', type: 'button', onclick: async () => { if (confirm(`نشر الإصدار ${v.value} من الشروط والعقد؟ العقود الموقعة لن تتغير.`) && await act(() => api('POST', '/affiliate-program/terms', { version: v.value, lang_ar: ar.value, lang_en: en.value, contract_ar: cAr.value, contract_en: cEn.value }), 'نُشر الإصدار', out2)) viewProgram(); } }, 'نشر الشروط والعقد كإصدار جديد') : null,
       h('table', null, h('tbody', null, pr.terms.map(x => h('tr', null, h('td', null, `v${x.version}`, x.is_current ? [' ', badge('active')] : null), h('td', { class: 'small' }, fmtDate(x.created_at)), h('td', { class: 'mono small' }, x.created_by || '')))))));
     // groups (§38): used by commission rules and per-page audience
     const [groups, affs] = await Promise.all([api('GET', '/affiliate-groups'), api('GET', '/affiliates?status=active')]);

@@ -1604,12 +1604,12 @@
       api('PUT', '/wallet/payout-details', { beneficiary_name: fd.get('beneficiary_name'), bank_name: fd.get('bank_name'), iban: fd.get('iban') })
         .then(function () { toast(t('حُفظت البيانات البنكية', 'Bank details saved')); viewDashboard(); })
         .catch(function (e) { toast(e.message, 'bad'); }); });
-    var contractJump = h('button', { type: 'button', class: 'btn btn-primary aff-sm' }, svgIcon(IC.shield, 'lpx-ai aff-ic'),
+    var contractJump = h('button', { type: 'button', class: 'btn btn-primary aff-sm', id: 'aff-contract-jump-btn' }, svgIcon(IC.shield, 'lpx-ai aff-ic'),
       t('عقد التسويق بالعمولة: تفعيل وتوقيع', 'Affiliate contract: activate and sign'));
     contractJump.addEventListener('click', function () { var el = document.getElementById('aff-account-contract');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     body.appendChild(h('div', { class: 'aff-msg aff-contract-jump' },
-      h('span', null, t('عقدك الإلكتروني وبياناتك الشخصية والبنكية في هذه الصفحة. ', 'Your electronic contract, personal and bank details are on this page. ')), contractJump));
+      h('span', { id: 'aff-contract-jump-text' }, t('عقدك الإلكتروني وبياناتك الشخصية والبنكية في هذه الصفحة. ', 'Your electronic contract, personal and bank details are on this page. ')), contractJump));
     body.appendChild(h('div', { class: 'aff-grid2' },
       h('div', null,
         sectionCard(t('معلوماتي الشخصية', 'My personal information'), t('البيانات التي سجلت بها في البرنامج', 'The details you registered with'), null,
@@ -1621,10 +1621,12 @@
     contractSection(body);
   }
 
-  // Electronic affiliate contract (owner 6.113): designed document, sign flow, print/PDF.
+  // Electronic affiliate agreement (owner 6.113, refined 6.119): operative
+  // agreement + annexed program terms, full ID reflection in the marketer's
+  // own contract, animated success state, then print/download as PDF.
   function contractSection(body) {
     var slot = h('div', { class: 'aff-contract-slot' }, skeleton(3));
-    body.appendChild(sectionCard(t('عقد التسويق بالعمولة', 'Affiliate marketing contract'),
+    body.appendChild(sectionCard(t('عقد اتفاقية التسويق بالعمولة', 'Affiliate marketing agreement'),
       t('عقدك الإلكتروني مع شركة ان اكس سوليوشنز', 'Your electronic contract with NX Solutions'), { id: 'aff-account-contract' }, slot));
     Promise.all([api('GET', '/contract'), api('GET', '/options').catch(function () { return { countries: [] }; })]).then(function (res) {
       var d = res[0], countries = res[1].countries || [];
@@ -1633,22 +1635,58 @@
       var signed = d.contract;
       var natName = function (iso) { try { return new Intl.DisplayNames([EN ? 'en' : 'ar'], { type: 'region' }).of(iso); } catch (e) { return iso; } };
       var IDT = { national_id: t('هوية وطنية', 'National ID'), iqama: t('إقامة', 'Iqama'), passport: t('جواز سفر', 'Passport') };
-      var fNat = h('span', { class: 'aff-contract-field', id: 'cf-nat' }, signed ? natName(signed.nationality) : '…………');
-      var fType = h('span', { class: 'aff-contract-field', id: 'cf-type' }, signed ? IDT[signed.id_type] : '…………');
-      var fNum = h('span', { class: 'aff-contract-field', dir: 'ltr', id: 'cf-num' }, signed ? signed.id_masked : '…………');
-      var termsText = signed && signed.snapshot ? (EN ? signed.snapshot.terms_en : signed.snapshot.terms_ar)
+      var fmtDateTime = function (v) { return v ? new Date(v).toLocaleString(EN ? 'en-GB' : 'ar-SA-u-nu-latn', { dateStyle: 'full', timeStyle: 'short' }) : '…………'; };
+      var values = {
+        company_name: EN ? d.company.name_en : d.company.name_ar,
+        marketer_name: d.profile.display_name || '…………',
+        marketer_code: d.profile.code || '…………',
+        nationality: signed ? natName(signed.nationality) : '…………',
+        id_type: signed ? IDT[signed.id_type] : '…………',
+        id_number: signed ? signed.id_number : '…………',
+        signed_date: signed ? fmtDateTime(signed.signed_at) : t('يُثبت آليًا عند التفعيل والتوقيع', 'Recorded automatically on activation and signing'),
+        terms_version: signed ? signed.terms_version : (d.terms ? d.terms.version : '—')
+      };
+      function tokenText(str) {
+        var out = []; var re = /\{\{(company_name|marketer_name|marketer_code|nationality|id_type|id_number|signed_date|terms_version)\}\}/g;
+        var last = 0, m;
+        while ((m = re.exec(String(str || ''))) !== null) {
+          if (m.index > last) out.push(String(str).slice(last, m.index));
+          out.push(h('span', { class: 'aff-contract-field', 'data-token': m[1], dir: m[1] === 'id_number' || m[1] === 'marketer_code' ? 'ltr' : null }, values[m[1]]));
+          last = m.index + m[0].length;
+        }
+        if (last < String(str || '').length) out.push(String(str).slice(last));
+        return out;
+      }
+      function clauseList(text) {
+        return String(text || '').split(/\n\s*\n/).filter(Boolean).map(function (para, i) {
+          var lines = para.split('\n'); var head = lines[0].replace(/^#+\s*/, '');
+          return h('div', { class: 'aff-clause' }, h('span', { class: 'aff-clause-n' }, String(i + 1)),
+            h('div', null, h('h4', null, tokenText(head)), lines.slice(1).map(function (l) { return h('p', null, tokenText(l.replace(/^[-*]\s*/, ''))); })));
+        });
+      }
+      var snap = signed && signed.snapshot ? signed.snapshot : null;
+      var agreementText = snap ? (EN ? snap.contract_en : snap.contract_ar)
+        : (d.contract_text ? (EN ? d.contract_text.en : d.contract_text.ar) : '');
+      var termsText = snap ? (EN ? snap.terms_en : snap.terms_ar)
         : (d.terms ? (EN ? d.terms.en : d.terms.ar) : '');
-      var clauses = String(termsText || '').split(/\n\s*\n/).filter(Boolean).map(function (para, i) {
-        var lines = para.split('\n'); var head = lines[0].replace(/^#+\s*/, '');
-        return h('div', { class: 'aff-clause' }, h('span', { class: 'aff-clause-n' }, String(i + 1)),
-          h('div', null, h('h4', null, head), lines.slice(1).map(function (l) { return h('p', null, l.replace(/^[-*]\s*/, '')); })));
-      });
+      var fNat = h('span', { class: 'aff-contract-field', 'data-token': 'nationality' }, values.nationality);
+      var fType = h('span', { class: 'aff-contract-field', 'data-token': 'id_type' }, values.id_type);
+      var fNum = h('span', { class: 'aff-contract-field', dir: 'ltr', 'data-token': 'id_number' }, values.id_number);
+      var meta = h('p', { id: 'aff-contract-meta' });
+      var execDate = h('span', { class: 'aff-contract-field', 'data-token': 'signed_date' }, values.signed_date);
+      function refreshMeta() {
+        meta.textContent = t('إصدار العقد والشروط ', 'Agreement and terms version ') + values.terms_version +
+          (signed ? t(' · تاريخ التوقيع والاعتماد: ', ' · Signing and approval date: ') + fmtDateTime(signed.signed_at)
+                  : t(' · بانتظار التفعيل والتوقيع', ' · Awaiting activation and signing'));
+      }
+      function refreshTokens() {
+        slot.querySelectorAll('[data-token]').forEach(function (el) { el.textContent = values[el.getAttribute('data-token')]; });
+        refreshMeta();
+      }
       var doc = h('article', { class: 'aff-contract', id: 'aff-contract-doc' },
         h('header', { class: 'aff-contract-head' },
           h('img', { class: 'aff-contract-logo', src: '/assets/images/logo-white.png', alt: 'NX Solutions', onerror: function (e) { e.target.remove(); } }),
-          h('div', null, h('h3', null, t('عقد التسويق بالعمولة', 'Affiliate Marketing Contract')),
-            h('p', null, t('إصدار الشروط ', 'Terms version ') + (signed ? signed.terms_version : (d.terms ? d.terms.version : '—')) +
-              (signed ? t(' · وُقّع إلكترونيًا في ', ' · Signed electronically on ') + new Date(signed.signed_at).toLocaleString(EN ? 'en-GB' : 'ar-SA-u-nu-latn') : '')))),
+          h('div', null, h('h3', null, t('عقد اتفاقية التسويق بالعمولة', 'Affiliate Marketing Agreement')), meta)),
         h('div', { class: 'aff-parties' },
           h('div', { class: 'aff-party' }, h('span', { class: 'aff-party-k' }, t('الطرف الأول', 'First party')),
             h('b', null, EN ? d.company.name_en : d.company.name_ar),
@@ -1657,18 +1695,49 @@
             h('b', null, d.profile.display_name),
             h('p', null, [d.profile.email, d.profile.phone, d.profile.code ? t('كود الإحالة ', 'Code ') + d.profile.code : null].filter(Boolean).join(' · ')),
             h('p', null, t('الجنسية: ', 'Nationality: '), fNat, ' · ', t('نوع الهوية: ', 'ID type: '), fType, ' · ', t('رقم الهوية: ', 'ID number: '), fNum))),
-        h('div', { class: 'aff-clauses' }, clauses),
+        h('div', { class: 'aff-clauses' }, clauseList(agreementText)),
+        h('div', { class: 'aff-contract-annex' },
+          h('h3', null, t('ملحق العقد: شروط برنامج التسويق بالعمولة', 'Agreement annex: affiliate program terms')),
+          h('p', null, t('الإصدار ', 'Version ') + values.terms_version + t('، وهو جزء لا يتجزأ من هذا العقد.', ', an integral part of this agreement.'))),
+        h('div', { class: 'aff-clauses aff-clauses-annex' }, clauseList(termsText)),
+        h('div', { class: 'aff-contract-exec' },
+          h('div', null, h('span', null, t('الطرف الأول', 'First party')), h('b', null, EN ? d.company.name_en : d.company.name_ar),
+            h('p', null, t('معتمد إلكترونيًا من نظام الشركة', 'Electronically approved by the company system'))),
+          h('div', null, h('span', null, t('الطرف الثاني (المسوّق)', 'Second party (marketer)')), h('b', null, d.profile.display_name),
+            h('p', null, t('رقم الهوية: ', 'ID number: '), h('span', { class: 'aff-contract-field', dir: 'ltr', 'data-token': 'id_number' }, values.id_number))),
+          h('div', { class: 'aff-contract-exec-date' }, h('span', null, t('تاريخ التوقيع والاعتماد', 'Signing and approval date')), execDate)),
         h('footer', { class: 'aff-contract-foot' },
           h('p', { class: 'aff-contract-seal' }, svgIcon(IC.shield, 'lpx-ai aff-ic'),
             t('هذا العقد إلكتروني معتمد وصادر من موقع النظام الإلكتروني لشركة ان اكس سوليوشنز ولا يحتاج توقيع.',
               'This is a certified electronic contract issued from the NX Solutions electronic system website and requires no signature.')),
           h('p', null, (EN ? d.company.name_en : d.company.name_ar) + ' · ' + (EN ? d.company.city_en : d.company.city_ar) + ' · ' + d.company.site + ' · ' + d.company.email)));
+      var successSlot = h('div', { class: 'aff-contract-success-slot', 'aria-live': 'polite' });
       var actions = h('div', { class: 'aff-row aff-contract-actions' });
-      if (signed) {
-        actions.appendChild(h('span', { class: 'aff-badge active' }, t('العقد مفعّل وموقّع ✓', 'Contract active and signed ✓')));
-        actions.appendChild(h('button', { class: 'btn btn-primary aff-sm', type: 'button', onclick: function () { printContract(doc); } },
-          t('طباعة / تنزيل PDF', 'Print / download PDF')));
-      } else {
+      function updateJump() {
+        var btn = document.getElementById('aff-contract-jump-btn');
+        var txt = document.getElementById('aff-contract-jump-text');
+        if (!btn || !signed) return;
+        clear(btn); btn.appendChild(svgIcon(IC.shield, 'lpx-ai aff-ic'));
+        btn.appendChild(document.createTextNode(t('عقد التسويق بالعمولة: مفعّل وموقّع', 'Affiliate contract: active and signed')));
+        if (txt) txt.textContent = t('عقدك مفعّل وموقّع، ويمكنك تحميله PDF من قسم العقد. ', 'Your contract is active and signed; download it as PDF from the contract section. ');
+      }
+      function showSuccess() {
+        clear(successSlot);
+        successSlot.appendChild(h('div', { class: 'aff-contract-success', role: 'status' },
+          h('span', { class: 'aff-contract-success-ic' }, svgIcon(IC.check)),
+          h('div', null, h('b', null, t('تم تفعيل العقد وتوقيعه بنجاح', 'The contract has been activated and signed successfully')),
+            h('p', null, t('اعتمد العقد إلكترونيًا بتاريخ ', 'Electronically approved on ') + fmtDateTime(signed.signed_at) +
+              t('، وأصبح متاحًا للتحميل PDF. لم تعد هناك حاجة لأي إجراء توقيع إضافي.', '. It is now available to download as PDF, and no further signing action is needed.')))));
+      }
+      function renderActions() {
+        clear(actions);
+        if (signed) {
+          actions.appendChild(h('span', { class: 'aff-badge active' }, t('العقد مفعّل وموقّع ✓', 'Contract active and signed ✓')));
+          actions.appendChild(h('button', { class: 'btn btn-primary aff-sm', type: 'button', onclick: function () { printContract(doc); } },
+            t('تحميل العقد PDF', 'Download contract PDF')));
+          updateJump();
+          return;
+        }
         var signBtn = h('button', { class: 'btn btn-primary', type: 'button' }, svgIcon(IC.shield, 'lpx-ai aff-ic'), t('تفعيل وتوقيع العقد', 'Activate and sign the contract'));
         actions.appendChild(signBtn);
         var signForm = h('form', { class: 'aff-form aff-sign-form', hidden: true });
@@ -1678,25 +1747,69 @@
         natSel.value = 'SA';
         var typeSel = h('select', { name: 'id_type', class: 'aff-select' },
           Object.keys(IDT).map(function (k) { return h('option', { value: k }, IDT[k]); }));
-        var numIn = h('input', { name: 'id_number', dir: 'ltr', autocomplete: 'off', placeholder: '1xxxxxxxxx' });
-        var reflect = function () { fNat.textContent = natName(natSel.value); fType.textContent = IDT[typeSel.value];
-          fNum.textContent = numIn.value.trim() ? '••••••' + numIn.value.replace(/[\s-]/g, '').slice(-4) : '…………'; };
-        [natSel, typeSel].forEach(function (el) { el.addEventListener('change', reflect); });
+        var numIn = h('input', { name: 'id_number', dir: 'ltr', autocomplete: 'off', maxlength: 10,
+          inputmode: 'numeric', pattern: '[0-9]{10}', placeholder: '1xxxxxxxxx', 'aria-describedby': 'aff-id-help' });
+        var counter = h('span', { class: 'aff-id-count', dir: 'ltr' }, '0/10');
+        function sanitise() {
+          var v = numIn.value.replace(/[\s-]/g, '');
+          v = typeSel.value === 'passport' ? v.replace(/[^A-Za-z0-9]/g, '').toUpperCase() : v.replace(/\D/g, '');
+          numIn.value = v.slice(0, 10);
+          counter.textContent = numIn.value.length + '/10';
+        }
+        function reflect() {
+          sanitise();
+          values.nationality = natName(natSel.value);
+          values.id_type = IDT[typeSel.value];
+          values.id_number = numIn.value || '…………';
+          refreshTokens();
+        }
+        function tuneIdField() {
+          var passport = typeSel.value === 'passport';
+          numIn.setAttribute('inputmode', passport ? 'text' : 'numeric');
+          numIn.setAttribute('pattern', passport ? '[A-Za-z0-9]{5,10}' : '[0-9]{10}');
+          numIn.setAttribute('placeholder', passport ? 'A1234567' : (typeSel.value === 'iqama' ? '2xxxxxxxxx' : '1xxxxxxxxx'));
+          reflect();
+        }
+        natSel.addEventListener('change', reflect);
+        typeSel.addEventListener('change', tuneIdField);
         numIn.addEventListener('input', reflect);
         signForm.appendChild(h('div', { class: 'lpx-grid2' },
           h('div', { class: 'aff-f' }, h('label', null, t('الجنسية', 'Nationality')), natSel),
           h('div', { class: 'aff-f' }, h('label', null, t('نوع الهوية', 'ID type')), typeSel)));
-        signForm.appendChild(h('div', { class: 'aff-f' }, h('label', null, t('رقم الهوية', 'ID number')), numIn,
-          h('small', { class: 'aff-note' }, t('ينعكس في العقد مقنعًا، ويُحفظ مشفرًا.', 'Reflected masked in the contract and stored encrypted.'))));
-        signForm.appendChild(h('button', { class: 'btn btn-primary', type: 'submit' }, t('تأكيد التفعيل والتوقيع', 'Confirm activation and signing')));
-        signBtn.addEventListener('click', function () { signForm.hidden = false; reflect(); signForm.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-        signForm.addEventListener('submit', function (ev) { ev.preventDefault();
+        signForm.appendChild(h('div', { class: 'aff-f' }, h('label', null, t('رقم الهوية', 'ID number')),
+          h('div', { class: 'aff-id-wrap' }, numIn, counter),
+          h('small', { class: 'aff-note', id: 'aff-id-help' },
+            t('عشر خانات كحد أقصى، ويظهر الرقم كما أدخلته داخل عقدك. يُحفظ مشفرًا في النظام.',
+              'Ten characters maximum. The number appears exactly as entered in your contract and is stored encrypted.'))));
+        var submit = h('button', { class: 'btn btn-primary', type: 'submit' }, t('تأكيد التفعيل والتوقيع', 'Confirm activation and signing'));
+        signForm.appendChild(submit);
+        signBtn.addEventListener('click', function () {
+          signForm.hidden = false; signBtn.hidden = true; reflect();
+          signForm.scrollIntoView({ behavior: 'smooth', block: 'center' }); numIn.focus();
+        });
+        signForm.addEventListener('submit', function (ev) {
+          ev.preventDefault(); busy(submit, true);
           api('POST', '/contract/sign', { nationality: natSel.value, id_type: typeSel.value, id_number: numIn.value })
-            .then(function () { toast(t('فُعّل عقدك ووُقّع إلكترونيًا ✓', 'Your contract is active and signed ✓')); viewDashboard(); })
-            .catch(function (e) { toast(e.message, 'bad'); }); });
-        slot.appendChild(actions); slot.appendChild(signForm); slot.appendChild(doc); return;
+            .then(function (r) {
+              signed = r.contract;
+              values.nationality = natName(signed.nationality);
+              values.id_type = IDT[signed.id_type];
+              values.id_number = signed.id_number;
+              values.signed_date = fmtDateTime(signed.signed_at);
+              values.terms_version = signed.terms_version;
+              refreshTokens();
+              signForm.remove(); signBtn.remove();
+              renderActions(); showSuccess();
+              toast(t('تم تفعيل العقد وتوقيعه بنجاح', 'The contract has been activated and signed successfully'));
+              successSlot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            })
+            .catch(function (e) { busy(submit, false); toast(e.message, 'bad'); });
+        });
+        actions.appendChild(signForm);
       }
-      slot.appendChild(actions); slot.appendChild(doc);
+      refreshMeta();
+      slot.appendChild(successSlot); slot.appendChild(actions); slot.appendChild(doc);
+      renderActions();
     }).catch(function (e) { clear(slot); slot.appendChild(h('p', { class: 'aff-note' }, e.message)); });
     function bankCur(d) { return d.payout_details
       ? t('الحالي: ', 'Current: ') + d.payout_details.beneficiary_name + ' · ' + d.payout_details.bank_name + ' · ' + d.payout_details.iban_masked
@@ -1704,7 +1817,7 @@
     function printContract(doc) {
       var w = window.open('', '_blank'); if (!w) { window.print(); return; }
       w.document.write('<!doctype html><html lang="' + (EN ? 'en' : 'ar') + '" dir="' + (EN ? 'ltr' : 'rtl') + '"><head><meta charset="utf-8"><title>' +
-        t('عقد التسويق بالعمولة', 'Affiliate contract') + '</title><link rel="stylesheet" href="/affiliate/_a/affiliate.css"></head><body class="aff-print">' +
+        t('عقد اتفاقية التسويق بالعمولة - NX Solutions', 'Affiliate Marketing Agreement - NX Solutions') + '</title><link rel="stylesheet" href="/affiliate/_a/affiliate.css"></head><body class="aff-print">' +
         doc.outerHTML + '<script>window.onload=function(){window.print()}<\/script></body></html>');
       w.document.close();
     }
