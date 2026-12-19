@@ -104,11 +104,28 @@ test('affiliate offers: strict language filter, product-page detail (owner 6.114
   }
   assert.match(js, /function sharePanel\(p\)/, 'channel-tabbed share texts');
   // owner 6.116: texts/materials/contract must be discoverable, never silently absent
-  for (const marker of ['aff-od-jump', 'aff-od-texts', 'aff-od-materials', 'aff-account-contract', 'aff-contract-jump']) {
+  for (const marker of ['aff-od-jump', 'aff-od-texts', 'aff-od-materials', 'aff-account-contract', 'aff-contract-banner']) {
     assert.ok(js.includes(marker), `discoverability marker ${marker}`);
   }
   const pub = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/public.js'), 'utf8');
   assert.match(pub, /content fingerprint/, 'affiliate asset version is a content fingerprint');
+});
+
+test('affiliate account tabs with missing-data alerts (owner 6.121)', () => {
+  const js = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/assets/affiliate.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/assets/affiliate.css'), 'utf8');
+  // one completeness source of truth feeding tabs, sidebar and banner
+  for (const marker of ['function accountMissing(me)', 'function accountMissingTotal(me)', 'function missingBadge(count)',
+    'function contractBanner()', 'aff-acct-tabs', 'aff-acct-progress', 'aff-tab-alert', 'aff-contract-banner',
+    "'#account/contract'", 'accountTab', 'refreshAccountState()']) {
+    assert.ok(js.includes(marker), `account tabs marker ${marker}`);
+  }
+  assert.match(js, /payout_details_set \? \[\] :/, 'bank missing from payout flag');
+  assert.match(js, /contract_signed && !me\.needs_terms/, 'contract missing until signed current version');
+  assert.match(css, /body\.aff-dash-on \.aff-tab-alert\{[^}]*background:#D92D20/, 'red alert badge');
+  assert.match(css, /body\.aff-dash-on \.aff-contract-banner\{/, 'overview contract banner styled');
+  const overview = js.slice(js.indexOf('function tabOverview'), js.indexOf('function tabOffers'));
+  assert.match(overview, /contractBanner\(\)/, 'banner shown on overview');
 });
 
 test('affiliate portal sections never hidden by site CSS (owner 6.117)', () => {
@@ -129,7 +146,7 @@ test('affiliate portal sections never hidden by site CSS (owner 6.117)', () => {
   assert.match(css, /body\.aff-dash-on \[hidden\]\{display:none !important\}/, 'hidden sign form stays hidden until opened');
   // account page renders details + bank + contract; offer detail renders tabs + materials
   const account = js.slice(js.indexOf('function tabAccount'), js.indexOf('function contractSection'));
-  for (const marker of ['معلوماتي الشخصية', 'بياناتي البنكية', 'contractSection(body)', 'aff-info']) {
+  for (const marker of ['معلوماتي الشخصية', 'بياناتي البنكية', 'contractSection(panels.contract', 'aff-info']) {
     assert.ok(account.includes(marker), `account has ${marker}`);
   }
   assert.match(js, /signBtn\.addEventListener\('click'/, 'contract sign button opens the form');

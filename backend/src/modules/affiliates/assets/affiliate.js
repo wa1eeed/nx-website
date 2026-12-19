@@ -681,6 +681,55 @@
     account: [t('حسابي', 'Account'), t('بياناتك وقنواتك وكلمة المرور', 'Your details, channels and password')] };
   var ALIAS = { library: 'offers', commissions: 'wallet' };
 
+
+  // Account completeness (owner 6.121): one source of truth for the red
+  // missing-data badges on the account tabs, the sidebar account item and
+  // the overview contract banner. Security is always complete (a password
+  // exists by definition); bank and contract are single completion tasks.
+  function accountMissing(me) {
+    me = me || {};
+    var personal = [];
+    if (!me.phone) personal.push(t('رقم الجوال', 'Mobile number'));
+    if (!me.city) personal.push(t('المدينة', 'City'));
+    if (!(me.channels || []).length) personal.push(t('قنوات التسويق', 'Marketing channels'));
+    if (me.account_type && me.account_type !== 'individual' && !me.company_name)
+      personal.push(t('اسم الجهة', 'Organisation name'));
+    return {
+      personal: personal,
+      bank: me.payout_details_set ? [] : [t('البيانات البنكية', 'Bank details')],
+      contract: (me.contract_signed && !me.needs_terms) ? []
+        : [me.needs_terms ? t('توقيع إصدار العقد الجديد', 'Sign the new contract version')
+                          : t('تفعيل وتوقيع العقد', 'Activate and sign the contract')],
+      security: []
+    };
+  }
+  function accountMissingTotal(me) {
+    var m = accountMissing(me);
+    return m.personal.length + m.bank.length + m.contract.length + m.security.length;
+  }
+  function missingBadge(count) {
+    if (!count) return h('span', { class: 'aff-tab-ok', 'aria-hidden': 'true' }, svgIcon(IC.check, 'lpx-ai'));
+    return h('span', { class: 'aff-tab-alert', role: 'img',
+      'aria-label': t('بيانات ناقصة: ', 'Missing data: ') + count, title: t('بيانات ناقصة تحتاج إكمالها', 'Missing data to complete') },
+      h('span', { 'aria-hidden': 'true' }, '!'), h('b', null, String(count)));
+  }
+  // Overview banner (owner 6.121): unsigned contract is the one blocker a
+  // marketer must not miss; elegant navy banner straight to the contract tab.
+  function contractBanner() {
+    var m = accountMissing(ME);
+    if (!m.contract.length) return null;
+    return h('section', { class: 'aff-contract-banner', role: 'alert' },
+      h('span', { class: 'aff-contract-banner-ic' }, svgIcon(IC.shield, 'lpx-ai')),
+      h('div', { class: 'aff-contract-banner-t' },
+        h('b', null, ME.needs_terms
+          ? t('صدر إصدار جديد من عقد التسويق بالعمولة', 'A new version of the affiliate contract was published')
+          : t('عقد التسويق بالعمولة بانتظار تفعيلك وتوقيعك', 'Your affiliate contract is awaiting activation and signing')),
+        h('p', null, t('أكمل تفعيل وتوقيع عقدك الإلكتروني مع شركة ان اكس سوليوشنز حتى يكتمل ملفك وتستحق عمولاتك وتصرف بلا تأخير. التوقيع إلكتروني ويستغرق دقيقة واحدة.',
+          'Complete activation and signing of your electronic contract with NX Solutions so your file is complete and commissions are earned and paid without delay. Signing is electronic and takes one minute.'))),
+      h('a', { class: 'btn btn-primary aff-contract-banner-btn', href: '#account/contract' },
+        svgIcon(IC.shield, 'lpx-ai aff-ic'), t('إكمال تفعيل وتوقيع العقد', 'Complete contract signing')));
+  }
+
   function viewDashboard() {
     api('GET', '/me').then(function (me) {
       ME = me;
@@ -688,7 +737,8 @@
       document.body.classList.add('aff-dash-on');
       var rawHash = (location.hash || '#overview').slice(1).split('?')[0];
       var offerId = rawHash.indexOf('offers/') === 0 ? decodeURIComponent(rawHash.slice(7)) : null;
-      var cur = offerId ? 'offers' : (ALIAS[rawHash] || rawHash);
+      var accountTab = rawHash.indexOf('account/') === 0 ? rawHash.slice(8) : null;
+      var cur = offerId ? 'offers' : accountTab ? 'account' : (ALIAS[rawHash] || rawHash);
       if (!TITLES[cur]) cur = 'overview';
       clear(root);
       var closeNav = function () { document.body.classList.remove('aff-nav-open'); };
@@ -697,7 +747,8 @@
         nav.appendChild(h('div', { class: 'aff-snav-h' }, g[0]));
         g[1].forEach(function (x) {
           nav.appendChild(h('a', { href: '#' + x[0], class: 'aff-snav-a' + (x[0] === cur ? ' on' : ''),
-            'aria-current': x[0] === cur ? 'page' : null, onclick: closeNav }, svgIcon(x[2], 'lpx-ai'), h('span', null, x[1])));
+            'aria-current': x[0] === cur ? 'page' : null, onclick: closeNav }, svgIcon(x[2], 'lpx-ai'), h('span', null, x[1]),
+            x[0] === 'account' && accountMissingTotal(me) ? missingBadge(accountMissingTotal(me)) : null));
         });
       });
       var initials = String(me.display_name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
@@ -738,13 +789,15 @@
          ['links', t('روابطي', 'Links'), IC.link], ['wallet', t('المحفظة', 'Wallet'), IC.wallet],
          ['account', t('حسابي', 'Account'), IC.user]].map(function (x) {
           return h('a', { href: '#' + x[0], class: x[0] === cur ? 'on' : null, 'aria-current': x[0] === cur ? 'page' : null },
-            svgIcon(x[2], 'lpx-ai'), h('span', null, x[1]));
+            svgIcon(x[2], 'lpx-ai'), h('span', null, x[1]),
+            x[0] === 'account' && accountMissingTotal(me) ? missingBadge(accountMissingTotal(me)) : null);
         }));
       root.appendChild(h('div', { class: 'aff-layout' }, side,
         h('div', { class: 'aff-scrim', onclick: closeNav }),
         h('div', { class: 'aff-page' }, top, main), bottom));
       if (offerId) tabOfferDetail(body, offerId);
-      else ({ overview: tabOverview, offers: tabOffers, links: tabLinks, referrals: tabReferrals, wallet: tabWallet, account: tabAccount })[cur](body);
+      else if (cur === 'account') tabAccount(body, accountTab);
+      else ({ overview: tabOverview, offers: tabOffers, links: tabLinks, referrals: tabReferrals, wallet: tabWallet })[cur](body);
     }).catch(function (e) { if (e.status === 401) location.href = '/affiliate/login' + q; else { document.body.classList.add('aff-dash-on'); errBox(clear(root), e); } });
   }
   window.addEventListener('hashchange', function () { if (VIEW === 'dashboard') viewDashboard(); });
@@ -826,6 +879,7 @@
   }
 
   function tabOverview(body) {
+    var cb = contractBanner(); if (cb) body.appendChild(cb);
     var days = h('select', { 'aria-label': t('المدة', 'Period'), class: 'aff-select' },
       [[30, t('آخر 30 يومًا', 'Last 30 days')], [90, t('آخر 90 يومًا', 'Last 90 days')], [365, t('آخر سنة', 'Last year')]]
         .map(function (x) { return h('option', { value: x[0] }, x[1]); }));
@@ -1550,7 +1604,7 @@
     };
     load();
   }
-  function tabAccount(body) {
+  function tabAccount(body, initialTab) {
     var chans = h('fieldset', { class: 'aff-f aff-chips' }, h('legend', null, t('قنوات التسويق', 'Marketing channels')),
       Object.keys(CH).map(function (x) { return h('label', null, h('input', { type: 'checkbox', name: 'channels', value: x, checked: (ME.channels || []).indexOf(x) >= 0 }), ' ' + CH[x]); }));
     var form = h('form', { class: 'aff-form' },
@@ -1574,7 +1628,7 @@
       api('PATCH', '/profile', { phone: fd.get('phone'), website: fd.get('website'),
         social_profiles: String(fd.get('social_profiles') || '').split(/\s+/).filter(Boolean),
         channels: fd.getAll('channels'), lang: fd.get('lang') })
-        .then(function (me) { ME = me; toast(t('حُفظت التغييرات', 'Changes saved')); })
+        .then(function (me) { ME = Object.assign({}, ME, me); toast(t('حُفظت التغييرات', 'Changes saved')); refreshAccountState(); })
         .catch(function (e) { fieldErrors(form, e); toast(e.message, 'bad'); });
     });
     var pw = h('form', { class: 'aff-form' },
@@ -1602,29 +1656,107 @@
       h('button', { class: 'btn btn-primary', type: 'submit' }, t('حفظ البيانات البنكية', 'Save bank details')));
     bankForm.addEventListener('submit', function (ev) { ev.preventDefault(); var fd = new FormData(bankForm);
       api('PUT', '/wallet/payout-details', { beneficiary_name: fd.get('beneficiary_name'), bank_name: fd.get('bank_name'), iban: fd.get('iban') })
-        .then(function () { toast(t('حُفظت البيانات البنكية', 'Bank details saved')); viewDashboard(); })
+        .then(function () { ME.payout_details_set = true; toast(t('حُفظت البيانات البنكية', 'Bank details saved'));
+          var cur = document.getElementById('aff-bank-cur');
+          if (cur) cur.textContent = t('الحالي: ', 'Current: ') + fd.get('beneficiary_name') + ' · ' + fd.get('bank_name') + ' · ••••' + String(fd.get('iban') || '').replace(/\s+/g, '').slice(-4);
+          var ib = bankForm.querySelector('[name="iban"]'); if (ib) { ib.value = ''; ib.placeholder = '••••' + String(fd.get('iban') || '').replace(/\s+/g, '').slice(-4); }
+          refreshAccountState(); })
         .catch(function (e) { toast(e.message, 'bad'); }); });
-    var contractJump = h('button', { type: 'button', class: 'btn btn-primary aff-sm', id: 'aff-contract-jump-btn' }, svgIcon(IC.shield, 'lpx-ai aff-ic'),
-      t('عقد التسويق بالعمولة: تفعيل وتوقيع', 'Affiliate contract: activate and sign'));
-    contractJump.addEventListener('click', function () { var el = document.getElementById('aff-account-contract');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-    body.appendChild(h('div', { class: 'aff-msg aff-contract-jump' },
-      h('span', { id: 'aff-contract-jump-text' }, t('عقدك الإلكتروني وبياناتك الشخصية والبنكية في هذه الصفحة. ', 'Your electronic contract, personal and bank details are on this page. ')), contractJump));
-    body.appendChild(h('div', { class: 'aff-grid2' },
-      h('div', null,
-        sectionCard(t('معلوماتي الشخصية', 'My personal information'), t('البيانات التي سجلت بها في البرنامج', 'The details you registered with'), null,
-          h('dl', { class: 'aff-info' }, infoRows.map(function (r) { return h('div', null, h('dt', null, r[0]), h('dd', null, String(r[1]))); }))),
-        sectionCard(t('بياناتي', 'My details'), null, null, form)),
-      h('div', null,
-        sectionCard(t('بياناتي البنكية', 'My bank details'), t('الحساب الذي نحوّل إليه مستحقاتك وعمولاتك', 'The account we transfer your earnings to'), null, bankForm),
-        sectionCard(t('الأمان', 'Security'), t('كلمة مرور حسابك في بوابة المسوّق', 'Your partner portal password'), null, pw))));
-    contractSection(body);
+    // Tabs with missing-data alerts (owner 6.121)
+    var TABS = [
+      ['personal', t('البيانات الشخصية', 'Personal details'), IC.user],
+      ['bank', t('البيانات البنكية', 'Bank details'), IC.bank],
+      ['contract', t('العقد', 'Contract'), IC.shield],
+      ['security', t('الأمان', 'Security'), IC.lock]
+    ];
+    var panels = {};
+    panels.personal = h('div', { class: 'aff-acct-panel', role: 'tabpanel', id: 'aff-acct-panel-personal', 'aria-labelledby': 'aff-acct-tab-personal', tabindex: '0' },
+      sectionCard(t('معلوماتي الشخصية', 'My personal information'), t('البيانات التي سجلت بها في البرنامج', 'The details you registered with'), null,
+        h('dl', { class: 'aff-info' }, infoRows.map(function (r) { return h('div', null, h('dt', null, r[0]), h('dd', null, String(r[1]))); }))),
+      sectionCard(t('بياناتي', 'My details'), null, null, form));
+    panels.bank = h('div', { class: 'aff-acct-panel', role: 'tabpanel', id: 'aff-acct-panel-bank', 'aria-labelledby': 'aff-acct-tab-bank', tabindex: '0' },
+      sectionCard(t('بياناتي البنكية', 'My bank details'), t('الحساب الذي نحوّل إليه مستحقاتك وعمولاتك', 'The account we transfer your earnings to'), null, bankForm));
+    panels.contract = h('div', { class: 'aff-acct-panel', role: 'tabpanel', id: 'aff-acct-panel-contract', 'aria-labelledby': 'aff-acct-tab-contract', tabindex: '0' });
+    panels.security = h('div', { class: 'aff-acct-panel', role: 'tabpanel', id: 'aff-acct-panel-security', 'aria-labelledby': 'aff-acct-tab-security', tabindex: '0' },
+      sectionCard(t('الأمان', 'Security'), t('كلمة مرور حسابك في بوابة المسوّق', 'Your partner portal password'), null, pw));
+    var tabBtns = {};
+    var progressFill = h('i', { class: 'aff-acct-progress-fill' });
+    var progressText = h('span', { class: 'aff-acct-progress-t' });
+    var missingChips = h('div', { class: 'aff-acct-missing' });
+    var progressCard = h('section', { class: 'aff-acct-progress', 'aria-live': 'polite' },
+      h('div', { class: 'aff-acct-progress-head' },
+        h('b', null, t('اكتمال ملفك', 'Profile completeness')), progressText),
+      h('div', { class: 'aff-acct-progress-bar', role: 'progressbar', 'aria-label': t('اكتمال ملفك', 'Profile completeness'),
+        'aria-valuemin': '0', 'aria-valuemax': '100' }, progressFill),
+      missingChips);
+    var tablist = h('div', { class: 'aff-acct-tabs', role: 'tablist', 'aria-label': t('أقسام حسابي', 'Account sections') });
+    var current = TABS.some(function (x) { return x[0] === initialTab; }) ? initialTab : 'personal';
+    function selectTab(id, focus) {
+      current = id;
+      TABS.forEach(function (x) {
+        var on = x[0] === id;
+        tabBtns[x[0]].classList.toggle('on', on);
+        tabBtns[x[0]].setAttribute('aria-selected', on ? 'true' : 'false');
+        tabBtns[x[0]].tabIndex = on ? 0 : -1;
+        panels[x[0]].hidden = !on;
+      });
+      try { history.replaceState(null, '', '#account/' + id); } catch (e) {}
+      if (focus) tabBtns[id].focus();
+    }
+    TABS.forEach(function (x, i) {
+      var b = h('button', { type: 'button', class: 'aff-acct-tab', role: 'tab', id: 'aff-acct-tab-' + x[0],
+        'aria-controls': 'aff-acct-panel-' + x[0], 'data-tab': x[0],
+        onclick: function () { selectTab(x[0]); } },
+        svgIcon(x[2], 'lpx-ai aff-ic'), h('span', null, x[1]), h('span', { class: 'aff-acct-tab-badge' }));
+      b.addEventListener('keydown', function (ev) {
+        var dir = EN ? 1 : -1, next = null;
+        if (ev.key === 'ArrowRight') next = (i + dir + TABS.length) % TABS.length;
+        else if (ev.key === 'ArrowLeft') next = (i - dir + TABS.length) % TABS.length;
+        else if (ev.key === 'Home') next = 0;
+        else if (ev.key === 'End') next = TABS.length - 1;
+        if (next != null) { ev.preventDefault(); selectTab(TABS[next][0], true); }
+      });
+      tabBtns[x[0]] = b; tablist.appendChild(b);
+    });
+    function refreshAccountState() {
+      var m = accountMissing(ME);
+      var total = 0, done = 0;
+      // completion units: personal fields present, bank task, contract task
+      var units = [['personal', 3 + (ME.account_type && ME.account_type !== 'individual' ? 1 : 0)], ['bank', 1], ['contract', 1]];
+      units.forEach(function (u) { total += u[1]; done += u[1] - Math.min(u[1], m[u[0]].length); });
+      var pct = total ? Math.round(done / total * 100) : 100;
+      progressFill.style.width = pct + '%';
+      progressCard.querySelector('.aff-acct-progress-bar').setAttribute('aria-valuenow', String(pct));
+      var missingTotal = accountMissingTotal(ME);
+      progressText.textContent = pct + '% · ' + (missingTotal
+        ? t('تبقى ', 'Remaining: ') + missingTotal + t(' من النواقص لإكمال ملفك', ' item(s) to complete your profile')
+        : t('ملفك مكتمل، أحسنت ✓', 'Your profile is complete ✓'));
+      TABS.forEach(function (x) {
+        var slot = tabBtns[x[0]].querySelector('.aff-acct-tab-badge');
+        clear(slot); slot.appendChild(missingBadge(m[x[0]].length));
+        tabBtns[x[0]].classList.toggle('has-missing', m[x[0]].length > 0);
+      });
+      clear(missingChips);
+      TABS.forEach(function (x) {
+        m[x[0]].forEach(function (label) {
+          missingChips.appendChild(h('button', { type: 'button', class: 'aff-acct-chip',
+            onclick: function () { selectTab(x[0]); panels[x[0]].scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
+            h('span', { class: 'aff-tab-alert aff-tab-alert-sm', 'aria-hidden': 'true' }, '!'), label));
+        });
+      });
+    }
+    body.appendChild(progressCard);
+    body.appendChild(tablist);
+    TABS.forEach(function (x) { body.appendChild(panels[x[0]]); });
+    selectTab(current);
+    refreshAccountState();
+    contractSection(panels.contract, function () { ME.contract_signed = true; ME.needs_terms = false; refreshAccountState(); });
   }
 
   // Electronic affiliate agreement (owner 6.113, refined 6.119): operative
   // agreement + annexed program terms, full ID reflection in the marketer's
   // own contract, animated success state, then print/download as PDF.
-  function contractSection(body) {
+  function contractSection(body, onSigned) {
     var slot = h('div', { class: 'aff-contract-slot' }, skeleton(3));
     body.appendChild(sectionCard(t('عقد اتفاقية التسويق بالعمولة', 'Affiliate marketing agreement'),
       t('عقدك الإلكتروني مع شركة ان اكس سوليوشنز', 'Your electronic contract with NX Solutions'), { id: 'aff-account-contract' }, slot));
@@ -1799,7 +1931,7 @@
               values.terms_version = signed.terms_version;
               refreshTokens();
               signForm.remove(); signBtn.remove();
-              renderActions(); showSuccess();
+              renderActions(); showSuccess(); if (onSigned) onSigned();
               toast(t('تم تفعيل العقد وتوقيعه بنجاح', 'The contract has been activated and signed successfully'));
               successSlot.scrollIntoView({ behavior: 'smooth', block: 'center' });
             })

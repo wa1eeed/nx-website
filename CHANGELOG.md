@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+### Affiliate account tabs with missing-data alerts (owner 6.121, 2026-12-19)
+
+- The marketer account page is now four tabs (Personal details, Bank
+  details, Contract, Security) with a profile-completeness progress card.
+  A tab with missing data carries a red alert badge with the missing count
+  (green check when complete); missing items are also listed as clickable
+  chips, and the sidebar/bottom-nav account item shows the total. Deep
+  links `#account/<tab>` open a specific tab; badges refresh in place
+  after saving profile/bank details or signing the contract.
+- The marketer overview shows an elegant navy banner when the affiliate
+  contract is unsigned (or a new version awaits re-signing), asking to
+  complete activation/signing with a button straight to the contract tab.
+
 ### Affiliate wallet section contrast (owner 6.120, 2026-12-19)
 
 - The wallet journey panel on the public affiliate page is now a dark navy

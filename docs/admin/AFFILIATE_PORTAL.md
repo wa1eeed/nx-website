@@ -117,6 +117,24 @@ request/booking/contact form, with a direct-link targeting tip. The
 email-confirmed welcome card is dismissible and shown once per marketer
 (localStorage); copy-link fields use dark readable text.
 
+## Account tabs and missing-data alerts (owner 6.121)
+
+The account page is four tabs — Personal details, Bank details, Contract,
+Security — under a profile-completeness progress card. One completeness
+source (`accountMissing` in `assets/affiliate.js`, fed by `GET /api/aff/me`
+flags `payout_details_set`, `contract_signed`, `needs_terms`) drives a red
+alert badge with the missing count on any tab with gaps (green check when
+complete), clickable missing-item chips, the progress percentage, and the
+total badge on the sidebar/bottom-nav account item. Missing means: phone,
+city or marketing channels (plus organisation name for non-individual
+accounts), bank details not saved, or the contract unsigned / a new version
+awaiting re-signing; security is always complete. Tabs are a proper
+roving-tabindex tablist with RTL-aware arrow keys, deep-linkable as
+`#account/<tab>`, and badges/progress refresh in place after profile save,
+bank save and contract signing. The overview shows a navy banner asking to
+complete contract activation/signing (button to `#account/contract`)
+whenever the contract is unsigned, and nothing once signed.
+
 ## Account page and electronic contract (owner 6.113, refined 6.119)
 
 The account tab shows the marketer's registered personal information, bank

@@ -825,3 +825,66 @@ body.aff-dash-on [hidden]{display:none !important}
   .aff-od-grid{grid-template-columns:1fr}
   .aff-od-rail{position:static;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
 }
+
+/* Account tabs + missing-data alerts + overview contract banner (owner 6.121) */
+body.aff-dash-on .aff-acct-progress{background:#fff;border:1px solid var(--nx-line);border-radius:16px;
+  padding:1rem 1.15rem;margin-bottom:1rem;box-shadow:0 1px 2px rgba(11,37,69,.04)}
+body.aff-dash-on .aff-acct-progress-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+body.aff-dash-on .aff-acct-progress-head b{color:var(--nx-ink);font-size:1rem}
+body.aff-dash-on .aff-acct-progress-t{color:var(--nx-muted);font-size:.86rem;font-weight:600}
+body.aff-dash-on .aff-acct-progress-bar{height:10px;border-radius:999px;background:#E8EEF6;margin-top:.65rem;overflow:hidden}
+body.aff-dash-on .aff-acct-progress-fill{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#1F5FD6,#0EA5E9);transition:width .6s cubic-bezier(.22,1,.36,1)}
+body.aff-dash-on .aff-acct-missing{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.8rem}
+body.aff-dash-on .aff-acct-missing:empty{display:none}
+body.aff-dash-on .aff-acct-chip{display:inline-flex;align-items:center;gap:.45rem;font:inherit;font-size:.83rem;font-weight:700;
+  color:#8A1F16;background:#FEF3F2;border:1px solid #F5C6C0;border-radius:999px;padding:.35rem .75rem;cursor:pointer}
+body.aff-dash-on .aff-acct-chip:hover{background:#FEE4E2;border-color:#EFA8A0}
+body.aff-dash-on .aff-acct-chip:focus-visible{outline:3px solid rgba(31,95,214,.35);outline-offset:2px}
+body.aff-dash-on .aff-acct-tabs{display:flex;gap:.4rem;flex-wrap:wrap;background:#fff;border:1px solid var(--nx-line);
+  border-radius:16px;padding:.45rem;margin-bottom:1rem;box-shadow:0 1px 2px rgba(11,37,69,.04)}
+body.aff-dash-on .aff-acct-tab{display:inline-flex;align-items:center;gap:.5rem;font:inherit;font-weight:700;font-size:.92rem;
+  color:var(--nx-ink-2);background:transparent;border:1px solid transparent;border-radius:12px;
+  padding:.65rem 1rem;cursor:pointer;flex:1 1 auto;justify-content:center;white-space:nowrap}
+body.aff-dash-on .aff-acct-tab:hover{background:#F2F6FB;color:var(--nx-ink)}
+body.aff-dash-on .aff-acct-tab.on{background:linear-gradient(135deg,var(--nx-navy),var(--nx-brand));color:#fff;
+  box-shadow:0 6px 16px rgba(11,37,69,.22)}
+body.aff-dash-on .aff-acct-tab:focus-visible{outline:3px solid rgba(31,95,214,.4);outline-offset:2px}
+body.aff-dash-on .aff-acct-tab-badge{display:inline-flex}
+body.aff-dash-on .aff-tab-alert{display:inline-flex;align-items:center;gap:.28rem;min-width:22px;height:22px;
+  padding:0 .4rem;border-radius:999px;background:#D92D20;color:#fff;font-size:.78rem;font-weight:800;line-height:1;
+  justify-content:center;box-shadow:0 0 0 2px #fff}
+body.aff-dash-on .aff-acct-tab.on .aff-tab-alert{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+body.aff-dash-on .aff-tab-alert b{font-size:.78rem}
+body.aff-dash-on .aff-tab-alert-sm{min-width:18px;height:18px;padding:0 .3rem;font-size:.7rem;box-shadow:none}
+body.aff-dash-on .aff-tab-ok{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+  border-radius:999px;background:#E6F4EA;color:var(--nx-ok)}
+body.aff-dash-on .aff-tab-ok .lpx-ai{width:13px;height:13px}
+body.aff-dash-on .aff-acct-tab.on .aff-tab-ok{background:rgba(255,255,255,.18);color:#7EE2A8}
+body.aff-dash-on .aff-snav-a .aff-tab-alert,body.aff-dash-on .aff-bottomnav .aff-tab-alert{margin-inline-start:auto}
+body.aff-dash-on .aff-bottomnav .aff-tab-alert{position:absolute;top:4px;inset-inline-end:calc(50% - 26px);margin:0}
+body.aff-dash-on .aff-bottomnav a{position:relative}
+@media(prefers-reduced-motion:no-preference){
+  body.aff-dash-on .aff-tab-alert{animation:affAlertPulse 2.2s ease-in-out infinite}
+  body.aff-dash-on .aff-acct-panel{animation:affOdIn .4s cubic-bezier(.22,1,.36,1) both}
+}
+@keyframes affAlertPulse{0%,100%{box-shadow:0 0 0 2px #fff,0 0 0 2px rgba(217,45,32,.0)}
+  50%{box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(217,45,32,.22)}}
+body.aff-dash-on .aff-contract-banner{display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap;margin-bottom:1rem;
+  background:linear-gradient(120deg,#0B2545 0%,#144272 58%,#1F5FD6 130%);color:#fff;border-radius:18px;
+  padding:1.15rem 1.3rem;box-shadow:0 14px 34px rgba(11,37,69,.28);position:relative;overflow:hidden}
+body.aff-dash-on .aff-contract-banner::after{content:"";position:absolute;inset-inline-end:-70px;top:-90px;width:240px;height:240px;
+  border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.45),transparent 65%);pointer-events:none}
+body.aff-dash-on .aff-contract-banner-ic{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#BAE6FD;position:relative;z-index:1}
+body.aff-dash-on .aff-contract-banner-ic .lpx-ai{width:28px;height:28px}
+body.aff-dash-on .aff-contract-banner-t{flex:1 1 320px;min-width:0;position:relative;z-index:1}
+body.aff-dash-on .aff-contract-banner-t b{display:block;font-size:1.08rem;line-height:1.5}
+body.aff-dash-on .aff-contract-banner-t p{margin:.35rem 0 0;color:#D7E6F7;font-size:.9rem;line-height:1.85}
+body.aff-dash-on .aff-contract-banner-btn{position:relative;z-index:1;flex:none;background:#fff;color:var(--nx-navy);
+  border-color:#fff;font-weight:800}
+body.aff-dash-on .aff-contract-banner-btn:hover{background:#EAF2FC}
+@media(max-width:640px){
+  body.aff-dash-on .aff-acct-tab{flex:1 1 42%;padding:.6rem .5rem;font-size:.86rem}
+  body.aff-dash-on .aff-contract-banner-btn{width:100%;justify-content:center}
+}
