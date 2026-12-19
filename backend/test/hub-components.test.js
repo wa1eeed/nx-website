@@ -123,6 +123,18 @@ test('hero agent: avatar orb (or our own image) with a live pill, first event vi
   assert.doesNotMatch(withImg, /lpx-orb/);
 });
 
+test('hero film: play circle affordance, expand-with-sound hooks, smaller orb styles (owner 6.102)', () => {
+  const html = hero('cinematic', { video: { src: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/film.mp4', poster: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/film.jpg', title: 'فيلم الشركة' } });
+  assert.match(html, /data-lpx-herovid/);
+  assert.match(html, /data-lpx-herovid-play[^>]*aria-label="تشغيل الفيديو بالصوت"/);
+  assert.match(html, /lpx-herovid-ring/);
+  assert.match(html, /data-lpx-herovid-close[^>]*hidden/);
+  assert.match(html, /muted loop playsinline[^>]*data-lpx-autoplay/, 'muted preview preserved');
+  const fs = require('fs'); const css = fs.readFileSync(__dirname + '/../src/modules/landing/assets/page.css', 'utf8');
+  assert.match(css, /\.lpx-orb\{[^}]*width:52px;height:52px/);
+  assert.match(css, /\.lpx-herovid\.is-open\{transform:scale\(1\.1\)/);
+});
+
 test('path picker: each choice carries the sections it hides and the form values it fills', () => {
   const html = REGISTRY.get('path_picker').render({ heading: 'وين وضعك؟', options: [{ label: 'ما عندي موقع', hide: ['smart'], prefill: { current_site: 'social_only' }, note: 'الفيديو الجاي لك' }, { label: 'عندي موقع', hide: ['social'] }] }, { id: 'path' }, { lang: 'ar' });
   assert.match(html, /data-lpx-path/);
@@ -205,4 +217,13 @@ test('simulation: sector-style scenes with rail, typed fields, rows, metrics, lo
   assert.match(html, /data-toast/);
   const ok = validateDoc({ sections: [{ id: 's', type: 'simulation', props }] });
   assert.equal(ok.length, 0, ok.join('; '));
+});
+
+test('landing asset version is a content hash so CSS/JS changes bust caches (owner 6.103)', () => {
+  const { ASSET_V } = require('../src/modules/landing/render');
+  assert.match(ASSET_V, /^[0-9a-f]{12}$/);
+  const fs = require('fs'); const path = require('path');
+  const css = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/page.css'), 'utf8');
+  assert.match(css, /\.lpx-sim2\{/);
+  assert.match(css, /scroll-margin-top:96px/);
 });

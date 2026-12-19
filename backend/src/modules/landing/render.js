@@ -8,7 +8,14 @@ const { ctaHref } = require('./components/shared');
 const siteShell = require('../../core/site-shell');
 const M = require('./components/motion');
 
-const ASSET_V = '24';
+// Asset version is a content hash of the landing CSS/JS, computed at boot: any change to
+// those files busts browser/CDN caches automatically. A manual version number was not bumped
+// when the simulation CSS shipped (owner 6.103), so visitors kept a day-old cached page.css
+// and the simulation rendered unstyled.
+const ASSET_V = (() => { const fs = require('fs'); const path = require('path'); const crypto = require('crypto');
+  const h = crypto.createHash('sha256');
+  for (const f of ['landing.css', 'page.css', 'landing.js']) { try { h.update(fs.readFileSync(path.join(__dirname, 'assets', f))); } catch { /* asset missing: hash of the rest */ } }
+  return h.digest('hex').slice(0, 12); })();
 // The campaign design system plus the identity tokens generated from the landing design guide (owner 6.61).
 // The stamp changes whenever the guide is saved, and saving also clears the page cache, so pages pick it up.
 const pageCss = () => `\n<link rel="stylesheet" href="/landing/_a/page.css?v=${ASSET_V}">\n<link rel="stylesheet" href="/landing/_a/identity.css?v=${ASSET_V}.${require('../guide/service').cssStamp()}">`;

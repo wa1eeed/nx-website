@@ -76,10 +76,15 @@ function img(image, { eager = false, cls = '' } = {}) {
   const el = `<img src="${esc(image.src)}" alt="${esc(image.alt)}"${wh} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${cls ? ` class="${cls}"` : ''}>`;
   return image.caption ? `<figure class="lp-fig">${el}<figcaption>${esc(image.caption)}</figcaption></figure>` : el;
 }
-function video(v, { hero = false } = {}) {
+function video(v, { hero = false, lang = 'ar' } = {}) {
   if (!v) return '';
   const auto = v.autoplay || hero;
-  return `<video class="lp-video${auto ? ' lpx-autoplay' : ''}"${auto ? ' muted loop playsinline preload="metadata" data-lpx-autoplay' : ' controls preload="none" playsinline'}${v.poster ? ` poster="${esc(v.poster)}"` : ''} title="${esc(v.title)}"><source src="${esc(v.src)}" type="${/\.webm(\?|$)/i.test(v.src) ? 'video/webm' : 'video/mp4'}"></video>`;
+  const el = `<video class="lp-video${auto ? ' lpx-autoplay' : ''}"${auto ? ' muted loop playsinline preload="metadata" data-lpx-autoplay' : ' controls preload="none" playsinline'}${v.poster ? ` poster="${esc(v.poster)}"` : ''} title="${esc(v.title)}"><source src="${esc(v.src)}" type="${/\.webm(\?|$)/i.test(v.src) ? 'video/webm' : 'video/mp4'}"></video>`;
+  if (!hero) return el;
+  // Hero film (owner 6.102): muted looping preview with a clear play circle; clicking expands the
+  // stage a little and plays from the start with sound and native controls. Close/Esc returns.
+  const en = lang === 'en';
+  return `<div class="lpx-herovid" data-lpx-herovid>${el}<button type="button" class="lpx-herovid-play" data-lpx-herovid-play aria-label="${en ? 'Play the video with sound' : 'تشغيل الفيديو بالصوت'}"><span class="lpx-herovid-ring" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span class="lpx-herovid-label">${en ? 'Play with sound' : 'شغّل بالصوت'}</span></button><button type="button" class="lpx-herovid-close" data-lpx-herovid-close aria-label="${en ? 'Close video' : 'إغلاق الفيديو'}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
 }
 // Section heading: the hero owns the page's only h1; every other heading is h2.
 const head = (p, extra = '') => (p.heading || p.intro || p.eyebrow

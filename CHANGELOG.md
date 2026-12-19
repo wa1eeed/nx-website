@@ -11,6 +11,24 @@ are named here.
 
 ## [Unreleased]
 
+### Landing asset cache-busting and simulation framing (owner 6.103, 2026-12-19)
+
+- Landing CSS/JS asset version is now a content hash computed at boot, so any
+  change busts browser/CDN caches automatically. The manual version was not
+  bumped when the simulation CSS shipped, so the simulation rendered unstyled
+  from a day-old cached stylesheet.
+- Simulation screen card framing tightened (no oversized empty screen, field
+  label/value separated, mobile toast in flow) and sections get a
+  scroll-margin so anchors clear the fixed header.
+
+### Hero film play circle and smaller AI orb (owner 6.102, 2026-12-19)
+
+- Cinematic/video hero films show a gradient play circle with a "Play with sound" label over the
+  muted looping preview. Clicking expands the stage a little and plays from the start with sound
+  and native controls; close, Esc, or the end of the film returns to the muted preview. Keyboard
+  accessible, reduced-motion respected.
+- The hero AI orb is smaller (74 to 52 px, avatar 118 to 84 px) with a refined gradient and glow.
+
 ### Interactive code simulation component (owner 6.101, 2026-12-19)
 
 - New landing component `simulation`: the sector-page animation pattern inside

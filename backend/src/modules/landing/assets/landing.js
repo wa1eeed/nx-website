@@ -102,7 +102,7 @@
   // muted motion videos play only while visible
   var vids = document.querySelectorAll('video[data-lpx-autoplay]');
   if (vids.length && 'IntersectionObserver' in window && !RM) {
-    var vio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var p = e.target.play(); if (p && p.catch) p.catch(function () {}); } else e.target.pause(); }); }, { threshold: 0.25 });
+    var vio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { if (e.target.closest && e.target.closest('[data-lpx-herovid].is-open')) return; var p = e.target.play(); if (p && p.catch) p.catch(function () {}); } else if (!(e.target.closest && e.target.closest('[data-lpx-herovid].is-open'))) e.target.pause(); }); }, { threshold: 0.25 });
     vids.forEach(function (v) { v.muted = true; vio.observe(v); });
   } else vids.forEach(function (v) { v.setAttribute('controls', ''); });
   // live countdown to a real, sourced date
@@ -293,6 +293,29 @@
     function run(on) { clearInterval(iv); if (on) iv = setInterval(next, 3600); }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { run(es[0].isIntersecting && !document.hidden); }, { threshold: 0.2 }).observe(ag); else run(true);
     document.addEventListener('visibilitychange', function () { if (document.hidden) run(false); else run(true); });
+  });
+  // Hero film (owner 6.102): play circle expands the stage and plays with sound; close/Esc returns
+  // to the muted looping preview. Autoplay observer above must not fight the open state.
+  document.querySelectorAll('[data-lpx-herovid]').forEach(function (box) {
+    var v = box.querySelector('video'), play = box.querySelector('[data-lpx-herovid-play]'), close = box.querySelector('[data-lpx-herovid-close]');
+    if (!v || !play) return;
+    function open() {
+      box.classList.add('is-open'); if (close) close.hidden = false;
+      v.muted = false; v.controls = true; v.loop = false;
+      try { v.currentTime = 0; } catch (e) {}
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      if (close) close.focus();
+    }
+    function shut() {
+      box.classList.remove('is-open'); if (close) close.hidden = true;
+      v.pause(); v.controls = false; v.muted = true; v.loop = true;
+      if (!RM) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      play.focus();
+    }
+    play.addEventListener('click', open);
+    if (close) close.addEventListener('click', shut);
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('is-open')) shut(); });
+    v.addEventListener('ended', function () { if (box.classList.contains('is-open')) shut(); });
   });
   // Demo video preview: muted with captions while on screen; "play with sound" restarts it with sound.
   document.querySelectorAll('[data-lpx-vprev]').forEach(function (box) {
