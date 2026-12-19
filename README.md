@@ -36,6 +36,7 @@ cd backend && npm test                                          # full test suit
 | NX Blog | [`blog/README.md`](blog/README.md) |
 | What changed and when | [`CHANGELOG.md`](CHANGELOG.md) |
 | How to contribute (branches, tests, documentation rule) | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| Troubleshooting known failures | [`docs/admin/TROUBLESHOOTING.md`](docs/admin/TROUBLESHOOTING.md) |
 | Security policy and reporting | [`SECURITY.md`](SECURITY.md) |
 | Rules for AI assistants working in this repository | [`CLAUDE.md`](CLAUDE.md) |
 

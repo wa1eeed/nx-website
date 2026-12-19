@@ -30,6 +30,7 @@ by step, so `/admin` becomes the control panel for the whole site. The code live
 | Run it locally and make a change | [DEVELOPMENT.md](DEVELOPMENT.md), then [CONTRIBUTING.md](../../CONTRIBUTING.md) |
 | Configure it (environment and panel settings) | [CONFIGURATION.md](CONFIGURATION.md) |
 | Deploy it or recover from an incident | [DEPLOY_HUB.md](DEPLOY_HUB.md), [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md) |
+| Diagnose a known failure (MCP 403, missed runs, R2, executor credit) | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
 | Connect an AI assistant through MCP | [MCP_SERVER.md](MCP_SERVER.md) |
 | See everything built on 2026-12-18/19 in one index | [FEATURE_REGISTER.md](FEATURE_REGISTER.md) |
 | Check platform health / back up and restore | [HEALTH_MONITORING.md](HEALTH_MONITORING.md), [BACKUP_RESTORE.md](BACKUP_RESTORE.md) |

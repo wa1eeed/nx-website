@@ -1,46 +1,46 @@
 # NX BUSINESS HUB
 ## Master Project Specification & Implementation Directive
 
-جميع المتطلبات الواردة في هذا المستند تعتبر مواصفات مشروع واحد متكامل، وليست مشروعين منفصلين. هذا المستند هو المرجع التنفيذي الموحد للمشروع.
+All requirements in this document are specifications for one integrated project, not two separate projects. This document is the unified implementation reference for the project.
 
-### الرؤية النهائية للمشروع
+### Final Project Vision
 
-المطلوب تطوير Backend ومنظومة إدارة وتشغيل مركزية للموقع الرسمي لشركة NX Solutions تحت اسم داخلي NX Business Hub. المنظومة ليست منتج SaaS مستقلا، وليست مجرد محرك صفحات هبوط، وإنما البنية التحتية الأساسية لإدارة مختلف أقسام ووظائف الموقع الرسمي الحالية والمستقبلية.
+Develop a backend and a central management and operations system for the official NX Solutions website under the internal name NX Business Hub. The system is not an independent SaaS product and not merely a landing-page engine; it is the core infrastructure for managing the official website's current and future sections and functions.
 
-تبدأ المرحلة الحالية بالوحدات التالية: Central Administration Dashboard، Landing Page Engine، Campaign Management، Affiliate Marketing Program، Affiliate Portal، Tracking & Attribution Engine، Dynamic Forms، Lead Management، Basic Customer & Opportunity Management، Payment Records، Referral Management، Commission Management، Analytics، Notifications، API & Webhooks، MCP Integration.
+The current phase starts with the following modules: Central Administration Dashboard, Landing Page Engine, Campaign Management, Affiliate Marketing Program, Affiliate Portal, Tracking & Attribution Engine, Dynamic Forms, Lead Management, Basic Customer & Opportunity Management, Payment Records, Referral Management, Commission Management, Analytics, Notifications, API & Webhooks, MCP Integration.
 
-جهز البنية لإضافة إدارة الطلبات والمدفوعات الإلكترونية والفواتير والاشتراكات والعقود وعروض الأسعار وبوابة العملاء والتواصل وخدمة العملاء وإدارة محتوى الموقع. لا تنفذ الوحدات المستقبلية الآن، ولكن أسس البنية لإضافتها دون إعادة بناء المشروع أو تكرار البيانات أو منطق الأعمال.
+Prepare the architecture for adding order management, electronic payments, invoices, subscriptions, contracts, quotations, a customer portal, communication, customer service, and website content management. Do not implement the future modules now, but lay the foundations so they can be added without rebuilding the project or duplicating data or business logic.
 
 ### Public Website Structure
 
-حافظ على الموقع الرسمي الحالي والمدونة وجميع وظائفهما. اعتمد `https://www.nx.sa/landing` كمركز صفحات الهبوط، و`https://www.nx.sa/landing/{slug}` لكل صفحة منشورة. ادعم النطاقين `landing.nx.sa` و`www.landing.nx.sa` بالتوجيه إلى المسار الأساسي وفق المواصفات. استبدل التنفيذ الحالي لبرنامج التسويق بالعمولة على `https://nx.sa/affiliate` بالكامل بالبرنامج الجديد المدمج أصليا في NX Business Hub، مع المحافظة على نفس الرابط العام ودعم المسارات الخاصة بالتسجيل وتسجيل الدخول ولوحة المسوق. افحص وترحل الحسابات والبيانات والأكواد والإحالات والمستحقات القائمة إن وجدت قبل إزالة التنفيذ القديم.
+Preserve the current official website, the blog, and all their functions. Use `https://www.nx.sa/landing` as the landing-pages hub and `https://www.nx.sa/landing/{slug}` for each published page. Support the domains `landing.nx.sa` and `www.landing.nx.sa` by redirecting them to the primary path in accordance with the specifications. Completely replace the current affiliate-marketing implementation at `https://nx.sa/affiliate` with the new program natively integrated into NX Business Hub, while preserving the same public URL and supporting the registration, sign-in, and affiliate-dashboard paths. Inspect and migrate existing accounts, data, codes, referrals, and entitlements, if any, before removing the old implementation.
 
 ### Unified Management
 
-Backend مركزي ومنطق أعمال موحد. تتعامل الواجهات العامة ولوحة الإدارة ولوحة المسوقين وMCP وAPIs مع نفس الخدمات والبيانات والصلاحيات. لا تنشئ Backend منفصلا لكل وحدة دون ضرورة. أعد استخدام لوحة الإدارة والمصادقة وقاعدة البيانات والخدمات الموجودة متى كانت مناسبة بعد الفحص.
+A central backend and unified business logic. The public interfaces, the administration dashboard, the affiliate dashboard, MCP, and the APIs all work with the same services, data, and permissions. Do not create a separate backend for each module without necessity. Reuse the existing administration dashboard, authentication, database, and services where appropriate after inspection.
 
 ### Affiliate Marketing Integration
 
-كل مسوق معتمد يحصل على كود إحالة فريد. جميع صفحات الهبوط العامة والمنشورة والمؤهلة للتسويق بالعمولة تظهر تلقائيا داخل لوحة المسوق مع رابط خاص لكل صفحة يحمل كوده. مدة التتبع الافتراضية 90 يوما. عند تواصل العميل بصورة مؤكدة خلال فترة الإحالة الصالحة يسجل كعميل مهتم وتثبت الإحالة على الفرصة التجارية. لا تعتبر الإحالة ناجحة إلا بعد تسجيل واعتماد دفعة مالية فعلية ومؤهلة. تحتسب العمولة وفقا للقواعد المعتمدة والمبالغ المحصلة فعليا.
+Every approved affiliate receives a unique referral code. All public, published landing pages eligible for affiliate marketing appear automatically in the affiliate dashboard, with a dedicated link for each page carrying the affiliate's code. The default tracking duration is 90 days. When a customer makes confirmed contact during the valid referral period, the customer is recorded as a lead and the referral is fixed to the sales opportunity. A referral is not considered successful until an actual, eligible financial payment has been recorded and approved. Commission is calculated in accordance with the approved rules and the amounts actually collected.
 
 ### Specification Preservation & Implementation Instructions
 
-جميع معايير صناعة المحتوى والتصميم والإخراج التسويقي وCRO وSales Funnels وSEO وAEO وGEO وMCP والأداء والأمان والجودة في الجزء الأول إلزامية، وكذلك متطلبات البنية المركزية ولوحات التحكم والتسويق بالعمولة والتتبع والعملاء والمدفوعات والعمولات في الجزء الثاني ضمن مراحل التنفيذ المحددة. لا تستبعد متطلبات بسبب كثرتها. وحد التكرار دون فقدان المضمون. عند التعارض تعتمد هذه الرؤية والجزء الثاني في البنية والنطاق والأعمال والتسويق بالعمولة والمدفوعات.
+All content-production, design, marketing-output, CRO, Sales Funnels, SEO, AEO, GEO, MCP, performance, security, and quality standards in Part I are mandatory, as are the central-architecture, control-panel, affiliate-marketing, tracking, customer, payment, and commission requirements in Part II, within the specified implementation phases. Do not exclude requirements because of their volume. Consolidate duplication without losing substance. In the event of conflict, this vision and Part II govern architecture, scope, business, affiliate marketing, and payments.
 
-اقرأ كامل المستند قبل التنفيذ. افحص المشروع الحالي، وأعد Master Implementation Plan وRequirements Traceability Matrix تربط كل متطلب بمعرف ووحدة ومرحلة واختبار قبول وحالة تنفيذ. وثق القرارات وقواعد الأعمال والبيانات وAPIs وMCP والصلاحيات. نفذ واختبر في Staging مع حفظ استقرار الموقع والمدونة. لا تعتبر Mock Data أو الواجهات الشكلية تنفيذا نهائيا. لا تستخدم AI API في وظائف يمكن تنفيذها برمجيا. لا تحذف بيانات أو تنشر على Production أو تغير DNS أو تنفذ عمليات مالية حقيقية دون تفويض. في النهاية راجع جميع البنود وقدم تقريرا بالتنفيذ والاختبارات والقيود والتأجيلات والإعدادات والتفويضات اللازمة.
+Read the entire document before implementation. Inspect the current project and prepare a Master Implementation Plan and a Requirements Traceability Matrix linking every requirement to an identifier, module, phase, acceptance test, and implementation status. Document decisions, business rules, data, APIs, MCP, and permissions. Implement and test in Staging while preserving the stability of the website and blog. Do not treat Mock Data or cosmetic interfaces as final implementation. Do not use an AI API for functions that can be implemented programmatically. Do not delete data, publish to Production, change DNS, or carry out real financial operations without authorization. Finally, review all items and provide a report covering implementation, tests, constraints, deferrals, settings, and required authorizations.
 
 ---
 
 # PART I — NX Campaign Engine
 ## AI-Powered Landing Pages & Conversion Marketing System
 
-أريد منك تطوير وتنفيذ منظومة متكاملة لإنشاء وإدارة ونشر صفحات الهبوط التسويقية داخل موقع NX Solutions، بالاستفادة من نفس المنهجية والبنية التحتية التي اعتمدناها سابقا في تطوير المدونة وربطها مع MCP.
+Develop and implement an integrated system for creating, managing, and publishing marketing landing pages within the NX Solutions website, leveraging the same methodology and infrastructure previously adopted in developing the blog and connecting it to MCP.
 
-المشروع ليس مجرد إضافة قسم Landing Pages إلى الموقع، وإنما بناء محرك تسويقي وبيعي ذكي يمكن تشغيله وإدارته بالكامل من خلال نماذج الذكاء الاصطناعي عبر MCP، إضافة إلى الإدارة اليدوية المحددة في الجزء الثاني.
+The project is not merely adding a Landing Pages section to the website; it is building an intelligent marketing and sales engine that can be operated and managed entirely through AI models via MCP, in addition to the manual administration specified in Part II.
 
-## 01 — الدور والخبرات المطلوبة منك
+## 01 — Required Role and Expertise
 
-تعامل مع المشروع باعتبارك فريقا متكاملا من أفضل الخبراء العالميين في المجالات التالية:
+Treat the project as an integrated team of leading global experts in the following fields:
 
 - Senior Software Architecture
 - AI-Native Product Engineering
@@ -58,27 +58,27 @@ Backend مركزي ومنطق أعمال موحد. تتعامل الواجهات
 - Generative Engine Optimization (GEO)
 - Marketing Analytics & Attribution
 
-أريد أن تكون جودة المنظومة والصفحات الناتجة عنها منافسة لأفضل الممارسات التي تعتمدها كبرى شركات التقنية والتسويق العالمية. لا أريد تنفيذا تقليديا أو تصاميم نمطية تبدو وكأنها مولدة بالذكاء الاصطناعي.
+The quality of the system and of the pages it produces must compete with the best practices adopted by major global technology and marketing companies. A conventional implementation or stereotypical designs that look AI-generated are not acceptable.
 
-## 02 — الهدف الاستراتيجي
+## 02 — Strategic Objective
 
-تحويل موقع NX Solutions إلى أصل تسويقي وبيعي رقمي قابل للتوسع، بحيث نستطيع إطلاق صفحات تسويقية لأي منتج أو خدمة أو عرض أو حملة أو قطاع مستهدف من خلال إعطاء أمر باللغة الطبيعية إلى Claude أو أي نموذج ذكاء اصطناعي متصل عبر MCP.
+Transform the NX Solutions website into a scalable digital marketing and sales asset, so that marketing pages can be launched for any product, service, offer, campaign, or target sector by giving a natural-language instruction to Claude or any AI model connected via MCP.
 
-يجب أن يستطيع النظام تحقيق الأهداف التالية:
+The system must be able to achieve the following objectives:
 
-- إنشاء صفحات تسويقية احترافية دون تدخل برمجي في كل مرة.
-- تحويل الزوار إلى عملاء محتملين وصفقات فعلية.
-- استقبال زيارات الحملات الإعلانية والسوشال ميديا.
-- استقطاب زيارات عضوية من محركات البحث.
-- تحسين فرص ظهور منتجاتنا وخدماتنا في إجابات منصات الذكاء الاصطناعي.
-- قياس أداء الحملات وتحسينها بصورة مستمرة.
-- بناء مكتبة متنامية من الأصول التسويقية الرقمية المملوكة للشركة.
+- Create professional marketing pages without programming intervention each time.
+- Convert visitors into prospective customers and actual deals.
+- Receive traffic from advertising campaigns and social media.
+- Attract organic traffic from search engines.
+- Improve the chances of our products and services appearing in AI platform answers.
+- Measure campaign performance and improve it continuously.
+- Build a growing library of company-owned digital marketing assets.
 
-معيار النجاح الأساسي ليس جمال الصفحة فقط، وإنما قدرتها على تحقيق نتائج تجارية قابلة للقياس.
+The primary success criterion is not merely the beauty of the page, but its ability to achieve measurable commercial results.
 
-## 03 — دراسة المشروع الحالي قبل التنفيذ
+## 03 — Study the Current Project Before Implementation
 
-ابدأ بفحص المشروع الحالي بصورة شاملة، بما يشمل:
+Begin by comprehensively inspecting the current project, including:
 
 - Architecture
 - Technology Stack
@@ -96,57 +96,57 @@ Backend مركزي ومنطق أعمال موحد. تتعامل الواجهات
 - Deployment Architecture
 - Existing Documentation
 
-افهم بالتحديد كيف قمنا ببناء المدونة وربطها مع MCP وكيف يتم إنشاء المحتوى ونشره وإدارته. أعد استخدام المكونات والبنية التحتية والخدمات الموجودة متى كانت مناسبة، ولا تكرر بناء وظائف موجودة بالفعل. لا تغير البنية الحالية أو تضف تبعيات وتقنيات جديدة دون مبرر هندسي واضح. حافظ على استقرار الموقع والمدونة وجميع الخدمات الحالية.
+Understand specifically how the blog was built and connected to MCP, and how content is created, published, and managed. Reuse existing components, infrastructure, and services where appropriate, and do not rebuild functionality that already exists. Do not change the current architecture or add new dependencies and technologies without a clear engineering justification. Preserve the stability of the website, the blog, and all current services.
 
-## 04 — بنية الروابط والنطاقات
+## 04 — URL and Domain Structure
 
-تكون الصفحة الرئيسية لمنظومة صفحات الهبوط على الرابط:
+The main page of the landing-page system is at:
 
 https://www.nx.sa/landing
 
-مع دعم النطاقات التالية:
+With support for the following domains:
 
 https://landing.nx.sa
 
 https://www.landing.nx.sa
 
-وتكون لكل صفحة تسويقية روابط مستقلة، مثل:
+Each marketing page has its own independent URLs, for example:
 
 - https://www.nx.sa/landing/logistics-management-system
 - https://www.nx.sa/landing/insurance-broker-platform
 - https://www.nx.sa/landing/marketplace-solutions
 - https://www.nx.sa/landing/open-banking-solutions
 
-اعتمد مسار الموقع الرئيسي كعنوان Canonical أساسي للأرشفة، وقم بتوجيه النطاقات الفرعية إليه باستخدام Permanent Redirect مع المحافظة على مسارات الصفحات ومعلمات UTM والإحالة. يجب أن يكون هناك مصدر واحد للمحتوى، وعدم إنشاء نسخ متكررة من الصفحات أو قواعد البيانات. يجب ألا يتطلب إنشاء صفحة جديدة أو تعديلها أو نشرها إعادة بناء المشروع أو إعادة نشره برمجيا.
+Use the main website path as the primary Canonical address for indexing, and redirect the subdomains to it using a Permanent Redirect while preserving page paths and UTM and referral parameters. There must be a single source of content, with no duplicated copies of pages or databases. Creating, editing, or publishing a new page must not require rebuilding or redeploying the project programmatically.
 
 ## 05 — Landing Pages Hub
 
-قم بتصميم صفحة رئيسية احترافية تجمع جميع صفحات الهبوط العامة والمنشورة، بطريقة مشابهة لمفهوم الصفحة الرئيسية للمدونة، ولكن بهوية وتجربة تسويقية مستقلة.
+Design a professional main page that brings together all public, published landing pages, similar in concept to the blog's main page but with an independent marketing identity and experience.
 
-يجب أن تتضمن:
+It must include:
 
-- Hero Section احترافي.
-- عنوانا رئيسيا قويا.
-- وصفا تعريفيا وتسويقيا مدروسا.
-- عرض الصفحات على هيئة بطاقات احترافية.
-- صورة غلاف لكل صفحة.
-- عنوان الصفحة ووصفها المختصر.
-- نوع الحملة وتصنيفها.
-- CTA مناسب لكل بطاقة.
-- الحملات المميزة Featured Campaigns.
-- التصنيفات والفلاتر.
-- البحث داخل الصفحات.
-- ترتيب الصفحات حسب الأولوية أو التاريخ.
-- روابط داخلية ذات قيمة تسويقية وعضوية.
-- Pagination قابلة للزحف والأرشفة.
+- A professional Hero Section.
+- A strong main headline.
+- A considered introductory and marketing description.
+- Pages displayed as professional cards.
+- A cover image for each page.
+- The page title and its short description.
+- Campaign type and classification.
+- A suitable CTA for each card.
+- Featured Campaigns.
+- Categories and filters.
+- Search within the pages.
+- Page ordering by priority or date.
+- Internal links of marketing and organic value.
+- Crawlable, indexable Pagination.
 
-عند نشر أي صفحة هبوط عامة من خلال MCP، يجب أن تظهر تلقائيا في الصفحة الرئيسية. يجب دعم إمكانية إنشاء صفحات غير مدرجة Unlisted لا تظهر في الصفحة الرئيسية، ولكن يمكن الوصول إليها من خلال روابطها المباشرة. افصل بين إعدادات ظهور الصفحة داخل الصفحة الرئيسية وإعدادات السماح بأرشفتها في محركات البحث. يجب ألا تكون الصفحة الرئيسية مجرد أرشيف للصفحات، بل صفحة تسويقية قوية بحد ذاتها، تستهدف اكتشاف منتجات الشركة وخدماتها وحلولها وعروضها التجارية.
+When any public landing page is published through MCP, it must appear automatically on the main page. Support creating Unlisted pages that do not appear on the main page but can be reached through their direct links. Separate the settings for a page's visibility on the main page from the settings for allowing it to be indexed by search engines. The main page must not be merely an archive of pages; it must be a strong marketing page in its own right, aimed at discovering the company's products, services, solutions, and commercial offers.
 
 ## 06 — Dynamic Landing Page Builder
 
-لا تعتمد على قالب ثابت وموحد لجميع صفحات الهبوط. قم بتطوير محرك ديناميكي قائم على Modular Component-Based Architecture بحيث يستطيع الذكاء الاصطناعي بناء كل صفحة من مجموعة مكونات تسويقية وتصميمية مستقلة، والتحكم في خصائصها وترتيبها وطريقة إخراجها.
+Do not rely on a fixed, uniform template for all landing pages. Develop a dynamic engine based on Modular Component-Based Architecture so that the AI can build each page from a set of independent marketing and design components and control their properties, ordering, and presentation.
 
-يجب أن يستطيع الذكاء الاصطناعي التحكم في:
+The AI must be able to control:
 
 - Page Structure
 - Section Selection
@@ -165,11 +165,11 @@ https://www.landing.nx.sa
 - Responsive Behavior
 - Animation & Microinteractions
 
-استخدم Structured Content Schemas ومكونات آمنة وقابلة لإعادة الاستخدام. لا تسمح بحقن أكواد JavaScript أو HTML أو CSS غير مقيدة. يجب أن يوازن النظام بين الحرية الإبداعية للذكاء الاصطناعي والمحافظة على جودة التصميم والأمان والهوية البصرية. لا أريد أن تكون جميع الصفحات متشابهة مع اختلاف النصوص فقط.
+Use Structured Content Schemas and safe, reusable components. Do not allow unrestricted injection of JavaScript, HTML, or CSS code. The system must balance the AI's creative freedom with maintaining design quality, security, and visual identity. Pages must not all look alike with only the text changed.
 
-## 07 — أنواع صفحات الهبوط
+## 07 — Landing Page Types
 
-يجب أن تدعم المنظومة إنشاء أنواع متعددة من الصفحات، تشمل على الأقل:
+The system must support creating multiple page types, including at least:
 
 - Product Landing Pages
 - SaaS Landing Pages
@@ -188,11 +188,11 @@ https://www.landing.nx.sa
 - Event & Webinar Pages
 - Limited-Time Campaigns
 
-يجب أن يختار الذكاء الاصطناعي الاستراتيجية والتصميم والمحتوى المناسب لكل نوع، بدلا من فرض هيكلة واحدة على جميع الصفحات.
+The AI must choose the strategy, design, and content appropriate to each type, instead of imposing one structure on all pages.
 
-## 08 — مكتبة المكونات التسويقية
+## 08 — Marketing Component Library
 
-قم ببناء مكتبة متكاملة من المكونات التي يستطيع الذكاء الاصطناعي استخدامها عند تكوين الصفحات.
+Build an integrated library of components that the AI can use when composing pages.
 
 ### Attention & Hook Components
 
@@ -254,11 +254,11 @@ https://www.landing.nx.sa
 - Final CTA
 - Thank You Page
 
-وفر Design Variants متعددة للمكونات المهمة حتى يستطيع الذكاء الاصطناعي اختيار الإخراج المناسب لطبيعة الحملة. لا تستخدم جميع المكونات في كل صفحة. استخدم فقط ما يخدم الرحلة التسويقية والهدف التجاري.
+Provide multiple Design Variants for the important components so the AI can choose the presentation suited to the nature of the campaign. Do not use all components on every page. Use only what serves the marketing journey and the commercial objective.
 
 ## 09 — Marketing Intelligence Framework
 
-قبل إنشاء أي صفحة، يجب على الذكاء الاصطناعي إعداد Campaign Strategy داخلية تتضمن:
+Before creating any page, the AI must prepare an internal Campaign Strategy including:
 
 - Campaign Objective
 - Ideal Customer Profile (ICP)
@@ -282,11 +282,11 @@ https://www.landing.nx.sa
 - Recommended Copywriting Framework
 - Visual Art Direction
 
-يجب أن تكون هذه الاستراتيجية هي الأساس الذي يتم بناء الصفحة عليه.
+This strategy must be the basis on which the page is built.
 
 ### Customer Awareness Levels
 
-راع مستوى وعي العميل وفقا للمراحل التالية:
+Take into account the customer's awareness level according to the following stages:
 
 - Unaware
 - Problem Aware
@@ -294,21 +294,21 @@ https://www.landing.nx.sa
 - Product Aware
 - Most Aware
 
-لا تخاطب عميلا لا يدرك مشكلته بنفس الطريقة التي تخاطب بها عميلا يبحث عن سعر منتج محدد.
+Do not address a customer who does not recognize their problem in the same way as a customer searching for the price of a specific product.
 
-راع أيضا مرحلة العميل داخل Sales Funnel:
+Also take into account the customer's stage within the Sales Funnel:
 
 - TOFU
 - MOFU
 - BOFU
 
-يجب أن تتغير الرسالة التسويقية وطول الصفحة ونوعية CTA بحسب مرحلة العميل ونية الشراء ومصدر الزيارة.
+The marketing message, page length, and CTA type must change according to the customer's stage, purchase intent, and traffic source.
 
 ## 10 — World-Class Copywriting Standards
 
-أريد أن تعتمد صناعة المحتوى على أفضل الممارسات العالمية في كتابة صفحات البيع والتسويق المباشر.
+Content production must follow the best global practices in writing sales and direct-marketing pages.
 
-استخدم الأطر التالية بحسب ملاءمتها:
+Use the following frameworks as appropriate:
 
 - AIDA — Attention, Interest, Desire, Action
 - PAS — Problem, Agitate, Solution
@@ -322,35 +322,35 @@ https://www.landing.nx.sa
 - Objection Handling
 - Customer-Centric Messaging
 
-لا تطبق الأطر بصورة آلية أو تكرر نفس التسلسل والأسلوب في جميع الصفحات.
+Do not apply the frameworks mechanically or repeat the same sequence and style on all pages.
 
-### القواعد الإلزامية للمحتوى
+### Mandatory Content Rules
 
-- ابدأ بعنوان Hook قوي وواضح ومحدد.
-- اجعل الزائر يفهم ماذا نقدم ولمن وما القيمة خلال الثواني الأولى.
-- ركز على النتائج التي سيحصل عليها العميل وليس مجرد المميزات.
-- حول المميزات التقنية إلى فوائد ونتائج تجارية.
-- خاطب احتياجات العميل الحقيقية.
-- قدم أسبابا مقنعة لاتخاذ القرار.
-- وضح القيمة الفريدة مقارنة بالبدائل عندما تتوفر معلومات موثوقة.
-- عالج الاعتراضات قبل طلب اتخاذ القرار.
-- استخدم لغة طبيعية وتجارية احترافية.
-- تجنب العبارات العامة والمستهلكة والحشو.
-- تجنب الأسلوب النمطي الشائع في المحتوى المولد بالذكاء الاصطناعي.
-- راع الثقافة التجارية والسلوك الشرائي في السوق السعودي.
-- اجعل المحتوى قابلا للمسح البصري Scannable.
-- استخدم عناوين فرعية ذكية وفقرات مختصرة.
-- حدد طول الصفحة بناء على تعقيد العرض ودرجة وعي العميل.
-- حافظ على الاتساق بين الإعلان ومحتوى الصفحة.
-- لا تختلق عملاء أو شهادات أو أرقاما أو إحصائيات أو إنجازات أو شراكات.
-- لا تستخدم ادعاءات غير قابلة للتحقق.
-- لا تستخدم الندرة أو الاستعجال إلا إذا كانا حقيقيين.
+- Start with a strong, clear, and specific Hook headline.
+- Make the visitor understand what we offer, for whom, and what the value is within the first seconds.
+- Focus on the outcomes the customer will obtain, not merely the features.
+- Convert technical features into commercial benefits and outcomes.
+- Address the customer's real needs.
+- Provide convincing reasons to make the decision.
+- Clarify the unique value compared with alternatives when reliable information is available.
+- Address objections before asking for a decision.
+- Use natural, professional commercial language.
+- Avoid generic, overused phrases and filler.
+- Avoid the stereotypical style common in AI-generated content.
+- Take into account the commercial culture and purchasing behavior in the Saudi market.
+- Make the content visually Scannable.
+- Use smart subheadings and concise paragraphs.
+- Determine page length based on the complexity of the offer and the customer's awareness level.
+- Maintain consistency between the advertisement and the page content.
+- Do not invent customers, testimonials, numbers, statistics, achievements, or partnerships.
+- Do not use unverifiable claims.
+- Do not use scarcity or urgency unless they are real.
 
-لا أريد محتوى يشرح الخدمة فقط، وإنما محتوى مدروسا يجعل العميل يفهم قيمتها ويرغب في الحصول عليها ويتخذ الخطوة التالية.
+Content that merely explains the service is not acceptable; the content must be carefully crafted so the customer understands its value, wants to obtain it, and takes the next step.
 
 ## 11 — High-Converting Sales Funnel Architecture
 
-تعامل مع كل صفحة باعتبارها رحلة بيعية متكاملة. يمكن أن تتضمن الرحلة، بحسب طبيعة الحملة:
+Treat each page as an integrated sales journey. Depending on the nature of the campaign, the journey may include:
 
 1. Attention
 2. Relevance
@@ -363,11 +363,11 @@ https://www.landing.nx.sa
 9. Decision
 10. Conversion
 
-يجب أن يخدم كل قسم في الصفحة وظيفة تسويقية واضحة. لا تضف أقساما لمجرد ملء الصفحة أو إطالتها. احذف أي عنصر لا يخدم الإقناع أو الفهم أو الثقة أو التحويل أو حاجة الزائر المعلوماتية. طبق Message Match بين الإعلان والصفحة والعرض والـ CTA. ادعم اختلاف الهيكلة بين الحملات المدفوعة والزيارات العضوية وحملات إعادة الاستهداف والعملاء القادمين من التسويق المباشر.
+Every section of the page must serve a clear marketing function. Do not add sections merely to fill or lengthen the page. Remove any element that does not serve persuasion, understanding, trust, conversion, or the visitor's informational need. Apply Message Match between the advertisement, the page, the offer, and the CTA. Support different structures for paid campaigns, organic visits, retargeting campaigns, and customers arriving from direct marketing.
 
 ## 12 — Conversion Rate Optimization (CRO)
 
-حدد لكل صفحة هدف تحويل أساسي واضح Primary Conversion Goal. مثل:
+Define a clear Primary Conversion Goal for each page, such as:
 
 - Request a Quote
 - Book a Demo
@@ -379,7 +379,7 @@ https://www.landing.nx.sa
 - Subscription
 - Purchase
 
-طبق أفضل ممارسات تحسين التحويل، بما يشمل:
+Apply conversion-optimization best practices, including:
 
 - Above-the-Fold Value Proposition.
 - Primary CTA Above the Fold.
@@ -392,26 +392,26 @@ https://www.landing.nx.sa
 - Objection Reduction.
 - Clear Offer Presentation.
 - Clear Next Steps.
-- Transparent Pricing عند ملاءمتها.
+- Transparent Pricing where appropriate.
 - Contextual CTA Copy.
-- Sticky Mobile CTA عند ملاءمته.
+- Sticky Mobile CTA where appropriate.
 - Conversion-Focused Thank You Pages.
 
-يجب ألا يكون CTA مجرد زر عام مثل Contact Us إذا كان بإمكاننا استخدام دعوة أكثر تحديدا ووضوحا. على سبيل المثال:
+The CTA must not be merely a generic button such as Contact Us when a more specific and clear call can be used. For example:
 
-- اطلب عرض سعر لنظام شركتك
-- احجز عرضا توضيحيا للمنصة
-- اكتشف كيف يمكن أتمتة عمليات شركتك
-- ابدأ تجربتك المجانية
-- ناقش احتياجات مشروعك مع فريقنا
+- «اطلب عرض سعر لنظام شركتك» ("Request a quote for your company's system")
+- «احجز عرضا توضيحيا للمنصة» ("Book a platform demo")
+- «اكتشف كيف يمكن أتمتة عمليات شركتك» ("Discover how your company's operations can be automated")
+- «ابدأ تجربتك المجانية» ("Start your free trial")
+- «ناقش احتياجات مشروعك مع فريقنا» ("Discuss your project needs with our team")
 
-اختر CTA وفقا للعرض والهدف والجمهور، وليس بناء على قالب ثابت. لا تفترض وجود معدل تحويل مضمون، وإنما ابن النظام بحيث نستطيع قياس التحويلات وتحسينها بناء على البيانات الفعلية.
+Choose the CTA according to the offer, objective, and audience, not based on a fixed template. Do not assume a guaranteed conversion rate; instead, build the system so conversions can be measured and improved based on actual data.
 
 ## 13 — Premium Visual Design & Art Direction
 
-أريد أن تكون جودة التصميم والإخراج البصري بمستوى أفضل شركات التقنية العالمية.
+The quality of design and visual presentation must be at the level of the world's best technology companies.
 
-اعتمد المبادئ التالية:
+Adopt the following principles:
 
 - Premium Visual Experience
 - Conversion-Focused Design
@@ -428,7 +428,7 @@ https://www.landing.nx.sa
 - Accessibility
 - WCAG 2.2 AA
 
-استخدم الهوية البصرية الرسمية الحالية لشركة NX Solutions، بما يشمل الشعار والألوان والخطوط المعتمدة. ادعم اللغة العربية RTL واللغة الإنجليزية LTR بصورة أصلية. يجب أن يحدد الذكاء الاصطناعي Art Direction لكل حملة قبل تصميمها. على سبيل المثال:
+Use NX Solutions' current official visual identity, including the approved logo, colors, and fonts. Support Arabic RTL and English LTR natively. The AI must define an Art Direction for each campaign before designing it, for example:
 
 - Enterprise Corporate
 - Premium SaaS
@@ -440,7 +440,7 @@ https://www.landing.nx.sa
 - Data-Driven Design
 - Cinematic Technology
 
-لا تجعل جميع الصفحات تستخدم نفس الخلفيات والتخطيطات والأيقونات والأقسام والتدرجات اللونية. تجنب الإفراط في:
+Do not make all pages use the same backgrounds, layouts, icons, sections, and color gradients. Avoid excessive use of:
 
 - Gradients
 - Glassmorphism
@@ -450,15 +450,15 @@ https://www.landing.nx.sa
 - Repetitive Cards
 - Generic Stock Photography
 
-استخدم صور المنتجات الفعلية وواجهاتها وأصول الشركة المعتمدة متى كانت متوفرة. يجب أن يخدم التصميم الرسالة التسويقية وليس العكس.
+Use actual product images, interfaces, and approved company assets where available. Design must serve the marketing message, not the reverse.
 
 ## 14 — Advanced SEO Architecture
 
-طبق أفضل الممارسات التقنية والتحريرية الحديثة لمحركات البحث على الصفحة الرئيسية وجميع الصفحات المؤهلة للأرشفة.
+Apply modern technical and editorial search-engine best practices to the main page and all pages eligible for indexing.
 
-يشمل ذلك:
+This includes:
 
-- Server-Side Rendering أو Pre-Rendering المناسب للبنية الحالية.
+- Server-Side Rendering or Pre-Rendering appropriate to the current architecture.
 - Crawlable HTML.
 - Semantic HTML5.
 - Dynamic Meta Titles.
@@ -476,7 +476,7 @@ https://www.landing.nx.sa
 - Open Graph.
 - Social Sharing Metadata.
 - JSON-LD Structured Data.
-- Hreflang عند توفر نسخ لغوية متكافئة.
+- Hreflang where equivalent language versions are available.
 - Redirect Management.
 - Google Search Console Readiness.
 - Core Web Vitals.
@@ -484,7 +484,7 @@ https://www.landing.nx.sa
 - Duplicate Content Prevention.
 - Keyword Cannibalization Prevention.
 
-ادعم Structured Data المناسبة للمحتوى الفعلي، مثل:
+Support Structured Data appropriate to the actual content, such as:
 
 - Organization
 - WebPage
@@ -495,13 +495,13 @@ https://www.landing.nx.sa
 - Product
 - Offer
 - BreadcrumbList
-- FAQPage عند ملاءمتها
+- FAQPage where appropriate
 
-لا تستخدم Schema Markup غير مطابق للمحتوى الظاهر.
+Do not use Schema Markup that does not match the visible content.
 
 ### SEO Content Strategy
 
-قبل إنشاء صفحة قابلة للأرشفة، حدد:
+Before creating an indexable page, define:
 
 - Primary Keyword
 - Secondary Keywords
@@ -515,11 +515,11 @@ https://www.landing.nx.sa
 - Existing Content Overlap
 - Unique Content Value
 
-لا تستخدم Keyword Stuffing. لا تنشئ صفحات متعددة متشابهة تستهدف اختلافات طفيفة في الكلمات المفتاحية. عند توفر أدوات البحث، استخدم بيانات حقيقية بدلا من اختلاق أحجام البحث أو مؤشرات المنافسة. يجب أن تتناسب استراتيجية SEO مع الهدف التجاري للصفحة دون إضعاف قدرتها على التحويل.
+Do not use Keyword Stuffing. Do not create multiple similar pages targeting minor keyword variations. Where research tools are available, use real data instead of inventing search volumes or competition indicators. The SEO strategy must fit the page's commercial objective without weakening its ability to convert.
 
 ## 15 — AEO & GEO Strategy
 
-أريد أن تكون الصفحات مهيأة للاكتشاف والفهم والاسترجاع والاستشهاد بها من خلال محركات البحث ومنصات الذكاء الاصطناعي، مثل:
+Pages must be prepared for discovery, understanding, retrieval, and citation by search engines and AI platforms, such as:
 
 - ChatGPT Search
 - Google AI Search
@@ -528,7 +528,7 @@ https://www.landing.nx.sa
 - Microsoft Copilot
 - Claude Web Search
 
-اعتمد أفضل الممارسات الموثقة والحديثة، بما يشمل:
+Adopt documented, up-to-date best practices, including:
 
 - Answer-First Content
 - Entity-Based SEO
@@ -549,11 +549,11 @@ https://www.landing.nx.sa
 - Content Freshness
 - Relevant Internal Links
 
-يجب أن تكون العلاقة بين NX Solutions ومنتجاتها وخدماتها والقطاعات التي تستهدفها واضحة وقابلة للفهم آليا. ادعم إمكانية استرجاع المعلومات المهمة دون الحاجة إلى تنفيذ JavaScript معقد. راجع أحدث السياسات الرسمية الخاصة بزواحف محركات البحث ومنصات الذكاء الاصطناعي. افصل بين سياسات السماح بالزحف لأغراض البحث والاسترجاع وسياسات استخدام المحتوى لأغراض تدريب النماذج. لا تعتمد على ممارسات GEO وAEO غير المثبتة، ولا تدع أن أي إجراء يضمن ظهور الشركة داخل إجابات الذكاء الاصطناعي.
+The relationship between NX Solutions, its products and services, and the sectors it targets must be clear and machine-understandable. Support retrieval of important information without requiring complex JavaScript execution. Review the latest official policies for search-engine and AI-platform crawlers. Separate crawl-permission policies for search and retrieval purposes from content-use policies for model-training purposes. Do not rely on unproven GEO and AEO practices, and do not claim that any measure guarantees the company's appearance in AI answers.
 
 ## 16 — Social Media & Campaign Sharing
 
-نظرا لأن صفحات الهبوط ستكون وجهة رئيسية للحملات التسويقية التي نشاركها على السوشال ميديا، يجب أن تدعم كل صفحة:
+Because landing pages will be a primary destination for the marketing campaigns shared on social media, every page must support:
 
 - Custom Open Graph Title
 - Custom Open Graph Description
@@ -565,7 +565,7 @@ https://www.landing.nx.sa
 - Campaign Tracking URLs
 - UTM Parameters
 
-يجب أن يستطيع الذكاء الاصطناعي تخصيص بيانات المشاركة الاجتماعية لكل حملة. وفر آلية لإنشاء روابط تسويقية مستقلة بحسب القناة، مثل:
+The AI must be able to customize social-sharing data for each campaign. Provide a mechanism to create independent marketing links by channel, such as:
 
 - X
 - LinkedIn
@@ -577,17 +577,17 @@ https://www.landing.nx.sa
 - Google Ads
 - Direct Outreach
 
-حافظ على معلمات التتبع عند إعادة توجيه الروابط.
+Preserve tracking parameters when redirecting links.
 
 ## 17 — Performance & Technical Quality
 
-استهدف تحقيق مؤشرات Core Web Vitals الجيدة:
+Target good Core Web Vitals:
 
 - LCP ≤ 2.5 seconds
 - INP ≤ 200 milliseconds
 - CLS ≤ 0.1
 
-على مستوى الشريحة المئوية 75 من الزيارات الفعلية عند توفر البيانات. استخدم التقنيات المناسبة للبنية الحالية، بما يشمل:
+At the 75th percentile of actual visits where data is available. Use techniques appropriate to the current architecture, including:
 
 - Responsive Images
 - WebP / AVIF
@@ -600,11 +600,11 @@ https://www.landing.nx.sa
 - Code Splitting
 - Database Query Optimization
 
-أعد استخدام نظام إدارة الوسائط والتخزين الحالي. لا تجعل المؤثرات البصرية أو كثرة المكونات تؤثر سلبا على سرعة تحميل الصفحة. يجب أن تعمل الصفحات بكفاءة على الهواتف المحمولة والاتصالات البطيئة.
+Reuse the current media-management and storage system. Do not let visual effects or a large number of components negatively affect page load speed. Pages must work efficiently on mobile phones and slow connections.
 
 ## 18 — Lead Management & Sales Funnel Tracking
 
-يجب أن يحتوي النظام على آلية مركزية لاستقبال وإدارة العملاء المحتملين القادمين من الحملات. ادعم:
+The system must contain a central mechanism for receiving and managing prospective customers arriving from campaigns. Support:
 
 - Dynamic Lead Forms
 - Custom Form Fields
@@ -621,11 +621,11 @@ https://www.landing.nx.sa
 - Conversion Tracking
 - Sales Attribution
 
-ادرس إمكانية التكامل مع نظام إدارة العملاء الحالي بدلا من إنشاء CRM مكرر. يجب أن نتمكن من معرفة الحملة التي جلبت العميل، والقناة التي جاء منها، والإجراء الذي اتخذه، وحالة العميل المحتمل، وهل أصبح عميلا مؤهلا، وهل تحول إلى صفقة، وقيمة الصفقة عند توفرها. طبق ضوابط حماية البيانات الشخصية والخصوصية والموافقات اللازمة وفقا للمتطلبات النظامية المعمول بها في المملكة العربية السعودية.
+Study integration with the current customer-management system instead of creating a duplicate CRM. It must be possible to know which campaign brought the customer, which channel they came from, what action they took, the prospective customer's status, whether they became a qualified customer, whether they converted into a deal, and the deal value where available. Apply personal-data protection, privacy, and consent controls in accordance with the regulatory requirements in force in the Kingdom of Saudi Arabia.
 
 ## 19 — Campaign Analytics & Attribution
 
-يجب أن تحتوي كل صفحة على تحليلات أداء مستقلة. ادعم قياس:
+Every page must have independent performance analytics. Support measuring:
 
 - Page Views
 - Unique Visitors
@@ -644,7 +644,7 @@ https://www.landing.nx.sa
 - Lead-to-Customer Rate
 - Revenue Attribution
 
-ادعم التكامل مع الأدوات التالية بحسب الحاجة والبنية الحالية:
+Support integration with the following tools as needed and according to the current architecture:
 
 - Google Analytics 4
 - Google Tag Manager
@@ -655,11 +655,11 @@ https://www.landing.nx.sa
 - LinkedIn Insight Tag
 - Conversion APIs
 
-افصل بين الضغط على CTA والتحويل الفعلي والعميل المؤهل والصفقة المكتملة. لا تعتبر الضغط على زر WhatsApp صفقة أو عميلا مؤكدا. طبق Event Deduplication عند الجمع بين تتبع المتصفح والتتبع من الخادم. يجب أن يستطيع الذكاء الاصطناعي قراءة نتائج الحملات عبر MCP ومقارنتها وتحليلها واقتراح تحسينات مبنية على البيانات.
+Distinguish between a CTA click, an actual conversion, a qualified customer, and a completed deal. Do not treat a click on a WhatsApp button as a deal or a confirmed customer. Apply Event Deduplication when combining browser tracking and server-side tracking. The AI must be able to read campaign results via MCP, compare and analyze them, and propose data-based improvements.
 
 ## 20 — A/B Testing & Continuous Optimization
 
-صمم البنية بحيث تدعم مستقبلا اختبار عناصر الصفحات المختلفة، بما يشمل:
+Design the architecture so that it will in future support testing different page elements, including:
 
 - Headlines
 - Hooks
@@ -673,7 +673,7 @@ https://www.landing.nx.sa
 - Social Proof Placement
 - Page Length
 
-يجب أن يدعم النظام:
+The system must support:
 
 - Control Variant
 - Test Variants
@@ -683,11 +683,11 @@ https://www.landing.nx.sa
 - Statistical Analysis
 - Experiment History
 
-لا تعتبر أي نسخة فائزة بناء على نتائج مبكرة أو حجم عينة غير كاف. يجب أن تكون اختبارات التحويل قابلة للقياس والمراجعة. لا يلزم تنفيذ جميع وظائف الاختبار المتقدمة في المرحلة الأولى، ولكن يجب ألا تمنع البنية الأساسية إضافتها لاحقا.
+Do not declare any version a winner based on early results or an insufficient sample size. Conversion tests must be measurable and reviewable. Not all advanced testing functions need to be implemented in the first phase, but the core architecture must not prevent adding them later.
 
 ## 21 — Campaign Lifecycle Management
 
-يجب أن يدعم النظام الحالات التالية:
+The system must support the following states:
 
 - Draft
 - Scheduled
@@ -695,7 +695,7 @@ https://www.landing.nx.sa
 - Archived
 - Expired
 
-مع خصائص مستقلة للتحكم في:
+With independent properties to control:
 
 - Public / Unlisted Visibility
 - Index / Noindex
@@ -715,11 +715,11 @@ https://www.landing.nx.sa
 - Campaign Strategy
 - A/B Variants
 
-وفر Preview Links آمنة لمراجعة الصفحات قبل نشرها. ادعم الاحتفاظ بإصدارات الصفحات وإمكانية الرجوع إلى إصدار سابق دون التأثير على العملاء المحتملين والتحليلات التاريخية. عند انتهاء العرض، يجب تحديث حالة الصفحة ومحتواها وإعدادات ظهورها حسب استراتيجية الحملة. لا تستمر في عرض عروض منتهية وكأنها فعالة.
+Provide secure Preview Links to review pages before publishing them. Support retaining page versions and rolling back to a previous version without affecting prospective customers and historical analytics. When an offer ends, update the page status, content, and visibility settings according to the campaign strategy. Do not continue displaying expired offers as if they were active.
 
 ## 22 — MCP Integration
 
-قم بتوسيع MCP Server الحالي بحيث يستطيع الذكاء الاصطناعي إدارة منظومة صفحات الهبوط دون الحاجة إلى الوصول المباشر إلى الكود أو قاعدة البيانات. وفر الأدوات التالية أو ما يعادلها بعد دراسة البنية الحالية.
+Extend the current MCP Server so the AI can manage the landing-page system without direct access to code or the database. Provide the following tools or their equivalents after studying the current architecture.
 
 ### Campaign Management
 
@@ -779,7 +779,7 @@ https://www.landing.nx.sa
 - list_ab_tests
 - stop_ab_test
 
-صمم الأدوات بحيث تكون واضحة وسهلة الفهم لنماذج الذكاء الاصطناعي. طبق:
+Design the tools to be clear and easy for AI models to understand. Apply:
 
 - Structured Input Schemas
 - Structured Outputs
@@ -792,13 +792,13 @@ https://www.landing.nx.sa
 - Audit Logs
 - Error Handling
 - Pagination
-- Optimistic Concurrency Control عند الحاجة
+- Optimistic Concurrency Control where needed
 
-ادعم تنفيذ تحديثات متعددة على الصفحة دفعة واحدة لتقليل عدد استدعاءات MCP واستهلاك السياق والتوكنز. أعد استخدام آليات المصادقة والصلاحيات الحالية متى كانت مناسبة. يجب فصل صلاحيات إنشاء المسودات والتعديل عن صلاحيات النشر العام. يجب أن يلتزم كل نموذج ذكاء اصطناعي متصل بالمعايير المعتمدة بغض النظر عن النموذج أو التطبيق المستخدم.
+Support applying multiple updates to a page in one batch to reduce the number of MCP calls and context and token consumption. Reuse current authentication and permission mechanisms where appropriate. Separate draft-creation and editing permissions from public-publishing permissions. Every connected AI model must comply with the approved standards regardless of the model or application used.
 
 ## 23 — AI Marketing Knowledge Base
 
-أريد أن يكون لدى الذكاء الاصطناعي إمكانية الوصول إلى المعلومات المعتمدة عن الشركة ومنتجاتها وخدماتها قبل إنشاء أي حملة. أعد استخدام مصادر المعلومات الحالية أو وفر Knowledge Resources مناسبة تتضمن:
+The AI must have access to approved information about the company, its products, and its services before creating any campaign. Reuse existing information sources or provide suitable Knowledge Resources including:
 
 - Company Profile
 - Brand Guidelines
@@ -817,60 +817,60 @@ https://www.landing.nx.sa
 - Official Contact Information
 - Approved Media Assets
 
-اجعل هذه المعلومات متاحة للذكاء الاصطناعي عبر MCP Resources أو أدوات الاسترجاع المناسبة. يجب ألا يخترع الذكاء الاصطناعي معلومات عن منتجاتنا أو أسعارنا أو قدراتنا عند عدم توفرها. عند غياب معلومة جوهرية، يجب توضيح أنها تحتاج إلى تأكيد أو استبعادها من الصفحة.
+Make this information available to the AI via MCP Resources or suitable retrieval tools. The AI must not invent information about our products, prices, or capabilities when it is unavailable. When essential information is missing, state that it requires confirmation or exclude it from the page.
 
 ## 24 — Intelligent Campaign Creation Workflow
 
-أريد أن أتمكن مستقبلا من إعطاء Claude أمرا بسيطا مثل:
+In future, it must be possible to give Claude a simple instruction such as:
 
-"أنشئ حملة تسويقية تستهدف شركات الشحن والطرود في السعودية لتسويق نظامنا اللوجستي، وجهز صفحة هبوط احترافية للنشر على X وLinkedIn وWhatsApp."
+"Create a marketing campaign targeting shipping and parcel companies in Saudi Arabia to market our logistics system, and prepare a professional landing page for publishing on X, LinkedIn, and WhatsApp."
 
-ثم يقوم الذكاء الاصطناعي وفق الصلاحيات والأدوات المتاحة بتنفيذ Workflow متكامل:
+The AI then executes an integrated Workflow in accordance with the available permissions and tools:
 
-1. استرجاع معلومات الشركة والمنتج المعتمدة.
-2. تحليل الجمهور المستهدف.
-3. دراسة احتياجات العميل واعتراضاته.
-4. تحليل نية البحث والمنافسة عند توفر أدوات البحث.
-5. تحديد استراتيجية الحملة.
-6. اختيار العرض والقيمة التجارية.
-7. تحديد هدف التحويل.
-8. اختيار الإطار التسويقي المناسب.
-9. كتابة المحتوى التسويقي.
-10. تحديد Art Direction.
-11. اختيار مكونات الصفحة.
-12. تكوين التصميم والهيكلة.
-13. اختيار الوسائط المعتمدة.
-14. إعداد CTA ونماذج التحويل.
-15. إعداد SEO وAEO وGEO.
-16. إعداد Social Sharing Metadata.
-17. توليد روابط UTM.
-18. التحقق من جودة المحتوى.
-19. التحقق من سلامة الصفحة تقنيا.
-20. إنشاء Preview.
-21. نشر الصفحة عند توفر التفويض اللازم.
-22. إرجاع الروابط النهائية.
-23. إرجاع ملخص الحملة واستراتيجيتها وهدفها.
+1. Retrieve approved company and product information.
+2. Analyze the target audience.
+3. Study customer needs and objections.
+4. Analyze search intent and competition where research tools are available.
+5. Define the campaign strategy.
+6. Select the offer and commercial value.
+7. Define the conversion goal.
+8. Select the appropriate marketing framework.
+9. Write the marketing content.
+10. Define the Art Direction.
+11. Select the page components.
+12. Compose the design and structure.
+13. Select approved media.
+14. Prepare the CTA and conversion forms.
+15. Prepare SEO, AEO, and GEO.
+16. Prepare Social Sharing Metadata.
+17. Generate UTM links.
+18. Verify content quality.
+19. Verify the page's technical soundness.
+20. Create a Preview.
+21. Publish the page where the necessary authorization is available.
+22. Return the final links.
+23. Return a summary of the campaign, its strategy, and its objective.
 
-يجب أن تتم هذه العملية دون الحاجة إلى تعديل الكود أو إعادة نشر المشروع. لا تقيد المنظومة بـ Claude فقط. اجعلها قابلة للاستخدام من أي عميل MCP متوافق ومصرح له.
+This process must be completed without modifying code or redeploying the project. Do not restrict the system to Claude only. Make it usable by any compatible, authorized MCP client.
 
 ## 25 — Landing Page Quality Gate
 
-قم بتطوير Quality Assurance Framework إلزامي قبل نشر أي صفحة. يجب تقييم كل صفحة من 100 نقطة وفق المعايير التالية:
+Develop a mandatory Quality Assurance Framework before publishing any page. Every page must be evaluated out of 100 points according to the following criteria:
 
-| المعيار | النقاط |
+| Criterion | Points |
 |---|---:|
-| قوة العرض والقيمة التجارية | 15 |
-| قوة Hook والعناوين | 10 |
-| ملاءمة الجمهور المستهدف | 10 |
-| جودة المحتوى والإقناع | 15 |
-| التصميم والإخراج البصري | 10 |
-| CTA وتجربة التحويل | 15 |
-| الثقة ومعالجة الاعتراضات | 10 |
-| SEO وAEO وGEO | 10 |
-| الأداء وتجربة الجوال | 5 |
-| الإجمالي | 100 |
+| Strength of the offer and commercial value | 15 |
+| Strength of the Hook and headlines | 10 |
+| Fit for the target audience | 10 |
+| Content quality and persuasion | 15 |
+| Design and visual presentation | 10 |
+| CTA and conversion experience | 15 |
+| Trust and objection handling | 10 |
+| SEO, AEO, and GEO | 10 |
+| Performance and mobile experience | 5 |
+| Total | 100 |
 
-استهدف الحصول على تقييم لا يقل عن 85/100 قبل النشر. يجب أن يتضمن تقرير التقييم:
+Target a score of no less than 85/100 before publishing. The evaluation report must include:
 
 - Overall Quality Score
 - Individual Category Scores
@@ -880,7 +880,7 @@ https://www.landing.nx.sa
 - Validation Results
 - Publishing Readiness
 
-افصل بين التقييم التحريري الذي يقوم به الذكاء الاصطناعي والفحوصات التقنية التي يمكن التحقق منها برمجيا. يجب منع النشر عند وجود أخطاء جوهرية مثل:
+Separate the editorial evaluation performed by the AI from the technical checks that can be verified programmatically. Publishing must be blocked when there are fundamental errors such as:
 
 - Broken Links
 - Invalid Forms
@@ -892,13 +892,13 @@ https://www.landing.nx.sa
 - Incorrect Canonical Configuration
 - Critical Rendering Issues
 
-لا تتجاوز الأخطاء الجوهرية حتى لو حصلت الصفحة على تقييم مرتفع. درجة الجودة مؤشر داخلي وليست ضمانا لمعدل التحويل.
+Do not bypass fundamental errors even if the page receives a high score. The quality score is an internal indicator, not a guarantee of the conversion rate.
 
 ## 26 — Permanent AI Instructions & Documentation
 
-هذه نقطة أساسية في المشروع. لا أريد أن تظل المعايير التسويقية والتصميمية والتحريرية المذكورة في هذا الطلب محصورة داخل هذه المحادثة. قم بتحويلها إلى منظومة تعليمات دائمة ومهيكلة داخل المشروع.
+This is a fundamental point in the project. The marketing, design, and editorial standards mentioned in this request must not remain confined to this conversation. Convert them into a permanent, structured instruction system within the project.
 
-أنشئ ملفات توثيق متخصصة، مثل:
+Create specialized documentation files, such as:
 
 - LANDING_PAGE_ARCHITECTURE.md
 - LANDING_PAGE_COMPONENTS.md
@@ -916,11 +916,11 @@ https://www.landing.nx.sa
 - LANDING_PAGE_QUALITY_CHECKLIST.md
 - LANDING_PAGE_PUBLISHING_WORKFLOW.md
 
-قم بتحديث CLAUDE.md للإشارة إلى هذه الملفات. وفر MCP Resources وMCP Prompts المناسبة، بحيث يستطيع أي نموذج ذكاء اصطناعي متصل بالنظام استرجاع التعليمات والمعايير اللازمة قبل إنشاء أو تعديل أي صفحة. ادعم إصدار المعايير وتحديثها مستقبلا دون الحاجة إلى تغيير المنظومة كاملة. يجب أن تصبح هذه الملفات بمثابة دستور تسويقي وتصميمي وهندسي دائم للمشروع.
+Update CLAUDE.md to reference these files. Provide suitable MCP Resources and MCP Prompts so that any AI model connected to the system can retrieve the necessary instructions and standards before creating or editing any page. Support versioning and updating the standards in future without changing the entire system. These files must become a permanent marketing, design, and engineering constitution for the project.
 
 ## 27 — Security & Architecture Principles
 
-التزم بالمبادئ التالية:
+Adhere to the following principles:
 
 - Separation of Concerns
 - Single Source of Truth
@@ -936,13 +936,13 @@ https://www.landing.nx.sa
 - Observability
 - Cost Efficiency
 
-لا تسمح للذكاء الاصطناعي بالوصول المباشر غير المقيد إلى قاعدة البيانات. لا تسمح بتنفيذ أكواد غير موثوقة داخل الصفحات. طبق ضوابط حماية النماذج والملفات والوسائط وأدوات النشر. لا تجعل الذكاء الاصطناعي عنصرا مطلوبا لتشغيل الصفحة عند زيارة المستخدم. يجب أن يكون الذكاء الاصطناعي مسؤولا عن صناعة المحتوى والتكوين والإدارة والتحليل، بينما يتولى النظام البرمجي عمليات العرض والنشر والتخزين والتتبع والتحويلات. لا تستخدم AI API داخل الموقع للوظائف التي يمكن تنفيذها برمجيا بكفاءة. تجنب إضافة تكاليف تشغيلية غير ضرورية أو الارتباط غير الضروري بمزود ذكاء اصطناعي محدد.
+Do not allow the AI unrestricted direct access to the database. Do not allow execution of untrusted code within pages. Apply protection controls for forms, files, media, and publishing tools. Do not make the AI a required element for operating the page when a user visits it. The AI is responsible for content creation, composition, management, and analysis, while the software system handles rendering, publishing, storage, tracking, and conversions. Do not use an AI API inside the website for functions that can be implemented efficiently programmatically. Avoid adding unnecessary operating costs or unnecessary dependence on a specific AI provider.
 
 ## 28 — Implementation Roadmap
 
 ### Phase 1 — Core Marketing Infrastructure
 
-ابدأ بتنفيذ:
+Begin by implementing:
 
 - Landing Pages Hub
 - Dynamic Landing Page Builder
@@ -961,90 +961,90 @@ https://www.landing.nx.sa
 - Permanent AI Instructions
 - Documentation
 
-هذه المرحلة تشمل أيضا الوحدات الإلزامية المحددة في القسم 60 من الجزء الثاني.
+This phase also includes the mandatory modules specified in Section 60 of Part II.
 
 ### Phase 2 — Advanced Marketing Intelligence
 
-بعد استقرار المرحلة الأولى، انتقل إلى:
+After Phase 1 stabilizes, move on to:
 
 - Advanced Analytics
 - CRM Integration
-- Qualified Lead Tracking المتقدم (أما التأهيل الأساسي ففي المرحلة الأولى)
-- Revenue Attribution المتقدم
+- Advanced Qualified Lead Tracking (basic qualification is in Phase 1)
+- Advanced Revenue Attribution
 - A/B Testing
 - Advanced Interactive Components
 - ROI Calculators
 - Conversion APIs
 - AI-Assisted Campaign Optimization
 
-لا تبالغ في تعقيد المرحلة الأولى. صمم البنية بحيث تكون قابلة للتوسع مستقبلا، ولكن لا تنفذ خصائص غير ضرورية على حساب سرعة إطلاق النظام واستقراره. المنظومة حاليا لإدارة موقع شركة NX Solutions، وليست منتج SaaS متعدد المستأجرين. لا تضف تعقيدات Multi-Tenancy في هذه المرحلة.
+Do not overcomplicate Phase 1. Design the architecture to be extensible in future, but do not implement unnecessary features at the expense of launch speed and system stability. The system is currently for managing the NX Solutions company website, not a multi-tenant SaaS product. Do not add Multi-Tenancy complexity at this stage.
 
 ## 29 — Testing & Acceptance Criteria
 
-قبل اعتبار المرحلة الأولى مكتملة، تحقق عمليا من السيناريوهات التالية:
+Before Phase 1 is considered complete, practically verify the following scenarios:
 
-- إنشاء صفحة كاملة عبر MCP دون تعديل الكود.
-- إنشاء أكثر من صفحة بتصاميم وهياكل مختلفة.
-- تعديل المحتوى وترتيب الأقسام عبر MCP.
-- إنشاء معاينة آمنة.
-- نشر الصفحة وإرجاع رابطها.
-- ظهور الصفحة العامة تلقائيا داخل Landing Hub.
-- عدم ظهور الصفحات Unlisted داخل الصفحة الرئيسية.
-- عمل النطاقات وإعادة التوجيه بشكل صحيح.
-- الحفاظ على UTM Parameters.
-- عمل Canonical وMeta Tags وStructured Data.
-- تحديث Sitemap عند النشر أو الإزالة.
-- عمل بيانات المشاركة الاجتماعية.
-- عمل جميع أزرار CTA.
-- استقبال النماذج وتسجيل العملاء المحتملين.
-- تسجيل أحداث التحويل والتحليلات.
-- سلامة العرض على الجوال والكمبيوتر.
-- سلامة RTL وLTR.
-- سلامة الصلاحيات وأدوات MCP.
-- إمكانية الرجوع إلى إصدار سابق من الصفحة.
-- عدم التأثير على الموقع والمدونة الحالية.
-- عدم الحاجة إلى Redeployment عند إنشاء أو تعديل صفحة.
+- Creating a complete page via MCP without modifying code.
+- Creating more than one page with different designs and structures.
+- Editing content and section ordering via MCP.
+- Creating a secure preview.
+- Publishing the page and returning its link.
+- The public page appearing automatically in the Landing Hub.
+- Unlisted pages not appearing on the main page.
+- Domains and redirects working correctly.
+- UTM Parameters being preserved.
+- Canonical, Meta Tags, and Structured Data working.
+- The Sitemap updating on publishing or removal.
+- Social-sharing data working.
+- All CTA buttons working.
+- Forms receiving submissions and prospective customers being recorded.
+- Conversion and analytics events being recorded.
+- Sound rendering on mobile and desktop.
+- Sound RTL and LTR.
+- Sound permissions and MCP tools.
+- The ability to roll back to a previous page version.
+- No impact on the current website and blog.
+- No Redeployment required when creating or editing a page.
 
-اختبر التنفيذ في بيئة Staging قبل نقله إلى Production.
+Test the implementation in a Staging environment before moving it to Production.
 
 ## 30 — Final Execution Instructions (Part I)
 
-ابدأ الآن بدراسة المشروع الحالي وفهم بنيته وتوثيقه، بعد قراءة الجزء الثاني أيضا. بعد ذلك:
+Begin now by studying the current project and understanding its structure and documentation, after also reading Part II. Then:
 
-1. حدد المكونات والخدمات التي يمكن إعادة استخدامها.
-2. حدد الفجوات والوظائف التي تحتاج إلى تطوير.
-3. ضع Architecture Design احترافيا.
-4. صمم Database Schema المناسبة.
-5. صمم Component System.
-6. حدد MCP Tools وResources وPrompts.
-7. حدد خطة التنفيذ ومراحلها.
-8. نفذ المرحلة الأولى الموحدة.
-9. اختبر جميع الوظائف.
-10. عالج الأخطاء والمشكلات المكتشفة.
-11. وثق المنظومة بصورة كاملة.
-12. قدم تقريرا نهائيا يوضح ما تم تنفيذه وما تم اختباره وما يحتاج إلى إعداد خارجي أو تفويض إضافي.
+1. Identify the components and services that can be reused.
+2. Identify the gaps and functions that need development.
+3. Prepare a professional Architecture Design.
+4. Design the appropriate Database Schema.
+5. Design the Component System.
+6. Define the MCP Tools, Resources, and Prompts.
+7. Define the implementation plan and its phases.
+8. Implement the unified Phase 1.
+9. Test all functions.
+10. Address discovered errors and problems.
+11. Document the system completely.
+12. Provide a final report explaining what was implemented, what was tested, and what requires external configuration or additional authorization.
 
-لا تكتف بتقديم شرح نظري أو خطة مقترحة فقط، بل قم بالتنفيذ الفعلي ضمن صلاحيات البيئة المتاحة. اتخذ القرارات الهندسية المناسبة بصورة مستقلة بناء على البنية الحالية وأفضل الممارسات، ووثق القرارات المهمة وأسبابها. راجع أحدث الوثائق والمعايير الرسمية ذات الصلة عند اتخاذ القرارات التقنية والتسويقية، ولا تعتمد على ممارسات قديمة أو افتراضات غير موثوقة. لا تنشر تغييرات على Production أو تعدل إعدادات DNS أو تنفذ إجراءات خارجية غير مصرح بها.
+Do not settle for a theoretical explanation or a proposed plan only; carry out actual implementation within the available environment permissions. Make appropriate engineering decisions independently based on the current architecture and best practices, and document important decisions and their reasons. Review the latest relevant official documentation and standards when making technical and marketing decisions, and do not rely on outdated practices or unreliable assumptions. Do not publish changes to Production, modify DNS settings, or carry out unauthorized external procedures.
 
-الهدف النهائي هو بناء منظومة تسويقية وبيعية ذكية، تستطيع من خلالها NX Solutions إنشاء وإطلاق وإدارة وتحسين صفحات تسويقية عالمية المستوى باستخدام الذكاء الاصطناعي عبر MCP، بأقل تكلفة تشغيلية ممكنة، وبأعلى مستوى من الجودة والأمان والقابلية للتوسع.
+The ultimate goal is to build an intelligent marketing and sales system through which NX Solutions can create, launch, manage, and improve world-class marketing pages using AI via MCP, at the lowest possible operating cost and the highest level of quality, security, and scalability.
 
 ---
 # PART II — NX Business Hub
 ## Architecture Extension — Affiliate Marketing, Attribution, Lead Management & Business Infrastructure
 
-هذا الجزء مكمل للجزء الأول الخاص بتطوير NX Campaign Engine، وليس بديلا عنه. يجب اعتماد جميع المتطلبات والمعايير الهندسية والتسويقية والتصميمية والتحريرية الواردة في الجزء الأول، بالإضافة إلى المتطلبات التالية، ودمجها في خطة تنفيذ واحدة قبل البدء بتصميم البنية وقاعدة البيانات. في حال وجود تعارض تعتمد المتطلبات الأحدث فيما يتعلق بنطاق المشروع والبنية الإدارية والتجارية والتسويق بالعمولة والتتبع والمدفوعات.
+This part complements Part I on developing the NX Campaign Engine and does not replace it. All engineering, marketing, design, and editorial requirements and standards in Part I must be adopted, in addition to the following requirements, and merged into a single implementation plan before starting to design the architecture and database. In the event of conflict, the most recent requirements govern project scope, administrative and commercial architecture, affiliate marketing, tracking, and payments.
 
 ## 31 — Updated Project Vision
 
-بعد إعادة دراسة الرؤية المستقبلية للمشروع، أريد ألا تقتصر المنظومة على كونها Landing Page Engine أو Campaign Management System.
+After re-examining the project's future vision, the system must not be limited to being a Landing Page Engine or Campaign Management System.
 
-أريد تأسيس بنية تحتية مركزية لإدارة الموقع الرسمي والعمليات التجارية والتسويقية لشركة NX Solutions تحت اسم داخلي:
+Establish a central infrastructure for managing the official website and the commercial and marketing operations of NX Solutions under the internal name:
 
 **NX Business Hub**
 
-على أن يكون NX Campaign Engine أحد الوحدات الأساسية داخل هذه المنظومة.
+With the NX Campaign Engine as one of the core modules within this system.
 
-ستتم إضافة العديد من الوحدات مستقبلا، بما يشمل:
+Many modules will be added in future, including:
 
 - Customer Management
 - Customer Portal
@@ -1065,15 +1065,15 @@ https://www.landing.nx.sa
 - Website Content Management
 - AI & MCP Management
 
-لا أطلب تنفيذ جميع هذه الوحدات حاليا. المطلوب تأسيس Modular Architecture تسمح بإضافتها لاحقا دون إعادة بناء المشروع أو تكرار قواعد البيانات أو إنشاء أنظمة معزولة يصعب ربطها.
+Implementing all these modules now is not required. What is required is establishing a Modular Architecture that allows them to be added later without rebuilding the project, duplicating databases, or creating isolated systems that are difficult to connect.
 
-المرحلة الحالية تركز على صفحات الهبوط والحملات التسويقية وإدارة العملاء المحتملين والتسويق بالعمولة والتتبع وتسجيل المدفوعات اللازمة لإثبات نجاح الإحالات. اعتمد Modular Monolith أو البنية المناسبة للمشروع الحالي، وتجنب التعقيدات غير الضرورية مثل Microservices في هذه المرحلة ما لم توجد حاجة هندسية فعلية.
+The current phase focuses on landing pages, marketing campaigns, prospective-customer management, affiliate marketing, tracking, and recording the payments needed to prove referral success. Adopt a Modular Monolith or the architecture appropriate to the current project, and avoid unnecessary complexity such as Microservices at this stage unless there is a real engineering need.
 
 ## 32 — Central Administration Dashboard
 
-يجب ألا يكون MCP الوسيلة الوحيدة لإدارة النظام. أريد لوحة تحكم إدارية مركزية احترافية تتيح للإدارة التحكم في جميع الوظائف الأساسية يدويا، بالإضافة إلى إمكانية التحكم فيها من خلال Claude أو أي نموذج ذكاء اصطناعي متصل عبر MCP. أعد استخدام لوحة إدارة الموقع الحالية متى كانت مناسبة.
+MCP must not be the only means of managing the system. Provide a professional central administration dashboard that enables management to control all core functions manually, in addition to controlling them through Claude or any AI model connected via MCP. Reuse the current website administration dashboard where appropriate.
 
-تتضمن لوحة التحكم الأقسام التالية:
+The dashboard includes the following sections:
 
 - Overview
 - Landing Pages
@@ -1095,11 +1095,11 @@ https://www.landing.nx.sa
 - Settings
 - Audit Logs
 
-يجب أن تتعامل لوحة التحكم وMCP مع نفس Backend Services وBusiness Logic وقاعدة البيانات والصلاحيات. أي إجراء يتم عبر MCP يجب أن يظهر مباشرة داخل لوحة التحكم، وأي تعديل إداري يجب أن يكون قابلا للاسترجاع عبر MCP وفقا للصلاحيات. لا تنشئ نظامين منفصلين للإدارة. يجب أن تستمر المنظومة في العمل بصورة طبيعية حتى في حال عدم استخدام MCP أو الذكاء الاصطناعي.
+The dashboard and MCP must work with the same Backend Services, Business Logic, database, and permissions. Any action performed via MCP must appear immediately in the dashboard, and any administrative edit must be retrievable via MCP in accordance with permissions. Do not create two separate management systems. The system must continue to operate normally even if MCP or AI is not used.
 
 ### Landing Page Administration
 
-يجب أن يكون بالإمكان إدارة كل صفحة من خلال تبويبات تشمل:
+It must be possible to manage each page through tabs including:
 
 - Content
 - Design & Layout
@@ -1116,15 +1116,15 @@ https://www.landing.nx.sa
 - Revisions
 - Publishing Settings
 
-وفر محررا عمليا للأقسام والمحتوى وخصائص التصميم مع Live Preview. لا يلزم تطوير محرر Drag & Drop معقد في المرحلة الأولى، ولكن يجب توفير قدرة إدارية كافية لإنشاء وتعديل وإدارة الصفحات دون الرجوع إلى الكود أو الاعتماد الإجباري على الذكاء الاصطناعي.
+Provide a practical editor for sections, content, and design properties with Live Preview. Developing a complex Drag & Drop editor is not required in Phase 1, but sufficient administrative capability must be provided to create, edit, and manage pages without resorting to code or mandatory reliance on AI.
 
 ## 33 — Existing Affiliate Program Replacement
 
-لدينا حاليا برنامج للتسويق بالعمولة موجود داخل الموقع على الرابط:
+There is currently an affiliate-marketing program on the website at:
 
 https://nx.sa/affiliate
 
-قم بفحص النظام الحالي بالكامل، بما يشمل:
+Inspect the current system completely, including:
 
 - Public Affiliate Page
 - Registration Process
@@ -1136,63 +1136,63 @@ https://nx.sa/affiliate
 - Existing Referral Records
 - Existing Integrations
 
-أريد إلغاء التنفيذ القديم واستبداله بمنظومة تسويق بالعمولة متكاملة تعمل بصورة أصلية داخل NX Business Hub.
+Cancel the old implementation and replace it with an integrated affiliate-marketing system operating natively within NX Business Hub.
 
-حافظ على الرابط العام الحالي:
+Preserve the current public URL:
 
 https://www.nx.sa/affiliate
 
-ولكن أعد تصميم الصفحة وبناء وظائف التسجيل والتعريف بالبرنامج بما يتوافق مع النظام الجديد.
+But redesign the page and build the registration and program-introduction functions to align with the new system.
 
-لا تحذف البيانات التاريخية أو حسابات المسوقين أو الإحالات أو المستحقات السابقة دون دراسة وترحيل آمن. إذا كانت هناك حسابات أو أكواد إحالة أو روابط فعالة بالفعل، اعمل على ترحيلها والمحافظة على استمراريتها متى كان ذلك ممكنا، ووثق أي تعارض أو إجراء يحتاج إلى موافقة إدارية.
+Do not delete historical data, affiliate accounts, referrals, or previous entitlements without study and safe migration. If there are already active accounts, referral codes, or links, migrate them and preserve their continuity where possible, and document any conflict or procedure requiring administrative approval.
 
-قم بإعداد Database Migration وBackup وRollback Plan قبل إزالة التنفيذ القديم. المطلوب استبدال المنظومة القديمة، وليس فقدان البيانات أو الحقوق الناتجة عنها.
+Prepare a Database Migration, Backup, and Rollback Plan before removing the old implementation. What is required is replacing the old system, not losing the data or rights arising from it.
 
 ## 34 — Public Affiliate Program Page
 
-أعد بناء الصفحة العامة لبرنامج التسويق بالعمولة كصفحة تسويقية عالية الجودة، وفقا لنفس معايير CRO وCopywriting وUI/UX وSEO وAEO وGEO المعتمدة في الجزء الأول.
+Rebuild the public affiliate-program page as a high-quality marketing page, in accordance with the same CRO, Copywriting, UI/UX, SEO, AEO, and GEO standards approved in Part I.
 
-توضح الصفحة:
+The page explains:
 
-- فكرة البرنامج.
-- آلية الانضمام.
-- آلية التسويق لمنتجات وخدمات NX Solutions.
-- كيفية الحصول على روابط الإحالة.
-- مدة التتبع البالغة 90 يوما.
-- كيفية احتساب الإحالات.
-- متى تعتبر الإحالة ناجحة.
-- شروط استحقاق العمولات وصرفها.
-- أنواع المنتجات والخدمات المتاحة للتسويق.
-- مزايا لوحة تحكم المسوقين.
-- الأسئلة الشائعة.
-- شروط وأحكام البرنامج.
-- سياسة الخصوصية.
-- CTA واضح للتسجيل أو تسجيل الدخول.
+- The program concept.
+- The joining mechanism.
+- The mechanism for marketing NX Solutions products and services.
+- How to obtain referral links.
+- The 90-day tracking duration.
+- How referrals are calculated.
+- When a referral is considered successful.
+- The conditions for commission entitlement and payout.
+- The types of products and services available for marketing.
+- The benefits of the affiliate dashboard.
+- Frequently asked questions.
+- The program terms and conditions.
+- The privacy policy.
+- A clear CTA for registration or sign-in.
 
-لا تضع نسب عمولات أو مواعيد صرف أو وعودا مالية غير معتمدة من الإدارة. اجعل المعلومات التجارية قابلة للإدارة والتحديث من لوحة التحكم.
+Do not include commission rates, payout dates, or financial promises not approved by management. Make commercial information manageable and updatable from the dashboard.
 
 ## 35 — Affiliate Registration & Onboarding
 
-أنشئ نظام تسجيل متكامل للمسوقين بالعمولة. يدعم التسجيل للأفراد والشركات والمؤسسات حسب سياسة البرنامج.
+Create an integrated registration system for affiliate marketers. Support registration for individuals, companies, and institutions according to program policy.
 
-يمكن أن تتضمن البيانات:
+The data may include:
 
 - Full Name
 - Email Address
 - Mobile Number
 - Account Type
-- Company Name عند الحاجة
+- Company Name where needed
 - Country
 - Marketing Channels
-- Website عند توفره
+- Website where available
 - Social Media Profiles
-- Marketing Experience عند الحاجة
+- Marketing Experience where needed
 - Terms & Conditions Acceptance
 - Privacy Policy Acceptance
 
-لا تجمع بيانات الهوية أو الحسابات البنكية بصورة إلزامية عند التسجيل الأولي ما لم تكن هناك حاجة فعلية لذلك. يمكن استكمال بيانات التحقق والمستحقات المالية لاحقا عند الحاجة لصرف العمولات.
+Do not collect identity or bank-account data mandatorily at initial registration unless there is a real need. Verification and financial-entitlement data can be completed later when needed to pay commissions.
 
-ادعم:
+Support:
 
 - Email Verification
 - Secure Authentication
@@ -1204,7 +1204,7 @@ https://www.nx.sa/affiliate
 - Account Reactivation
 - Terms Version Tracking
 
-تكون حالات المسوق:
+Affiliate states are:
 
 - Pending Verification
 - Pending Approval
@@ -1213,41 +1213,41 @@ https://www.nx.sa/affiliate
 - Rejected
 - Closed
 
-وفر إعدادا إداريا يتيح الاختيار بين الموافقة اليدوية والموافقة التلقائية على التسجيلات المستوفية للشروط. اعتمد الموافقة اليدوية كإعداد ابتدائي إلى أن تحدد الإدارة سياستها. أعد استخدام نظام المصادقة وإدارة المستخدمين الحالي إن كان مناسبا، مع فصل الأدوار والصلاحيات بين الإدارة والمسوقين والعملاء المستقبليين.
+Provide an administrative setting allowing a choice between manual approval and automatic approval of registrations that meet the conditions. Use manual approval as the initial setting until management defines its policy. Reuse the current authentication and user-management system if suitable, separating roles and permissions between administration, affiliates, and future customers.
 
 ## 36 — Unique Affiliate Identity & Referral Code
 
-يجب تخصيص Affiliate ID داخلي ثابت لكل مسوق، بالإضافة إلى Affiliate Referral Code فريد وغير مكرر.
+Assign a fixed internal Affiliate ID to every affiliate, in addition to a unique, non-duplicated Affiliate Referral Code.
 
-على سبيل المثال: NX-A1048
+For example: NX-A1048
 
-يجب أن يكون الكود:
+The code must be:
 
-- فريدا.
-- قابلا للاستخدام في جميع صفحات الهبوط.
-- غير مرتبط بمنتج واحد.
-- غير متضمن لبيانات شخصية.
-- غير قابل للتلاعب بما يؤثر على ملكية الإحالة.
-- قابلا للاستخدام في الروابط المختصرة.
-- قابلا للتكامل مستقبلا مع المنتجات وصفحات التسجيل والدفع.
+- Unique.
+- Usable on all landing pages.
+- Not tied to a single product.
+- Free of personal data.
+- Not manipulable in a way that affects referral ownership.
+- Usable in short links.
+- Capable of future integration with products and registration and payment pages.
 
-افصل بين Affiliate ID الداخلي والكود العام الذي تتم مشاركته. إذا تم تغيير الكود إداريا، يجب تحديد سلوك الأكواد القديمة والمحافظة على الروابط المنشورة والإحالات السابقة قدر الإمكان. لا تستخدم كود الإحالة العام كوسيلة مصادقة أو إثبات صلاحية.
+Separate the internal Affiliate ID from the public code that is shared. If the code is changed administratively, define the behavior of old codes and preserve published links and previous referrals as far as possible. Do not use the public referral code as a means of authentication or proof of permission.
 
 ## 37 — Affiliate Portal
 
-أنشئ بوابة خاصة بالمسوقين بالعمولة، بتصميم احترافي ومتجاوب مع الجوال والكمبيوتر، تدعم العربية والإنجليزية.
+Create a dedicated portal for affiliate marketers, with a professional design responsive to mobile and desktop, supporting Arabic and English.
 
-يمكن استخدام مسار مثل:
+A path such as the following may be used:
 
 https://www.nx.sa/affiliate/dashboard
 
-ومساري `/affiliate/register` و`/affiliate/login` أو المسارات المناسبة لبنية المصادقة الحالية.
+And the paths `/affiliate/register` and `/affiliate/login`, or the paths appropriate to the current authentication architecture.
 
-تتضمن البوابة الأقسام التالية:
+The portal includes the following sections:
 
 ### Overview
 
-تعرض للمسوق:
+Displays to the affiliate:
 
 - Affiliate Code
 - Total Clicks
@@ -1264,42 +1264,42 @@ https://www.nx.sa/affiliate/dashboard
 
 ### Marketing Library
 
-هذا القسم أساسي في المشروع. يجب عرض جميع صفحات الهبوط العامة والمنشورة والفعالة والمتاحة للتسويق بالعمولة بصورة تلقائية.
+This section is fundamental to the project. All public, published, active landing pages available for affiliate marketing must be displayed automatically.
 
-تظهر كل صفحة على هيئة بطاقة تحتوي على:
+Each page appears as a card containing:
 
 - Landing Page Title
 - Cover Image
 - Short Marketing Description
 - Product or Service Name
 - Category
-- Commission Information عند اعتمادها
+- Commission Information when approved
 - Campaign Status
-- Campaign Expiration Date عند توفره
+- Campaign Expiration Date where available
 - Preview Landing Page
 - Personalized Affiliate Link
 - Copy Link
 - Share Link
-- Marketing Assets عند توفرها
+- Marketing Assets where available
 - Performance Statistics for this Page
 
-عند إنشاء ونشر أي Landing Page جديدة عبر MCP، يجب أن تظهر تلقائيا في مكتبة التسويق الخاصة بجميع المسوقين المؤهلين. يجب توليد رابط مخصص لكل مسوق باستخدام كوده تلقائيا.
+When any new Landing Page is created and published via MCP, it must appear automatically in the marketing library of all eligible affiliates. A dedicated link for each affiliate must be generated automatically using their code.
 
-مثال:
+Example:
 
 - https://www.nx.sa/landing/logistics-management-system?ref=NX-A1048
 - https://www.nx.sa/landing/insurance-broker-platform?ref=NX-A1048
 - https://www.nx.sa/landing/marketplace-solutions?ref=NX-A1048
 
-لا تنشئ نسخا مكررة من صفحات الهبوط لكل مسوق. جميع المسوقين يروجون للصفحة الأصلية نفسها، بينما يحدد Tracking Engine هوية المسوق ومصدر الإحالة.
+Do not create duplicate copies of landing pages for each affiliate. All affiliates promote the same original page, while the Tracking Engine determines the affiliate's identity and the referral source.
 
 ### Referrals
 
-تعرض الإحالات المرتبطة بالمسوق وحالاتها وتواريخها والمنتجات أو الخدمات محل الاهتمام. لا تكشف بيانات العملاء الشخصية أو وسائل اتصالهم أو تفاصيلهم التجارية الحساسة للمسوق دون وجود حاجة مشروعة وصلاحية معتمدة. استخدم معرفات الإحالة والبيانات المحدودة أو المخفية جزئيا حسب السياسة المعتمدة.
+Displays the referrals linked to the affiliate, their statuses and dates, and the products or services of interest. Do not disclose customers' personal data, contact methods, or sensitive commercial details to the affiliate without a legitimate need and approved permission. Use referral identifiers and limited or partially masked data according to the approved policy.
 
 ### Commissions
 
-تعرض:
+Displays:
 
 - Commission Reference
 - Referral Reference
@@ -1309,31 +1309,31 @@ https://www.nx.sa/affiliate/dashboard
 - Commission Status
 - Calculation Date
 - Approval Date
-- Expected Payout Date عند توفره
+- Expected Payout Date where available
 - Paid Date
-- Reversal or Adjustment Reason عند وجوده
+- Reversal or Adjustment Reason where present
 
 ### Analytics
 
-تعرض للمسوق أداءه فقط، بما يشمل:
+Displays only the affiliate's own performance, including:
 
 - Clicks by Landing Page
 - Leads by Landing Page
 - Successful Referrals
 - Conversion Rates
-- Traffic Sources عند توفرها
+- Traffic Sources where available
 - Commission Performance
 - Date Range Filters
 
 ### Account Settings
 
-تشمل إدارة الحساب والملف الشخصي وقنوات التسويق والإشعارات وبيانات المستحقات عند الحاجة. لا تطور آلية صرف إلكترونية تلقائية في المرحلة الحالية، ولكن جهز البنية لإضافتها مستقبلا.
+Includes managing the account, profile, marketing channels, notifications, and entitlement data where needed. Do not develop an automatic electronic payout mechanism in the current phase, but prepare the architecture to add it in future.
 
 ## 38 — Landing Page Affiliate Eligibility
 
-يجب أن تكون جميع صفحات الهبوط العامة والمؤهلة للتسويق متاحة للمسوقين بصورة افتراضية.
+All public, marketing-eligible landing pages must be available to affiliates by default.
 
-مع توفير إعدادات مستقلة لكل صفحة وحملة، تشمل:
+With independent settings for each page and campaign, including:
 
 - Affiliate Enabled / Disabled
 - Eligible Affiliates
@@ -1344,9 +1344,9 @@ https://www.nx.sa/affiliate/dashboard
 - Marketing Assets
 - Custom Affiliate Terms
 
-يمكن للإدارة إيقاف التسويق بالعمولة لصفحة محددة دون إلغاء نشر الصفحة العامة. يمكن مستقبلا تخصيص حملات حصرية لمسوقين أو مجموعات محددة. يجب استبعاد الصفحات غير المنشورة والمنتهية والمؤرشفة وغير المصرح بتسويقها من مكتبة المسوقين تلقائيا. لا يؤدي تعطيل التسويق لصفحة إلى حذف الإحالات التاريخية أو العمولات المستحقة عنها.
+Management can stop affiliate marketing for a specific page without unpublishing the public page. In future, exclusive campaigns can be assigned to specific affiliates or groups. Unpublished, expired, archived, and unauthorized-for-marketing pages must be excluded from the affiliate library automatically. Disabling marketing for a page does not delete historical referrals or commissions due for it.
 
-يجب فصل:
+Separate the following:
 
 - Landing Page
 - Campaign
@@ -1354,13 +1354,13 @@ https://www.nx.sa/affiliate/dashboard
 - Affiliate Program
 - Commission Rule
 
-بحيث يمكن استخدام صفحة واحدة في عدة حملات، وتشغيل عدة صفحات لتسويق منتج واحد.
+So that one page can be used in several campaigns, and several pages can be run to market one product.
 
 ## 39 — Advanced Tracking Engine
 
-قم ببناء محرك تتبع مركزي ومستقل يمكن استخدامه حاليا مع صفحات الهبوط ومستقبلا مع جميع أقسام موقع NX ومنتجاتها وخدماتها.
+Build a central, independent tracking engine that can be used now with landing pages and in future with all sections of the NX website and its products and services.
 
-ادعم معلمات التتبع القياسية:
+Support the standard tracking parameters:
 
 - utm_source
 - utm_medium
@@ -1369,10 +1369,10 @@ https://www.nx.sa/affiliate/dashboard
 - utm_term
 - utm_id
 
-وادعم معلمات الإحالات والتتبع الإضافية:
+And support additional referral and tracking parameters:
 
 - ref
-- affiliate_id عند الحاجة للتكامل
+- affiliate_id where needed for integration
 - sub_id
 - click_id
 - tracking_id
@@ -1382,7 +1382,7 @@ https://www.nx.sa/affiliate/dashboard
 - msclkid
 - twclid
 
-ادعم Custom Tracking Parameters قابلة للتعريف من لوحة التحكم وMCP باستخدام Allowlist واضحة. يجب توفير Tracking URL Builder داخل لوحة التحكم، بالإضافة إلى أدوات MCP لإنشاء روابط تتبع منفصلة حسب:
+Support Custom Tracking Parameters definable from the dashboard and MCP using a clear Allowlist. Provide a Tracking URL Builder in the dashboard, in addition to MCP tools to create separate tracking links by:
 
 - Landing Page
 - Campaign
@@ -1393,15 +1393,15 @@ https://www.nx.sa/affiliate/dashboard
 - Social Media Post
 - Marketing Content
 
-يجب الفصل بين Marketing Attribution وAffiliate Attribution. قد يأتي العميل عبر قناة تسويقية معينة ويكون مرتبطا في الوقت نفسه بمسوق بالعمولة. لا تسمح لمعلمات URL غير الموثوقة بتحديد استحقاق عمولة أو تعديل أي سجل مالي مباشرة. تحقق من صلاحية الأكواد والمعلمات وحالة المسوق والحملة داخل Backend. لا تخزن بيانات شخصية حساسة داخل روابط التتبع.
+Separate Marketing Attribution from Affiliate Attribution. A customer may arrive through a particular marketing channel while simultaneously being linked to an affiliate marketer. Do not allow untrusted URL parameters to determine commission entitlement or modify any financial record directly. Verify the validity of codes and parameters and the status of the affiliate and campaign in the Backend. Do not store sensitive personal data in tracking links.
 
 ## 40 — Branded Short Links
 
-أريد نظام روابط مختصرة تابع لنطاق الشركة.
+Provide a short-link system belonging to the company domain.
 
-مثل: https://nx.sa/go/A7K92
+For example: https://nx.sa/go/A7K92
 
-يمكن أن يرتبط الرابط بـ:
+A link may be associated with:
 
 - Landing Page
 - Campaign
@@ -1410,9 +1410,9 @@ https://www.nx.sa/affiliate/dashboard
 - Custom Tracking Parameters
 - Destination URL
 
-يجب أن يستطيع المسوق إنشاء أو نسخ رابط مختصر خاص به لكل صفحة مسموح له بتسويقها. ويجب أن يستطيع مدير النظام أو Claude عبر MCP إنشاء روابط مختصرة للحملات التسويقية العادية.
+The affiliate must be able to create or copy their own short link for each page they are permitted to market. The system administrator or Claude via MCP must be able to create short links for ordinary marketing campaigns.
 
-ادعم:
+Support:
 
 - Unique Link Codes
 - Click Tracking
@@ -1424,62 +1424,62 @@ https://www.nx.sa/affiliate/dashboard
 - Affiliate Code Preservation
 - Analytics
 
-طبق ضوابط منع Open Redirect وعدم السماح بإعادة التوجيه إلى نطاقات غير مصرح بها. عند تعديل وجهة الرابط، حافظ على البيانات التاريخية للزيارات والتحويلات. يجب ألا يتم احتساب زيارة الرابط المختصر وزيارة صفحة الهبوط الناتجة عنه باعتبارهما زيارتين مستقلتين لنفس النقرة.
+Apply controls to prevent Open Redirect and disallow redirection to unauthorized domains. When a link's destination is changed, preserve the historical visit and conversion data. A visit to the short link and the resulting landing-page visit must not be counted as two independent visits for the same click.
 
 ## 41 — 90-Day Affiliate Attribution Window
 
-هذه قاعدة تجارية أساسية في برنامج التسويق بالعمولة.
+This is a fundamental business rule in the affiliate-marketing program.
 
-عند زيارة عميل لرابط صالح يحتوي على كود مسوق معتمد، يجب تسجيل الإحالة وتفعيل Attribution Window مدتها 90 يوما. اعتمد 90 يوما كمدة افتراضية مع إمكانية تعديلها إداريا مستقبلا.
+When a customer visits a valid link containing an approved affiliate's code, the referral must be recorded and a 90-day Attribution Window activated. Use 90 days as the default duration, with the possibility of administrative adjustment in future.
 
-يجب أن يدعم النظام:
+The system must support:
 
 - First-Party Visitor Identification
-- First-Party Cookies أو الوسائل المناسبة المصرح بها
+- First-Party Cookies or appropriate authorized means
 - Server-Side Attribution
 - Session Tracking
 - Affiliate Click Tracking
 - Attribution Touchpoints
 - Attribution Expiration
 - Lead Attribution
-- Authenticated User Attribution مستقبلا
+- Authenticated User Attribution in future
 
-يجب أن يستمر ارتباط الزائر بالمسوق خلال مدة التتبع حتى إذا عاد إلى الموقع بصورة مباشرة أو انتقل إلى صفحة أخرى أو وصل من محرك بحث، طالما أمكن التعرف عليه بصورة مشروعة وتقنية موثوقة. لا تجعل انتهاء جلسة المتصفح يؤدي تلقائيا إلى انتهاء صلاحية الإحالة.
+The visitor's association with the affiliate must persist during the tracking period even if they return to the website directly, move to another page, or arrive from a search engine, as long as they can be identified lawfully and by reliable technical means. Do not let the end of a browser session automatically end referral validity.
 
-لا تستخدم Device Fingerprinting أو وسائل للتحايل على خيارات الخصوصية ورفض التتبع. يجب مراعاة سياسة الخصوصية ومتطلبات حماية البيانات الشخصية في المملكة العربية السعودية. لا تقدم ضمانا بأن التتبع سيعمل عند حذف Cookies أو تغيير الجهاز أو رفض التتبع. وفر وسائل استعادة الإسناد الموثوقة عند توفر معرف عميل أو مرجع إحالة صالح، دون تخمين هوية الزائر.
+Do not use Device Fingerprinting or means of circumventing privacy choices and tracking refusal. Observe the privacy policy and personal-data protection requirements in the Kingdom of Saudi Arabia. Do not guarantee that tracking will work when Cookies are deleted, the device is changed, or tracking is refused. Provide reliable attribution-recovery means where a customer identifier or valid referral reference is available, without guessing the visitor's identity.
 
 ## 42 — Affiliate Attribution Rules
 
-اعتمد السياسة التالية افتراضيا:
+Adopt the following policy by default:
 
 **First Valid Affiliate Touch — 90 Days**
 
-آلية العمل:
+How it works:
 
-1. عند زيارة رابط مسوق صالح لأول مرة، يتم تسجيل الإحالة.
-2. تبدأ فترة 90 يوما من تاريخ تسجيل هذه الإحالة.
-3. خلال هذه الفترة، لا تؤدي زيارة رابط مسوق آخر إلى استبدال المسوق الأول تلقائيا.
-4. لا تؤدي الزيارات المباشرة أو العضوية إلى حذف إحالة المسوق.
-5. لا تؤدي النقرات المتكررة إلى تمديد مدة الإحالة بصورة غير محدودة.
-6. عند انتهاء 90 يوما دون تسجيل عميل مهتم، تصبح الإحالة غير مؤهلة.
-7. يمكن بدء فترة جديدة من خلال إحالة جديدة صالحة بعد انتهاء الفترة السابقة.
-8. إذا سجل العميل طلبا أو تواصلا مؤكدا خلال الفترة، يتم تثبيت الإحالة على الفرصة التجارية الناتجة.
-9. بعد تثبيت الإحالة، لا يؤدي انتهاء فترة 90 يوما إلى فقدان المسوق حقه في هذه الفرصة التجارية.
-10. لا يؤدي تثبيت الإحالة على فرصة تجارية إلى منح المسوق تلقائيا عمولة على جميع مشتريات العميل المستقبلية.
+1. When a valid affiliate link is visited for the first time, the referral is recorded.
+2. A 90-day period begins from the date this referral is recorded.
+3. During this period, visiting another affiliate's link does not automatically replace the first affiliate.
+4. Direct or organic visits do not delete the affiliate referral.
+5. Repeated clicks do not extend the referral period indefinitely.
+6. When 90 days expire without an interested customer being recorded, the referral becomes ineligible.
+7. A new period can begin through a new valid referral after the previous period expires.
+8. If the customer records a request or confirmed contact during the period, the referral is fixed to the resulting sales opportunity.
+9. After the referral is fixed, expiry of the 90-day period does not cause the affiliate to lose their right in this sales opportunity.
+10. Fixing the referral to a sales opportunity does not automatically grant the affiliate commission on all the customer's future purchases.
 
-مثال:
+Example:
 
-- اليوم الأول: زيارة رابط المسوق.
-- اليوم السبعون: تسجيل طلب عرض سعر.
-- اليوم المئة والعاشر: تسجيل دفعة مالية مؤكدة.
+- Day one: visit to the affiliate link.
+- Day seventy: a quote request is recorded.
+- Day one hundred and ten: a confirmed financial payment is recorded.
 
-في هذه الحالة تعتبر الإحالة ناجحة رغم أن الدفع تم بعد 90 يوما، لأن العميل تم استقطابه وتسجيله خلال فترة الإحالة الصالحة.
+In this case the referral is considered successful even though payment occurred after 90 days, because the customer was acquired and recorded during the valid referral period.
 
-يجب ألا يعتبر مجرد الضغط على رابط أو CTA عميلا مهتما مؤكدا. اجعل سياسة Attribution Model قابلة للتخصيص مستقبلا، مع دعم First Touch وLast Touch وقواعد أخرى عند الحاجة. يجب تسجيل نسخة السياسة المطبقة على الإحالة، بحيث لا تؤثر التعديلات المستقبلية بأثر رجعي على الحقوق القائمة دون إجراء إداري موثق. وفر إجراءات إدارية لمعالجة الحالات المتنازع عليها والعملاء الموجودين مسبقا والإحالات المتكررة والإحالات غير المؤهلة.
+A mere click on a link or CTA must not be considered a confirmed interested customer. Make the Attribution Model policy customizable in future, supporting First Touch, Last Touch, and other rules where needed. Record the version of the policy applied to the referral, so future amendments do not retroactively affect existing rights without a documented administrative procedure. Provide administrative procedures for handling disputed cases, pre-existing customers, duplicate referrals, and ineligible referrals.
 
 ## 43 — Referral Lifecycle
 
-افصل بين حالات النقرات والإحالات والعملاء المحتملين والفرص التجارية والمدفوعات والعمولات. لا تستخدم حالة واحدة لجميع هذه الكيانات.
+Separate the statuses of clicks, referrals, prospective customers, sales opportunities, payments, and commissions. Do not use a single status for all these entities.
 
 ### Click & Attribution Status
 
@@ -1510,32 +1510,32 @@ https://www.nx.sa/affiliate/dashboard
 - Reversed
 - Adjusted
 
-يجب أن يفهم المسوق الفرق بوضوح بين:
+The affiliate must clearly understand the difference between:
 
-- زيارة الرابط.
-- تسجيل عميل مهتم.
-- تأهيل العميل.
-- وجود فرصة تجارية.
-- تسجيل عملية دفع.
-- نجاح الإحالة.
-- اعتماد العمولة.
-- صرف العمولة.
+- Visiting the link.
+- Recording an interested customer.
+- Qualifying the customer.
+- The existence of a sales opportunity.
+- Recording a payment transaction.
+- Referral success.
+- Commission approval.
+- Commission payout.
 
-لا تعتبر الإحالة ناجحة بمجرد تواصل العميل أو طلب عرض سعر أو توقيع عقد أو إصدار فاتورة.
+A referral is not considered successful merely because the customer made contact, requested a quote, signed a contract, or an invoice was issued.
 
-**لا تصبح الإحالة Successful إلا بعد تسجيل دفعة مالية فعلية مؤكدة ومؤهلة وفقا لقواعد البرنامج، وربطها بالعميل والفرصة التجارية والإحالة.**
+**A referral does not become Successful until an actual, confirmed, eligible financial payment has been recorded in accordance with program rules and linked to the customer, the sales opportunity, and the referral.**
 
 ## 44 — Lead & Customer Management Foundation
 
-قم ببناء Lead Management Module مركزي يخدم جميع صفحات الهبوط والحملات والإحالات.
+Build a central Lead Management Module serving all landing pages, campaigns, and referrals.
 
-عند تسجيل عميل محتمل، يجب حفظ:
+When a prospective customer is recorded, save:
 
 - Lead ID
-- Customer ID عند توفره
+- Customer ID where available
 - Landing Page ID
 - Campaign ID
-- Affiliate ID عند وجود إحالة
+- Affiliate ID where a referral exists
 - Referral ID
 - Tracking Link ID
 - Visitor / Session Reference
@@ -1550,7 +1550,7 @@ https://www.nx.sa/affiliate/dashboard
 - Created Date
 - Activity History
 
-ادعم:
+Support:
 
 - Lead Inbox
 - Search & Filtering
@@ -1565,13 +1565,13 @@ https://www.nx.sa/affiliate/dashboard
 - Export
 - Notifications
 
-يجب أن يكون بالإمكان تحويل العميل المحتمل إلى Customer Record وإنشاء فرصة تجارية مرتبطة به دون فقدان تاريخ الإحالة والتتبع. افصل بين الشخص أو الشركة العميلة وبين الفرص التجارية والطلبات المختلفة. قد يكون لدينا عميل واحد مهتم بأكثر من منتج أو خدمة. لا تنشئ CRM ضخما في المرحلة الأولى، ولكن أسس الكيانات والعلاقات اللازمة لإضافة إدارة العملاء والمبيعات مستقبلا.
+It must be possible to convert the prospective customer into a Customer Record and create a linked sales opportunity without losing the referral and tracking history. Separate the customer person or company from the different sales opportunities and orders. There may be one customer interested in more than one product or service. Do not create a huge CRM in Phase 1, but establish the entities and relationships needed to add customer and sales management in future.
 
 ## 45 — Dynamic Forms & Conversion Actions
 
-أريد Form Builder ديناميكيا يمكن التحكم فيه من لوحة الإدارة وMCP.
+Provide a dynamic Form Builder controllable from the administration dashboard and MCP.
 
-يجب أن يدعم:
+It must support:
 
 - Text
 - Email
@@ -1584,12 +1584,12 @@ https://www.nx.sa/affiliate/dashboard
 - Textarea
 - Required / Optional Fields
 - Field Validation
-- Conditional Logic عند الحاجة
+- Conditional Logic where needed
 - Consent Fields
 - Success Messages
 - Thank You Pages
 
-تستطيع كل صفحة استخدام نموذج خاص بها أو نموذج مشترك. يجب أن تدعم أزرار CTA الإجراءات التالية:
+Each page can use its own form or a shared form. CTA buttons must support the following actions:
 
 - Open Form
 - Submit Lead
@@ -1602,60 +1602,60 @@ https://www.nx.sa/affiliate/dashboard
 - Download Asset
 - Redirect to Product
 - Start Free Trial
-- Redirect to Checkout مستقبلا
+- Redirect to Checkout in future
 
-يجب تسجيل أحداث التفاعل وربطها بالحملة والصفحة وبيانات الإحالة.
+Interaction events must be recorded and linked to the campaign, page, and referral data.
 
-عند إرسال النموذج بنجاح:
+When a form is submitted successfully:
 
-1. التحقق من البيانات.
-2. حفظ الطلب في قاعدة البيانات.
-3. إنشاء Lead أو ربطه بسجل قائم.
-4. التحقق من Affiliate Attribution.
-5. إنشاء أو تحديث الإحالة المرتبطة بالفرصة التجارية.
-6. تسجيل Conversion Event.
-7. إرسال الإشعارات.
-8. إظهار رسالة نجاح أو Thank You Page للعميل.
+1. Validate the data.
+2. Save the request in the database.
+3. Create a Lead or link it to an existing record.
+4. Verify Affiliate Attribution.
+5. Create or update the referral linked to the sales opportunity.
+6. Record a Conversion Event.
+7. Send notifications.
+8. Show a success message or Thank You Page to the customer.
 
-لا تعتمد على إرسال البريد الإلكتروني وحده لحفظ الطلبات.
+Do not rely on sending email alone to save requests.
 
 ## 46 — WhatsApp & Communication Attribution
 
-نظرا لأهمية WhatsApp في عملياتنا التسويقية داخل السوق السعودي، أريد دعم أزرار WhatsApp بصورة متقدمة.
+Given the importance of WhatsApp in our marketing operations in the Saudi market, support WhatsApp buttons in an advanced manner.
 
-عند الضغط على CTA الخاص بواتساب:
+When the WhatsApp CTA is clicked:
 
-- تسجيل WhatsApp Click Event.
-- ربطه بالصفحة والحملة والمسوق عند توفره.
-- توليد Reference Code فريد للتفاعل.
-- إمكانية إضافة المرجع إلى الرسالة المجهزة للعميل.
-- فتح المحادثة باستخدام رقم الشركة المعتمد.
+- Record a WhatsApp Click Event.
+- Link it to the page, campaign, and affiliate where available.
+- Generate a unique Reference Code for the interaction.
+- Allow adding the reference to the message prepared for the customer.
+- Open the conversation using the company's approved number.
 
-مثال للرسالة:
+Example message:
 
-> السلام عليكم، أرغب في الاستفسار عن نظام إدارة شركات الشحن والطرود.
+> «السلام عليكم، أرغب في الاستفسار عن نظام إدارة شركات الشحن والطرود.» ("Hello, I would like to inquire about the shipping and parcel company management system.")
 >
-> رقم المرجع: NX-WA-1048
+> «رقم المرجع: NX-WA-1048» ("Reference number:")
 
-يجب أن يكون بالإمكان تسجيل عميل مهتم من محادثة WhatsApp بصورة يدوية من لوحة الإدارة باستخدام Reference Code، مع ربط العميل والإحالة والفرصة التجارية. لا تعتبر النقرة على WhatsApp دليلا على إرسال رسالة فعلية. عند توفر WhatsApp Business Platform مستقبلا، يجب أن تكون البنية قابلة لاستقبال Incoming Message Webhooks ومطابقة المحادثات مع مراجع التتبع. طبق نفس مبدأ التمييز بين النقرة والتواصل المؤكد مع أزرار الاتصال والبريد الإلكتروني والقنوات الأخرى. جهز البنية لإضافة Communication Center مستقبلا، ولكن لا تنفذ نظام مراسلات كاملا في المرحلة الحالية.
+It must be possible to record an interested customer from a WhatsApp conversation manually from the administration dashboard using the Reference Code, linking the customer, referral, and sales opportunity. Do not treat a click on WhatsApp as evidence that an actual message was sent. When the WhatsApp Business Platform becomes available in future, the architecture must be able to receive Incoming Message Webhooks and match conversations to tracking references. Apply the same principle of distinguishing between a click and confirmed contact to call buttons, email, and other channels. Prepare the architecture to add a Communication Center in future, but do not implement a complete messaging system in the current phase.
 
 ## 47 — Payment Records & Successful Referral Logic
 
-هذه الوحدة ضرورية في المرحلة الأولى لضمان صحة نجاح الإحالات واستحقاق العمولات. لا أطلب حاليا بناء نظام محاسبي أو بوابة دفع متكاملة. أريد Payment Records Module يسمح للإدارة بتسجيل مدفوعات العملاء الفعلية والتحقق منها وربطها بالفرص التجارية.
+This module is necessary in Phase 1 to ensure the correctness of referral success and commission entitlement. Building an accounting system or an integrated payment gateway is not currently required. Provide a Payment Records Module that allows management to record customers' actual payments, verify them, and link them to sales opportunities.
 
-يجب أن يتضمن سجل الدفعة:
+The payment record must include:
 
 - Payment ID
 - Customer ID
 - Opportunity ID
-- Lead ID عند توفره
-- Referral ID عند توفره
+- Lead ID where available
+- Referral ID where available
 - Product / Service Reference
-- Invoice Reference عند توفره
+- Invoice Reference where available
 - External Payment Reference
 - Payment Amount
 - Currency
-- Tax Amount عند توفره
+- Tax Amount where available
 - Eligible Net Amount
 - Payment Method
 - Payment Date
@@ -1665,14 +1665,14 @@ https://www.nx.sa/affiliate/dashboard
 - Verified By
 - Internal Notes
 
-ادعم تسجيل وسائل الدفع مثل:
+Support recording payment methods such as:
 
 - Bank Transfer
 - Payment Gateway
 - Card Payment
 - Other Approved Payment Methods
 
-تكون حالات الدفع منفصلة عن حالة الإحالة، مثل:
+Payment statuses are separate from referral status, such as:
 
 - Pending
 - Confirmed
@@ -1681,28 +1681,28 @@ https://www.nx.sa/affiliate/dashboard
 - Refunded
 - Reversed
 
-يجب ألا يؤدي تسجيل دفعة غير مؤكدة إلى نجاح الإحالة أو استحقاق العمولة.
+Recording an unconfirmed payment must not lead to referral success or commission entitlement.
 
-عند تأكيد دفعة مالية مؤهلة:
+When an eligible financial payment is confirmed:
 
-1. التحقق من حالة الدفعة.
-2. التحقق من ارتباطها بالعميل والفرصة التجارية.
-3. التحقق من وجود إحالة مثبتة وصالحة.
-4. التحقق من قواعد أهلية العمولة.
-5. تحديث حالة الإحالة إلى Successful عند استيفاء الشروط.
-6. احتساب العمولة عند وجود قاعدة عمولة معتمدة.
-7. إنشاء Commission Record.
-8. تسجيل العملية في Audit Log.
-9. تحديث لوحة المسوق.
-10. إرسال الإشعارات المناسبة.
+1. Verify the payment status.
+2. Verify its link to the customer and the sales opportunity.
+3. Verify the existence of a fixed, valid referral.
+4. Verify the commission-eligibility rules.
+5. Update the referral status to Successful when the conditions are met.
+6. Calculate the commission where an approved commission rule exists.
+7. Create a Commission Record.
+8. Record the operation in the Audit Log.
+9. Update the affiliate dashboard.
+10. Send the appropriate notifications.
 
-ادعم Partial Payments وInstallments وRefunds دون تكرار احتساب العمولة. اعتمد مبدئيا نجاح الإحالة عند تأكيد أول دفعة مؤهلة غير صفرية، ما لم تحدد الإدارة حدا أدنى مختلفا في قواعد البرنامج. يجب أن تحتسب أي عمولة مرتبطة بالدفعات وفقا للمبالغ المدفوعة فعليا والقواعد المعتمدة، وليس إجمالي قيمة عقد لم يسدد. عند عدم وجود قاعدة عمولة معتمدة، لا تختلق نسبة مالية. أظهر أن الإحالة ناجحة وأن احتساب العمولة يحتاج إلى إعداد أو مراجعة.
+Support Partial Payments, Installments, and Refunds without double-counting commission. Initially, referral success occurs upon confirmation of the first non-zero eligible payment, unless management defines a different minimum in the program rules. Any payment-linked commission must be calculated according to amounts actually paid and the approved rules, not the total value of an unpaid contract. Where no approved commission rule exists, do not invent a financial rate. Show that the referral is successful and that commission calculation requires configuration or review.
 
 ## 48 — Future Payment Gateway Integration
 
-صمم Payment Records Module بطريقة مستقلة عن مزود الدفع.
+Design the Payment Records Module independently of the payment provider.
 
-يجب أن تكون البنية قابلة مستقبلا للتكامل مع:
+The architecture must be capable of future integration with:
 
 - Payment Gateways
 - Payment Links
@@ -1712,15 +1712,15 @@ https://www.nx.sa/affiliate/dashboard
 - Subscription Billing
 - External Accounting Systems
 
-من خلال API وWebhooks وPayment Provider Adapters.
+Through API, Webhooks, and Payment Provider Adapters.
 
-يجب دعم تسجيل External Transaction IDs والتحقق من توقيعات Webhooks ومنع تكرار معالجة المدفوعات. عند إضافة بوابة دفع مستقبلا، يجب أن يؤدي تأكيد الدفع من المصدر الموثوق إلى تشغيل نفس Business Logic المستخدمة عند تسجيل واعتماد دفعة يدويا. لا تنشئ مسارا مختلفا لاحتساب العمولات لكل وسيلة دفع. لا تعتمد على Client-Side Redirect أو صفحة نجاح الدفع كدليل نهائي على استلام المبلغ.
+Support recording External Transaction IDs, verifying Webhook signatures, and preventing duplicate payment processing. When a payment gateway is added in future, payment confirmation from the trusted source must trigger the same Business Logic used when recording and approving a payment manually. Do not create a different commission-calculation path for each payment method. Do not rely on a Client-Side Redirect or a payment success page as final evidence of receiving the amount.
 
 ## 49 — Commission Management Engine
 
-أنشئ Commission Engine مرنا وقابلا للتوسع.
+Create a flexible, extensible Commission Engine.
 
-يجب أن يدعم:
+It must support:
 
 - Percentage-Based Commission
 - Fixed Amount Commission
@@ -1733,7 +1733,7 @@ https://www.nx.sa/affiliate/dashboard
 - Commission Reversal
 - Commission Adjustments
 
-جهز البنية لدعم مستقبلا:
+Prepare the architecture to support in future:
 
 - Qualified Lead Commission
 - Recurring Commission
@@ -1742,9 +1742,9 @@ https://www.nx.sa/affiliate/dashboard
 - Performance Bonuses
 - Hybrid Commission Models
 
-لكن في المرحلة الحالية، تعتمد الإحالة الناجحة والعمولة البيعية على الدفع الفعلي المؤكد، ولا تمنح عمولة لمجرد زيارة الرابط أو تسجيل عميل مهتم.
+But in the current phase, successful referral and sales commission depend on actual confirmed payment, and no commission is granted merely for visiting a link or recording an interested customer.
 
-يجب أن تستطيع الإدارة تحديد:
+Management must be able to define:
 
 - Commission Type
 - Commission Rate
@@ -1759,13 +1759,13 @@ https://www.nx.sa/affiliate/dashboard
 - Commission Holding Period
 - Payout Eligibility
 
-ضع قواعد أولوية واضحة عند وجود أكثر من قاعدة عمولة قابلة للتطبيق، ولا تسمح باحتساب أكثر من عمولة على نفس المبلغ دون وجود سياسة صريحة تسمح بذلك. يجب الاحتفاظ بـ Commission Rule Snapshot عند تثبيت الاستحقاق حتى لا تتغير قيمة العمولة التاريخية عند تعديل القواعد لاحقا. اعتمد مبدئيا احتساب العمولات على صافي المبلغ المؤهل المدفوع فعليا بعد استبعاد ضريبة القيمة المضافة والمبالغ المستردة، مع إمكانية تعريف استثناءات واضحة وفقا لسياسة الشركة. استخدم Decimal أو Money Types مناسبة، ولا تستخدم Floating Point في الحسابات المالية. لا تعتمد نسب عمولات افتراضية تجارية غير معتمدة.
+Set clear priority rules where more than one commission rule is applicable, and do not allow more than one commission on the same amount without an explicit policy permitting it. Retain a Commission Rule Snapshot when entitlement is fixed, so the historical commission value does not change when rules are amended later. Initially, calculate commissions on the net eligible amount actually paid after excluding value-added tax and refunded amounts, with the possibility of defining clear exceptions according to company policy. Use suitable Decimal or Money Types, and do not use Floating Point in financial calculations. Do not adopt unapproved default commercial commission rates.
 
 ## 50 — Affiliate Financial Ledger
 
-أريد سجلا ماليا واضحا لجميع حركات عمولات المسوقين، وليس مجرد حقل Balance قابل للتعديل.
+Provide a clear financial record of all affiliate commission movements, not merely an editable Balance field.
 
-ادعم تسجيل:
+Support recording:
 
 - Commission Earned
 - Commission Approved
@@ -1774,9 +1774,9 @@ https://www.nx.sa/affiliate/dashboard
 - Commission Paid
 - Payout Reference
 
-يجب أن تكون كل حركة مرتبطة بمرجع الإحالة والدفعة أو الإجراء الإداري المسبب لها.
+Every movement must be linked to the referral and payment reference or the administrative procedure that caused it.
 
-احسب الأرصدة من السجلات المالية الموثوقة، مع فصل:
+Calculate balances from reliable financial records, separating:
 
 - Pending Balance
 - Approved Balance
@@ -1784,13 +1784,13 @@ https://www.nx.sa/affiliate/dashboard
 - Paid Amount
 - Reversed Amount
 
-لا تسمح بتعديل الأرصدة مباشرة دون حركة مالية موثقة. يجب ألا يتم حذف السجلات المالية التاريخية عند حدوث استرداد أو تعديل، بل إنشاء حركة عكسية أو تصحيحية مناسبة. في المرحلة الحالية، يكفي دعم تسجيل صرف العمولات يدويا بعد اعتمادها. لا تنفذ تحويلات مالية إلكترونية تلقائية أو Wallet System أو خدمات حفظ أموال للمسوقين في هذه المرحلة.
+Do not allow balances to be edited directly without a documented financial movement. Historical financial records must not be deleted when a refund or adjustment occurs; instead, create an appropriate reversing or correcting movement. In the current phase, supporting manual recording of commission payout after approval is sufficient. Do not implement automatic electronic financial transfers, a Wallet System, or money-holding services for affiliates in this phase.
 
 ## 51 — Notifications & Communication Rules
 
-أنشئ Notifications Engine مركزيا قابلا للاستخدام مع أقسام النظام الحالية والمستقبلية.
+Create a central Notifications Engine usable with the system's current and future sections.
 
-يدعم:
+It supports:
 
 - Email Notifications
 - In-App Notifications
@@ -1800,7 +1800,7 @@ https://www.nx.sa/affiliate/dashboard
 - Delivery Logs
 - Retry Mechanism
 
-يمكن تخصيص المستلمين حسب:
+Recipients can be customized by:
 
 - Landing Page
 - Campaign
@@ -1809,7 +1809,7 @@ https://www.nx.sa/affiliate/dashboard
 - Assigned Employee
 - Event Type
 
-الأحداث تشمل:
+Events include:
 
 - Affiliate Registered
 - Affiliate Approved
@@ -1824,13 +1824,13 @@ https://www.nx.sa/affiliate/dashboard
 - Commission Paid
 - Commission Reversed
 
-يجب أن يتم حفظ العملية الأساسية في قاعدة البيانات أولا، ثم معالجة إرسال الإشعار بصورة موثوقة ومستقلة. لا يؤدي فشل إرسال البريد الإلكتروني إلى فقدان الطلب أو الإحالة أو الدفعة. وفر إمكانية التحكم في الإشعارات التي تصل للإدارة والمسوقين والعملاء. جهز النظام لدعم قنوات إضافية مستقبلا مثل WhatsApp وSMS وPush Notifications دون تنفيذها جميعا الآن.
+The core operation must be saved in the database first, then notification sending processed reliably and independently. Failure to send email must not lead to loss of the request, referral, or payment. Provide the ability to control notifications reaching management, affiliates, and customers. Prepare the system to support additional channels in future, such as WhatsApp, SMS, and Push Notifications, without implementing them all now.
 
 ## 52 — Affiliate Fraud Prevention & Security
 
-طبق ضوابط أمنية مناسبة لحماية برنامج التسويق بالعمولة من التلاعب.
+Apply appropriate security controls to protect the affiliate-marketing program from manipulation.
 
-تشمل:
+These include:
 
 - Self-Referral Detection
 - Duplicate Lead Detection
@@ -1847,26 +1847,26 @@ https://www.nx.sa/affiliate/dashboard
 - Refund Handling
 - Suspicious Account Review
 
-لا تعتبر جميع النقرات زيارات بشرية حقيقية. يجب تصنيف النقرات المشبوهة وعدم السماح لها بالتأثير على الاستحقاقات المالية دون تحقق.
+Not all clicks are real human visits. Suspicious clicks must be classified and must not be allowed to affect financial entitlements without verification.
 
-يجب ألا يستطيع المسوق:
+The affiliate must not be able to:
 
-- الاطلاع على بيانات مسوق آخر.
-- الاطلاع على بيانات العملاء الحساسة.
-- تعديل حالة الإحالة.
-- تسجيل دفعة مالية للعميل.
-- اعتماد عمولته بنفسه.
-- تعديل قاعدة العمولة الخاصة به.
-- تغيير أرصدته.
-- الاستحواذ على إحالات مثبتة لمسوق آخر.
+- View another affiliate's data.
+- View sensitive customer data.
+- Change referral status.
+- Record a financial payment for the customer.
+- Approve their own commission.
+- Change their own commission rule.
+- Change their balances.
+- Seize referrals fixed to another affiliate.
 
-طبق صلاحيات دقيقة على مستوى API وBackend وليس فقط إخفاء عناصر الواجهة.
+Apply precise permissions at the API and Backend level, not merely by hiding interface elements.
 
 ## 53 — Event-Driven Business Architecture
 
-أريد أن يكون النظام قابلا للتوسع عبر Domain Events موحدة.
+The system must be extensible through unified Domain Events.
 
-أمثلة:
+Examples:
 
 - landing_page.published
 - landing_page.updated
@@ -1892,82 +1892,82 @@ https://www.nx.sa/affiliate/dashboard
 - commission.paid
 - notification.sent
 
-استخدم الآلية المناسبة للبنية الحالية لمعالجة الأحداث بشكل موثوق.
+Use the mechanism appropriate to the current architecture to process events reliably.
 
-ادعم:
+Support:
 
 - Idempotent Event Handling
 - Event IDs
 - Retry Policies
 - Delivery Logs
 - Event Deduplication
-- Transactional Outbox عند الحاجة
+- Transactional Outbox where needed
 - Webhook Signatures
 - Event Versioning
 
-لا تشترط استخدام Message Broker أو خدمات بنية تحتية مكلفة إذا كان بالإمكان تنفيذ المعالجة الموثوقة باستخدام البنية الحالية. يجب أن تكون إضافة نظام دفع أو CRM أو خدمة خارجية مستقبلا ممكنة دون إعادة بناء منطق الإحالات والعمولات.
+Do not require a Message Broker or costly infrastructure services if reliable processing can be implemented using the current architecture. Adding a payment system, CRM, or external service in future must be possible without rebuilding the referral and commission logic.
 
 ## 54 — Unified Analytics & Revenue Attribution
 
-أريد نظام تحليلات موحدا يربط:
+Provide a unified analytics system linking:
 
 Traffic → Landing Page → Campaign → Affiliate → Lead → Customer → Opportunity → Payment → Commission
 
-يجب أن نتمكن من معرفة:
+It must be possible to know:
 
-- عدد الزيارات لكل صفحة.
-- عدد الزيارات لكل حملة.
-- عدد الزيارات لكل مسوق.
-- عدد العملاء المهتمين.
-- عدد العملاء المؤهلين.
-- عدد الإحالات الناجحة.
-- المبالغ المدفوعة فعليا.
-- الإيرادات المنسوبة لكل حملة.
-- الإيرادات المنسوبة لكل مسوق.
-- العمولات المستحقة.
-- العمولات المصروفة.
-- المبالغ المستردة.
-- معدل التحويل.
+- The number of visits per page.
+- The number of visits per campaign.
+- The number of visits per affiliate.
+- The number of interested customers.
+- The number of qualified customers.
+- The number of successful referrals.
+- Amounts actually paid.
+- Revenue attributed to each campaign.
+- Revenue attributed to each affiliate.
+- Commissions due.
+- Commissions paid out.
+- Refunded amounts.
+- Conversion rate.
 - Revenue per Lead.
 - Revenue per Visitor.
 - Affiliate Acquisition Cost.
-- Campaign ROI عند توفر بيانات التكلفة.
+- Campaign ROI where cost data is available.
 
-يجب أن تكون جميع المؤشرات قابلة للتصفية حسب الفترة الزمنية والمنتج والخدمة والحملة والصفحة والمسوق ومصدر الزيارة. يجب ألا يتم احتساب الإيراد نفسه مرتين بسبب ارتباطه بالحملة والمسوق في الوقت نفسه. اعرض كل نموذج إسناد بصورة مستقلة وواضحة. افصل الإيرادات المتعاقد عليها عن المبالغ المحصلة فعليا.
+All indicators must be filterable by time period, product, service, campaign, page, affiliate, and visit source. The same revenue must not be counted twice because of its simultaneous association with the campaign and the affiliate. Present each attribution model independently and clearly. Separate contracted revenue from amounts actually collected.
 
 ## 55 — Affiliate SEO & Tracking URL Handling
 
-يجب ألا تؤدي روابط التتبع أو روابط المسوقين إلى مشاكل Duplicate Content أو Keyword Cannibalization أو تضخم عدد الروابط المؤرشفة.
+Tracking links and affiliate links must not cause Duplicate Content or Keyword Cannibalization problems or inflate the number of indexed links.
 
-على سبيل المثال:
+For example:
 
 https://www.nx.sa/landing/logistics-management-system
 
-هو الرابط الأساسي Canonical URL.
+Is the primary Canonical URL.
 
-أما:
+Whereas:
 
 https://www.nx.sa/landing/logistics-management-system?ref=NX-A1048
 
-فهو رابط تتبع لنفس الصفحة وليس صفحة مستقلة من ناحية المحتوى والأرشفة.
+Is a tracking link for the same page, not an independent page in terms of content and indexing.
 
-طبق:
+Apply:
 
-- Canonical URL بدون معلمات التتبع.
-- عدم إدراج روابط الإحالات داخل XML Sitemap.
-- المحافظة على UTM وAffiliate Parameters أثناء عمليات إعادة التوجيه.
-- عدم إنشاء صفحات مكررة لكل مسوق.
-- عدم أرشفة صفحات لوحة المسوقين أو البيانات الداخلية.
-- عدم السماح لمحركات البحث بالوصول إلى البيانات الخاصة.
-- المحافظة على سرعة الصفحات عند تنفيذ التتبع.
+- Canonical URL without tracking parameters.
+- Do not include referral links in the XML Sitemap.
+- Preserve UTM and Affiliate Parameters during redirects.
+- Do not create duplicate pages for each affiliate.
+- Do not index affiliate-dashboard pages or internal data.
+- Do not allow search engines to access private data.
+- Preserve page speed when executing tracking.
 
-يجب ألا يؤثر محرك التتبع أو معلمات URL على المحتوى الأساسي أو Social Sharing Metadata أو أداء CDN بصورة سلبية. تأكد من عدم تسريب بيانات التتبع الخاصة بزائر إلى زائر آخر بسبب التخزين المؤقت.
+The tracking engine and URL parameters must not negatively affect core content, Social Sharing Metadata, or CDN performance. Ensure that one visitor's private tracking data is not leaked to another visitor because of caching.
 
 ## 56 — Extended MCP Integration
 
-بالإضافة إلى جميع أدوات MCP المذكورة في الجزء الأول، أريد توسيع القدرات الإدارية لتشمل الوحدات الجديدة.
+In addition to all MCP tools mentioned in Part I, extend administrative capabilities to include the new modules.
 
-وفر الأدوات التالية أو ما يعادلها وفق البنية النهائية.
+Provide the following tools or their equivalents according to the final architecture.
 
 ### Forms Management
 
@@ -2032,13 +2032,13 @@ https://www.nx.sa/landing/logistics-management-system?ref=NX-A1048
 - update_notification_template
 - get_notification_delivery_logs
 
-يجب ألا يتمكن الذكاء الاصطناعي من تأكيد مدفوعات مالية أو اعتماد عمولات أو صرف مبالغ أو تعديل أرصدة دون صلاحيات مالية صريحة وإجراءات تحقق معتمدة. اعتمد Read-Only Access للبيانات المالية كإعداد آمن افتراضيا، مع إمكانية إنشاء مسودات للعمليات التي تحتاج إلى مراجعة بشرية. افصل صلاحيات الإدارة التسويقية عن الصلاحيات المالية. أي إجراء مالي حساس يجب أن يكون قابلا للمراجعة والتدقيق ومعرفة المستخدم المسؤول عنه.
+The AI must not be able to confirm financial payments, approve commissions, pay out amounts, or adjust balances without explicit financial permissions and approved verification procedures. Use Read-Only Access to financial data as the safe default setting, with the ability to create drafts for operations requiring human review. Separate marketing-management permissions from financial permissions. Every sensitive financial procedure must be reviewable and auditable, with the responsible user identifiable.
 
 ## 57 — Unified Data Architecture
 
-قم بتصميم قاعدة البيانات بحيث تخدم المشروع الحالي وتسمح بإضافة الوحدات المستقبلية دون تكرار البيانات.
+Design the database so it serves the current project and allows future modules to be added without duplicating data.
 
-ادرس الكيانات التالية وعلاقاتها:
+Study the following entities and their relationships:
 
 ### Core
 
@@ -2107,13 +2107,13 @@ https://www.nx.sa/landing/logistics-management-system?ref=NX-A1048
 - Integration Settings
 - Audit Logs
 
-هذه قائمة Logical Entities مقترحة، وليست أمرا بإنشاء جدول مستقل لكل عنصر. أعد استخدام الكيانات الحالية وتجنب تكرار بيانات المنتجات والعملاء والمستخدمين بين الوحدات. يجب أن تكون العلاقات بين العملاء والفرص التجارية والدفعات والإحالات والعمولات واضحة وقابلة للتدقيق. طبق Foreign Keys وIndexes وUnique Constraints وDatabase Transactions حيثما يلزم. يجب أن تمنع البنية تكرار الإحالات والعمولات الناتجة عن إعادة معالجة نفس الحدث المالي.
+This is a proposed list of Logical Entities, not an instruction to create an independent table for each item. Reuse current entities and avoid duplicating product, customer, and user data between modules. Relationships between customers, sales opportunities, payments, referrals, and commissions must be clear and auditable. Apply Foreign Keys, Indexes, Unique Constraints, and Database Transactions wherever necessary. The architecture must prevent duplicate referrals and commissions resulting from reprocessing the same financial event.
 
 ## 58 — Future Customer Portal Readiness
 
-سنضيف مستقبلا بوابة للعملاء يستطيعون من خلالها إدارة علاقتهم التجارية مع NX Solutions.
+A customer portal will be added in future through which customers can manage their commercial relationship with NX Solutions.
 
-قد تتضمن:
+It may include:
 
 - Customer Profile
 - Orders & Order History
@@ -2132,11 +2132,11 @@ https://www.nx.sa/landing/logistics-management-system?ref=NX-A1048
 - Documents
 - Notifications
 
-لا تنفذ Customer Portal كاملا حاليا. لكن صمم Customer Identity وCustomer Records وPayment Records وAccess Control بطريقة تسمح بإضافة هذه الوظائف دون ترحيل جذري أو تكرار الحسابات. يجب أن يكون العميل الذي جاء من Landing Page قابلا للتحويل مستقبلا إلى حساب عميل داخل بوابة العملاء مع المحافظة على تاريخه التجاري والإحالات المرتبطة به.
+Do not implement a complete Customer Portal now. But design Customer Identity, Customer Records, Payment Records, and Access Control in a way that allows these functions to be added without radical migration or duplicate accounts. A customer who arrived from a Landing Page must be convertible in future into a customer account inside the customer portal while preserving their commercial history and associated referrals.
 
 ## 59 — Permanent Documentation
 
-قم بتحديث ملفات التوثيق السابقة وإضافة الوثائق التالية أو تنظيمها وفق Documentation Structure مناسبة:
+Update the previous documentation files and add the following documents, or organize them according to a suitable Documentation Structure:
 
 - NX_BUSINESS_HUB_ARCHITECTURE.md
 - BUSINESS_MODULES_ROADMAP.md
@@ -2158,9 +2158,9 @@ https://www.nx.sa/landing/logistics-management-system?ref=NX-A1048
 - DATA_MIGRATION_PLAN.md
 - REQUIREMENTS_TRACEABILITY_MATRIX.md
 
-قم بتحديث CLAUDE.md للإشارة إلى التعليمات والمعايير المعتمدة. وفر MCP Resources وMCP Prompts ذات الصلة بحيث يفهم الذكاء الاصطناعي آلية النظام وقواعد الإحالات والعمولات والتتبع والصلاحيات.
+Update CLAUDE.md to reference the approved instructions and standards. Provide relevant MCP Resources and MCP Prompts so the AI understands the system mechanism and the referral, commission, tracking, and permission rules.
 
-وثق جميع القواعد التجارية بوضوح، خصوصا:
+Document all business rules clearly, especially:
 
 - 90-Day Attribution Window.
 - First Valid Affiliate Touch.
@@ -2172,13 +2172,13 @@ https://www.nx.sa/landing/logistics-management-system?ref=NX-A1048
 - Duplicate Prevention.
 - Financial Approval Permissions.
 
-لا تجعل هذه القواعد محصورة في تعليمات الذكاء الاصطناعي. يجب فرض القواعد التجارية الأساسية برمجيا داخل Backend Business Logic، بحيث لا يستطيع MCP أو لوحة التحكم تجاوزها دون إجراء مصرح به.
+Do not confine these rules to AI instructions. Core business rules must be enforced programmatically within Backend Business Logic, so that neither MCP nor the dashboard can bypass them without an authorized procedure.
 
 ## 60 — Updated Implementation Scope
 
 ### Phase 1 — Business & Marketing Foundation
 
-نفذ في المرحلة الحالية المتطلبات الأساسية الواردة في الجزء الأول، بالإضافة إلى:
+Implement in the current phase the core requirements in Part I, in addition to:
 
 - Central Administration Dashboard
 - Affiliate Registration & Onboarding
@@ -2209,7 +2209,7 @@ https://www.nx.sa/landing/logistics-management-system?ref=NX-A1048
 
 ### Future Phases
 
-جهز البنية لإضافة:
+Prepare the architecture to add:
 
 - Orders Management
 - Customer Portal
@@ -2228,106 +2228,106 @@ https://www.nx.sa/landing/logistics-management-system?ref=NX-A1048
 - Advanced A/B Testing
 - AI-Assisted Sales Operations
 
-لا تنفذ جميع وظائف المراحل المستقبلية الآن. المطلوب بناء أساس احترافي قابل للتوسع، وليس تضخيم نطاق المشروع الأولي.
+Do not implement all future-phase functions now. What is required is building a professional, extensible foundation, not inflating the initial project scope.
 
 ## 61 — Mandatory End-to-End Acceptance Tests
 
-قبل اعتبار المرحلة الأولى مكتملة، اختبر السيناريوهات التالية بصورة عملية.
+Before Phase 1 is considered complete, practically test the following scenarios.
 
 ### Affiliate Registration
 
-- تسجيل مسوق جديد.
-- التحقق من بيانات التسجيل.
-- اعتماد الحساب.
-- إنشاء كود إحالة فريد.
-- تسجيل الدخول إلى لوحة المسوق.
-- عدم الوصول إلى بيانات المسوقين الآخرين.
+- Registering a new affiliate.
+- Verifying registration data.
+- Approving the account.
+- Creating a unique referral code.
+- Signing in to the affiliate dashboard.
+- No access to other affiliates' data.
 
 ### Landing Page Integration
 
-- إنشاء Landing Page جديدة عبر MCP.
-- نشر الصفحة.
-- ظهورها تلقائيا في مكتبة المسوقين المؤهلين.
-- إنشاء رابط يحمل كود كل مسوق.
-- عدم إنشاء نسخ مكررة من الصفحة.
-- إزالة الصفحات المنتهية أو غير المؤهلة من المكتبة.
+- Creating a new Landing Page via MCP.
+- Publishing the page.
+- It appearing automatically in the eligible affiliates' library.
+- Creating a link carrying each affiliate's code.
+- No duplicate copies of the page being created.
+- Expired or ineligible pages being removed from the library.
 
 ### Attribution
 
-- زيارة رابط مسوق صالح.
-- تسجيل الإحالة وبدء فترة 90 يوما.
-- عودة العميل بصورة مباشرة.
-- المحافظة على الإحالة عند الانتقال بين الصفحات.
-- زيارة رابط مسوق آخر خلال المدة.
-- تطبيق First Valid Affiliate Touch.
-- انتهاء صلاحية الإحالة بعد 90 يوما دون تسجيل عميل.
-- تسجيل عميل خلال مدة الإحالة وتثبيت الإسناد.
-- عدم فقدان الإسناد عند الدفع بعد انتهاء 90 يوما.
-- التعامل الصحيح مع رفض التتبع وحذف Cookies.
+- Visiting a valid affiliate link.
+- Recording the referral and starting the 90-day period.
+- The customer returning directly.
+- Preserving the referral when moving between pages.
+- Visiting another affiliate's link during the period.
+- Applying First Valid Affiliate Touch.
+- Referral validity expiring after 90 days without a customer being recorded.
+- Recording a customer during the referral period and fixing attribution.
+- Not losing attribution when payment occurs after the 90 days expire.
+- Correct handling of tracking refusal and Cookie deletion.
 
 ### Lead Conversion
 
-- إرسال نموذج تواصل.
-- حفظ العميل في قاعدة البيانات.
-- ظهور العميل في لوحة الإدارة.
-- ظهور إحالة مهتمة في لوحة المسوق.
-- إرسال إشعار للإدارة.
-- عدم كشف البيانات الشخصية غير المصرح بها للمسوق.
-- عدم اعتبار ضغطات WhatsApp عملاء مؤكدين.
-- ربط عميل WhatsApp يدويا عبر Reference Code.
+- Submitting a contact form.
+- Saving the customer in the database.
+- The customer appearing in the administration dashboard.
+- An interested referral appearing in the affiliate dashboard.
+- Sending a notification to management.
+- Not disclosing unauthorized personal data to the affiliate.
+- Not treating WhatsApp clicks as confirmed customers.
+- Manually linking a WhatsApp customer via Reference Code.
 
 ### Payment & Commission
 
-- تسجيل دفعة غير مؤكدة دون تحويل الإحالة إلى Successful.
-- تأكيد دفعة مؤهلة.
-- تحديث الإحالة إلى Successful.
-- احتساب العمولة الصحيحة.
-- تطبيق قاعدة العمولة المعتمدة.
-- معالجة الدفعات الجزئية.
-- معالجة الدفع المكرر دون تكرار العمولة.
-- معالجة الاسترداد الجزئي والكامل.
-- تسجيل اعتماد وصرف العمولة.
-- مطابقة أرصدة المسوق مع السجل المالي.
+- Recording an unconfirmed payment without converting the referral to Successful.
+- Confirming an eligible payment.
+- Updating the referral to Successful.
+- Calculating the correct commission.
+- Applying the approved commission rule.
+- Handling partial payments.
+- Handling duplicate payment without duplicating commission.
+- Handling partial and full refunds.
+- Recording commission approval and payout.
+- Reconciling affiliate balances with the financial ledger.
 
 ### Integration & Security
 
-- تنفيذ الوظائف المسموح بها عبر MCP.
-- انعكاس تعديلات MCP في لوحة الإدارة.
-- منع العمليات المالية غير المصرح بها.
-- منع الوصول إلى بيانات المسوقين الآخرين.
-- اختبار Webhook Deduplication.
-- اختبار Audit Logs.
-- اختبار النسخ الاحتياطي والترحيل والرجوع.
-- عدم التأثير على الموقع والمدونة الحالية.
-- سلامة SEO والروابط الأساسية.
-- عدم تسريب بيانات الزوار عبر CDN أو Cache.
+- Executing permitted functions via MCP.
+- MCP edits being reflected in the administration dashboard.
+- Preventing unauthorized financial operations.
+- Preventing access to other affiliates' data.
+- Testing Webhook Deduplication.
+- Testing Audit Logs.
+- Testing backup, migration, and rollback.
+- No impact on the current website and blog.
+- Sound SEO and primary links.
+- No leakage of visitor data through CDN or Cache.
 
 ## 62 — Final Execution Directive
 
-ادمج الجزء الأول والثاني في Master Implementation Plan واحدة قبل البدء بالتنفيذ. ابدأ بفحص المشروع الحالي والأنظمة الموجودة، خصوصا المدونة وMCP ونظام التسجيل بالعمولة الحالي.
+Merge Part I and Part II into a single Master Implementation Plan before starting implementation. Begin by inspecting the current project and existing systems, especially the blog, MCP, and the current affiliate-registration system.
 
-حدد:
+Define:
 
-1. ما يمكن إعادة استخدامه.
-2. ما يجب تطويره.
-3. ما يجب استبداله.
-4. ما يجب ترحيله من البيانات القديمة.
-5. البنية المعمارية النهائية.
-6. العلاقات بين الوحدات.
-7. قاعدة البيانات.
-8. قواعد الإحالات والعمولات.
-9. الصلاحيات.
+1. What can be reused.
+2. What must be developed.
+3. What must be replaced.
+4. What must be migrated from the old data.
+5. The final architectural structure.
+6. Relationships between modules.
+7. The database.
+8. Referral and commission rules.
+9. Permissions.
 10. API Contracts.
 11. MCP Tools.
-12. مراحل التنفيذ والاختبارات.
+12. Implementation phases and tests.
 
-لا تكتف بإنشاء واجهات شكلية أو بيانات Mock غير مرتبطة بالـ Backend. يجب أن تعمل جميع الوظائف المطلوبة في المرحلة الحالية فعليا مع قاعدة البيانات ومنطق الأعمال والصلاحيات والتحليلات.
+Do not settle for creating cosmetic interfaces or Mock data unconnected to the Backend. All functions required in the current phase must actually work with the database, business logic, permissions, and analytics.
 
-حافظ على انخفاض التكلفة التشغيلية، وأعد استخدام البنية الموجودة، وتجنب الخدمات المدفوعة والتبعيات غير الضرورية. جميع عمليات التتبع والإحالات والنماذج والحسابات المالية والمدفوعات والإشعارات يجب تنفيذها برمجيا دون الحاجة إلى AI API. يستخدم الذكاء الاصطناعي فقط في المهام التي تحتاج إلى قدراته، مثل صناعة الحملات والمحتوى والتصميم والتحليل والتحسين.
+Keep operating costs low, reuse the existing infrastructure, and avoid paid services and unnecessary dependencies. All tracking, referral, form, financial-calculation, payment, and notification operations must be implemented programmatically without needing an AI API. AI is used only for tasks requiring its capabilities, such as campaign creation, content, design, analysis, and optimization.
 
-نفذ واختبر العمل ضمن بيئة Staging، ولا تقم بحذف بيانات أو نشر تغييرات على Production أو تعديل DNS أو تنفيذ عمليات مالية حقيقية دون تفويض.
+Implement and test the work within a Staging environment, and do not delete data, publish changes to Production, modify DNS, or carry out real financial operations without authorization.
 
-قدم في نهاية التنفيذ تقريرا يوضح:
+Provide, at the end of implementation, a report explaining:
 
 - Implemented Features
 - Architecture Decisions
@@ -2344,7 +2344,7 @@ https://www.nx.sa/landing/logistics-management-system?ref=NX-A1048
 - Known Limitations
 - Future Module Readiness
 
-الهدف النهائي هو تأسيس NX Business Hub كمنظومة تجارية وتسويقية مركزية مملوكة لشركة NX Solutions، تبدأ بمحرك صفحات الهبوط والتسويق بالعمولة، وتصبح مستقبلا البنية الأساسية لإدارة الموقع الرسمي والطلبات والعملاء والمبيعات والمدفوعات والاشتراكات والتواصل والعمليات التجارية للشركة.
+The ultimate goal is to establish NX Business Hub as a central commercial and marketing system owned by NX Solutions, starting with the landing-page engine and affiliate marketing, and becoming in future the core infrastructure for managing the official website, orders, customers, sales, payments, subscriptions, communication, and the company's commercial operations.
 
 ---
 
