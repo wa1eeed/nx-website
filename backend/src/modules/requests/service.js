@@ -490,14 +490,17 @@ async function trackEvent(ev, svixId) {
     bounce: d.bounce ? { type: clean(d.bounce.type, 40), sub_type: clean(d.bounce.subType, 60), message: clean(d.bounce.message, 500) } : undefined,
     failed: d.failed ? { reason: clean(d.failed.reason, 300) } : undefined, tags: d.tags && typeof d.tags === 'object' ? d.tags : undefined };
   return tx(async (db) => {
-    const m = emailId ? (await db.query(`SELECT id, submission_id, delivery FROM request_messages WHERE provider_id=$1 AND direction='out' FOR UPDATE`, [emailId])).rows[0] : null;
+    const m = emailId ? (await db.query(`SELECT rm.id, rm.submission_id, rm.delivery, s.lead_id FROM request_messages rm JOIN form_submissions s ON s.id=rm.submission_id WHERE rm.provider_id=$1 AND rm.direction='out' FOR UPDATE OF rm`, [emailId])).rows[0] : null;
     // emails from the email center (owner 6.55) are tracked the same way, in outbound_emails
-    const ob = !m && emailId ? (await db.query(`SELECT id, delivery, lead_id FROM outbound_emails WHERE provider_id=$1 FOR UPDATE`, [emailId])).rows[0] : null;
-    const ins = await db.query(`INSERT INTO email_events(svix_id, type, email_id, recipient, subject, submission_id, message_id, outbound_id, data, occurred_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-      ON CONFLICT (svix_id) DO NOTHING RETURNING id`, [svixId, type, emailId, clean(Array.isArray(d.to) ? d.to.join(', ') : d.to, 300), clean(d.subject, 300), m ? m.submission_id : null, m ? m.id : null, ob ? ob.id : null, keep, at]);
+    const ob = !m && emailId ? (await db.query(`SELECT id, delivery, lead_id, subject FROM outbound_emails WHERE provider_id=$1 FOR UPDATE`, [emailId])).rows[0] : null;
+    const ins = await db.query(`INSERT INTO email_events(svix_id, type, email_id, recipient, subject, submission_id, message_id, outbound_id, lead_id, data, occurred_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+      ON CONFLICT (svix_id) DO NOTHING RETURNING id`, [svixId, type, emailId, clean(Array.isArray(d.to) ? d.to.join(', ') : d.to, 300), clean(d.subject, 300) || (ob && ob.subject) || null, m ? m.submission_id : null, m ? m.id : null, ob ? ob.id : null, (ob && ob.lead_id) || (m && m.lead_id) || null, keep, at]);
     if (!ins.rows[0]) return { status: 200, outcome: 'duplicate' };
     if (!m && !ob) return { status: 200, outcome: 'logged' };
     const dl = { ...((m || ob).delivery || {}) }; const iso = at.toISOString(); let first = false;
+    // first time only, judged before this event is folded in: a second click on a new link is a
+    // new link for the message timeline, but not a second "first click" on the lead (owner 6.123)
+    const fresh = { 'email.delivered': !dl.delivered_at, 'email.opened': !dl.opened_at, 'email.clicked': !dl.clicked_at };
     const once = (k) => { if (!dl[k]) { dl[k] = iso; first = true; } };
     if (type === 'email.sent') once('sent_at');
     else if (type === 'email.delivered') once('delivered_at');
@@ -520,6 +523,13 @@ async function trackEvent(ev, svixId) {
         await db.query(`INSERT INTO lead_activities(lead_id, actor_label, kind, body) VALUES ($1,'Resend','note',$2)`, [ob.lead_id, EV_AR[type]]);
         await emit(db, 'lead.email_problem', { aggregateType: 'lead', aggregateId: ob.lead_id, payload: { lead_id: Number(ob.lead_id), outbound_id: Number(ob.id), type }, idempotencyKey: `lead.email_problem:${ob.id}:${type}` });
       }
+      // the good news lands on the lead timeline too, once per message (owner 6.123): first
+      // delivered / opened / clicked, with the subject (and the link) so several emails stay apart
+      if (fresh[type] && ob.lead_id) {
+        const extra = type === 'email.clicked' && keep.click && keep.click.link ? `: ${keep.click.link}` : ob.subject ? `: ${ob.subject}` : '';
+        await db.query(`INSERT INTO lead_activities(lead_id, actor_label, kind, body, data) VALUES ($1,'Resend','event',$2,$3)`,
+          [ob.lead_id, `${EV_AR[type]}${extra}`, { email_event: type, outbound_id: Number(ob.id) }]);
+      }
       return { status: 200, outcome: 'tracked' };
     }
     await db.query(`UPDATE request_messages SET delivery=$2, last_event=$3${failedNow ? ", status='failed', error=COALESCE($4, error)" : ''} WHERE id=$1`,
@@ -532,14 +542,47 @@ async function trackEvent(ev, svixId) {
     return { status: 200, outcome: 'tracked' };
   });
 }
-/** Recent Resend events for /admin → البريد (troubleshooting). */
+/** Recent Resend events for /admin → البريد (troubleshooting, owner 6.123): each row says where it
+ * came from (request reply, email center/campaign, lead reply, or honestly unmatched — an unmatched
+ * event may be a team notice or mail sent outside the Hub, never assumed to be a team notice) and
+ * links to the lead, request, message and campaign it belongs to, with the click link or the
+ * bounce/failure reason when Resend sent one. */
 async function recentEmailEvents(actor, { limit = 30 } = {}) {
   requirePerm(actor, 'settings.manage');
   const n = Math.min(Math.max(parseInt(limit, 10) || 30, 1), 100);
-  const rows = (await query(`SELECT e.id, e.type, e.recipient, e.subject, e.occurred_at, e.received_at, e.data, s.ref_code, s.id AS submission_id
-    FROM email_events e LEFT JOIN form_submissions s ON s.id=e.submission_id ORDER BY e.id DESC LIMIT ${n}`)).rows;
-  return { items: rows.map(r => ({ id: Number(r.id), type: r.type, label: EV_AR[r.type] || (r.type === 'email.received' ? 'رد من عميل' : r.type), recipient: r.recipient, subject: r.subject,
-    at: r.occurred_at || r.received_at, request: r.submission_id ? { id: Number(r.submission_id), ref_code: r.ref_code } : null })) };
+  const rows = (await query(`SELECT e.id, e.type, e.recipient, e.subject, e.occurred_at, e.received_at, e.data,
+      e.submission_id, e.message_id, e.outbound_id, s.ref_code,
+      o.lead_id AS outbound_lead_id, o.campaign_id, o.to_addr AS outbound_to, o.subject AS outbound_subject,
+      c.name AS campaign_name, c.kind AS campaign_kind,
+      l.id AS lead_id, l.ref_code AS lead_ref, l.name AS lead_name
+    FROM email_events e
+    LEFT JOIN form_submissions s ON s.id=e.submission_id
+    LEFT JOIN outbound_emails o ON o.id=e.outbound_id
+    LEFT JOIN email_campaigns c ON c.id=o.campaign_id
+    LEFT JOIN hub_leads l ON l.id=COALESCE(e.lead_id, o.lead_id, s.lead_id)
+    ORDER BY e.id DESC LIMIT ${n}`)).rows;
+  return { items: rows.map(r => {
+    const d = r.data || {};
+    const source = r.type === 'email.received'
+      ? (r.submission_id ? 'request_reply' : r.lead_id ? 'lead_reply' : 'unmatched_reply')
+      : r.outbound_id ? (r.campaign_kind && r.campaign_kind !== 'single' ? 'campaign' : 'email_center')
+      : r.message_id || r.submission_id ? 'request' : 'unmatched';
+    const source_label = { request_reply: 'رد على طلب', lead_reply: 'رد على مركز المراسلات', unmatched_reply: 'رد لم يُربط بعميل',
+      campaign: 'حملة بريدية', email_center: 'مركز المراسلات', request: 'رسالة طلب',
+      unmatched: 'غير مرتبطة برسالة في المنصة (قد تكون إشعار فريق أو بريداً خارجياً)' }[source];
+    const reason = (d.bounce && d.bounce.message) || (d.failed && d.failed.reason)
+      || (r.type === 'email.suppressed' ? EV_AR['email.suppressed'] : null);
+    return { id: Number(r.id), type: r.type, label: EV_AR[r.type] || (r.type === 'email.received' ? 'رد من عميل' : r.type),
+      recipient: r.recipient || r.outbound_to || null, subject: r.subject || r.outbound_subject || null,
+      at: r.occurred_at || r.received_at, source, source_label,
+      link: (d.click && d.click.link) || null, reason: reason || null,
+      bounce_type: (d.bounce && [d.bounce.type, d.bounce.sub_type].filter(Boolean).join(' / ')) || null,
+      lead: r.lead_id ? { id: Number(r.lead_id), ref_code: r.lead_ref, name: r.lead_name } : null,
+      request: r.submission_id ? { id: Number(r.submission_id), ref_code: r.ref_code } : null,
+      outbound: r.outbound_id ? { id: Number(r.outbound_id), key: `e${r.outbound_id}` } : null,
+      message: r.outbound_id ? { key: `e${r.outbound_id}` } : r.message_id ? { key: `r${r.message_id}` } : null,
+      campaign: r.campaign_id ? { id: Number(r.campaign_id), name: r.campaign_name, kind: r.campaign_kind } : null };
+  }) };
 }
 function verifySvix(secret, headers, raw) {
   const id = headers['svix-id']; const ts = headers['svix-timestamp']; const sig = headers['svix-signature'];

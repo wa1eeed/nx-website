@@ -2003,13 +2003,21 @@
       h('div', { class: 'nx-row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'),
         s.inbound_secret.set ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('حذف مفتاح توقيع الردود؟ لن تصل ردود العملاء بعدها.') && await act(() => api('PUT', '/settings/mail', { clear_inbound_secret: true }), 'حُذف', out)) route(); } }, 'حذف المفتاح') : null)));
     // every Resend webhook event, newest first (owner 6.52): proves the webhook works
-    const evs = await api('GET', '/email-events?limit=15').catch(() => ({ items: [] }));
+    const evs = await api('GET', '/email-events?limit=25').catch(() => ({ items: [] }));
     main.appendChild(h('div', { class: 'card' }, h('div', { class: 'nx-row' }, h('h2', null, 'آخر أحداث البريد من Resend'), h('span', { class: 'spacer' }), badge(evs.items.length ? 'active' : 'pending', evs.items.length ? 'الـ Webhook يعمل' : 'لم يصل أي حدث بعد')),
       h('p', { class: 'small text-secondary' }, 'كل حدث يرسله Resend (إرسال، وصول، فتح، ضغط رابط، ارتداد، رد عميل...). أحداث رسائل الطلبات تظهر أيضاً داخل الطلب نفسه.'),
-      evs.items.length ? h('div', { class: 'table-wrap' }, h('table', null, h('thead', null, h('tr', null, ['الحدث', 'إلى / من', 'الموضوع', 'الطلب', 'الوقت'].map(x => h('th', null, x)))),
-        h('tbody', null, evs.items.map(e => h('tr', null, h('td', null, h('span', { class: 'dl' + (/bounced|failed|complained|suppressed/.test(e.type) ? ' bad' : /opened|clicked|received/.test(e.type) ? ' seen' : /delivered/.test(e.type) ? ' ok' : '') }, e.label)),
-          h('td', { class: 'small mono' }, e.recipient || '—'), h('td', { class: 'small' }, e.subject || '—'),
-          h('td', null, e.request ? h('a', { class: 'mono', href: `#/requests/${e.request.id}` }, e.request.ref_code) : h('span', { class: 'muted small' }, 'إشعار للفريق')),
+      evs.items.length ? h('div', { class: 'table-wrap' }, h('table', null, h('thead', null, h('tr', null, ['الحدث', 'إلى / من', 'الموضوع', 'المصدر والروابط', 'الوقت'].map(x => h('th', null, x)))),
+        h('tbody', null, evs.items.map(e => h('tr', null, h('td', null, h('span', { class: 'dl' + (/bounced|failed|complained|suppressed/.test(e.type) ? ' bad' : /delivery_delayed|scheduled/.test(e.type) ? ' warn' : /opened|clicked|received/.test(e.type) ? ' seen' : /delivered/.test(e.type) ? ' ok' : '') }, e.label)),
+          h('td', { class: 'small mono' }, e.recipient || '—'),
+          h('td', { class: 'small' }, e.subject || '—',
+            e.link ? h('div', { class: 'small muted ltr' }, icon('external-link'), ' ', e.link) : null,
+            e.reason ? h('div', { class: 'small text-danger' }, e.reason, e.bounce_type ? ` (${e.bounce_type})` : '') : null),
+          h('td', { class: 'small' }, h('div', { class: e.source && e.source.startsWith('unmatched') ? 'muted' : null }, e.source_label || '—'),
+            h('div', { class: 'em-ev-links' },
+              e.lead ? h('a', { href: `#/leads/${e.lead.id}` }, e.lead.name || e.lead.ref_code) : null,
+              e.request ? h('a', { class: 'mono', href: `#/requests/${e.request.id}` }, e.request.ref_code) : null,
+              e.message ? h('a', { href: `#/emails/${e.message.key}` }, 'الرسالة') : null,
+              e.campaign && e.campaign.kind !== 'single' ? h('a', { href: `#/emails/campaigns/${e.campaign.id}` }, e.campaign.name) : null)),
           h('td', { class: 'small nowrap' }, fmtDate(e.at)))))))
         : h('p', { class: 'small muted' }, 'بعد ضبط الـ Webhook أرسل رسالة اختبار، وستظهر أحداثها هنا خلال ثوانٍ.')));
     // New-request email notice (owner 6.90): the owner is notified by email, and the
@@ -3108,11 +3116,12 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     for (const a of l.activities || []) {
       if (a.kind === 'reminder' && (l.reminders || []).length) continue; // التذكيرات تظهر من قائمتها أدناه
       const ch = a.data && CRM_CHANNEL[a.data.channel];
-      items.push({ at: a.at, kind: a.kind, icon: ch ? ch[1] : a.kind === 'note' ? 'note' : a.kind === 'status' ? 'arrows-exchange'
+      const emEv = a.data && a.data.email_event;
+      items.push({ at: a.at, kind: a.kind, icon: emEv ? ({ 'email.delivered': 'checks', 'email.opened': 'mail-opened', 'email.clicked': 'hand-click' }[emEv] || 'mail') : ch ? ch[1] : a.kind === 'note' ? 'note' : a.kind === 'status' ? 'arrows-exchange'
           : a.kind === 'assign' ? 'user-check' : a.kind === 'event' ? 'messages' : a.kind === 'reminder' ? 'bell'
           : a.kind === 'customer' || a.kind === 'opportunity' ? 'circle-check' : a.kind === 'duplicate' ? 'copy'
           : a.kind === 'referral' ? 'arrows-split-2' : a.kind === 'whatsapp' ? 'brand-whatsapp' : a.kind === 'created' ? 'inbox' : 'point',
-        title: a.kind === 'event' && ch ? `تواصل عبر ${ch[0]}` : KIND[a.kind] || a.kind,
+        title: emEv ? 'حالة البريد' : a.kind === 'event' && ch ? `تواصل عبر ${ch[0]}` : KIND[a.kind] || a.kind,
         meta: a.actor || 'النظام',
         body: [a.kind === 'status' && a.data ? `${crmStageLabel(a.data.from)} ← ${crmStageLabel(a.data.to)}` : null,
           a.data && a.data.outcome ? `النتيجة: ${a.data.outcome}` : null, a.body].filter(Boolean).join('\n') });
@@ -3388,7 +3397,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   // delivery story of an email we sent (owner 6.52), from Resend webhook events
   // ---------- email center (owner 6.55): every customer email, its delivery story, and new sends ----------
   const EMK = [['sent', 'المرسلة', 'send'], ['delivered', 'وصلت', 'checks'], ['opened', 'فُتحت', 'mail-opened'], ['clicked', 'ضغطوا رابطاً', 'hand-click'],
-    ['replies', 'ردود العملاء', 'message-2'], ['bounced', 'ارتدّت', 'mail-x'], ['complained', 'شكاوى', 'alert-triangle'], ['unsubscribed', 'ألغوا الاشتراك', 'circle-x']];
+    ['replies', 'ردود العملاء', 'message-2'], ['delayed', 'تأخر تسليمها', 'clock'], ['bounced', 'ارتدّت', 'mail-x'], ['complained', 'شكاوى', 'alert-triangle'],
+    ['suppressed', 'محظورة لدى Resend', 'circle-x'], ['scheduled', 'جُدولت', 'calendar'], ['failed', 'فشل إرسالها', 'mail-x'], ['unsubscribed', 'ألغوا الاشتراك', 'circle-x']];
   const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '—');
   const EM_KIND = { single: 'عميل محدد', segment: 'فئة', all: 'كل العملاء' };
   function emailRow(m) {
@@ -3409,11 +3419,12 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const main = shell('المراسلات بالبريد', [can('leads.write') ? h('a', { class: 'btn primary', href: '#/emails/new' }, icon('send'), 'رسالة جديدة') : null]);
     const per = h('select', { class: 'em-per', onchange: (e) => go('days', e.target.value) }, [['7', 'آخر 7 أيام'], ['30', 'آخر 30 يوماً'], ['90', 'آخر 90 يوماً'], ['365', 'آخر سنة']].map(([v, l]) => h('option', { value: v, selected: v === days }, l)));
     const T0 = o.totals;
-    const sub = { sent: T0.failed ? `${num(T0.failed)} لم تصل` : 'رسائل الحملات والطلبات', delivered: pct(T0.delivered, T0.sent) + ' من المرسلة', opened: pct(T0.opened, T0.delivered || T0.sent) + ` · ${num(T0.opens)} مرة فتح`,
-      clicked: pct(T0.clicked, T0.opened) + ' ممن فتحوا', replies: 'ردود وصلت على الطلبات', bounced: pct(T0.bounced, T0.sent) + ' من المرسلة', complained: 'علّموا الرسالة كمزعجة', unsubscribed: 'من رابط الإلغاء أو الشكوى' };
+    const sub = { sent: 'رسائل الحملات والطلبات', delivered: pct(T0.delivered, T0.sent) + ' من المرسلة', opened: pct(T0.opened, T0.delivered || T0.sent) + ` · ${num(T0.opens)} مرة فتح`,
+      clicked: pct(T0.clicked, T0.opened) + ' ممن فتحوا', replies: 'ردود على الطلبات ومركز المراسلات', delayed: 'تأخرت ولو وصلت بعدها', bounced: pct(T0.bounced, T0.sent) + ' من المرسلة',
+      complained: 'علّموا الرسالة كمزعجة', suppressed: 'العنوان في قائمة حظر Resend', scheduled: 'جُدولت لدى Resend قبل إرسالها', failed: 'لم يقبلها Resend أو فشل تسليمها', unsubscribed: 'من رابط الإلغاء أو الشكوى' };
     main.appendChild(h('section', { class: 'em-hero' },
       h('div', { class: 'em-hero-h' }, h('div', null, h('small', null, 'أداء البريد'), h('h2', null, `${num(T0.sent)} رسالة · فتح ${pct(T0.opened, T0.delivered || T0.sent)}`)), h('span', { class: 'spacer' }), per),
-      h('div', { class: 'em-kpis' }, EMK.map(([k, l, ic]) => h('div', { class: 'em-kpi' + (['bounced', 'complained'].includes(k) && T0[k] ? ' bad' : '') },
+      h('div', { class: 'em-kpis' }, EMK.map(([k, l, ic]) => h('div', { class: 'em-kpi' + (['bounced', 'complained', 'suppressed', 'failed'].includes(k) && T0[k] ? ' bad' : k === 'delayed' && T0[k] ? ' warn' : '') },
         h('span', { class: 'em-kpi-ic' }, icon(ic)), h('small', null, l), h('b', null, num(T0[k] || 0)), h('em', null, sub[k])))),
       o.daily.length ? h('div', { class: 'em-chart' }, h('small', null, 'آخر 14 يوماً: المرسلة والمفتوحة'), h('div', { class: 'em-bars' }, (() => { const mx = Math.max(1, ...o.daily.map(d => d.sent));
         return o.daily.map(d => h('div', { class: 'em-bar', title: `${d.day}: ${d.sent} مرسلة · ${d.opened} مفتوحة` }, h('progress', { class: 'em-b-s', max: mx, value: d.sent }), h('progress', { class: 'em-b-o', max: mx, value: d.opened }), h('span', null, d.day.slice(8)))); })())) : null));
@@ -3424,11 +3435,13 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       main.appendChild(camps.items.length ? h('div', { class: 'em-camps' }, camps.items.map(c => h('a', { class: 'card em-camp', href: `#/emails/campaigns/${c.id}` },
         h('div', { class: 'row' }, h('b', null, c.name), h('span', { class: 'spacer' }), h('span', { class: 'badge' }, EM_KIND[c.kind])),
         h('div', { class: 'small muted' }, `${fmtDate(c.created_at)} · ${c.created_by} · ${num(c.recipients)} مستلم`),
-        h('div', { class: 'em-camp-k' }, [['أُرسلت', c.stats.sent], ['وصلت', pct(c.stats.delivered, c.stats.sent)], ['فُتحت', pct(c.stats.opened, c.stats.delivered || c.stats.sent)], ['ضغطوا', pct(c.stats.clicked, c.stats.opened)], ['ارتدّت', c.stats.bounced]]
+        h('div', { class: 'em-camp-k' }, [['أُرسلت', c.stats.sent], ['وصلت', pct(c.stats.delivered, c.stats.sent)], ['فُتحت', pct(c.stats.opened, c.stats.delivered || c.stats.sent)], ['ضغطوا', pct(c.stats.clicked, c.stats.opened)],
+          ['ارتدّت', c.stats.bounced], ['تأخرت', c.stats.delayed], ['محظورة', c.stats.suppressed], ['جُدولت', c.stats.scheduled]]
           .map(([k, v]) => h('div', null, h('small', null, k), h('b', null, typeof v === 'number' ? num(v) : v))))))) : h('div', { class: 'card muted' }, 'لا توجد حملات جماعية بعد. ابدأ من "رسالة جديدة" واختر فئة أو كل العملاء.'));
       return;
     }
-    main.appendChild(h('div', { class: 'em-filters' }, [['', 'الكل'], ['opened', 'فُتحت'], ['unopened', 'لم تُفتح'], ['clicked', 'ضغطوا رابطاً'], ['bounced', 'ارتدّت أو فشلت'], ['complained', 'شكاوى']]
+    main.appendChild(h('div', { class: 'em-filters' }, [['', 'الكل'], ['delivered', 'وصلت'], ['opened', 'فُتحت'], ['unopened', 'لم تُفتح'], ['clicked', 'ضغطوا رابطاً'], ['delayed', 'تأخر تسليمها'],
+      ['bounced', 'ارتدّت أو فشلت'], ['complained', 'شكاوى'], ['suppressed', 'محظورة لدى Resend'], ['scheduled', 'جُدولت']]
       .map(([k, l]) => h('button', { type: 'button', class: 'chip' + (state === k ? ' on' : ''), onclick: () => go('state', k) }, l))));
     main.appendChild(list.items.length ? h('div', { class: 'card em-list' }, list.items.map(emailRow)) : h('div', { class: 'card muted' }, 'لا توجد رسائل هنا.'));
   }
@@ -3441,7 +3454,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       h('div', { class: 'em-hero-h' }, h('div', null, h('small', null, `${EM_KIND[c.kind]} · ${fmtDate(c.created_at)} · ${c.created_by}`), h('h2', null, c.subject)), h('span', { class: 'spacer' }),
         h('span', { class: 'badge' }, c.status === 'sending' ? `قيد الإرسال · بقي ${num(s.queued)}` : c.status === 'sent' ? 'اكتمل الإرسال' : 'فشل الإرسال')),
       h('div', { class: 'em-kpis' }, [['المستلمون', c.recipients, 'users'], ['أُرسلت', s.sent, 'send'], ['وصلت', s.delivered, 'checks', pct(s.delivered, s.sent)], ['فُتحت', s.opened, 'mail-opened', pct(s.opened, s.delivered || s.sent)],
-        ['ضغطوا', s.clicked, 'hand-click', pct(s.clicked, s.opened)], ['ارتدّت', s.bounced, 'mail-x'], ['شكاوى', s.complained, 'alert-triangle'], ['تُخطّوا (ألغوا الاشتراك)', s.skipped, 'circle-x']]
+        ['ضغطوا', s.clicked, 'hand-click', pct(s.clicked, s.opened)], ['تأخر تسليمها', s.delayed, 'clock'], ['ارتدّت', s.bounced, 'mail-x'], ['شكاوى', s.complained, 'alert-triangle'],
+        ['محظورة لدى Resend', s.suppressed, 'circle-x'], ['جُدولت', s.scheduled, 'calendar'], ['فشل إرسالها', s.failed, 'mail-x'], ['تُخطّوا (ألغوا الاشتراك)', s.skipped, 'circle-x']]
         .map(([l, v, ic, sub]) => h('div', { class: 'em-kpi' }, h('span', { class: 'em-kpi-ic' }, icon(ic)), h('small', null, l), h('b', null, num(v || 0)), sub ? h('em', null, sub) : null)))));
     main.appendChild(h('div', { class: 'card' }, h('h3', null, icon('mail'), ' نص الرسالة'), h('div', { class: 'pre em-body' }, c.body), c.cta ? h('div', { class: 'small muted' }, 'زر: ', c.cta.label, ' · ', h('span', { class: 'ltr' }, c.cta.url)) : null));
     main.appendChild(h('h3', null, 'المستلمون'), h('div', { class: 'card em-list rq-scroll' }, list.items.map(emailRow)));
@@ -3451,7 +3465,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const m = await api('GET', `/emails/${key}`);
     const L = m.lead; const d = m.delivery || {};
     const main = shell('تفاصيل الرسالة', [h('a', { class: 'btn', href: '#/emails' }, icon('arrow-right'), 'كل الرسائل')]);
-    const state = d.bounced || m.status === 'failed' ? ['bad', 'لم تصل'] : d.complained_at ? ['bad', 'علّمها كمزعجة'] : d.clicked_at ? ['ok', 'ضغط رابطاً'] : d.opened_at ? ['ok', 'فتحها العميل'] : d.delivered_at ? ['ok', 'وصلت'] : m.status === 'queued' ? ['', 'في الطابور'] : ['', 'أُرسلت'];
+    const state = d.suppressed_at ? ['bad', 'محظورة لدى Resend'] : d.bounced || m.status === 'failed' ? ['bad', 'لم تصل'] : d.complained_at ? ['bad', 'علّمها كمزعجة'] : d.clicked_at ? ['ok', 'ضغط رابطاً'] : d.opened_at ? ['ok', 'فتحها العميل'] : d.delivered_at ? ['ok', 'وصلت'] : d.delayed_at ? ['', 'تأخر التسليم'] : d.scheduled_at && !d.sent_at ? ['', 'مجدولة لدى Resend'] : m.status === 'queued' ? ['', 'في الطابور'] : ['', 'أُرسلت'];
     main.appendChild(h('section', { class: 'rq-hero em-mhero' },
       h('div', { class: 'rq-hero-top' }, h('span', { class: 'rq-av lg' }, icon('mail')),
         h('div', { class: 'rq-hero-id' }, h('div', { class: 'rq-hero-ref' }, m.request ? `رد على الطلب ${m.request.ref_code}` : m.campaign && m.campaign.kind !== 'single' ? `حملة: ${m.campaign.name}` : 'رسالة مباشرة من مركز المراسلات'), h('h2', null, m.subject)),
@@ -3468,7 +3482,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         h('div', { class: 'rq-tile' }, h('span', { class: 'rq-tile-ic' }, icon('checks')), h('div', null, h('small', null, 'الوصول'), h('b', null, d.delivered_at ? 'وصلت' : d.bounced ? 'ارتدّت' : '—'), h('em', null, tm(d.delivered_at || (d.bounced && d.bounced.at))))),
         h('div', { class: 'rq-tile' }, h('span', { class: 'rq-tile-ic' }, icon('mail-opened')), h('div', null, h('small', null, 'مرات الفتح'), h('b', null, num(d.opens || 0)), h('em', null, d.opened_at ? 'أول فتح ' + tm(d.opened_at) : 'لم تُفتح بعد'))),
         h('div', { class: 'rq-tile' }, h('span', { class: 'rq-tile-ic' }, icon('hand-click')), h('div', null, h('small', null, 'روابط ضغطها'), h('b', null, num((d.clicks || []).length)), h('em', null, d.clicked_at ? 'أول ضغطة ' + tm(d.clicked_at) : '—'))),
-        h('div', { class: 'rq-tile' }, h('span', { class: 'rq-tile-ic' }, icon('alert-triangle')), h('div', null, h('small', null, 'مشاكل'), h('b', null, d.bounced ? 'ارتداد' : d.complained_at ? 'شكوى' : d.failed ? 'فشل' : d.delayed_at && !d.delivered_at ? 'تأخير' : 'لا يوجد'),
+        h('div', { class: 'rq-tile' }, h('span', { class: 'rq-tile-ic' }, icon('alert-triangle')), h('div', null, h('small', null, 'مشاكل'), h('b', null, d.suppressed_at ? 'محظورة لدى Resend' : d.bounced ? 'ارتداد' : d.complained_at ? 'شكوى' : d.failed ? 'فشل' : d.delayed_at ? 'تأخير' + (d.delivered_at ? ' ثم وصلت' : '') : d.scheduled_at && !d.sent_at ? 'مجدولة' : 'لا يوجد'),
           h('em', null, (d.bounced && d.bounced.message) || (d.failed && d.failed.reason) || m.error || '')))),
       (d.clicks || []).length ? h('div', { class: 'em-links' }, h('small', null, 'الروابط التي ضغطها'), d.clicks.map(c => h('div', { class: 'em-link' }, icon('external-link'), h('a', { class: 'ltr', href: c.link, target: '_blank', rel: 'noopener' }, c.link), h('span', { class: 'small muted' }, tm(c.at))))) : null));
     const EV = { 'email.sent': ['أُرسلت من Resend', 'send'], 'email.delivered': ['وصلت إلى بريد العميل', 'checks'], 'email.opened': ['فتح الرسالة', 'mail-opened'], 'email.clicked': ['ضغط رابطاً', 'hand-click'],
@@ -3567,6 +3581,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     if (d.suppressed_at) chips.push(h('span', { class: 'dl bad' }, icon('mail-x'), ' محظور لدى Resend'));
     if (d.complained_at) chips.push(h('span', { class: 'dl bad' }, icon('alert-triangle'), ' علّمها كمزعجة'));
     if (d.delayed_at && !d.delivered_at) chips.push(h('span', { class: 'dl warn' }, icon('clock'), ' تأخر التسليم'));
+    if (d.scheduled_at && !d.sent_at && !d.delivered_at) chips.push(h('span', { class: 'dl' }, icon('calendar'), ' مجدولة لدى Resend'));
     if (!chips.length || d.delivered_at) {
       if (d.delivered_at) chips.push(h('span', { class: 'dl ok', title: t(d.delivered_at) }, icon('checks'), ' وصلت ', h('em', null, t(d.delivered_at))));
       else if (d.sent_at || m.status === 'sent') chips.push(h('span', { class: 'dl' }, icon('check'), ' أُرسلت'));

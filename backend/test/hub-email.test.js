@@ -1,6 +1,8 @@
 'use strict';
 /* Email center (owner 6.55): single, segment and all sends in the branded template, outbox delivery,
- * unsubscribe (link + one-click + complaint), every Resend event on the message, stats and detail. */
+ * unsubscribe (link + one-click + complaint), every Resend event on the message, stats and detail.
+ * Owner 6.123: delayed/suppressed/scheduled in KPIs, filters and campaign stats; replies count
+ * lead_messages too; first delivered/opened/clicked on the lead timeline; enriched recent events. */
 const H = require('./helpers');
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -111,4 +113,54 @@ test('a bounced lead email raises a lead problem notice and timeline note', asyn
   await hook('email.bounced', e.provider_id, { bounce: { type: 'Permanent', subType: 'General', message: 'mailbox not found' } });
   assert.ok((await pool.query(`SELECT 1 FROM domain_events WHERE type='lead.email_problem'`)).rows.length);
   assert.ok((await pool.query(`SELECT 1 FROM lead_activities WHERE lead_id=2 AND body LIKE '%الرسالة%'`)).rows.length);
+});
+
+test('all-events gaps (owner 6.123): delayed/suppressed/scheduled KPIs, filters and campaign stats; replies include lead replies', async () => {
+  await pool.query(`UPDATE hub_leads SET email_opt_out_at=NULL WHERE id IN (1,2)`);
+  const camp = await EM.compose(admin(), { kind: 'all', subject: 'حملة الأحداث', body: 'أهلاً {{name}}' });
+  await drain();
+  const rows = (await pool.query(`SELECT id, lead_id, provider_id FROM outbound_emails WHERE campaign_id=$1 ORDER BY lead_id`, [camp.id])).rows;
+  assert.equal(rows.length, 2);
+  await hook('email.scheduled', rows[0].provider_id);
+  await hook('email.delivery_delayed', rows[0].provider_id);
+  await hook('email.delivered', rows[0].provider_id);
+  await hook('email.suppressed', rows[1].provider_id);
+  const c = await EM.campaign(admin(), camp.id);
+  assert.equal(c.stats.scheduled, 1); assert.equal(c.stats.delayed, 1); assert.equal(c.stats.suppressed, 1);
+  assert.equal(c.stats.delivered, 1); assert.equal(c.stats.failed, 1, 'suppressed counts as failed too');
+  const listed = (await EM.campaigns(admin())).items.find(x => x.id === camp.id);
+  assert.equal(listed.stats.delayed, 1); assert.equal(listed.stats.suppressed, 1); assert.equal(listed.stats.scheduled, 1);
+  const o = await EM.overview(admin(), {});
+  assert.ok(o.totals.delayed >= 1 && o.totals.suppressed >= 1 && o.totals.scheduled >= 1, 'overview KPIs cover every event type');
+  assert.equal(o.totals.replies, 1, 'the lead-only reply (lead_messages) is counted, not only request replies');
+  for (const state of ['delivered', 'delayed', 'suppressed', 'scheduled']) {
+    const l = await EM.list(admin(), { state });
+    assert.ok(l.total >= 1 && l.items.some(m => m.id === Number(rows[state === 'suppressed' ? 1 : 0].id)), `filter ${state} finds the message`);
+  }
+});
+
+test('first delivered/opened/clicked land once on the lead timeline; recent events are enriched (owner 6.123)', async () => {
+  const one = await EM.compose(admin(), { kind: 'single', lead_id: 1, subject: 'عرض ثانٍ', body: 'مرحباً سارة' });
+  const e = (await pool.query(`SELECT id, provider_id FROM outbound_emails WHERE id=$1`, [one.single])).rows[0];
+  for (const t of ['email.delivered', 'email.delivered', 'email.opened', 'email.opened']) await hook(t, e.provider_id);
+  await hook('email.clicked', e.provider_id, { click: { link: 'https://nx.sa/ar/pricing/', timestamp: new Date().toISOString(), userAgent: 'Mozilla' } });
+  await hook('email.clicked', e.provider_id, { click: { link: 'https://nx.sa/en/', timestamp: new Date().toISOString(), userAgent: 'Mozilla' } });
+  const acts = (await pool.query(`SELECT body, data FROM lead_activities WHERE lead_id=1 AND data->>'outbound_id'=$1 ORDER BY id`, [String(e.id)])).rows;
+  assert.deepEqual(acts.map(a => a.data.email_event), ['email.delivered', 'email.opened', 'email.clicked'], 'each first time once, repeats and second links do not duplicate');
+  assert.match(acts[0].body, /عرض ثانٍ/, 'subject keeps several emails apart');
+  assert.match(acts[2].body, /nx\.sa\/ar\/pricing/, 'first clicked link is on the timeline');
+  // recent events: source, lead, message key and click link; unmatched is honest, not "team notice"
+  await hook('email.delivered', 'not_a_hub_email_1');
+  const RQ = require('../src/modules/requests/service');
+  const log = await RQ.recentEmailEvents(admin(), { limit: 50 });
+  const click = log.items.find(x => x.type === 'email.clicked' && x.outbound && x.outbound.id === Number(e.id));
+  assert.equal(click.source, 'email_center'); assert.equal(click.lead.id, 1); assert.equal(click.message.key, `e${e.id}`);
+  assert.equal(click.link, 'https://nx.sa/en/');
+  const campEv = log.items.find(x => x.type === 'email.suppressed');
+  assert.equal(campEv.source, 'campaign'); assert.ok(campEv.campaign && campEv.campaign.name); assert.match(campEv.reason, /قائمة الحظر/);
+  const leadReply = log.items.find(x => x.type === 'email.received');
+  assert.equal(leadReply.source, 'lead_reply'); assert.equal(leadReply.lead.id, 1);
+  const unmatched = log.items.find(x => x.source === 'unmatched');
+  assert.ok(unmatched, 'unmatched event present'); assert.equal(unmatched.lead, null); assert.equal(unmatched.message, null);
+  assert.match(unmatched.source_label, /غير مرتبطة/); assert.notEqual(unmatched.source_label, 'إشعار للفريق');
 });

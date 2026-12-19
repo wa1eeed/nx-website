@@ -11,6 +11,34 @@ are named here.
 
 ## [Unreleased]
 
+### Resend all-events completeness (owner 6.123, 2026-12-19)
+
+- The email overview now counts every Resend state: delayed, suppressed and
+  scheduled KPIs (plus a failed tile) join sent/delivered/opened/clicked/
+  replies/bounced/complained/unsubscribed, and the message list gains
+  delivered, delayed, suppressed and scheduled filters. Each count is per
+  message that ever reached that state, so a KPI always matches its filter.
+  The replies count now includes lead-only replies (`lead_messages`) beside
+  request replies.
+- Campaign cards and the campaign page show delayed, suppressed, scheduled
+  and failed stats from the same KPI source.
+- Recent Resend events (`GET /api/hub/email-events`, settings → البريد) say
+  where each event came from — request, request reply, email center,
+  campaign, lead reply, or honestly unmatched (no longer labelled a team
+  notice; it may be mail sent outside the Hub) — and link to the lead,
+  request, message and campaign, with the click link or bounce/failure
+  reason shown. Matched events now also store `lead_id`.
+- The first delivered, opened and clicked event of an email-center message
+  lands once on the lead timeline («حالة البريد», with the subject and the
+  first clicked link); repeats and second links do not duplicate it. A
+  scheduled chip joins the delivery chips (request, lead, customer
+  correspondence, email center), and the message page names suppressed,
+  scheduled and delayed-then-delivered states.
+- Test fix: the affiliate-offers static test still expected the client-side
+  language filter removed in owner 6.122; it now asserts the portal-language
+  library fetch and the `pairs` deep-link conversion. No live email was sent
+  in tests (stubbed mailer, signed webhook fixtures, throwaway PostgreSQL).
+
 ### Review fixes: terms summary test, feature register, decision order (2026-12-19)
 
 - The site test now expects the affiliate terms summary card

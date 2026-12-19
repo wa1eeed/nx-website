@@ -140,6 +140,8 @@ async function finish(campaignId) {
 on('email.outbound', 'send', async (ev) => { await deliver(Number(ev.payload.id)); if (require('../../config').env === 'production') await new Promise(r => setTimeout(r, 550)); });
 
 // ---------- reading: stats, lists, one message ----------
+// every Resend event type is counted (owner 6.123): delayed/suppressed/scheduled included, each
+// counted once per message that ever reached that state, so a KPI always matches its list filter
 const KPI = `count(*) FILTER (WHERE status IN ('sent','failed')) AS attempted,
   count(*) FILTER (WHERE status='sent') AS sent,
   count(*) FILTER (WHERE delivery ? 'delivered_at') AS delivered,
@@ -147,8 +149,13 @@ const KPI = `count(*) FILTER (WHERE status IN ('sent','failed')) AS attempted,
   count(*) FILTER (WHERE delivery ? 'clicked_at') AS clicked,
   count(*) FILTER (WHERE delivery ? 'bounced') AS bounced,
   count(*) FILTER (WHERE delivery ? 'complained_at') AS complained,
+  count(*) FILTER (WHERE delivery ? 'delayed_at') AS delayed,
+  count(*) FILTER (WHERE delivery ? 'suppressed_at') AS suppressed,
+  count(*) FILTER (WHERE delivery ? 'scheduled_at') AS scheduled,
   count(*) FILTER (WHERE status='failed') AS failed,
   COALESCE(sum((delivery->>'opens')::int), 0) AS opens`;
+const kpiOf = (c, extra = {}) => kpi({ attempted: c.attempted, sent: c.sent, delivered: c.delivered, opened: c.opened, clicked: c.clicked, bounced: c.bounced, complained: c.complained,
+  delayed: c.delayed, suppressed: c.suppressed, scheduled: c.scheduled, failed: c.failed, opens: c.opens, ...extra });
 const kpi = (r) => Object.fromEntries(Object.entries(r || {}).map(([k, v]) => [k, Number(v) || 0]));
 // all customer emails: the email center's and the replies sent from request pages
 const ALL = `(SELECT 'email' AS src, o.id, o.campaign_id, o.lead_id, NULL::bigint AS submission_id, NULL::text AS ref_code, o.to_addr, o.to_name, o.subject, o.status, o.error, o.delivery, o.last_event, o.sent_by, COALESCE(o.sent_at, o.created_at) AS at
@@ -160,7 +167,9 @@ async function overview(actor, f = {}) {
   requirePerm(actor, 'leads.read');
   const days = Math.min(Math.max(parseInt(f.days, 10) || 30, 1), 365);
   const totals = kpi((await query(`SELECT ${KPI} FROM ${ALL} WHERE at >= now() - ($1 || ' days')::interval`, [days])).rows[0]);
-  const replies = Number((await query(`SELECT count(*) FROM request_messages WHERE direction='in' AND created_at >= now() - ($1 || ' days')::interval`, [days])).rows[0].count);
+  // replies arrive on a request or straight on the lead (lead_messages, owner 6.94): count both
+  const replies = Number((await query(`SELECT (SELECT count(*) FROM request_messages WHERE direction='in' AND created_at >= now() - ($1 || ' days')::interval)
+    + (SELECT count(*) FROM lead_messages WHERE direction='in' AND created_at >= now() - ($1 || ' days')::interval) AS n`, [days])).rows[0].n);
   const unsub = Number((await query(`SELECT count(*) FROM hub_leads WHERE email_opt_out_at >= now() - ($1 || ' days')::interval`, [days])).rows[0].count);
   const daily = (await query(`SELECT to_char(date_trunc('day', at AT TIME ZONE 'Asia/Riyadh'), 'YYYY-MM-DD') AS day, count(*) FILTER (WHERE status='sent')::int AS sent,
       count(*) FILTER (WHERE delivery ? 'opened_at')::int AS opened FROM ${ALL} WHERE at >= now() - interval '14 days' GROUP BY 1 ORDER BY 1`)).rows;
@@ -173,7 +182,9 @@ async function list(actor, f = {}) {
   if (f.campaign) add('campaign_id = $?', Number(f.campaign) || 0);
   if (f.lead) add('lead_id = $?', Number(f.lead) || 0);
   if (f.q) add(`(to_addr ILIKE $? OR subject ILIKE $? OR to_name ILIKE $?)`.replace(/\$\?/g, `$${args.length + 1}`), `%${String(f.q).slice(0, 80)}%`);
-  const S = { opened: `delivery ? 'opened_at'`, clicked: `delivery ? 'clicked_at'`, bounced: `(delivery ? 'bounced' OR status='failed')`, unopened: `status='sent' AND NOT delivery ? 'opened_at'`, complained: `delivery ? 'complained_at'` };
+  const S = { delivered: `delivery ? 'delivered_at'`, opened: `delivery ? 'opened_at'`, clicked: `delivery ? 'clicked_at'`, bounced: `(delivery ? 'bounced' OR status='failed')`,
+    unopened: `status='sent' AND NOT delivery ? 'opened_at'`, complained: `delivery ? 'complained_at'`, delayed: `delivery ? 'delayed_at'`,
+    suppressed: `delivery ? 'suppressed_at'`, scheduled: `delivery ? 'scheduled_at'` };
   if (S[f.state]) w.push(S[f.state]);
   if (f.src === 'email' || f.src === 'request') add('src = $?', f.src);
   const limit = Math.min(Math.max(parseInt(f.limit, 10) || 50, 1), 200); const offset = Math.max(parseInt(f.offset, 10) || 0, 0);
@@ -189,7 +200,7 @@ async function campaigns(actor) {
   requirePerm(actor, 'leads.read');
   const rows = (await query(`SELECT c.*, k.* FROM email_campaigns c LEFT JOIN LATERAL (SELECT ${KPI} FROM outbound_emails WHERE campaign_id=c.id) k ON true WHERE c.kind<>'single' ORDER BY c.id DESC LIMIT 100`)).rows;
   return { items: rows.map(c => ({ id: Number(c.id), name: c.name, subject: c.subject, kind: c.kind, audience: c.audience, status: c.status, recipients: c.recipients, created_by: c.created_by, created_at: c.created_at,
-    stats: kpi({ attempted: c.attempted, sent: c.sent, delivered: c.delivered, opened: c.opened, clicked: c.clicked, bounced: c.bounced, complained: c.complained, failed: c.failed, opens: c.opens }) })) };
+    stats: kpiOf(c) })) };
 }
 async function campaign(actor, id) {
   requirePerm(actor, 'leads.read');
@@ -197,7 +208,7 @@ async function campaign(actor, id) {
   if (!c) fail(404, 'campaign not found', 'not_found');
   return { id: Number(c.id), name: c.name, subject: c.subject, body: c.body_text, lang: c.lang, kind: c.kind, audience: c.audience, cta: c.cta, status: c.status, recipients: c.recipients, created_by: c.created_by, created_at: c.created_at, finished_at: c.finished_at,
     single: c.kind === 'single' ? Number((await query('SELECT id FROM outbound_emails WHERE campaign_id=$1 LIMIT 1', [c.id])).rows[0].id) : null,
-    stats: kpi({ attempted: c.attempted, sent: c.sent, delivered: c.delivered, opened: c.opened, clicked: c.clicked, bounced: c.bounced, complained: c.complained, failed: c.failed, opens: c.opens, queued: c.queued, skipped: c.skipped }) };
+    stats: kpiOf(c, { queued: c.queued, skipped: c.skipped }) };
 }
 const EV_TYPES = ['email.sent', 'email.delivered', 'email.opened', 'email.clicked', 'email.bounced', 'email.complained', 'email.delivery_delayed', 'email.failed', 'email.suppressed', 'email.scheduled'];
 async function message(actor, key) {

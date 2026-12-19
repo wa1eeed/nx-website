@@ -80,7 +80,12 @@ dropped). Code: `backend/src/modules/requests/`.
 `/admin#/emails` lists every email sent to customers: request replies (`request_messages`) and messages
 from the email center (`outbound_emails`, grouped by `email_campaigns`). Resend webhook events update
 each message's `delivery` JSON and are logged in `email_events`, so the page shows sent, delivered,
-opened, clicked, bounced, complained and replied counts and a per-message timeline. New messages go to
+opened, clicked, replied, delayed, bounced, complained, suppressed, scheduled, failed and unsubscribed
+counts (owner 6.123) and a per-message timeline. Every count is per message that ever reached that
+state, so each KPI matches its message-list filter (`delivered`, `opened`, `unopened`, `clicked`,
+`delayed`, `bounced`, `complained`, `suppressed`, `scheduled`); the replies count covers request
+replies (`request_messages`) and lead-only replies (`lead_messages`) together. Campaign cards and the
+campaign page carry the same delayed/suppressed/scheduled (and failed) stats. New messages go to
 one contact, a segment (status, source, form, converted, marketer, created between) or everyone; bulk
 messages are sent one by one through the outbox (`email.outbound`) and carry an unsubscribe link.
 `{{name}}` in the subject or body is replaced with the contact's name.
@@ -106,8 +111,17 @@ messages tab, customer correspondence and email center all render as delivery ch
 detail page lists the full event timeline. First-time events on a request email also add a request
 timeline entry. A bounce/complaint/failure/suppression raises `request.email_problem` for request
 emails and `lead.email_problem` (plus a lead timeline note) for email-center messages; a complaint
-also unsubscribes the lead. Events for team notices are logged for troubleshooting only
-(settings → البريد, latest events).
+also unsubscribes the lead. Since owner 6.123 the first delivered, opened and clicked event of an
+email-center message also lands once on the lead timeline («حالة البريد», with the subject, and the
+first clicked link; repeats and later links do not duplicate it), and a scheduled message shows a
+«مجدولة لدى Resend» chip wherever delivery chips render (request, lead messages, customer
+correspondence, email center). Events that match no Hub message are logged for troubleshooting only
+(settings → البريد, latest events): `GET /api/hub/email-events` (`settings.manage`) returns each
+event's source (`request`, `request_reply`, `email_center`, `campaign`, `lead_reply`, or honestly
+`unmatched`/`unmatched_reply` — never assumed to be a team notice, since it may be mail sent outside
+the Hub), Arabic source label, lead, request, message key (`e<id>`/`r<id>`), campaign, click link and
+bounce/failure reason, and the settings table links to each of them. New events also store `lead_id`
+on `email_events` when the message is matched.
 
 **Owner Resend setup (required once):** in Resend, verify the sending domain (SPF/DKIM), create a
 sending API key and save it in الإعدادات ← البريد الإلكتروني with the customer sender; under

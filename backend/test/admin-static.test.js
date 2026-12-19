@@ -93,16 +93,17 @@ test('affiliate offers: strict language filter, product-page detail (owner 6.114
   // root cause guard: display:flex on .aff-item must never beat [hidden] again
   assert.match(css, /\.aff-item\[hidden\][^{]*\{display:none !important\}/, 'hidden guard beats flex');
   const offers = js.slice(js.indexOf('function tabOffers'), js.indexOf('function tabOfferDetail'));
-  assert.match(offers, /\(p\.lang \|\| 'ar'\) === langFilter/, 'strict language filter');
+  // owner 6.122 superseded the client-side filter: the header pill is the only switch and the
+  // library is fetched strictly in the portal language, so no langFilter/OFFER_LANG_KEY remains
+  assert.match(offers, /api\('GET', '\/library\?lang=' \+ L\)/, 'offers fetched in portal language only');
+  assert.doesNotMatch(js, /langFilter|OFFER_LANG_KEY|storedOfferLang/, 'no separate offers language switch');
   assert.doesNotMatch(offers, /\.hidden =/, 'cards re-rendered, not hidden-toggled');
-  assert.match(js, /OFFER_LANG_KEY = 'nx-aff-offer-lang'/, 'language choice persisted');
-  assert.match(offers, /localStorage\.setItem\(OFFER_LANG_KEY/, 'choice saved on toggle');
-  assert.match(offers, /storedOfferLang\(\) \|\| \(EN \? 'en' : 'ar'\)/, 'default is portal language');
   const detail = js.slice(js.indexOf('function tabOfferDetail'), js.indexOf('function tabReferrals'));
-  for (const marker of ['aff-od-hero', 'aff-od-rail', 'aff-od-comm', 'sharePanel(p)', 'pair_slug', 'aff-od-journey']) {
+  for (const marker of ['aff-od-hero', 'aff-od-rail', 'aff-od-comm', 'sharePanel(p)', 'aff-od-journey']) {
     assert.ok(detail.includes(marker), `detail has ${marker}`);
   }
   assert.match(js, /function sharePanel\(p\)/, 'channel-tabbed share texts');
+  assert.match(js, /r\.pairs\[id\]/, 'deep link converts via the library pairs map (owner 6.122)');
   // owner 6.116: texts/materials/contract must be discoverable, never silently absent
   for (const marker of ['aff-od-jump', 'aff-od-texts', 'aff-od-materials', 'aff-account-contract', 'aff-contract-banner']) {
     assert.ok(js.includes(marker), `discoverability marker ${marker}`);
@@ -183,4 +184,27 @@ test('affiliate program page: open offers carousel with images + browse-all (own
   assert.match(css, /\.lpx-aff-offers\.is-js \.lpx-feat-nav\{display:flex\}/, 'arrows revealed by JS');
   assert.match(css, /prefers-reduced-motion:reduce\)\{\.lpx-aff-offers/, 'reduced motion respected');
   assert.match(js, /data-lpx-feat/, 'carousel behaviour wired');
+});
+
+test('email all-events surfaces (owner 6.123): KPIs, filters, campaign stats, recent-event links, customer chips', () => {
+  for (const k of ['delayed', 'suppressed', 'scheduled']) {
+    assert.ok(SRC.includes(`['${k}',`), `overview KPI tile ${k}`);
+    assert.ok(SRC.includes(`['${k}', '`), `message filter ${k}`);
+    assert.ok(SRC.includes(`c.stats.${k}`), `campaign card stat ${k}`);
+    assert.ok(SRC.includes(`s.${k}`), `campaign detail stat ${k}`);
+  }
+  assert.ok(SRC.includes("['delivered', 'وصلت']"), 'delivered filter');
+  assert.match(SRC, /ردود على الطلبات ومركز المراسلات/, 'replies KPI covers lead replies too');
+  // settings recent events: source label + lead/request/message/campaign links + detail, no team-notice assumption
+  assert.match(SRC, /e\.source_label/, 'recent events show their source');
+  assert.match(SRC, /#\/emails\/\$\{e\.message\.key\}/, 'recent events link to the message');
+  assert.match(SRC, /e\.lead \? h\('a', \{ href: `#\/leads\//, 'recent events link to the lead');
+  assert.doesNotMatch(SRC, /'إشعار للفريق'/, 'unmatched events are not labelled team notices');
+  // scheduled chip + lead timeline email-event title
+  assert.match(SRC, /مجدولة لدى Resend/, 'scheduled delivery chip');
+  assert.match(SRC, /emEv \? 'حالة البريد'/, 'lead timeline titles email events');
+  // customer correspondence already renders delivery chips (verified, owner 6.123)
+  const cust = SRC.slice(SRC.indexOf('async function viewCustomer(id)'), SRC.indexOf('const EVT_AR'));
+  assert.match(cust, /المراسلات بالبريد/, 'customer correspondence card');
+  assert.match(cust, /m\.direction === 'out' \? deliveryChips\(m\)/, 'customer correspondence shows delivery chips');
 });

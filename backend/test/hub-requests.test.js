@@ -181,8 +181,20 @@ test('every Resend event (owner 6.52): delivery story on the message and timelin
   const other = JSON.stringify({ type: 'email.delivered', data: { email_id: 'team_notice_1', to: ['w@nx.sa'] } }); const hdr = sign(other);
   assert.equal((await post('/api/hub/webhooks/resend', other, hdr)).json.outcome, 'logged');
   assert.equal((await post('/api/hub/webhooks/resend', other, hdr)).json.outcome, 'duplicate');
-  const log = await RQ.recentEmailEvents(admin(), {});
+  const log = await RQ.recentEmailEvents(admin(), { limit: 50 });
   assert.ok(log.items.length >= 7 && log.items.some(e => e.request && e.request.id === r.id));
+  // owner 6.123: recent events carry source, lead, message link, click link and bounce reason
+  const click = log.items.find(e => e.type === 'email.clicked' && e.request && e.request.id === r.id);
+  assert.equal(click.source, 'request'); assert.ok(click.lead && click.lead.id, 'lead linked');
+  assert.match(click.message.key, /^r\d+$/); assert.equal(click.link, 'https://nx.sa/ar/');
+  const bounce = log.items.find(e => e.type === 'email.bounced' && e.request && e.request.id === r.id);
+  assert.match(bounce.reason, /mailbox does not exist/); assert.match(bounce.bounce_type, /Permanent/);
+  const reply = log.items.find(e => e.type === 'email.received');
+  assert.equal(reply.source, 'request_reply'); assert.ok(reply.request && reply.request.ref_code, 'reply linked to its request'); assert.ok(reply.lead && reply.lead.id);
+  const unmatched = log.items.find(e => e.source === 'unmatched');
+  assert.ok(unmatched, 'team-notice-shaped event is unmatched, not assumed a team notice');
+  assert.match(unmatched.source_label, /غير مرتبطة/); assert.notEqual(unmatched.source_label, 'إشعار للفريق');
+  assert.equal(unmatched.lead, null); assert.equal(unmatched.message, null);
 });
 
 test('saved keys are revealed only to a signed-in person after a password check, and audited', async () => {
