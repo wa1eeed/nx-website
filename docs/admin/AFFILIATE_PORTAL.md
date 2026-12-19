@@ -70,3 +70,10 @@ period, payable, withdrawal or manual payout. Both sides see the same states.
 
 Emails are sent when an application is approved, when a referral succeeds,
 when a withdrawal is approved or rejected, and when a payout is recorded.
+
+
+## Public program page (owner 6.106)
+
+`/affiliate/` and `/affiliate/en/` use a contextual header: marketer sign-in (secondary) and register (primary) replace the site project button only on affiliate pages; a signed-in marketer sees a single dashboard button. The page includes an animated wallet journey (referral, commission states, withdrawal request, transfer) with the minimum withdrawal read from live finance settings.
+
+Terms v2 (migration 048, owner 6.107) is comprehensive Arabic/English drafting covering eligibility, attribution, prohibited promotion, payout holds/reversals, taxes, termination, liability, brand/IP, PDPL and Saudi governing law; it replaces only the untouched baseline v1 and owner/legal review is recommended. The terms page renders summary chips and a table of contents.

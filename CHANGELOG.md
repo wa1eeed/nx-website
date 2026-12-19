@@ -11,6 +11,22 @@ are named here.
 
 ## [Unreleased]
 
+### Affiliate terms v2 and structured terms page (owner 6.107, 2026-12-19)
+
+- Migration `048_affiliate_terms_v2.sql` publishes comprehensive Arabic and
+  English program terms (eligibility, attribution, prohibited promotion,
+  payout holds/reversals, taxes, termination, liability, brand/IP, PDPL,
+  Saudi governing law), replacing only the untouched baseline v1.
+- Terms page renders summary chips, a table of contents and structured
+  clauses. Drafting: owner/legal review recommended.
+
+### Affiliate program page: contextual header CTA and wallet journey (owner 6.106, 2026-12-19)
+
+- Affiliate pages replace the site project button in the header with marketer
+  sign-in and register actions; signed-in marketers see one dashboard button.
+- New animated wallet section: referral to commission states to withdrawal
+  request to transfer, with the live minimum withdrawal and payout transparency.
+
 ### Affiliate dashboard overhaul: sidebar, offers, wallet, withdrawals (owner 6.105, 2026-12-19)
 
 - The marketer dashboard is rebuilt in the admin hub design language with a

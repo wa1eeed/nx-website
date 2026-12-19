@@ -681,3 +681,17 @@
   var row = document.createElement('div'); row.className = 'lp-consent-row'; row.appendChild(yes); row.appendChild(no);
   bar.appendChild(p); bar.appendChild(row); document.body.appendChild(bar);
 })();
+
+/* Affiliate header CTA (owner 6.106): a signed-in marketer sees one dashboard button. */
+(function () {
+  var btns = document.querySelectorAll('[data-aff-cta]');
+  if (!btns.length || !window.fetch) return;
+  fetch('/api/aff/me', { credentials: 'same-origin' }).then(function (r) {
+    if (!r.ok) return;
+    var en = document.documentElement.lang === 'en';
+    btns.forEach(function (b, i) {
+      if (i === 0) { b.href = '/affiliate/dashboard' + (en ? '?lang=en' : ''); b.textContent = en ? 'My dashboard' : 'لوحتي'; b.className = 'btn btn-primary'; }
+      else b.remove();
+    });
+  }).catch(function () {});
+})();

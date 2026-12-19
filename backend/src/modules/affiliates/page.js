@@ -18,7 +18,7 @@ const { validate } = require('../../core/schema');
 const P = (type, key) => REGISTRY.get(type).schema.properties[key];
 // Built-in sections of /affiliate, in default order. Their text can be overridden per language;
 // the referral rules (days, lock, success, fraud) stay generated from live configuration.
-const BUILTIN = ['hero', 'pulse', 'how', 'rules', 'simulator', 'promote', 'portal', 'fit', 'commission', 'faq', 'start'];
+const BUILTIN = ['hero', 'pulse', 'how', 'rules', 'simulator', 'promote', 'portal', 'wallet', 'fit', 'commission', 'faq', 'start'];
 const HIDEABLE = BUILTIN.filter(x => x !== 'hero');
 // Section types Claude may add to /affiliate. Types that show facts from the knowledge base
 // (testimonials, stats, pricing, logos ...) or need a form are excluded: the page has no claim gate.
@@ -45,6 +45,7 @@ const LANG = obj({
     promote: obj({ heading: T(140, 2), intro: T(400, 1) }),
     portal: obj({ heading: T(140, 2), intro: P('benefits', 'intro'), items: P('benefits', 'items'), variant: { type: 'string', enum: REGISTRY.get('benefits').variants } }),
     fit: obj({ eyebrow: T(60), heading: T(140, 2), intro: T(400, 1), questions: P('qualifier', 'questions'), outcomes: P('qualifier', 'outcomes') }, 'Self-check "is the program right for me?". Give questions and outcomes together to replace the defaults.'),
+    wallet: obj({ eyebrow: T(60), heading: T(140, 2), intro: T(400, 1) }, 'Wallet and withdrawal section. Balances and the minimum withdrawal come from live configuration.'),
     commission: obj({ heading: T(140, 2) }),
     faq: obj({ heading: T(140, 2), items: P('faq', 'items'), replace_defaults: { type: 'boolean', description: 'true: items replace the default questions; false (default): items are added after them.' } }),
     start: obj({ heading: T(140, 2), text: T(300, 1) }),
@@ -158,6 +159,12 @@ const COPY = {
         [4, 'مناسب، ابدأ بعرض واحد', 'اختر العرض الأقرب لجمهورك وركّز عليها أولا، ثم توسّع. التقديم مجاني ونراجع كل طلب.', 'reg'],
         [-50, 'قد لا يكون الوقت مناسبا الآن', 'يناسب البرنامج من يصل إلى أصحاب الأعمال وصنّاع القرار. اطّلع على العروض المتاحة لتعرف نوع العملاء الذين نخدمهم.', 'hub']],
       hub: 'تصفح العروض' },
+    wallet: { k: 'محفظتك', h: 'عمولتك تتحرك أمامك حتى تصل حسابك', intro: 'كل عمولة تمر بحالات واضحة في محفظتك، وتطلب السحب متى بلغ رصيدك المتاح الحد الأدنى، بلا مراسلات ولا غموض.',
+      states: [['معلقة', 'إحالة ناجحة بانتظار الاعتماد'], ['معتمدة', 'اجتازت المراجعة'], ['متاحة للسحب', 'ضمن رصيدك القابل للطلب'], ['مدفوعة', 'وصلت حسابك برقم تحويل']],
+      flow: ['إحالة ناجحة', 'عمولة في المحفظة', 'طلب سحب', 'تحويل لحسابك'],
+      min: 'يظهر الحد الأدنى لطلب السحب في محفظتك', iban: 'بيانات صرف مشفرة لا تظهر إلا مقنعة، والآيبان الكامل للمالية فقط عند الصرف وكل عرض مدقق.',
+      hold: 'قد تُحجز عمولة مؤقتا للمراجعة مع بيان السبب في محفظتك، ولا تُصرف عمولة محجوزة.' },
+    dash: 'لوحتي',
     commissionK: 'الشفافية أولا', faqK: 'قبل أن تبدأ', home: 'الرئيسية', rights: 'جميع الحقوق محفوظة',
     terms: 'شروط البرنامج', privacy: 'سياسة الخصوصية', other: 'English',
   },
@@ -213,6 +220,12 @@ const COPY = {
         [4, 'A good fit: start with one offer', 'Pick the offer closest to your audience and focus on it first, then expand. Applying is free and every application is reviewed.', 'reg'],
         [-50, 'Maybe not the right time', 'The program suits people who reach business owners and decision makers. Browse the open offers to see the clients we serve.', 'hub']],
       hub: 'Browse offers' },
+    wallet: { k: 'Your wallet', h: 'Your commission moves in front of you until it reaches your account', intro: 'Every commission passes through clear states in your wallet, and you request a withdrawal once your available balance reaches the minimum. No chasing, no ambiguity.',
+      states: [['Pending', 'A successful referral awaiting approval'], ['Approved', 'Passed review'], ['Available', 'Part of your withdrawable balance'], ['Paid', 'In your account with a transfer reference']],
+      flow: ['Successful referral', 'Commission in wallet', 'Withdrawal request', 'Transfer to your account'],
+      min: 'The minimum withdrawal amount is shown in your wallet', iban: 'Payout details are encrypted and only ever shown masked; the full IBAN is visible to finance only at payout, and every view is audited.',
+      hold: 'A commission may be held temporarily for review with the reason shown in your wallet; held commissions are never paid out.' },
+    dash: 'My dashboard',
     commissionK: 'Transparency first', faqK: 'Before you start', home: 'Home', rights: 'All rights reserved',
     terms: 'Program terms', privacy: 'Privacy policy', other: 'العربية',
   },
@@ -262,7 +275,9 @@ async function liveFacts() {
     .filter(x => x.title && x.text);
   const cats = (await query(`SELECT DISTINCT c.name_ar, c.name_en FROM landing_pages p JOIN landing_categories c ON c.id=p.category_id WHERE p.status='published' AND p.visibility='public'`)).rows;
   const auto = ((await getSetting({ query }, 'hub_affiliate')) || {}).approval_mode === 'auto';
-  return { days: pol ? pol.window_days : 90, open, cats, campaigns, auto };
+  const fin = (await getSetting({ query }, 'finance')) || {};
+  const minW = Number(fin.min_withdrawal) > 0 ? Number(fin.min_withdrawal) : 100;
+  return { days: pol ? pol.window_days : 90, open, cats, campaigns, auto, minW };
 }
 
 // "What you promote": cards of the open offers in this language (newest first, up to 6),
@@ -305,6 +320,18 @@ function simulator(L, c, o, f) {
 </div></div>`;
 }
 
+// Wallet journey simulation (owner 6.106): referral -> commission states -> withdrawal -> transfer,
+// animated in CSS like the hero referral card. Minimum comes from live finance settings.
+function walletSection(L, c, o, f) {
+  const w = c.wallet;
+  return `<div class="wrap"><div class="lp-head"><p class="eyebrow">${esc(o.eyebrow || w.k)}</p><h2>${esc(o.heading || w.h)}</h2><p>${esc(o.intro || w.intro)}</p></div>
+<div class="lpx-wallet">
+<ol class="lpx-wallet-flow">${w.flow.map((x, i) => `<li style="--i:${i}"><span class="lpx-ref-n mono">${String(i + 1).padStart(2, '0')}</span><span>${esc(x)}</span></li>`).join('')}</ol>
+<div class="lpx-wallet-states">${w.states.map(([t, x], i) => `<div class="lpx-wallet-state" style="--i:${i}"><span class="lpx-wallet-dot"></span><h3>${esc(t)}</h3><p>${esc(x)}</p></div>`).join('')}</div>
+<p class="lpx-wallet-note">${icon('wallet', 'lp-ic')}${esc(w.min)} · ${esc(w.iban)} ${esc(w.hold)}</p>
+</div></div>`;
+}
+
 function sections(L, c, ov, f) {
   const fill = (s) => String(s).replace(/\{days\}/g, f.days);
   const base = L === 'en' ? '/affiliate/en' : '/affiliate';
@@ -333,6 +360,7 @@ function sections(L, c, ov, f) {
     { id: 'simulator', html: (ctx) => simulator(L, c, o('simulator'), f) },
     promoteSection(L, c, o('promote'), f, fill),
     { id: 'portal', type: o('portal').variant ? 'benefits' : 'features', variant: o('portal').variant || 'bento', props: keep({ eyebrow: c.portalK, heading: o('portal').heading || c.portal, intro: o('portal').intro, items: portalItems }) },
+    { id: 'wallet', html: (ctx) => walletSection(L, c, o('wallet'), f) },
     { id: 'fit', type: 'qualifier', variant: 'quiz', props: { eyebrow: fit.eyebrow || F.k, heading: fit.heading || F.h, intro: fit.intro || F.intro, restart_label: F.restart,
       questions: fit.questions && fit.outcomes ? fit.questions : F.qs.map(([q, opts]) => ({ q, options: opts.map(([label, points]) => ({ label, points })) })),
       outcomes: fit.questions && fit.outcomes ? fit.outcomes : F.outs.map(([min, title, text, cta]) => ({ min, title, text, cta: cta === 'reg' ? reg : hub })) } },
@@ -352,7 +380,9 @@ function sections(L, c, ov, f) {
 function shell(L, { title, description, canonical, alternates = [], ld = [], body, robots = 'index, follow', switchTo = null, image = null, dark = true }) {
   const ctx = { lang: L, siteUrl: siteUrl(), contact: {} };
   const other = switchTo || (L === 'en' ? '/affiliate/' : '/affiliate/en/');
-  const site = siteShell.chrome(L, { switchTo: other, analytics: !/noindex/.test(robots) });
+  const c = COPY[L]; const q = L === 'en' ? '?lang=en' : '';
+  const site = siteShell.chrome(L, { switchTo: other, analytics: !/noindex/.test(robots),
+    cta: [{ href: `/affiliate/login${q}`, label: c.login, aff: true }, { href: `/affiliate/register${q}`, label: c.register, primary: true, aff: true }] });
   return `<!doctype html>
 <html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}">
 <head>
@@ -414,9 +444,26 @@ async function renderTerms(L) {
   const t = (await query(`SELECT * FROM affiliate_terms WHERE is_current`)).rows[0];
   const c = COPY[L];
   const text = t ? (L === 'en' ? t.lang_en : t.lang_ar) : '';
-  const body = `<section class="lp-s lp-sp-md"><div class="wrap lp-narrow"><div class="lp-head"><h1>${esc(c.terms)}</h1>${t ? `<p class="mono">v${esc(t.version)} · ${new Date(t.created_at).toISOString().slice(0, 10)}</p>` : ''}</div>
-<div class="lp-prose">${text.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}</div>
-<p><a class="btn btn-primary" href="/affiliate/register${L === 'en' ? '?lang=en' : ''}">${esc(c.register)}</a></p></div></section>`;
+  // Structured legal layout (owner 6.107): ## headings become numbered sections with a
+  // table of contents; plain lines stay paragraphs, so older plain-text versions still render.
+  const secs = []; let cur = null;
+  for (const line of text.split(/\n+/).map(x => x.trim()).filter(Boolean)) {
+    if (line.startsWith('## ')) { cur = { title: line.slice(3).trim(), lines: [] }; secs.push(cur); }
+    else if (cur) cur.lines.push(line);
+    else { cur = { title: '', lines: [line] }; secs.push(cur); }
+  }
+  const toc = secs.filter(x => x.title).map((x, i) => `<li><a href="#term-${i + 1}">${esc(x.title)}</a></li>`).join('');
+  const bodySecs = secs.map((x, i) => `${x.title ? `<h2 id="term-${i + 1}" class="lpx-term-h">${esc(x.title)}</h2>` : ''}${x.lines.map(p => `<p>${esc(p)}</p>`).join('')}`).join('');
+  const chips = L === 'en'
+    ? ['90-day attribution window', 'Commission on collected amounts', 'Wallet, holds and withdrawals', 'Saudi governing law']
+    : ['نافذة نسبة 90 يوما', 'عمولة على المبالغ المحصلة', 'محفظة وحجز وسحب', 'القانون السعودي الحاكم'];
+  const body = `<section class="lp-s lp-sp-md"><div class="wrap lp-narrow">
+<div class="lp-head"><p class="eyebrow">${esc(c.eyebrow)}</p><h1>${esc(c.terms)}</h1>${t ? `<p class="mono">v${esc(t.version)} · ${new Date(t.created_at).toISOString().slice(0, 10)}</p>` : ''}
+<div class="lpx-term-chips">${chips.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>
+${toc ? `<nav class="lpx-term-toc" aria-label="${esc(c.terms)}"><ol>${toc}</ol></nav>` : ''}
+<div class="lp-prose lpx-terms">${bodySecs}</div>
+<p class="lpx-term-cta"><a class="btn btn-primary" href="/affiliate/register${L === 'en' ? '?lang=en' : ''}">${esc(c.register)}</a>
+<a class="btn btn-ghost" href="/affiliate/login${L === 'en' ? '?lang=en' : ''}">${esc(c.login)}</a></p></div></section>`;
   const canonical = `${siteUrl()}${L === 'en' ? '/affiliate/en/terms/' : '/affiliate/terms/'}`;
   const description = L === 'en' ? 'Terms of the NX Solutions affiliate program: who can join, how referrals are attributed, when a commission is earned and how it is paid.'
     : 'شروط برنامج NX Solutions للتسويق بالعمولة: من يمكنه الانضمام، وكيف تُنسب الإحالات، ومتى تُستحق العمولة وكيف تُصرف.';

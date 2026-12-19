@@ -59,11 +59,18 @@ const fallback = {};
  * The site chrome for one language. switchTo = the same page in the other language;
  * active = a nav href to mark as current. Analytics (GTM) only on indexable pages.
  */
-function chrome(lang, { switchTo, active, analytics = true } = {}) {
+function chrome(lang, { switchTo, active, analytics = true, cta = null } = {}) {
   const L = lang === 'en' ? 'en' : 'ar';
   const s = live[L] || fallback[L] || (fallback[L] = parse(localHtml(L)) || {});
   let nav = (s.nav || '').replace('__LANG_SWITCH__', switchTo || (L === 'en' ? '/ar/' : '/en/'));
   if (active) nav = nav.replace(`href="${active}"`, `href="${active}" class="active"`);
+  // Contextual header CTA (owner 6.106): pages like /affiliate replace the project button
+  // with their own actions; the language switch stays. cta = [{href,label,primary?,aff?}]
+  if (cta && cta.length) {
+    const escA = (x) => String(x).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    const btns = cta.map(b => `<a href="${escA(b.href)}" class="btn ${b.primary ? 'btn-primary' : 'btn-ghost nav-login'}"${b.aff ? ' data-aff-cta' : ''}>${escA(b.label)}</a>`).join('');
+    nav = nav.replace(/<a href="\/(?:ar|en)\/#contact" class="btn btn-primary">[\s\S]*?<\/a>/, btns);
+  }
   return {
     head: [s.fonts || '', s.css || '<link rel="stylesheet" href="/assets/css/nx.css">', analytics ? s.gtmHead || '' : ''].filter(Boolean).join('\n'),
     bodyOpen: [analytics ? s.gtmBody || '' : '', nav].filter(Boolean).join('\n'),

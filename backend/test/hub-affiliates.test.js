@@ -76,7 +76,7 @@ test('S61 Affiliate: /affiliate public page (ar/en) explains the program from li
   assert.match(en.text, /<html lang="en" dir="ltr">/);
   assert.equal((await c.get('/affiliate')).status, 301);
   const terms = await c.get('/affiliate/terms/');
-  assert.match(terms.text, /v1/);
+  assert.match(terms.text, /v2/); assert.match(terms.text, /lpx-term-toc/);
   assert.match(terms.text, /90 يوما/);
   // the admin sets the approved commission text; it then appears
   const up = await admin('PUT', '/affiliate-program', { page: { ar: { commission_text: 'العمولة المعتمدة تظهر لكل منتج في لوحة المسوق وفق القواعد المعلنة.' } } });
@@ -99,7 +99,7 @@ test('S61 Affiliate: register → verify email → pending approval → admin ap
   assert.equal(ok.status, 200, ok.text);
   const u = (await pool.query(`SELECT u.*, p.status AS pstatus, p.terms_version FROM users u JOIN affiliate_profiles p ON p.user_id=u.id WHERE u.email='noura@example.com'`)).rows[0];
   assert.equal(u.status, 'pending_verification');
-  assert.equal(u.terms_version, '1', 'accepted terms version stored');
+  assert.equal(u.terms_version, '2', 'accepted terms version stored');
   assert.equal(u.phone, '+966551112222');
   const prof = (await pool.query(`SELECT country, city FROM affiliate_profiles WHERE user_id=$1`, [u.id])).rows[0];
   assert.deepEqual(prof, { country: 'SA', city: 'الرياض' });
@@ -272,13 +272,13 @@ test('Affiliate: password reset, auto-approval setting, terms versions, MCP tool
   assert.equal(prof.display_name, 'وكالة تسويق');
   assert.equal(prof.status, 'active');
 
-  const t2 = await admin('POST', '/affiliate-program/terms', { version: '2', lang_ar: 'نص الشروط العربي للإصدار الثاني من برنامج التسويق بالعمولة لدى NX Solutions.', lang_en: 'English text of version two of the NX Solutions affiliate program terms and rules.' });
+  const t2 = await admin('POST', '/affiliate-program/terms', { version: '3', lang_ar: 'نص الشروط العربي للإصدار الثالث من برنامج التسويق بالعمولة لدى NX Solutions.', lang_en: 'English text of version three of the NX Solutions affiliate program terms and rules.' });
   assert.equal(t2.status, 200);
-  assert.equal((await admin('POST', '/affiliate-program/terms', { version: '2', lang_ar: 'x'.repeat(60), lang_en: 'y'.repeat(60) })).status, 409, 'versions are immutable');
+  assert.equal((await admin('POST', '/affiliate-program/terms', { version: '3', lang_ar: 'x'.repeat(60), lang_en: 'y'.repeat(60) })).status, 409, 'versions are immutable');
   const me = await c.get('/api/aff/me');
   assert.equal(me.json.needs_terms, true, 'affiliate asked to accept the new version');
   await c.patch('/api/aff/profile', { accept_terms: true });
-  assert.equal((await c.get('/api/aff/me')).json.terms_version, '2');
+  assert.equal((await c.get('/api/aff/me')).json.terms_version, '3');
 
   for (const pth of ['/affiliate/register', '/affiliate/login', '/affiliate/dashboard', '/affiliate/forgot']) {
     const r = await c.get(pth);

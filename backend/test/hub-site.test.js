@@ -148,6 +148,11 @@ test('/landing and /affiliate wear the main site header and footer', async () =>
     assert.match(html, /<footer>[\s\S]*<\/footer>/, `${path}: site footer`);
     assert.ok(html.includes(`<a class="lang" href="${other}">`), `${path}: language switch to ${other}`);
     assert.doesNotMatch(html, /onclick=|class="lp-top"|class="lpx-foot"/, `${path}: no inline handlers, no own header or footer`);
+    // owner 6.106: contextual header CTA, no project button confusion on affiliate pages
+    assert.match(html, /data-aff-cta/, `${path}: affiliate header CTA`);
+    assert.doesNotMatch(html, /ابدأ مشروعك|Start a project/, `${path}: no project CTA in header`);
+    if (path === '/affiliate/') assert.match(html, /lpx-wallet/, 'wallet journey section');
+    if (path.includes('/terms/')) { assert.match(html, /lpx-term-toc/, 'terms contents'); assert.match(html, /lpx-term-chips/, 'terms summary chips'); }
   }
   // the campaign hub (owner 6.23) and the account pages (owner 6.24) use the campaign design system
   for (const [path, other] of [['/landing/', '/landing/en/'], ['/landing/en/', '/landing/']]) {
