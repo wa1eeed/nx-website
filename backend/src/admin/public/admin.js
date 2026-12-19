@@ -1954,6 +1954,24 @@
         eligible.map(t => h('option', { value: String(t.id) }, `${t.name} (${MCP_CLIENT_AR[t.client_type] || t.client_type})`)));
       if (conn && conn.worker && conn.worker.token_id) workerSel.value = String(conn.worker.token_id);
       const pass = conn ? ctTimes(conn.worker.poll_times, 'مواعيد مرور المساعد المنفّذ', 'توقيت الرياض. هذه المواعيد موجودة في مكانين: مهمة مجدولة داخل حساب المساعد المنفّذ نفسه، ونسخة هنا تعرف بها اللوحة متى تنبهك إذا لم يحضر المساعد في موعده.') : null;
+      const standby = conn ? ctTimes(conn.worker.standby_times || ['06:00', '18:00'], 'مواعيد فحص الاحتياط', 'توقيت الرياض. المساعد غير المثبّت يكتفي بفحص رخيص في هذه المواعيد، مرتين يومياً عادة، حتى يعود منفّذاً تلقائياً عند إعادة تثبيته دون هدر رصيده.') : null;
+      const registry = (conn && conn.pass_registry) || [];
+      const MODE_AR = { pinned: 'منفّذ', standby: 'احتياط', any_eligible: 'مؤهل' };
+      const METHOD_AR = { instant: 'بدء فوري', scheduled: 'مرور مجدول', standby: 'فحص احتياط', pass: 'مرور مجدول' };
+      const orderState = (e) => e.pending_order && !e.order_acknowledged_at
+        ? badge('pending', e.pending_order === 'stop' ? 'أمر إيقاف بانتظار تأكيد الاستلام' : 'أمر تفعيل بانتظار تأكيد الاستلام')
+        : e.pending_order === 'stop' ? badge('suspended', 'موقّف بأمر المنصة')
+          : e.mode === 'standby' ? badge('scheduled', 'احتياط') : badge('active', 'مفعّل');
+      const regRow = (e) => h('tr', null,
+        h('td', null, e.name), h('td', null, MCP_CLIENT_AR[e.client_type] || e.client_type),
+        h('td', null, badge(e.mode === 'pinned' ? 'active' : 'scheduled', MODE_AR[e.mode] || e.mode)),
+        h('td', { class: 'small' }, METHOD_AR[e.method] || e.method),
+        h('td', { class: 'small' }, (e.pass_times || []).join('، ')),
+        h('td', { class: 'small' }, (e.standby_times || []).join('، ')),
+        h('td', null, orderState(e),
+          e.order_acknowledged_at ? h('div', { class: 'small muted' }, 'أكّد الاستلام: ', ctWhen(e.order_acknowledged_at)) : null),
+        h('td', { class: 'small' }, e.last_checkin_at ? ctWhen(e.last_checkin_at) : 'لم يفحص بعد'),
+        h('td', { class: 'small' }, e.last_claim_at ? ctWhen(e.last_claim_at) : 'لم يستلم بعد'));
       box.replaceChildren(
         h('section', { class: 'card' }, h('h2', null, 'إضافة اتصال MCP'),
           h('p', { class: 'small' }, 'كل مفتاح يعمل بهوية «MCP agent» لكن بصلاحيات الاتصال الذي تختاره: المالية قراءة فقط، والمستخدمون والمفاتيح واعتماد المعلومات تبقى عندك.'),
@@ -2011,16 +2029,38 @@
               return [row, edit];
             }))))
             : h('p', { class: 'muted' }, 'لا توجد اتصالات بعد.')),
-        conn ? h('section', { class: 'card' }, h('h2', null, 'من ينفّذ العمل المجدول؟'),
-          h('p', { class: 'small' }, 'العمل الجاهز، من محتوى مجدول وأوامر، يُسلَّم لمساعد واحد فقط حتى لا يتكرر. اختر المساعد المنفّذ من الاتصالات المؤهلة، أو اترك الاختيار لأي اتصال مؤهل يمر أولاً. أي مساعد يمكن أن يكون المنفّذ، مثل Muse أو Claude أو ChatGPT، بشرط أن تكون عنده مهمة مجدولة تمر في المواعيد أدناه وتستلم العمل من اللوحة.'),
+        conn ? h('section', { class: 'card' }, h('h2', null, 'المنفّذ والمرور'),
+          h('p', { class: 'small' }, 'العمل الجاهز، من محتوى مجدول وأوامر، يُسلَّم لمساعد واحد فقط حتى لا يتكرر. اختر المساعد المنفّذ من الاتصالات المؤهلة، أو اترك الاختيار لأي اتصال مؤهل يمر أولاً. كل مساعد يسجّل طريقة مروره ومواعيده عند اللوحة، فتبديل المنفّذ يصدر أوامر صريحة ولا يهدر رصيد أحد.'),
           fld('منفّذ العمل المجدول', workerSel, 'الاتصالات المؤهلة هي الفعّالة التي عندها صلاحية كتابة المحتوى.'),
-          pass.el,
-          h('details', null, h('summary', { class: 'small' }, 'نص مهمة المرور المجدول (ينسخ إلى مهمة المساعد المنفّذ، أياً كان)'),
+          registry.length ? h('div', { class: 'table-responsive' }, h('table', { class: 'table' },
+            h('thead', null, h('tr', null, ['المساعد', 'النوع', 'الوضع', 'الطريقة', 'مواعيد المرور', 'مواعيد الاحتياط', 'أمر المنصة', 'آخر فحص', 'آخر استلام'].map(x => h('th', null, x)))),
+            h('tbody', null, registry.map(regRow))))
+            : h('p', { class: 'muted small' }, 'لا توجد اتصالات مؤهلة بعد.'),
+          pass.el, standby.el,
+          h('details', null, h('summary', { class: 'small' }, 'كيف يعمل التبديل؟'),
+            h('ul', { class: 'small' },
+              h('li', null, 'عند تغيير المنفّذ تصدر اللوحة أمرين صريحين: للمساعد السابق «أنت موقّف، لا تكرر المرور حتى يتم تفعيلك»، وللجديد «أنت الآن مفعّل، عالج مرورك وفق مواعيدك المعتادة المخزنة».'),
+              h('li', null, 'المساعد السابق يصير في وضع الاحتياط: يوقف مهمة مروره في حسابه عند وصول الأمر إليه، ولا يستهلك رصيده في مرور لا عمل فيه. إن أبقى فحص احتياط رخيصاً مرتين يومياً وصله أمر التفعيل عند إعادة تثبيته تلقائياً.'),
+              h('li', null, 'المساعد الجديد إن كان رابط تشغيله مربوطاً وصله أمر التفعيل وبدأ فوراً. وإن لم يكن مربوطاً وصله الأمر عند فحصه القادم وعاد تلقائياً وفق مواعيده المخزنة، أو فعّل مهمة مروره في حسابه الآن خطوة واحدة ليبدأ فوراً.'),
+              h('li', null, 'تسليم الأمر يكون عند فحص المساعد القادم أو فوراً عبر رابط تشغيله إن كان مربوطاً، ويؤكّد المساعد الاستلام في الفحص نفسه فيظهر وقته في الجدول. اللوحة لا تستطيع الدخول إلى حساب المزود وإيقاف مهمة فيه بنفسها، فالأمر يصل إلى المساعد وهو من يوقف مهمته.'))),
+          h('details', null, h('summary', { class: 'small' }, 'نص مهمة المرور المجدول (ينسخ إلى مهمة كل مساعد، أياً كان)'),
             h('pre', { class: 'ct-body', dir: 'auto' }, AI_TASK),
             h('button', { class: 'btn primary sm', type: 'button', onclick: () => copy(AI_TASK) }, icon('copy'), 'نسخ النص')),
           h('button', { class: 'btn primary', type: 'button', onclick: async () => {
-            if (await act(() => api('PUT', '/content/connections', { worker: { token_id: workerSel.value ? Number(workerSel.value) : null, poll_times: pass.value() } }), 'حُفظ منفّذ العمل المجدول', out)) route();
-          } }, 'حفظ المنفّذ والمواعيد'),
+            const before = conn.worker && conn.worker.token_id ? String(conn.worker.token_id) : '';
+            if (workerSel.value !== before) {
+              const prev = registry.find(e => String(e.connection_id) === before);
+              const nextE = registry.find(e => String(e.connection_id) === workerSel.value);
+              const lines = ['تأكيد تبديل المنفّذ:'];
+              if (prev && nextE) lines.push(`سيصدر أمر إيقاف صريح إلى «${prev.name}»: أنت موقّف، لا تكرر المرور حتى يتم تفعيلك. يصله ${prev.instant_linked ? 'فوراً عبر رابط تشغيله' : 'عند فحصه القادم'}، فيوقف مهمة مروره في حسابه ويصير في وضع الاحتياط بفحص رخيص مرتين يومياً دون هدر رصيد.`);
+              if (nextE) lines.push(`سيصدر أمر تفعيل صريح إلى «${nextE.name}»: أنت الآن مفعّل، عالج مرورك وفق مواعيدك المعتادة المخزنة. ${nextE.instant_linked ? 'رابط تشغيله مربوط، فيصله الأمر ويبدأ فوراً.' : 'يصله الأمر عند فحص الاحتياط القادم فيعود تلقائياً، أو فعّل مهمة مروره في حسابه الآن خطوة واحدة ليبدأ فوراً.'}`);
+              if (!nextE) lines.push('سيُلغى التثبيت، وأي اتصال مؤهل يستلم العمل عند مروره القادم.');
+              lines.push('اللوحة لا تدخل حساب المزود بنفسها: الأمر يصل إلى المساعد عند فحصه القادم أو فوراً عبر رابط تشغيله، وهو من يوقف مهمته أو يعيد تفعيلها.');
+              if (!confirm(lines.join('\n\n'))) return;
+            }
+            const r = await act(() => api('PUT', '/content/connections', { worker: { token_id: workerSel.value ? Number(workerSel.value) : null, poll_times: pass.value(), standby_times: standby.value() } }), null, out);
+            if (r) { toast(r.executor_change && r.executor_change.changed ? r.executor_change.resume : 'حُفظ المنفّذ والمرور.'); route(); }
+          } }, 'حفظ المنفّذ والمرور'),
           h('p', { class: 'small muted' }, st.worker.last_pass_at ? ['آخر مرور: ', ctWhen(st.worker.last_pass_at)] : 'لم يُسجَّل مرور بعد.')) : null);
     };
     await paint();
@@ -4170,7 +4210,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         : 'لا يوجد منفّذ مثبّت حالياً. اختر المساعد الذي سيتم التواصل معه لتنفيذ هذا الطلب.'),
       list.length ? fld('المساعد المنفّذ', sel) : h('p', { class: 'msg err' }, 'لا يوجد اتصال مساعد مؤهل لتنفيذ العمل. أنشئ اتصالاً بصلاحية كتابة المحتوى أولاً.'),
       methodEl,
-      h('p', { class: 'small muted' }, 'لتغيير المنفّذ المثبّت دائماً: «الذكاء الاصطناعي والربط» ← اتصالات MCP ← بطاقة «المنفّذ والمواعيد»، وربط رابط التشغيل من بطاقة «البدء الفوري» في الصفحة نفسها.'));
+      h('p', { class: 'small muted' }, 'لتغيير المنفّذ المثبّت دائماً: «الذكاء الاصطناعي والربط» ← اتصالات MCP ← بطاقة «المنفّذ والمرور»، وربط رابط التشغيل من بطاقة «البدء الفوري» في الصفحة نفسها.'));
     return { node, list, value: () => (sel.value ? Number(sel.value) : null),
       name: () => { const e = list.find(x => Number(x.connection_id) === Number(sel.value)); return e ? e.name : null; } };
   }
@@ -4780,6 +4820,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
             'المكان الأول مهمة مجدولة داخل حساب المساعد المنفّذ نفسه، واسمها عندك أنت، مثل مهمة NX content worker في Claude أو مهمة المرور في Muse. هذه المهمة هي الأصل، ولا تتغير من اللوحة.',
             'المكان الثاني النسخة المحفوظة هنا، وتعرف بها اللوحة متى تنبهك إذا لم يحضر المساعد المنفّذ في موعده.',
             'لتغيير المواعيد: عدّل أولاً مهمة المساعد المجدولة في حسابه، ثم عدّل المواعيد هنا لتطابقها تماماً.',
+            'مهمة مرور كل مساعد تسجّل مرورها بأداة register_executor_pass وتبدأ بأداة get_executor_status: أمر الإيقاف يعني إيقاف مهمة المرور في حساب المساعد فوراً وعدم تكرار المرور حتى أمر التفعيل، وأمر التفعيل يعني إعادة تشغيل المواعيد المعتادة المخزنة. اللوحة لا تستطيع إيقاف مهمة داخل حساب مساعد آخر، فالأمر يصله عند فحصه القادم أو فوراً عبر رابط تشغيله وهو من ينفّذه.',
             'في الغالب لا تحتاج إلى تغييرها. المرور وقت تجهيز واستلام للعمل، أما النشر فيتبع مواعيد كل قسم.'),
           h('form', { onsubmit: (e) => { e.preventDefault(); put({ worker: { poll_times: pass.value() } }, 'حُفظت مواعيد المرور'); } }, pass.el, h('button', { class: 'btn', type: 'submit' }, 'حفظ المواعيد')),
           h('h3', null, 'روابط تشغيل المساعدين'),
@@ -4793,7 +4834,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   }
 
   // ==================== Commands and connections (owner 6.75) ====================
-  const AI_TASK = 'You are the content worker of NX Solutions. Call claim_content_run on the NX Admin Hub connector. If this session started with a routine-fire-payload block holding "NX content run <id>", pass that number as run_id.\nIf claimed is false, stop. Otherwise follow the returned steps exactly, using the instructions the Hub gives you.\nAfter complete_content_run, call claim_content_run again, and stop when claimed is false.\nThe Hub checks, schedules and publishes; never publish through another connector. Write to the owner in Arabic.';
+  const AI_TASK = 'You are a content worker of NX Solutions. Once, and whenever your schedule changes, register your pass with register_executor_pass on the NX Admin Hub connector: method scheduled with your pass_times, or standby with your standby_times (HH:MM, Asia/Riyadh).\nAt every pass FIRST call get_executor_status on the NX Admin Hub connector, before anything else. If command.order is stop, disable your own scheduled pass task immediately and do not pass again until a START order; a separate cheap standby check twice a day may stay only so START can reach you. If command.order is start, re-enable or resume your usual pass schedule stored in the registry. If mode is standby, stop immediately, do no work and read no instructions; check again only at your standby times.\nOnly in mode active call claim_content_run. If this session started with a routine-fire-payload block holding "NX content run <id>", pass that number as run_id. If claimed is false, stop. Otherwise follow the returned steps exactly, using the instructions the Hub gives you.\nAfter complete_content_run, call claim_content_run again, and stop when claimed is false.\nThe Hub checks, schedules and publishes; never publish through another connector. Write to the owner in Arabic.';
   const CMD_KIND = { article: ['مقال للمدونة', 'book', 'يكتبه بالعربي والإنجليزي ثم ينشره'], social: ['منشور أو فيديو', 'device-mobile', 'لقناة واحدة أو أكثر'], share: ['مشاركة مقال', 'repeat', 'يحوّل مقالاً منشوراً إلى منشورات'], edit: ['تعديل مقال', 'pencil', ''], free: ['طلب حر', 'messages', 'أي شيء من صلاحيات المساعد المنفّذ في اللوحة'] };
   const CMD_IDEAS = [['مواضيع مقالات جديدة', 'اقترح 10 مواضيع مقالات يبحث عنها أصحاب الأعمال في السعودية، غير المكتوب والمخطط له، مع الكلمة المفتاحية لكل موضوع.'], ['ملخص أداء الموقع', 'لخّص أداء الموقع آخر 7 أيام مقارنة بما قبلها، وأعطني أهم ثلاث ملاحظات.'], ['مقالات تحتاج تحديثاً', 'راجع مقالات المدونة المنشورة واقترح المقالات التي تحتاج تحديثاً ولماذا.'], ['مسودة صفحة هبوط', 'اكتب مسودة صفحة هبوط لخدمة أحددها هنا: ']];
   let cmdPoll = null;
@@ -4845,7 +4886,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const w = st.worker; const tag = { ok: ['يعمل', 'ok'], warn: ['يحتاج انتباهك', 'warn'], todo: ['لم يُربط بعد', 'bad'], wait: ['بانتظار أول مرور', 'info'], off: ['اختياري', ''] };
     const rows = [
       ['key', 'key', 'اتصالات MCP', st.key.active ? (st.key.last_used_at ? [`${num(st.key.active)} اتصال فعّال، آخر استخدام: `, ctWhen(st.key.last_used_at)] : 'أُنشئ اتصال ولم يُستخدم بعد. أضف رابطه في المساعد.') : 'بدون اتصال لا يصل أي مساعد إلى اللوحة.', 'mcp', 'إدارة الاتصالات'],
-      ['worker', 'clock', 'مرور منفّذ العمل المجدول', w.state === 'warn' ? ['لم يمر في موعده أو منفّذه غير مؤهل. آخر مرور: ', ctWhen(w.last_pass_at), '. تأكد من اختيار المنفّذ ومهمته المجدولة.'] : w.last_pass_at ? ['آخر مرور: ', ctWhen(w.last_pass_at), ' · القادم: ', ctWhen(w.next_pass)] : ['يُسجَّل عند المرور القادم: ', ctWhen(w.next_pass)], 'mcp', 'المنفّذ والمواعيد'],
+      ['worker', 'clock', 'مرور منفّذ العمل المجدول', w.state === 'warn' ? ['لم يمر في موعده أو منفّذه غير مؤهل. آخر مرور: ', ctWhen(w.last_pass_at), '. تأكد من اختيار المنفّذ ومهمته المجدولة.'] : w.last_pass_at ? ['آخر مرور: ', ctWhen(w.last_pass_at), ' · القادم: ', ctWhen(w.next_pass)] : ['يُسجَّل عند المرور القادم: ', ctWhen(w.next_pass)], 'mcp', 'المنفّذ والمرور'],
       ['blog', 'book', 'المدونة', st.blog.state === 'ok' ? 'تفحص اللوحة المقالات وتنشرها.' : 'أضف مفتاح المدونة الأساسي أو مفاتيح المساعدين.', 'platforms', 'الإعداد', 'blog'],
       ['buffer', 'device-mobile', 'Buffer وقنوات السوشال', st.buffer.channels.length ? st.buffer.channels.map(c => h('span', { class: 'ai-ch' }, ctChan(c.service), c.disconnected ? h('span', { class: 'ct-err' }, ' مفصولة في Buffer') : null)) : 'أضف مفتاح Buffer واختر القنوات.', 'platforms', 'الإعداد', 'buffer'],
       ['guides', 'clipboard-list', 'التعليمات المعتمدة', `${num(st.guides.live)} من ${num(st.guides.total)} معتمدة${st.guides.waiting ? `، وتعديلات تنتظر اعتمادك: ${num(st.guides.waiting)}` : ''}`, '#/content/blog?tab=guides', 'فتح التعليمات'],

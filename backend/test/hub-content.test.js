@@ -339,6 +339,30 @@ test('run-now goes to the chosen executor: assignment stored, Claude never fired
   assert.equal((await ui('POST', '/streams/blog/run', { token_id: 999999 })).status, 400);
 });
 
+test('executor pre-check: a non-executor pass stops cheaply with a clear message (owner 6.88)', async () => {
+  const museId = Number((await pool.query(`SELECT id FROM api_tokens WHERE name='فارس muse'`)).rows[0].id);
+  ok(await ui('PUT', '/connections', { worker: { token_id: museId } }));
+  const st = good(await call('get_executor_status'));
+  assert.equal(st.you_are_executor, false); assert.equal(st.pinned_executor.name, 'فارس muse');
+  assert.match(st.message, /لست المنفّذ المثبّت/); assert.match(st.message, /وضع الاحتياط/); assert.equal(st.mode, 'standby'); assert.ok(st.next_standby_check); assert.equal(typeof st.due_runs, 'number');
+  assert.ok(Array.isArray(st.next_runs) && st.next_runs.length === 3); assert.ok(st.pass_times.length);
+  const rej = good(await call('claim_content_run', {}));
+  assert.equal(rej.claimed, false); assert.equal(rej.you_are_executor, false);
+  assert.match(rej.message, /لست المنفّذ المثبّت/); assert.match(rej.message, /فارس muse/); assert.match(rej.message, /وضع الاحتياط/); assert.equal(rej.mode, 'standby');
+  const keep = aiToken;
+  const museTok = (await pool.query(`SELECT id FROM api_tokens WHERE name='فارس muse'`)).rows[0];
+  aiToken = (await require('../src/core/users').createToken({ userId: (await pool.query(`SELECT id FROM users WHERE email='ai@nx.test'`)).rows[0].id, name: 'status-check' })).token;
+  assert.equal(good(await call('get_executor_status')).you_are_executor, false);
+  const statusId = Number((await pool.query(`SELECT id FROM api_tokens WHERE name='status-check'`)).rows[0].id);
+  ok(await ui('PUT', '/connections', { worker: { token_id: statusId } }));
+  const mine = good(await call('get_executor_status'));
+  assert.equal(mine.you_are_executor, true); assert.equal(mine.pinned_executor.connection_id, statusId);
+  aiToken = keep; void museTok;
+  ok(await ui('PUT', '/connections', { worker: { token_id: null } }));
+  const open = good(await call('get_executor_status'));
+  assert.equal(open.any_eligible, true); assert.equal(open.you_are_executor, true);
+});
+
 test('landing create queues a command for the chosen executor', async () => {
   const museId = (await pool.query(`SELECT id FROM api_tokens WHERE name='فارس muse'`)).rows[0].id;
   const before = W.fires.length;
@@ -367,6 +391,99 @@ test('generic instant start: per-assistant link fires only its executor, secret 
   ok(await ui('POST', `/runs/${r.id}/stop`));
   const removed = ok(await ui('POST', `/instant-starts/${museId}/remove`));
   assert.equal(removed.linked, false); assert.equal(removed.method, 'pass');
+});
+
+test('executor switching: pass registry, standby, STOP/START orders, fire on re-pin, instructions guard (owner 6.89)', async () => {
+  const users = require('../src/core/users');
+  const ai = (await pool.query(`SELECT id FROM users WHERE email='ai@nx.test'`)).rows[0];
+  const claudeId = Number((await pool.query(`SELECT id FROM api_tokens WHERE name='claude'`)).rows[0].id);
+  await pool.query(`UPDATE api_tokens SET client_type='claude' WHERE id=$1`, [claudeId]); // the legacy Claude start link serves this connection
+  const other = await users.createToken({ userId: ai.id, name: 'standby-check', clientType: 'muse' });
+  const otherId = Number((await pool.query(`SELECT id FROM api_tokens WHERE name='standby-check'`)).rows[0].id);
+  // Each assistant registers only its own pass.
+  const reg = good(await call('register_executor_pass', { method: 'scheduled', pass_times: ['05:58', '10:58'], standby_times: ['06:00', '18:00'] }));
+  assert.equal(reg.registered, true); assert.equal(reg.connection_id, claudeId); assert.equal(reg.method, 'scheduled');
+  assert.deepEqual(reg.pass_times, ['05:58', '10:58']); assert.equal(reg.mode, 'any_eligible');
+  const asClaude = { type: 'api_token', id: String(claudeId), tokenId: claudeId, label: 'claude', channel: 'mcp', permissions: new Set(['content.write']) };
+  await assert.rejects(() => C.registerPass(asClaude, { method: 'bogus' }), /method must be/);
+  await assert.rejects(() => C.registerPass(asClaude, { method: 'scheduled', pass_times: ['25:00'] }), /pass_times/);
+  await assert.rejects(() => C.registerPass({ ...asClaude, type: 'user', tokenId: null }, { method: 'scheduled' }), /own pass/);
+  const keep = aiToken; aiToken = other.token;
+  const reg2 = good(await call('register_executor_pass', { method: 'standby', standby_times: ['07:00', '19:00'] }));
+  assert.equal(reg2.connection_id, otherId); assert.deepEqual(reg2.standby_times, ['07:00', '19:00']);
+  aiToken = keep;
+  // Dashboard data: registry plus global standby times, editable like pass times.
+  let conn = ok(await ui('GET', '/connections'));
+  assert.deepEqual(conn.worker.standby_times, ['06:00', '18:00']);
+  assert.ok(conn.pass_registry.some(e => e.connection_id === claudeId && e.method === 'scheduled'));
+  assert.ok(conn.pass_registry.some(e => e.connection_id === otherId && e.mode === 'any_eligible'));
+  assert.deepEqual(ok(await ui('PUT', '/connections', { worker: { standby_times: ['06:30', '18:30'] } })).worker.standby_times, ['06:30', '18:30']);
+  assert.equal((await ui('PUT', '/connections', { worker: { standby_times: ['9:99'] } })).status, 400);
+  // Pin the other assistant: START order issued, no instant link so no fire.
+  let r = ok(await ui('PUT', '/connections', { worker: { token_id: otherId } }));
+  assert.equal(r.executor_change.changed, true); assert.equal(r.executor_change.orders.current, 'start');
+  assert.equal(r.executor_change.fired, false); assert.match(r.executor_change.resume, /أمر تفعيل/);
+  // Claude is on standby: cheap status, no order, instructions guarded.
+  const st = good(await call('get_executor_status'));
+  assert.equal(st.mode, 'standby'); assert.equal(st.you_are_executor, false); assert.equal(st.command.order, null);
+  assert.deepEqual(st.standby_times, ['06:00', '18:00']); assert.ok(st.next_standby_check);
+  assert.match(st.instruction, /Standby/); assert.equal(typeof st.due_runs, 'number');
+  const guarded = good(await call('get_content_instructions', { key: 'blog-guide' }));
+  assert.equal(guarded.guarded, true); assert.equal(guarded.text, ''); assert.equal(guarded.pinned_executor.name, 'standby-check');
+  assert.ok((await call('get_content_instructions', { key: 'blog-guide', run_id: 999999, claim: 'x' })).isError, 'a claimed run still verifies its claim');
+  assert.ok(ok(await ui('GET', '/guides')).items.find(x => x.key === 'blog-guide').body.length > 100, 'a signed-in person still reads manually');
+  conn = ok(await ui('GET', '/connections'));
+  assert.ok(conn.pass_registry.find(e => e.connection_id === claudeId).last_checkin_at, 'check-in stamped');
+  // Switch back to Claude: STOP to the previous, START to Claude fired through the legacy link.
+  const before = W.fires.length;
+  r = ok(await ui('PUT', '/connections', { worker: { token_id: claudeId } }));
+  assert.deepEqual(r.executor_change.orders, { previous: 'stop', current: 'start' });
+  assert.equal(r.executor_change.fired, true); assert.equal(r.executor_change.stop_fired, false);
+  assert.match(r.executor_change.resume, /أمر إيقاف/);
+  assert.equal(W.fires.length, before + 1); assert.match(W.fires.at(-1).text, /START/); assert.match(W.fires.at(-1).text, /أنت الآن مفعّل/);
+  conn = ok(await ui('GET', '/connections'));
+  const prev = conn.pass_registry.find(e => e.connection_id === otherId);
+  assert.equal(prev.mode, 'standby'); assert.equal(prev.pending_order, 'stop'); assert.equal(prev.order_acknowledged_at, null);
+  assert.equal(conn.pass_registry.find(e => e.connection_id === claudeId).pending_order, 'start');
+  // START delivered once in the status call, acknowledged on delivery.
+  const st2 = good(await call('get_executor_status'));
+  assert.equal(st2.mode, 'active'); assert.equal(st2.command.order, 'start'); assert.match(st2.command.message_ar, /أنت الآن مفعّل/);
+  assert.match(st2.instruction, /START/);
+  assert.equal(good(await call('get_executor_status')).command.order, null, 'order delivered once');
+  conn = ok(await ui('GET', '/connections'));
+  assert.ok(conn.pass_registry.find(e => e.connection_id === claudeId).order_acknowledged_at, 'acknowledgment stamped');
+  // A claim stamps last_claim_at.
+  const run = good(await call('run_content_now', { stream: 'blog' }));
+  const w = good(await call('claim_content_run', { run_id: run.id })); assert.equal(w.claimed, true);
+  good(await call('complete_content_run', { run_id: w.run_id, claim: w.claim, status: 'failed', report: 'تجربة' }));
+  conn = ok(await ui('GET', '/connections'));
+  assert.ok(conn.pass_registry.find(e => e.connection_id === claudeId).last_claim_at, 'claim stamped');
+  // STOP delivered to the previous assistant at its next check-in, once.
+  aiToken = other.token;
+  const st3 = good(await call('get_executor_status'));
+  assert.equal(st3.mode, 'standby'); assert.equal(st3.command.order, 'stop');
+  assert.match(st3.command.message_ar, /أنت موقّف، لا تكرر المرور حتى يتم تفعيلك/);
+  assert.match(st3.instruction, /STOP/);
+  assert.equal(good(await call('get_executor_status')).command.order, null);
+  aiToken = keep;
+  // Re-pin with an instant link: START fires immediately through its own link.
+  ok(await ui('POST', `/instant-starts/${otherId}`, { url: 'https://provider.example/trigger/xyz', secret: 'trigger-secret-456' }));
+  const before2 = W.fires.length;
+  r = ok(await ui('PUT', '/connections', { worker: { token_id: otherId } }));
+  assert.equal(r.executor_change.fired, true); assert.equal(W.fires.length, before2 + 1);
+  assert.equal(W.fires.at(-1).instant, `/instant/${otherId}`); assert.match(W.fires.at(-1).text, /START/);
+  const st4 = good(await call('get_executor_status'));
+  assert.equal(st4.command.order, 'stop', 'Claude receives its STOP at check-in');
+  // Cleanup: unpin, remove the link, restore standby times.
+  r = ok(await ui('PUT', '/connections', { worker: { token_id: null, standby_times: ['06:00', '18:00'] } }));
+  assert.equal(r.executor_change.changed, true); assert.match(r.executor_change.resume, /أُلغي تثبيت المنفّذ/);
+  ok(await ui('POST', `/instant-starts/${otherId}/remove`));
+  conn = ok(await ui('GET', '/connections'));
+  assert.equal(conn.pass_registry.find(e => e.connection_id === otherId).pending_order, null);
+  const audit = await q1(`SELECT count(*)::int n FROM audit_logs WHERE action='executor.change'`);
+  assert.ok(audit.n >= 3, 'executor changes audited');
+  const notices = await q1(`SELECT count(*)::int n FROM domain_events WHERE type='executor.changed'`);
+  assert.ok(notices.n >= 3, 'owner notice emitted per change');
 });
 
 test('social plan: planned topics are added, edited, shown in the calendar, handed to the run first and used up', async () => {

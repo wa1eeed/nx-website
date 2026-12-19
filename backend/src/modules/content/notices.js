@@ -6,6 +6,10 @@ const CH = { twitter: 'إكس', instagram: 'إنستقرام', tiktok: 'تيك �
 const page = (stream, tab) => (stream === 'command' ? '/admin/#/commands' : `/admin/#/content/${stream === 'social' ? 'social' : 'blog'}${tab ? `?tab=${tab}` : ''}`);
 
 async function describe(type, p) {
+  if (type === 'executor.changed' && p.executor_change) { const x = p.executor_change;
+    return { title: x.current_name ? `صار المنفّذ المثبّت «${x.current_name}»` : 'أُلغي تثبيت المنفّذ',
+      body: `${x.previous_name ? `المساعد السابق «${x.previous_name}» في وضع الاحتياط الآن. ` : ''}${x.resume || ''}${x.fire_error ? ` تعذر البدء الفوري: ${x.fire_error}` : ''}`.trim(),
+      link: '/admin/#/ai?tab=mcp', extraEmails: [], badge: 'تبديل المنفّذ', cta: 'فتح بطاقة المنفّذ والمرور' }; }
   if (p.guide) { const G = require('./service').GUIDES; return { title: `تعديل مقترح على «${G[p.guide]}»`, body: 'راجع المقترح وقارنه بالنص الحالي ثم اعتمده أو ارفضه. لن يُطبق قبل اعتمادك.', link: page(/^social/.test(p.guide) ? 'social' : 'blog', 'guides'), extraEmails: [] }; }
   if (p.run_id) {
     const r = (await query('SELECT * FROM content_runs WHERE id=$1', [p.run_id])).rows[0]; if (!r) return null; const s = STREAM[r.stream];

@@ -230,6 +230,14 @@
 | `client_type` | text | no | `'custom'::text` |  |
 | `instant_url` | text | yes |  |  |
 | `instant_secret` | text | yes |  |  |
+| `pass_method` | text | yes |  |  |
+| `pass_times` | jsonb | yes |  |  |
+| `standby_times` | jsonb | yes |  |  |
+| `last_checkin_at` | timestamp with time zone | yes |  |  |
+| `last_claim_at` | timestamp with time zone | yes |  |  |
+| `pending_order` | text | yes |  |  |
+| `order_issued_at` | timestamp with time zone | yes |  |  |
+| `order_acknowledged_at` | timestamp with time zone | yes |  |  |
 
 ## attribution_policies
 

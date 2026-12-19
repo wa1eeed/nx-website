@@ -180,6 +180,20 @@ const partsOf = (body) => Math.max(1, Math.ceil(body.length / PART));
 /** One part of a live guide for an AI client. With a run, the read counts towards "read before submit". */
 async function readGuide(actor, { key, part = 1, run_id, claim } = {}) {
   requirePerm(actor, 'content.read'); guideKey(key);
+  // Credit guard (owner 6.89): a standby assistant reading the full guides
+  // outside a claimed run burns credit for work that is not its own, so it
+  // gets a tiny rejection instead of the text. A claimed run (run_id, claim
+  // verified below), the pinned executor, an unpinned Hub and signed-in
+  // people reading manually are all unaffected.
+  if (!run_id && actor.type === 'api_token' && actor.tokenId) {
+    const pinned = await C.workerInfo();
+    if (pinned.connection_id && pinned.connection_id !== Number(actor.tokenId)) {
+      return { key, title: GUIDES[key], guarded: true, mode: 'standby', part: 0, parts: 0,
+        pinned_executor: { connection_id: pinned.connection_id, name: pinned.name },
+        text: '', message: `أنت في وضع الاحتياط والمنفّذ المثبّت «${pinned.name || 'غير معروف'}»، فلن تُرسل التعليمات كاملة حتى لا يهدر رصيدك. توقف الآن وافحص get_executor_status في مواعيد الاحتياط فقط.`,
+        instruction: 'Standby: instructions are not sent outside a claimed run. Stop now; check get_executor_status at your standby times and auto-resume when re-pinned.' };
+    }
+  }
   const v = (await query('SELECT v.* FROM content_guides g JOIN content_guide_versions v ON v.key=g.key AND v.version=g.live_version WHERE g.key=$1', [key])).rows[0];
   if (!v) throw notFound('these instructions are not set yet');
   const parts = partsOf(v.body); const n = Number(part);
@@ -464,6 +478,42 @@ const COMMAND_STEPS = (run, flow) => {
   return [extra, ...CONTRACT[flow].slice(0, -1).filter(x => !x.startsWith('Plan and produce one post')), close];
 };
 
+/** Cheap pre-check for a scheduled pass (owner 6.88, standby protocol 6.89):
+ * one tiny call before any work. The pinned executor claims work; everyone
+ * else is on standby: stop at once, check again only at the standby cadence
+ * (twice a day by default), and auto-resume when re-pinned. No credit is
+ * wasted and no pass task ever has to be rebuilt to switch back. */
+async function executorStatus(actor) {
+  requirePerm(actor, 'content.read');
+  const c = await C.raw(); const pinned = await C.workerInfo(c);
+  const mine = Number(actor.tokenId) || null;
+  await C.touchCheckin(mine);
+  const command = await C.takeOrder(mine); // STOP/START order, acknowledged on delivery
+  const eligible = can(actor, 'content.write');
+  const you = eligible && (!pinned.connection_id || pinned.connection_id === mine);
+  const entry = mine ? (await C.passRegistry(c)).find(e => e.connection_id === mine) : null;
+  const standby = entry ? entry.standby_times : C.standbyTimes(c);
+  const nextStandby = nextPass(standby, new Date());
+  const due = (await query(`SELECT count(*)::int AS n FROM content_runs
+      WHERE status = ANY($1) AND (assigned_token_id = $2 OR (assigned_token_id IS NULL AND ($3::bigint IS NULL OR $3 = $2)))`,
+    [['queued', 'fired'], mine, pinned.connection_id])).rows[0].n;
+  const runs = [];
+  for (const k of STREAMS) { const st = await stream(k); runs.push({ stream: k, enabled: st.enabled, next_run_at: nextRun(st) }); }
+  return { pinned_executor: pinned.connection_id ? { connection_id: pinned.connection_id, name: pinned.name, client_type: pinned.client_type, eligible: pinned.eligible } : null,
+    any_eligible: !pinned.connection_id, you_are_executor: you, mode: you ? 'active' : 'standby', command,
+    pass_times: entry ? entry.pass_times : C.pollTimes(c), standby_times: standby, next_standby_check: nextStandby,
+    next_pass: pinned.immediate ? null : nextPass(C.pollTimes(c), new Date()), next_runs: runs, due_runs: due,
+    instruction: command.order === 'stop'
+      ? 'Platform order STOP: disable your scheduled pass task immediately and do not pass again until a START order. Do no work now. A separate cheap standby check (twice a day) may stay only so a START order can reach you; otherwise stop entirely until the owner reactivates you.'
+      : command.order === 'start'
+        ? `Platform order START: re-enable or resume your usual pass schedule stored in the registry (${(entry ? entry.pass_times : C.pollTimes(c)).join(', ')} Asia/Riyadh). You are the pinned executor: call claim_content_run now and follow its steps; if nothing waits, stop.`
+        : you
+          ? 'You are the pinned executor (mode active). Call claim_content_run now and follow its steps; if nothing waits, stop.'
+          : `Standby: do nothing now and read no instructions. Check get_executor_status again only at your standby times (${standby.join(', ')} Asia/Riyadh; next ${nextStandby.toISOString()}). You will auto-resume as executor when the owner re-pins you and a START order reaches you.`,
+    message: command.message_ar || (you ? 'أنت المنفّذ المثبّت. استلم العمل بـ claim_content_run.'
+      : `لست المنفّذ المثبّت، المنفّذ الحالي «${pinned.name || 'غير معروف'}». أنت في وضع الاحتياط: لا تعمل شيئاً الآن ولا تقرأ التعليمات، واكتف بفحص رخيص في مواعيد الاحتياط (${standby.join('، ')} بتوقيت الرياض). ستعود تلقائياً منفّذاً عند إعادة تثبيتك ووصول أمر التفعيل إليك.`) };
+}
+
 /** Hand one waiting run to the calling client. Only one caller can ever get it. */
 async function claimRun(actor, { run_id, stream: key } = {}) {
   requirePerm(actor, 'content.write');
@@ -472,7 +522,8 @@ async function claimRun(actor, { run_id, stream: key } = {}) {
   // A run assigned to this connection is claimable even when another executor is pinned;
   // unassigned runs follow the pin. The SQL filter below enforces both.
   const token = crypto.randomBytes(18).toString('base64url');
-  if (!run_id && !key) await tx((db) => putSetting(db, 'content_worker', { last_pass_at: new Date().toISOString(), by: actor.label, token_id: actor.tokenId || null, client_type: actor.clientType || null })); // proof the worker came by
+  const isExecutor = !executor.connection_id || executor.connection_id === mine;
+  if (!run_id && !key && isExecutor) await tx((db) => putSetting(db, 'content_worker', { last_pass_at: new Date().toISOString(), by: actor.label, token_id: actor.tokenId || null, client_type: actor.clientType || null })); // proof the worker came by; a non-executor pass proves nothing
   const run = await tx(async (db) => {
     const a = [['queued', 'fired'], mine, executor.connection_id];
     let w = 'status = ANY($1) AND (assigned_token_id = $2 OR (assigned_token_id IS NULL AND ($3::bigint IS NULL OR $3 = $2)))';
@@ -483,7 +534,10 @@ async function claimRun(actor, { run_id, stream: key } = {}) {
     const mins = r.stream === 'command' ? require('./commands').MINUTES : (await stream(r.stream, db)).settings.alert_after_minutes; // full working time from the moment it is taken
     return (await db.query(`UPDATE content_runs SET status='claimed', claim_hash=$2, claimed_by=$3, claimed_at=now(), alert_at=GREATEST(alert_at, now() + make_interval(mins => $4)) WHERE id=$1 RETURNING *`, [r.id, sha(token), actor.label, mins])).rows[0];
   });
-  if (!run) return { claimed: false, message: 'Nothing is waiting. Stop here and do no work.' };
+  if (!run) return { claimed: false, you_are_executor: isExecutor, mode: isExecutor ? 'active' : 'standby',
+    message: isExecutor ? 'Nothing is waiting. Stop here and do no work.'
+      : `لست المنفّذ المثبّت، المنفّذ الحالي «${executor.name || 'غير معروف'}». أنت في وضع الاحتياط: لا تعمل شيئاً هنا، واكتف بفحص get_executor_status الرخيص في مواعيد الاحتياط، وستعود تلقائياً عند إعادة تثبيتك.` };
+  await C.touchClaim(mine);
   let work; try { work = await workFor(run); } catch (e) {
     await finish(run.id, 'failed', { error: `could not prepare the work: ${e.message}` }); throw new HttpError(502, e.message, 'upstream');
   }
@@ -757,4 +811,4 @@ async function setShared(actor, id, b = {}) { // an article that was shared befo
 }
 
 module.exports = { STREAMS, GUIDES, STREAM_GUIDES, DEFAULTS, OPEN_RUN, stream, updateStream, setupGaps, nextRun, overview, listGuides, saveGuide, proposeGuide, decideGuide, guideVersions, restoreGuide, readGuide, blogGuide,
-  listItems, addTopics, addSocialTopics, isPlannedTopic, updateItem, notePosts, calendar, nextUp, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, presentRun, flowOf, runNow, stopRun, claimRun, submitArticle, submitPosts, submitEdit, completeRun, finish, freeSlots, nextToShare, releaseItems, alertAt, nextPass, day, at, weekday, addDays, siteUrl };
+  executorStatus, listItems, addTopics, addSocialTopics, isPlannedTopic, updateItem, notePosts, calendar, nextUp, approveItem, returnItem, cancelItem, retryItem, setShared, listRuns, presentRun, flowOf, runNow, stopRun, claimRun, submitArticle, submitPosts, submitEdit, completeRun, finish, freeSlots, nextToShare, releaseItems, alertAt, nextPass, day, at, weekday, addDays, siteUrl };

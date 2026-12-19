@@ -18,7 +18,7 @@ const REF_AR = { interested_lead: 'عميل مهتم', under_review: 'قيد ا�
 const amt = (v, c) => `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c === 'SAR' ? 'ريال' : c}`;
 
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
-const EVENT_TYPES = ['request.received', 'request.reply', 'request.stale', 'request.email_problem', 'lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'content.problem', 'content.review', 'command.done', 'health.problem', 'backup.problem'];
+const EVENT_TYPES = ['request.received', 'request.reply', 'request.stale', 'request.email_problem', 'lead.created', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'content.problem', 'content.review', 'command.done', 'executor.changed', 'health.problem', 'backup.problem'];
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -124,7 +124,7 @@ async function describe(ev) {
     return { title: x.amount == null ? `عمولة تحتاج إعداد قاعدة ${x.ref}` : `عمولة جديدة ${x.ref} بانتظار الاعتماد`,
       body: `${x.display_name}${x.amount == null ? ' · لا توجد قاعدة عمولة معتمدة تنطبق على هذه الدفعة' : ` · ${amt(x.amount, x.currency)}`}`, link: `/admin/#/commissions/${p.commission_id}`, extraEmails: [] };
   }
-  if (['content.problem', 'content.review', 'command.done'].includes(ev.type)) return require('../content/notices').describe(ev.type, p);
+  if (['content.problem', 'content.review', 'command.done', 'executor.changed'].includes(ev.type)) return require('../content/notices').describe(ev.type, p);
   if (ev.type === 'backup.problem') return { title: 'فشل النسخ الاحتياطي لقاعدة البيانات', body: `${p.detail || ''} افتح صفحة حالة المنصة، بطاقة النسخ الاحتياطي، لمعرفة السبب وإصلاحه ثم اضغط «نسخ الآن».`.trim(),
     link: '/admin/#/health', extraEmails: [], badge: 'تنبيه النسخ الاحتياطي', cta: 'فتح حالة المنصة' };
   if (ev.type === 'health.problem') return { title: `تنبيه حالة المنصة: ${p.label || 'فحص فاشل'}`, body: `${p.detail || ''} افتح صفحة حالة المنصة لمعرفة التفاصيل وطريقة الإصلاح.`.trim(),

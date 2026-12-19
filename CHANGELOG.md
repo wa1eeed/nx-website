@@ -11,6 +11,37 @@ are named here.
 
 ## [Unreleased]
 
+### تبديل المنفّذ الاحترافي (owner 6.89, 2026-12-19)
+- **Executor switching with a pass registry and explicit STOP/START orders.** Migration
+  040_executor_pass_registry adds per-connection pass method/times, standby times, last
+  check-in/claim and pending platform order columns to `api_tokens`. Assistants register
+  their own pass with the new MCP tool `register_executor_pass` (content.write);
+  `get_executor_status` now returns mode active/standby, standby times, next standby
+  check, due runs and any platform order in `command`, acknowledged on delivery.
+  Changing the pinned executor issues STOP to the previous assistant («أنت موقّف، لا
+  تكرر المرور حتى يتم تفعيلك») and START to the new one («أنت الآن مفعّل، عالج مرورك
+  وفق مواعيدك المعتادة المخزنة»), fires instant-linked assistants immediately (order
+  included in the fire text), audits `executor.change` and sends the owner an in-app
+  `executor.changed` notice with the resume instruction. Standby assistants check
+  cheaply twice a day (06:00/18:00 Riyadh by default, editable) and auto-resume when
+  re-pinned. `get_content_instructions` outside a claimed run returns a tiny guarded
+  rejection to a standby assistant instead of the full text; claimed runs, the pinned
+  executor and signed-in people are unaffected. The executor card is now «المنفّذ
+  والمرور»: pass-registry table with mode, method, times, order state and
+  acknowledgment time, standby-times editor, «كيف يعمل التبديل؟» explanation and a
+  confirmation summarizing the consequences per assistant before saving. The Hub still
+  cannot reach into a provider account: orders are delivered at the next check-in or
+  instantly through a trigger link, and the assistant itself stops or resumes its task.
+
+### فحص المنفّذ قبل المرور (owner 6.88, 2026-12-19)
+- **No credit waste after an executor change.** New MCP tool `get_executor_status`: one tiny
+  call at the start of a scheduled pass returning the pinned executor, whether the caller is
+  it, pass times and next run times. A non-executor stops immediately; `claim_content_run`
+  refusal now names the current executor and tells the assistant in Arabic to have its pass
+  task disabled. The executor card warns persistently and on change that the previous
+  assistant's pass task lives in its own account and must be stopped there. The Hub cannot
+  disable another assistant's scheduled task remotely.
+
 ### النسخ الاحتياطي (owner 6.85, 2026-12-18)
 - **Daily database backup.** The Hub now runs `pg_dump -Fc` (PostgreSQL 16 client added to
   `backend/Dockerfile`) every day at 03:30 Asia/Riyadh with catch-up, uploads the compressed

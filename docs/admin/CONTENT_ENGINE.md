@@ -17,7 +17,13 @@ The panel manages three sections. The Hub decides **when and by which rules**; t
    schedule; a chat can take it at once. Publishing times are kept by the Hub and do not depend on the pass times.
    Optional: with Claude's start link (API trigger) and Claude as executor, the Hub starts Claude at the exact minute; a refused start is retried
    after 1, 3 and 10 minutes when the error is temporary, then reported.
-2. **Claim.** The worker calls `claim_content_run`. If a connection is pinned as executor in اتصالات MCP, only that key may claim; otherwise any eligible MCP connection may. Exactly one session gets the run, with its work, the rules, the list
+2. **Claim.** Each assistant registers its pass once with `register_executor_pass` (owner 6.89) and first calls
+   `get_executor_status`: mode active claims work, mode standby stops at once and reads nothing, checking again only at
+   the standby times (06:00/18:00 Riyadh by default). A platform order in `command` overrides: STOP disables its own
+   scheduled pass task immediately until START; START re-enables the usual stored schedule. Changing the pinned executor
+   in «المنفّذ والمرور» issues those orders, fires instant-linked assistants at once, and notifies the owner; delivery
+   is at the next check-in or through the trigger link, since the Hub cannot reach into a provider account. Then the
+   executor calls `claim_content_run`. If a connection is pinned as executor in اتصالات MCP, only that key may claim; otherwise any eligible MCP connection may. Exactly one session gets the run, with its work, the rules, the list
    of instructions and the steps.
 3. **Read.** `get_content_instructions` returns the live instructions in parts. Submitting is refused until all were read.
 4. **Submit.** `submit_blog_article` (both languages saved as drafts in the blog) or `submit_social_posts` (media on
@@ -34,7 +40,7 @@ A scheduled task in the chosen assistant with the NX Admin Hub and NX Blog conne
 and this prompt (the panel shows it with a copy button). In Claude it can be created from any chat.
 
 ```
-You are the content worker of NX Solutions. Call claim_content_run on the NX Admin Hub connector. If this session started with a
+You are a content worker of NX Solutions. Register your pass once with register_executor_pass. At every pass FIRST call get_executor_status: command STOP disables your scheduled pass task immediately until START, START resumes your stored schedule, mode standby stops at once. Only in mode active call claim_content_run. If this session started with a
 routine-fire-payload block holding "NX content run <id>", pass that number as run_id.
 If claimed is false, stop. Otherwise follow the returned steps exactly, using the instructions the Hub gives you.
 After complete_content_run, call claim_content_run again, and stop when claimed is false.

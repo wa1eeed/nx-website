@@ -185,7 +185,9 @@ test('third-party MCP connections: named keys, presets, isolated rotation, chose
   assert.equal(saved.status, 200, JSON.stringify(saved.json));
   assert.equal(saved.json.worker.token_id, fares2.json.id);
   const denied = await rpc(claude.json.token, 'tools/call', { name: 'claim_content_run', arguments: {} });
-  assert.match(JSON.stringify(denied.json), /Nothing is waiting/, 'unassigned work is claimable only by the pinned executor');
+  assert.match(JSON.stringify(denied.json), /لست المنفّذ المثبّت/, 'unassigned work is claimable only by the pinned executor, told plainly');
+  const st = await rpc(claude.json.token, 'tools/call', { name: 'get_executor_status', arguments: {} });
+  assert.match(JSON.stringify(st.json), /"you_are_executor":false/);
   const mine = await rpc(fares2.json.token, 'tools/call', { name: 'claim_content_run', arguments: {} });
   assert.equal(mine.status, 200);
   assert.match(JSON.stringify(mine.json), /Nothing is waiting/);
