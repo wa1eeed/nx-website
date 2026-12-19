@@ -572,18 +572,23 @@ function generatedShareKit({ lang, title, summary, audience }) {
   const en = lang === 'en';
   const sum = String(summary || '').trim();
   const aud = audience ? String(audience).trim() : '';
+  const clip = (txt, max) => txt.length <= max ? txt : txt.slice(0, max - 1).trimEnd() + '…';
   if (en) return {
     whatsapp: `Hello, if you are looking for a solution that truly fits your business, take a look at this from NX: ${title}.${sum ? ' ' + sum : ''} You can request a free consultation here:\n{link}`,
-    x: `${title} — from NX Solutions.${sum ? ' ' + sum : ''}\n{link}`,
+    x: clip(`${title} — from NX Solutions.${sum ? ' ' + sum : ''}`, 240) + '\n{link}',
+    tiktok_snap: `Hook (first 3 seconds): "Still running your business the hard way?"\nShow the problem, then the result: ${title}.${sum ? ' ' + sum : ''}\nCaption: ${title} from NX Solutions. Link in bio 👆\n#Business #SaudiArabia #NXSolutions\n{link}`,
+    instagram: `${title} ✨\n${sum}\n${aud ? 'For: ' + aud + '\n' : ''}Link in bio, or DM us for details 👇\n{link}\n#Business #Entrepreneurship #SaudiArabia #NXSolutions`,
+    other: `${title} — NX Solutions\n${sum}${aud ? '\nFor: ' + aud : ''}\nDetails and a free consultation:\n{link}`,
     linkedin: `${title}\n${sum}${aud ? '\nFor: ' + aud : ''}\nDetails and a free consultation:\n{link}`,
-    instagram: `${title}\n${sum}\nLink in bio / DM us for details:\n{link}`,
     email_subject: title,
     email_body: `Hello,\n\n${title} from NX Solutions. ${sum}\n\nDetails and a free consultation:\n{link}\n\nBest regards` };
   return {
     whatsapp: `السلام عليكم، إذا كنت تبحث عن حل يناسب أعمالك فعلًا، اطّلع على هذا العرض من NX: ${title}.${sum ? ' ' + sum : ''} يمكنك طلب استشارة مجانية من هنا:\n{link}`,
-    x: `${title} — من NX Solutions.${sum ? ' ' + sum : ''}\n{link}`,
+    x: clip(`${title} — من NX Solutions.${sum ? ' ' + sum : ''}`, 240) + '\n{link}',
+    tiktok_snap: `بداية الفيديو (أول 3 ثوانٍ): «لسا تدير أعمالك بالطريقة الصعبة؟»\nاعرض المشكلة ثم النتيجة: ${title}.${sum ? ' ' + sum : ''}\nوصف المنشور: ${title} من NX Solutions. الرابط في البايو 👆\n#أعمال #ريادة_أعمال #السعودية #NX\n{link}`,
+    instagram: `${title} ✨\n${sum}\n${aud ? 'الفئة المستهدفة: ' + aud + '\n' : ''}الرابط في البايو، أو راسلنا للتفاصيل 👇\n{link}\n#أعمال #ريادة_أعمال #السعودية #NX`,
+    other: `${title} — NX Solutions\n${sum}${aud ? '\nالفئة المستهدفة: ' + aud : ''}\nالتفاصيل وطلب استشارة مجانية:\n{link}`,
     linkedin: `${title}\n${sum}${aud ? '\nالفئة المستهدفة: ' + aud : ''}\nالتفاصيل وطلب استشارة مجانية:\n{link}`,
-    instagram: `${title}\n${sum}\nالرابط في البايو أو راسلنا للتفاصيل:\n{link}`,
     email_subject: title,
     email_body: `السلام عليكم،\n\n${title} من NX Solutions. ${sum}\n\nالتفاصيل وطلب استشارة مجانية:\n{link}\n\nمع التحية` };
 }
@@ -630,7 +635,7 @@ async function portalLibrary(userId) {
       expires_at: r.expires_at, eligible_until: a.eligible_until || null, marketing_notes: a.marketing_notes || null, terms: a.terms || null,
       preview_url: url, affiliate_link: p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null,
       og_image: (doc.social && doc.social.image) || card.cover || null,
-      share_kit: shareKit(a.share_kit && Object.keys(a.share_kit).length ? a.share_kit : generatedShareKit({ lang: r.lang, title: (hero && hero.props && hero.props.headline) || r.internal_name, summary: card.summary || doc.summary || '', audience: a.audience || (doc.strategy && doc.strategy.icp) || null }), p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null),
+      share_kit: shareKit({ ...generatedShareKit({ lang: r.lang, title: (hero && hero.props && hero.props.headline) || r.internal_name, summary: card.summary || doc.summary || '', audience: a.audience || (doc.strategy && doc.strategy.icp) || null }), ...(a.share_kit || {}) }, p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null),
       assets: [...(a.assets || []).map(x => ({ src: x.src, label: x.label, kind: x.kind || (/\.(mp4|webm)(\?|$)/i.test(x.src) ? 'video' : 'image') })),
         ...deriveAssets(doc, r.lang).filter(x => !(a.assets || []).some(y => y.src === x.src))],
       commission: await F.pageCommissionInfo(p.id, Number(r.id), r.lang),

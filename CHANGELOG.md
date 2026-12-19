@@ -11,6 +11,18 @@ are named here.
 
 ## [Unreleased]
 
+### Offer targeting tabs and compact offer hero (owner 6.115, 2026-12-19)
+
+- Ready targeting texts are five channel tabs — WhatsApp, Twitter/X
+  (280-fit with counter), TikTok & Snap (3-second hook script + caption +
+  hashtags), Instagram (caption + hashtags), and Other (generic text plus
+  LinkedIn share and email with subject). Generated kit now produces every
+  channel from the offer title/summary/audience; explicit page kit entries
+  override per channel, generated defaults fill the rest.
+- Offer detail hero resized to page proportions: narrower media column,
+  compact padding/title/summary (3-line clamp), smaller chips, mobile
+  21/9 cover. Affiliate asset version v=17.
+
 ### Offer detail redesign and strict offer-language filter (owner 6.114, 2026-12-19)
 
 - Fixed offers mixing Arabic and English under one language selection:

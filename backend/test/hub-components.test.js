@@ -114,6 +114,9 @@ test('affiliate offers auto-derive kit and materials from a new landing page (ow
   const { generatedShareKit, deriveAssets, shareKit } = require('../src/modules/affiliates/service');
   const kit = shareKit(generatedShareKit({ lang: 'ar', title: 'منظومة متكاملة', summary: 'محرك أعمالك.', audience: 'الشركات' }), 'https://nx.sa/landing/t/?ref=AB12');
   assert.match(kit.whatsapp, /منظومة متكاملة/); assert.match(kit.whatsapp, /ref=AB12/);
+  for (const ch of ['x','tiktok_snap','instagram','other']) { assert.ok(kit[ch], ch); assert.match(kit[ch], /ref=AB12/); }
+  assert.match(kit.tiktok_snap, /#/); assert.match(kit.instagram, /#/);
+  assert.ok(kit.x.length <= 280, 'x text fits 280 with link');
   assert.match(kit.email_body, /ref=AB12/);
   const assets = deriveAssets({ card: { cover: 'https://r2.example/cover.jpg' }, social: { image: 'https://r2.example/og.jpg' },
     sections: [{ type: 'hero', props: { video: { src: 'https://r2.example/film.mp4' } } }] }, 'ar');

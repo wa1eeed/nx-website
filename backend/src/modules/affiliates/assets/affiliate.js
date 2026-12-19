@@ -1173,13 +1173,14 @@
       slot.appendChild(h('div', { class: 'aff-od-grid' }, main, rail));
     }).catch(function (e) { clear(slot); errBox(slot, e); });
   }
-  // Ready targeting texts as channel tabs (WhatsApp/X/LinkedIn/Instagram/email):
+  // Ready targeting texts as channel tabs (WhatsApp/Twitter-X/TikTok+Snap/Instagram/other):
   // editable, copyable with the marketer link inside, share actions update live.
   function sharePanel(p) {
     var k = p.share_kit;
     if (!k) return null;
-    var CHS = [['whatsapp', t('واتساب', 'WhatsApp')], ['x', 'X'], ['linkedin', 'LinkedIn'],
-      ['instagram', t('إنستغرام / سناب', 'Instagram / Snap')], ['email_body', t('البريد', 'Email')]]
+    var CHS = [['whatsapp', t('واتساب', 'WhatsApp')], ['x', t('تويتر / X', 'Twitter / X')],
+      ['tiktok_snap', t('تيك توك وسناب', 'TikTok & Snap')], ['instagram', t('إنستغرام', 'Instagram')],
+      ['other', t('أخرى', 'Other')]]
       .filter(function (c) { return k[c[0]]; });
     if (!CHS.length) return null;
     var tabs = h('div', { class: 'aff-share-tabs', role: 'tablist', 'aria-label': t('قناة المشاركة', 'Share channel') });
@@ -1211,6 +1212,16 @@
         acts.appendChild(cp);
       };
       ta.addEventListener('input', drawActs);
+      if (c[0] === 'other' && (k.linkedin || k.email_body)) {
+        var extra = h('div', { class: 'aff-share-extra' });
+        if (k.linkedin) extra.appendChild(h('div', null, h('b', null, 'LinkedIn'),
+          h('p', { class: 'aff-note' }, t('انسخ النص أعلاه أو شارك الرابط مباشرة، وتظهر صورة العرض تلقائيًا.', 'Copy the text above or share the link directly; the offer image appears automatically.')),
+          p.affiliate_link ? h('a', { class: 'btn btn-ghost aff-sm', href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(p.affiliate_link), target: '_blank', rel: 'noopener' }, t('شارك على LinkedIn', 'Share on LinkedIn')) : null));
+        if (k.email_body) extra.appendChild(h('div', null, h('b', null, t('البريد الإلكتروني', 'Email')),
+          k.email_subject ? h('p', { class: 'aff-share-subj' }, h('b', null, t('الموضوع: ', 'Subject: ')), k.email_subject) : null,
+          h('a', { class: 'btn btn-ghost aff-sm', href: 'mailto:?subject=' + encodeURIComponent(k.email_subject || p.title || '') + '&body=' + encodeURIComponent(k.email_body) }, svgIcon(IC.mail, 'lpx-ai aff-ic'), t('إرسال بالبريد', 'Send by email'))));
+        pane.appendChild(extra);
+      }
       if (c[0] === 'email_body' && k.email_subject)
         pane.appendChild(h('p', { class: 'aff-share-subj' }, h('b', null, t('الموضوع: ', 'Subject: ')), k.email_subject));
       pane.appendChild(ta);

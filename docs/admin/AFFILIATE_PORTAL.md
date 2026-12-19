@@ -94,19 +94,22 @@ localStorage, defaulting to the portal language). Cards are re-rendered from
 the filtered list, never toggled with `hidden` — `.aff-item{display:flex}`
 overrides the UA `[hidden]` rule and previously leaked the other language
 into the grid (owner 6.114). "Market this service" opens `#offers/<slug>`, a
-product-page detail: breadcrumb, split hero (cover, category/language/status
+product-page detail: breadcrumb, compact split hero sized to the page (cover, category/language/status
 chips, audience, copy-link, preview and other-language version actions via
 `pair_slug`), a sticky rail (commission card, the marketer's clicks/leads/
 conversion, and the click-to-wallet commission journey), the tracked-link
 panel with short-link creation, channel-tabbed editable ready targeting
-texts (WhatsApp/X with a 280 counter/LinkedIn/Instagram/email with subject;
+texts in five channel tabs (WhatsApp, Twitter/X clipped to fit 280 with a
+counter, TikTok & Snap hook script + caption + hashtags, Instagram caption
++ hashtags, Other generic text with LinkedIn/email actions;
 copy/share, WhatsApp text includes the tracked link and the landing page OG
 image — social image, else card cover, else site cover — is carried
 automatically), ready materials with the offer video featured, and checklist
 marketing instructions.
 `portalLibrary` derives everything from published public landing pages, so a
-newly published page appears automatically: share texts are generated from
-headline/summary/audience when the page has no explicit `affiliate.share_kit`,
+newly published page appears automatically: share texts are generated per channel from
+headline/summary/audience; explicit `affiliate.share_kit` entries override
+their channel and generated defaults fill the rest (owner 6.115),
 and materials are derived from the social image, card cover and section
 videos, merged after any explicit `affiliate.assets`. The general tracked
 link card explains whole-site marketing and automatic code carriage on any
