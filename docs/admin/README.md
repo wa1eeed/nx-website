@@ -33,6 +33,7 @@ by step, so `/admin` becomes the control panel for the whole site. The code live
 | Diagnose a known failure (MCP 403, missed runs, R2, executor credit) | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
 | Connect an AI assistant through MCP | [MCP_SERVER.md](MCP_SERVER.md) |
 | See everything built on 2026-12-18/19 in one index | [FEATURE_REGISTER.md](FEATURE_REGISTER.md) |
+| Clean unapproved trial files out of R2 | [MEDIA_LIFECYCLE.md](MEDIA_LIFECYCLE.md) |
 | Check platform health / back up and restore | [HEALTH_MONITORING.md](HEALTH_MONITORING.md), [BACKUP_RESTORE.md](BACKUP_RESTORE.md) |
 | Review its security | [SECURITY_AND_PERMISSIONS.md](SECURITY_AND_PERMISSIONS.md), [/SECURITY.md](../../SECURITY.md) |
 | Know what the owner asked for and decided | [OWNER_DECISIONS.md](OWNER_DECISIONS.md) |

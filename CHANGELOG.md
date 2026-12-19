@@ -11,6 +11,20 @@ are named here.
 
 ## [Unreleased]
 
+### Media lifecycle cleanup (owner 6.99, 2026-12-19)
+- R2 keeps only displayed and approved files. Registered media now carries a
+  lifecycle state (`active` / `orphaned` / `deleted`, migration
+  `045_media_lifecycle.sql`): references are collected from live documents
+  (landing working copies and published snapshots, landing hub, site pages,
+  content items, approved knowledge), and files nothing references any more —
+  trials replaced during page development or dropped before approval — are
+  marked orphaned automatically after landing updates and publishes. The
+  media library gained an owner-only orphan report (registered orphans plus
+  unregistered R2 objects under the Hub prefix) and confirmed, reasoned,
+  audited deletion with a 24-hour grace period and a reference re-check at
+  delete time; blog files are never touched. No MCP deletion tool by design.
+  See `docs/admin/MEDIA_LIFECYCLE.md`.
+
 ### UTM attribution wiring (owner 6.98, 2026-12-19)
 - Every link the system generates now carries UTM parameters under one naming
   convention: `utm_source` is the platform (`x`, `instagram`, `tiktok`, …),

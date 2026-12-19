@@ -220,6 +220,10 @@ router.post('/landing/pages/:ref/visibility', A((a, r) => L.updateVisibility(a, 
 // media
 router.get('/media', A((a, r) => M.list(a, r.query)));
 router.post('/media', A((a, r) => M.register(a, r.body || {}, 'admin')));
+// Media lifecycle orphans (6.99): report + owner-confirmed deletion only.
+const ML = require('../../modules/media/lifecycle');
+router.get('/media/orphans', A((a) => ML.report(a)));
+router.post('/media/orphans/delete', A((a, r) => ML.deleteOrphans(a, r.body || {})));
 
 // users & roles
 router.get('/roles', A((a) => users.listRoles(a)));

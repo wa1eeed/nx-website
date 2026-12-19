@@ -196,7 +196,7 @@ async function createPage(actor, input = {}) {
 /** update: { expected_version?, settings?: {...}, operations?: [...], doc?: full replacement } */
 async function updatePage(actor, ref, input = {}) {
   requirePerm(actor, 'landing.write');
-  return tx(async (db) => {
+  const out = await tx(async (db) => {
     const page = await pageRow(db, ref, { lock: true });
     if (input.expected_version != null && Number(input.expected_version) !== page.version) {
       fail(409, `version conflict: page is at version ${page.version}, you edited ${input.expected_version}. Re-read it and retry.`, 'version_conflict');
@@ -246,6 +246,10 @@ async function updatePage(actor, ref, input = {}) {
     bumpCache();
     return present(saved);
   });
+  // Media lifecycle (6.99): media replaced/removed by this edit becomes an
+  // orphan candidate; deletion stays owner-confirmed in /admin.
+  require('../media/lifecycle').refreshSoon('landing update');
+  return out;
 }
 
 async function duplicatePage(actor, ref, { slug, internal_name, lang } = {}) {
@@ -359,7 +363,7 @@ async function submitQualityReview(actor, ref, input = {}) {
 // ---------- lifecycle ----------
 async function publishPage(actor, ref, { publish_at, override_reason, pair_override_reason } = {}) {
   requirePerm(actor, 'landing.publish');
-  return tx(async (db) => {
+  const out = await tx(async (db) => {
     const page = await pageRow(db, ref, { lock: true });
     if (page.status === 'archived') fail(409, 'archived pages must be restored before publishing', 'conflict');
     const report = await qualityReport(db, page);
@@ -413,6 +417,10 @@ async function publishPage(actor, ref, { publish_at, override_reason, pair_overr
     return { ...present({ ...saved, _pair: pair, published_revision_no: scheduled ? saved.published_revision_no : rev }),
       quality: { score: report.overall_quality_score, readiness: report.publishing_readiness }, ...(pairWarning ? { pair_warning: pairWarning } : {}) };
   });
+  // Approval cleanup (6.99): on publish, trial media not in the approved
+  // version becomes an orphan candidate for owner-confirmed deletion.
+  require('../media/lifecycle').refreshSoon('landing publish');
+  return out;
 }
 
 async function setStatus(actor, ref, to, { reason } = {}) {

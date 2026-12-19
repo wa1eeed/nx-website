@@ -973,6 +973,11 @@
 | `page_id` | bigint | yes |  | landing_pages |
 | `created_by` | text | yes |  |  |
 | `created_at` | timestamp with time zone | no | `now()` |  |
+| `lifecycle_status` | text | no | `'active'::text` |  |
+| `orphaned_at` | timestamp with time zone | yes |  |  |
+| `orphan_reason` | text | yes |  |  |
+| `deleted_at` | timestamp with time zone | yes |  |  |
+| `deleted_by` | text | yes |  |  |
 
 ## notification_deliveries
 

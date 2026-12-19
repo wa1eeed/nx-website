@@ -179,10 +179,43 @@ async function objectBytes(url) {
   return Number(r.headers.get('content-length') || 0) || undefined;
 }
 
+/** List objects under a prefix (S3 ListObjectsV2, paginated). Used by the
+ * media lifecycle orphan report; read-only. */
+async function listObjects(prefix) {
+  const c = await configured();
+  const out = []; let token = null;
+  do {
+    const q = new URLSearchParams({ 'list-type': '2', prefix, 'max-keys': '1000' });
+    if (token) q.set('continuation-token', token);
+    const r = await client(c).fetch(`${c.endpoint || `https://${c.accountId}.r2.cloudflarestorage.com`}/${c.bucket}?${q}`, { method: 'GET' });
+    if (!r.ok) fail(`R2 list failed (HTTP ${r.status})`, 502);
+    const xml = await r.text();
+    for (const m of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+      const key = (/<Key>([^<]+)<\/Key>/.exec(m[1]) || [])[1];
+      if (!key) continue;
+      out.push({ key: key.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'),
+        bytes: Number((/<Size>(\d+)<\/Size>/.exec(m[1]) || [])[1] || 0),
+        lastModified: (/<LastModified>([^<]+)<\/LastModified>/.exec(m[1]) || [])[1] || null });
+    }
+    token = /<IsTruncated>true<\/IsTruncated>/.test(xml)
+      ? ((/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/.exec(xml) || [])[1] || null) : null;
+  } while (token);
+  return out;
+}
+
+/** Delete one object from R2. Only the media lifecycle module calls this,
+ * after its reference re-check, grace period, confirmation and audit. */
+async function deleteObject(key) {
+  const c = await configured();
+  const r = await client(c).fetch(objectUrl(c, key), { method: 'DELETE' });
+  if (!r.ok && r.status !== 404) fail(`R2 rejected the delete (HTTP ${r.status})`, 502);
+  return { deleted: true, key };
+}
+
 async function test(actor) {
   requirePerm(actor, 'settings.manage');
   const c = await effective(); if (!ready(c)) fail('storage is not configured');
   const r = await client(c).fetch(`${c.endpoint || `https://${c.accountId}.r2.cloudflarestorage.com`}/${c.bucket}?list-type=2&max-keys=1`, { method: 'GET' });
   return { ok: r.ok, status: r.status };
 }
-module.exports = { get, save, status, isReady: async () => ready(await effective()), upload, uploadBase64, importFromUrl, signedUpload, objectBytes, test, unsafeSvg, canonicalUrl, oldPublicUrls, blockedHost, effective, TYPES, MAX_BYTES, MAX_BASE64, MAX_SIGNED };
+module.exports = { get, save, status, isReady: async () => ready(await effective()), upload, uploadBase64, importFromUrl, signedUpload, objectBytes, listObjects, deleteObject, test, unsafeSvg, canonicalUrl, oldPublicUrls, blockedHost, effective, TYPES, MAX_BYTES, MAX_BASE64, MAX_SIGNED };

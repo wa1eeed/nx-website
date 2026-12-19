@@ -1316,6 +1316,37 @@
         h('div', { class: 'small text-secondary' }, [m.width ? `${m.width}×${m.height}` : null, fmtBytes(m.bytes), fmtDate(m.created_at)].filter(Boolean).join(' · ')),
         h('div', { class: 'nx-row' }, h('button', { class: 'btn sm', type: 'button', onclick: () => copy(m.url) }, icon('copy'), 'نسخ الرابط'),
           h('a', { class: 'btn sm', href: m.url, target: '_blank', rel: 'noopener' }, icon('external-link'))))))));
+    // Media lifecycle (6.99): orphan files no live document references.
+    // Deletion is owner-only, confirmed, reasoned and audited server-side.
+    if (can('settings.manage')) {
+      const box = h('div', { class: 'card' }, h('h2', null, 'ملفات يتيمة في R2'),
+        h('p', { class: 'small text-secondary' }, 'ملفات لا ترتبط بأي صفحة أو محتوى حي، مثل تجارب ما قبل الاعتماد. الحذف نهائي من R2 ولا يمس أي ملف معروض أو معتمد، والملفات الحديثة محمية بفترة سماح.'));
+      const body = h('div', null, h('p', { class: 'small muted' }, 'جارٍ الفحص…'));
+      box.appendChild(body); main.appendChild(box);
+      api('GET', '/media/orphans').then(rep => {
+        clear(body);
+        if (!rep.storage_ready) body.appendChild(h('p', { class: 'small' }, 'التخزين غير مهيأ، فلا يمكن فحص ملفات R2 غير المسجلة.'));
+        if (!rep.orphans.length) { body.appendChild(h('p', { class: 'small' }, 'لا ملفات يتيمة. R2 نظيف.')); return; }
+        const checks = rep.orphans.map(o => {
+          const c = h('input', { type: 'checkbox', disabled: !o.deletable ? true : null });
+          return { o, c };
+        });
+        body.appendChild(h('p', { class: 'small' }, `${rep.orphans.length} ملفًا يتيمًا (${fmtBytes(rep.total_bytes)})، منها ${rep.deletable} قابلة للحذف بعد فترة السماح ${rep.grace_hours} ساعة.`));
+        body.appendChild(h('div', null, checks.map(({ o, c }) => h('label', { class: 'nx-row small' }, c,
+          h('span', { class: 'mono ltr' }, o.url.split('/').slice(-2).join('/')),
+          h('span', { class: 'text-secondary' }, [fmtBytes(o.bytes), o.registered ? 'مسجل' : 'غير مسجل', `${o.age_hours} ساعة`, o.deletable ? null : 'داخل فترة السماح'].filter(Boolean).join(' · '))))));
+        body.appendChild(h('button', { class: 'btn danger', type: 'button', onclick: async () => {
+          const sel = checks.filter(x => x.c.checked).map(x => x.o);
+          if (!sel.length) { toast('اختر ملفًا واحدًا على الأقل', true); return; }
+          const reason = prompt('سبب الحذف (يُسجل في التدقيق):', 'تنظيف ملفات تجريبية غير معتمدة');
+          if (!reason) return;
+          if (!confirm(`حذف ${sel.length} ملفًا نهائيًا من R2؟ لا يمكن التراجع، والملفات المرتبطة بأي صفحة حية لن تُحذف.`)) return;
+          const r = await act(() => api('POST', '/media/orphans/delete', { confirm: true, reason,
+            ids: sel.filter(o => o.registered).map(o => o.id), keys: sel.filter(o => !o.registered).map(o => o.key) }), 'حُذفت الملفات اليتيمة');
+          if (r) { toast(`حُذف ${r.deleted.length}، وتُخطي ${r.skipped.length}`); viewMedia(); }
+        } }, icon('trash'), 'حذف المحدد من R2'));
+      }).catch(e => { clear(body); body.appendChild(h('p', { class: 'small' }, 'تعذر فحص الملفات اليتيمة: ' + e.message)); });
+    }
     function uploadDialog() {
       const file = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/avif,image/svg+xml,image/gif,video/mp4,video/webm,application/pdf', required: true });
       const altAr = h('input', { type: 'text', maxlength: 200, placeholder: 'وصف ما في الصورة لمن لا يراها' });

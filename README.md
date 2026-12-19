@@ -37,6 +37,7 @@ cd backend && npm test                                          # full test suit
 | What changed and when | [`CHANGELOG.md`](CHANGELOG.md) |
 | How to contribute (branches, tests, documentation rule) | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | Troubleshooting known failures | [`docs/admin/TROUBLESHOOTING.md`](docs/admin/TROUBLESHOOTING.md) |
+| Media lifecycle and R2 orphan cleanup | [`docs/admin/MEDIA_LIFECYCLE.md`](docs/admin/MEDIA_LIFECYCLE.md) |
 | Security policy and reporting | [`SECURITY.md`](SECURITY.md) |
 | Rules for AI assistants working in this repository | [`CLAUDE.md`](CLAUDE.md) |
 
