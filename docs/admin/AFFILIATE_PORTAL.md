@@ -86,15 +86,24 @@ when a withdrawal is approved or rejected, and when a payout is recorded.
 
 Terms v2 (migration 048, owner 6.107) is comprehensive Arabic/English drafting covering eligibility, attribution, prohibited promotion, payout holds/reversals, taxes, termination, liability, brand/IP, PDPL and Saudi governing law; it replaces only the untouched baseline v1 and owner/legal review is recommended. The terms page renders summary chips and a table of contents. Heading scale is a compact legal-document hierarchy (owner 6.110), overriding the generic landing hero sizes. The page uses the creative legal design of `/ar/legal/terms` (owner 6.111): dark dotted hero with rings art, sticky numbered contents rail, summary card, numbered clause cards, related-documents cards and an ask banner.
 
-## Offers library and detail (owner 6.112)
+## Offers library and detail (owner 6.112, 6.114)
 
-The portal offers page shows compact cards filtered by a language toggle
-(Arabic/English, defaulting to the portal language). "Market this service"
-opens `#offers/<slug>`: full details, marketing instructions, the tracked
-link, short-link creation, editable ready targeting texts per channel with
-copy/share (WhatsApp share text includes the tracked link; the landing page
-OG image — social image, else card cover, else site cover — is carried
-automatically by WhatsApp/social), and ready materials (images, offer video).
+The portal offers page shows compact cards strictly filtered to one language
+(Arabic/English toggle with per-language counts, choice persisted in
+localStorage, defaulting to the portal language). Cards are re-rendered from
+the filtered list, never toggled with `hidden` — `.aff-item{display:flex}`
+overrides the UA `[hidden]` rule and previously leaked the other language
+into the grid (owner 6.114). "Market this service" opens `#offers/<slug>`, a
+product-page detail: breadcrumb, split hero (cover, category/language/status
+chips, audience, copy-link, preview and other-language version actions via
+`pair_slug`), a sticky rail (commission card, the marketer's clicks/leads/
+conversion, and the click-to-wallet commission journey), the tracked-link
+panel with short-link creation, channel-tabbed editable ready targeting
+texts (WhatsApp/X with a 280 counter/LinkedIn/Instagram/email with subject;
+copy/share, WhatsApp text includes the tracked link and the landing page OG
+image — social image, else card cover, else site cover — is carried
+automatically), ready materials with the offer video featured, and checklist
+marketing instructions.
 `portalLibrary` derives everything from published public landing pages, so a
 newly published page appears automatically: share texts are generated from
 headline/summary/audience when the page has no explicit `affiliate.share_kit`,

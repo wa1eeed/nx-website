@@ -613,6 +613,7 @@ async function portalLibrary(userId) {
   const restricted = new Set(acc.map(x => Number(x.page_id))); const allowed = new Set(acc.filter(x => x.ok).map(x => Number(x.page_id)));
   const F = require('../finance/service');
   const items = [];
+  const bySlug = new Map(rows.map(r => [r.slug, r]));
   for (const r of rows) {
     const doc = r.doc || {}; const a = doc.affiliate || {};
     if (a.enabled === false) continue;
@@ -622,7 +623,9 @@ async function portalLibrary(userId) {
     const hero = (doc.sections || []).find(s => s.type === 'hero');
     const card = doc.card || {};
     const url = `${siteUrl()}/landing/${r.slug}/`;
-    items.push({ page_id: Number(r.id), slug: r.slug, lang: r.lang, title: (hero && hero.props && hero.props.headline) || r.internal_name, cover: card.cover || null, cover_alt: card.cover_alt || '',
+    const pairSlug = r.lang === 'en' ? r.slug.replace(/-en$/, '') : `${r.slug}-en`;
+    const pair = bySlug.get(pairSlug);
+    items.push({ page_id: Number(r.id), slug: r.slug, lang: r.lang, pair_slug: pair && pair.lang !== r.lang ? pairSlug : null, title: (hero && hero.props && hero.props.headline) || r.internal_name, cover: card.cover || null, cover_alt: card.cover_alt || '',
       summary: card.summary || doc.summary || '', audience: a.audience || (doc.strategy && doc.strategy.icp) || null, category: r.lang === 'en' ? r.name_en : r.name_ar, campaign_type: card.campaign_type_label || null,
       expires_at: r.expires_at, eligible_until: a.eligible_until || null, marketing_notes: a.marketing_notes || null, terms: a.terms || null,
       preview_url: url, affiliate_link: p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null,
@@ -645,6 +648,7 @@ async function portalLinks(userId) {
     WHERE c.profile_id=$1 AND l.status <> 'archived' ORDER BY l.created_at DESC LIMIT 200`, [p.id]);
   const sys = require('../../core/actor').systemActor(`affiliate:${p.id}`);
   const items = [];
+  const bySlug = new Map(rows.map(r => [r.slug, r]));
   for (const r of rows) { const l = await T.getLink(sys, r.id); delete l.history; delete l.created_by; items.push(l); }
   return { items };
 }

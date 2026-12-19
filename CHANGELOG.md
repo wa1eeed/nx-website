@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+### Offer detail redesign and strict offer-language filter (owner 6.114, 2026-12-19)
+
+- Fixed offers mixing Arabic and English under one language selection:
+  `.aff-item{display:flex}` overrode `[hidden]{display:none}`. Cards now
+  re-render from the strictly filtered list; toggle shows per-language
+  counts and the choice persists (default: portal language).
+- Offer detail (`#offers/<slug>`) redesigned as a product page: split hero
+  with cover/chips/audience/actions, sticky commission + performance +
+  commission-journey rail, tracked-link panel, channel-tabbed ready texts
+  (WhatsApp/X/LinkedIn/Instagram/email), featured-video materials and
+  checklist instructions. `portalLibrary` adds `pair_slug` for the
+  other-language version; affiliate asset version v=16.
+
 ### Marketer account page, electronic contract and terms editor (owner 6.113, 2026-12-19)
 
 - Account tab: registered personal information, bank details in place

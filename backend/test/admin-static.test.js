@@ -85,3 +85,22 @@ test('media library: displayed tab first, orphan tab explained, usage tags, dele
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   assert.match(css, /\.media-tag\{/, 'usage tags styled');
 });
+
+test('affiliate offers: strict language filter, product-page detail (owner 6.114)', () => {
+  const js = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/assets/affiliate.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/assets/affiliate.css'), 'utf8');
+  assert.doesNotThrow(() => new Function(js), 'affiliate.js parses');
+  // root cause guard: display:flex on .aff-item must never beat [hidden] again
+  assert.match(css, /\.aff-item\[hidden\][^{]*\{display:none !important\}/, 'hidden guard beats flex');
+  const offers = js.slice(js.indexOf('function tabOffers'), js.indexOf('function tabOfferDetail'));
+  assert.match(offers, /\(p\.lang \|\| 'ar'\) === langFilter/, 'strict language filter');
+  assert.doesNotMatch(offers, /\.hidden =/, 'cards re-rendered, not hidden-toggled');
+  assert.match(js, /OFFER_LANG_KEY = 'nx-aff-offer-lang'/, 'language choice persisted');
+  assert.match(offers, /localStorage\.setItem\(OFFER_LANG_KEY/, 'choice saved on toggle');
+  assert.match(offers, /storedOfferLang\(\) \|\| \(EN \? 'en' : 'ar'\)/, 'default is portal language');
+  const detail = js.slice(js.indexOf('function tabOfferDetail'), js.indexOf('function tabReferrals'));
+  for (const marker of ['aff-od-hero', 'aff-od-rail', 'aff-od-comm', 'sharePanel(p)', 'pair_slug', 'aff-od-journey']) {
+    assert.ok(detail.includes(marker), `detail has ${marker}`);
+  }
+  assert.match(js, /function sharePanel\(p\)/, 'channel-tabbed share texts');
+});
