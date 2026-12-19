@@ -110,3 +110,31 @@ test('affiliate offers: strict language filter, product-page detail (owner 6.114
   const pub = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/public.js'), 'utf8');
   assert.match(pub, /content fingerprint/, 'affiliate asset version is a content fingerprint');
 });
+
+test('affiliate portal sections never hidden by site CSS (owner 6.117)', () => {
+  // The dashboard shell loads the main site stylesheet (nx.css) before
+  // affiliate.css. nx.css reuses aff-* names for the public program page,
+  // including `.aff-panel{display:none}` and `.aff-msg{display:none}`, which
+  // hid every portal section card live (account details, contract, offer
+  // texts/materials). The portal stylesheet must explicitly outrank them.
+  const site = fs.readFileSync(path.join(__dirname, '../../assets/css/nx.css'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/assets/affiliate.css'), 'utf8');
+  const js = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/assets/affiliate.js'), 'utf8');
+  for (const cls of ['aff-panel', 'aff-msg']) {
+    if (new RegExp(`\\.${cls}\\{[^}]*display:none`).test(site)) {
+      assert.match(css, new RegExp(`body\\.aff-dash-on \\.${cls}\\{display:(block|flex)`),
+        `portal .${cls} explicitly displayed over site CSS`);
+    }
+  }
+  assert.match(css, /body\.aff-dash-on \[hidden\]\{display:none !important\}/, 'hidden sign form stays hidden until opened');
+  // account page renders details + bank + contract; offer detail renders tabs + materials
+  const account = js.slice(js.indexOf('function tabAccount'), js.indexOf('function contractSection'));
+  for (const marker of ['معلوماتي الشخصية', 'بياناتي البنكية', 'contractSection(body)', 'aff-info']) {
+    assert.ok(account.includes(marker), `account has ${marker}`);
+  }
+  assert.match(js, /signBtn\.addEventListener\('click'/, 'contract sign button opens the form');
+  const detail = js.slice(js.indexOf('function tabOfferDetail'), js.indexOf('function tabReferrals'));
+  for (const marker of ['aff-od-main', 'aff-od-rail', 'sharePanel(p)', 'aff-assets', 'aff-od-grid']) {
+    assert.ok(detail.includes(marker), `offer detail has ${marker}`);
+  }
+});

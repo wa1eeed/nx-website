@@ -139,3 +139,11 @@ and electronic contract"): publishing creates a new immutable version that
 appears immediately on the public terms page and in new contracts, existing
 signed contracts keep their version snapshot, and marketers are asked to
 re-sign the new version (`needs_signing`).
+
+Stylesheet order warning (owner 6.117): the dashboard shell loads the main
+site stylesheet (`assets/css/nx.css`) before `affiliate.css`, and `nx.css`
+reuses `aff-*` class names for the public affiliate program page, including
+`.aff-panel{display:none}` and `.aff-msg{display:none}`. Portal section
+cards therefore must keep their explicit `body.aff-dash-on` display resets
+at the end of `affiliate.css`; removing them hides account details, the
+contract, and offer texts/materials while the DOM still contains them.

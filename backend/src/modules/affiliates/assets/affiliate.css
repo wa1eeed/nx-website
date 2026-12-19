@@ -769,3 +769,25 @@ body.aff-dash-on .aff-item:hover{border-color:#C8D6E8;box-shadow:0 14px 34px -18
 .aff-od-jump{display:flex;flex-wrap:wrap;gap:.45rem}
 .aff-contract-jump{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem}
 .aff-panel[id]{scroll-margin-top:90px}
+
+/* Site-CSS collision guard (owner 6.117): the dashboard shell loads the main
+   site stylesheet (nx.css) before this file, and nx.css reuses aff-* class
+   names for the public affiliate program page. Two of its rules hid portal
+   content outright: `.aff-panel{display:none}` (program-page tab panels) hid
+   every portal section card — account details, contract, offer targeting
+   texts and materials — and `.aff-msg{display:none}` hid portal notices.
+   The portal rules below are scoped to the dashboard body and set display
+   explicitly, so site rules can never hide portal sections again. */
+body.aff-dash-on .aff-panel{display:block;padding:0}
+body.aff-dash-on .aff-msg{display:block}
+body.aff-dash-on .aff-contract-jump{display:flex}
+body.aff-dash-on .aff-note{display:block;max-width:none;margin:0;background:none;border:0;padding:0;color:var(--nx-muted);font-size:.86rem;line-height:1.8}
+body.aff-dash-on .aff-od-ognote{display:flex}
+body.aff-dash-on .aff-ic{display:inline-block;background:none;margin:0;border-radius:0}
+body.aff-dash-on .aff-linkrow{background:none;border:0;padding:0}
+body.aff-dash-on .aff-badge{letter-spacing:0;text-transform:none;font-family:inherit}
+body.aff-dash-on [hidden]{display:none !important}
+@media(max-width:1180px){
+  .aff-od-grid{grid-template-columns:1fr}
+  .aff-od-rail{position:static;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+}

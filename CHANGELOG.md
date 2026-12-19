@@ -11,6 +11,23 @@ are named here.
 
 ## [Unreleased]
 
+### Affiliate portal sections hidden by site CSS (owner 6.117, 2026-12-19)
+
+- Root cause found by rendering the portal with the live stylesheet order:
+  the dashboard shell loads the main site stylesheet (`nx.css`) before
+  `affiliate.css`, and `nx.css` reuses `aff-*` class names for the public
+  affiliate program page. Its `.aff-panel{display:none}` (program-page tab
+  panels) hid every portal section card — account personal/bank details,
+  the electronic contract, offer targeting texts and marketing materials —
+  and `.aff-msg{display:none}` hid portal notices. The 6.116 below-the-fold
+  explanation was wrong; the sections were rendered but display:none.
+- Portal stylesheet now explicitly outranks the colliding site rules under
+  `body.aff-dash-on` (panel/msg display, note/icon/link-row/badge resets),
+  `[hidden]` always wins so the contract sign form stays closed until the
+  sign button opens it, and the offer-detail rail stacks earlier (1180px).
+- Regression test asserts the portal resets cover every site `display:none`
+  collision and that account/offer-detail render markers exist.
+
 ### Offer texts/materials and contract discoverability (owner 6.116, 2026-12-19)
 
 - Investigation: live affiliate asset v=17 was byte-identical to local and
