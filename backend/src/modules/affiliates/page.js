@@ -149,7 +149,7 @@ const COPY = {
       ok: ['الإحالة لك', 'سجّل العميل اهتمامه خلال {days} يوما من أول زيارة عبر رابطك، فتثبت الإحالة باسمك حتى إتمام الفرصة، وتنجح عند تسجيل دفعة مؤكدة من العميل.'],
       late: ['انتهت مدة النسبة', 'مرّت أكثر من {days} يوما على تلك الزيارة، فلا تُحتسب الإحالة بناء عليها. شارك رابطك مع من يحتاج الحل الآن.'],
       first: ['الإحالة للمسوّق الأسبق', 'تُنسب الإحالة لأول مسوق صالح زار العميل عن طريقه، والقاعدة نفسها تحمي إحالاتك أنت من أي مسوق يأتي بعدك.'] },
-    promoteK: 'العروض المتاحة', portalK: 'كل ما تحتاجه في مكان واحد',
+    promoteK: 'العروض المتاحة', browseAll: 'تصفح جميع العروض', offerPrev: 'العرض السابق', offerNext: 'العرض التالي', offerGo: (n,total)=>`الانتقال إلى العرض ${n} من ${total}`, portalK: 'كل ما تحتاجه في مكان واحد',
     kitItem: ['chat', 'حزمة تسويق جاهزة', 'رسائل مكتوبة مسبقا لواتساب وX ولينكدإن والبريد لكل عرض، ورابطك الخاص مضاف داخلها تلقائيا.'],
     fit: { k: 'دقيقة واحدة', h: 'هل البرنامج يناسبك؟', intro: 'ثلاثة أسئلة سريعة تعرف بعدها هل البرنامج مناسب لقنواتك وجمهورك.', start: 'ابدأ', restart: 'أعد الاختبار',
       qs: [['من يتابعك أو تتعامل معه غالبا؟', [['أصحاب شركات ومديرون', 3], ['رواد أعمال ومتاجر إلكترونية', 3], ['جمهور عام لا يهتم بالأعمال', 0]]],
@@ -210,7 +210,7 @@ const COPY = {
       ok: ['The referral is yours', 'The client registered interest within {days} days of the first visit through your link, so the referral locks to you until the deal closes, and succeeds once a confirmed payment is recorded.'],
       late: ['The window has closed', 'More than {days} days passed since that visit, so it no longer counts toward a referral. Share your link with people who need the solution now.'],
       first: ['The earlier affiliate gets it', 'A referral belongs to the first valid affiliate through whom the client visited, and the same rule protects your referrals from anyone who comes after you.'] },
-    promoteK: 'Open offers', portalK: 'Everything in one place',
+    promoteK: 'Open offers', browseAll: 'Browse all offers', offerPrev: 'Previous offer', offerNext: 'Next offer', offerGo: (n,total)=>`Go to offer ${n} of ${total}`, portalK: 'Everything in one place',
     kitItem: ['chat', 'Ready-made marketing kit', 'Pre-written messages for WhatsApp, X, LinkedIn and email for every offer, with your personal link already inside.'],
     fit: { k: 'One minute', h: 'Is the program right for you?', intro: 'Three quick questions to see whether the program fits your channels and audience.', start: 'Start', restart: 'Start again',
       qs: [['Who follows you or works with you most?', [['Business owners and managers', 3], ['Entrepreneurs and online stores', 3], ['A general audience not into business', 0]]],
@@ -260,7 +260,7 @@ function copyFor(L, auto) {
 
 async function liveFacts() {
   const pol = (await query(`SELECT window_days FROM attribution_policies WHERE is_current`)).rows[0];
-  const pages = (await query(`SELECT p.slug, p.lang, published_snapshot->'affiliate' AS a, published_snapshot->'card' AS card, published_snapshot->>'summary' AS summary,
+  const pages = (await query(`SELECT p.slug, p.lang, published_snapshot->'affiliate' AS a, published_snapshot->'card' AS card, published_snapshot->'social' AS social, published_snapshot->>'summary' AS summary,
       (SELECT s->'props'->>'headline' FROM jsonb_array_elements(published_snapshot->'sections') s WHERE s->>'type'='hero' LIMIT 1) AS title,
       extract(epoch FROM p.published_at) AS at, c.name_ar, c.name_en
     FROM landing_pages p LEFT JOIN landing_categories c ON c.id=p.category_id
@@ -271,7 +271,7 @@ async function liveFacts() {
   const open = pages.filter(isOpen).length;
   // The newest open campaigns, shown as cards in the "promote" section (title and summary from the page card).
   const campaigns = pages.filter(isOpen).sort((a, b) => (b.at || 0) - (a.at || 0))
-    .map(p => ({ slug: p.slug, lang: p.lang, category: p.category, title: (p.card && p.card.title) || p.title, text: (p.card && p.card.summary) || p.summary }))
+    .map(p => ({ slug: p.slug, lang: p.lang, category: p.category, title: (p.card && p.card.title) || p.title, text: (p.card && p.card.summary) || p.summary, image: (p.card && p.card.cover) || (p.social && p.social.image) || null, imageAlt: (p.card && p.card.cover_alt) || (p.social && p.social.image_alt) || '' }))
     .filter(x => x.title && x.text);
   const cats = (await query(`SELECT DISTINCT c.name_ar, c.name_en FROM landing_pages p JOIN landing_categories c ON c.id=p.category_id WHERE p.status='published' AND p.visibility='public'`)).rows;
   const auto = ((await getSetting({ query }, 'hub_affiliate')) || {}).approval_mode === 'auto';
@@ -280,20 +280,36 @@ async function liveFacts() {
   return { days: pol ? pol.window_days : 90, open, cats, campaigns, auto, minW };
 }
 
-// "What you promote": cards of the open offers in this language (newest first, up to 6),
-// or a short paragraph when none is open yet. Never an empty heading.
+// "What you promote" (owner 6.118): elegant carousel of the open offers in this language
+// (newest first, up to 9) reusing the offers-hub card + scroll-snap carousel (arrows, dots,
+// swipe, RTL, reduced motion via landing.js), each card carrying the offer image, with a
+// "browse all offers" button below linking to the public offers hub. A short paragraph when
+// none is open yet. Never an empty heading.
 function promoteSection(L, c, o, f, fill) {
   const heading = o.heading || c.promote;
   const intro = o.intro ? fill(o.intro) : c.promoteIntro(f.open);
-  const mine = (f.campaigns || []).filter(x => x.lang === L).slice(0, 6);
-  if (mine.length >= 2) {
-    return { id: 'promote', type: 'use_cases', variant: 'cards', props: { eyebrow: c.promoteK, heading, intro: intro.slice(0, 400), items: mine.map(x => ({
-      ...(x.category && x.category[L] ? { industry: String(x.category[L]).slice(0, 60) } : {}),
-      title: String(x.title).slice(0, 90), text: String(x.text).slice(0, 300), link: `/landing/${x.slug}` })) } };
+  const mine = (f.campaigns || []).filter(x => x.lang === L).slice(0, 9);
+  const hub = L === 'en' ? '/landing/en/' : '/landing/';
+  if (!mine.length) {
+    return { id: 'promote', type: 'rich_text', variant: 'narrow', props: { eyebrow: c.promoteK, heading, paragraphs: [intro,
+      ...(f.cats.length ? [f.cats.map(x => (L === 'en' ? x.name_en : x.name_ar)).filter(Boolean).join(' · ')] : [])] } };
   }
-  return { id: 'promote', type: 'rich_text', variant: 'narrow', props: { eyebrow: c.promoteK, heading, paragraphs: [intro,
-    ...(mine.length === 1 ? [`[${mine[0].title}](/landing/${mine[0].slug})`] : []),
-    ...(f.cats.length ? [f.cats.map(x => (L === 'en' ? x.name_en : x.name_ar)).filter(Boolean).join(' · ')] : [])] } };
+  const card = (x) => `<article class="lpx-hcard">
+  <a class="lpx-hcard-media" href="/landing/${esc(x.slug)}/" tabindex="-1" aria-hidden="true">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" width="1200" height="630">` : `<span class="lpx-hcard-ph">${icon('layers')}</span>`}</a>
+  <div class="lpx-hcard-body">
+    ${x.category && x.category[L] ? `<p class="lpx-hcard-meta"><span>${esc(String(x.category[L]).slice(0, 60))}</span></p>` : ''}
+    <h3><a href="/landing/${esc(x.slug)}/">${esc(String(x.title).slice(0, 90))}</a></h3>
+    <p>${esc(String(x.text).slice(0, 300))}</p>
+    <a class="lpx-hcard-cta" href="/landing/${esc(x.slug)}/">${esc(c.open)} ${icon('arrow', 'lp-ic lp-ic-arrow')}</a>
+  </div></article>`;
+  return { id: 'promote', html: () => `<div class="wrap"><div class="lp-head"><p class="eyebrow">${esc(c.promoteK)}</p><h2 id="lpx-aff-offers-title">${esc(heading)}</h2><p>${esc(intro.slice(0, 400))}</p></div>
+<div class="lpx-aff-offers" data-lpx-feat>
+  ${mine.length > 1 ? `<div class="lpx-feat-nav lpx-aff-offers-nav"><button class="lpx-feat-btn" type="button" data-feat-prev aria-label="${esc(c.offerPrev)}" aria-controls="lpx-aff-offers-track">${icon('arrow')}</button><button class="lpx-feat-btn" type="button" data-feat-next aria-label="${esc(c.offerNext)}" aria-controls="lpx-aff-offers-track">${icon('arrow')}</button></div>` : ''}
+  <div class="lpx-feat-track" id="lpx-aff-offers-track" tabindex="0" role="region" aria-labelledby="lpx-aff-offers-title">${mine.map(card).join('')}</div>
+  ${mine.length > 1 ? `<div class="lpx-feat-dots">${mine.map((x, i) => `<button class="lpx-feat-dot${i === 0 ? ' is-on' : ''}" type="button" data-feat-dot="${i}" aria-label="${esc(c.offerGo(i + 1, mine.length))}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div>` : ''}
+</div>
+<p class="lpx-aff-offers-all"><a class="btn btn-primary" href="${hub}">${esc(c.browseAll)} ${icon('arrow', 'lp-ic lp-ic-arrow')}</a></p>
+</div>` };
 }
 
 // The referral card in the hero: an illustrative link (example code) and the live journey, animated in CSS.

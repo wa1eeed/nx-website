@@ -11,6 +11,16 @@ are named here.
 
 ## [Unreleased]
 
+### Affiliate program open-offers carousel (owner 6.118, 2026-12-19)
+
+- The public affiliate page "available offers" section is now an elegant
+  scroll-snap carousel reusing the offers-hub card and carousel engine
+  (arrows, dots, swipe, RTL, reduced motion): up to 9 newest open offers in
+  the page language, each card carrying the offer image (card cover, else
+  social image, else branded placeholder), category, title and summary.
+- A "Browse all offers" / «تصفح جميع العروض» button below the carousel
+  links to the public offers hub (`/landing/`, `/landing/en/`).
+
 ### Affiliate portal sections hidden by site CSS (owner 6.117, 2026-12-19)
 
 - Root cause found by rendering the portal with the live stylesheet order:

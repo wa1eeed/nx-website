@@ -557,6 +557,16 @@ html[lang=ar] .lpx-hub .lpx-hub-text h1{font-size:clamp(2.1rem,4.1vw,3.5rem)}
 .lpx-feat-dot::before{content:"";width:8px;height:8px;border-radius:999px;background:#C3CFE0;transition:width .3s var(--ease),background .3s}
 .lpx-feat-dot:hover::before{background:#93C5FD}
 .lpx-feat-dot.is-on::before{width:24px;background:var(--acc)}
+/* affiliate program open-offers carousel (owner 6.118): same card/track, nav above, browse-all below */
+.lpx-aff-offers{position:relative}
+.lpx-aff-offers-nav{justify-content:flex-end;margin-bottom:1rem}
+.lpx-aff-offers.is-js .lpx-feat-nav{display:flex}
+.lpx-aff-offers.is-js .lpx-feat-dots{display:flex}
+.lpx-aff-offers-all{display:flex;justify-content:center;margin:1.8rem 0 0}
+.lpx-aff-offers-all .btn{display:inline-flex;align-items:center;gap:.5rem}
+.lpx-aff-offers-all .lp-ic{width:18px;height:18px;color:currentColor}
+[dir=rtl] .lpx-aff-offers-all .lp-ic-arrow{transform:scaleX(-1)}
+@media(prefers-reduced-motion:reduce){.lpx-aff-offers .lpx-hcard,.lpx-aff-offers .lpx-hcard-media img{transition:none}.lpx-aff-offers .lpx-hcard:hover{transform:none}.lpx-aff-offers .lpx-hcard:hover .lpx-hcard-media img{transform:none}}
 /* cards */
 .lpx-hub-list{background:var(--canvas)}
 .lpx-hub-bar{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.4rem;margin-bottom:2rem}

@@ -138,3 +138,21 @@ test('affiliate portal sections never hidden by site CSS (owner 6.117)', () => {
     assert.ok(detail.includes(marker), `offer detail has ${marker}`);
   }
 });
+
+test('affiliate program page: open offers carousel with images + browse-all (owner 6.118)', () => {
+  const page = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/page.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/page.css'), 'utf8');
+  const js = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/landing.js'), 'utf8');
+  assert.match(page, /lpx-aff-offers" data-lpx-feat/, 'carousel uses the hub scroll-snap engine');
+  assert.match(page, /lpx-feat-track" id="lpx-aff-offers-track"/, 'carousel track');
+  assert.match(page, /data-feat-prev/, 'previous arrow');
+  assert.match(page, /data-feat-next/, 'next arrow');
+  assert.match(page, /data-feat-dot/, 'dots');
+  assert.match(page, /تصفح جميع العروض/, 'Arabic browse-all button');
+  assert.match(page, /Browse all offers/, 'English browse-all button');
+  assert.match(page, /lpx-aff-offers-all/, 'browse-all below the carousel');
+  assert.match(page, /card\.cover.*social.*image|image: \(p\.card && p\.card\.cover\)/, 'offer image from card cover or social image');
+  assert.match(css, /\.lpx-aff-offers\.is-js \.lpx-feat-nav\{display:flex\}/, 'arrows revealed by JS');
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\.lpx-aff-offers/, 'reduced motion respected');
+  assert.match(js, /data-lpx-feat/, 'carousel behaviour wired');
+});
