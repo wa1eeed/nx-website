@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+### Media library tabs, usage tags and scheduled orphan cleanup (owner 6.100, 2026-12-19)
+
+- Media library split into displayed-files and orphan-files tabs; orphan tab
+  explains why orphans exist and the deletion policy.
+- Every displayed file card is tagged with where it is used (site page,
+  landing page, article, social, knowledge, offers), naming the page/article.
+- Deleted and missing-object records move to the orphan tab instead of empty
+  cards; referenced-but-missing files are flagged for repair.
+- Orphans are auto-deleted after 30 days orphaned, with owner notice 7 days
+  before; owner can delete immediately or keep (exempt). Referenced/recent
+  files are never auto-deleted; all deletions audited. Migration `046_media_library_tabs.sql`.
+
+
 ### Media lifecycle cleanup (owner 6.99, 2026-12-19)
 - R2 keeps only displayed and approved files. Registered media now carries a
   lifecycle state (`active` / `orphaned` / `deleted`, migration

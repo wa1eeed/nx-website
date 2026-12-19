@@ -18,7 +18,7 @@ const REF_AR = { interested_lead: 'عميل مهتم', under_review: 'قيد ا�
 const amt = (v, c) => `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c === 'SAR' ? 'ريال' : c}`;
 
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
-const EVENT_TYPES = ['request.received', 'request.reply', 'request.stale', 'request.email_problem', 'lead.created', 'lead.stale', 'lead.reminder', 'lead.reply', 'lead.email_problem', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'content.problem', 'content.review', 'command.done', 'executor.changed', 'health.problem', 'backup.problem'];
+const EVENT_TYPES = ['request.received', 'request.reply', 'request.stale', 'request.email_problem', 'lead.created', 'lead.stale', 'lead.reminder', 'lead.reply', 'lead.email_problem', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'content.problem', 'content.review', 'command.done', 'executor.changed', 'health.problem', 'backup.problem', 'media.orphan_expiring'];
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -76,6 +76,13 @@ async function describe(ev) {
       link: `/admin/#/requests/${q.id}`, assigned: q.assigned_to || null, extraEmails: [], customer: c,
       sections: [{ title: 'الرسالة', rows: [['رقم الطلب', q.ref_code], ['الموضوع', m.subject], ['إلى', m.to], ['ما حدث', what], ['السبب', why]] }],
       badge: `تنبيه بريد · ${q.ref_code}`, cta: 'فتح الطلب', subject: `${what}: ${q.ref_code}` };
+  }
+  if (ev.type === 'media.orphan_expiring') {
+    return { title: 'ملف وسائط يتيم سيُحذف تلقائيًا قريبًا', mailTitle: 'تنبيه حذف ملف يتيم',
+      body: `ملف لا ترتبط به أي صفحة حية سيُحذف من R2 بعد ${p.days_left || 7} أيام ما لم تحتفظ به من مكتبة الوسائط، تبويب الملفات اليتيمة.`,
+      link: '/admin/#/media?tab=orphans', assigned: null, extraEmails: [],
+      sections: [{ title: 'الملف', rows: [['الرابط', p.url], ['الأيام المتبقية', p.days_left]] }],
+      badge: 'تنبيه وسائط', cta: 'فتح مكتبة الوسائط', subject: 'ملف يتيم سيُحذف تلقائيًا من R2 قريبًا' };
   }
   if (ev.type === 'lead.stale') {
     const l = (await query(`SELECT ref_code, name, company, interest, status, assigned_to, next_follow_up_at, deleted_at, merged_into_id FROM hub_leads WHERE id=$1`, [p.lead_id])).rows[0];

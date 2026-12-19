@@ -33,6 +33,8 @@ const { HttpError } = require('../../lib/http');
 const MU = require('../../core/media-url');
 
 const GRACE_HOURS = 24; // a fresh upload may not be placed in a document yet
+const AUTO_DELETE_DAYS = 30; // orphaned this long -> scheduled deletion (owner 6.100)
+const NOTICE_DAYS = 7; // owner is notified this many days before scheduled deletion
 const fail = (m, s = 400) => { throw new HttpError(s, m, s === 400 ? 'bad_request' : 'conflict'); };
 
 /** Every media-bucket URL inside a JSON/text value, canonicalised. */
@@ -54,16 +56,44 @@ function extractUrls(value, out = new Set()) {
   return out;
 }
 
+/** Where each referenced URL is displayed: Map<url, [{type,label,ref}]>.
+ * Types: landing | site | article | social | knowledge | offers. The admin
+ * media library renders these as usage tags on every file card. */
+async function collectUsage(db = { query }) {
+  const usage = new Map();
+  const add = (value, tag) => {
+    for (const url of extractUrls(value)) {
+      const list = usage.get(url) || [];
+      if (!list.some(t => t.type === tag.type && t.ref === tag.ref)) list.push(tag);
+      usage.set(url, list);
+    }
+  };
+  for (const r of (await db.query('SELECT slug, internal_name, status, doc, published_snapshot FROM landing_pages')).rows) {
+    const tag = { type: 'landing', label: r.internal_name || r.slug, ref: r.slug, status: r.status };
+    add(r.doc, tag); add(r.published_snapshot, tag);
+  }
+  for (const r of (await db.query('SELECT content FROM landing_hub')).rows)
+    add(r.content, { type: 'offers', label: 'Offers hub', ref: '/landing' });
+  for (const r of (await db.query('SELECT path, name, doc, live_doc FROM site_pages')).rows) {
+    const tag = { type: 'site', label: r.name || r.path, ref: r.path };
+    add(r.doc, tag); add(r.live_doc, tag);
+  }
+  for (const r of (await db.query("SELECT stream, kind, status, title, slug, channel, text, media, data FROM content_items WHERE status <> 'cancelled'")).rows) {
+    const isArticle = r.kind === 'article';
+    const tag = { type: isArticle ? 'article' : 'social',
+      label: r.title || r.slug || r.channel || r.stream, ref: r.slug || r.channel || String(r.stream), status: r.status };
+    add(r.text, tag); add(r.media, tag); add(r.data, tag);
+  }
+  for (const r of (await db.query("SELECT key, title, data, body FROM knowledge_entries WHERE status = 'approved'")).rows) {
+    const tag = { type: 'knowledge', label: r.title || r.key, ref: r.key };
+    add(r.data, tag); add(r.body, tag);
+  }
+  return usage;
+}
+
 /** URLs referenced by live documents (see header for what counts). */
 async function collectReferences(db = { query }) {
-  const refs = new Set();
-  const take = (rows, fields) => { for (const r of rows) for (const f of fields) extractUrls(r[f], refs); };
-  take((await db.query('SELECT doc, published_snapshot FROM landing_pages')).rows, ['doc', 'published_snapshot']);
-  take((await db.query('SELECT content FROM landing_hub')).rows, ['content']);
-  take((await db.query('SELECT doc, live_doc FROM site_pages')).rows, ['doc', 'live_doc']);
-  take((await db.query("SELECT text, media, data FROM content_items WHERE status <> 'cancelled'")).rows, ['text', 'media', 'data']);
-  take((await db.query("SELECT data, body FROM knowledge_entries WHERE status = 'approved'")).rows, ['data', 'body']);
-  return refs;
+  return new Set((await collectUsage(db)).keys());
 }
 
 /** Mark registered files orphaned/active from current references. Returns counts. */
@@ -77,7 +107,7 @@ async function refresh(db = { query }, reason = 'unreferenced') {
       await db.query("UPDATE media_assets SET lifecycle_status='orphaned', orphaned_at=now(), orphan_reason=$2 WHERE id=$1", [r.id, reason]);
       orphaned++;
     } else if (referenced && r.lifecycle_status === 'orphaned') {
-      await db.query("UPDATE media_assets SET lifecycle_status='active', orphaned_at=NULL, orphan_reason=NULL WHERE id=$1", [r.id]);
+      await db.query("UPDATE media_assets SET lifecycle_status='active', orphaned_at=NULL, orphan_reason=NULL, retained_at=NULL, retained_by=NULL, expiry_notified_at=NULL WHERE id=$1", [r.id]);
       reactivated++;
     }
   }
@@ -98,30 +128,61 @@ async function report(actor) {
   requirePerm(actor, 'settings.manage');
   const S = require('./storage');
   const summary = await refresh({ query }, 'admin scan');
-  const refs = await collectReferences({ query });
+  const usage = await collectUsage({ query });
+  const refs = new Set(usage.keys());
   const graceMs = GRACE_HOURS * 3600e3;
   const now = Date.now();
-  const registered = (await query(
-    `SELECT id, url, kind, bytes, source, created_by, created_at, orphaned_at, orphan_reason, page_id
-       FROM media_assets WHERE lifecycle_status='orphaned' ORDER BY created_at`)).rows
-    .map(r => ({ ...r, registered: true, age_hours: Math.floor((now - new Date(r.created_at)) / 3600e3),
-      deletable: now - new Date(r.created_at) > graceMs }));
-  let unregistered = [], storageReady = false, listError = null;
+  const schedule = (orphanedAt, retainedAt) => {
+    if (!orphanedAt || retainedAt) return { auto_delete_at: null, days_left: null };
+    const at = new Date(orphanedAt).getTime() + AUTO_DELETE_DAYS * 86400e3;
+    return { auto_delete_at: new Date(at).toISOString(), days_left: Math.max(0, Math.ceil((at - now) / 86400e3)) };
+  };
+  // Objects actually present in R2 under the Hub prefix (when configured):
+  // a registered file absent here is missing/deleted and belongs in the
+  // orphan tab, not as an empty card in the displayed tab.
+  let objects = null, storageReady = false, listError = null, prefix = 'hub', publicUrl = MU.publicUrl();
   try {
     const c = await S.effective();
+    prefix = c.prefix; publicUrl = c.publicUrl;
     storageReady = !!(c.accessKeyId && c.secretAccessKey && (c.accountId || c.endpoint));
-    if (storageReady) {
-      const known = new Set((await query('SELECT url FROM media_assets')).rows.map(r => MU.canonical(r.url)));
-      const objects = await S.listObjects(c.prefix + '/');
-      unregistered = objects
-        .map(o => ({ key: o.key, url: `${c.publicUrl}/${o.key}`, bytes: o.bytes, created_at: o.lastModified, registered: false,
-          age_hours: Math.floor((now - new Date(o.lastModified)) / 3600e3),
-          deletable: now - new Date(o.lastModified) > graceMs }))
-        .filter(o => !known.has(o.url) && !refs.has(o.url));
-    }
+    if (storageReady) objects = await S.listObjects(c.prefix + '/');
   } catch (e) { listError = e.message; }
+  const present = objects ? new Set(objects.map(o => MU.canonical(`${publicUrl}/${o.key}`))) : null;
+  const rows = (await query(
+    `SELECT id, url, kind, bytes, source, created_by, created_at, lifecycle_status,
+            orphaned_at, orphan_reason, retained_at, deleted_at, deleted_by, page_id
+       FROM media_assets ORDER BY created_at`)).rows;
+  const registered = [];
+  for (const r of rows) {
+    const url = MU.canonical(r.url);
+    const onBucket = url.startsWith(publicUrl + '/' + prefix + '/');
+    const missing = !!(present && onBucket && !present.has(url) && r.lifecycle_status !== 'deleted');
+    const referenced = refs.has(url);
+    if (r.lifecycle_status === 'active' && !missing) continue; // displayed tab
+    registered.push({ ...r, url, registered: true, missing,
+      deleted: r.lifecycle_status === 'deleted',
+      referenced, usages: usage.get(url) || [],
+      age_hours: Math.floor((now - new Date(r.created_at)) / 3600e3),
+      // Missing/deleted records are registry cleanup: always deletable.
+      // Referenced-but-missing is flagged for repair, never auto-deleted.
+      deletable: r.lifecycle_status === 'deleted' || missing ? !referenced
+        : now - new Date(r.created_at) > graceMs,
+      ...schedule(r.orphaned_at, r.retained_at) });
+  }
+  let unregistered = [];
+  if (objects) {
+    const known = new Set(rows.map(r => MU.canonical(r.url)));
+    unregistered = objects
+      .map(o => ({ key: o.key, url: `${publicUrl}/${o.key}`, bytes: o.bytes, created_at: o.lastModified,
+        registered: false, missing: false, deleted: false, referenced: false, usages: [],
+        age_hours: Math.floor((now - new Date(o.lastModified)) / 3600e3),
+        deletable: now - new Date(o.lastModified) > graceMs,
+        auto_delete_at: null, days_left: null }))
+      .filter(o => !known.has(MU.canonical(o.url)) && !refs.has(MU.canonical(o.url)));
+  }
   const all = [...registered, ...unregistered];
-  return { summary, grace_hours: GRACE_HOURS, storage_ready: storageReady, list_error: listError,
+  return { summary, grace_hours: GRACE_HOURS, auto_delete_days: AUTO_DELETE_DAYS, notice_days: NOTICE_DAYS,
+    storage_ready: storageReady, list_error: listError,
     orphans: all, total_bytes: all.reduce((n, o) => n + Number(o.bytes || 0), 0),
     deletable: all.filter(o => o.deletable).length };
 }
@@ -149,7 +210,7 @@ async function deleteOrphans(actor, x = {}) {
   const targets = [];
   if (ids.length) {
     const rows = (await query('SELECT * FROM media_assets WHERE id = ANY($1)', [ids])).rows;
-    for (const r of rows) targets.push({ id: r.id, url: r.url, created_at: r.created_at, status: r.lifecycle_status });
+    for (const r of rows) targets.push({ id: r.id, url: r.url, created_at: r.created_at, status: r.lifecycle_status, retained: !!r.retained_at });
     for (const id of ids) if (!rows.some(r => Number(r.id) === id)) skipped.push({ id, why: 'not found' });
   }
   for (const key of keys) targets.push({ key, url: `${c.publicUrl}/${key}`, created_at: null, status: 'unregistered' });
@@ -158,13 +219,21 @@ async function deleteOrphans(actor, x = {}) {
     // Safety re-check at delete time: a file referenced by any live document
     // is never deleted, whatever the earlier report said.
     if (refs.has(url)) { skipped.push({ url, why: 'referenced by a live document' }); continue; }
-    if (t.status === 'deleted') { skipped.push({ url, why: 'already deleted' }); continue; }
+    if (t.status === 'deleted') {
+      // Registry cleanup for an already-deleted file (empty card): purge the row.
+      await tx(async (db) => {
+        await db.query('DELETE FROM media_assets WHERE id=$1', [t.id]);
+        await audit(db, actor, 'media.purge_deleted_record', { entityType: 'media_asset', entityId: t.id,
+          before: { url }, meta: { reason } });
+      });
+      deleted.push(url); continue;
+    }
     if (t.created_at && Date.now() - new Date(t.created_at) <= graceMs && x.force !== true) {
       skipped.push({ url, why: `inside the ${GRACE_HOURS}h grace period` }); continue;
     }
     const key = t.key || url.slice(c.publicUrl.length + 1);
     if (!key.startsWith(c.prefix + '/') || key.includes('..')) { skipped.push({ url, why: 'outside the Hub folder' }); continue; }
-    await S.deleteObject(key);
+    await S.deleteObject(key).catch(e => { if (!/404|NoSuchKey/i.test(e.message)) throw e; }); // missing object: registry cleanup
     await tx(async (db) => {
       if (t.id) await db.query("UPDATE media_assets SET lifecycle_status='deleted', deleted_at=now(), deleted_by=$2 WHERE id=$1", [t.id, actor.label]);
       await audit(db, actor, 'media.delete_orphan', { entityType: 'media_asset', entityId: t.id || key,
@@ -175,4 +244,79 @@ async function deleteOrphans(actor, x = {}) {
   return { deleted, skipped };
 }
 
-module.exports = { extractUrls, collectReferences, refresh, refreshSoon, report, deleteOrphans, GRACE_HOURS };
+
+/** Owner keeps an orphan: exempt from scheduled deletion until re-referenced
+ * or manually deleted. Unregistered objects are registered as retained. */
+async function keepOrphans(actor, x = {}) {
+  requirePerm(actor, 'settings.manage');
+  const ids = [...new Set((x.ids || []).map(Number).filter(Number.isInteger))].slice(0, 200);
+  const keys = [...new Set((x.keys || []).map(String))].slice(0, 200);
+  if (!ids.length && !keys.length) fail('nothing selected');
+  const S = require('./storage'); const c = await S.effective();
+  const kept = [];
+  await tx(async (db) => {
+    for (const id of ids) {
+      const r = (await db.query(
+        `UPDATE media_assets SET retained_at=now(), retained_by=$2, expiry_notified_at=NULL
+          WHERE id=$1 AND lifecycle_status='orphaned' RETURNING url`, [id, actor.label])).rows[0];
+      if (r) { kept.push(r.url); await audit(db, actor, 'media.keep_orphan', { entityType: 'media_asset', entityId: id, after: { url: r.url } }); }
+    }
+    for (const key of keys) {
+      if (!key.startsWith(c.prefix + '/') || key.includes('..')) continue;
+      const url = `${c.publicUrl}/${key}`;
+      const kind = /\.(mp4|webm)$/i.test(key) ? 'video' : /\.pdf$/i.test(key) ? 'document' : 'image';
+      const r = (await db.query(
+        `INSERT INTO media_assets(url, kind, source, created_by, lifecycle_status, orphaned_at, orphan_reason, retained_at, retained_by)
+         VALUES ($1,$2,'orphan-report',$3,'orphaned',now(),'unregistered object retained by owner',now(),$3)
+         ON CONFLICT (url) DO UPDATE SET retained_at=now(), retained_by=$3, expiry_notified_at=NULL RETURNING id`,
+        [url, kind, actor.label])).rows[0];
+      kept.push(url);
+      await audit(db, actor, 'media.keep_orphan', { entityType: 'media_asset', entityId: r.id, after: { url } });
+    }
+  });
+  return { kept };
+}
+
+let lastTick = 0;
+/**
+ * Scheduled cleanup (owner 6.100): an orphan unreferenced for AUTO_DELETE_DAYS
+ * is deleted automatically, unless the owner retained it. The owner is
+ * notified NOTICE_DAYS before. Referenced and recent files are never touched;
+ * references are re-checked immediately before deletion. Throttled to 6h.
+ */
+async function tick(now = new Date()) {
+  if (Date.now() - lastTick < 6 * 3600e3 && lastTick) return { ran: false };
+  lastTick = Date.now();
+  const { emit } = require('../../core/events');
+  const { systemActor } = require('../../core/actor');
+  await refresh({ query }, 'scheduled scan');
+  const usage = await collectUsage({ query });
+  const refs = new Set(usage.keys());
+  const rows = (await query(
+    `SELECT * FROM media_assets WHERE lifecycle_status='orphaned' AND retained_at IS NULL
+       AND orphaned_at IS NOT NULL ORDER BY orphaned_at`)).rows;
+  let notified = 0, deleted = 0;
+  for (const r of rows) {
+    const url = MU.canonical(r.url);
+    if (refs.has(url)) continue; // re-referenced since marking; refresh reactivates
+    const ageDays = (now - new Date(r.orphaned_at)) / 86400e3;
+    if (ageDays >= AUTO_DELETE_DAYS - NOTICE_DAYS && ageDays < AUTO_DELETE_DAYS && !r.expiry_notified_at) {
+      await tx(async (db) => {
+        await emit(db, 'media.orphan_expiring', { aggregateType: 'media_asset', aggregateId: r.id,
+          payload: { media_id: Number(r.id), url, days_left: Math.ceil(AUTO_DELETE_DAYS - ageDays) },
+          idempotencyKey: `media.orphan_expiring:${r.id}:${new Date(r.orphaned_at).toISOString()}` });
+        await db.query('UPDATE media_assets SET expiry_notified_at=now() WHERE id=$1', [r.id]);
+      });
+      notified++;
+    }
+    if (ageDays >= AUTO_DELETE_DAYS && now - new Date(r.created_at) > GRACE_HOURS * 3600e3) {
+      const res = await deleteOrphans(systemActor('media-lifecycle'),
+        { confirm: true, reason: `scheduled cleanup: orphaned ${AUTO_DELETE_DAYS} days without owner retention`, ids: [r.id] })
+        .catch(() => ({ deleted: [] }));
+      deleted += res.deleted.length;
+    }
+  }
+  return { ran: true, notified, deleted };
+}
+
+module.exports = { extractUrls, collectReferences, refresh, refreshSoon, report, deleteOrphans, keepOrphans, tick, collectUsage, GRACE_HOURS, AUTO_DELETE_DAYS, NOTICE_DAYS };

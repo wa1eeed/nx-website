@@ -1303,48 +1303,84 @@
     dirtyCheck = null;
     const qs = new URLSearchParams((location.hash.split('?')[1]) || '');
     const kind = qs.get('kind') || '';
-    const list = await api('GET', '/media?limit=200' + (kind ? '&kind=' + kind : ''));
+    const tab = qs.get('tab') === 'orphans' && can('settings.manage') ? 'orphans' : 'displayed';
+    const fmtBytes = (b) => (b == null ? '' : b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
     const main = shell('مكتبة الوسائط', can('media.write') ? [h('button', { class: 'btn primary', type: 'button', onclick: uploadDialog }, icon('upload'), 'رفع ملف'),
       h('button', { class: 'btn', type: 'button', onclick: mediaDialog }, icon('link'), 'تسجيل رابط')] : null);
-    main.appendChild(h('div', { class: 'nx-row chips' }, [['', 'الكل'], ['image', 'صور'], ['video', 'فيديو'], ['document', 'مستندات']].map(([k, l]) =>
-      h('a', { class: 'btn sm' + (k === kind ? ' primary' : ''), href: '#/media' + (k ? '?kind=' + k : '') }, l))));
-    const fmtBytes = (b) => (b == null ? '' : b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
-    if (!list.items.length) main.appendChild(h('div', { class: 'card' }, h('div', { class: 'empty' }, icon('photo'), h('span', null, 'لا توجد ملفات بعد. ارفع أول صورة لصفحات الهبوط.'))));
-    main.appendChild(h('div', { class: 'media-grid' }, list.items.map(m => h('div', { class: 'card raw media-card' },
-      h('div', { class: 'media-thumb' }, m.kind === 'image' ? h('img', { src: m.url, alt: m.alt_ar || m.alt_en || '', loading: 'lazy' }) : icon(m.kind === 'video' ? 'player-play' : 'file-text')),
-      h('div', { class: 'media-meta' }, h('div', { class: 'media-alt' }, m.alt_ar || m.alt_en || h('span', { class: 'text-secondary' }, 'بدون نص بديل')),
-        h('div', { class: 'small text-secondary' }, [m.width ? `${m.width}×${m.height}` : null, fmtBytes(m.bytes), fmtDate(m.created_at)].filter(Boolean).join(' · ')),
-        h('div', { class: 'nx-row' }, h('button', { class: 'btn sm', type: 'button', onclick: () => copy(m.url) }, icon('copy'), 'نسخ الرابط'),
-          h('a', { class: 'btn sm', href: m.url, target: '_blank', rel: 'noopener' }, icon('external-link'))))))));
-    // Media lifecycle (6.99): orphan files no live document references.
-    // Deletion is owner-only, confirmed, reasoned and audited server-side.
-    if (can('settings.manage')) {
-      const box = h('div', { class: 'card' }, h('h2', null, 'ملفات يتيمة في R2'),
-        h('p', { class: 'small text-secondary' }, 'ملفات لا ترتبط بأي صفحة أو محتوى حي، مثل تجارب ما قبل الاعتماد. الحذف نهائي من R2 ولا يمس أي ملف معروض أو معتمد، والملفات الحديثة محمية بفترة سماح.'));
+    // Tabs (owner 6.100): displayed files first, orphans second with purpose.
+    if (can('settings.manage')) main.appendChild(h('nav', { class: 'tabs', 'aria-label': 'أقسام مكتبة الوسائط' },
+      h('a', { href: '#/media', class: tab === 'displayed' ? 'on' : '', 'aria-current': tab === 'displayed' ? 'page' : null }, 'الملفات المعروضة'),
+      h('a', { href: '#/media?tab=orphans', class: tab === 'orphans' ? 'on' : '', 'aria-current': tab === 'orphans' ? 'page' : null }, 'الملفات اليتيمة')));
+    const USAGE_AR = { landing: 'صفحة هبوط', site: 'صفحة أساسية', article: 'مقال', social: 'سوشال ميديا', knowledge: 'معرفة معتمدة', offers: 'صفحة العروض' };
+    const usageTags = (m) => (m.usages && m.usages.length)
+      ? h('div', { class: 'media-tags' }, m.usages.map(u =>
+          h('span', { class: 'media-tag media-tag-' + u.type, title: u.ref || '' }, `${USAGE_AR[u.type] || u.type}: ${u.label}`)))
+      : h('div', { class: 'media-tags' }, h('span', { class: 'media-tag media-tag-none' }, 'غير معروض حاليًا'));
+    if (tab === 'displayed') {
+      const list = await api('GET', '/media?limit=200' + (kind ? '&kind=' + kind : ''));
+      main.appendChild(h('p', { class: 'small text-secondary' },
+        'الملفات المعروضة أو المعتمدة في صفحات حية. الوسم على كل ملف يوضح أين يُعرض، والملفات غير المرتبطة بأي صفحة تنتقل إلى تبويب الملفات اليتيمة.'));
+      main.appendChild(h('div', { class: 'nx-row chips' }, [['', 'الكل'], ['image', 'صور'], ['video', 'فيديو'], ['document', 'مستندات']].map(([k, l]) =>
+        h('a', { class: 'btn sm' + (k === kind ? ' primary' : ''), href: '#/media' + (k ? '?kind=' + k : '') }, l))));
+      if (!list.items.length) main.appendChild(h('div', { class: 'card' }, h('div', { class: 'empty' }, icon('photo'), h('span', null, 'لا توجد ملفات معروضة بعد. ارفع أول صورة لصفحات الهبوط.'))));
+      main.appendChild(h('div', { class: 'media-grid' }, list.items.map(m => h('div', { class: 'card raw media-card' },
+        h('div', { class: 'media-thumb' }, m.kind === 'image'
+          ? h('img', { src: m.url, alt: m.alt_ar || m.alt_en || '', loading: 'lazy',
+              onerror: (e) => { e.target.replaceWith(h('span', { class: 'small' }, 'الملف غير موجود على R2، راجع تبويب اليتيمة')); } })
+          : m.kind === 'video' ? h('video', { src: m.url, preload: 'metadata', muted: true, playsinline: true })
+          : icon('file-text')),
+        h('div', { class: 'media-meta' }, h('div', { class: 'media-alt' }, m.alt_ar || m.alt_en || h('span', { class: 'text-secondary' }, 'بدون نص بديل')),
+          usageTags(m),
+          h('div', { class: 'small text-secondary' }, [m.width ? `${m.width}×${m.height}` : null, fmtBytes(m.bytes), fmtDate(m.created_at)].filter(Boolean).join(' · ')),
+          h('div', { class: 'nx-row' }, h('button', { class: 'btn sm', type: 'button', onclick: () => copy(m.url) }, icon('copy'), 'نسخ الرابط'),
+            h('a', { class: 'btn sm', href: m.url, target: '_blank', rel: 'noopener' }, icon('external-link'))))))));
+    } else {
+      // Orphans: why they exist + deletion policy, stated plainly.
+      const box = h('div', { class: 'card' }, h('h2', null, 'الملفات اليتيمة في R2'),
+        h('p', { class: 'small' },
+          'لماذا توجد؟ أثناء تطوير صفحة تُرفع صور وفيديوهات تجريبية وتُعرض في المسودة لاعتمادك. إن استُبدلت أو حُذف قسمها أو نُشرت الصفحة دونها صارت يتيمة: لا ترتبط بأي صفحة أو محتوى حي. هذا التبويب يجمعها مع السجلات المحذوفة سابقًا والملفات المفقودة من R2، حتى يبقى التخزين نظيفًا ولا تتراكم تجارب غير معتمدة.'),
+        h('p', { class: 'small' },
+          'سياسة الحذف: لا تحتاج حذفها بنفسك. اليتيم يُحذف تلقائيًا بعد 30 يومًا من صيرورته يتيمًا، ويصلك تنبيه قبل الحذف بسبعة أيام. يمكنك حذف أي ملف فورًا من هنا، أو الاحتفاظ به فيُستثنى من الحذف التلقائي. الملف المعروض في أي صفحة حية لا يُحذف أبدًا، والحديث محمي بفترة سماح 24 ساعة، وكل حذف مسجل في التدقيق.'));
       const body = h('div', null, h('p', { class: 'small muted' }, 'جارٍ الفحص…'));
       box.appendChild(body); main.appendChild(box);
       api('GET', '/media/orphans').then(rep => {
         clear(body);
-        if (!rep.storage_ready) body.appendChild(h('p', { class: 'small' }, 'التخزين غير مهيأ، فلا يمكن فحص ملفات R2 غير المسجلة.'));
+        if (!rep.storage_ready) body.appendChild(h('p', { class: 'small' }, 'التخزين غير مهيأ، فلا يمكن فحص ملفات R2 غير المسجلة أو المفقودة.'));
         if (!rep.orphans.length) { body.appendChild(h('p', { class: 'small' }, 'لا ملفات يتيمة. R2 نظيف.')); return; }
         const checks = rep.orphans.map(o => {
           const c = h('input', { type: 'checkbox', disabled: !o.deletable ? true : null });
           return { o, c };
         });
-        body.appendChild(h('p', { class: 'small' }, `${rep.orphans.length} ملفًا يتيمًا (${fmtBytes(rep.total_bytes)})، منها ${rep.deletable} قابلة للحذف بعد فترة السماح ${rep.grace_hours} ساعة.`));
-        body.appendChild(h('div', null, checks.map(({ o, c }) => h('label', { class: 'nx-row small' }, c,
+        const stateOf = (o) => o.deleted ? 'محذوف سابقًا، سجل فقط'
+          : o.missing ? (o.referenced ? 'مفقود من R2 لكنه مرتبط بصفحة، يحتاج إصلاحًا' : 'مفقود من R2')
+          : o.retained_at ? 'محتفظ به، مستثنى من الحذف التلقائي'
+          : o.auto_delete_at ? `حذف تلقائي بعد ${o.days_left} يوم`
+          : o.registered ? 'مسجل' : 'غير مسجل';
+        body.appendChild(h('p', { class: 'small' }, `${rep.orphans.length} ملفًا يتيمًا (${fmtBytes(rep.total_bytes)})، منها ${rep.deletable} قابلة للحذف الآن.`));
+        body.appendChild(h('div', null, checks.map(({ o, c }) => h('label', { class: 'nx-row small media-orphan-row' }, c,
           h('span', { class: 'mono ltr' }, o.url.split('/').slice(-2).join('/')),
-          h('span', { class: 'text-secondary' }, [fmtBytes(o.bytes), o.registered ? 'مسجل' : 'غير مسجل', `${o.age_hours} ساعة`, o.deletable ? null : 'داخل فترة السماح'].filter(Boolean).join(' · '))))));
-        body.appendChild(h('button', { class: 'btn danger', type: 'button', onclick: async () => {
-          const sel = checks.filter(x => x.c.checked).map(x => x.o);
-          if (!sel.length) { toast('اختر ملفًا واحدًا على الأقل', true); return; }
-          const reason = prompt('سبب الحذف (يُسجل في التدقيق):', 'تنظيف ملفات تجريبية غير معتمدة');
-          if (!reason) return;
-          if (!confirm(`حذف ${sel.length} ملفًا نهائيًا من R2؟ لا يمكن التراجع، والملفات المرتبطة بأي صفحة حية لن تُحذف.`)) return;
-          const r = await act(() => api('POST', '/media/orphans/delete', { confirm: true, reason,
-            ids: sel.filter(o => o.registered).map(o => o.id), keys: sel.filter(o => !o.registered).map(o => o.key) }), 'حُذفت الملفات اليتيمة');
-          if (r) { toast(`حُذف ${r.deleted.length}، وتُخطي ${r.skipped.length}`); viewMedia(); }
-        } }, icon('trash'), 'حذف المحدد من R2'));
+          h('span', { class: 'media-tag ' + (o.deleted || o.missing ? 'media-tag-missing' : 'media-tag-none') }, stateOf(o)),
+          o.usages && o.usages.length ? usageTags(o) : null,
+          h('span', { class: 'text-secondary' }, [fmtBytes(o.bytes), `${o.age_hours} ساعة`, o.deletable ? null : 'غير قابل للحذف الآن'].filter(Boolean).join(' · '))))));
+        const selected = () => checks.filter(x => x.c.checked).map(x => x.o);
+        body.appendChild(h('div', { class: 'nx-row' },
+          h('button', { class: 'btn danger', type: 'button', onclick: async () => {
+            const sel = selected();
+            if (!sel.length) { toast('اختر ملفًا واحدًا على الأقل', true); return; }
+            const reason = prompt('سبب الحذف (يُسجل في التدقيق):', 'تنظيف ملفات تجريبية غير معتمدة');
+            if (!reason) return;
+            if (!confirm(`حذف ${sel.length} ملفًا نهائيًا من R2؟ لا يمكن التراجع، والملفات المرتبطة بأي صفحة حية لن تُحذف.`)) return;
+            const r = await act(() => api('POST', '/media/orphans/delete', { confirm: true, reason,
+              ids: sel.filter(o => o.registered).map(o => o.id), keys: sel.filter(o => !o.registered).map(o => o.key) }), 'حُذفت الملفات اليتيمة');
+            if (r) { toast(`حُذف ${r.deleted.length}، وتُخطي ${r.skipped.length}`); viewMedia(); }
+          } }, icon('trash'), 'حذف المحدد الآن'),
+          h('button', { class: 'btn', type: 'button', onclick: async () => {
+            const sel = selected().filter(o => !o.deleted);
+            if (!sel.length) { toast('اختر ملفًا يتيمًا واحدًا على الأقل للاحتفاظ به', true); return; }
+            const r = await act(() => api('POST', '/media/orphans/keep', {
+              ids: sel.filter(o => o.registered).map(o => o.id), keys: sel.filter(o => !o.registered).map(o => o.key) }), 'احتُفظ بالملفات المحددة');
+            if (r) { toast(`احتُفظ بـ${r.kept.length} ملفًا، لن تُحذف تلقائيًا`); viewMedia(); }
+          } }, icon('shield-check'), 'الاحتفاظ بالمحدد')));
       }).catch(e => { clear(body); body.appendChild(h('p', { class: 'small' }, 'تعذر فحص الملفات اليتيمة: ' + e.message)); });
     }
     function uploadDialog() {

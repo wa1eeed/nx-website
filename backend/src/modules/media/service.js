@@ -46,7 +46,14 @@ async function list(actor, x = {}) {
   if (x.page) { args.push((await L.pageRow({ query }, x.page)).id); where += ` AND page_id=$${args.length}`; }
   if (x.kind) { args.push(String(x.kind)); where += ` AND kind=$${args.length}`; }
   const limit = Math.min(Math.max(parseInt(x.limit, 10) || 50, 1), 200);
-  return { items: (await query(`SELECT * FROM media_assets WHERE true ${where} ORDER BY created_at DESC LIMIT ${limit}`, args)).rows };
+  // Displayed/approved tab (owner 6.100): orphaned and deleted records live
+  // in the orphan tab, never as empty cards here or in media pickers.
+  const lifecycle = ['active', 'orphaned', 'deleted'].includes(x.lifecycle) ? x.lifecycle : 'active';
+  args.push(lifecycle);
+  const rows = (await query(`SELECT * FROM media_assets WHERE lifecycle_status=$${args.length} ${where} ORDER BY created_at DESC LIMIT ${limit}`, args)).rows;
+  const MU = require('../../core/media-url');
+  const usage = await require('./lifecycle').collectUsage({ query }).catch(() => new Map());
+  return { items: rows.map(r => ({ ...r, usages: usage.get(MU.canonical(r.url)) || [] })) };
 }
 
 module.exports = { register, list, KINDS };

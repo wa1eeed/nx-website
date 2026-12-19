@@ -71,3 +71,17 @@ test('executor scope: shared يشمل/لا يشمل block in both cards, no plat
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   assert.match(css, /\.exec-scope-cols\{display:grid/, 'scope columns styled');
 });
+
+test('media library: displayed tab first, orphan tab explained, usage tags, deletion policy (owner 6.100)', () => {
+  const iDisp = SRC.indexOf("'الملفات المعروضة'");
+  const iOrph = SRC.indexOf("'الملفات اليتيمة'");
+  assert.ok(iDisp > 0 && iOrph > iDisp, 'displayed tab before orphan tab');
+  assert.match(SRC, /#\/media\?tab=orphans/, 'orphan tab route');
+  assert.match(SRC, /لماذا توجد؟/, 'orphan purpose explained');
+  assert.match(SRC, /يُحذف تلقائيًا بعد 30 يومًا/, 'scheduled deletion policy stated');
+  assert.match(SRC, /تنبيه قبل الحذف بسبعة أيام/, 'owner notice stated');
+  assert.match(SRC, /الاحتفاظ بالمحدد/, 'keep action present');
+  for (const x of ['صفحة هبوط', 'صفحة أساسية', 'مقال', 'سوشال ميديا']) assert.ok(SRC.includes(x), `usage tag: ${x}`);
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  assert.match(css, /\.media-tag\{/, 'usage tags styled');
+});

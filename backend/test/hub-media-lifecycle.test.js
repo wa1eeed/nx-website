@@ -22,6 +22,11 @@ test.before(async () => {
       res.writeHead(200, { 'content-type': 'application/xml' });
       return res.end(`<?xml version="1.0"?><ListBucketResult><IsTruncated>false</IsTruncated>
         <Contents><Key>hub/trial/unregistered-old.mp4</Key><Size>1234</Size><LastModified>2026-12-01T00:00:00.000Z</LastModified></Contents>
+        <Contents><Key>hub/landing/x/used.mp4</Key><Size>10</Size><LastModified>2026-12-01T00:00:00.000Z</LastModified></Contents>
+        <Contents><Key>hub/landing/x/fresh.mp4</Key><Size>10</Size><LastModified>2026-12-01T00:00:00.000Z</LastModified></Contents>
+        <Contents><Key>hub/landing/x/old-orphan.mp4</Key><Size>10</Size><LastModified>2026-11-01T00:00:00.000Z</LastModified></Contents>
+        <Contents><Key>hub/landing/x/kept-orphan.mp4</Key><Size>10</Size><LastModified>2026-11-01T00:00:00.000Z</LastModified></Contents>
+        <Contents><Key>hub/landing/x/expiring.mp4</Key><Size>10</Size><LastModified>2026-11-01T00:00:00.000Z</LastModified></Contents>
         </ListBucketResult>`);
     }
     res.writeHead(200); res.end();
@@ -86,4 +91,47 @@ test('delete needs owner, confirmation and reason; referenced and fresh files ar
   assert.ok(trial.deleted_by);
   const audit = (await pool.query(`SELECT * FROM audit_logs WHERE action='media.delete_orphan'`)).rows;
   assert.equal(audit.length, 2, 'every deletion audited');
+});
+
+test('usage tags, displayed list, deleted/missing records in orphan report (owner 6.100)', async () => {
+  const M = require('../src/modules/media/service');
+  const list = await M.list(owner(), {});
+  const used = list.items.find(i => i.url.endsWith('/used.mp4'));
+  assert.ok(used, 'displayed file listed');
+  assert.ok(used.usages.some(u => u.type === 'landing' && u.ref === 'media-lifecycle-test'), 'usage tag names the landing page');
+  assert.ok(!list.items.some(i => i.url.endsWith('/trial.mp4')), 'deleted record not an empty card in displayed tab');
+  const rep = await ML.report(owner());
+  const trial = rep.orphans.find(o => o.url.endsWith('/trial.mp4'));
+  assert.equal(trial.deleted, true, 'previously deleted record moved to orphan tab');
+  assert.equal(trial.deletable, true, 'deleted record purgeable');
+  const purged = await ML.deleteOrphans(owner(), { confirm: true, reason: 'purge deleted record', ids: [trial.id] });
+  assert.equal(purged.deleted.length, 1);
+  assert.equal((await pool.query('SELECT 1 FROM media_assets WHERE id=$1', [trial.id])).rows.length, 0, 'registry row purged');
+});
+
+test('keep exempts from scheduled deletion; tick notices then auto-deletes after 30 days', async () => {
+  const mk = async (name, orphanDays) => {
+    const a = await asset(`${PUB}/hub/landing/x/${name}`, 40);
+    await pool.query("UPDATE media_assets SET lifecycle_status='orphaned', orphaned_at=now()-($2||' days')::interval WHERE id=$1", [a.id, String(orphanDays)]);
+    return a;
+  };
+  const old = await mk('old-orphan.mp4', 31);
+  const kept = await mk('kept-orphan.mp4', 31);
+  const expiring = await mk('expiring.mp4', 24);
+  const keepRes = await ML.keepOrphans(owner(), { ids: [kept.id] });
+  assert.equal(keepRes.kept.length, 1);
+  const before = deletedKeys.length;
+  const r = await ML.tick(new Date());
+  assert.equal(r.ran, true);
+  assert.ok(r.deleted >= 1, 'old orphan auto-deleted');
+  assert.ok(deletedKeys.slice(before).some(k => k.includes('old-orphan')), 'R2 object removed by schedule');
+  const rows = (await pool.query('SELECT id, lifecycle_status, retained_at, expiry_notified_at FROM media_assets WHERE id = ANY($1)', [[old.id, kept.id, expiring.id]])).rows;
+  assert.equal(rows.find(x => x.id === old.id).lifecycle_status, 'deleted');
+  assert.equal(rows.find(x => x.id === kept.id).lifecycle_status, 'orphaned', 'retained orphan survives schedule');
+  assert.ok(rows.find(x => x.id === kept.id).retained_at);
+  assert.ok(rows.find(x => x.id === expiring.id).expiry_notified_at, 'owner notified before scheduled deletion');
+  const ev = (await pool.query("SELECT * FROM domain_events WHERE type='media.orphan_expiring'")).rows;
+  assert.ok(ev.length >= 1, 'expiry notice event emitted');
+  const audit = (await pool.query("SELECT * FROM audit_logs WHERE action='media.delete_orphan' AND meta->>'reason' LIKE 'scheduled cleanup%'")).rows;
+  assert.ok(audit.length >= 1, 'scheduled deletion audited');
 });

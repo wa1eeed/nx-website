@@ -224,6 +224,7 @@ router.post('/media', A((a, r) => M.register(a, r.body || {}, 'admin')));
 const ML = require('../../modules/media/lifecycle');
 router.get('/media/orphans', A((a) => ML.report(a)));
 router.post('/media/orphans/delete', A((a, r) => ML.deleteOrphans(a, r.body || {})));
+router.post('/media/orphans/keep', A((a, r) => ML.keepOrphans(a, r.body || {})));
 
 // users & roles
 router.get('/roles', A((a) => users.listRoles(a)));

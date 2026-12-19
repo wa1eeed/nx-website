@@ -1,6 +1,7 @@
 # Media lifecycle: R2 keeps only displayed and approved files
 
-Owner decision 6.99 (2026-12-19), migration `045_media_lifecycle.sql`,
+Owner decisions 6.99 and 6.100 (2026-12-19), migrations `045_media_lifecycle.sql`
+and `046_media_library_tabs.sql`,
 code `backend/src/modules/media/lifecycle.js`.
 
 ## The rule
@@ -51,17 +52,39 @@ every landing-page update (replacement cleanup) and publish (approval
 cleanup), and on demand when the owner opens the orphan report. Marking is
 not deletion: nothing is removed from R2 by a refresh.
 
-The orphan report (`GET /api/hub/media/orphans`, card «ملفات يتيمة في R2» on
-the media library page, `settings.manage` only) lists:
+The media library (`#/media`) has two tabs (owner 6.100): **displayed files**
+first — only active, referenced files, each card tagged with where it is
+displayed (main site page, landing page, article, social post, approved
+knowledge, offers hub, naming the page/article where feasible; multiple tags
+when used in several places) — and **orphan files** second
+(`#/media?tab=orphans`, `settings.manage` only), explaining why orphans exist
+(unapproved trials from page development) and the deletion policy below.
+Previously deleted records and registered files whose R2 object is missing
+appear in the orphan tab, never as empty cards in the displayed tab; a
+referenced-but-missing file is flagged for repair and is never auto-deleted.
 
-- registered orphans, with size, age, source and orphan reason;
+The orphan report (`GET /api/hub/media/orphans`) lists:
+
+- registered orphans, with size, age, source, orphan reason, scheduled
+  deletion date and retention state;
+- previously deleted records (registry cleanup) and missing objects;
 - **unregistered** R2 objects under the Hub prefix (for example a signed
   upload that was never registered into the library), with size and age.
 
 ## How deletion works
 
-Deletion is never automatic. In the media library card the owner selects
-files, gives a reason, and confirms. The server then, for each file:
+Scheduled deletion (owner 6.100): the owner does **not** have to delete
+orphans manually. An orphan unreferenced for **30 days** is deleted
+automatically by the Hub tick; the owner is notified **7 days before**
+(`media.orphan_expiring`, in-app and email to super admins) and can instead
+**keep** the file in the orphan tab (`POST /api/hub/media/orphans/keep`),
+which exempts it from scheduled deletion until it is re-referenced or deleted
+manually. Referenced and recent files are never auto-deleted, and references
+are re-checked immediately before any deletion. Every scheduled deletion is
+audited with its reason.
+
+Manual deletion stays available: in the orphan tab the owner selects files,
+gives a reason, and confirms. The server then, for each file:
 
 1. re-checks references immediately before deleting — a file referenced by
    any live document is skipped, whatever an earlier report said;

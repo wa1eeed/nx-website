@@ -978,6 +978,9 @@
 | `orphan_reason` | text | yes |  |  |
 | `deleted_at` | timestamp with time zone | yes |  |  |
 | `deleted_by` | text | yes |  |  |
+| `retained_at` | timestamp with time zone | yes |  |  |
+| `retained_by` | text | yes |  |  |
+| `expiry_notified_at` | timestamp with time zone | yes |  |  |
 
 ## notification_deliveries
 

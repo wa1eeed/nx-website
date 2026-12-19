@@ -1229,3 +1229,12 @@ button.crm-step-btn:hover .crm-step-dot{border-color:var(--nx-brand);color:var(-
 .crm-reminders-card{border:1px dashed #E8C87E;background:#FFFDF7}
 .crm-reminders-card .crm-reminder-ic{background:#FFF3DC;color:#B26A00}
 @media (max-width:560px){.crm-card-tag{display:none}}
+/* media usage tags + orphan tab (owner 6.100) */
+.media-thumb video{width:100%;height:100%;object-fit:cover}
+.media-tags{display:flex;flex-wrap:wrap;gap:.3rem}
+.media-tag{font-size:.72rem;line-height:1.5;padding:.05rem .5rem;border-radius:999px;background:#E8EEF6;color:var(--nx-brand-2,#2C74B3);border:1px solid #D6E2F2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.media-tag-site{background:#E6F4EA;color:#1E7B3C;border-color:#C4E4CE}
+.media-tag-article{background:#FFF3E0;color:#9A5B00;border-color:#F3DCB8}
+.media-tag-social{background:#F3E8FD;color:#6B21A8;border-color:#E2CCFA}
+.media-tag-none,.media-tag-missing{background:#FDECEC;color:#B42318;border-color:#F5C6C2}
+.media-orphan-row{flex-wrap:wrap;gap:.5rem;padding:.35rem 0;border-bottom:1px solid var(--nx-line)}
