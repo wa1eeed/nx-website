@@ -323,6 +323,55 @@
     } else set('after');
   });
   // Story circles and full-screen story player (owner 6.73)
+
+  // interactive code simulation (owner 6.101): sector-page state machine. Scenes cycle,
+  // rows light in sequence, fields type, metrics count up, log streams, toast lands.
+  document.querySelectorAll('[data-lpx-sim2]').forEach(function (box) {
+    var scenes = Array.prototype.slice.call(box.querySelectorAll('[data-st]'));
+    var dots = Array.prototype.slice.call(box.querySelectorAll('[data-go]'));
+    var timers = [], cur = -1, cycle = null;
+    function clear() { timers.forEach(clearTimeout); timers = []; }
+    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    function enter(sc) {
+      sc.querySelectorAll('[data-row]').forEach(function (r, i) { r.classList.remove('on'); if (RM) r.classList.add('on'); else later(function () { r.classList.add('on'); }, 350 + i * 650); });
+      sc.querySelectorAll('[data-type]').forEach(function (el) {
+        var txt = el.getAttribute('data-type'); if (RM) { el.textContent = txt; return; }
+        el.textContent = ''; var i = 0;
+        later(function () { var h = setInterval(function () { el.textContent = txt.slice(0, ++i); if (i >= txt.length) clearInterval(h); }, 42); timers.push(h); }, 250);
+      });
+      sc.querySelectorAll('[data-count]').forEach(function (el) {
+        var to = parseFloat(el.getAttribute('data-count')), d = +(el.getAttribute('data-dec') || 0), suf = el.getAttribute('data-suf') || '';
+        var fmt = function (n) { return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) + suf; };
+        if (RM) { el.textContent = fmt(to); return; }
+        var t0 = null; (function step(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / 1400);
+          el.textContent = fmt(to * (1 - Math.pow(1 - p, 3))); if (p < 1 && scenes[cur] === sc) requestAnimationFrame(step); })(performance.now());
+      });
+      var log = sc.querySelector('[data-log]');
+      if (log) { var ev = []; try { ev = JSON.parse(log.getAttribute('data-log')); } catch (e) {}
+        log.innerHTML = '';
+        ev.forEach(function (line, i) { var add = function () { var div = document.createElement('div');
+          div.innerHTML = '<span class="t">' + new Date().toTimeString().slice(0, 8) + '</span>' + line.replace(/[<>&"]/g, '');
+          log.appendChild(div); while (log.children.length > 4) log.removeChild(log.firstChild); };
+          if (RM) add(); else later(add, 500 + i * 800); }); }
+      var toast = sc.querySelector('[data-toast]');
+      if (toast) { toast.classList.remove('on'); if (RM) toast.classList.add('on'); else later(function () { toast.classList.add('on'); }, 2400); }
+    }
+    function show(n) {
+      cur = n; clear();
+      scenes.forEach(function (sc, k) { sc.hidden = k !== n; sc.classList.toggle('is-on', k === n); });
+      dots.forEach(function (d, k) { d.classList.toggle('is-on', k === n); d.setAttribute('aria-pressed', k === n); });
+      enter(scenes[n]);
+      clearTimeout(cycle);
+      if (!RM && scenes.length > 1) cycle = setTimeout(function () { show((n + 1) % scenes.length); }, 5600);
+    }
+    dots.forEach(function (d, k) { d.addEventListener('click', function () { show(k); }); });
+    if ('IntersectionObserver' in window && !RM) {
+      var io2 = new IntersectionObserver(function (es) { es.forEach(function (e) {
+        if (e.isIntersecting) { if (cur < 0) show(0); } else { clearTimeout(cycle); }
+      }); }, { threshold: 0.25 });
+      io2.observe(box);
+    } else show(RM ? scenes.length - 1 : 0);
+  });
   document.querySelectorAll('[data-lpx-stories]').forEach(function (box) {
     var items = Array.prototype.slice.call(box.querySelectorAll('.lpx-st'));
     var seenKey = 'lpx-seen-stories';

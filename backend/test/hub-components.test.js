@@ -190,3 +190,19 @@ test('pricing: one service\'s live packages, "starts at" label, a by-scope packa
   assert.match(html, /lp-pricing-terms">غير شاملة الضريبة/);
   assert.equal(REGISTRY.get('pricing').render({ service: 'missing', cta }, {}, { lang: 'ar', pricing }), '', 'no live prices: nothing rendered');
 });
+
+test('simulation: sector-style scenes with rail, typed fields, rows, metrics, log, toast', () => {
+  const props = { heading: 'محاكاة', scenes: [
+    { label: 'التحقق', title: 'نفاذ يتحقق', text: 'نص', screen_title: 'نظامك', fields: [{ label: 'الهوية', value: '10•••••472' }],
+      rows: [{ label: 'اتصال', state: 'done' }, { label: 'تحقق', state: 'live' }], metrics: [{ label: 'طلبات', value: 128, suffix: '' }],
+      log: ['POST /verify 200'], toast: { title: 'تم', text: 'اكتمل' } },
+    { label: 'النتيجة', title: 'فاتورة', text: 'نص' }] };
+  const html = R('simulation', props);
+  assert.match(html, /data-lpx-sim2/);
+  assert.equal((html.match(/data-go=/g) || []).length, 2);
+  assert.match(html, /data-type="10•••••472"/);
+  assert.match(html, /data-count="128"/);
+  assert.match(html, /data-toast/);
+  const ok = validateDoc({ sections: [{ id: 's', type: 'simulation', props }] });
+  assert.equal(ok.length, 0, ok.join('; '));
+});

@@ -127,6 +127,39 @@ ${p.cta ? `<div class="lpx-count-cta">${buttons([p.cta], ctx)}</div>` : ''}</div
 <div class="lpx-path-opts">${p.options.map(o => `<button type="button" class="lpx-path-o" aria-pressed="false" data-hide="${esc((o.hide || []).join(' '))}"${o.prefill ? ` data-prefill="${esc(JSON.stringify(o.prefill))}"` : ''}${o.note ? ` data-note="${esc(o.note)}"` : ''}>${o.icon ? `<span class="lpx-path-ic">${icon(o.icon)}</span>` : ''}<span class="lpx-path-t"><b>${esc(o.label)}</b>${o.text ? `<small>${esc(o.text)}</small>` : ''}</span>${icon('arrow', 'lp-ic lpx-path-go')}</button>`).join('')}</div>
 <p class="lpx-path-note" data-path-note hidden></p></div></div>`,
   });
+
+  // Interactive code simulation (owner 6.101): the sector-page pattern inside the landing
+  // platform. Scenes cycle like nx-sim.js data-cycle: a rail of stages, a live screen mock
+  // (typed fields, sequential check rows, count-up metrics, streamed log, notification toast).
+  // Server-rendered and readable without JS; landing.js adds the state machine. Illustrative
+  // copy only: never present scene data as real customer data or results.
+  const simScene = { type: 'object', required: ['label', 'title', 'text'], properties: {
+    label: T(40, 2), title: T(90, 2), text: RICH(320),
+    screen_title: T(60, 2),
+    fields: list({ type: 'object', required: ['label', 'value'], properties: { label: T(50, 1), value: T(60, 1) } }, 4, 0),
+    rows: list({ type: 'object', required: ['label'], properties: { label: T(90, 2), state: { type: 'string', enum: ['done', 'live', 'wait'] } } }, 6, 0),
+    metrics: list({ type: 'object', required: ['label', 'value'], properties: { label: T(50, 1), value: { type: 'number', minimum: 0, maximum: 100000000 }, suffix: T(12, 0), decimals: { type: 'integer', minimum: 0, maximum: 2 } } }, 4, 0),
+    log: list(T(110, 2), 6, 0),
+    toast: { type: 'object', required: ['title', 'text'], properties: { title: T(60, 2), text: T(120, 2) } } } };
+  def({
+    type: 'simulation', category: 'persuasion', variants: ['stage'],
+    description: 'Interactive code animation like the sector pages: scenes cycle automatically and by tap, each showing a realistic live screen (typed fields, check rows lighting in sequence, count-up metrics, streamed event log, notification). Use to simulate how a system actually works: government verification, customer journey, automation, dashboard. Scene data is illustrative, never real customer data or results.',
+    schema: { type: 'object', required: ['scenes'], properties: { ...headProps, note: T(140, 2), scenes: list(simScene, 5, 2) } },
+    render: (p, s, ctx) => {
+      const en = ctx.lang === 'en';
+      const rail = p.scenes.map((sc, i) => `<button type="button" class="lpx-sim2-dot${i === 0 ? ' is-on' : ''}" data-go="${i}" aria-pressed="${i === 0}"><span class="lpx-sim2-n mono">${String(i + 1).padStart(2, '0')}</span><b>${esc(sc.label)}</b></button>`).join('');
+      const scenes = p.scenes.map((sc, i) => `<div class="lpx-sim2-sc${i === 0 ? ' is-on' : ''}" data-st="${i}"${i ? ' hidden' : ''}>
+<div class="lpx-sim2-copy"><h3>${esc(sc.title)}</h3><p>${inline(sc.text)}</p>${sc.rows && sc.rows.length ? `<ul class="lpx-sim2-rows">${sc.rows.map(r => `<li data-row data-state="${r.state || 'done'}"><i aria-hidden="true"></i><span>${esc(r.label)}</span></li>`).join('')}</ul>` : ''}</div>
+<div class="lpx-sim2-screen" role="img" aria-label="${esc(sc.screen_title || sc.title)}">
+<div class="lpx-sim2-bar"><span></span><span></span><span></span><b>${esc(sc.screen_title || '')}</b><em class="lpx-sim2-live"><i></i>${en ? 'Live' : 'مباشر'}</em></div>
+${sc.fields && sc.fields.length ? `<div class="lpx-sim2-fields">${sc.fields.map(f => `<div class="lpx-sim2-fld"><small>${esc(f.label)}</small><b data-type="${esc(f.value)}">${esc(f.value)}</b></div>`).join('')}</div>` : ''}
+${sc.metrics && sc.metrics.length ? `<div class="lpx-sim2-mets">${sc.metrics.map(m => `<div><small>${esc(m.label)}</small><b class="mono" data-count="${m.value}" data-dec="${m.decimals || 0}" data-suf="${esc(m.suffix || '')}">${m.value}${esc(m.suffix || '')}</b><span class="lpx-sim2-bar2"><i style="--p:${Math.min(100, Math.max(12, m.value % 100))}%"></i></span></div>`).join('')}</div>` : ''}
+${sc.log && sc.log.length ? `<div class="lpx-sim2-log" data-log="${esc(JSON.stringify(sc.log))}" aria-hidden="true"></div>` : ''}
+${sc.toast ? `<div class="lpx-sim2-toast" data-toast>${icon('check')}<span><b>${esc(sc.toast.title)}</b><small>${esc(sc.toast.text)}</small></span></div>` : ''}
+</div></div>`).join('');
+      return `<div class="wrap">${head(p)}<div class="lpx-sim2" data-lpx-sim2><div class="lpx-sim2-rail" role="group" aria-label="${en ? 'Simulation stages' : 'مراحل المحاكاة'}">${rail}</div><div class="lpx-sim2-stage">${scenes}</div>${p.note ? `<p class="lpx-sim2-note">${esc(p.note)}</p>` : ''}</div></div>`;
+    },
+  });
   def({
     type: 'stories', category: 'persuasion', variants: ['rings'],
     description: 'Story circles (owner 6.73): round thumbnails with an animated ring like a new story; a tap opens a full-screen 9:16 story player with progress bars, tap or swipe to move, a sound switch and a CTA that can prefill the page form. Use short vertical videos (about 20 to 30 s) that show one thing each, e.g. a sector demo. Label illustrative content as such (note).',

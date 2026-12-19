@@ -11,6 +11,15 @@ are named here.
 
 ## [Unreleased]
 
+### Interactive code simulation component (owner 6.101, 2026-12-19)
+
+- New landing component `simulation`: the sector-page animation pattern inside
+  the landing platform. Scenes cycle automatically and by tap, each with a
+  realistic live screen mock: typed fields, check rows lighting in sequence,
+  count-up metrics, streamed event log and a notification toast.
+- Server-rendered and readable without JS; RTL and `prefers-reduced-motion`
+  respected; scene data is illustrative, never real customer data.
+
 ### Media library tabs, usage tags and scheduled orphan cleanup (owner 6.100, 2026-12-19)
 
 - Media library split into displayed-files and orphan-files tabs; orphan tab
