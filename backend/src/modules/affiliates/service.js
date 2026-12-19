@@ -364,12 +364,13 @@ async function setAffiliateStatus(actor, ref, { status, reason } = {}) {
     return { p, code };
   });
   const { p, code } = out;
-  if (p.email && ['active', 'rejected', 'suspended'].includes(status)) {
+  if (p.email && ['active', 'rejected', 'suspended', 'closed'].includes(status)) {
     const en = p.lang === 'en';
     const msgs = {
       active: [en ? 'Your NX affiliate account is active' : 'تم تفعيل حسابك في برنامج NX للتسويق بالعمولة',
         [en ? `Your referral code is ${code}. Sign in to get your links for every eligible landing page.` : `كود الإحالة الخاص بك هو ${code}. سجّل الدخول لتحصل على روابطك لكل صفحات الهبوط المتاحة للتسويق.`]],
       rejected: [en ? 'Your NX affiliate application' : 'طلبك في برنامج NX للتسويق بالعمولة', [en ? 'We reviewed your application and cannot approve it at this time.' : 'راجعنا طلبك ولا يمكننا الموافقة عليه حاليا.', why || '']],
+      closed: [en ? 'Your NX affiliate account is closed' : 'تم إغلاق حسابك في برنامج NX للتسويق بالعمولة', [en ? 'Your affiliate account has been closed. Past referrals and earned commissions are kept in our records; contact us about any amount due to you.' : 'أُغلق حسابك في برنامج التسويق بالعمولة. إحالاتك السابقة وعمولاتك المستحقة محفوظة في سجلاتنا، وتواصل معنا بشأن أي مبلغ مستحق لك.', why || '']],
       suspended: [en ? 'Your NX affiliate account is suspended' : 'تم إيقاف حسابك في برنامج NX للتسويق بالعمولة', [en ? 'New visits through your links are not attributed while the account is suspended. Your past referrals are kept.' : 'لا تُنسب الزيارات الجديدة عبر روابطك خلال الإيقاف، وتبقى إحالاتك السابقة محفوظة.', why || '']],
     }[status];
     await mail(p.email, p.lang, msgs[0], msgs[1].filter(Boolean), status === 'active' ? { label: en ? 'Open the affiliate portal' : 'دخول بوابة المسوقين', url: `${siteUrl()}/affiliate/login` } : null);

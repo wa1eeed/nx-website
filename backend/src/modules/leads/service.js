@@ -100,7 +100,7 @@ async function lockReferral(db, lead, attribution, { contactAt = new Date(), act
   if (new Date(contactAt) > new Date(attribution.expires_at)) return { outcome: 'none', reason: 'contact after the attribution window' };
   const exists = (await db.query('SELECT id FROM referrals WHERE lead_id=$1', [lead.id])).rows[0];
   if (exists) return { outcome: 'exists', referralId: Number(exists.id) };
-  const profile = (await db.query(`SELECT p.*, u.email AS user_email FROM affiliate_profiles p LEFT JOIN users u ON u.id=p.user_id WHERE p.id=$1`, [attribution.profile_id])).rows[0];
+  const profile = (await db.query(`SELECT p.*, u.email AS user_email, u.phone AS user_phone FROM affiliate_profiles p LEFT JOIN users u ON u.id=p.user_id WHERE p.id=$1`, [attribution.profile_id])).rows[0];
   if (!profile) return { outcome: 'none' };
   let status = 'interested_lead'; let reason = null;
   if (lead.customer_id) {
@@ -116,6 +116,8 @@ async function lockReferral(db, lead, attribution, { contactAt = new Date(), act
   if (review && status === 'interested_lead') { status = 'under_review'; reason = review; }
   if (profile.status !== 'active') { status = 'under_review'; reason = `affiliate status is ${profile.status}`; }
   if (profile.user_email && lead.email && profile.user_email.toLowerCase() === String(lead.email).toLowerCase()) { status = 'under_review'; reason = 'possible self-referral (same email as the affiliate)'; }
+  const digits = (v) => String(v || '').replace(/\D/g, '').slice(-9);
+  if (profile.user_phone && lead.phone && digits(profile.user_phone) && digits(profile.user_phone) === digits(lead.phone)) { status = 'under_review'; reason = 'possible self-referral (same phone as the affiliate)'; }
   const { rows } = await db.query(`INSERT INTO referrals(profile_id, attribution_id, lead_id, customer_id, policy_version, status, status_reason)
     VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`, [profile.id, attribution.id, lead.id, lead.customer_id || null, attribution.policy_version, status, reason]);
   await db.query(`UPDATE affiliate_attributions SET locked_at=COALESCE(locked_at, now()), updated_at=now() WHERE id=$1`, [attribution.id]);
@@ -142,7 +144,9 @@ async function intake(db, input, actorLabel) {
     }
     await activity(db, dup.id, actorLabel, 'duplicate', `أرسل مرة أخرى عبر ${SRC_AR[input.source] || input.source}`, { source: input.source, page_id: input.pageId || null, data: input.extra || {} });
     if (input.notes) await activity(db, dup.id, actorLabel, 'note', input.notes);
-    await db.query('UPDATE hub_leads SET updated_at=now(), last_touch=COALESCE($2, last_touch) WHERE id=$1', [dup.id, input.lastTouch || null]);
+    await db.query(`UPDATE hub_leads SET updated_at=now(), last_touch=COALESCE($2, last_touch),
+      email=COALESCE(email, $3), phone=COALESCE(phone, $4), company=COALESCE(company, $5) WHERE id=$1`,
+      [dup.id, input.lastTouch || null, email, phone, cleanText(input.company, 160)]);
     let lock = { outcome: 'none' };
     if (input.enteredCode) await db.query('UPDATE hub_leads SET entered_code=COALESCE(entered_code,$2), entered_code_result=COALESCE(entered_code_result,$3) WHERE id=$1', [dup.id, input.enteredCode, input.enteredCodeResult || null]);
     if (!dup.attribution_id && input.attribution) lock = await lockReferral(db, dup, input.attribution, { contactAt: input.contactAt, actorLabel, review: input.referralReview });
@@ -447,14 +451,19 @@ async function getLead(actor, ref) {
 }
 
 // Referral follows the sales outcome up to "in progress"; never to successful (needs payment, M6).
-const REFERRAL_ON_LEAD = { qualified: ['interested_lead', 'qualified'], spam: [null, 'rejected'], unqualified: [null, 'rejected'], lost: [null, 'cancelled'] };
+const REFERRAL_ON_LEAD = { qualified: ['interested_lead', 'qualified'], proposal: [['interested_lead', 'qualified'], 'in_progress'],
+  negotiation: [['interested_lead', 'qualified'], 'in_progress'], spam: [null, 'rejected'], unqualified: [null, 'rejected'], lost: [null, 'cancelled'],
+  new: [['cancelled', 'rejected'], 'interested_lead'], contacted: [['cancelled', 'rejected'], 'interested_lead'] };
 async function followReferral(db, leadId, leadStatus, actorLabel) {
   const map = REFERRAL_ON_LEAD[leadStatus];
   if (!map) return;
   const [from, to] = map;
   const r = (await db.query(`SELECT * FROM referrals WHERE lead_id=$1`, [leadId])).rows[0];
-  if (!r || ['successful', 'reversed', 'awaiting_payment'].includes(r.status) || r.status === to) return;
-  if (from && r.status !== from) return;
+  if (!r || ['successful', 'reversed', 'awaiting_payment', 'under_review'].includes(r.status) || r.status === to) return;
+  if (from && !(Array.isArray(from) ? from.includes(r.status) : r.status === from)) return;
+  // Reopening only undoes a referral the lead outcome itself closed; an
+  // admin-reviewed rejection/cancellation stands (owner 6.125).
+  if (to === 'interested_lead' && !/^lead marked /.test(r.status_reason || '')) return;
   await db.query(`UPDATE referrals SET status=$2, status_reason=$3, updated_at=now() WHERE id=$1`, [r.id, to, `lead marked ${leadStatus}`]);
   await activity(db, leadId, actorLabel, 'referral', `الإحالة: ${r.status} ← ${to}`, { referral_id: Number(r.id) });
 }

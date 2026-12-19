@@ -39,7 +39,7 @@ const notFound = (res) => res.status(404).set({ 'X-Robots-Tag': 'noindex', 'Cach
 router.get('/go/:code', rateLimit({ windowMs: 60e3, max: 120, standardHeaders: true, legacyHeaders: false }), async (req, res, next) => {
   try {
     if (!/^[A-Za-z0-9]{4,16}$/.test(req.params.code)) return notFound(res);
-    const l = (await query(`SELECT l.*, ac.code AS affiliate_code FROM tracking_links l LEFT JOIN affiliate_codes ac ON ac.id=l.affiliate_code_id WHERE l.code=$1`, [req.params.code])).rows[0];
+    const l = (await query(`SELECT l.*, ac.code AS affiliate_code, ap.status AS affiliate_status FROM tracking_links l LEFT JOIN affiliate_codes ac ON ac.id=l.affiliate_code_id LEFT JOIN affiliate_profiles ap ON ap.id=ac.profile_id WHERE l.code=$1`, [req.params.code])).rows[0];
     if (!l || l.status === 'archived') return notFound(res);
     const dest = T.checkDestination(l.destination); // re-checked at redirect time (open-redirect guard)
     const live = l.status === 'active' && (!l.expires_at || new Date(l.expires_at) > new Date());
@@ -57,7 +57,7 @@ router.get('/go/:code', rateLimit({ windowMs: 60e3, max: 120, standardHeaders: t
     const incoming = await T.parseParams(req.query);
     const merged = { ...incoming.utm, ...incoming.clickIds, ...incoming.custom, ...l.params };
     for (const [k, v] of Object.entries(merged)) u.searchParams.set(k, v);
-    if (l.affiliate_code) u.searchParams.set('ref', l.affiliate_code);
+    if (l.affiliate_code && l.affiliate_status === 'active') u.searchParams.set('ref', l.affiliate_code); // suspended/closed: link still lands, attribution does not (6.125)
     else if (incoming.ref) u.searchParams.set('ref', incoming.ref);
     return res.redirect(302, u.pathname + u.search + u.hash);
   } catch (e) { return next(e); }

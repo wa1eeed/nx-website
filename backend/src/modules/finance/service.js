@@ -205,7 +205,7 @@ async function createPayment(actor, input = {}) {
 }
 async function createPaymentTx(db, actor, input = {}) {
     const fs = await financeSettings(db);
-    const customer = (await db.query('SELECT id FROM customers WHERE id=$1', [Number(input.customer_id) || 0])).rows[0];
+    const customer = (await db.query('SELECT id FROM customers WHERE id=$1 AND deleted_at IS NULL', [Number(input.customer_id) || 0])).rows[0];
     if (!customer) fail(400, 'customer_id is required (convert the lead to a customer first)');
     let opp = null;
     if (input.opportunity_id) {
@@ -214,6 +214,19 @@ async function createPaymentTx(db, actor, input = {}) {
       if (String(opp.customer_id) !== String(customer.id)) fail(400, 'the opportunity belongs to another customer');
     }
     const leadId = input.lead_id ? Number(input.lead_id) : (opp && opp.lead_id) || null;
+    if (leadId) {
+      const lead = (await db.query('SELECT id, customer_id FROM hub_leads WHERE id=$1', [leadId])).rows[0];
+      if (!lead) fail(400, 'lead not found');
+      if (lead.customer_id && String(lead.customer_id) !== String(customer.id)) fail(400, 'the lead belongs to another customer');
+      if (opp && opp.lead_id && String(opp.lead_id) !== String(leadId)) fail(400, 'the lead does not belong to this opportunity');
+    }
+    if (input.invoice_id) {
+      const inv = (await db.query('SELECT * FROM invoices WHERE id=$1', [Number(input.invoice_id) || 0])).rows[0];
+      if (!inv) fail(400, 'invoice not found');
+      if (String(inv.customer_id) !== String(customer.id)) fail(400, 'the invoice belongs to another customer');
+      if (opp && inv.opportunity_id && String(inv.opportunity_id) !== String(opp.id)) fail(400, 'the invoice belongs to another opportunity');
+      if (inv.status === 'void') fail(409, 'a void invoice cannot take payments', 'conflict');
+    }
     if (input.product_id && !(await db.query('SELECT 1 FROM products WHERE id=$1', [Number(input.product_id)])).rows[0]) fail(400, 'product not found');
     const amountH = M.toHalalas(input.amount, 'amount'); if (amountH <= 0) fail(400, 'amount must be above 0');
     const taxH = input.tax_amount == null || input.tax_amount === '' ? 0 : M.toHalalas(input.tax_amount, 'tax_amount');
@@ -288,8 +301,12 @@ async function processConfirmed(db, pay, actorLabel) {
     return out;
   }
   const netH = H(pay.eligible_net_amount);
-  // 5. success at the first confirmed payment with eligible net > 0 and ≥ admin minimum
-  if (r.status !== 'successful') {
+  // 5. success at the first confirmed payment with eligible net > 0 and ≥ admin minimum.
+  // An under_review referral (self-referral, existing customer, typed code,
+  // affiliate not active at lock) is NOT flipped successful by payment: staff
+  // review gates it, and its commission waits under_review too (owner 6.125).
+  const referralUnderReview = r.status === 'under_review';
+  if (r.status !== 'successful' && !referralUnderReview) {
     const minH = H(String(fs.min_success_payment || 0));
     if (netH <= 0 || netH < minH) {
       out.notes.push('payment below the success threshold');
@@ -322,6 +339,7 @@ async function processConfirmed(db, pay, actorLabel) {
     }
   }
   if (prof.status !== 'active' && amountH != null) { status = 'under_review'; reason = `affiliate is ${prof.status}`; }
+  if (referralUnderReview && amountH != null) { status = 'under_review'; reason = `referral under review: ${r.status_reason || 'staff review required'}`; }
   const holdUntil = snap ? new Date(Date.parse(paidAt) + snap.holding_days * 864e5).toISOString().slice(0, 10) : null;
   // 7. commission record + ledger
   const c = (await db.query(`INSERT INTO commission_records(ref, profile_id, referral_id, payment_id, rule_id, rule_snapshot, base_amount, amount, currency, status, status_reason, hold_until)
@@ -495,6 +513,8 @@ async function approveCommission(actor, id, { note } = {}) {
     if (c.amount == null) fail(422, 'this commission has no amount yet: create and activate a rule, then recalculate', 'no_rule');
     const prof = (await db.query('SELECT status FROM affiliate_profiles WHERE id=$1', [c.profile_id])).rows[0];
     if (prof.status === 'closed' || prof.status === 'rejected') fail(409, `affiliate is ${prof.status}`, 'conflict');
+    const refRow = (await db.query('SELECT status FROM referrals WHERE id=$1', [c.referral_id])).rows[0];
+    if (refRow && refRow.status === 'under_review') fail(409, 'referral is under review; resolve the referral review first', 'conflict');
     const a = H(c.amount);
     await ledger(db, { profile_id: c.profile_id, commission_id: c.id, type: 'approved', deltas: { pending_delta: -a, approved_delta: a }, currency: c.currency, reason: clean(note, 300), actor: actor.label });
     await db.query(`UPDATE commission_records SET status='approved', status_reason=NULL, approved_by=$2, approved_at=now(), updated_at=now() WHERE id=$1`, [c.id, actor.label]);
@@ -554,8 +574,11 @@ async function recalculateCommission(actor, id) {
     const refunded = H((await db.query('SELECT COALESCE(sum(eligible_net_amount),0) AS n FROM refund_records WHERE payment_id=$1', [p.id])).rows[0].n);
     const amountH = calc(snap, H(p.eligible_net_amount) - refunded);
     const hold = new Date(Date.parse(d10(p.paid_at)) + snap.holding_days * 864e5).toISOString().slice(0, 10);
+    const prof = (await db.query('SELECT status FROM affiliate_profiles WHERE id=$1', [c.profile_id])).rows[0];
+    const gated = amountH && (prof.status !== 'active' || r.status === 'under_review');
     await db.query(`UPDATE commission_records SET rule_id=$2, rule_snapshot=$3, amount=$4, status=$5, status_reason=$6, hold_until=$7, updated_at=now() WHERE id=$1`,
-      [c.id, rule.id, snap, S(amountH), amountH ? 'pending' : 'reversed', amountH ? null : 'below the rule minimum', hold]);
+      [c.id, rule.id, snap, S(amountH), !amountH ? 'reversed' : gated ? 'under_review' : 'pending',
+       !amountH ? 'below the rule minimum' : gated ? (r.status === 'under_review' ? 'referral under review' : `affiliate is ${prof.status}`) : null, hold]);
     if (amountH) await ledger(db, { profile_id: c.profile_id, commission_id: c.id, payment_id: p.id, type: 'earned', deltas: { pending_delta: amountH }, currency: c.currency, reason: `recalculated with rule ${rule.id}`, actor: actor.label });
     await audit(db, actor, 'commission.recalculate', { entityType: 'commission', entityId: c.id, after: { rule_id: Number(rule.id), amount: S(amountH) } });
   });
@@ -574,7 +597,8 @@ async function releaseDue(now = today()) {
       await ledger(db, { profile_id: c.profile_id, commission_id: c.id, type: 'approved', deltas: { pending_delta: -a, approved_delta: a }, currency: c.currency, reason: 'auto-approved after holding period', actor: sys });
       await db.query(`UPDATE commission_records SET status='approved', approved_by=$2, approved_at=now(), updated_at=now() WHERE id=$1`, [c.id, sys]);
     }
-    const due = (await db.query(`SELECT * FROM commission_records WHERE status='approved' AND (hold_until IS NULL OR hold_until <= $1) FOR UPDATE SKIP LOCKED`, [now])).rows;
+    const due = (await db.query(`SELECT c.* FROM commission_records c JOIN affiliate_profiles ap ON ap.id=c.profile_id
+      WHERE c.status='approved' AND ap.status='active' AND (c.hold_until IS NULL OR c.hold_until <= $1) FOR UPDATE OF c SKIP LOCKED`, [now])).rows;
     for (const c of due) {
       const a = H(c.amount);
       await ledger(db, { profile_id: c.profile_id, commission_id: c.id, type: 'payable', deltas: { approved_delta: -a, payable_delta: a }, currency: c.currency, reason: 'holding period ended', actor: sys });
@@ -966,6 +990,9 @@ const payoutDetailsRow = async (db, profileId) =>
   (await db.query('SELECT * FROM affiliate_payout_details WHERE profile_id=$1', [profileId])).rows[0] || null;
 
 async function savePayoutDetails(actor, profileId, input = {}) {
+  const profStatus = (await query('SELECT status FROM affiliate_profiles WHERE id=$1', [profileId])).rows[0];
+  if (profStatus && profStatus.status !== 'active' && String(actor.label || '').startsWith('affiliate:'))
+    fail(403, 'payout details cannot be changed while the account is not active', 'inactive');
   const beneficiary = clean(input.beneficiary_name, 160);
   const bank = clean(input.bank_name, 120);
   if (!beneficiary) fail(422, 'beneficiary_name is required', 'invalid_payout_details');
