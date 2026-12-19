@@ -408,6 +408,11 @@
   }
   function viewReset() {
     var p = authPage('login'); authHead(p, t('اختر كلمة مرور جديدة', 'Choose a new password'), null);
+    if (!root.getAttribute('data-token')) {
+      p.appendChild(h('div', { class: 'aff-msg bad', role: 'alert' }, t('هذا الرابط غير صالح أو منتهي. ', 'This link is invalid or has expired. '),
+        h('a', { href: '/affiliate/forgot' + q }, t('اطلب رابطًا جديدًا', 'Request a new link'))));
+      return;
+    }
     var slot = h('div', { class: 'lpx-wiz-slot' });
     var pw = pwField('password', t('كلمة المرور الجديدة', 'New password'), 'new-password', t('عشرة أحرف على الأقل، ويُفضّل مزج الحروف والأرقام والرموز', 'At least 10 characters; mix letters, numbers and symbols'));
     pwMeter(pw);
@@ -416,10 +421,14 @@
     wireValid(form);
     form.addEventListener('submit', function (ev) {
       ev.preventDefault(); busy(submit, true);
-      api('POST', '/reset', { token: root.getAttribute('data-token'), password: new FormData(form).get('password') }).then(function () {
+      api('POST', '/reset', { token: root.getAttribute('data-token'), password: new FormData(form).get('password'), lang: L }).then(function () {
         busy(submit, false); toast(t('تم تغيير كلمة المرور', 'Password changed'));
         clear(slot).appendChild(h('div', { class: 'aff-msg' }, t('تم تغيير كلمة المرور. ', 'Your password was changed. '), h('a', { href: '/affiliate/login' + q }, t('سجّل الدخول', 'Sign in'))));
-      }).catch(function (e) { busy(submit, false); errBox(slot, e); });
+      }).catch(function (e) { busy(submit, false);
+        if (e.code === 'invalid_token') { clear(slot).appendChild(h('div', { class: 'aff-msg bad', role: 'alert' },
+          t('هذا الرابط غير صالح أو منتهي. ', 'This link is invalid or has expired. '),
+          h('a', { href: '/affiliate/forgot' + q }, t('اطلب رابطًا جديدًا', 'Request a new link')))); }
+        else errBox(slot, e); });
     });
     p.appendChild(form);
   }
@@ -1058,71 +1067,42 @@
         h('a', { class: 'btn btn-primary aff-sm aff-offer-cta', href: '#offers/' + encodeURIComponent(p.slug || p.page_id) },
           svgIcon(IC.target, 'lpx-ai aff-ic'), t('سوّق هذه الخدمة', 'Market this service'))));
   }
-  // Offers language filter (owner 6.114): strictly one language at a time.
-  // Cards are re-rendered from the filtered list instead of toggled with the
-  // `hidden` attribute: `.aff-item{display:flex}` overrode the UA
-  // `[hidden]{display:none}` rule, so English cards stayed visible under the
-  // Arabic filter. Choice persists; default is the portal language.
-  var OFFER_LANG_KEY = 'nx-aff-offer-lang';
-  function storedOfferLang() {
-    try { var v = localStorage.getItem(OFFER_LANG_KEY); return v === 'ar' || v === 'en' ? v : null; } catch (e) { return null; }
-  }
+  // One language switch only (owner 6.122): the header pill. Offers are
+  // fetched and rendered strictly in the portal language, so switching the
+  // header converts the portal and every offer together — no separate
+  // offers toggle, no per-offer version button, no mixed-language offer.
+  // The legacy stored offer-language preference is dropped on sight.
+  try { localStorage.removeItem('nx-aff-offer-lang'); } catch (e) {}
   function tabOffers(body) {
     var banner = codeBanner(); if (banner) body.appendChild(banner);
     var search = h('input', { type: 'search', class: 'aff-search', placeholder: t('ابحث في العروض…', 'Search offers…'), 'aria-label': t('ابحث في العروض', 'Search offers') });
-    var langFilter = storedOfferLang() || (EN ? 'en' : 'ar');
     var items = null, ready = false;
-    var langToggle = h('div', { class: 'aff-lang-toggle', role: 'group', 'aria-label': t('لغة العروض', 'Offer language') },
-      [['ar', 'العربية'], ['en', 'English']].map(function (x) {
-        var b = h('button', { type: 'button', class: 'aff-lang-opt' + (x[0] === langFilter ? ' on' : ''), 'data-lang-opt': x[0],
-          'aria-pressed': x[0] === langFilter ? 'true' : 'false' }, x[1], h('span', { class: 'aff-lang-n' }));
-        b.addEventListener('click', function () {
-          if (langFilter === x[0]) return;
-          langFilter = x[0];
-          try { localStorage.setItem(OFFER_LANG_KEY, langFilter); } catch (e) {}
-          draw();
-        });
-        return b;
-      }));
     var grid = h('div', null, skeleton(3));
     body.appendChild(h('div', { class: 'aff-toolbar' }, h('div', { class: 'aff-search-wrap' }, svgIcon(IC.search, 'lpx-ai'), search),
-      langToggle, h('span', { class: 'aff-spacer' }),
+      h('span', { class: 'aff-spacer' }),
       h('a', { class: 'btn btn-ghost aff-sm', href: '#links' }, svgIcon(IC.link, 'lpx-ai aff-ic'), t('روابطي المختصرة', 'My short links'))));
     body.appendChild(grid);
     function draw() {
-      langToggle.querySelectorAll('.aff-lang-opt').forEach(function (c) {
-        var on = c.getAttribute('data-lang-opt') === langFilter;
-        c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false');
-        var nEl = c.querySelector('.aff-lang-n');
-        if (nEl && items) nEl.textContent = numFmt(items.filter(function (p) { return (p.lang || 'ar') === c.getAttribute('data-lang-opt'); }).length);
-      });
       if (!items) return;
       clear(grid);
-      if (!items.length) {
-        grid.appendChild(sectionCard(t('العروض', 'Offers'), null, null,
-          emptyState(IC.gift, t('لا عروض متاحة للتسويق حاليًا', 'No offers are open to affiliates right now'),
-            t('يظهر هنا كل عرض جديد تلقائيًا فور نشره.', 'Every new offer appears here automatically when published.'))));
-        return;
-      }
       if (!ready && ME.status !== 'active')
         grid.appendChild(h('div', { class: 'aff-msg' }, t('تظهر روابطك الخاصة بعد تفعيل حسابك.', 'Your personal links appear once your account is active.')));
       var qv = search.value.trim().toLowerCase();
       var shown = items.filter(function (p) {
-        return (p.lang || 'ar') === langFilter &&
-          (!qv || ((p.title || '') + ' ' + (p.summary || '') + ' ' + (p.category || '')).toLowerCase().indexOf(qv) >= 0);
+        return !qv || ((p.title || '') + ' ' + (p.summary || '') + ' ' + (p.category || '')).toLowerCase().indexOf(qv) >= 0;
       });
       if (!shown.length) {
         grid.appendChild(sectionCard(t('العروض', 'Offers'), null, null,
           emptyState(IC.gift,
-            qv ? t('لا عروض مطابقة لبحثك في هذه اللغة.', 'No offers match your search in this language.')
-              : (langFilter === 'ar' ? 'لا عروض عربية متاحة حاليًا.' : 'No English offers are available right now.'),
-            t('بدّل لغة العروض من الأعلى لعرض النسخ الأخرى.', 'Switch the offer language above to see the other versions.'))));
+            qv ? t('لا عروض مطابقة لبحثك.', 'No offers match your search.')
+              : t('لا عروض عربية متاحة حاليًا.', 'No English offers are available right now.'),
+            t('بدّل لغة البوابة من الأعلى لعرض عروض اللغة الأخرى.', 'Switch the portal language above to see the other language\'s offers.'))));
         return;
       }
       grid.appendChild(h('div', { class: 'aff-lib' }, shown.map(offerCard)));
     }
     search.addEventListener('input', draw);
-    api('GET', '/library').then(function (r) {
+    api('GET', '/library?lang=' + L).then(function (r) {
       items = r.items || []; ready = !!r.affiliate_link_ready; draw();
     }).catch(function (e) { clear(grid); errBox(grid, e); });
   }
@@ -1135,16 +1115,22 @@
       h('a', { href: '#offers' }, t('العروض', 'Offers')), h('span', { 'aria-hidden': 'true' }, EN ? '›' : '‹'),
       h('span', { class: 'aff-crumb-cur' }, t('تفاصيل العرض', 'Offer details'))));
     var slot = h('div', null, skeleton(3)); body.appendChild(slot);
-    api('GET', '/library').then(function (r) {
+    api('GET', '/library?lang=' + L).then(function (r) {
       clear(slot);
-      var p = (r.items || []).filter(function (x) { return String(x.slug) === id || String(x.page_id) === id; })[0];
-      if (!p) { slot.appendChild(emptyState(IC.gift, t('هذا العرض غير متاح حاليًا', 'This offer is not available'), null,
+      var items = r.items || [];
+      var p = items.filter(function (x) { return String(x.slug) === id || String(x.page_id) === id; })[0];
+      // Header language switch keeps the hash: an other-language slug opens
+      // its pair in the portal language (owner 6.122), never the mixed offer.
+      if (!p && r.pairs && r.pairs[id])
+        p = items.filter(function (x) { return String(x.slug) === r.pairs[id]; })[0];
+      if (p && String(p.slug) !== id) { try { history.replaceState(null, '', '#offers/' + encodeURIComponent(p.slug)); } catch (e) {} }
+      if (!p) { slot.appendChild(emptyState(IC.gift, t('هذا العرض غير متاح بالعربية حاليًا', 'This offer is not available in English yet'),
+        t('بدّل لغة البوابة من الأعلى لعرضه بلغته.', 'Switch the portal language above to view it in its language.'),
         h('a', { class: 'btn btn-primary aff-sm', href: '#offers' }, t('تصفح العروض', 'Browse offers')))); return; }
       var link = p.affiliate_link, stats = p.stats || {};
       var clicks = n(stats.clicks), leads = n(stats.leads);
       var conv = clicks ? Math.round(leads / clicks * 1000) / 10 : null;
       var chips = [p.category, p.campaign_type].filter(Boolean).map(function (c) { return h('span', { class: 'aff-od-chip' }, c); });
-      chips.push(h('span', { class: 'aff-od-chip lang' }, p.lang === 'en' ? 'English' : 'العربية'));
       chips.push(h('span', { class: 'aff-badge ' + (link ? 'active' : 'paused') },
         link ? t('رابطك يعمل', 'Your link is live') : t('بانتظار التفعيل', 'Awaiting activation')));
       slot.appendChild(h('section', { class: 'aff-od-hero' },
@@ -1157,9 +1143,7 @@
           h('div', { class: 'aff-od-hero-acts' },
             link ? copyBtn(link, t('انسخ رابطك وابدأ', 'Copy your link and start'), true) : null,
             h('a', { class: 'btn btn-ghost aff-sm', href: p.preview_url, target: '_blank', rel: 'noopener' },
-              svgIcon(IC.eye, 'lpx-ai aff-ic'), t('معاينة صفحة العرض', 'Preview the offer page')),
-            p.pair_slug ? h('a', { class: 'btn btn-ghost aff-sm', href: '#offers/' + encodeURIComponent(p.pair_slug) },
-              p.lang === 'en' ? 'النسخة العربية' : 'English version') : null)),
+              svgIcon(IC.eye, 'lpx-ai aff-ic'), t('معاينة صفحة العرض', 'Preview the offer page')))),
         h('div', { class: 'aff-od-hero-media' },
           p.cover ? h('img', { src: p.cover, alt: p.cover_alt || '', width: 1200, height: 630 })
             : h('div', { class: 'aff-ph' }, svgIcon(IC.gift, 'lpx-ai')))));
@@ -1639,7 +1623,9 @@
     pw.addEventListener('submit', function (ev) {
       ev.preventDefault(); var fd = new FormData(pw);
       api('POST', '/password', { current: fd.get('current'), password: fd.get('password') })
-        .then(function () { pw.reset(); toast(t('تم تغيير كلمة المرور', 'Password changed')); })
+        .then(function (r) { pw.reset(); toast(r && r.other_sessions_ended
+          ? t('تم تغيير كلمة المرور وأُنهيت جلساتك الأخرى', 'Password changed; your other sessions were ended')
+          : t('تم تغيير كلمة المرور', 'Password changed')); })
         .catch(function (e) { toast(e.message, 'bad'); });
     });
     var infoRows = [[t('الاسم', 'Name'), ME.display_name], [t('البريد الإلكتروني', 'Email'), ME.email],

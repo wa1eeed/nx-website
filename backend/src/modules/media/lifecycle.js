@@ -1,5 +1,5 @@
 'use strict';
-/* R2 media lifecycle (owner decision 6.99).
+/* R2 media lifecycle (owner decisions 6.99 and 6.100).
  *
  * Rule: R2 keeps only files that are displayed or approved. While a page is
  * being developed, trial uploads are shown in drafts for approval; once the
@@ -12,20 +12,24 @@
  *    hub, content items (blog/social), and approved knowledge entries.
  *    Old landing revisions are deliberately NOT references: keeping every
  *    revision's media would keep every trial forever. A rollback to an old
- *    revision can therefore point at a deleted file; the orphan grace period
- *    and the owner-confirmed delete are the safeguard.
+ *    revision can therefore point at a deleted file; the orphan grace period,
+ *    the advance notice and the keep exemption below are the safeguard.
  *  - refresh() marks registered files orphaned when unreferenced and active
  *    again when referenced. It runs after landing page updates/publishes
  *    (replacement cleanup + approval cleanup) and on demand from /admin.
- *  - Deletion is never automatic: an owner (settings.manage) confirms in
- *    /admin, references are re-checked at delete time, recent uploads are
- *    protected by a grace period, the R2 object is removed, the registry row
- *    is kept as deleted, and every deletion is audited.
+ *  - Deletion is manual or scheduled (owner 6.100): an owner
+ *    (settings.manage) can confirm an immediate delete in /admin, and an
+ *    orphan still unreferenced after AUTO_DELETE_DAYS is deleted
+ *    automatically by tick(), with the owner notified NOTICE_DAYS before and
+ *    able to keep (exempt) the file instead. Either way references are
+ *    re-checked at delete time, recent uploads are protected by a grace
+ *    period, the R2 object is removed, the registry row is kept as deleted,
+ *    and every deletion is audited. Referenced files are never deleted.
  *  - Objects in R2 under the Hub prefix that were never registered (e.g. a
  *    signed upload that was never completed into the library) are reported
- *    as unregistered orphans and can be deleted the same way. Blog files
- *    live under blog/ in the same bucket and are out of scope here; they are
- *    owned by the blog app. */
+ *    as unregistered orphans and can be deleted or kept the same way. Blog
+ *    files live under blog/ in the same bucket and are out of scope here;
+ *    they are owned by the blog app. */
 const { query, tx } = require('../../db/pool');
 const { requirePerm } = require('../../core/actor');
 const { audit } = require('../../core/audit');

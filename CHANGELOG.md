@@ -11,6 +11,67 @@ are named here.
 
 ## [Unreleased]
 
+### Review fixes: terms summary test, feature register, decision order (2026-12-19)
+
+- The site test now expects the affiliate terms summary card
+  (`lpx-term-sum`, owner 6.111) instead of the removed summary chips
+  (`lpx-term-chips`), and asserts the old class is gone.
+- The feature register now covers owner decisions 6.101–6.122 in order
+  (rows 27–48; it previously stopped at 6.100 with 6.122 appended out of
+  sequence), and rows 24/25 are back in decision order.
+- Owner decisions 6.101–6.122 sit in numeric order inside section 6,
+  before the open owner actions (section 7), with one consistent status
+  form (built on this local branch; live after push + Hub deploy, naming
+  the migration where one runs on boot); earlier out-of-order rows
+  (6.57/6.59, 6.83, 6.91/6.92) are also back in sequence, the section 6
+  table gains its Notes column, and an unescaped pipe in 6.93 is fixed.
+- The media lifecycle header comment and `MEDIA_LIFECYCLE.md` no longer
+  say deletion is never automatic: deletion is manual owner-confirmed or
+  scheduled after 30 days with 7-day notice and a keep exemption
+  (owner 6.100), references re-checked either way.
+
+### Affiliate registration admin email and password recovery (owner 6.122, 2026-12-19)
+
+- A new marketer registration now emails the team (migration
+  `052_affiliate_registration_email.sql`): the `affiliate.registered` email
+  notification rule is seeded active for `super_admin` and
+  `marketing_manager`, carrying over any extra addresses configured for
+  new-request email, and stays editable in settings → notifications. The
+  email uses the same branded notice template as a new request, with the
+  marketer's details (contact card with call/WhatsApp/email, account type,
+  place, channels, website, social profiles, experience, terms version,
+  current status) and a button to review the application in `/admin`.
+  An active email rule that resolves to no recipient falls back to
+  `MAIL_ADMIN` instead of dropping the notice silently.
+- Marketer password recovery is hardened end to end: the reset email uses
+  the branded customer template in the marketer's language (English links
+  open the English reset page), the link lifetime honours
+  `RESET_TOKEN_MINUTES` (default 60, clamped 5–1440) and is stated in the
+  email, tokens stay hashed, single-use and superseded by a newer link,
+  weak/email-name/reused passwords are refused without burning the link,
+  and a successful reset ends every session and is audited. Requests answer
+  identically for unknown, unverified, rejected, closed and throttled
+  addresses; only accounts that may sign in receive a link. On top of the
+  per-IP recovery limiter, a per-account throttle allows one link a minute
+  and three an hour, so a marketer's inbox cannot be flooded and their live
+  link cannot be invalidated by repeated requests.
+- One language switch only (owner 6.122): the header pill converts the
+  portal and its offers together. The separate offers language toggle and
+  the per-offer Arabic/English version button are removed, the legacy stored
+  offer-language preference is dropped, and `GET /api/aff/library?lang=`
+  returns only that language's offers (title, summary, audience, category,
+  commission, share kit and materials all in the portal language), so an
+  English portal never shows an Arabic offer. A deep link kept across a
+  header switch (`#offers/<other-language slug>`) opens its pair in the
+  portal language via the library `pairs` map; an offer with no version in
+  the portal language shows a localised unavailable notice instead of
+  mixed-language content.
+- Signed-in password change now matches the documented policy: email-name
+  and reused passwords refused, every other session ended (the current one
+  stays), outstanding reset links killed, and the change audited. All
+  marketer emails (verification, approval/status, recovery) use the branded
+  customer frame.
+
 ### Affiliate account tabs with missing-data alerts (owner 6.121, 2026-12-19)
 
 - The marketer account page is now four tabs (Personal details, Bank

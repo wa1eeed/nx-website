@@ -117,6 +117,10 @@ api.use(express.json({ limit: '16kb' }));
 api.use((req, res, next) => { res.set('Cache-Control', 'no-store'); if (req.method !== 'GET' && !TP.sameOrigin(req)) return res.status(403).json({ ok: false, error: 'Forbidden', code: 'forbidden' }); next(); });
 const J = (fn) => async (req, res, next) => { try { res.json(await fn(req, res)); } catch (e) { next(e); } };
 const authLimiter = rateLimit({ windowMs: 15 * 60e3, max: 20, standardHeaders: true, legacyHeaders: false });
+// Recovery has its own per-IP bucket (owner 6.122) so forgot/reset/resend
+// abuse cannot lock a marketer out of sign-in, and vice versa. The service
+// adds a per-account throttle for reset links.
+const recoveryLimiter = rateLimit({ windowMs: 15 * 60e3, max: 20, standardHeaders: true, legacyHeaders: false });
 
 api.post('/register', authLimiter, J((req) => A.register(req.body || {})));
 api.post('/login', authLimiter, J(async (req, res) => {
@@ -125,9 +129,9 @@ api.post('/login', authLimiter, J(async (req, res) => {
   res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'strict', secure: config.secureCookies, path: '/', maxAge: users.SESSION_DAYS * 864e5 });
   return { ok: true, lang: user.lang };
 }));
-api.post('/resend', authLimiter, J((req) => A.resendVerification((req.body || {}).email, (req.body || {}).lang)));
-api.post('/forgot', authLimiter, J((req) => A.requestReset((req.body || {}).email, (req.body || {}).lang)));
-api.post('/reset', authLimiter, J((req) => A.resetPassword((req.body || {}).token, (req.body || {}).password)));
+api.post('/resend', recoveryLimiter, J((req) => A.resendVerification((req.body || {}).email, (req.body || {}).lang)));
+api.post('/forgot', recoveryLimiter, J((req) => A.requestReset((req.body || {}).email, (req.body || {}).lang)));
+api.post('/reset', recoveryLimiter, J((req) => A.resetPassword((req.body || {}).token, (req.body || {}).password, (req.body || {}).lang)));
 api.get('/terms', J(async () => { const t = await A.currentTerms(); return t ? { version: t.version, ar: t.lang_ar, en: t.lang_en } : null; }));
 api.get('/options', J(async (req) => {
   const st = await A.programSettings();
@@ -148,7 +152,7 @@ api.use(async (req, res, next) => {
 api.post('/logout', J(async (req, res) => { await users.logout(req.cookies[COOKIE]); res.clearCookie(COOKIE, { path: '/' }); return { ok: true }; }));
 api.get('/me', J((req) => A.portalMe(req.affUser.id)));
 api.get('/overview', J((req) => A.portalOverview(req.affUser.id, req.query)));
-api.get('/library', J((req) => A.portalLibrary(req.affUser.id)));
+api.get('/library', J((req) => A.portalLibrary(req.affUser.id, req.query.lang)));
 api.get('/links', J((req) => A.portalLinks(req.affUser.id)));
 api.post('/links', J((req) => A.portalCreateLink(req.affUser.id, req.body || {})));
 api.patch('/links/:id', J((req) => A.portalSetLinkStatus(req.affUser.id, req.params.id, (req.body || {}).status)));
@@ -162,7 +166,7 @@ api.get('/referrals', J((req) => A.portalReferrals(req.affUser.id)));
 api.patch('/profile', J((req) => A.portalUpdateProfile(req.affUser.id, req.body || {})));
 api.get('/contract', J((req) => A.portalContract(req.affUser.id)));
 api.post('/contract/sign', J((req) => A.portalSignContract(req.affUser.id, req.body || {}, { ip: req.ip, userAgent: req.get('user-agent') })));
-api.post('/password', J((req) => A.portalChangePassword(req.affUser.id, req.body || {})));
+api.post('/password', J((req) => A.portalChangePassword(req.affUser.id, req.body || {}, req.cookies[COOKIE])));
 api.use((err, req, res, _next) => {
   const status = err.status && err.status < 600 ? err.status : 500;
   if (status >= 500) console.error('[aff]', err);

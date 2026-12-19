@@ -45,6 +45,17 @@ and document them. Every control below is enforced in code and covered by automa
 - Changing the password ends every other session of the user. An administrator suspending a
   user or changing their password ends that user's sessions.
 - The account page lists active sessions (device, last activity) and can end one or all others.
+- Affiliate password recovery (owner 6.122): reset tokens are 32 random bytes stored only as SHA-256 hashes,
+  single-use under a row lock (concurrent submits cannot both succeed), superseded when a newer link is
+  issued, and expire after `RESET_TOKEN_MINUTES` (default 60, clamped 5–1440). The forgot endpoint answers
+  identically for unknown, unverified, rejected, closed and throttled addresses, and only email-confirmed
+  accounts that may sign in receive a link. Rate limits: a dedicated per-IP recovery bucket (20 per
+  15 minutes, separate from sign-in) and a per-account throttle (one link a minute, three an hour) that
+  neither floods the inbox nor invalidates the live link. Weak, email-name and reused passwords are refused
+  without consuming the token; success ends every session, kills other reset links, clears lockout, and is
+  audited (`auth.password_reset_requested`, `auth.password_reset`). The signed-in password change applies the
+  same policy, ends every other session, kills outstanding reset links, and is audited
+  (`auth.password_change`).
 - Affiliate email confirmation (owner 6.24): the one-time, 48-hour confirmation link proves the
   applicant owns the mailbox, so it also opens an affiliate session (scope `affiliate`) and the
   dashboard. Only statuses that may sign in get a session; the sign-in is audited as `auth.login`

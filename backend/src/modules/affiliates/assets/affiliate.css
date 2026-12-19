@@ -639,9 +639,6 @@ body.aff-dash-on .aff-item:hover{border-color:#C8D6E8;box-shadow:0 14px 34px -18
 .aff-tip{display:flex;gap:.7rem;align-items:flex-start;margin-top:1rem;padding:.85rem 1rem;border:1px solid rgba(56,189,248,.45);border-radius:12px;background:rgba(37,99,235,.16)}
 .aff-tip svg{flex:0 0 auto;width:22px;height:22px;color:#38BDF8;margin-top:.15rem}
 .aff-tip p{margin:0;line-height:1.8}
-.aff-lang-toggle{display:inline-flex;background:#E8EEF6;border-radius:999px;padding:3px;gap:2px}
-.aff-lang-opt{border:0;background:transparent;padding:.42rem 1rem;border-radius:999px;font:inherit;font-weight:700;color:#4A5568;cursor:pointer}
-.aff-lang-opt.on{background:#fff;color:#0B1220;box-shadow:0 1px 4px rgba(11,18,32,.16)}
 .aff-item-compact .aff-item-sum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .aff-offer-cta{margin-top:auto;justify-content:center}
 .aff-back{display:inline-block;margin-bottom:1rem;font-weight:700;color:#2563EB;text-decoration:none}
@@ -716,8 +713,6 @@ body.aff-dash-on .aff-item:hover{border-color:#C8D6E8;box-shadow:0 14px 34px -18
 
 /* Offer detail redesign + strict language filter (owner 6.114) */
 .aff-item[hidden],.aff-no-results[hidden]{display:none !important}
-.aff-lang-n{margin-inline-start:.45rem;font-size:.78rem;font-weight:800;color:#7C8DA6;background:#fff;border-radius:999px;padding:.05rem .45rem}
-.aff-lang-opt.on .aff-lang-n{background:#EEF4FB;color:#1F5FD6}
 .aff-crumb{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem;font-weight:700;font-size:.92rem}
 .aff-crumb a{color:#2563EB;text-decoration:none}
 .aff-crumb a:hover{text-decoration:underline}

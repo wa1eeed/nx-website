@@ -59,8 +59,8 @@ The server refuses to start in production when a secret is left at its developme
 | `RESEND_INBOUND_SECRET` | none | Fallback for the Resend Inbound webhook signing secret (`whsec_…`) that verifies customer replies at `/api/hub/webhooks/resend`. Prefer الإعدادات → البريد الإلكتروني. |
 | `MAIL_FROM` | `NX Solutions <no-reply@server.nx.sa>` | Fallback sender. Prefer the panel setting. |
 | `MAIL_REPLY_TO` | `hello@nx.sa` | Fallback reply-to. |
-| `MAIL_ADMIN` | `hello@nx.sa` | Comma-separated inboxes for operational alerts when no notification rule matches. |
-| `RESET_TOKEN_MINUTES` | `60` | Lifetime of affiliate password-reset links. |
+| `MAIL_ADMIN` | `hello@nx.sa` | Comma-separated fallback inboxes for team email notices when an active notification rule resolves to no recipient (owner 6.122). A disabled rule stays disabled. |
+| `RESET_TOKEN_MINUTES` | `60` | Lifetime of affiliate password-reset links, clamped to 5–1440 and stated in the reset email (owner 6.122). |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` | none, `nx-media`, `https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev` (the blog's public URL) | Fallback for media uploads. Prefer الإعدادات → التخزين والوسائط. |
 | `R2_OLD_PUBLIC_URLS` | none | Comma-separated earlier public addresses of the bucket (same name as the blog). `https://media.nx.sa` is always treated as old. Links on them are rewritten to `R2_PUBLIC_URL` in served pages and when files are registered. |
 | `R2_ENDPOINT` | Cloudflare default | Overrides the S3 endpoint (tests use a local fake). |

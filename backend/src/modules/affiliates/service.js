@@ -17,7 +17,8 @@ const { emit } = require('../../core/events');
 const { getSetting, putSetting } = require('../../core/settings');
 const { FORMATS } = require('../../core/schema');
 const { HttpError } = require('../../lib/http');
-const { hashPassword } = require('../../lib/auth');
+const { hashPassword, verifyPassword } = require('../../lib/auth');
+const config = require('../../config');
 const { sha256 } = require('../../core/actor');
 const mailer = require('../../services/mailer');
 
@@ -40,21 +41,32 @@ const programSettings = async (db = { query }) => ({ ...DEFAULTS, ...(await getS
 const clean = (v, max) => { if (v == null) return null; const s = String(v).replace(/[\u0000-\u001f<>]/g, '').trim(); return s ? s.slice(0, max) : null; };
 // Legal texts keep their paragraph structure (owner 6.119); only control chars other than tab/newline and angle brackets go.
 const cleanText = (v, max) => { if (v == null) return null; const s = String(v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/g, '').trim(); return s ? s.slice(0, max) : null; };
-const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const mask = (name) => { const s = String(name || '').trim(); if (!s) return '—'; const parts = s.split(/\s+/); return parts.map(p => [...p][0] + '•••').join(' '); };
 
+// Every marketer email uses the branded customer frame (owner 6.122), the
+// same design family as the team notice template: logo, navy title card,
+// one button. The plain-text part carries the same words and the raw link.
 function mail(to, lang, title, lines, cta) {
   const ar = lang !== 'en';
-  const dir = ar ? 'rtl' : 'ltr';
+  const body = lines.filter(Boolean).join('\n\n');
   return mailer.send({ to, subject: title,
-    text: [title, '', ...lines, cta ? `\n${cta.url}` : ''].join('\n'),
-    html: `<div dir="${dir}" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.8;color:#0A1A2F;max-width:520px"><h2 style="font-size:19px">${esc(title)}</h2>${lines.map(l => `<p>${esc(l)}</p>`).join('')}${cta ? `<p><a href="${esc(cta.url)}" style="display:inline-block;background:#144272;color:#fff;padding:12px 22px;border-radius:9px;text-decoration:none">${esc(cta.label)}</a></p><p style="font-size:12px;color:#6B7888;direction:ltr;text-align:left;word-break:break-all">${esc(cta.url)}</p>` : ''}<p style="font-size:12px;color:#6B7888">NX Solutions · nx.sa</p></div>` });
+    text: [title, '', body, cta ? `\n${cta.url}` : ''].join('\n'),
+    html: mailer.customerLayout({ ar, title, body, cta: cta || null, site: siteUrl(),
+      logo: `${siteUrl()}/assets/images/logo.png` }) });
 }
+// Reset-link lifetime: RESET_TOKEN_MINUTES (documented in CONFIGURATION.md),
+// clamped so a typo can neither kill recovery nor leave links alive for days.
+const resetTokenMinutes = () => {
+  const n = Number(config.resetTokenMinutes);
+  return Number.isFinite(n) ? Math.min(Math.max(Math.round(n), 5), 1440) : 60;
+};
 
-async function newToken(db, userId, purpose, hours) {
+// One-time tokens: 32 random bytes, only the SHA-256 hash is stored, issuing
+// a new one supersedes every earlier unused token of the same purpose.
+async function newToken(db, userId, purpose, minutes) {
   const raw = crypto.randomBytes(32).toString('base64url');
   await db.query(`UPDATE user_tokens SET used_at=now() WHERE user_id=$1 AND purpose=$2 AND used_at IS NULL`, [userId, purpose]);
-  await db.query(`INSERT INTO user_tokens(token_hash, user_id, purpose, expires_at) VALUES ($1,$2,$3, now() + make_interval(hours => $4))`, [sha256(raw), userId, purpose, hours]);
+  await db.query(`INSERT INTO user_tokens(token_hash, user_id, purpose, expires_at) VALUES ($1,$2,$3, now() + make_interval(mins => $4))`, [sha256(raw), userId, purpose, minutes]);
   return raw;
 }
 async function useToken(db, raw, purpose) {
@@ -146,7 +158,7 @@ async function register(input = {}) {
     // Same answer whether or not the address exists (no account discovery). An
     // unverified applicant gets a fresh verification link.
     if (existing.is_aff && !existing.email_verified_at) {
-      const raw = await tx((db) => newToken(db, existing.id, 'verify_email', 48));
+      const raw = await tx((db) => newToken(db, existing.id, 'verify_email', 48 * 60));
       await mail(email, lang, en ? 'Confirm your email' : 'تأكيد بريدك الإلكتروني', [en ? 'Confirm your email to continue your NX affiliate application.' : 'أكّد بريدك الإلكتروني لاستكمال طلب الانضمام لبرنامج NX للتسويق بالعمولة.'],
         { label: en ? 'Confirm email' : 'تأكيد البريد', url: `${siteUrl()}/affiliate/verify?token=${raw}` });
     }
@@ -161,7 +173,7 @@ async function register(input = {}) {
     [u.id, company && type !== 'individual' ? company : full, type, company, countryIso, city, phone, website, channels, social, clean(input.experience, 1000), lang, terms.version])).rows[0];
     await db.query(`INSERT INTO affiliate_status_history(profile_id, to_status, reason, actor_label) VALUES ($1,'pending_verification','registered','public:register')`, [p.id]);
     await emit(db, 'affiliate.registered', { aggregateType: 'affiliate', aggregateId: p.id, payload: { profile_id: Number(p.id) } });
-    return newToken(db, u.id, 'verify_email', 48);
+    return newToken(db, u.id, 'verify_email', 48 * 60);
   });
   await mail(email, lang, en ? 'Confirm your email' : 'تأكيد بريدك الإلكتروني',
     [en ? `Hi ${full}, thanks for applying to the NX affiliate program. Confirm your email to send your application for review.` : `مرحبا ${full}، شكرا لتقديمك على برنامج NX للتسويق بالعمولة. أكّد بريدك الإلكتروني ليصل طلبك للمراجعة.`],
@@ -209,30 +221,69 @@ async function resendVerification(email, lang = 'ar') {
   if (!FORMATS.email(e)) return { ok: true };
   const u = (await query(`SELECT u.* FROM users u JOIN user_roles r ON r.user_id=u.id AND r.role_key='affiliate' WHERE lower(u.email)=$1 AND u.email_verified_at IS NULL`, [e])).rows[0];
   if (!u) return { ok: true };
-  const raw = await tx((db) => newToken(db, u.id, 'verify_email', 48));
+  const raw = await tx((db) => newToken(db, u.id, 'verify_email', 48 * 60));
   await mail(e, u.lang || lang, en ? 'Confirm your email' : 'تأكيد بريدك الإلكتروني', [en ? 'Confirm your email to continue your NX affiliate application.' : 'أكّد بريدك الإلكتروني لاستكمال طلب الانضمام لبرنامج NX للتسويق بالعمولة.'],
     { label: en ? 'Confirm email' : 'تأكيد البريد', url: `${siteUrl()}/affiliate/verify?token=${raw}` });
   return { ok: true };
 }
 
+// Forgot password (owner 6.122). The answer is identical for every address
+// (unknown, unverified, rejected, closed, throttled): no account discovery.
+// Only accounts that may sign in (email confirmed, pending/active/suspended)
+// get a link. Per-account throttle on top of the route's per-IP limiter: at
+// most one link a minute and three an hour, so nobody can flood a marketer's
+// inbox or keep invalidating the link they are about to use. A throttled
+// request sends nothing and leaves the previous link alive.
 async function requestReset(email, lang = 'ar') {
-  const u = (await query(`SELECT u.* FROM users u JOIN user_roles r ON r.user_id=u.id AND r.role_key='affiliate' WHERE lower(u.email)=lower($1) AND u.status <> 'closed'`, [String(email || '').trim()])).rows[0];
-  if (u) {
-    const raw = await tx((db) => newToken(db, u.id, 'reset_password', 1));
-    const en = (u.lang || lang) === 'en';
-    await mail(u.email, en ? 'en' : 'ar', en ? 'Reset your password' : 'إعادة تعيين كلمة المرور',
-      [en ? 'Use the button below to choose a new password. The link works for one hour. If you did not ask for this, ignore this email.' : 'استخدم الزر أدناه لاختيار كلمة مرور جديدة. الرابط صالح لمدة ساعة. إذا لم تطلب ذلك فتجاهل هذه الرسالة.'],
-      { label: en ? 'Choose a new password' : 'اختيار كلمة مرور جديدة', url: `${siteUrl()}/affiliate/reset?token=${raw}` });
-  }
+  const e = String(email || '').trim().toLowerCase();
+  if (!FORMATS.email(e)) return { ok: true };
+  const u = (await query(`SELECT u.* FROM users u JOIN user_roles r ON r.user_id=u.id AND r.role_key='affiliate'
+    WHERE lower(u.email)=$1 AND u.email_verified_at IS NOT NULL AND u.status IN ('pending_approval','active','suspended')`, [e])).rows[0];
+  if (!u) return { ok: true };
+  const minutes = resetTokenMinutes();
+  const raw = await tx(async (db) => {
+    await db.query('SELECT id FROM users WHERE id=$1 FOR UPDATE', [u.id]);
+    const recent = (await db.query(`SELECT count(*) FILTER (WHERE created_at > now() - interval '1 minute')::int AS last_minute,
+        count(*) FILTER (WHERE created_at > now() - interval '1 hour')::int AS last_hour
+      FROM user_tokens WHERE user_id=$1 AND purpose='reset_password'`, [u.id])).rows[0];
+    if (recent.last_minute >= 1 || recent.last_hour >= 3) return null;
+    const token = await newToken(db, u.id, 'reset_password', minutes);
+    await audit(db, { type: 'user', id: String(u.id), label: u.email, channel: 'affiliate' },
+      'auth.password_reset_requested', { entityType: 'user', entityId: u.id, meta: { expires_minutes: minutes } });
+    return token;
+  });
+  if (!raw) return { ok: true };
+  const en = (u.lang || lang) === 'en';
+  const url = `${siteUrl()}/affiliate/reset?token=${raw}${en ? '&lang=en' : ''}`;
+  const m = mailer.passwordResetMail({ lang: en ? 'en' : 'ar', name: u.full_name, url, minutes,
+    site: siteUrl(), logo: `${siteUrl()}/assets/images/logo.png` });
+  await mailer.send({ to: u.email, subject: m.subject, html: m.html, text: m.text });
   return { ok: true };   // same answer for every address
 }
-async function resetPassword(raw, password) {
-  { const pr = require('../../core/security').passwordProblem(password); if (pr) fail(422, pr, 'weak_password'); }
-  const pw = await hashPassword(String(password));
+// The token is checked and consumed inside the transaction that changes the
+// password: single use even under concurrent submits, expired or superseded
+// links refused, a weak or reused password does not burn the link. Success
+// ends every session and every other reset link, and is audited.
+async function resetPassword(raw, password, lang = 'ar') {
+  const en = lang === 'en';
+  const invalid = () => fail(400, en ? 'This link is invalid or has expired. Request a new one.' : 'هذا الرابط غير صالح أو منتهي. اطلب رابطًا جديدًا.', 'invalid_token');
+  if (!raw || String(raw).length > 200) invalid();
+  const pw = await hashPassword(String(password || ''));
   await tx(async (db) => {
-    const t = await useToken(db, raw, 'reset_password');
-    await db.query(`UPDATE users SET password_hash=$2, password_changed_at=now(), failed_logins=0, locked_until=NULL, updated_at=now() WHERE id=$1`, [t.user_id, pw]);
-    await db.query(`DELETE FROM user_sessions WHERE user_id=$1`, [t.user_id]);
+    const t = (await db.query(`SELECT * FROM user_tokens WHERE token_hash=$1 AND purpose='reset_password' FOR UPDATE`,
+      [sha256(String(raw))])).rows[0];
+    if (!t || t.used_at || new Date(t.expires_at) <= new Date()) invalid();
+    const u = (await db.query('SELECT * FROM users WHERE id=$1 FOR UPDATE', [t.user_id])).rows[0];
+    if (!u || u.status === 'closed') invalid();
+    const problem = require('../../core/security').passwordProblem(password, u.email);
+    if (problem) fail(422, problem, 'weak_password');
+    if (await verifyPassword(String(password), u.password_hash))
+      fail(422, en ? 'Choose a password you have not used here.' : 'اختر كلمة مرور لم تستخدمها هنا من قبل.', 'weak_password');
+    await db.query(`UPDATE user_tokens SET used_at=now() WHERE user_id=$1 AND purpose='reset_password' AND used_at IS NULL`, [u.id]);
+    await db.query(`UPDATE users SET password_hash=$2, password_changed_at=now(), failed_logins=0, locked_until=NULL, updated_at=now() WHERE id=$1`, [u.id, pw]);
+    const ended = await db.query(`DELETE FROM user_sessions WHERE user_id=$1`, [u.id]);
+    await audit(db, { type: 'user', id: String(u.id), label: u.email, channel: 'affiliate' },
+      'auth.password_reset', { entityType: 'user', entityId: u.id, meta: { sessions_ended: ended.rowCount } });
   });
   return { ok: true };
 }
@@ -613,7 +664,15 @@ function deriveAssets(doc, lang) {
   walk(doc.sections || []);
   return out;
 }
-async function portalLibrary(userId) {
+// The portal language is the one language switch (owner 6.122): when a
+// language is requested, items are only that language's offers, so an
+// English portal never renders an Arabic offer (or vice versa). `pairs`
+// maps an other-language slug/page id to its pair in the requested
+// language, so a deep link kept across a header language switch opens the
+// converted offer instead of the mixed-language one. No language (internal
+// link creation) returns every eligible offer.
+async function portalLibrary(userId, lang = null) {
+  const wanted = lang === 'en' ? 'en' : lang === 'ar' ? 'ar' : null;
   const p = await portalProfile(userId);
   const { rows } = await query(`SELECT p.id, p.slug, p.lang, p.expires_at, p.published_snapshot AS doc, p.internal_name, c.name_ar, c.name_en
     FROM landing_pages p LEFT JOIN landing_categories c ON c.id=p.category_id
@@ -627,12 +686,25 @@ async function portalLibrary(userId) {
   const F = require('../finance/service');
   const items = [];
   const bySlug = new Map(rows.map(r => [r.slug, r]));
-  for (const r of rows) {
+  const eligible = rows.filter((r) => {
+    const a = (r.doc || {}).affiliate || {};
+    if (a.enabled === false) return false;
+    if (a.eligible_from && Date.parse(a.eligible_from) > now) return false;
+    if (a.eligible_until && Date.parse(a.eligible_until) < now) return false;
+    if (restricted.has(Number(r.id)) && !allowed.has(Number(r.id))) return false;
+    return true;
+  });
+  const eligibleSlugs = new Set(eligible.map(r => r.slug));
+  const pairs = {};
+  if (wanted) for (const r of eligible) {
+    if (r.lang === wanted) continue;
+    const pairSlug = r.lang === 'en' ? r.slug.replace(/-en$/, '') : `${r.slug}-en`;
+    const pair = bySlug.get(pairSlug);
+    if (pair && pair.lang === wanted && eligibleSlugs.has(pairSlug)) { pairs[r.slug] = pairSlug; pairs[String(r.id)] = pairSlug; }
+  }
+  for (const r of eligible) {
+    if (wanted && r.lang !== wanted) continue;
     const doc = r.doc || {}; const a = doc.affiliate || {};
-    if (a.enabled === false) continue;
-    if (a.eligible_from && Date.parse(a.eligible_from) > now) continue;
-    if (a.eligible_until && Date.parse(a.eligible_until) < now) continue;
-    if (restricted.has(Number(r.id)) && !allowed.has(Number(r.id))) continue;
     const hero = (doc.sections || []).find(s => s.type === 'hero');
     const card = doc.card || {};
     const url = `${siteUrl()}/landing/${r.slug}/`;
@@ -646,10 +718,10 @@ async function portalLibrary(userId) {
       share_kit: shareKit({ ...generatedShareKit({ lang: r.lang, title: (hero && hero.props && hero.props.headline) || r.internal_name, summary: card.summary || doc.summary || '', audience: a.audience || (doc.strategy && doc.strategy.icp) || null }), ...(a.share_kit || {}) }, p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null),
       assets: [...(a.assets || []).map(x => ({ src: x.src, label: x.label, kind: x.kind || (/\.(mp4|webm)(\?|$)/i.test(x.src) ? 'video' : 'image') })),
         ...deriveAssets(doc, r.lang).filter(x => !(a.assets || []).some(y => y.src === x.src))],
-      commission: await F.pageCommissionInfo(p.id, Number(r.id), r.lang),
+      commission: await F.pageCommissionInfo(p.id, Number(r.id), wanted || r.lang),
       stats: stats.get(Number(r.id)) || { clicks: 0, leads: 0 } });
   }
-  return { code: p.code, status: p.status, items };
+  return { code: p.code, status: p.status, lang: wanted, items, pairs };
 }
 // Self-service short links (§40): only for pages in the affiliate's own library, always
 // carrying the affiliate's current code. Created through the tracking service so /go,
@@ -760,13 +832,25 @@ async function portalUpdateProfile(userId, input = {}) {
   if (keys.length) await query(`UPDATE affiliate_profiles SET ${keys.map((k, i) => `${k}=$${i + 2}`).join(', ')}, updated_at=now() WHERE id=$1`, [p.id, ...keys.map(k => ch[k])]);
   return portalMe(userId);
 }
-async function portalChangePassword(userId, { current, password } = {}) {
-  const { verifyPassword } = require('../../lib/auth');
-  const u = (await query('SELECT password_hash FROM users WHERE id=$1', [userId])).rows[0];
-  if (!(await verifyPassword(String(current || ''), u && u.password_hash))) fail(403, 'current password is wrong', 'forbidden');
-  { const pr = require('../../core/security').passwordProblem(password); if (pr) fail(422, pr, 'weak_password'); }
-  await query('UPDATE users SET password_hash=$2, password_changed_at=now(), updated_at=now() WHERE id=$1', [userId, await hashPassword(String(password))]);
-  return { ok: true };
+// Signed-in password change (owner 6.122): same policy as registration and
+// reset (email-name and reuse refused), every other session ends, any
+// outstanding reset link dies, and the change is audited. The current
+// session stays signed in.
+async function portalChangePassword(userId, { current, password } = {}, currentToken = '') {
+  const u = (await query('SELECT * FROM users WHERE id=$1', [userId])).rows[0];
+  if (!u || !(await verifyPassword(String(current || ''), u.password_hash))) fail(403, 'current password is wrong', 'forbidden');
+  const problem = require('../../core/security').passwordProblem(password, u.email);
+  if (problem) fail(422, problem, 'weak_password');
+  if (await verifyPassword(String(password), u.password_hash)) fail(422, 'choose a password you have not used here', 'weak_password');
+  const pw = await hashPassword(String(password));
+  return tx(async (db) => {
+    await db.query('UPDATE users SET password_hash=$2, password_changed_at=now(), updated_at=now() WHERE id=$1', [userId, pw]);
+    await db.query(`UPDATE user_tokens SET used_at=now() WHERE user_id=$1 AND purpose='reset_password' AND used_at IS NULL`, [userId]);
+    const ended = await db.query('DELETE FROM user_sessions WHERE user_id=$1 AND token_hash<>$2', [userId, sha256(currentToken || '')]);
+    await audit(db, { type: 'user', id: String(userId), label: u.email, channel: 'affiliate' },
+      'auth.password_change', { entityType: 'user', entityId: userId, meta: { other_sessions_ended: ended.rowCount } });
+    return { ok: true, other_sessions_ended: ended.rowCount };
+  });
 }
 
 // ---------------- electronic contract (owner 6.113, refined 6.119) ----------------
@@ -839,7 +923,7 @@ async function portalSignContract(userId, input = {}, meta = {}) {
   });
 }
 
-module.exports = { shareKit, generatedShareKit, deriveAssets, mail, STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, signInFromVerify, resendVerification, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
+module.exports = { resetTokenMinutes, shareKit, generatedShareKit, deriveAssets, mail, STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, signInFromVerify, resendVerification, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
   getAffiliatePage, updateAffiliatePage, previewAffiliatePage, draftForPreview, publishAffiliatePage, discardAffiliateDraft,
   changeCode, retireCode, listReferrals, reviewReferral, getProgram, updateProgram, publishTerms, currentTerms, programSettings,
   portalMe, portalOverview, portalLibrary, portalCommissions, portalWallet, portalSavePayoutDetails, portalCreateWithdrawal, portalCancelWithdrawal, listGroups, saveGroup, getPageAudience, setPageAudience, portalLinks, portalCreateLink, portalSetLinkStatus, portalReferrals, portalUpdateProfile, portalChangePassword, portalContract, portalSignContract, validIdNumber, COMPANY };

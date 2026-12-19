@@ -137,25 +137,28 @@ function layout({ ar, title, intro, ctaLabel, ctaUrl, after, footer }) {
 </html>`;
 }
 
-// Reset link mail. `minutes` is stated in the body because a link that dies
-// silently reads as a broken product rather than a deliberate limit.
-function passwordResetMail({ lang, name, url, minutes }) {
+// Reset link mail (owner 6.122): the same branded frame as every other
+// customer email (customerLayout), not the legacy plain layout. `minutes` is
+// stated in the body because a link that dies silently reads as a broken
+// product rather than a deliberate limit.
+function passwordResetMail({ lang, name, url, minutes, site = 'https://nx.sa', logo = null }) {
   const ar = lang !== 'en';
   const title = ar ? 'إعادة تعيين كلمة المرور' : 'Reset your password';
-  const hi = name ? (ar ? `مرحباً ${name}، ` : `Hi ${name}, `) : '';
+  const greeting = name ? (ar ? `مرحباً ${name}،` : `Hi ${name},`) : null;
   const intro = ar
-    ? `${hi}وصلنا طلب لإعادة تعيين كلمة مرور حسابك في شركاء NX. اضغط الزر أدناه لاختيار كلمة مرور جديدة.`
-    : `${hi}we received a request to reset the password for your NX Partners account. Use the button below to choose a new one.`;
+    ? 'وصلنا طلب لإعادة تعيين كلمة مرور حسابك في برنامج NX للتسويق بالعمولة. اضغط الزر أدناه لاختيار كلمة مرور جديدة.'
+    : 'We received a request to reset the password for your NX affiliate account. Use the button below to choose a new one.';
   const after = ar
-    ? `الرابط صالح ${minutes} دقيقة ولمرّة واحدة. إن لم تطلب هذا، تجاهل الرسالة — كلمة مرورك الحالية تبقى كما هي.`
-    : `The link is valid for ${minutes} minutes and can be used once. If you did not request this, ignore this email — your current password stays as it is.`;
+    ? `الرابط صالح لمدة ${minutes} دقيقة ولمرّة واحدة فقط، وبعد تغيير كلمة المرور تُنهى كل جلساتك المسجلة. إن لم تطلب هذا، تجاهل الرسالة — كلمة مرورك الحالية تبقى كما هي.`
+    : `The link is valid for ${minutes} minutes and can be used once; changing your password ends every signed-in session. If you did not request this, ignore this email — your current password stays as it is.`;
   const footer = ar
     ? 'لن نطلب منك كلمة مرورك أو بيانات بطاقتك في أي رسالة.'
     : 'We will never ask for your password or card details in an email.';
+  const body = `${intro}\n\n${after}\n\n${footer}`;
   return {
-    subject: ar ? 'إعادة تعيين كلمة المرور — شركاء NX' : 'Reset your password — NX Partners',
-    html: layout({ ar, title, intro, ctaLabel: ar ? 'تعيين كلمة مرور جديدة' : 'Set a new password', ctaUrl: url, after, footer }),
-    text: `${title}\n\n${intro}\n\n${url}\n\n${after}\n${footer}`,
+    subject: ar ? 'إعادة تعيين كلمة المرور — NX Solutions' : 'Reset your password — NX Solutions',
+    html: customerLayout({ ar, title, greeting, body, cta: { label: ar ? 'اختيار كلمة مرور جديدة' : 'Choose a new password', url }, site, logo }),
+    text: `${title}\n\n${greeting ? greeting + '\n' : ''}${intro}\n\n${url}\n\n${after}\n${footer}`,
   };
 }
 

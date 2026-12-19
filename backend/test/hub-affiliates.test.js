@@ -316,3 +316,172 @@ test('Affiliate: password reset, auto-approval setting, terms versions, MCP tool
   assert.ok(ct2.json.previous_contracts[0].snapshot.terms_ar.includes('الثالث'), 'old snapshot unchanged');
   assert.equal((await c.post('/api/aff/login', { email: REG.email, password: 'x' }, { 'sec-fetch-site': 'cross-site' })).status, 403, 'cross-site POST refused');
 });
+
+test('Affiliate email (owner 6.122): admin notice on registration; forgot/reset/change hardening', async () => {
+  const drain = async () => { const ev = require('../src/core/events'); while (await ev.runOnce(pool)) { /* until empty */ } };
+  await drain(); // flush earlier events so counts below are this test's only
+  // the email rule is seeded (migration 052) and recipients are configurable
+  const rules = await admin('GET', '/notification-rules');
+  const seeded = rules.json.rules.find(r => r.event_type === 'affiliate.registered' && r.channel === 'email');
+  assert.ok(seeded && seeded.active, 'affiliate.registered email rule seeded active');
+  assert.deepEqual(seeded.roles, ['super_admin', 'marketing_manager']);
+  await admin('PUT', '/notification-rules', { event_type: 'affiliate.registered', channel: 'email', active: true,
+    roles: ['super_admin', 'marketing_manager'], emails: ['alerts@nx.test'], to_assigned: false });
+
+  const NEW = { ...REG, full_name: 'سارة العتيبي', email: 'sara@example.com', phone: '0553334444',
+    password: 'Cedar-bridge-8812', channels: ['youtube', 'whatsapp'], website: 'https://sara.example',
+    social_profiles: ['https://x.com/sara'], experience: 'ثلاث سنوات في تسويق الخدمات للشركات.' };
+  const c = client();
+  const sentBefore = sent.length;
+  assert.equal((await c.post('/api/aff/register', NEW)).status, 200);
+  const verifyMail = sent.slice(sentBefore).find(m => m.to === NEW.email);
+  assert.ok(verifyMail, 'verification email sent to the marketer');
+  assert.match(verifyMail.html, /assets\/images\/logo\.png/, 'marketer email uses the branded frame');
+  assert.match(verifyMail.html, /#0B2545/, 'branded title card');
+  const prof = (await pool.query(`SELECT p.id FROM affiliate_profiles p JOIN users u ON u.id=p.user_id WHERE u.email=$1`, [NEW.email])).rows[0];
+
+  await drain();
+  const adminMails = sent.slice(sentBefore).filter(m => /طلب انضمام مسوق جديد/.test(m.subject || ''));
+  assert.deepEqual(adminMails.map(m => m.to).sort(), ['alerts@nx.test', 'owner@nx.test'],
+    'admin email to the configured role holder and the extra address');
+  const am = adminMails[0];
+  assert.match(am.html, /#0B2545/, 'same beautiful notice template as new-request email');
+  for (const needle of ['سارة العتيبي', NEW.email, '+966553334444', 'YouTube', 'واتساب', 'ثلاث سنوات',
+    `https://nx.sa/admin/#/affiliates/${prof.id}`, 'مراجعة طلب المسوق', 'بانتظار تأكيد البريد'])
+    assert.ok(am.html.includes(needle) || am.text.includes(needle), `admin email carries ${needle}`);
+  const adminTotal = sent.filter(m => /طلب انضمام مسوق جديد/.test(m.subject || '')).length;
+  await drain();
+  assert.equal(sent.filter(m => /طلب انضمام مسوق جديد/.test(m.subject || '')).length, adminTotal,
+    'outbox replay does not re-email the team');
+  // duplicate registration: same answer, no second application, no second admin email
+  assert.equal((await c.post('/api/aff/register', NEW)).status, 200);
+  await drain();
+  assert.equal(sent.filter(m => /طلب انضمام مسوق جديد/.test(m.subject || '')).length, adminTotal,
+    'duplicate registration sends no second admin email');
+
+  // forgot before email confirmation and for unknown addresses: identical
+  // answer, no reset link either way (no account discovery)
+  const resetMails = () => sent.filter(m => m.to === NEW.email && /reset\?token/.test(m.text));
+  const f1 = await c.post('/api/aff/forgot', { email: NEW.email });
+  const f2 = await c.post('/api/aff/forgot', { email: 'ghost@example.com' });
+  assert.equal(f1.status, 200); assert.deepEqual(f1.json, f2.json);
+  assert.equal(resetMails().length, 0, 'no reset link for an unverified applicant');
+
+  // confirm (auto-approval is on from the previous test) and open two sessions
+  const vClient = client();
+  const v = await vClient.get(linkFrom(sent.filter(m => m.to === NEW.email && /verify\?token/.test(m.text)).pop()));
+  assert.equal(v.status, 303);
+  const aClient = client();
+  assert.equal((await aClient.post('/api/aff/login', { email: NEW.email, password: NEW.password })).status, 200);
+
+  // forgot: branded email, correct URL, stated lifetime
+  assert.equal((await c.post('/api/aff/forgot', { email: NEW.email, lang: 'ar' })).status, 200);
+  assert.equal(resetMails().length, 1, 'recovery email arrives');
+  const rm = resetMails()[0];
+  assert.equal(rm.subject, 'إعادة تعيين كلمة المرور — NX Solutions');
+  assert.match(rm.html, /assets\/images\/logo\.png/);
+  assert.match(rm.text, /60 دقيقة/);
+  const token = /token=([\w-]+)/.exec(rm.text)[1];
+  assert.ok(rm.html.includes(`https://nx.sa/affiliate/reset?token=${token}`), 'CTA carries the reset URL');
+  const row = (await pool.query(`SELECT * FROM user_tokens WHERE purpose='reset_password' ORDER BY created_at DESC LIMIT 1`)).rows[0];
+  assert.notEqual(row.token_hash, token, 'only the token hash is stored');
+  assert.ok(new Date(row.expires_at) - Date.now() > 55 * 60e3 && new Date(row.expires_at) - Date.now() <= 60 * 60e3, 'one-hour expiry');
+
+  // immediate repeat is throttled per account: same answer, no second mail,
+  // and the first link stays alive
+  assert.equal((await c.post('/api/aff/forgot', { email: NEW.email })).status, 200);
+  assert.equal(resetMails().length, 1, 'per-account throttle stops inbox flooding');
+
+  // weak (contains the email name) and reused passwords are refused without
+  // burning the link; then the reset succeeds exactly once
+  assert.equal((await c.post('/api/aff/reset', { token, password: 'sara-1234567', lang: 'ar' })).status, 422);
+  assert.equal((await c.post('/api/aff/reset', { token, password: NEW.password, lang: 'ar' })).status, 422, 'reuse refused');
+  assert.equal((await c.post('/api/aff/reset', { token, password: 'Falcon-dune-3310', lang: 'ar' })).status, 200);
+  assert.equal((await c.post('/api/aff/reset', { token, password: 'Other-pass-9911', lang: 'ar' })).status, 400, 'single use');
+  assert.equal((await vClient.get('/api/aff/me')).status, 401, 'reset ends the verification session');
+  assert.equal((await aClient.get('/api/aff/me')).status, 401, 'reset ends every session');
+  const eClient = client();
+  assert.equal((await eClient.post('/api/aff/login', { email: NEW.email, password: 'Falcon-dune-3310' })).status, 200, 'new password signs in');
+  for (const action of ['auth.password_reset_requested', 'auth.password_reset'])
+    assert.ok((await pool.query(`SELECT count(*)::int AS n FROM audit_logs WHERE action=$1`, [action])).rows[0].n >= 1, `${action} audited`);
+
+  // an expired link is refused (backdate past the per-minute throttle first)
+  await pool.query(`UPDATE user_tokens SET created_at = now() - interval '2 minutes' WHERE purpose='reset_password'`);
+  await c.post('/api/aff/forgot', { email: NEW.email });
+  assert.equal(resetMails().length, 2);
+  const token2 = /token=([\w-]+)/.exec(resetMails()[1].text)[1];
+  await pool.query(`UPDATE user_tokens SET expires_at = now() - interval '1 minute'
+    WHERE purpose='reset_password' AND used_at IS NULL`);
+  const expired = await c.post('/api/aff/reset', { token: token2, password: 'Harbor-light-2210', lang: 'en' });
+  assert.equal(expired.status, 400); assert.equal(expired.json.code, 'invalid_token');
+  assert.match(expired.json.error, /invalid or has expired/, 'error follows the page language');
+
+  // signed-in change: other sessions end, the current one stays, an
+  // outstanding reset link dies, reuse is refused
+  await pool.query(`UPDATE user_tokens SET created_at = now() - interval '2 minutes' WHERE purpose='reset_password'`);
+  await c.post('/api/aff/forgot', { email: NEW.email });
+  const token3 = /token=([\w-]+)/.exec(resetMails()[2].text)[1];
+  const dClient = client();
+  assert.equal((await dClient.post('/api/aff/login', { email: NEW.email, password: 'Falcon-dune-3310' })).status, 200);
+  assert.equal((await eClient.post('/api/aff/password', { current: 'wrong-pass-123', password: 'Oasis-palm-7788' })).status, 403);
+  assert.equal((await eClient.post('/api/aff/password', { current: 'Falcon-dune-3310', password: 'Falcon-dune-3310' })).status, 422, 'reuse refused');
+  const changed = await eClient.post('/api/aff/password', { current: 'Falcon-dune-3310', password: 'Oasis-palm-7788' });
+  assert.equal(changed.status, 200, changed.text);
+  assert.ok(changed.json.other_sessions_ended >= 1);
+  assert.equal((await dClient.get('/api/aff/me')).status, 401, 'other session ended by the change');
+  assert.equal((await eClient.get('/api/aff/me')).status, 200, 'current session stays signed in');
+  assert.equal((await c.post('/api/aff/reset', { token: token3, password: 'Harbor-light-2210' })).status, 400,
+    'password change kills outstanding reset links');
+  assert.equal((await client().post('/api/aff/login', { email: NEW.email, password: 'Falcon-dune-3310' })).status, 401, 'old password dead');
+  assert.equal((await client().post('/api/aff/login', { email: NEW.email, password: 'Oasis-palm-7788' })).status, 200, 'changed password signs in');
+
+  // English recovery mail: subject, language in the URL is added by the
+  // service for English marketers; the template itself is branded
+  const mailer = require('../src/services/mailer');
+  const en = mailer.passwordResetMail({ lang: 'en', name: 'Sara', minutes: 60,
+    url: 'https://nx.sa/affiliate/reset?token=abc&lang=en', logo: 'https://nx.sa/assets/images/logo.png' });
+  assert.equal(en.subject, 'Reset your password — NX Solutions');
+  assert.ok(en.html.includes('lang=en') && en.text.includes('60 minutes'));
+  assert.equal(require('../src/modules/affiliates/service').resetTokenMinutes(), 60);
+});
+
+test('Affiliate portal language (owner 6.122): header switch only, offers convert with the portal', async () => {
+  // publish the English pair of the Arabic fixture offer
+  const doc = { summary: 'A test affiliate program page explaining the service, who it is for, and the value it gives a Saudi business clearly.',
+    conversion: { primary_goal: 'book_demo' },
+    seo: { title: 'Shipping page test | NX', description: 'A test page for the NX affiliate program explaining the service and who it is for, with a clear invitation to book a demo.',
+      primary_keyword: 'shipping test' },
+    strategy: { objective: 'book demos', icp: 'companies', awareness_level: 'solution_aware', primary_conversion_goal: 'book_demo',
+      traffic_source: 'affiliate', copy_framework: 'PAS', pain_points: ['x'], value_proposition: 'y' },
+    card: { summary: 'An integrated system for shipping and parcel companies in Saudi Arabia.' },
+    affiliate: { enabled: true, marketing_notes: 'Focus on mid-size shipping companies.' },
+    sections: [
+      { id: 'hero', type: 'hero', purpose: 'attention', props: { headline: 'Shipping page headline for the test', subheadline: 'Description.', primary_cta: { label: 'Book a platform demo', action: 'form', href: 'demo', goal: 'book_demo' } } },
+      { id: 'demo', type: 'lead_form', purpose: 'conversion', props: { heading: 'Book a demo', form_key: 'demo', privacy_note: H.PRIVACY } }] };
+  const p = await L.createPage(actorMgr, { slug: 'shipping-en', lang: 'en', page_type: 'saas', internal_name: 'shipping-en', doc });
+  await L.submitQualityReview(actorMgr, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
+  await L.publishPage(actorMgr, p.id, {});
+
+  const c = client();
+  assert.equal((await c.post('/api/aff/login', { email: 'sara@example.com', password: 'Oasis-palm-7788' })).status, 200);
+  const en = (await c.get('/api/aff/library?lang=en')).json;
+  assert.ok(en.items.length >= 1 && en.items.every(x => x.lang === 'en'), 'English portal gets English offers only');
+  assert.ok(en.items.some(x => x.slug === 'shipping-en'));
+  assert.ok(!en.items.some(x => x.slug === 'shipping'), 'no Arabic offer mixed into the English portal');
+  assert.equal(en.pairs.shipping, 'shipping-en', 'Arabic deep link converts to its English pair');
+  const arPageId = (await pool.query(`SELECT id FROM landing_pages WHERE slug='shipping'`)).rows[0].id;
+  assert.equal(en.pairs[String(arPageId)], 'shipping-en');
+  const ar = (await c.get('/api/aff/library?lang=ar')).json;
+  assert.ok(ar.items.every(x => x.lang === 'ar') && ar.items.some(x => x.slug === 'shipping'));
+  assert.equal(ar.pairs['shipping-en'], 'shipping', 'English deep link converts back to Arabic');
+  const all = (await c.get('/api/aff/library')).json;
+  assert.ok(all.items.some(x => x.slug === 'shipping') && all.items.some(x => x.slug === 'shipping-en'),
+    'internal unfiltered library still sees both (short-link creation)');
+
+  // the shipped portal script: header pill is the only language switch
+  const js = (await c.get('/affiliate/_a/affiliate.js')).text;
+  assert.match(js, /aff-lang-pill/, 'header language switch remains');
+  assert.match(js, /\/library\?lang=' \+ L/, 'offers fetched in the portal language');
+  assert.doesNotMatch(js, /aff-lang-toggle|English version|النسخة العربية/, 'no offers toggle, no per-offer version button');
+  assert.match(js, /removeItem\('nx-aff-offer-lang'\)/, 'legacy stored offer language dropped');
+});

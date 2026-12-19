@@ -18,6 +18,34 @@
   hint, busy states and stacked toasts. A value strip replaces the brand
   side on mobile. Flows, rate limiting, same-origin guard and the session
   cookie are unchanged.
+- **Registration notice (owner 6.122):** a new application emits
+  `affiliate.registered`; the team gets an in-app notice and an email in the
+  branded team-notice template (marketer details, contact card, review
+  button to `/admin/#/affiliates/:id`) to the recipients configured in
+  settings → notifications (seeded: `super_admin`, `marketing_manager`, plus
+  any extra addresses carried over from new-request email; `MAIL_ADMIN`
+  fallback when an active rule resolves to nobody). Duplicate registrations
+  create no second application and no second notice.
+- **Forgot password (owner 6.122):** `POST /api/aff/forgot` answers
+  identically for every address (unknown, unverified, rejected, closed,
+  throttled); only email-confirmed accounts that may sign in
+  (pending approval, active, suspended) receive a link. The branded reset
+  email is in the marketer's language and English links carry `&lang=en`.
+  The token is 32 random bytes stored only as a SHA-256 hash, single-use,
+  superseded by a newer link, and expires after `RESET_TOKEN_MINUTES`
+  (default 60, clamped 5–1440; stated in the email). Per-IP recovery rate
+  limiting (its own bucket, separate from sign-in) plus a per-account
+  throttle (one link a minute, three an hour; a throttled request sends
+  nothing and leaves the live link valid) prevent inbox flooding and
+  link-invalidation abuse. `POST /api/aff/reset` refuses weak, email-name
+  and reused passwords without consuming the link; success changes the
+  password, ends every session, kills other reset links, clears lockout,
+  and writes `auth.password_reset_requested` / `auth.password_reset` audit
+  rows. The reset page localises invalid/expired links and offers a fresh
+  request instead of a dead form.
+- **Password change:** the signed-in change applies the same policy, ends
+  every other session (the current one stays), kills outstanding reset
+  links, and is audited as `auth.password_change`.
 - **Isolation:** a marketer only ever reads their own rows. The scope comes
   from the session's profile id, never from a request parameter.
 
@@ -76,41 +104,52 @@ Attribution is unchanged end to end: tracked click, attribution window, lead,
 referral, confirmed payment, commission from an active rule, approval, holding
 period, payable, withdrawal or manual payout. Both sides see the same states.
 
-Emails are sent when an application is approved, when a referral succeeds,
-when a withdrawal is approved or rejected, and when a payout is recorded.
+Emails are sent to the team when a marketer registers, and to the marketer
+for email confirmation, password reset, application approval/rejection/
+suspension, a successful referral, withdrawal approval or rejection, and a
+recorded payout.
 
 
 ## Public program page (owner 6.106)
 
 `/affiliate/` and `/affiliate/en/` use a contextual header: marketer sign-in (secondary) and register (primary) replace the site project button only on affiliate pages; a signed-in marketer sees a single dashboard button. The page includes an animated wallet journey (referral, commission states, withdrawal request, transfer) with the minimum withdrawal read from live finance settings.
 
-Terms v2 (migration 048, owner 6.107) is comprehensive Arabic/English drafting covering eligibility, attribution, prohibited promotion, payout holds/reversals, taxes, termination, liability, brand/IP, PDPL and Saudi governing law; it replaces only the untouched baseline v1 and owner/legal review is recommended. The terms page renders summary chips and a table of contents. Heading scale is a compact legal-document hierarchy (owner 6.110), overriding the generic landing hero sizes. The page uses the creative legal design of `/ar/legal/terms` (owner 6.111): dark dotted hero with rings art, sticky numbered contents rail, summary card, numbered clause cards, related-documents cards and an ask banner.
+Terms v2 (migration 048, owner 6.107) is comprehensive Arabic/English drafting covering eligibility, attribution, prohibited promotion, payout holds/reversals, taxes, termination, liability, brand/IP, PDPL and Saudi governing law; it replaces only the untouched baseline v1 and owner/legal review is recommended. The terms page renders a summary card (`lpx-term-sum`) and a table of contents. Heading scale is a compact legal-document hierarchy (owner 6.110), overriding the generic landing hero sizes. The page uses the creative legal design of `/ar/legal/terms` (owner 6.111): dark dotted hero with rings art, sticky numbered contents rail, summary card, numbered clause cards, related-documents cards and an ask banner.
 
-## Offers library and detail (owner 6.112, 6.114)
+## Offers library and detail (owner 6.112, 6.114, 6.122)
 
-The portal offers page shows compact cards strictly filtered to one language
-(Arabic/English toggle with per-language counts, choice persisted in
-localStorage, defaulting to the portal language). Cards are re-rendered from
-the filtered list, never toggled with `hidden` — `.aff-item{display:flex}`
-overrides the UA `[hidden]` rule and previously leaked the other language
-into the grid (owner 6.114). "Market this service" opens `#offers/<slug>`, a
-product-page detail: breadcrumb, compact split hero sized to the page (cover, category/language/status
-chips, audience, copy-link, preview and other-language version actions via
-`pair_slug`), a sticky rail (commission card, the marketer's clicks/leads/
-conversion, and the click-to-wallet commission journey), the tracked-link
-panel with short-link creation, channel-tabbed editable ready targeting
-texts in five channel tabs (WhatsApp, Twitter/X clipped to fit 280 with a
+The portal offers page shows compact cards in the portal language only
+(owner 6.122): the header language pill is the single language switch and
+converts the portal and every offer together. There is no offers language
+toggle and no per-offer Arabic/English version button; the legacy stored
+offer-language preference (`nx-aff-offer-lang`) is removed on sight.
+`GET /api/aff/library?lang=ar|en` returns only that language's offers —
+title, summary, audience, category, commission text, share kit and
+materials all in the portal language — plus a `pairs` map from an
+other-language slug/page id to its pair in the requested language, so a
+deep link kept across a header switch (`#offers/<slug>`, hash preserved by
+the header pill) opens the converted offer and canonicalises the hash. An
+offer with no version in the portal language is absent from the list and
+its deep link shows a localised unavailable notice pointing at the header
+switch, never mixed-language content. The unfiltered library (no `lang`)
+remains for internal short-link creation. "Market this service" opens
+`#offers/<slug>`, a product-page detail: breadcrumb, compact split hero
+(cover, category/campaign/status chips, audience, copy-link and preview
+actions), a sticky rail (commission card, the marketer's
+clicks/leads/conversion, and the click-to-wallet commission journey), the
+tracked-link panel with short-link creation, channel-tabbed ready texts
+in five channel tabs (WhatsApp, Twitter/X clipped to fit 280 with a
 counter, TikTok & Snap hook script + caption + hashtags, Instagram caption
-+ hashtags, Other generic text with LinkedIn/email actions;
-copy/share, WhatsApp text includes the tracked link and the landing page OG
-image — social image, else card cover, else site cover — is carried
-automatically), ready materials with the offer video featured, and checklist
-marketing instructions.
-`portalLibrary` derives everything from published public landing pages, so a
-newly published page appears automatically: share texts are generated per channel from
++ hashtags, Other generic text with LinkedIn/email actions; copy/share,
+WhatsApp text includes the tracked link and the landing page OG image —
+social image, else card cover, else site cover — is carried
+automatically), ready materials with the offer video featured, and
+checklist marketing instructions. `portalLibrary` derives everything from
+published public landing pages, so a newly published page appears
+automatically: share texts are generated per channel from
 headline/summary/audience; explicit `affiliate.share_kit` entries override
-their channel and generated defaults fill the rest (owner 6.115),
-and materials are derived from the social image, card cover and section
+their channel and generated defaults fill the rest (owner 6.115), and
+materials are derived from the social image, card cover and section
 videos, merged after any explicit `affiliate.assets`. The general tracked
 link card explains whole-site marketing and automatic code carriage on any
 request/booking/contact form, with a direct-link targeting tip. The

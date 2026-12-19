@@ -5,7 +5,10 @@
  *  - email:  via services/mailer (Resend). Each (event, rule, recipient) delivery
  *            is logged once; a failed send throws so the outbox retries it, and
  *            recipients that already got it are skipped on the retry.
- * Emails carry no customer personal data: a reference and a link into /admin. */
+ * Team emails go only to the recipients the rule configures (roles, extra
+ * addresses, assignee; MAIL_ADMIN when an active email rule resolves to
+ * nobody) and carry the details the team needs to act, with a link into
+ * /admin. Marketer-facing emails are separate and carry no customer data. */
 const { query, tx } = require('../../db/pool');
 const { on } = require('../../core/events');
 const { requirePerm } = require('../../core/actor');
@@ -13,6 +16,7 @@ const { audit } = require('../../core/audit');
 const { FORMATS } = require('../../core/schema');
 const { HttpError } = require('../../lib/http');
 const mailer = require('../../services/mailer');
+const config = require('../../config');
 // readable Arabic text for notices (journey test): statuses in words, amounts as "1,150.00 ريال"
 const REF_AR = { interested_lead: 'عميل مهتم', under_review: 'قيد المراجعة', qualified: 'مؤهل', in_progress: 'قيد التنفيذ', awaiting_payment: 'بانتظار الدفع', successful: 'ناجحة', rejected: 'مرفوضة', cancelled: 'ملغاة', reversed: 'معكوسة' };
 const amt = (v, c) => `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c === 'SAR' ? 'ريال' : c}`;
@@ -153,9 +157,40 @@ async function describe(ev) {
     return { title: `إحالة جديدة من ${r.display_name}`, body: `العميل المحتمل ${r.ref_code} · الحالة: ${REF_AR[r.status] || r.status}`, link: `/admin/#/leads/${p.lead_id}`, extraEmails: [] };
   }
   if (ev.type === 'affiliate.registered') {
-    const a = (await query(`SELECT display_name, account_type FROM affiliate_profiles WHERE id=$1`, [p.profile_id])).rows[0];
+    const a = (await query(`SELECT ap.*, u.email, u.full_name, u.email_verified_at FROM affiliate_profiles ap
+      LEFT JOIN users u ON u.id = ap.user_id WHERE ap.id=$1`, [p.profile_id])).rows[0];
     if (!a) return null;
-    return { title: `طلب انضمام جديد لبرنامج المسوقين: ${a.display_name}`, body: 'بانتظار تأكيد البريد ثم المراجعة.', link: `/admin/#/affiliates/${p.profile_id}`, extraEmails: [] };
+    const TYPE_AR = { individual: 'فرد', company: 'شركة', institution: 'جهة / مؤسسة' };
+    const CH_AR = { website: 'موقع إلكتروني', blog: 'مدونة', social_media: 'التواصل الاجتماعي', youtube: 'YouTube', podcast: 'بودكاست',
+      email: 'بريد / نشرات', whatsapp: 'واتساب', community: 'مجتمعات رقمية', consulting: 'استشارات وعلاقات مهنية', events: 'فعاليات', paid_ads: 'إعلانات مدفوعة', other: 'أخرى' };
+    const STATUS_AR = { pending_verification: 'بانتظار تأكيد البريد', pending_approval: 'بانتظار المراجعة', active: 'نشط',
+      suspended: 'موقوف', rejected: 'مرفوض', closed: 'مغلق' };
+    const status = STATUS_AR[a.status] || a.status;
+    const channels = (a.channels || []).map(c => CH_AR[c] || c);
+    const place = [a.city, a.country].filter(Boolean).join('، ');
+    const next = a.status === 'pending_verification'
+      ? 'أُرسل إليه رابط تأكيد البريد؛ بعد التأكيد يصبح الطلب بانتظار مراجعتك واعتمادك.'
+      : a.status === 'pending_approval' ? 'أكّد بريده والطلب بانتظار مراجعتك واعتمادك.'
+      : `حالة الطلب الآن: ${status}.`;
+    return { title: `طلب انضمام جديد لبرنامج المسوقين: ${a.display_name}`,
+      mailTitle: 'طلب انضمام جديد لبرنامج المسوقين',
+      body: `سجّل ${a.display_name} في برنامج التسويق بالعمولة. ${next}`,
+      link: `/admin/#/affiliates/${p.profile_id}`, extraEmails: [],
+      customer: { name: a.full_name || a.display_name, company: a.company_name, phone: a.phone, email: a.email },
+      stats: [['نوع الحساب', TYPE_AR[a.account_type] || a.account_type], ['المكان', place || null],
+        ['قنوات التسويق', channels.length ? String(channels.length) : null], ['الحالة', status]],
+      sections: [
+        { title: 'بيانات المسوق', rows: [['الاسم', a.full_name || a.display_name], ['الجهة', a.company_name],
+          ['نوع الحساب', TYPE_AR[a.account_type] || a.account_type], ['البريد الإلكتروني', a.email],
+          ['تأكيد البريد', a.email_verified_at ? 'مؤكد' : 'بانتظار التأكيد'], ['الجوال', a.phone],
+          ['الدولة', a.country], ['المدينة', a.city], ['لغة الرسائل', a.lang === 'en' ? 'English' : 'العربية'],
+          ['إصدار الشروط المقبول', a.terms_version]] },
+        { title: 'كيف سيسوّق', rows: [['قنوات التسويق', channels.join('، ') || null], ['الموقع', a.website],
+          ['حساباته', (a.social_profiles || []).join(' · ') || null]] },
+      ],
+      quote: a.experience || null, quoteTitle: 'خبرته كما كتبها',
+      badge: `مسوق جديد · ${status}`, cta: 'مراجعة طلب المسوق',
+      subject: `طلب انضمام مسوق جديد: ${a.display_name}` };
   }
   // Finance notices carry references and amounts only, never customer contact details.
   if (ev.type === 'payment.recorded') {
@@ -221,7 +256,11 @@ async function handle(ev) {
       continue;
     }
     // email
-    const emails = [...new Set([...users.map(u => u.email), ...rule.emails, ...info.extraEmails].map(e => String(e).toLowerCase()).filter(e => FORMATS.email(e)))];
+    let emails = [...new Set([...users.map(u => u.email), ...rule.emails, ...info.extraEmails].map(e => String(e).toLowerCase()).filter(e => FORMATS.email(e)))];
+    // An active email rule that resolves to nobody (roles emptied, no active
+    // holder) must not swallow the notice silently: MAIL_ADMIN is the
+    // documented operational fallback. A disabled rule stays disabled.
+    if (!emails.length) emails = [...new Set((config.mailAdmin || []).map(e => String(e).toLowerCase()).filter(e => FORMATS.email(e)))];
     for (const to of emails) {
       const d = (await query(`INSERT INTO notification_deliveries(event_id, rule_id, channel, recipient) VALUES ($1,$2,'email',$3)
         ON CONFLICT (event_id, rule_id, recipient) DO UPDATE SET attempts=notification_deliveries.attempts RETURNING *`, [ev.id, rule.id, to])).rows[0];

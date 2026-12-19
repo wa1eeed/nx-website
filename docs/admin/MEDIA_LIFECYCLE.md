@@ -21,7 +21,7 @@ Every registered file (`media_assets`) has a `lifecycle_status`:
 |---|---|
 | `active` | Referenced by a live document (displayed or approved). Never deletable. |
 | `orphaned` | No live document references it any more. Deletion candidate. |
-| `deleted` | R2 object removed by an owner-confirmed cleanup; the registry row remains as the audit trail. |
+| `deleted` | R2 object removed by a manual owner-confirmed or scheduled cleanup; the registry row remains as the audit trail. |
 
 ## What counts as a reference
 
@@ -36,9 +36,9 @@ References are collected from live documents only:
 Old landing-page **revisions are deliberately not references**. Keeping every
 revision's media would keep every trial forever, which is exactly what this
 mechanism exists to prevent. The trade-off is explicit: rolling back to an old
-revision can point at a file that has since been deleted. The grace period and
-owner-confirmed deletion below are the safeguard; re-upload the file if a
-rollback needs it.
+revision can point at a file that has since been deleted. The grace period,
+the advance notice and the keep exemption below are the safeguard; re-upload
+the file if a rollback needs it.
 
 Blog media under `blog/` in the same bucket belongs to the blog app and is out
 of scope: this mechanism only lists and deletes objects under the Hub prefix
@@ -99,15 +99,18 @@ gives a reason, and confirms. The server then, for each file:
 API: `POST /api/hub/media/orphans/delete` with
 `{confirm: true, reason, ids: [...], keys: [...], force?: true}` returns
 `{deleted: [...urls], skipped: [{url, why}]}`. There is intentionally **no
-MCP deletion tool**: assistants upload trials, the owner approves and deletes.
+MCP deletion tool**: assistants upload trials; deletion is the owner's
+manual confirmation or the scheduled cleanup above, never an assistant's call.
 
 ## Working agreement for page development
 
 1. Upload trials freely; they display in the draft for approval.
 2. On approval/publish, run the orphan report and delete everything not
-   displayed. After cleanup, R2 holds exactly the approved files.
+   displayed, or leave it to the scheduled cleanup (30 days, 7-day notice,
+   keep exemption). After cleanup, R2 holds exactly the approved files.
 3. The same applies mid-development whenever a trial is replaced: the old
-   file is already marked orphaned; delete it in the next cleanup pass.
+   file is already marked orphaned; delete it in the next cleanup pass or
+   let the scheduled cleanup take it.
 
 ## Verified state at introduction (2026-12-19)
 
