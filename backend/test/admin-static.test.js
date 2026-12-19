@@ -230,3 +230,12 @@ test('partners & finance design layer (owner 6.124): heroes, KPIs, funnels, stac
   }
   assert.match(css, /prefers-reduced-motion:reduce\)\{\.fin-bar i/, 'reduced motion respected');
 });
+
+test('boot regression (owner 6.124 fix): shell initials helper is declared under the name its callers use', () => {
+  // Renaming initials -> finInitials broke baseShell (topbar avatar) with a
+  // ReferenceError on every route, leaving the panel on «جار التحميل…».
+  assert.match(SRC, /const initials = \(n\) =>/, 'initials helper declared');
+  assert.doesNotMatch(SRC, /finInitials/, 'no orphaned rename remains');
+  const calls = (SRC.match(/\binitials\(/g) || []).length;
+  assert.ok(calls >= 8, `initials callers present (${calls})`);
+});

@@ -275,7 +275,7 @@
   const settingsAllowed = () => SETTINGS.flatMap(([, it]) => it).filter(x => can(x[3]));
   const allowed = (p) => !p || (p === '*settings' ? settingsAllowed().length > 0 : can(p));
   const closeNav = () => document.body.classList.remove('nav-open');
-  const finInitials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   const ROLE_AR = { super_admin: 'مدير النظام', marketing_manager: 'مدير التسويق', marketing_editor: 'محرر تسويق', sales_agent: 'مبيعات', finance_manager: 'مدير مالي', finance_viewer: 'مراجع مالي', ai_agent: 'وكيل ذكاء اصطناعي' };
   let sideScroll = 0; // sidebar scroll survives re-renders (owner 6.109)
   function baseShell(title, actions, pretitle) {
@@ -2595,7 +2595,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   // exist via kpi(); these add shadcn-like surfaces, Tabler icons, Recharts-style SVG-free
   // funnel/stacked bars and timelines in vanilla, inside the hub identity.
   const finNum = (v) => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
-  const avatar = (name, sub) => h('span', { class: 'fin-person' }, h('span', { class: 'fin-avatar', 'aria-hidden': 'true' }, finInitials(name)),
+  const avatar = (name, sub) => h('span', { class: 'fin-person' }, h('span', { class: 'fin-avatar', 'aria-hidden': 'true' }, initials(name)),
     h('span', { class: 'fin-person-t' }, h('b', null, name || '—'), sub ? h('small', null, sub) : null));
   const finHero = (ic, title, sub, stats) => h('section', { class: 'fin-hero' },
     h('div', { class: 'fin-hero-ic' }, icon(ic)),

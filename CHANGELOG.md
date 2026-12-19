@@ -13,6 +13,12 @@ are named here.
 
 ### Partners & finance admin design sweep (owner 6.124, 2026-12-19)
 
+- Fix: the sweep renamed the shared `initials` helper to `finInitials`
+  without updating its existing callers, so `baseShell` threw a
+  `ReferenceError` on every route and the panel stayed on «جار التحميل…».
+  The original name is restored, admin asset versions are bumped
+  (`admin.js?v=39`, `admin.css?v=33`), and a boot regression test guards it.
+
 - One shared vanilla design layer for شركاء التسويق and المالية in the admin
   hub, adapting the owner's reference repositories without a React build:
   Tremor-style KPI cards, shadcn-like surfaces, Tabler icons, Recharts-style
