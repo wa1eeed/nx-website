@@ -27,7 +27,7 @@ Arabic appears only as an exact quotation of dashboard text, with an English glo
 | # | Feature | Owner | Dashboard surface | Code | Migration |
 |---|---|---|---|---|---|
 | 1 | Multi-assistant MCP connections: add a connection for any assistant type (Muse, Claude, ChatGPT, custom), permission bundles, optional expiry, per-assistant rotation and revocation, Bearer auth at `POST /mcp` | 6.79 | Settings → AI and connections → MCP connections | `backend/src/core/users.js`, `core/actor.js`, `modules/content/connections.js`, `admin/public/admin.js` | 030 |
-| 2 | Blog connector keys per assistant, Claude row first and untouched, sealed value with password-confirmed reveal/replace | 6.80 | Settings → AI and connections → Blog and Buffer | `modules/content/connections.js`, `blog/src/server.js` | 031, 032, 033 |
+| 2 | Blog connector keys per assistant, Claude row first and untouched, sealed value with password-confirmed reveal/replace | 6.80 | Settings → AI and connections → Blog and social media | `modules/content/connections.js`, `blog/src/server.js` | 031, 032, 033 |
 | 3 | Pinned scheduled-work executor, run-now confirmation naming the executor, per-request executor choice, assigned runs claimable only by the assignee | 6.81 | Executor card; blog/social/landing create buttons | `modules/content/{service,engine,commands}.js` | 034 |
 | 4 | Generic multi-assistant wording across the Hub; Claude named only where genuinely Claude-specific | 6.81 note | Whole panel | `admin/public/admin.js` | — |
 | 5 | Collapsed "How does this section work?" explanations on blog, article sharing, social, and content calendar pages | 6.81 note | Content pages | `admin/public/admin.js`, `admin.css` | — |

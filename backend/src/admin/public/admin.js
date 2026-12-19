@@ -2097,6 +2097,7 @@
             : h('p', { class: 'muted' }, 'لا توجد اتصالات بعد.')),
         conn ? h('section', { class: 'card' }, h('h2', null, 'المنفّذ والمرور'),
           h('p', { class: 'small' }, 'العمل الجاهز، من محتوى مجدول وأوامر، يُسلَّم لمساعد واحد فقط حتى لا يتكرر. اختر المساعد المنفّذ من الاتصالات المؤهلة، أو اترك الاختيار لأي اتصال مؤهل يمر أولاً. كل مساعد يسجّل طريقة مروره ومواعيده عند اللوحة، فتبديل المنفّذ يصدر أوامر صريحة ولا يهدر رصيد أحد.'),
+          h('p', { class: 'small muted' }, 'إدارة المنفّذ هنا مع اتصالات MCP عمداً: المنفّذ اتصال MCP بمفتاح وصلاحيات وبدء فوري وأوامر إيقاف وتفعيل، ولا يقتصر عمله على المدونة والسوشال، بل يشمل الأوامر وطلبات صفحات الهبوط. وفي تبويب «المدونة والسوشال ميديا» ملخص للمنفّذ الحالي ومواعيد مروره مع رابط يعود إلى هنا للإدارة.'),
           fld('منفّذ العمل المجدول', workerSel, 'الاتصالات المؤهلة هي الفعّالة التي عندها صلاحية كتابة المحتوى.'),
           registry.length ? h('div', { class: 'table-responsive' }, h('table', { class: 'table' },
             h('thead', null, h('tr', null, ['المساعد', 'النوع', 'الوضع', 'الطريقة', 'مواعيد المرور', 'مواعيد الاحتياط', 'أمر المنصة', 'آخر فحص', 'آخر استلام'].map(x => h('th', null, x)))),
@@ -5025,7 +5026,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   }
   function ctActions(s, label, o) {
     const busy = s.last_run && ['queued', 'fired', 'claimed'].includes(s.last_run.status);
-    return [h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/content/sync')); if (r) { toast(r.ok ? 'تم التحديث من المدونة وBuffer' : r.error, !r.ok); route(); } } }, icon('refresh'), 'تحديث'),
+    return [h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/content/sync')); if (r) { toast(r.ok ? 'تم التحديث من المدونة والسوشال ميديا' : r.error, !r.ok); route(); } } }, icon('refresh'), 'تحديث'),
       can('content.write') ? h('button', { class: 'btn primary', type: 'button', disabled: busy || s.setup.length > 0, title: s.setup.length ? 'أكمل الإعداد أولاً' : null, onclick: () => {
         const ch = executorChooser(o);
         dialog(label, [ch.node], async () => {
@@ -5297,7 +5298,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     if (tab === 'social') return ctShare(main, s, o);
     if (tab === 'guides') return ctGuides(main, ['blog-guide', 'blog-run', 'blog-social-run'], o);
     if (tab === 'runs') return ctRuns(main, 'blog,blog_social');
-    if (tab === 'settings') { if (can('content.write')) { ctStream(main, S1.blog, o); } if (can('content.manage')) main.appendChild(h('section', { class: 'card' }, h('div', { class: 'nx-row' }, h('div', null, h('h2', null, 'الربط'), h('p', { class: 'small muted' }, 'اتصالات المساعدين والمدونة وBuffer تُدار من صفحة واحدة، ومعها حالة كل ربط.')), h('span', { class: 'spacer' }), h('a', { class: 'btn', href: '#/ai' }, icon('plug'), 'فتح صفحة الربط')))); return null; }
+    if (tab === 'settings') { if (can('content.write')) { ctStream(main, S1.blog, o); } if (can('content.manage')) main.appendChild(h('section', { class: 'card' }, h('div', { class: 'nx-row' }, h('div', null, h('h2', null, 'الربط'), h('p', { class: 'small muted' }, 'اتصالات المساعدين والمدونة والسوشال ميديا تُدار من صفحة واحدة، ومعها حالة كل ربط.')), h('span', { class: 'spacer' }), h('a', { class: 'btn', href: '#/ai' }, icon('plug'), 'فتح صفحة الربط')))); return null; }
     const it = (await api('GET', '/content/items?kind=article&limit=500')).items; const by = (...st) => it.filter(x => st.includes(x.status));
     for (const x of by('review')) main.appendChild(ctReviewArticle(x));
     const plan = [...by('in_progress'), ...by('scheduled'), ...by('changes', 'planned')];
@@ -5356,7 +5357,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     add(main, [ctSyncNote(o), nx ? cdChannels(nx) : null, ctStrip(s, o, !!nx), tab === '' ? ctHowSocial() : null, ctTabs('#/content/social', [['', 'الجدول', s.counts.review], ['guides', 'التعليمات', o.guides_waiting.filter(k => k.startsWith('social')).length], ['runs', 'السجل'], ['settings', 'الإعدادات']], tab)]);
     if (tab === 'guides') return ctGuides(main, ['social-playbook', 'social-run'], o);
     if (tab === 'runs') return ctRuns(main, 'social');
-    if (tab === 'settings') { if (can('content.write')) ctStream(main, s, o); if (can('content.manage')) main.appendChild(h('section', { class: 'card' }, h('div', { class: 'nx-row' }, h('div', null, h('h2', null, 'الربط'), h('p', { class: 'small muted' }, 'اتصالات المساعدين والمدونة وBuffer تُدار من صفحة واحدة، ومعها حالة كل ربط.')), h('span', { class: 'spacer' }), h('a', { class: 'btn', href: '#/ai' }, icon('plug'), 'فتح صفحة الربط')))); return null; }
+    if (tab === 'settings') { if (can('content.write')) ctStream(main, s, o); if (can('content.manage')) main.appendChild(h('section', { class: 'card' }, h('div', { class: 'nx-row' }, h('div', null, h('h2', null, 'الربط'), h('p', { class: 'small muted' }, 'اتصالات المساعدين والمدونة والسوشال ميديا تُدار من صفحة واحدة، ومعها حالة كل ربط.')), h('span', { class: 'spacer' }), h('a', { class: 'btn', href: '#/ai' }, icon('plug'), 'فتح صفحة الربط')))); return null; }
     const past = qs.get('when') === 'past'; const ch = qs.get('ch') || ''; const today = ctDay(Date.now()); const link = (w, c) => { const p = new URLSearchParams(); if (w) p.set('when', 'past'); if (c) p.set('ch', c); return `#/content/social${String(p) ? `?${p}` : ''}`; };
     const back = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10); const r = await api('GET', `/content/items?kind=post&limit=500${past ? `&order=desc&from=${back}&to=${today}` : `&from=${today}`}${ch ? `&channel=${ch}` : ''}`);
     if (!past) main.appendChild(ctSocialPlan((await api('GET', '/content/items?stream=social&kind=post&status=planned&limit=500')).items, o));
@@ -5496,6 +5497,23 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   }
   async function ctConnections(main, which) {
     const c = await api('GET', '/content/connections'); const put = (b, m) => ctAct(() => api('PUT', '/content/connections', b), m); const state = (ok) => h('span', { class: 'ct-tag ' + (ok ? 'ok' : 'warn') }, ok ? 'مربوط' : 'غير مربوط');
+    if (which.includes('blog') && which.includes('buffer')) {
+      // Executor summary (owner 6.96): management stays with MCP connections
+      // because the executor is an MCP connection governing commands and
+      // landing requests too; this tab shows who runs blog/social work.
+      const reg = c.pass_registry || [];
+      const pinned = reg.find(e => e.mode === 'pinned');
+      const pending = reg.filter(e => e.pending_order && !e.order_acknowledged_at).length;
+      main.appendChild(h('section', { class: 'card' },
+        h('div', { class: 'nx-row' }, h('h2', null, 'المنفّذ والمرور'), h('span', { class: 'spacer' }),
+          h('span', { class: 'ct-tag ' + (pinned ? 'ok' : 'info') }, pinned ? 'منفّذ مثبّت' : 'أي اتصال مؤهل')),
+        h('p', { class: 'small' }, pinned
+          ? ['المساعد المنفّذ الحالي للمدونة والسوشال وكل العمل المجدول: ', h('b', null, pinned.name), ` (${MCP_CLIENT_AR[pinned.client_type] || pinned.client_type})، ومواعيد مروره: ${(pinned.pass_times || []).join('، ')} بتوقيت الرياض.`]
+          : 'لا يوجد منفّذ مثبّت: أول اتصال MCP مؤهل يمر يستلم عمل المدونة والسوشال وكل العمل المجدول.'),
+        pending ? h('p', { class: 'small' }, `أوامر منصة بانتظار تأكيد الاستلام: ${num(pending)}. تصل عند فحص المساعد القادم أو فوراً عبر رابط تشغيله.`) : null,
+        h('p', { class: 'small muted' }, 'تثبيت المنفّذ وتبديله وأوامر الإيقاف والتفعيل ومواعيد المرور والاحتياط تُدار من بطاقة «المنفّذ والمرور» في تبويب اتصالات MCP، لأن المنفّذ نفسه اتصال MCP ويحكم الأوامر وطلبات صفحات الهبوط أيضاً، لا المدونة والسوشال وحدهما.'),
+        h('a', { class: 'btn', href: '#/ai?tab=mcp' }, icon('plug'), 'إدارة المنفّذ والمرور في اتصالات MCP')));
+    }
     const test = (w) => ctBtn('refresh', 'اختبار', async () => { const r = await act(() => api('POST', `/content/connections/${w}/test`)); if (r) toast(r.ok ? 'الاتصال يعمل' : r.error, !r.ok); });
     if (which.includes('buffer')) { const k = secretInput(c.buffer.api_key, 'content.buffer.api_key', ''); const lim = h('input', { type: 'number', min: 1, max: 2000, value: c.buffer.queue_limit }); const boxes = c.buffer.channels.map(x => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: x.id, checked: x.enabled }), h('span', null, ctChan(x.service), ' ', h('bdi', null, x.name), x.disconnected ? h('span', { class: 'ct-err' }, ' (مفصول في Buffer)') : null)));
       main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); const b = { queue_limit: Number(lim.value) }; if (k.value) b.api_key = k.value; else if (boxes.length) b.enabled = boxes.map(l => l.querySelector('input')).filter(i => i.checked).map(i => i.value); put({ buffer: b }, 'حُفظ ربط Buffer'); } }, h('div', { class: 'nx-row' }, h('h2', null, 'Buffer'), h('span', { class: 'spacer' }), state(c.buffer.api_key.set && boxes.length)), h('p', { class: 'small muted' }, 'أنشئ مفتاح API من إعدادات حسابك في Buffer والصقه هنا. منه تنشر اللوحة وتعرض المجدول.'), fld('مفتاح Buffer', k, 'يُحفظ مشفّراً'),
@@ -5687,9 +5705,9 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
 
   async function viewAi() {
     const p = new URLSearchParams(location.hash.split('?')[1] || ''); const tab = p.get('tab') || ''; const st = await api('GET', '/content/status'); const main = shell('الذكاء الاصطناعي والربط'); main.classList.add('ct-page');
-    main.appendChild(ctTabs('#/ai', [['', 'الحالة'], ['mcp', 'اتصالات MCP'], ['platforms', 'المدونة وBuffer'], ...(can('settings.manage') ? [['api', 'Claude API']] : [])], ['claude', 'other'].includes(tab) ? 'mcp' : tab));
+    main.appendChild(ctTabs('#/ai', [['', 'الحالة'], ['mcp', 'اتصالات MCP'], ['platforms', 'المدونة والسوشال ميديا'], ...(can('settings.manage') ? [['api', 'Claude API']] : [])], ['claude', 'other'].includes(tab) ? 'mcp' : tab));
     if (['mcp', 'claude', 'other'].includes(tab)) return aiMcp(main, st);
-    if (tab === 'platforms') { main.appendChild(h('p', { class: 'small muted' }, 'اللوحة هي التي تنشر المقالات والمنشورات، لذلك تحتاج إلى مفاتيح المدونة وBuffer. لكل مساعد مفتاح مدونة مستقل يظهر في الجدول، ومفتاح Buffer واحد للنشر في قنوات السوشال. الصق المفتاح واحفظ ثم اضغط «اختبار».')); return ctConnections(main, ['blog', 'buffer']); }
+    if (tab === 'platforms') { main.appendChild(h('p', { class: 'small muted' }, 'هذا تبويب المدونة والسوشال ميديا: اللوحة هي التي تنشر المقالات والمنشورات، لذلك تحتاج إلى مفتاح المدونة ومفتاح Buffer، وBuffer هنا أداة النشر في قنوات السوشال لا قسم مستقل. لكل مساعد مفتاح مدونة مستقل يظهر في الجدول، ومفتاح Buffer واحد للنشر. الصق المفتاح واحفظ ثم اضغط «اختبار».')); return ctConnections(main, ['blog', 'buffer']); }
     if (tab === 'api' && can('settings.manage')) return aiApi(main, p.get('refresh') === '1');
     // Status: one sentence that says if anything needs the person, then every link with its own fix.
     const w = st.worker; const tag = { ok: ['يعمل', 'ok'], warn: ['يحتاج انتباهك', 'warn'], todo: ['لم يُربط بعد', 'bad'], wait: ['بانتظار أول مرور', 'info'], off: ['اختياري', ''] };

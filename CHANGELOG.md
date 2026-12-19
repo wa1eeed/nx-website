@@ -11,6 +11,15 @@ are named here.
 
 ## [Unreleased]
 
+### Blog and social media tab rename, executor summary (owner 6.96, 2026-12-19)
+- The AI settings tab «المدونة وBuffer» is now «المدونة والسوشال ميديا» (Blog and
+  social media); the route key is unchanged and Buffer is named inside the tab
+  as the social publishing tool. Executor management stays with the MCP
+  connections — the executor is an MCP connection and also governs commands
+  and landing requests — while the renamed tab opens with an executor summary
+  card (pinned executor, pass times, pending orders) linking back to it.
+
+
 ### Sidebar order and Marketing partners rename (owner 6.95, 2026-12-19)
 - The hub sidebar now reads المحتوى (Content), المبيعات (Sales), التسويق
   (Marketing), شركاء التسويق (Marketing partners), المالية (Finance), النظام

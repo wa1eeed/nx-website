@@ -50,3 +50,11 @@ test('lead detail: work in the main column, information in the side column, arch
   assert.match(css, /prefers-reduced-motion:reduce\)\{\s*\.ld-layout/, 'reduced motion respected');
   assert.match(css, /\.crm-stepper\{min-width:0\}/, 'stepper fits a phone without horizontal scroll');
 });
+
+test('AI settings: blog and social media tab, executor summary there, management with MCP (owner 6.96)', () => {
+  assert.match(SRC, /\['platforms', 'المدونة والسوشال ميديا'\]/, 'tab renamed, route key stable');
+  assert.doesNotMatch(SRC, /المدونة وBuffer/, 'old tab name gone from the panel');
+  assert.match(SRC, /المساعد المنفّذ الحالي للمدونة والسوشال/, 'executor summary on the blog/social tab');
+  assert.match(SRC, /إدارة المنفّذ والمرور في اتصالات MCP/, 'summary links back to MCP management');
+  assert.match(SRC, /إدارة المنفّذ هنا مع اتصالات MCP عمداً/, 'MCP card explains why management stays there');
+});

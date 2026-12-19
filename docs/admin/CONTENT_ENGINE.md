@@ -50,6 +50,13 @@ The Hub checks, schedules and publishes; never publish through another connector
 The pass times in اتصالات MCP tell the Hub when to expect the worker; keep them equal to the task's schedule. If the task is
 deleted or fails, the Hub reports the unfinished run.
 
+**Where the executor is managed (owner 6.96).** The «المنفّذ والمرور» (Executor and passes) management card stays in the
+MCP connections tab, deliberately: the executor is itself an MCP connection (key, permission bundle, instant-start
+link, STOP/START orders, pass registry), and it governs all scheduled work — blog, article sharing, social,
+commands and landing-page requests — not blog/social alone. The «المدونة والسوشال ميديا» (Blog and social media)
+tab carries a summary card naming the current pinned executor (or any-eligible), its pass times and any pending
+platform orders, with a button back to the MCP tab for management. One management surface, discoverable from both.
+
 **Optional, immediate start:** at <https://claude.ai/code/routines> add an **API** trigger to the task and put its link
 and token in الإعدادات. It is a research preview of Anthropic and may change; everything works without it.
 
@@ -131,7 +138,7 @@ instructions, the storage and Claude API. Secrets are never part of it.
 
 ## Blog connector keys per assistant (owner 6.80)
 
-The blog card in «المدونة وBuffer» manages who may use the blog MCP connector (`blog.nx.sa/mcp`):
+The blog card in «المدونة والسوشال ميديا» (Blog and social media; Buffer is the social publishing tool inside that tab, not a section of its own) manages who may use the blog MCP connector (`blog.nx.sa/mcp`):
 
 - **Claude's key** is the first row of the assistant-keys table: the blog app's env `MCP_TOKEN`, sealed
   in the Hub as `content_connections.blog.token`, with save/test/reveal on its row and no revocation.
