@@ -685,8 +685,9 @@
       ME = me;
       if (me.lang && me.lang !== L && !/lang=/.test(location.search)) { location.replace('/affiliate/dashboard' + (me.lang === 'en' ? '?lang=en' : '')); return; }
       document.body.classList.add('aff-dash-on');
-      var cur = (location.hash || '#overview').slice(1).split('?')[0];
-      cur = ALIAS[cur] || cur;
+      var rawHash = (location.hash || '#overview').slice(1).split('?')[0];
+      var offerId = rawHash.indexOf('offers/') === 0 ? decodeURIComponent(rawHash.slice(7)) : null;
+      var cur = offerId ? 'offers' : (ALIAS[rawHash] || rawHash);
       if (!TITLES[cur]) cur = 'overview';
       clear(root);
       var closeNav = function () { document.body.classList.remove('aff-nav-open'); };
@@ -722,7 +723,9 @@
         h('span', { class: 'aff-avatar aff-avatar-top', title: me.display_name }, initials));
       var main = h('main', { class: 'aff-dmain', id: 'main' });
       var welcome = /[?&]welcome=1/.test(location.search);
-      if (me.status === 'pending_approval' || (welcome && me.status === 'active')) main.appendChild(welcomePanel(me, welcome));
+      var welcomeSeen = false;
+      try { welcomeSeen = localStorage.getItem('nx-aff-welcome-' + (me.code || me.id || '')) === '1'; } catch (e) {}
+      if (me.status === 'pending_approval' || (welcome && me.status === 'active' && !welcomeSeen)) main.appendChild(welcomePanel(me, welcome));
       else if (me.status === 'suspended') main.appendChild(h('div', { class: 'aff-msg bad' }, t('حسابك موقوف حاليًا: لا تُنسب زيارات جديدة لروابطك، وتبقى إحالاتك السابقة ظاهرة هنا.', 'Your account is suspended: new visits through your links are not attributed; your past referrals remain visible.')));
       if (me.needs_terms) main.appendChild(h('div', { class: 'aff-msg' }, t('صدر إصدار جديد من شروط البرنامج. ', 'A new version of the program terms was published. '),
         h('a', { href: EN ? '/affiliate/en/terms/' : '/affiliate/terms/', target: '_blank' }, t('اقرأها', 'Read it')), ' ',
@@ -739,7 +742,8 @@
       root.appendChild(h('div', { class: 'aff-layout' }, side,
         h('div', { class: 'aff-scrim', onclick: closeNav }),
         h('div', { class: 'aff-page' }, top, main), bottom));
-      ({ overview: tabOverview, offers: tabOffers, links: tabLinks, referrals: tabReferrals, wallet: tabWallet, account: tabAccount })[cur](body);
+      if (offerId) tabOfferDetail(body, offerId);
+      else ({ overview: tabOverview, offers: tabOffers, links: tabLinks, referrals: tabReferrals, wallet: tabWallet, account: tabAccount })[cur](body);
     }).catch(function (e) { if (e.status === 401) location.href = '/affiliate/login' + q; else { document.body.classList.add('aff-dash-on'); errBox(clear(root), e); } });
   }
   window.addEventListener('hashchange', function () { if (VIEW === 'dashboard') viewDashboard(); });
@@ -788,6 +792,9 @@
   function welcomePanel(me, fresh) {
     var active = me.status === 'active';
     var box = h('section', { class: 'aff-onb-card' + (active ? ' is-active' : '') });
+    if (active) box.appendChild(h('button', { type: 'button', class: 'aff-onb-x', 'aria-label': t('إخفاء هذه البطاقة', 'Dismiss this card'),
+      onclick: function () { try { localStorage.setItem('nx-aff-welcome-' + (me.code || me.id || ''), '1'); } catch (e) {}
+        var u = new URL(location.href); u.searchParams.delete('welcome'); history.replaceState(null, '', u.pathname + u.search + u.hash); box.remove(); } }, svgIcon(IC.x, 'lpx-ai')));
     box.appendChild(h('p', { class: 'aff-onb-k' }, fresh ? t('تم تأكيد بريدك ✓', 'Email confirmed ✓') : t('حالة طلبك', 'Your application')));
     box.appendChild(h('h2', null, active ? t('حسابك مفعّل، وروابطك جاهزة', 'Your account is active and your links are ready') : t('طلبك الآن لدى فريقنا للمراجعة', 'Your application is now with our team')));
     box.appendChild(h('p', null, active
@@ -807,7 +814,9 @@
         h('p', { class: 'aff-code-k' }, svgIcon(IC.link, 'lpx-ai aff-ic'), t('رابطك العام المتتبَّع', 'Your tracked general link'),
           h('span', { class: 'aff-badge ' + ME.status }, STATUS[ME.status] || ME.status)),
         h('h2', null, t('كودك ', 'Your code '), h('span', { class: 'aff-code-big', dir: 'ltr' }, ME.code)),
-        h('p', null, t('أي زيارة تصل من رابط يحمل كودك تُنسب إليك طوال مدة الإسناد، ولكل عرض في الأسفل رابط خاص به.', 'Every visit through a link carrying your code is attributed to you for the attribution window, and each offer below has its own link.'))),
+        h('p', null, t('هذا رابطك العام لتسويق جميع صفحات موقعنا وخدماته ومنتجاته. أي زيارة تصل منه تُنسب إليك طوال مدة الإسناد، وإذا طلب عميلك أو حجز أي خدمة أو تواصل مع فريقنا عبر نماذج التواصل، حمل طلبه كود التتبع والإحالة الخاص بك تلقائيًا دون أن يكتب شيئًا.', 'This is your general link for marketing every page, service and product on our site. Visits through it are attributed to you for the attribution window, and if your customer requests or books any service or contacts our team through a form, their request carries your tracking and referral code automatically.')),
+        h('div', { class: 'aff-tip' }, svgIcon(IC.target, 'lpx-ai aff-ic'),
+          h('p', null, t('يُنصح دائمًا باستهداف العميل المحتمل بتزويده برابط مباشر للخدمة أو المنتج، فهذا يسهّل تحويل اهتمامه وتحقيق فرصة شرائه أو طلبه للخدمة. استخدم الروابط المخصصة لك ونصوص الاستهداف المجهزة لك في أسفل الصفحة داخل تفاصيل كل عرض.', 'Always target a prospect with a direct link to the service or product: it makes converting their interest into a purchase or service request far easier. Use your dedicated links and the ready targeting texts inside each offer below.')))),
       h('div', { class: 'aff-code-banner-a' }, linkRow(url, 'NX Solutions'),
         h('div', { class: 'aff-row' },
           h('a', { class: 'btn btn-ghost aff-sm aff-on-dark', href: wa, target: '_blank', rel: 'noopener' }, svgIcon(IC.send, 'lpx-ai aff-ic'), t('مشاركة عبر واتساب', 'Share on WhatsApp')),
@@ -977,23 +986,52 @@
     });
     return h('div', { class: 'aff-shortform' }, h('div', { class: 'aff-row' }, sel, btn), out);
   }
+  function offerCard(p) {
+    var stats = p.stats || {};
+    return h('article', { class: 'aff-item aff-item-compact', 'data-search': ((p.title || '') + ' ' + (p.summary || '') + ' ' + (p.category || '')).toLowerCase(), 'data-lang': p.lang || 'ar' },
+      p.cover ? h('img', { src: p.cover, alt: p.cover_alt || '', loading: 'lazy', width: 1200, height: 630 }) : h('div', { class: 'aff-ph' }, svgIcon(IC.gift, 'lpx-ai')),
+      h('div', { class: 'aff-item-b' },
+        h('div', { class: 'aff-row aff-item-meta' },
+          h('p', { class: 'aff-meta' }, [p.category, p.campaign_type].filter(Boolean).join(' · ')),
+          h('span', { class: 'aff-spacer' }),
+          h('span', { class: 'aff-badge ' + (p.affiliate_link ? 'active' : 'paused') }, p.affiliate_link ? t('رابطك يعمل', 'Your link is live') : t('بانتظار التفعيل', 'Awaiting activation'))),
+        h('h3', null, p.title), h('p', { class: 'aff-item-sum' }, p.summary),
+        h('div', { class: 'aff-offer-stats' },
+          h('span', { class: 'aff-commission-pill' }, svgIcon(IC.coins, 'lpx-ai aff-ic'), t('العمولة: ', 'Commission: ') + (p.commission || t('تُعلن في لوحتك عند اعتمادها', 'shown here once set'))),
+          h('span', null, svgIcon(IC.click, 'lpx-ai aff-ic'), numFmt(stats.clicks) + t(' نقرة', ' clicks')),
+          h('span', null, svgIcon(IC.users, 'lpx-ai aff-ic'), numFmt(stats.leads) + t(' عميل مهتم', ' leads'))),
+        h('a', { class: 'btn btn-primary aff-sm aff-offer-cta', href: '#offers/' + encodeURIComponent(p.slug || p.page_id) },
+          svgIcon(IC.target, 'lpx-ai aff-ic'), t('سوّق هذه الخدمة', 'Market this service'))));
+  }
   function tabOffers(body) {
     var banner = codeBanner(); if (banner) body.appendChild(banner);
-    var linksSlot = h('div', { class: 'aff-links' });
     var search = h('input', { type: 'search', class: 'aff-search', placeholder: t('ابحث في العروض…', 'Search offers…'), 'aria-label': t('ابحث في العروض', 'Search offers') });
+    var langFilter = EN ? 'en' : 'ar';
+    var langToggle = h('div', { class: 'aff-lang-toggle', role: 'group', 'aria-label': t('لغة العروض', 'Offer language') },
+      [['ar', 'العربية'], ['en', 'English']].map(function (x) {
+        var b = h('button', { type: 'button', class: 'aff-lang-opt' + (x[0] === langFilter ? ' on' : ''), 'aria-pressed': x[0] === langFilter ? 'true' : 'false' }, x[1]);
+        b.addEventListener('click', function () {
+          langFilter = x[0];
+          langToggle.querySelectorAll('.aff-lang-opt').forEach(function (c) { var on = c === b; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+          applyFilter();
+        });
+        return b;
+      }));
     var grid = h('div', null, skeleton(3));
     body.appendChild(h('div', { class: 'aff-toolbar' }, h('div', { class: 'aff-search-wrap' }, svgIcon(IC.search, 'lpx-ai'), search),
-      h('span', { class: 'aff-spacer' }), h('a', { class: 'btn btn-ghost aff-sm', href: '#links' }, svgIcon(IC.link, 'lpx-ai aff-ic'), t('روابطي المختصرة', 'My short links'))));
-    body.appendChild(grid); body.appendChild(linksSlot);
-    search.addEventListener('input', function () {
+      langToggle, h('span', { class: 'aff-spacer' }),
+      h('a', { class: 'btn btn-ghost aff-sm', href: '#links' }, svgIcon(IC.link, 'lpx-ai aff-ic'), t('روابطي المختصرة', 'My short links'))));
+    body.appendChild(grid);
+    function applyFilter() {
       var qv = search.value.trim().toLowerCase();
       grid.querySelectorAll('.aff-item').forEach(function (card) {
-        card.hidden = !!qv && (card.dataset.search || '').indexOf(qv) < 0;
+        card.hidden = card.dataset.lang !== langFilter || (!!qv && (card.dataset.search || '').indexOf(qv) < 0);
       });
       var none = grid.querySelector('.aff-no-results');
       var any = Array.prototype.some.call(grid.querySelectorAll('.aff-item'), function (c) { return !c.hidden; });
       if (none) none.hidden = any;
-    });
+    }
+    search.addEventListener('input', applyFilter);
     api('GET', '/library').then(function (r) {
       clear(grid);
       var items = r.items || [];
@@ -1005,54 +1043,82 @@
       }
       if (!r.affiliate_link_ready && ME.status !== 'active')
         grid.appendChild(h('div', { class: 'aff-msg' }, t('تظهر روابطك الخاصة بعد تفعيل حسابك.', 'Your personal links appear once your account is active.')));
-      grid.appendChild(h('div', { class: 'aff-lib' }, items.map(function (p) {
-        var link = p.affiliate_link;
-        var stats = p.stats || {};
-        return h('article', { class: 'aff-item', 'data-search': ((p.title || '') + ' ' + (p.summary || '') + ' ' + (p.category || '')).toLowerCase() },
-          p.cover ? h('img', { src: p.cover, alt: p.cover_alt || '', loading: 'lazy', width: 1200, height: 630 }) : h('div', { class: 'aff-ph' }, svgIcon(IC.gift, 'lpx-ai')),
-          h('div', { class: 'aff-item-b' },
-            h('div', { class: 'aff-row aff-item-meta' },
-              h('p', { class: 'aff-meta' }, [p.category, p.campaign_type, p.lang === 'en' ? 'EN' : 'AR'].filter(Boolean).join(' · ')),
-              h('span', { class: 'aff-spacer' }),
-              link ? h('span', { class: 'aff-badge active' }, t('رابطك يعمل', 'Your link is live')) : h('span', { class: 'aff-badge paused' }, t('بانتظار التفعيل', 'Awaiting activation'))),
-            h('h3', null, p.title), h('p', { class: 'aff-item-sum' }, p.summary),
-            p.audience ? h('p', { class: 'aff-aud' }, h('b', null, t('الفئة المستهدفة: ', 'Who it is for: ')), p.audience) : null,
-            p.marketing_notes ? h('p', { class: 'aff-notes' }, p.marketing_notes) : null,
-            h('div', { class: 'aff-offer-stats' },
-              h('span', { class: 'aff-commission-pill' }, svgIcon(IC.coin, 'lpx-ai aff-ic'),
-                t('العمولة: ', 'Commission: ') + (p.commission || t('تُعلن في لوحتك عند اعتمادها', 'shown here once set'))),
-              h('span', null, svgIcon(IC.click, 'lpx-ai aff-ic'), numFmt(stats.clicks) + t(' نقرة', ' clicks')),
-              h('span', null, svgIcon(IC.users, 'lpx-ai aff-ic'), numFmt(stats.leads) + t(' عميل مهتم', ' leads'))),
-            p.terms ? h('p', { class: 'aff-note' }, p.terms) : null,
-            p.eligible_until || p.expires_at ? h('p', { class: 'aff-note' }, svgIcon(IC.clock, 'lpx-ai aff-ic'), t(' متاحة حتى ', ' Open until ') + fmt(p.eligible_until || p.expires_at)) : null,
-            link ? linkRow(link, p.title) : null,
-            h('div', { class: 'aff-row' },
-              link ? h('a', { class: 'btn btn-ghost aff-sm', href: 'https://wa.me/?text=' + encodeURIComponent(p.title + '\n' + link), target: '_blank', rel: 'noopener' },
-                svgIcon(IC.send, 'lpx-ai aff-ic'), t('واتساب', 'WhatsApp')) : null,
-              h('a', { class: 'btn btn-ghost aff-sm', href: p.preview_url, target: '_blank', rel: 'noopener' }, svgIcon(IC.eye, 'lpx-ai aff-ic'), t('معاينة العرض', 'Preview'))),
-            link ? shortLinkForm(p, function () { linksBox(linksSlot); }) : null,
-            kitBox(p)));
-      })));
-      grid.appendChild(h('p', { class: 'aff-note aff-no-results', hidden: true }, t('لا عروض مطابقة لبحثك.', 'No offers match your search.')));
-      linksBox(linksSlot);
+      grid.appendChild(h('div', { class: 'aff-lib' }, items.map(offerCard)));
+      grid.appendChild(h('p', { class: 'aff-note aff-no-results', hidden: true }, t('لا عروض مطابقة لبحثك في هذه اللغة.', 'No offers match your search in this language.')));
+      applyFilter();
     }).catch(function (e) { clear(grid); errBox(grid, e); });
   }
+  // Offer detail: full instructions, tracked link, ready texts per channel and
+  // marketing materials, all derived automatically from the published landing page.
+  function tabOfferDetail(body, id) {
+    body.appendChild(h('a', { class: 'aff-back', href: '#offers' }, t('→ العودة إلى العروض', '← Back to offers')));
+    var slot = h('div', null, skeleton(3)); body.appendChild(slot);
+    api('GET', '/library').then(function (r) {
+      clear(slot);
+      var p = (r.items || []).filter(function (x) { return String(x.slug) === id || String(x.page_id) === id; })[0];
+      if (!p) { slot.appendChild(emptyState(IC.gift, t('هذا العرض غير متاح حاليًا', 'This offer is not available'), null,
+        h('a', { class: 'btn btn-primary aff-sm', href: '#offers' }, t('تصفح العروض', 'Browse offers')))); return; }
+      var link = p.affiliate_link, stats = p.stats || {};
+      slot.appendChild(h('section', { class: 'aff-offer-hero' },
+        p.cover ? h('img', { src: p.cover, alt: p.cover_alt || '', width: 1200, height: 630 }) : null,
+        h('div', { class: 'aff-offer-hero-b' },
+          h('p', { class: 'aff-meta' }, [p.category, p.campaign_type, p.lang === 'en' ? 'English' : 'العربية'].filter(Boolean).join(' · ')),
+          h('h2', null, p.title), h('p', null, p.summary),
+          p.audience ? h('p', { class: 'aff-aud' }, h('b', null, t('الفئة المستهدفة: ', 'Who it is for: ')), p.audience) : null,
+          h('div', { class: 'aff-offer-stats' },
+            h('span', { class: 'aff-commission-pill' }, svgIcon(IC.coins, 'lpx-ai aff-ic'), t('العمولة: ', 'Commission: ') + (p.commission || t('تُعلن في لوحتك عند اعتمادها', 'shown here once set'))),
+            h('span', null, svgIcon(IC.click, 'lpx-ai aff-ic'), numFmt(stats.clicks) + t(' نقرة', ' clicks')),
+            h('span', null, svgIcon(IC.users, 'lpx-ai aff-ic'), numFmt(stats.leads) + t(' عميل مهتم', ' leads'))))));
+      var tools = [];
+      if (link) {
+        tools.push(h('h3', null, t('رابطك المتتبَّع لهذا العرض', 'Your tracked link for this offer')), linkRow(link, p.title),
+          h('p', { class: 'aff-note' }, svgIcon(IC.shield, 'lpx-ai aff-ic'),
+            t(' عند مشاركة هذا الرابط في واتساب أو منصات التواصل تظهر صورة العرض تلقائيًا مع العنوان والوصف، ويحمل أي طلب من العميل كود إحالتك.', ' Sharing this link on WhatsApp or social platforms automatically shows the offer image with its title and description, and any customer request carries your referral code.')),
+          shortLinkForm(p, null));
+      } else tools.push(h('div', { class: 'aff-msg' }, t('تظهر روابطك الخاصة بعد تفعيل حسابك.', 'Your personal links appear once your account is active.')));
+      tools.push(h('div', { class: 'aff-row' },
+        h('a', { class: 'btn btn-ghost aff-sm', href: p.preview_url, target: '_blank', rel: 'noopener' }, svgIcon(IC.eye, 'lpx-ai aff-ic'), t('معاينة صفحة العرض', 'Preview the offer page'))));
+      if (p.marketing_notes) tools.push(h('h3', null, t('تعليمات التسويق', 'Marketing instructions')), h('p', { class: 'aff-notes' }, p.marketing_notes));
+      if (p.terms) tools.push(h('p', { class: 'aff-note' }, p.terms));
+      if (p.eligible_until || p.expires_at) tools.push(h('p', { class: 'aff-note' }, svgIcon(IC.clock, 'lpx-ai aff-ic'), t(' متاحة حتى ', ' Open until ') + fmt(p.eligible_until || p.expires_at)));
+      slot.appendChild(sectionCard(t('أدوات التسويق', 'Marketing tools'), t('رابطك ونصوص جاهزة تبيع، عدّلها كما يناسب جمهورك', 'Your link and ready selling texts, edit them for your audience'), null, tools));
+      var kit = kitBox(p, true); if (kit) slot.appendChild(kit);
+      var as = p.assets || [];
+      if (as.length) slot.appendChild(sectionCard(t('المواد التسويقية الجاهزة', 'Ready marketing materials'),
+        t('صور وفيديو العرض للتحميل والمشاركة', 'Offer images and video to download and share'), null,
+        h('div', { class: 'aff-assets' }, as.map(function (a) {
+          return h('figure', { class: 'aff-asset' },
+            a.kind === 'video' ? h('video', { src: a.src, controls: true, preload: 'metadata', playsinline: true }) : h('img', { src: a.src, alt: a.label, loading: 'lazy' }),
+            h('figcaption', null, h('span', null, a.label),
+              h('a', { class: 'btn btn-ghost aff-sm', href: a.src, target: '_blank', rel: 'noopener', download: '' }, t('تحميل', 'Download')),
+              copyBtn(a.src, t('نسخ الرابط', 'Copy link'))));
+        }))));
+    }).catch(function (e) { clear(slot); errBox(slot, e); });
+  }
   // Ready-made posts (with the partner's link already inside) and downloadable creatives.
-  function kitBox(p) {
-    var k = p.share_kit, as = p.assets || [];
-    if (!k && !as.length) return null;
+  function kitBox(p, open) {
+    var k = p.share_kit;
+    if (!k) return null;
     var CHS = [['whatsapp', t('واتساب', 'WhatsApp')], ['x', 'X'], ['linkedin', 'LinkedIn'], ['instagram', t('إنستغرام / سناب', 'Instagram / Snap')], ['email_body', t('البريد', 'Email')]];
-    var box = h('details', { class: 'aff-kit' }, h('summary', null, t('حزمة التسويق الجاهزة', 'Ready-made marketing kit')));
+    var box = h('details', { class: 'aff-kit', open: open ? true : null }, h('summary', null, t('نصوص الاستهداف الجاهزة', 'Ready targeting texts')));
     if (k) CHS.forEach(function (c) {
       var text = k[c[0]]; if (!text) return;
-      var open = c[0] === 'whatsapp' ? h('a', { class: 'btn btn-primary aff-sm', href: 'https://wa.me/?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, t('أرسل عبر واتساب', 'Send on WhatsApp'))
-        : c[0] === 'x' ? h('a', { class: 'btn btn-primary aff-sm', href: 'https://x.com/intent/post?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, t('انشر على X', 'Post on X'))
-        : c[0] === 'linkedin' && p.affiliate_link ? h('a', { class: 'btn btn-primary aff-sm', href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(p.affiliate_link), target: '_blank', rel: 'noopener' }, t('شارك على LinkedIn', 'Share on LinkedIn')) : null;
-      box.appendChild(h('div', { class: 'aff-kit-i' }, h('p', { class: 'aff-meta' }, c[1]), h('pre', { class: 'aff-kit-t', dir: 'auto' }, text),
-        h('div', { class: 'aff-row' }, copyBtn(c[0] === 'email_body' && k.email_subject ? k.email_subject + '\n\n' + text : text, t('نسخ النص', 'Copy text')), open)));
+      var ta = h('textarea', { class: 'aff-kit-t', dir: 'auto', rows: Math.min(8, Math.max(3, text.split('\n').length + 1)), 'aria-label': c[1] });
+      ta.value = text;
+      var share = h('span', { class: 'aff-row' });
+      var drawShare = function () {
+        clear(share);
+        var v = ta.value;
+        if (c[0] === 'whatsapp') share.appendChild(h('a', { class: 'btn btn-primary aff-sm', href: 'https://wa.me/?text=' + encodeURIComponent(v), target: '_blank', rel: 'noopener' }, svgIcon(IC.send, 'lpx-ai aff-ic'), t('مشاركة في واتساب', 'Share on WhatsApp')));
+        else if (c[0] === 'x') share.appendChild(h('a', { class: 'btn btn-primary aff-sm', href: 'https://x.com/intent/post?text=' + encodeURIComponent(v), target: '_blank', rel: 'noopener' }, t('انشر على X', 'Post on X')));
+        else if (c[0] === 'linkedin' && p.affiliate_link) share.appendChild(h('a', { class: 'btn btn-primary aff-sm', href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(p.affiliate_link), target: '_blank', rel: 'noopener' }, t('شارك على LinkedIn', 'Share on LinkedIn')));
+        var cp = copyBtn(v, t('نسخ النص مع رابطك', 'Copy text with your link'));
+        cp.addEventListener('click', function () { copy(c[0] === 'email_body' && k.email_subject ? k.email_subject + '\n\n' + ta.value : ta.value, cp); }, true);
+        share.appendChild(cp);
+      };
+      ta.addEventListener('input', drawShare); drawShare();
+      box.appendChild(h('div', { class: 'aff-kit-i' }, h('p', { class: 'aff-meta' }, c[1]), ta, share));
     });
-    if (as.length) box.appendChild(h('div', { class: 'aff-kit-i' }, h('p', { class: 'aff-meta' }, t('تصاميم وفيديو للتحميل', 'Creatives to download')),
-      h('div', { class: 'aff-row' }, as.map(function (a) { return h('a', { class: 'btn btn-ghost aff-sm', href: a.src, target: '_blank', rel: 'noopener', download: '' }, (a.kind === 'video' ? '▶ ' : '') + a.label); }))));
     return box;
   }
   function tabReferrals(body) {

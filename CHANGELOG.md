@@ -11,6 +11,28 @@ are named here.
 
 ## [Unreleased]
 
+### Marketer offers page overhaul (owner 6.112, 2026-12-19)
+
+- Offers are compact cards (name, brief, commission, stats) with a
+  "Market this service" button opening an offer detail view (`#offers/<slug>`):
+  full details and instructions, tracked link, short-link creation, editable
+  ready targeting texts per channel (WhatsApp/X/LinkedIn/Instagram/email) with
+  copy and share actions, and ready marketing materials (images and offer
+  video with download/copy).
+- Automatic: every newly published landing page appears in the offers library
+  with generated share texts and materials derived from its own document
+  (social/OG image, card cover, section videos); explicit affiliate share kit
+  or assets on the page still win. Sharing the tracked link carries the offer
+  OG image automatically (landing render: social image, else card cover, else
+  site cover).
+- Offers language toggle (Arabic/English, defaults to portal language) instead
+  of showing both languages at once. The general tracked-link card explains it
+  markets all site pages/services/products and that any customer request,
+  booking or contact form carries the marketer code automatically, with a
+  framed targeting tip. The email-confirmed welcome card is dismissible and
+  one-time. Copy-link field text is dark and clearly readable, including
+  selection. Affiliate asset version 14.
+
 ### Affiliate terms creative legal design (owner 6.111, 2026-12-19)
 
 - Affiliate terms page redesigned in the creative legal language of

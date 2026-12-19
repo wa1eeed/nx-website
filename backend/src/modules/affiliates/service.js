@@ -563,6 +563,42 @@ function shareKit(kit, link) {
   }
   return Object.keys(out).length ? out : null;
 }
+
+// Auto-generated marketing kit + materials (owner 6.112): a newly published landing
+// page appears in the offers library with ready texts and media derived from its own
+// document, no manual affiliate setup. Explicit affiliate.share_kit/assets win.
+function generatedShareKit({ lang, title, summary, audience }) {
+  const en = lang === 'en';
+  const sum = String(summary || '').trim();
+  const aud = audience ? String(audience).trim() : '';
+  if (en) return {
+    whatsapp: `Hello, if you are looking for a solution that truly fits your business, take a look at this from NX: ${title}.${sum ? ' ' + sum : ''} You can request a free consultation here:\n{link}`,
+    x: `${title} — from NX Solutions.${sum ? ' ' + sum : ''}\n{link}`,
+    linkedin: `${title}\n${sum}${aud ? '\nFor: ' + aud : ''}\nDetails and a free consultation:\n{link}`,
+    instagram: `${title}\n${sum}\nLink in bio / DM us for details:\n{link}`,
+    email_subject: title,
+    email_body: `Hello,\n\n${title} from NX Solutions. ${sum}\n\nDetails and a free consultation:\n{link}\n\nBest regards` };
+  return {
+    whatsapp: `السلام عليكم، إذا كنت تبحث عن حل يناسب أعمالك فعلًا، اطّلع على هذا العرض من NX: ${title}.${sum ? ' ' + sum : ''} يمكنك طلب استشارة مجانية من هنا:\n{link}`,
+    x: `${title} — من NX Solutions.${sum ? ' ' + sum : ''}\n{link}`,
+    linkedin: `${title}\n${sum}${aud ? '\nالفئة المستهدفة: ' + aud : ''}\nالتفاصيل وطلب استشارة مجانية:\n{link}`,
+    instagram: `${title}\n${sum}\nالرابط في البايو أو راسلنا للتفاصيل:\n{link}`,
+    email_subject: title,
+    email_body: `السلام عليكم،\n\n${title} من NX Solutions. ${sum}\n\nالتفاصيل وطلب استشارة مجانية:\n{link}\n\nمع التحية` };
+}
+function deriveAssets(doc, lang) {
+  const en = lang === 'en'; const out = []; const seen = new Set();
+  const add = (src, label, kind) => { if (typeof src === 'string' && /^https?:\/\//.test(src) && !seen.has(src)) { seen.add(src); out.push({ src, label, kind: kind || (/\.(mp4|webm)(\?|$)/i.test(src) ? 'video' : 'image') }); } };
+  const card = doc.card || {}; const social = doc.social || {};
+  add(social.image, en ? 'Share image (OG)' : 'صورة المشاركة', 'image');
+  add(card.cover, en ? 'Offer cover' : 'غلاف العرض', 'image');
+  const walk = (v) => { if (!v || out.length >= 8) return;
+    if (typeof v === 'string') { if (/\.(mp4|webm)(\?|$)/i.test(v)) add(v, en ? 'Offer video' : 'فيديو العرض', 'video'); return; }
+    if (Array.isArray(v)) return v.forEach(walk);
+    if (typeof v === 'object') Object.values(v).forEach(walk); };
+  walk(doc.sections || []);
+  return out;
+}
 async function portalLibrary(userId) {
   const p = await portalProfile(userId);
   const { rows } = await query(`SELECT p.id, p.slug, p.lang, p.expires_at, p.published_snapshot AS doc, p.internal_name, c.name_ar, c.name_en
@@ -589,8 +625,10 @@ async function portalLibrary(userId) {
       summary: card.summary || doc.summary || '', audience: a.audience || (doc.strategy && doc.strategy.icp) || null, category: r.lang === 'en' ? r.name_en : r.name_ar, campaign_type: card.campaign_type_label || null,
       expires_at: r.expires_at, eligible_until: a.eligible_until || null, marketing_notes: a.marketing_notes || null, terms: a.terms || null,
       preview_url: url, affiliate_link: p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null,
-      share_kit: shareKit(a.share_kit, p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null),
-      assets: (a.assets || []).map(x => ({ src: x.src, label: x.label, kind: x.kind || (/\.(mp4|webm)(\?|$)/i.test(x.src) ? 'video' : 'image') })),
+      og_image: (doc.social && doc.social.image) || card.cover || null,
+      share_kit: shareKit(a.share_kit && Object.keys(a.share_kit).length ? a.share_kit : generatedShareKit({ lang: r.lang, title: (hero && hero.props && hero.props.headline) || r.internal_name, summary: card.summary || doc.summary || '', audience: a.audience || (doc.strategy && doc.strategy.icp) || null }), p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null),
+      assets: [...(a.assets || []).map(x => ({ src: x.src, label: x.label, kind: x.kind || (/\.(mp4|webm)(\?|$)/i.test(x.src) ? 'video' : 'image') })),
+        ...deriveAssets(doc, r.lang).filter(x => !(a.assets || []).some(y => y.src === x.src))],
       commission: await F.pageCommissionInfo(p.id, Number(r.id), r.lang),
       stats: stats.get(Number(r.id)) || { clicks: 0, leads: 0 } });
   }
@@ -713,7 +751,7 @@ async function portalChangePassword(userId, { current, password } = {}) {
   return { ok: true };
 }
 
-module.exports = { shareKit, mail, STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, signInFromVerify, resendVerification, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
+module.exports = { shareKit, generatedShareKit, deriveAssets, mail, STATUSES, CHANNELS, ACCOUNT_TYPES, REG_FIELDS, register, verifyEmail, signInFromVerify, resendVerification, requestReset, resetPassword, profileStats, listAffiliates, getAffiliate, setAffiliateStatus,
   getAffiliatePage, updateAffiliatePage, previewAffiliatePage, draftForPreview, publishAffiliatePage, discardAffiliateDraft,
   changeCode, retireCode, listReferrals, reviewReferral, getProgram, updateProgram, publishTerms, currentTerms, programSettings,
   portalMe, portalOverview, portalLibrary, portalCommissions, portalWallet, portalSavePayoutDetails, portalCreateWithdrawal, portalCancelWithdrawal, listGroups, saveGroup, getPageAudience, setPageAudience, portalLinks, portalCreateLink, portalSetLinkStatus, portalReferrals, portalUpdateProfile, portalChangePassword };

@@ -110,6 +110,16 @@ test('affiliate share kit: the partner link is filled in or appended', () => {
   assert.equal(shareKit({ x: 'a' }, null), null);
 });
 
+test('affiliate offers auto-derive kit and materials from a new landing page (owner 6.112)', () => {
+  const { generatedShareKit, deriveAssets, shareKit } = require('../src/modules/affiliates/service');
+  const kit = shareKit(generatedShareKit({ lang: 'ar', title: 'منظومة متكاملة', summary: 'محرك أعمالك.', audience: 'الشركات' }), 'https://nx.sa/landing/t/?ref=AB12');
+  assert.match(kit.whatsapp, /منظومة متكاملة/); assert.match(kit.whatsapp, /ref=AB12/);
+  assert.match(kit.email_body, /ref=AB12/);
+  const assets = deriveAssets({ card: { cover: 'https://r2.example/cover.jpg' }, social: { image: 'https://r2.example/og.jpg' },
+    sections: [{ type: 'hero', props: { video: { src: 'https://r2.example/film.mp4' } } }] }, 'ar');
+  assert.deepEqual(assets.map(a => a.kind), ['image', 'image', 'video']);
+});
+
 // ---- owner 6.70: conversion kit ----
 test('hero agent: live pill only, no avatar/orb element, first event visible, rest hidden (owner 6.104)', () => {
   const agent = { name: 'مساعدك الذكي', events: [{ tag: 'حجز جديد', tone: 'ok', who: 'سلمان', text: 'حجز صيانة بكرة' }, { tag: 'استفسار', text: 'سأل عن السعر' }] };
