@@ -11,6 +11,13 @@ are named here.
 
 ## [Unreleased]
 
+### Affiliate wallet section contrast (owner 6.120, 2026-12-19)
+
+- The wallet journey panel on the public affiliate page is now a dark navy
+  stage, so flow steps, commission-state cards and the payout note keep
+  high-contrast white/pale-blue text instead of pale text on a light panel.
+  The section heading is capped at a compact size.
+
 ### Affiliate agreement refinement (owner 6.119, 2026-12-19)
 
 - The marketer contract is now a proper affiliate marketing agreement for

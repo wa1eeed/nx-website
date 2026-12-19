@@ -340,7 +340,7 @@ function simulator(L, c, o, f) {
 // animated in CSS like the hero referral card. Minimum comes from live finance settings.
 function walletSection(L, c, o, f) {
   const w = c.wallet;
-  return `<div class="wrap"><div class="lp-head"><p class="eyebrow">${esc(o.eyebrow || w.k)}</p><h2>${esc(o.heading || w.h)}</h2><p>${esc(o.intro || w.intro)}</p></div>
+  return `<div class="wrap"><div class="lp-head lpx-wallet-head"><p class="eyebrow">${esc(o.eyebrow || w.k)}</p><h2>${esc(o.heading || w.h)}</h2><p>${esc(o.intro || w.intro)}</p></div>
 <div class="lpx-wallet">
 <ol class="lpx-wallet-flow">${w.flow.map((x, i) => `<li style="--i:${i}"><span class="lpx-ref-n mono">${String(i + 1).padStart(2, '0')}</span><span>${esc(x)}</span></li>`).join('')}</ol>
 <div class="lpx-wallet-states">${w.states.map(([t, x], i) => `<div class="lpx-wallet-state" style="--i:${i}"><span class="lpx-wallet-dot"></span><h3>${esc(t)}</h3><p>${esc(x)}</p></div>`).join('')}</div>
