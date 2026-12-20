@@ -1418,3 +1418,81 @@ button.crm-step-btn:hover .crm-step-dot{border-color:var(--nx-brand);color:var(-
 @media(max-width:760px){.nx-draft-grid{grid-template-columns:minmax(0,1fr)}.nx-inbox-r{align-items:flex-start}.nx-tool-at{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.nx-chip,.nx-tool-caret{transition:none}}
 @media print{.nx-change,.nx-inbox-a{display:none!important}}
+
+/* ---------- bold redesign (owner 6.129) ----------
+ * Scope is opt-in per route in admin.js (BOLD_SECTIONS): overview, sales,
+ * marketing landing/offers, partners, finance, system. Content pages
+ * (blog/social/calendar/site/media) never receive .nx-bold, so every rule
+ * below is inert there. Patterns adapted vanilla from affectUI (agent
+ * stage, decision/tool cards, rolling emphasis), Tremor KPI surfaces,
+ * shadcn cards, Recharts hues and Tabler icons inside the NX identity:
+ * brand #1F5FD6, highlight #38BDF8, sky #22D3EE, ink #0B1220. */
+.nx-bold-layout{--nx-bold-a:#1F5FD6;--nx-bold-b:#0EA5E9;--nx-bold-c:#7C3AED;--nx-bold-ink:#0B1220}
+.nx-bold-layout.nx-sec-sales{--nx-bold-a:#0E7C86;--nx-bold-b:#22D3EE;--nx-bold-c:#1F5FD6}
+.nx-bold-layout.nx-sec-marketing{--nx-bold-a:#7C3AED;--nx-bold-b:#2563EB;--nx-bold-c:#38BDF8}
+.nx-bold-layout.nx-sec-partners{--nx-bold-a:#B7791F;--nx-bold-b:#F59E0B;--nx-bold-c:#1F5FD6}
+.nx-bold-layout.nx-sec-finance{--nx-bold-a:#147A4D;--nx-bold-b:#22C55E;--nx-bold-c:#0EA5E9}
+.nx-bold-layout.nx-sec-system{--nx-bold-a:#334155;--nx-bold-b:#2563EB;--nx-bold-c:#22D3EE}
+/* shell: deep sidebar, glowing active item, glass topbar */
+.nx-bold-layout .side{background:radial-gradient(120% 60% at 100% 0%,rgba(56,189,248,.28),transparent 55%),linear-gradient(180deg,#081A38 0%,#0B2545 55%,#0A1E3A 100%)}
+.nx-bold-layout .snav-a{border-radius:12px}
+.nx-bold-layout .snav-a.on{background:linear-gradient(90deg,rgba(37,99,235,.55),rgba(14,165,233,.25));box-shadow:0 6px 18px rgba(2,12,30,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+.nx-bold-layout .snav-a.on::before{background:linear-gradient(180deg,#38BDF8,#22D3EE);width:4px}
+.nx-bold-layout .topbar{background:rgba(255,255,255,.82);border-bottom:1px solid rgba(31,95,214,.14);box-shadow:0 8px 30px rgba(11,37,69,.06)}
+.nx-bold-layout .tb-cmdk{border-radius:999px;border-color:rgba(31,95,214,.25);background:linear-gradient(120deg,#EFF6FF,#fff)}
+/* page stage */
+.main.nx-bold{max-width:1560px;padding-top:1.2rem;background:radial-gradient(60rem 22rem at 85% -6rem,rgba(56,189,248,.16),transparent 60%),radial-gradient(44rem 18rem at 0% 8rem,rgba(124,58,237,.07),transparent 60%)}
+.main.nx-bold .nx-hero{position:relative;overflow:hidden;align-items:center;border-radius:24px;padding:1.7rem 1.9rem;margin-bottom:1.4rem;color:#fff;background:linear-gradient(120deg,var(--nx-bold-ink) 0%,#10294D 46%,var(--nx-bold-a) 130%);box-shadow:0 24px 50px rgba(11,37,69,.28)}
+.main.nx-bold .nx-hero-orbs{position:absolute;inset:0;pointer-events:none;background:radial-gradient(16rem 16rem at 92% -40%,rgba(56,189,248,.5),transparent 65%),radial-gradient(12rem 12rem at 62% 130%,rgba(34,211,238,.35),transparent 65%),radial-gradient(9rem 9rem at 30% -60%,rgba(124,58,237,.4),transparent 65%)}
+.main.nx-bold .nx-hero-orbs::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 1px,transparent 1.4px);background-size:26px 26px;opacity:.35;mask-image:linear-gradient(90deg,transparent,#000 55%)}
+.main.nx-bold .nx-hero-t{position:relative;z-index:1}
+.main.nx-bold .nx-hero-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.28rem .8rem;border-radius:999px;font-size:.78rem;font-weight:800;color:#E0F2FE;background:rgba(56,189,248,.18);border:1px solid rgba(125,211,252,.45);margin-bottom:.7rem}
+.main.nx-bold .nx-hero .page-pretitle{color:#A9C6EA}
+.main.nx-bold .nx-hero .page-title{color:#fff;font-size:clamp(1.7rem,3vw,2.35rem);letter-spacing:-.01em;text-shadow:0 2px 18px rgba(2,12,30,.35)}
+.main.nx-bold .nx-hero .actions{position:relative;z-index:1}
+.main.nx-bold .nx-hero .btn:not(.btn-primary){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(6px)}
+.main.nx-bold .nx-hero .btn:not(.btn-primary):hover{background:rgba(255,255,255,.22);color:#fff}
+/* buttons, inputs */
+.main.nx-bold .btn{border-radius:999px;font-weight:700;transition:transform .15s,box-shadow .15s,background .15s}
+.main.nx-bold .btn:hover{transform:translateY(-1px)}
+.main.nx-bold .btn-primary{background:linear-gradient(120deg,var(--nx-bold-a),var(--nx-bold-b));border-color:transparent;box-shadow:0 10px 24px rgba(31,95,214,.32)}
+.main.nx-bold .form-control,.main.nx-bold .form-select{border-radius:12px;border-color:#D3DEEE;background:#FBFCFE}
+.main.nx-bold .form-control:focus,.main.nx-bold .form-select:focus{border-color:var(--nx-bold-b);box-shadow:0 0 0 .22rem rgba(56,189,248,.22);background:#fff}
+/* cards + KPI stage */
+.main.nx-bold .card{border:1px solid rgba(31,95,214,.12);border-radius:20px;box-shadow:0 14px 36px rgba(11,37,69,.08)}
+.main.nx-bold a.card:hover{border-color:rgba(56,189,248,.55);box-shadow:0 20px 44px rgba(11,37,69,.14);transform:translateY(-2px)}
+.main.nx-bold .card-header{border-bottom:1px solid rgba(31,95,214,.1);padding:1.05rem 1.35rem}
+.main.nx-bold .card-title{font-size:1.05rem}
+.main.nx-bold .kpi{position:relative;overflow:hidden;padding:1.35rem 1.4rem 1.15rem}
+.main.nx-bold .kpi::before{content:"";position:absolute;inset-inline:0;top:0;height:5px;background:linear-gradient(90deg,var(--nx-bold-a),var(--nx-bold-b),var(--nx-bold-c))}
+.main.nx-bold .kpi-ic{width:42px;height:42px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--nx-bold-a),var(--nx-bold-b));box-shadow:0 10px 22px rgba(31,95,214,.3)}
+.main.nx-bold .kpi-v{font-size:2.6rem;letter-spacing:-.02em}
+.main.nx-bold .kpi-rows{border-top-style:solid;border-color:rgba(31,95,214,.12)}
+.main.nx-bold .attn-bar,.main.nx-bold .nx-change{border-radius:18px;box-shadow:0 14px 34px rgba(11,37,69,.1)}
+.main.nx-bold .nx-inbox{border-top:5px solid var(--nx-bold-b)}
+.main.nx-bold .nx-inbox-r{border-radius:16px;background:linear-gradient(120deg,#fff,#F4F9FF)}
+.main.nx-bold .nx-tool{border-radius:16px}
+.main.nx-bold .nx-tool.is-assistant{border-inline-start:4px solid var(--nx-bold-a);background:linear-gradient(120deg,#fff,#F2F8FF)}
+/* tables: sticky glass header, zebra, row lift */
+.main.nx-bold table.table{border-radius:18px;border-color:rgba(31,95,214,.14);box-shadow:0 16px 40px rgba(11,37,69,.08);overflow:hidden}
+.main.nx-bold .table thead th{background:linear-gradient(180deg,#0F2A52,#12325E);color:#CFE3FA;padding:.95rem 1rem;font-size:.8rem}
+.main.nx-bold .table tbody tr:nth-child(even)>*{background:#F7FAFE}
+.main.nx-bold .table tbody tr:hover>*{background:#EAF3FE}
+.main.nx-bold .table>:not(caption)>*>*{padding:.85rem 1rem}
+/* tabs + chips + badges */
+.main.nx-bold .tabs{gap:.45rem;border-bottom:0;background:#EAF1FA;padding:.4rem;border-radius:999px;width:fit-content;max-width:100%;overflow-x:auto;flex-wrap:nowrap}
+.main.nx-bold .tabs button,.main.nx-bold .tabs a{border:0;border-radius:999px;padding:.55rem 1.1rem;margin:0;white-space:nowrap}
+.main.nx-bold .tabs button.on,.main.nx-bold .tabs a.on{background:linear-gradient(120deg,var(--nx-bold-a),var(--nx-bold-b));color:#fff;box-shadow:0 8px 20px rgba(31,95,214,.3)}
+.main.nx-bold .nx-chip.on{background:linear-gradient(120deg,var(--nx-bold-a),var(--nx-bold-b));border-color:transparent}
+.main.nx-bold .badge{padding:.32rem .75rem;font-size:.78rem}
+/* settings frame + finance/partner heroes inherit the stage */
+.main.nx-bold .set-nav{border-radius:20px;border-color:rgba(31,95,214,.14);box-shadow:0 16px 40px rgba(11,37,69,.08)}
+.main.nx-bold .set-a{border-radius:14px}
+.main.nx-bold .set-a.on{background:linear-gradient(120deg,#EAF3FE,#F2F8FF)}
+.main.nx-bold .set-a.on .set-ic{background:linear-gradient(135deg,var(--nx-bold-a),var(--nx-bold-b))}
+.main.nx-bold .fin-hero,.main.nx-bold .nx-empty{border-radius:20px}
+.main.nx-bold h2{font-size:1.25rem}
+.main.nx-bold .nx-grid2{gap:1.2rem}
+@media(max-width:760px){.main.nx-bold{padding:1rem .9rem 3rem}.main.nx-bold .nx-hero{padding:1.25rem 1.2rem;border-radius:20px}.main.nx-bold .kpi-v{font-size:2.1rem}.main.nx-bold .tabs{width:100%}}
+@media(prefers-reduced-motion:reduce){.main.nx-bold .btn,.main.nx-bold a.card{transition:none}.main.nx-bold .btn:hover,.main.nx-bold a.card:hover{transform:none}}
+@media print{.main.nx-bold .nx-hero{box-shadow:none}.main.nx-bold .nx-hero-orbs{display:none}}

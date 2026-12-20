@@ -184,6 +184,10 @@ const findText=(txt)=>document.querySelectorAll('button').find(b=>b.textContent.
   assert.ok(app.textContent.includes('توزيع مبالغ العمولات'),'commission donut');
   const segs=document.querySelectorAll('.nx-donut-seg'); assert.ok(segs.length>=6,'donut segments '+segs.length);
   assert.ok(document.querySelector('.tb-cmdk'),'palette topbar button');
+  // bold redesign (6.129): overview carries the stage; hero chip names it
+  assert.ok(document.querySelector('.main.nx-bold.nx-sec-overview'),'bold overview stage');
+  assert.ok(document.querySelector('.nx-hero .nx-hero-chip'),'bold hero chip');
+  assert.ok(document.querySelector('.layout.nx-bold-layout'),'bold layout shell');
   console.log('boot+overview+donuts ok, segments',segs.length);
 
   // change summary since last visit (6.128): seeded yesterday, 1 recent

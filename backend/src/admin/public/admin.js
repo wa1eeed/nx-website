@@ -311,6 +311,21 @@
   const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   const ROLE_AR = { super_admin: 'مدير النظام', marketing_manager: 'مدير التسويق', marketing_editor: 'محرر تسويق', sales_agent: 'مبيعات', finance_manager: 'مدير مالي', finance_viewer: 'مراجع مالي', ai_agent: 'وكيل ذكاء اصطناعي' };
   let sideScroll = 0; // sidebar scroll survives re-renders (owner 6.109)
+  // Bold redesign scope (owner 6.129): overview, sales CRM, marketing
+  // landing/offers, partners, finance and system settings/MCP get the new
+  // affectUI-inspired stage. The content section (blog, social, content
+  // calendar, site pages, media library) is deliberately NOT in this map,
+  // so those pages render exactly as before. Presentation only: no route,
+  // API, permission or action changes anywhere.
+  const BOLD_SECTIONS = [
+    [/^#\/?$/, 'overview', 'نظرة عامة'],
+    [/^#\/(requests|leads|emails|customers|forms|notifications)(\/|$)/, 'sales', 'المبيعات'],
+    [/^#\/(pages|hub|links|campaigns|analytics|landing-performance)(\/|$)/, 'marketing', 'التسويق والعروض'],
+    [/^#\/(affiliates|referrals|affiliate-program)(\/|$)/, 'partners', 'شركاء التسويق'],
+    [/^#\/(invoices|payments|commissions|payouts)(\/|$)/, 'finance', 'المالية'],
+    [/^#\/(ai|ai-jobs|health|settings|audit|account|commands)(\/|$)/, 'system', 'النظام والربط'],
+  ];
+  const boldSection = (hash) => { for (const [re, key, label] of BOLD_SECTIONS) if (re.test(hash)) return { key, label }; return null; };
   function baseShell(title, actions, pretitle) {
     const prevSide = document.querySelector('.side');
     if (prevSide) sideScroll = prevSide.scrollTop;
@@ -346,15 +361,20 @@
       h('button', { class: 'tb-btn menu-btn', type: 'button', 'aria-label': 'فتح القائمة', 'aria-controls': 'side', onclick: () => document.body.classList.toggle('nav-open') }, icon('menu-2')),
       h('img', { src: '/assets/images/logo.png', alt: 'NX', class: 'mlogo' }), h('span', { class: 'spacer' }), cmdBtn, bell, menu);
     const acts = actions ? [].concat(actions).filter(Boolean) : [];
-    const head = h('div', { class: 'page-head' }, h('div', null, h('div', { class: 'page-pretitle' }, pretitle || groupOfPage || 'لوحة التحكم'), h('h1', { class: 'page-title' }, title)),
+    const bold = boldSection(cur);
+    const head = h('div', { class: 'page-head' + (bold ? ' nx-hero' : '') },
+      bold ? h('span', { class: 'nx-hero-orbs', 'aria-hidden': 'true' }) : null,
+      h('div', { class: 'nx-hero-t' },
+        bold ? h('span', { class: 'nx-hero-chip' }, icon('sparkles'), bold.label) : null,
+        h('div', { class: 'page-pretitle' }, pretitle || groupOfPage || 'لوحة التحكم'), h('h1', { class: 'page-title' }, title)),
       acts.length ? h('div', { class: 'nx-row actions' }, acts) : null);
-    const main = h('main', { class: 'main', id: 'main' }, head);
+    const main = h('main', { class: 'main' + (bold ? ` nx-bold nx-sec-${bold.key}` : ''), id: 'main' }, head);
     // requests that need attention: new ones and unread customer replies (owner 6.51)
     if (allowed('leads.read')) api('GET', '/requests/attention').then(a => { const n = (a.new || 0) + (a.unread_replies || 0); const el = nav.querySelector('[data-nav="#/requests"]');
       if (n && el) el.appendChild(h('span', { class: 'snav-count' + (a.unread_replies ? ' hot' : ''), title: `${a.new} جديد · ${a.unread_replies} رد جديد` }, n > 99 ? '99+' : n)); }).catch(() => {});
     api('GET', '/notifications?unread=1').then(n => { if (n.unread) bell.appendChild(h('span', { class: 'tb-count' }, n.unread > 99 ? '99+' : n.unread)); }).catch(() => {});
     closeNav();
-    clear($app).appendChild(h('div', { class: 'layout' }, side, h('div', { class: 'scrim', onclick: closeNav }), h('div', { class: 'page' }, top, main)));
+    clear($app).appendChild(h('div', { class: 'layout' + (bold ? ` nx-bold-layout nx-sec-${bold.key}` : '') }, side, h('div', { class: 'scrim', onclick: closeNav }), h('div', { class: 'page' }, top, main)));
     // Restore the sidebar position instead of jumping to its top, then make
     // sure the active item is visible with the smallest possible adjustment.
     side.scrollTop = sideScroll;

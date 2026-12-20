@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin\.js\?v=41/); assert.match(html, /admin\.css\?v=35/);
+  assert.match(html, /admin\.js\?v=42/); assert.match(html, /admin\.css\?v=36/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -315,4 +315,22 @@ test('affectui-inspired layer (owner 6.128): decision inbox, tool cards, draft r
   for (const m of ['الزيارات اليومية', "['#/content/calendar', 'تقويم المحتوى'", "['#/content/blog', 'المدونة'",
     'finHero', 'قمع شركاء التسويق', 'auditTable(o.recent_activity.slice(0, 8))'])
     assert.ok(SRC.includes(m), `preserved marker ${m}`);
+});
+
+test('bold redesign (owner 6.129): scoped stage, content section excluded', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  for (const m of ['BOLD_SECTIONS', 'boldSection(cur)', 'nx-hero-chip', 'nx-hero-orbs', 'nx-bold-layout'])
+    assert.ok(SRC.includes(m), `bold marker ${m}`);
+  for (const sec of ['overview', 'sales', 'marketing', 'partners', 'finance', 'system'])
+    assert.ok(SRC.includes(`'${sec}'`), `section ${sec} in scope`);
+  // content section must never enter the bold map
+  const map = SRC.slice(SRC.indexOf('const BOLD_SECTIONS'), SRC.indexOf('const boldSection'));
+  for (const banned of ['content/calendar', 'content/blog', 'content/social', '#/site', '#/media', 'viewCalendar', 'viewContentBlog'])
+    assert.ok(!map.includes(banned), `content route ${banned} excluded from bold scope`);
+  for (const cls of ['.main.nx-bold .nx-hero{', '.main.nx-bold .kpi::before{', '.main.nx-bold .table thead th{',
+    '.nx-bold-layout .snav-a.on{', '.main.nx-bold .tabs button.on', '.nx-sec-finance{', '.nx-sec-partners{'])
+    assert.ok(css.includes(cls), cls + ' styled');
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\.main\.nx-bold/, 'reduced motion respected');
+  // no unscoped hero/table restyle leaks into content pages
+  assert.doesNotMatch(css, /^\.nx-hero\{/m, 'hero is scoped under .main.nx-bold');
 });

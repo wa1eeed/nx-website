@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+### Bold admin redesign, content excluded (owner 6.129, 2026-12-20)
+
+- Route-scoped bold stage for the overview, sales CRM, marketing
+  landing/offers, partners, finance and system settings/MCP pages:
+  dark gradient hero head with a section chip, per-section accent hues,
+  glowing sidebar, glass topbar, gradient KPI cards, dark-header zebra
+  tables and pill tab strips, adapting affectUI/Tremor/shadcn patterns
+  vanilla in the NX identity. The content section (blog, social, content
+  calendar, site pages, media) is not in the scope map and renders
+  exactly as before. Presentation only; no API or permission change.
+  Asset versions `admin.js?v=42`, `admin.css?v=36`.
+
+
 ### Affectui-inspired admin layer (owner 6.128, 2026-12-20)
 
 - Decision Inbox appended to the overview after the KPI grid: pending
