@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin\.js\?v=43/); assert.match(html, /admin\.css\?v=37/);
+  assert.match(html, /admin\.js\?v=43/); assert.match(html, /admin\.css\?v=38/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -357,4 +357,30 @@ test('bold marketer portal (owner 6.131): all sections, auth, contract preserved
   // print contract untouched by bold layer
   assert.ok(!acss.slice(acss.indexOf('bold marketer portal')).includes('aff-print{'), 'print contract not restyled');
   assert.match(acss, /prefers-reduced-motion:reduce\)\{body\.aff-dash-on/, 'reduced motion respected');
+});
+
+test('bold contrast (owner 6.132): no pale text on any bold surface', () => {
+  const lum = (h) => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  const acss = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/assets/affiliate.css'), 'utf8');
+  // every text-bearing bold gradient stop must carry white text at WCAG AA
+  for (const [name, sheet, re] of [['admin', css, /--nx-bold-[ab]:(#[0-9A-Fa-f]{6})/g],
+                                   ['portal', acss, /--aff-[ab]:(#[0-9A-Fa-f]{6})/g]]) {
+    const stops = [...sheet.matchAll(re)].map(m => m[1]);
+    assert.ok(stops.length >= 10, `${name} bold stops found`);
+    for (const stop of stops) assert.ok(ratio('#FFFFFF', stop) >= 4.5, `${name} white on ${stop} = ${ratio('#FFFFFF', stop).toFixed(2)}`);
+  }
+  // muted on light, near-white on dark, badge text on badge tints
+  for (const [fg, bg] of [['#475569', '#F4F6FA'], ['#475569', '#FFFFFF'], ['#2F4159', '#EAF1FA'],
+    ['#B9CFEA', '#0B2545'], ['#DCE9F7', '#0B2545'], ['#D6E9FF', '#0B2545'], ['#EAF3FE', '#12325E'],
+    ['#14532D', '#E4F5EC'], ['#7C2D12', '#FFF3DC'], ['#1E3A8A', '#E8EEF6'], ['#7F1D1D', '#FDECEA'],
+    ['#52657A', '#FFFFFF'], ['#C9DDF2', '#081A38']])
+    assert.ok(ratio(fg, bg) >= 4.5, `${fg} on ${bg} = ${ratio(fg, bg).toFixed(2)}`);
+  assert.match(css, /bold contrast correction \(owner 6\.132\)/);
+  assert.match(acss, /bold contrast correction \(owner 6\.132\)/);
+  assert.match(css, /\.nx-bold-layout\{--nx-muted:#475569/);
+  assert.match(acss, /body\.aff-dash-on\{--nx-muted:#475569/);
 });

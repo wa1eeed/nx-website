@@ -890,12 +890,12 @@ body.aff-dash-on .aff-contract-banner-btn:hover{background:#EAF2FC}
  * via body.aff-sec-* set in affiliate.js; presentation only — language
  * switch, contract signing flow, permissions and actions unchanged.
  * Print contract (body.aff-print) is deliberately untouched. */
-body.aff-dash-on{--aff-a:#1F5FD6;--aff-b:#0EA5E9;--aff-c:#7C3AED;--aff-ink:#0B1220}
-body.aff-dash-on.aff-sec-offers{--aff-a:#7C3AED;--aff-b:#2563EB;--aff-c:#38BDF8}
-body.aff-dash-on.aff-sec-links{--aff-a:#0369A1;--aff-b:#22D3EE;--aff-c:#1F5FD6}
-body.aff-dash-on.aff-sec-referrals{--aff-a:#0E7C86;--aff-b:#22D3EE;--aff-c:#1F5FD6}
-body.aff-dash-on.aff-sec-wallet{--aff-a:#147A4D;--aff-b:#22C55E;--aff-c:#B7791F}
-body.aff-dash-on.aff-sec-account{--aff-a:#334155;--aff-b:#2563EB;--aff-c:#38BDF8}
+body.aff-dash-on{--aff-a:#1D4ED8;--aff-b:#0369A1;--aff-c:#7C3AED;--aff-ink:#0B1220}
+body.aff-dash-on.aff-sec-offers{--aff-a:#6D28D9;--aff-b:#1D4ED8;--aff-c:#38BDF8}
+body.aff-dash-on.aff-sec-links{--aff-a:#075985;--aff-b:#0369A1;--aff-c:#1F5FD6}
+body.aff-dash-on.aff-sec-referrals{--aff-a:#0F766E;--aff-b:#0369A1;--aff-c:#1F5FD6}
+body.aff-dash-on.aff-sec-wallet{--aff-a:#166534;--aff-b:#15803D;--aff-c:#B7791F}
+body.aff-dash-on.aff-sec-account{--aff-a:#334155;--aff-b:#1D4ED8;--aff-c:#38BDF8}
 /* shell: deep glowing sidebar, glass topbar, dotted stage */
 body.aff-dash-on .aff-side{background:radial-gradient(120% 55% at 100% 0%,rgba(56,189,248,.3),transparent 55%),linear-gradient(180deg,#081A38 0%,#0B2545 55%,#0A1E3A 100%)}
 body.aff-dash-on .aff-snav-a{border-radius:12px;transition:background .15s,transform .15s}
@@ -975,3 +975,36 @@ body.aff-dash-on .aff-empty{border-radius:20px}
 @media print{body.aff-dash-on .aff-side,body.aff-dash-on .aff-topbar,body.aff-dash-on .aff-bottomnav{display:none!important}}
 
 body.aff-dash-on .aff-code-banner .aff-link{background:rgba(5,11,24,.55);color:#E0F2FE;border-color:rgba(255,255,255,.25)}
+
+/* ---------- bold contrast correction (owner 6.132) ---------- */
+body.aff-dash-on{--nx-muted:#475569;--nx-ink-2:#2F4159;color:var(--nx-ink)}
+body.aff-dash-on .aff-side{color:#E2ECF8}
+body.aff-dash-on .aff-snav-h,body.aff-dash-on .aff-side-code small,body.aff-dash-on .aff-user-t small{color:#B9CFEA}
+body.aff-dash-on .aff-snav-a{color:#DCE9F7}
+body.aff-dash-on .aff-snav-a.on{color:#fff}
+body.aff-dash-on .aff-logout{color:#C9DDF2}
+body.aff-dash-on .aff-bottomnav a{color:#C9DDF2}
+body.aff-dash-on .aff-bottomnav a.on{color:#fff}
+body.aff-dash-on .aff-page-head p,body.aff-dash-on .aff-panel-head p,body.aff-dash-on .aff-kpi-foot,body.aff-dash-on .aff-empty p,body.aff-dash-on .aff-funnel-c,body.aff-dash-on .aff-donut-center small{color:#475569}
+body.aff-dash-on .aff-kpi-t,body.aff-dash-on .aff-kpi-r,body.aff-dash-on .aff-legend li{color:#2F4159}
+body.aff-dash-on .btn-primary,body.aff-dash-on .aff-share-tab.on,body.aff-dash-on .aff-tabs a.on,body.aff-dash-on .aff-acct-tab.on,body.aff-dash-on .aff-lang-pill:hover{color:#fff}
+body.aff-dash-on .btn:not(.btn-primary){color:var(--nx-ink)}
+body.aff-dash-on .aff-share-tab,body.aff-dash-on .aff-tabs a,body.aff-dash-on .aff-acct-tab{color:#2F4159}
+body.aff-dash-on .aff-table tbody td{color:var(--nx-ink)}
+body.aff-dash-on .aff-table th{color:#EAF3FE}
+body.aff-dash-on .aff-badge{color:#1E3A8A}
+body.aff-dash-on .aff-badge.successful,body.aff-dash-on .aff-badge.qualified,body.aff-dash-on .aff-badge.payable,body.aff-dash-on .aff-badge.paid{color:#14532D}
+body.aff-dash-on .aff-badge.under_review,body.aff-dash-on .aff-badge.awaiting_payment,body.aff-dash-on .aff-badge.pending,body.aff-dash-on .aff-badge.approved{color:#7C2D12}
+body.aff-dash-on .aff-badge.rejected,body.aff-dash-on .aff-badge.cancelled,body.aff-dash-on .aff-badge.reversed{color:#7F1D1D}
+body.aff-dash-on .aff-wallet-hero,body.aff-dash-on .aff-od-comm,body.aff-dash-on .aff-contract-head{color:#fff}
+body.aff-dash-on .aff-wallet-hero small,body.aff-dash-on .aff-wallet-hero p,body.aff-dash-on .aff-od-comm small,body.aff-dash-on .aff-od-comm p,body.aff-dash-on .aff-contract-head small,body.aff-dash-on .aff-contract-head p{color:#EAF3FE}
+body.aff-dash-on input,body.aff-dash-on select,body.aff-dash-on textarea{color:var(--nx-ink)}
+body.aff-dash-on input::placeholder,body.aff-dash-on textarea::placeholder{color:#52657A;opacity:1}
+body.aff-dash-on .aff-onb-card p{color:#E2ECF8}
+body.aff-dash-on .aff-onb-card .lpx-onb small,body.aff-dash-on .aff-onb-card .lpx-onb li:not(.done):not(.on) b{color:#C9DDF2}
+.lpx-auth .lpx-auth-lead{color:#E2ECF8}
+.lpx-auth .lpx-auth-bar{color:#D6E9FF}
+.lpx-auth .lpx-auth-card-note{color:#C9DDF2}
+.lpx-auth .lpx-auth-url{color:#D6E9FF}
+.lpx-auth .btn-primary{color:#fff;background:linear-gradient(120deg,#1D4ED8,#0369A1)}
+body.aff-dash-on .lpx-onb li.on .lpx-onb-dot,body.aff-dash-on .aff-onb-card .lpx-onb li.on .lpx-onb-dot{background:linear-gradient(120deg,#1D4ED8,#0369A1);color:#fff}

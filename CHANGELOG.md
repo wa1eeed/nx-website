@@ -11,6 +11,17 @@ are named here.
 
 ## [Unreleased]
 
+### Bold contrast correction (owner 6.132, 2026-12-20)
+
+- Bold design must not make text pale: every text-bearing bold gradient
+  stop in the admin, media library and marketer portal is darkened so
+  white text meets WCAG AA (>=4.5:1), muted text on light surfaces is
+  dark slate, and text on dark stages (sidebar, hero, table heads,
+  wallet, contract head, auth side) is explicitly near-white. Badges,
+  tabs, chips, placeholders and small text are darkened on their tints.
+  Asset `admin.css?v=38`; affiliate assets are content-fingerprinted.
+  Guarded by a computed-contrast regression test in `admin-static`.
+
 ### Bold media library and overview recent cards (owner 6.131, 2026-12-20)
 
 - The media library joins the bold admin stage as its own section
