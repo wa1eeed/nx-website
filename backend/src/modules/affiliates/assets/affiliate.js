@@ -749,6 +749,10 @@
       var accountTab = rawHash.indexOf('account/') === 0 ? rawHash.slice(8) : null;
       var cur = offerId ? 'offers' : accountTab ? 'account' : (ALIAS[rawHash] || rawHash);
       if (!TITLES[cur]) cur = 'overview';
+      // Bold portal stage (owner 6.131): section accent class only;
+      // routes, language switch, contract flow and actions unchanged.
+      document.body.className = document.body.className.replace(/\baff-sec-\w+\b/g, '').trim();
+      document.body.classList.add('aff-bold', 'aff-sec-' + cur);
       clear(root);
       var closeNav = function () { document.body.classList.remove('aff-nav-open'); };
       var nav = h('nav', { class: 'aff-snav', 'aria-label': t('القائمة الرئيسية', 'Main menu') });
@@ -801,7 +805,7 @@
             svgIcon(x[2], 'lpx-ai'), h('span', null, x[1]),
             x[0] === 'account' && accountMissingTotal(me) ? missingBadge(accountMissingTotal(me)) : null);
         }));
-      root.appendChild(h('div', { class: 'aff-layout' }, side,
+      root.appendChild(h('div', { class: 'aff-layout aff-bold-layout aff-sec-' + cur }, side,
         h('div', { class: 'aff-scrim', onclick: closeNav }),
         h('div', { class: 'aff-page' }, top, main), bottom));
       if (offerId) tabOfferDetail(body, offerId);

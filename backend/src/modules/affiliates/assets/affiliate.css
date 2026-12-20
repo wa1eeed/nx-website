@@ -883,3 +883,95 @@ body.aff-dash-on .aff-contract-banner-btn:hover{background:#EAF2FC}
   body.aff-dash-on .aff-acct-tab{flex:1 1 42%;padding:.6rem .5rem;font-size:.86rem}
   body.aff-dash-on .aff-contract-banner-btn{width:100%;justify-content:center}
 }
+
+/* ---------- bold marketer portal (owner 6.131) ----------
+ * Whole portal stage: overview, offers + offer detail, links, referrals,
+ * wallet/withdrawal, account tabs/contract, plus auth. Per-section accent
+ * via body.aff-sec-* set in affiliate.js; presentation only — language
+ * switch, contract signing flow, permissions and actions unchanged.
+ * Print contract (body.aff-print) is deliberately untouched. */
+body.aff-dash-on{--aff-a:#1F5FD6;--aff-b:#0EA5E9;--aff-c:#7C3AED;--aff-ink:#0B1220}
+body.aff-dash-on.aff-sec-offers{--aff-a:#7C3AED;--aff-b:#2563EB;--aff-c:#38BDF8}
+body.aff-dash-on.aff-sec-links{--aff-a:#0369A1;--aff-b:#22D3EE;--aff-c:#1F5FD6}
+body.aff-dash-on.aff-sec-referrals{--aff-a:#0E7C86;--aff-b:#22D3EE;--aff-c:#1F5FD6}
+body.aff-dash-on.aff-sec-wallet{--aff-a:#147A4D;--aff-b:#22C55E;--aff-c:#B7791F}
+body.aff-dash-on.aff-sec-account{--aff-a:#334155;--aff-b:#2563EB;--aff-c:#38BDF8}
+/* shell: deep glowing sidebar, glass topbar, dotted stage */
+body.aff-dash-on .aff-side{background:radial-gradient(120% 55% at 100% 0%,rgba(56,189,248,.3),transparent 55%),linear-gradient(180deg,#081A38 0%,#0B2545 55%,#0A1E3A 100%)}
+body.aff-dash-on .aff-snav-a{border-radius:12px;transition:background .15s,transform .15s}
+body.aff-dash-on .aff-snav-a:hover{transform:translateX(-2px)}
+[dir=ltr] body.aff-dash-on .aff-snav-a:hover{transform:translateX(2px)}
+body.aff-dash-on .aff-snav-a.on{background:linear-gradient(90deg,var(--aff-a),var(--aff-b));color:#fff;box-shadow:0 10px 24px rgba(11,37,69,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+body.aff-dash-on .aff-side-code{border:1px solid rgba(125,211,252,.4);border-radius:16px;background:rgba(56,189,248,.12);backdrop-filter:blur(6px)}
+body.aff-dash-on .aff-avatar{background:linear-gradient(135deg,var(--aff-a),var(--aff-b));box-shadow:0 8px 20px rgba(11,37,69,.35)}
+body.aff-dash-on .aff-topbar{background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid rgba(31,95,214,.16);box-shadow:0 10px 32px rgba(11,37,69,.08)}
+body.aff-dash-on .aff-page-head h1{font-size:1.45rem;letter-spacing:-.01em}
+body.aff-dash-on .aff-page-head h1::after{content:"";display:block;width:52px;height:4px;border-radius:999px;margin-top:.3rem;background:linear-gradient(90deg,var(--aff-a),var(--aff-b),var(--aff-c))}
+body.aff-dash-on .aff-cmdk-btn,body.aff-dash-on .aff-lang-pill{border-radius:999px;border:1px solid rgba(31,95,214,.28);background:linear-gradient(120deg,#EFF6FF,#fff);font-weight:800}
+body.aff-dash-on .aff-lang-pill:hover{background:linear-gradient(120deg,var(--aff-a),var(--aff-b));color:#fff}
+body.aff-dash-on .aff-dmain{background:radial-gradient(58rem 22rem at 85% -6rem,rgba(56,189,248,.18),transparent 60%),radial-gradient(42rem 18rem at 0% 10rem,rgba(124,58,237,.08),transparent 60%)}
+body.aff-dash-on .aff-bottomnav{background:rgba(8,26,56,.94);backdrop-filter:blur(14px);border-top:1px solid rgba(125,211,252,.3)}
+body.aff-dash-on .aff-bottomnav a.on{color:#7DD3FC}
+/* buttons + inputs */
+body.aff-dash-on .btn{border-radius:999px;font-weight:800;transition:transform .15s,box-shadow .15s,background .15s}
+body.aff-dash-on .btn:hover{transform:translateY(-1px)}
+body.aff-dash-on .btn-primary{background:linear-gradient(120deg,var(--aff-a),var(--aff-b));border-color:transparent;box-shadow:0 12px 26px rgba(31,95,214,.32)}
+body.aff-dash-on input,body.aff-dash-on select,body.aff-dash-on textarea{border-radius:12px}
+body.aff-dash-on input:focus,body.aff-dash-on select:focus,body.aff-dash-on textarea:focus{border-color:var(--aff-b);box-shadow:0 0 0 .22rem rgba(56,189,248,.22);outline:none}
+/* panels + KPI stage (overview, wallet, referrals, links) */
+body.aff-dash-on .aff-panel,body.aff-dash-on .aff-card{border:1px solid rgba(31,95,214,.13);border-radius:20px;box-shadow:0 16px 40px rgba(11,37,69,.09)}
+body.aff-dash-on .aff-panel-head h2{font-size:1.12rem}
+body.aff-dash-on .aff-kpi{position:relative;overflow:hidden;border-radius:20px;border:1px solid rgba(31,95,214,.13);box-shadow:0 16px 40px rgba(11,37,69,.09);padding:1.3rem 1.35rem 1.1rem}
+body.aff-dash-on .aff-kpi::before{content:"";position:absolute;inset-inline:0;top:0;height:5px;background:linear-gradient(90deg,var(--aff-a),var(--aff-b),var(--aff-c))}
+body.aff-dash-on .aff-kpi-ic{width:42px;height:42px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--aff-a),var(--aff-b));box-shadow:0 10px 22px rgba(31,95,214,.3)}
+body.aff-dash-on .aff-kpi-v{font-size:2.35rem;letter-spacing:-.02em}
+body.aff-dash-on a.aff-kpi:hover{transform:translateY(-3px);border-color:rgba(56,189,248,.55);box-shadow:0 22px 46px rgba(11,37,69,.15)}
+body.aff-dash-on .aff-funnel-track,body.aff-dash-on .aff-minibar{border-radius:999px;overflow:hidden}
+body.aff-dash-on .aff-onb-card{border-radius:22px;box-shadow:0 20px 46px rgba(11,37,69,.14)}
+/* tables: dark header, zebra, row lift */
+body.aff-dash-on .aff-table{border-radius:18px;overflow:hidden;box-shadow:0 16px 40px rgba(11,37,69,.08)}
+body.aff-dash-on .aff-table th{background:linear-gradient(180deg,#0F2A52,#12325E);color:#CFE3FA;padding:.95rem 1rem}
+body.aff-dash-on .aff-table tbody tr:nth-child(even)>*{background:#F7FAFE}
+body.aff-dash-on .aff-table tbody tr:hover>*{background:#EAF3FE}
+body.aff-dash-on .aff-badge{padding:.32rem .75rem;border-radius:999px;font-weight:800}
+/* offers + offer detail */
+body.aff-dash-on .aff-item{border-radius:20px;border:1px solid rgba(124,58,237,.16);box-shadow:0 14px 36px rgba(76,29,149,.09);transition:transform .18s,box-shadow .18s,border-color .18s}
+body.aff-dash-on .aff-item:hover{transform:translateY(-4px);border-color:rgba(124,58,237,.45);box-shadow:0 24px 48px rgba(76,29,149,.18)}
+body.aff-dash-on .aff-od-hero{border-radius:24px;overflow:hidden;box-shadow:0 24px 50px rgba(11,37,69,.22)}
+body.aff-dash-on .aff-od-comm{background:linear-gradient(140deg,#0B1220,#10294D 55%,var(--aff-a) 140%);color:#fff;border-radius:20px;box-shadow:0 20px 44px rgba(11,37,69,.3)}
+body.aff-dash-on .aff-share-tabs,body.aff-dash-on .aff-tabs{gap:.45rem;background:#EAF1FA;padding:.4rem;border-radius:999px;width:fit-content;max-width:100%;overflow-x:auto}
+body.aff-dash-on .aff-share-tab.on,body.aff-dash-on .aff-tabs a.on{background:linear-gradient(120deg,var(--aff-a),var(--aff-b));color:#fff;border-radius:999px;box-shadow:0 8px 20px rgba(31,95,214,.3)}
+body.aff-dash-on .aff-asset{border-radius:18px;overflow:hidden;transition:transform .18s,box-shadow .18s}
+body.aff-dash-on .aff-asset:hover{transform:translateY(-3px);box-shadow:0 20px 42px rgba(11,37,69,.16)}
+/* links + code */
+body.aff-dash-on .aff-linkrow,body.aff-dash-on .aff-code-banner{border-radius:18px;border:1px solid rgba(3,105,161,.2);background:linear-gradient(120deg,#fff,#EFF8FF);box-shadow:0 14px 34px rgba(11,37,69,.08)}
+body.aff-dash-on .aff-link{border-radius:12px;background:#EFF8FF;color:#0B2545;border:1px solid rgba(3,105,161,.35);font-weight:700}
+/* wallet / withdrawal */
+body.aff-dash-on .aff-wallet-hero{border-radius:24px;background:linear-gradient(130deg,#06281A,#0B3D2A 45%,#147A4D 120%);color:#fff;box-shadow:0 24px 52px rgba(6,40,26,.35);position:relative;overflow:hidden}
+body.aff-dash-on .aff-wallet-hero::after{content:"";position:absolute;inset-inline-end:-80px;top:-100px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.45),transparent 65%);pointer-events:none}
+body.aff-dash-on .aff-wallet-amount{font-size:2.6rem;letter-spacing:-.02em}
+body.aff-dash-on .aff-state-tile{border-radius:18px;border:1px solid rgba(20,122,77,.18);box-shadow:0 12px 30px rgba(11,37,69,.08);transition:transform .15s}
+body.aff-dash-on .aff-state-tile:hover{transform:translateY(-3px)}
+/* account tabs + contract */
+body.aff-dash-on .aff-acct-tabs{border-radius:999px;padding:.4rem;background:#EAF1FA;border-color:rgba(31,95,214,.14);box-shadow:0 12px 30px rgba(11,37,69,.08)}
+body.aff-dash-on .aff-acct-tab{border-radius:999px}
+body.aff-dash-on .aff-acct-tab.on{background:linear-gradient(120deg,var(--aff-a),var(--aff-b));box-shadow:0 10px 24px rgba(31,95,214,.32)}
+body.aff-dash-on .aff-acct-progress{border-radius:20px;box-shadow:0 16px 40px rgba(11,37,69,.09)}
+body.aff-dash-on .aff-acct-progress-fill{background:linear-gradient(90deg,var(--aff-a),var(--aff-b),var(--aff-c))}
+body.aff-dash-on .aff-contract-doc{border-radius:22px;box-shadow:0 24px 52px rgba(11,37,69,.16);border:1px solid rgba(31,95,214,.16)}
+body.aff-dash-on .aff-contract-head{background:linear-gradient(120deg,#0B1220,#10294D 55%,#1F5FD6 140%);color:#fff;border-radius:22px 22px 0 0}
+body.aff-dash-on .aff-contract-success{border-radius:20px;box-shadow:0 20px 44px rgba(20,122,77,.2)}
+body.aff-dash-on .aff-palette-card{border-radius:22px;box-shadow:0 30px 70px rgba(11,18,32,.35)}
+body.aff-dash-on .aff-empty{border-radius:20px}
+/* auth (login/register/recovery): bold split stage, flow unchanged */
+.lpx-auth .lpx-auth-side{background:radial-gradient(120% 60% at 100% 0%,rgba(56,189,248,.35),transparent 55%),linear-gradient(160deg,#081A38,#0B2545 55%,#1F5FD6 135%)}
+.lpx-auth .lpx-auth-panel{border-radius:24px;box-shadow:0 28px 64px rgba(11,37,69,.2);border:1px solid rgba(31,95,214,.14)}
+.lpx-auth .btn{border-radius:999px;font-weight:800}
+.lpx-auth .btn-primary{background:linear-gradient(120deg,#1F5FD6,#0EA5E9);border-color:transparent;box-shadow:0 12px 26px rgba(31,95,214,.32)}
+.lpx-auth input{border-radius:12px}
+.lpx-auth input:focus{border-color:#0EA5E9;box-shadow:0 0 0 .22rem rgba(56,189,248,.22);outline:none}
+@media(max-width:760px){body.aff-dash-on .aff-kpi-v{font-size:1.9rem}body.aff-dash-on .aff-wallet-amount{font-size:2rem}body.aff-dash-on .aff-acct-tabs{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){body.aff-dash-on .btn,body.aff-dash-on .aff-item,body.aff-dash-on .aff-asset,body.aff-dash-on .aff-snav-a,body.aff-dash-on a.aff-kpi{transition:none}body.aff-dash-on .btn:hover,body.aff-dash-on .aff-item:hover,body.aff-dash-on .aff-asset:hover,body.aff-dash-on a.aff-kpi:hover{transform:none}}
+@media print{body.aff-dash-on .aff-side,body.aff-dash-on .aff-topbar,body.aff-dash-on .aff-bottomnav{display:none!important}}
+
+body.aff-dash-on .aff-code-banner .aff-link{background:rgba(5,11,24,.55);color:#E0F2FE;border-color:rgba(255,255,255,.25)}

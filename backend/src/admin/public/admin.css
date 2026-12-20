@@ -1496,3 +1496,50 @@ button.crm-step-btn:hover .crm-step-dot{border-color:var(--nx-brand);color:var(-
 @media(max-width:760px){.main.nx-bold{padding:1rem .9rem 3rem}.main.nx-bold .nx-hero{padding:1.25rem 1.2rem;border-radius:20px}.main.nx-bold .kpi-v{font-size:2.1rem}.main.nx-bold .tabs{width:100%}}
 @media(prefers-reduced-motion:reduce){.main.nx-bold .btn,.main.nx-bold a.card{transition:none}.main.nx-bold .btn:hover,.main.nx-bold a.card:hover{transform:none}}
 @media print{.main.nx-bold .nx-hero{box-shadow:none}.main.nx-bold .nx-hero-orbs{display:none}}
+
+/* ---------- bold media library + overview recent cards (owner 6.131) ----------
+ * Media joins the bold stage by explicit owner request; the rest of the
+ * content section stays out of BOLD_SECTIONS. Recent overview cards become
+ * rich linked rows. All rules scoped under .main.nx-bold. */
+.nx-bold-layout.nx-sec-media{--nx-bold-a:#C0267A;--nx-bold-b:#7C3AED;--nx-bold-c:#38BDF8}
+/* media: gallery stage */
+.main.nx-bold .media-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.25rem}
+.main.nx-bold .media-card{border-radius:22px;overflow:hidden;transition:transform .18s,box-shadow .18s,border-color .18s}
+.main.nx-bold .media-card:hover{transform:translateY(-4px);border-color:rgba(192,38,122,.45);box-shadow:0 24px 48px rgba(76,29,149,.18)}
+.main.nx-bold .media-thumb{position:relative;aspect-ratio:16/10;border-bottom:0;background:linear-gradient(135deg,#2A1140,#4C1D95 55%,#7C3AED);color:#F5D0FE}
+.main.nx-bold .media-thumb::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 55%,rgba(11,18,32,.38))}
+.main.nx-bold .media-thumb img,.main.nx-bold .media-thumb video{transition:transform .35s}
+.main.nx-bold .media-card:hover .media-thumb img,.main.nx-bold .media-card:hover .media-thumb video{transform:scale(1.05)}
+.main.nx-bold .media-thumb .icon{width:3rem;height:3rem;opacity:.9;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+.main.nx-bold .media-meta{padding:1rem 1.1rem 1.1rem;display:grid;gap:.55rem}
+.main.nx-bold .media-alt{font-weight:800;color:var(--nx-ink);line-height:1.5}
+.main.nx-bold .media-tag{font-weight:700;padding:.16rem .65rem}
+.main.nx-bold .chips .btn.primary{background:linear-gradient(120deg,var(--nx-bold-a),var(--nx-bold-b));border-color:transparent;color:#fff;box-shadow:0 10px 24px rgba(192,38,122,.3)}
+.main.nx-bold .media-orphan-row{padding:.7rem .9rem;border:1px solid rgba(192,38,122,.16);border-radius:14px;background:linear-gradient(120deg,#fff,#FDF4FA);margin-bottom:.5rem;flex-wrap:wrap}
+.main.nx-bold .media-orphan-row:hover{border-color:rgba(192,38,122,.4)}
+/* overview recent cards */
+.main.nx-bold .nx-recent{position:relative;overflow:hidden}
+.main.nx-bold .nx-recent::before{content:"";position:absolute;inset-inline:0;top:0;height:5px;background:linear-gradient(90deg,var(--nx-bold-a),var(--nx-bold-b),var(--nx-bold-c))}
+.main.nx-bold .nx-recent-pages{--nx-bold-a:#7C3AED;--nx-bold-b:#2563EB;--nx-bold-c:#38BDF8}
+.main.nx-bold .nx-recent-leads{--nx-bold-a:#0E7C86;--nx-bold-b:#22D3EE;--nx-bold-c:#1F5FD6}
+.main.nx-bold .nx-recent-h{align-items:center;gap:.7rem;background:linear-gradient(120deg,#0B2545,#10294D 60%,var(--nx-bold-a) 145%);border-bottom:0}
+.main.nx-bold .nx-recent-h .card-title{color:#fff}
+.main.nx-bold .nx-recent-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--nx-bold-a),var(--nx-bold-b));box-shadow:0 10px 22px rgba(11,37,69,.4)}
+.main.nx-bold .nx-recent-n{min-width:1.9rem;text-align:center;padding:.14rem .55rem;border-radius:999px;font-weight:800;font-size:.85rem;color:#E0F2FE;background:rgba(56,189,248,.2);border:1px solid rgba(125,211,252,.45)}
+.main.nx-bold .nx-recent-h .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+.main.nx-bold .nx-recent-h .btn:hover{background:rgba(255,255,255,.22)}
+.main.nx-bold .nx-recent-list{display:grid}
+.main.nx-bold .nx-recent-r{display:flex;align-items:center;gap:.9rem;padding:.95rem 1.25rem;color:inherit;text-decoration:none;border-bottom:1px solid rgba(31,95,214,.09);transition:background .15s,transform .15s}
+.main.nx-bold .nx-recent-r:last-child{border-bottom:0}
+.main.nx-bold .nx-recent-r:hover{background:linear-gradient(120deg,#F4F9FF,#fff);transform:translateX(-3px)}
+.main.nx-bold .nx-recent-av{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:16px;font-weight:900;font-size:1rem;color:#fff;background:linear-gradient(135deg,var(--nx-bold-a),var(--nx-bold-b));box-shadow:0 10px 22px rgba(11,37,69,.22)}
+.main.nx-bold .nx-recent-tile.is-featured{background:linear-gradient(135deg,#B7791F,#F59E0B)}
+.main.nx-bold .nx-recent-main{display:grid;gap:.15rem;min-width:0;flex:1}
+.main.nx-bold .nx-recent-main b{color:var(--nx-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main.nx-bold .nx-recent-main small{color:var(--nx-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+.main.nx-bold .nx-recent-meta{display:grid;justify-items:end;gap:.3rem;flex:none;text-align:end}
+.main.nx-bold .nx-recent-meta small{color:var(--nx-ink-2);font-size:.78rem;white-space:nowrap}
+.main.nx-bold .nx-recent-go{color:var(--nx-bold-a);flex:none}
+.main.nx-bold .nx-recent-empty{padding:1.2rem}
+@media(max-width:640px){.main.nx-bold .nx-recent-r{padding:.85rem 1rem;gap:.7rem}.main.nx-bold .nx-recent-av{width:42px;height:42px;border-radius:13px}.main.nx-bold .nx-recent-meta small{display:none}}
+@media(prefers-reduced-motion:reduce){.main.nx-bold .media-card,.main.nx-bold .media-thumb img,.main.nx-bold .media-thumb video,.main.nx-bold .nx-recent-r{transition:none}.main.nx-bold .media-card:hover,.main.nx-bold .nx-recent-r:hover{transform:none}.main.nx-bold .media-card:hover .media-thumb img{transform:none}}

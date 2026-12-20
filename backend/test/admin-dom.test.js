@@ -121,9 +121,10 @@ async function fetchMock(url,opts={}){
       commissions:{under_review:2,pending:1},commission_amounts:{payable:'700',approved:'300',under_review:'200',pending:'100',paid:'1000'}},
     affiliates:{active:9,pending:1,suspended:1,referrals:{open:4,successful:6}},
     pages:[{status:'published',n:12},{status:'draft',n:3},{status:'archived',n:1}],knowledge_pending:0,series,
-    recent_leads:[],recent_pages:[],recent_activity:[
+    recent_leads:[{id:5,ref_code:'NX-L-5',name:'سارة العمري',company:'شركة سارة',interest:'منصة',source:'form',status:'new',created_at:'2026-12-20T08:00:00Z'}],recent_pages:[{id:9,slug:'technology-partner',internal_name:'شريكك التقني',status:'published',lang:'ar',page_type:'offer',visibility:'public',featured:true,featured_rank:1,updated_at:'2026-12-20T09:00:00Z'}],recent_activity:[
       {id:2,at:new Date(Date.now()-3600e3).toISOString(),actor_label:'Fares (w@example.com)',channel:'mcp',action:'landing_page.publish',entity_type:'landing_page',entity_id:'9'},
       {id:1,at:new Date(Date.now()-2*864e5).toISOString(),actor_label:'w@example.com',channel:'admin',action:'lead.update',entity_type:'lead',entity_id:'3'}]});
+  if(path.startsWith('/media?')) return ok({items:[{id:1,kind:'image',url:'https://example.com/a.png',alt_ar:'صورة تجريبية',width:1200,height:800,bytes:204800,created_at:'2026-12-20T08:00:00Z',usages:[{type:'landing',label:'شريكك التقني',ref:'/landing/technology-partner/'}]}]});
   if(path.startsWith('/content/next')) return err(500,{error:'nope'});
   if(path==='/requests/attention') return ok({new:0,unread_replies:0});
   if(path.startsWith('/notifications')) return ok({unread:0});
@@ -188,6 +189,12 @@ const findText=(txt)=>document.querySelectorAll('button').find(b=>b.textContent.
   assert.ok(document.querySelector('.main.nx-bold.nx-sec-overview'),'bold overview stage');
   assert.ok(document.querySelector('.nx-hero .nx-hero-chip'),'bold hero chip');
   assert.ok(document.querySelector('.layout.nx-bold-layout'),'bold layout shell');
+  // bold recent cards (6.131): rich rows, not plain tables
+  const recent=document.querySelectorAll('.nx-recent'); assert.equal(recent.length,2,'two recent cards');
+  assert.ok(recent[0].textContent.includes('آخر العملاء المحتملين')&&recent[0].textContent.includes('سارة العمري'),'recent leads card');
+  assert.ok(recent[1].textContent.includes('آخر الصفحات')&&recent[1].textContent.includes('شريكك التقني')&&recent[1].textContent.includes('مميزة'),'recent pages card');
+  assert.ok(document.querySelector('.nx-recent-leads .nx-recent-r').getAttribute('href')==='#/leads/5','lead row links to record');
+  assert.ok(document.querySelector('.nx-recent-pages .nx-recent-r').getAttribute('href')==='#/pages/9','page row links to record');
   console.log('boot+overview+donuts ok, segments',segs.length);
 
   // change summary since last visit (6.128): seeded yesterday, 1 recent
@@ -318,5 +325,11 @@ const findText=(txt)=>document.querySelectorAll('button').find(b=>b.textContent.
   assert.ok(sent,'existing send API called'); assert.equal(sent.body.body,'نص معدّل في المراجعة'); assert.equal(sent.body.subject,'عرض خاص');
   assert.equal(location.hash,'#/emails/campaigns/44','navigates to campaign after send');
   console.log('email draft review ok');
+  // bold media library (6.131)
+  location.hash='#/media'; ctx.dispatch('hashchange',{}); await tick(10);
+  assert.ok(document.querySelector('.main.nx-bold.nx-sec-media'),'bold media stage');
+  assert.ok(document.querySelector('.nx-hero .nx-hero-chip').textContent.includes('مكتبة الوسائط'),'media hero chip');
+  assert.ok(app.textContent.includes('صورة تجريبية')&&app.textContent.includes('صفحة هبوط: شريكك التقني'),'media card + usage tag');
+  console.log('bold media ok');
   console.log('ALL DOM SIM OK'); process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1);});

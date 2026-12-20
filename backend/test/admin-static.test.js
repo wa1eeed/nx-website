@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin\.js\?v=42/); assert.match(html, /admin\.css\?v=36/);
+  assert.match(html, /admin\.js\?v=43/); assert.match(html, /admin\.css\?v=37/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -321,11 +321,11 @@ test('bold redesign (owner 6.129): scoped stage, content section excluded', () =
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   for (const m of ['BOLD_SECTIONS', 'boldSection(cur)', 'nx-hero-chip', 'nx-hero-orbs', 'nx-bold-layout'])
     assert.ok(SRC.includes(m), `bold marker ${m}`);
-  for (const sec of ['overview', 'sales', 'marketing', 'partners', 'finance', 'system'])
+  for (const sec of ['overview', 'sales', 'marketing', 'partners', 'finance', 'system', 'media'])
     assert.ok(SRC.includes(`'${sec}'`), `section ${sec} in scope`);
   // content section must never enter the bold map
   const map = SRC.slice(SRC.indexOf('const BOLD_SECTIONS'), SRC.indexOf('const boldSection'));
-  for (const banned of ['content/calendar', 'content/blog', 'content/social', '#/site', '#/media', 'viewCalendar', 'viewContentBlog'])
+  for (const banned of ['content/calendar', 'content/blog', 'content/social', '#/site', 'viewCalendar', 'viewContentBlog'])
     assert.ok(!map.includes(banned), `content route ${banned} excluded from bold scope`);
   for (const cls of ['.main.nx-bold .nx-hero{', '.main.nx-bold .kpi::before{', '.main.nx-bold .table thead th{',
     '.nx-bold-layout .snav-a.on{', '.main.nx-bold .tabs button.on', '.nx-sec-finance{', '.nx-sec-partners{'])
@@ -333,4 +333,28 @@ test('bold redesign (owner 6.129): scoped stage, content section excluded', () =
   assert.match(css, /prefers-reduced-motion:reduce\)\{\.main\.nx-bold/, 'reduced motion respected');
   // no unscoped hero/table restyle leaks into content pages
   assert.doesNotMatch(css, /^\.nx-hero\{/m, 'hero is scoped under .main.nx-bold');
+  // media library bold by owner request (6.131); recent overview cards rich rows
+  assert.ok(map.includes("'media'"), 'media in bold scope');
+  for (const m of ['nx-recent-', "'leads'", "'pages'", 'آخر العملاء المحتملين', 'آخر الصفحات', 'nx-recent-av'])
+    assert.ok(SRC.includes(m), `recent marker ${m}`);
+  for (const cls of ['.nx-bold-layout.nx-sec-media{', '.main.nx-bold .media-card:hover{', '.main.nx-bold .nx-recent-r:hover{', '.main.nx-bold .nx-recent-h{'])
+    assert.ok(css.includes(cls), cls + ' styled');
+});
+
+test('bold marketer portal (owner 6.131): all sections, auth, contract preserved', () => {
+  const ajs = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/assets/affiliate.js'), 'utf8');
+  const acss = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/assets/affiliate.css'), 'utf8');
+  assert.ok(ajs.includes("'aff-bold', 'aff-sec-' + cur"), 'section accent class set per route');
+  assert.ok(ajs.includes("aff-lang-pill"), 'language switch preserved');
+  assert.ok(ajs.includes('#account/contract'), 'contract flow preserved');
+  for (const sec of ['overview', 'offers', 'links', 'referrals', 'wallet', 'account'])
+    assert.ok(acss.includes(`body.aff-dash-on.aff-sec-${sec}`) || sec === 'overview', `portal section ${sec} accent`);
+  for (const cls of ['body.aff-dash-on .aff-kpi::before{', 'body.aff-dash-on .aff-item:hover{',
+    'body.aff-dash-on .aff-od-hero{', 'body.aff-dash-on .aff-wallet-hero{',
+    'body.aff-dash-on .aff-acct-tab.on{', 'body.aff-dash-on .aff-contract-doc{',
+    'body.aff-dash-on .aff-table th{', '.lpx-auth .lpx-auth-panel{'])
+    assert.ok(acss.includes(cls), cls + ' styled');
+  // print contract untouched by bold layer
+  assert.ok(!acss.slice(acss.indexOf('bold marketer portal')).includes('aff-print{'), 'print contract not restyled');
+  assert.match(acss, /prefers-reduced-motion:reduce\)\{body\.aff-dash-on/, 'reduced motion respected');
 });

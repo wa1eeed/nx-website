@@ -311,12 +311,12 @@
   const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   const ROLE_AR = { super_admin: 'مدير النظام', marketing_manager: 'مدير التسويق', marketing_editor: 'محرر تسويق', sales_agent: 'مبيعات', finance_manager: 'مدير مالي', finance_viewer: 'مراجع مالي', ai_agent: 'وكيل ذكاء اصطناعي' };
   let sideScroll = 0; // sidebar scroll survives re-renders (owner 6.109)
-  // Bold redesign scope (owner 6.129): overview, sales CRM, marketing
-  // landing/offers, partners, finance and system settings/MCP get the new
-  // affectUI-inspired stage. The content section (blog, social, content
-  // calendar, site pages, media library) is deliberately NOT in this map,
-  // so those pages render exactly as before. Presentation only: no route,
-  // API, permission or action changes anywhere.
+  // Bold redesign scope (owner 6.129, media added 6.131): overview, sales
+  // CRM, marketing landing/offers, partners, finance, system settings/MCP
+  // and the media library get the new affectUI-inspired stage. The rest of
+  // the content section (blog, social, content calendar, site pages) is
+  // deliberately NOT in this map, so those pages render exactly as before.
+  // Presentation only: no route, API, permission or action changes.
   const BOLD_SECTIONS = [
     [/^#\/?$/, 'overview', 'نظرة عامة'],
     [/^#\/(requests|leads|emails|customers|forms|notifications)(\/|$)/, 'sales', 'المبيعات'],
@@ -324,6 +324,7 @@
     [/^#\/(affiliates|referrals|affiliate-program)(\/|$)/, 'partners', 'شركاء التسويق'],
     [/^#\/(invoices|payments|commissions|payouts)(\/|$)/, 'finance', 'المالية'],
     [/^#\/(ai|ai-jobs|health|settings|audit|account|commands)(\/|$)/, 'system', 'النظام والربط'],
+    [/^#\/media(\/|$)/, 'media', 'مكتبة الوسائط'],
   ];
   const boldSection = (hash) => { for (const [re, key, label] of BOLD_SECTIONS) if (re.test(hash)) return { key, label }; return null; };
   function baseShell(title, actions, pretitle) {
@@ -1049,10 +1050,32 @@
           { label: 'توزيع مبالغ العمولات', format: (v) => moneyEl(String(Math.round(v * 100) / 100)) })))); }
     if (donutCards.length) main.appendChild(h('div', { class: 'nx-grid2 charts' }, donutCards));
     const panel = (title, href, body) => h('div', { class: 'card raw' }, h('div', { class: 'card-header' }, h('h3', { class: 'card-title' }, title), h('span', { class: 'spacer' }), href ? h('a', { class: 'btn sm', href }, 'عرض الكل', icon('chevron-left')) : null), body);
+    // Bold recent cards (owner 6.131): rich linked rows instead of plain
+    // tables — gradient avatar/icon tile, identity, source/status chips and
+    // date, whole row opens the record. Same data, same permissions.
+    const recentPanel = (title, href, ic, tone, count, body) => h('section', { class: 'card raw nx-recent nx-recent-' + tone },
+      h('div', { class: 'card-header nx-recent-h' }, h('span', { class: 'nx-recent-ic' }, icon(ic)),
+        h('h3', { class: 'card-title' }, title), h('span', { class: 'nx-recent-n' }, num(count)),
+        h('span', { class: 'spacer' }), h('a', { class: 'btn sm', href }, 'عرض الكل', icon('chevron-left'))), body);
     const lists = [];
-    if (o.recent_leads && o.recent_leads.length) lists.push(panel('آخر العملاء المحتملين', '#/leads', leadsTable(o.recent_leads)));
-    if (o.recent_pages) lists.push(panel('آخر الصفحات', '#/pages', pagesTable(o.recent_pages.map(p => ({ ...p, title: p.internal_name })))));
-    if (lists.length) main.appendChild(h('div', { class: 'nx-grid2' }, lists));
+    if (o.recent_leads && o.recent_leads.length) lists.push(recentPanel('آخر العملاء المحتملين', '#/leads', 'user-search', 'leads', o.recent_leads.length,
+      h('div', { class: 'nx-recent-list' }, o.recent_leads.map(l => h('a', { class: 'nx-recent-r', href: `#/leads/${l.id}` },
+        h('span', { class: 'nx-recent-av', 'aria-hidden': 'true' }, initials(l.name || l.company || l.ref_code)),
+        h('span', { class: 'nx-recent-main' }, h('b', null, l.name || 'غير محدد'),
+          h('small', null, [l.company, l.interest].filter(Boolean).join(' · ') || l.ref_code)),
+        h('span', { class: 'nx-recent-meta' }, badge(l.status),
+          h('small', null, T.source[l.source] || l.source || '', ' · ', fmtDate(l.created_at))),
+        icon('chevron-left', 'nx-recent-go'))))));
+    if (o.recent_pages) lists.push(recentPanel('آخر الصفحات', '#/pages', 'file-text', 'pages', o.recent_pages.length,
+      o.recent_pages.length ? h('div', { class: 'nx-recent-list' }, o.recent_pages.map(p => h('a', { class: 'nx-recent-r', href: `#/pages/${p.id}` },
+        h('span', { class: 'nx-recent-av nx-recent-tile' + (p.featured ? ' is-featured' : ''), 'aria-hidden': 'true' }, icon(p.featured ? 'award' : 'file-text')),
+        h('span', { class: 'nx-recent-main' }, h('b', null, p.internal_name || p.slug),
+          h('small', { class: 'mono', dir: 'ltr' }, `/landing/${p.slug}/`)),
+        h('span', { class: 'nx-recent-meta' }, badge(p.status),
+          h('small', null, T.lang[p.lang] || p.lang, p.visibility === 'unlisted' ? ' · غير مدرجة' : '', p.featured ? ' · مميزة' : '', ' · ', fmtDate(p.updated_at))),
+        icon('chevron-left', 'nx-recent-go'))))
+        : h('div', { class: 'nx-recent-empty' }, emptyState('file-text', 'لا صفحات بعد', 'أنشئ أول صفحة هبوط وستظهر هنا.'))));
+    if (lists.length) main.appendChild(h('div', { class: 'nx-grid2 nx-recent-grid' }, lists));
     if (o.recent_activity) main.appendChild(h('div', { class: 'hide-m' }, panel('آخر النشاطات', can('audit.read') ? '#/audit' : null, auditTable(o.recent_activity.slice(0, 8)))));
   }
 

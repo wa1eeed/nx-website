@@ -160,12 +160,12 @@ router.get('/overview', A(async (a) => {
   const out = { user: { email: a.label, roles: a.roles } };
   if (a.permissions.has('landing.read')) {
     out.pages = (await query(`SELECT status, count(*)::int AS n FROM landing_pages GROUP BY status`)).rows;
-    out.recent_pages = (await query(`SELECT id, slug, internal_name, status, lang, updated_at FROM landing_pages ORDER BY updated_at DESC LIMIT 6`)).rows;
+    out.recent_pages = (await query(`SELECT id, slug, internal_name, status, lang, page_type, visibility, featured, featured_rank, updated_at FROM landing_pages ORDER BY updated_at DESC LIMIT 6`)).rows;
   }
   if (a.permissions.has('leads.read')) {
     out.leads = (await query(`SELECT count(*) FILTER (WHERE status='new')::int AS new, count(*) FILTER (WHERE created_at > now() - interval '7 days' AND status<>'spam')::int AS week,
       count(*) FILTER (WHERE status='new' AND assigned_to IS NULL)::int AS unassigned FROM hub_leads WHERE deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL`)).rows[0];
-    out.recent_leads = (await query(`SELECT id, ref_code, name, source, status, created_at FROM hub_leads WHERE status<>'spam' AND deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL ORDER BY created_at DESC LIMIT 6`)).rows;
+    out.recent_leads = (await query(`SELECT id, ref_code, name, company, interest, source, status, created_at FROM hub_leads WHERE status<>'spam' AND deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL ORDER BY created_at DESC LIMIT 6`)).rows;
   }
   if (a.permissions.has('affiliates.read')) out.affiliates = (await query(`SELECT count(*) FILTER (WHERE status='pending_approval')::int AS pending, count(*) FILTER (WHERE status='active')::int AS active FROM affiliate_profiles`)).rows[0];
   if (a.permissions.has('payments.read')) out.finance = await FN.financeOverview(a);

@@ -11,6 +11,25 @@ are named here.
 
 ## [Unreleased]
 
+### Bold media library and overview recent cards (owner 6.131, 2026-12-20)
+
+- The media library joins the bold admin stage as its own section
+  (magenta/violet accent, dark hero, gallery cards with hover lift and
+  thumbnail zoom, styled orphan rows); the rest of the content section
+  (blog, social, content calendar, site pages) remains excluded and
+  unchanged.
+- The overview «آخر العملاء المحتملين» (latest leads) and «آخر الصفحات»
+  (latest pages) cards are redesigned as rich linked rows under dark
+  gradient headers with icon tile and count chip, replacing the plain
+  tables; the whole row opens the record. The overview payload only adds
+  already-permitted fields. Functions and permissions are unchanged.
+  Asset versions `admin.js?v=43`, `admin.css?v=37`.
+- The whole marketer portal gets the same bold stage: per-section accents
+  for overview, offers and offer detail, links, referrals,
+  wallet/withdrawal and account tabs/contract, plus bold auth screens.
+  Language switch, contract signing flow and the print contract are
+  unchanged.
+
 ### Lead/request contact sync (owner 6.130, 2026-12-20)
 
 - A lead still «جديد، لم يتواصل بعد» (new, not contacted yet) now leaves
