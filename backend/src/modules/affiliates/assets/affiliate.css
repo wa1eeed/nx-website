@@ -1019,3 +1019,21 @@ body.aff-dash-on .aff-table tbody tr:hover{background:#F4F8FC}
 body.aff-dash-on .aff-badge{font-weight:700}
 body.aff-dash-on a:focus-visible,body.aff-dash-on button:focus-visible{outline:3px solid rgba(44,116,179,.35);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){body.aff-dash-on .aff-table tbody tr{transition:none}}
+
+/* Affiliate contrast restoration (expert service affiliate-contrast-20261220-1):
+   روابطي was washed out: a light-background override on .aff-code-banner
+   conflicted with its approved light-on-navy text. Restore navy banner and
+   readable ink/muted text, scoped to the affiliate portal only. */
+body.aff-dash-on .aff-code-banner{background:linear-gradient(150deg,#0B2545,#0E2B50 55%,#123A6B);color:#EAF0FA;border-color:rgba(11,37,69,.35)}
+body.aff-dash-on .aff-code-banner h2{color:#fff}
+body.aff-dash-on .aff-code-banner .aff-code-k{color:#BFE0FF}
+body.aff-dash-on .aff-code-banner .aff-code-big{color:#7DD3FC}
+body.aff-dash-on .aff-code-banner-t p{color:#E2ECF8}
+body.aff-dash-on .aff-code-banner .aff-note,body.aff-dash-on .aff-code-banner .aff-od-ognote{color:#E2ECF8}
+body.aff-dash-on .aff-panel,body.aff-dash-on .aff-kpi,body.aff-dash-on .aff-item{color:#0A1A2F}
+body.aff-dash-on .aff-note,body.aff-dash-on .aff-meta,body.aff-dash-on .aff-page-head p,body.aff-dash-on .aff-panel-head p,body.aff-dash-on .aff-kpi-foot,body.aff-dash-on .aff-empty p{color:#3F5269}
+body.aff-dash-on .aff-share-meta,body.aff-dash-on .aff-share-subj,body.aff-dash-on .aff-funnel-c,body.aff-dash-on .aff-legend li{color:#33475F}
+body.aff-dash-on .aff-table tbody td{color:#0A1A2F}
+body.aff-dash-on .aff-link{color:#0A1A2F;background:#fff}
+body.aff-dash-on .aff-code-banner .aff-link{background:rgba(5,11,24,.55);color:#E0F2FE}
+body.aff-dash-on .btn-ghost,body.aff-dash-on .aff-share-tab{color:#16324F}
