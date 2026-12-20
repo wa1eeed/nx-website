@@ -11,6 +11,18 @@ are named here.
 
 ## [Unreleased]
 
+### Lead/request contact sync (owner 6.130, 2026-12-20)
+
+- A lead still «جديد، لم يتواصل بعد» (new, not contacted yet) now leaves
+  that stage on any documented handling: a request worked, answered,
+  waiting, done or closed (single or bulk), an email sent on a request or
+  personally from the email center, a customer reply, or a logged contact.
+  Only `new` → `contacted`, with `first_response_at` stamped and a timeline
+  activity naming the evidence; further stages are never regressed, bulk
+  campaign mail does not count, and closing one request never closes the
+  person. Migration `054_lead_contacted_sync.sql` backfills leads that had
+  already drifted, from evidence on record only.
+
 ### Bold admin redesign, content excluded (owner 6.129, 2026-12-20)
 
 - Route-scoped bold stage for the overview, sales CRM, marketing

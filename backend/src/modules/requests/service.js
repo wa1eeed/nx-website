@@ -24,6 +24,15 @@ const pick = (o, ks) => Object.fromEntries(ks.filter(k => o && o[k] !== undefine
 const fail = (s, m, c = 'bad_request') => { throw new HttpError(s, m, c); };
 const STATUSES = ['new', 'in_progress', 'replied', 'waiting', 'done', 'closed', 'spam'];
 const OPEN = ['new', 'in_progress', 'replied', 'waiting'];
+// Any status past "new" means a person handled this request, so the lead
+// behind it can no longer read "new, not contacted yet" (owner 6.130).
+const HANDLED = ['in_progress', 'replied', 'waiting', 'done', 'closed'];
+const REQ_AR = { in_progress: 'قيد المتابعة', replied: 'تم الرد', waiting: 'بانتظار العميل', done: 'مكتمل', closed: 'مغلق' };
+async function syncLeadContacted(db, leadId, refCode, toStatus, actorLabel) {
+  if (!leadId || !HANDLED.includes(toStatus)) return;
+  await require('../leads/service').markContacted(db, leadId, actorLabel,
+    `تُعامل مع الطلب ${refCode || ''} (${REQ_AR[toStatus] || toStatus}): خرج من «جديد» إلى «تم التواصل».`);
+}
 const REF_RE = /NX-R-[A-Z0-9]{6}/;
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const clean = (v, max) => { if (v == null) return null; const s = String(v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim(); return s ? s.slice(0, max) : null; };
@@ -334,6 +343,7 @@ async function update(actor, ref, x = {}) {
       if (!STATUSES.includes(x.status)) fail(400, `status must be one of ${STATUSES.join(', ')}`);
       await db.query('UPDATE form_submissions SET status=$2, is_spam=($2=\'spam\'), reply_unread_at=NULL, updated_at=now() WHERE id=$1', [r.id, x.status]);
       await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body, data) VALUES ($1,$2,'status',$3,$4)`, [r.id, actor.label, clean(x.note, 2000), { from: r.status, to: x.status }]);
+      await syncLeadContacted(db, r.lead_id, r.ref_code, x.status, actor.label);
     }
     if (x.assigned_to !== undefined) {
       const uid = x.assigned_to == null || x.assigned_to === '' ? null : Number(x.assigned_to);
@@ -371,11 +381,12 @@ async function bulkUpdate(actor, x = {}) {
       const ok = (await db.query(`SELECT 1 FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN role_permissions rp ON rp.role_key=ur.role_key WHERE u.id=$1 AND u.status='active' AND rp.permission_key='leads.write'`, [uid])).rows[0];
       if (!ok) fail(400, 'assignee must be an active user who can work on leads');
     }
-    const rows = (await db.query(`SELECT id, status, assigned_to FROM form_submissions WHERE id = ANY($1::bigint[]) AND lead_id IS NOT NULL AND deleted_at IS NULL FOR UPDATE`, [ids])).rows;
+    const rows = (await db.query(`SELECT id, ref_code, lead_id, status, assigned_to FROM form_submissions WHERE id = ANY($1::bigint[]) AND lead_id IS NOT NULL AND deleted_at IS NULL FOR UPDATE`, [ids])).rows;
     for (const r of rows) {
       if (x.status !== undefined && x.status !== r.status) {
         await db.query("UPDATE form_submissions SET status=$2, is_spam=($2='spam'), reply_unread_at=NULL, updated_at=now() WHERE id=$1", [r.id, x.status]);
         await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, data) VALUES ($1,$2,'status',$3)`, [r.id, actor.label, { from: r.status, to: x.status, bulk: true }]);
+        await syncLeadContacted(db, r.lead_id, r.ref_code, x.status, actor.label);
       }
       if (uid !== undefined && uid !== (r.assigned_to && Number(r.assigned_to))) {
         await db.query('UPDATE form_submissions SET assigned_to=$2, updated_at=now() WHERE id=$1', [r.id, uid]);
@@ -499,6 +510,7 @@ async function sendEmail(actor, ref, x = {}) {
       await db.query(`UPDATE form_submissions SET status='replied', updated_at=now() WHERE id=$1`, [r.id]);
       await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, data) VALUES ($1,$2,'status',$3)`, [r.id, 'system', { from: r.status, to: 'replied' }]);
     }
+    if (res.ok) await syncLeadContacted(db, r.lead_id, r.ref_code, 'replied', actor.label);
     await audit(db, actor, 'request.email', { entityType: 'request', entityId: r.id, after: { subject, ok: !!res.ok } });
   });
   if (!res.ok) fail(502, res.skipped ? 'email is not configured: add the Resend key in /admin → الإعدادات → البريد' : 'Resend did not accept the message; it is saved as failed in the conversation', 'mail_failed');
@@ -700,6 +712,7 @@ async function inbound(headers, raw) {
       if (!ins.rows[0]) return;
       await db.query(`INSERT INTO lead_activities(lead_id, actor_label, kind, body) VALUES ($1,$2,'event',$3)`, [lead.id, from || 'customer', `رد بالبريد: ${subject || '(بلا موضوع)'}`]);
       await db.query(`UPDATE hub_leads SET archived_at=NULL, archived_by=NULL, archive_reason=NULL, updated_at=now() WHERE id=$1 AND archived_at IS NOT NULL AND status NOT IN ('converted','lost','spam')`, [lead.id]);
+      await require('../leads/service').markContacted(db, lead.id, 'system', 'رد العميل بالبريد: خرج من «جديد» إلى «تم التواصل».');
       await emit(db, 'lead.reply', { aggregateType: 'lead', aggregateId: lead.id, payload: { lead_id: Number(lead.id), message_id: Number(ins.rows[0].id) }, idempotencyKey: `lead.reply:${ins.rows[0].id}` });
     });
     return { status: 200, outcome: 'matched_lead' };
@@ -713,6 +726,7 @@ async function inbound(headers, raw) {
     if (!ins.rows[0]) return;
     await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body) VALUES ($1,$2,'email_in',$3)`, [sub.id, from || 'customer', subject]);
     if (sub.lead_id) await db.query(`INSERT INTO lead_activities(lead_id, actor_label, kind, body) VALUES ($1,$2,'event',$3)`, [sub.lead_id, from || 'customer', `رد بالبريد على طلب: ${subject || '(بلا موضوع)'}`]);
+    await syncLeadContacted(db, sub.lead_id, null, 'in_progress', 'system');
     await db.query('UPDATE form_submissions SET reply_unread_at=COALESCE(reply_unread_at, now()) WHERE id=$1', [sub.id]);
     await emit(db, 'request.reply', { aggregateType: 'request', aggregateId: sub.id, payload: { submission_id: Number(sub.id), message_id: Number(ins.rows[0].id) }, idempotencyKey: `request.reply:${ins.rows[0].id}` });
     if (['replied', 'waiting', 'done'].includes(sub.status)) {

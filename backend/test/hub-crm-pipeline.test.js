@@ -102,6 +102,7 @@ test('logEvent records the contact and stamps the first response', async () => {
   assert.equal(lead.first_response_at, null);
   const after = await LD.logEvent(sales, lead.id, { channel: 'call', outcome: 'طلبت عرض سعر', body: 'مكالمة عشر دقائق، تريد البدء الشهر القادم.' });
   assert.ok(after.first_response_at, 'a logged contact is a first response');
+  assert.equal(after.status, 'contacted', 'a logged contact leaves "new, not contacted yet" (owner 6.130)');
   const ev = after.activities.find(a => a.kind === 'event');
   assert.ok(ev, 'event activity exists');
   assert.equal(ev.data.channel, 'call');

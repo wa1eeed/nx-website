@@ -166,6 +166,17 @@ quoted in the panel) and the route stays `#/leads`.
 - **Stages:** `new` → `contacted` → `qualified` → `proposal` → `negotiation` →
   won, where won is the existing conversion (customer + opportunity), not a
   separate status. `lost` requires a reason; `unqualified` and `spam` remain.
+- **Contact sync (owner 6.130, migration 054):** a lead leaves `new`
+  («جديد، لم يتواصل بعد», new, not contacted yet) on any documented handling
+  anywhere: a request moved to in progress / replied / waiting / done /
+  closed (single or bulk), an email sent on a request or personally from the
+  email center, a customer reply, or a logged call/meeting/WhatsApp/email
+  contact. `leads.markContacted` advances only `new` → `contacted`, stamps
+  `first_response_at`, and writes a timeline activity naming the evidence; a
+  further stage is never regressed or overwritten, reopening a request never
+  moves the person back, bulk campaign mail is marketing and does not count,
+  and closing one request never closes the person. Migration 054 backfills
+  leads that had already drifted, from evidence on record only.
 - **Pipeline board:** drag-and-drop columns with exit-criteria hints, counts and
   expected value per stage, board/list toggle, owner/source/priority/stale/due
   filters, and a keyboard-accessible stage select on every card.

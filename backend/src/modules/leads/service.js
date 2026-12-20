@@ -60,6 +60,32 @@ async function activity(db, leadId, actorLabel, kind, body, data = {}) {
     [leadId, actorLabel || 'system', kind, body ? String(body).slice(0, 4000) : null, data]);
 }
 
+/**
+ * One person, one truth (owner 6.130): a lead still "new" (جديد، لم يتواصل بعد)
+ * leaves that stage the moment any documented handling happens anywhere —
+ * a request worked/answered/closed, an email sent to them, a logged call or
+ * meeting. Request handling used to move only the request, so closed
+ * requests sat beside leads still labelled "new, not contacted yet".
+ * Only ever advances new → contacted: a further stage (qualified, proposal,
+ * negotiation, converted, lost…) is never regressed or overwritten, and
+ * closing one request never closes the person (they may have other work).
+ */
+async function markContacted(db, leadId, actorLabel, why) {
+  if (!leadId) return false;
+  const r = await db.query(`UPDATE hub_leads SET status='contacted', stage_changed_at=now(),
+      first_response_at=COALESCE(first_response_at, now()), updated_at=now()
+    WHERE id=$1 AND status='new' AND deleted_at IS NULL AND merged_into_id IS NULL RETURNING id`, [leadId]);
+  if (r.rows[0]) {
+    await activity(db, leadId, actorLabel, 'status', why || 'تم التواصل معه.', { from: 'new', to: 'contacted', via: 'handled' });
+    return true;
+  }
+  // Already past "new": still stamp the first response if it was never recorded.
+  await db.query(`UPDATE hub_leads SET first_response_at=COALESCE(first_response_at, now())
+    WHERE id=$1 AND deleted_at IS NULL AND merged_into_id IS NULL
+      AND status IN ('contacted','qualified','proposal','negotiation','converted')`, [leadId]);
+  return false;
+}
+
 // ---------- marketing touches stored on the lead (§44 first / last touch) ----------
 async function touches(db, visitorId, visitId) {
   if (!visitorId) return { first: null, last: null, linkId: null, campaignId: null };
@@ -901,7 +927,7 @@ async function logEvent(actor, ref, input = {}) {
   const leadId = await tx(async (db) => {
     const l = await getLeadRow(db, ref);
     await activity(db, l.id, actor.label, 'event', body || `${CH_AR[input.channel]}: ${outcome}`, { channel: input.channel, outcome });
-    await db.query('UPDATE hub_leads SET first_response_at=COALESCE(first_response_at, now()), updated_at=now() WHERE id=$1', [l.id]);
+    await markContacted(db, l.id, actor.label, `تواصل موثق (${CH_AR[input.channel]}): خرج من «جديد» إلى «تم التواصل».`);
     await audit(db, actor, 'lead.event', { entityType: 'lead', entityId: l.id, after: { channel: input.channel, outcome } });
     return l.id;
   });
@@ -1161,5 +1187,5 @@ async function updateLeadSettings(actor, input = {}) {
   return tx(async (db) => { await putSetting(db, 'hub_leads', next); await audit(db, actor, 'settings.hub_leads', { entityType: 'setting', entityId: 'hub_leads', before: cur, after: next }); return next; });
 }
 
-module.exports = { STATUSES, SOURCES, PRIORITIES, OPEN, PIPELINE, BOARD_STAGES, submitForm, whatsappClick, intake, lockReferral, listLeads, getLead, updateLead, addNote, convertLead, mergeLead, deleteLead, restoreLead, archiveLead, unarchiveLead, remindStaleLeads, createLead, checkDuplicate, logEvent, createReminder, updateReminder, remindDueReminders, board, metrics, draftTemplates, prioritySuggestion, lookupRef, exportLeads, leadStats, siteRequestStats,
+module.exports = { STATUSES, SOURCES, PRIORITIES, OPEN, PIPELINE, BOARD_STAGES, submitForm, whatsappClick, intake, lockReferral, listLeads, getLead, updateLead, addNote, convertLead, mergeLead, deleteLead, restoreLead, archiveLead, unarchiveLead, remindStaleLeads, createLead, checkDuplicate, logEvent, markContacted, createReminder, updateReminder, remindDueReminders, board, metrics, draftTemplates, prioritySuggestion, lookupRef, exportLeads, leadStats, siteRequestStats,
   listAssignees, getLeadSettings, updateLeadSettings, leadsSettings };

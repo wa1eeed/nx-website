@@ -110,6 +110,35 @@ test('status, assignee, internal note, email to the customer and the reply all l
   await assert.rejects(pool.query('DELETE FROM request_events WHERE submission_id=$1', [r.id]));
 });
 
+test('handling a request moves its lead out of "new, not contacted yet" (owner 6.130)', async () => {
+  const leadOf = async (ref) => (await pool.query(
+    `SELECT l.id, l.status, l.first_response_at FROM hub_leads l JOIN form_submissions s ON s.lead_id=l.id WHERE s.ref_code=$1`, [ref])).rows[0];
+  const a = await post('/landing/_form/site-request', { name: 'خالد', email: 'khaled@sync.example', phone: '0552223344', message: 'نظام مخزون', site_form: 'contact-page', _path: '/ar/contact/', _lang: 'ar' });
+  assert.equal(a.status, 200, a.text);
+  assert.equal((await leadOf(a.json.ref)).status, 'new', 'untouched request, untouched lead');
+  // closing the request is handling: the person can no longer read "not contacted yet"
+  await RQ.update(admin(), a.json.ref, { status: 'closed', note: 'عولج وأغلق' });
+  const l1 = await leadOf(a.json.ref);
+  assert.equal(l1.status, 'contacted', 'closed request ⇒ lead contacted, not new');
+  assert.ok(l1.first_response_at, 'first response stamped');
+  const acts = (await pool.query(`SELECT body, data FROM lead_activities WHERE lead_id=$1 AND kind='status'`, [l1.id])).rows;
+  assert.ok(acts.some(x => x.data && x.data.to === 'contacted' && /الطلب/.test(x.body)), 'the lead timeline explains why');
+  // reopening the request never regresses the person
+  await RQ.update(admin(), a.json.ref, { status: 'new' });
+  assert.equal((await leadOf(a.json.ref)).status, 'contacted', 'no regression back to new');
+  // bulk handling syncs too, and a further stage is never overwritten
+  const LD = require('../src/modules/leads/service');
+  await LD.updateLead(admin(), l1.id, { status: 'qualified' });
+  const b = await post('/landing/_form/site-request', { name: 'خالد', email: 'khaled@sync.example', phone: '0552223344', message: 'طلب إضافي', site_form: 'contact-page', _path: '/ar/contact/', _lang: 'ar' });
+  const rowB = (await pool.query('SELECT id FROM form_submissions WHERE ref_code=$1', [b.json.ref])).rows[0];
+  await RQ.bulkUpdate(admin(), { ids: [Number(rowB.id)], status: 'done' });
+  assert.equal((await leadOf(b.json.ref)).status, 'qualified', 'qualified is not overwritten by request handling');
+  const c = await post('/landing/_form/site-request', { name: 'منى', email: 'mona@sync.example', phone: '0552223355', message: 'متجر', site_form: 'contact-page', _path: '/ar/contact/', _lang: 'ar' });
+  const rowC = (await pool.query('SELECT id FROM form_submissions WHERE ref_code=$1', [c.json.ref])).rows[0];
+  await RQ.bulkUpdate(admin(), { ids: [Number(rowC.id)], status: 'in_progress' });
+  assert.equal((await leadOf(c.json.ref)).status, 'contacted', 'bulk in-progress ⇒ lead contacted');
+});
+
 test('admin API and permissions', async () => {
   const anon = await fetch(base + '/api/hub/requests'); assert.equal(anon.status, 401);
   const st = await RQ.stats(admin(), {});

@@ -140,6 +140,10 @@ async function deliver(id) {
   const res = await mailer.send({ to: o.to_addr, subject: o.subject, text, html, from: m.customer_from || undefined, replyTo: m.inbound_address || undefined, headers });
   await query(`UPDATE outbound_emails SET status=$2, provider_id=$3, error=$4, sent_at=now() WHERE id=$1`,
     [id, res.ok ? 'sent' : 'failed', res.id || null, res.ok ? null : String(res.error || res.status || (res.skipped ? 'email is not configured' : 'failed')).slice(0, 300)]);
+  // A personal email to one lead is documented contact (owner 6.130); bulk
+  // campaign mail is marketing and never moves a lead out of "new".
+  if (res.ok && !bulk && o.lead_id) await require('../leads/service').markContacted({ query }, o.lead_id, o.sent_by || 'system',
+    'بريد شخصي من مركز المراسلات: خرج من «جديد» إلى «تم التواصل».').catch(() => {});
   // Events that beat the provider-id store are replayed now (owner 6.126).
   if (res.ok && res.id) await require('../requests/service').reconcileEmailEvents(res.id).catch(() => {});
   await finish(o.campaign_id);
