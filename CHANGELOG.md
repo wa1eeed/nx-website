@@ -11,6 +11,41 @@ are named here.
 
 ## [Unreleased]
 
+### Affectui-inspired admin layer (owner 6.128, 2026-12-20)
+
+- Decision Inbox appended to the overview after the KPI grid: pending
+  instruction proposals, pending marketers (approval and email
+  verification), pending withdrawals and under-review referrals in one
+  section with group filter chips. Quick approve/reject uses only existing
+  endpoints and the exact write permission each backend route requires
+  (`content.manage`, `affiliates.manage`, `commissions.approve`); referral
+  review opens the existing dialog (target status + reason), so no
+  one-click decision was invented. Reasons are asked where required, a
+  failed group is named instead of dropped, and the inbox re-renders in
+  place after a decision. The liked overview layout above it is unchanged.
+- Tool Call Cards: audit events render as one-line expandable cards
+  (actor, action, entity, time; raw code, channel and before/after/meta
+  inside) with channel filter chips (assistants/panel/system/API) over the
+  loaded events; the latest MCP assistant actions are appended to the MCP
+  connections page (`audit.read` only, existing `GET /audit`).
+- Email Draft review in the correspondence center: «مراجعة وإرسال» opens a
+  review step with the recipient summary, editable subject/body synced
+  back to the compose form, and a live preview panel; sending still goes
+  through the existing `POST /emails`.
+- Change Summary since last visit on the overview: a per-user
+  `localStorage` baseline plus activity, assistant-action and pending
+  counts from the overview payload already loaded; dismissible, and the
+  first visit only seeds the baseline.
+- Reusable `emptyState` and `filterChips` (filter-menu style) applied to
+  the inbox, audit, email center, marketers, referrals and withdrawals;
+  link chips keep the exact server filters, button chips filter loaded
+  rows only. Blog, content calendar and creative pages are not restyled.
+- Asset versions bumped (`admin.js?v=41`, `admin.css?v=35`). No API,
+  schema or permission change. Tests: `admin-static` 6.128 checks plus the
+  DOM simulation covering change-summary dismiss, all four inbox decisions
+  against a mocked API (no live CRM/email/notification side effects),
+  audit tool cards/filter/empty state, and draft edit-to-send.
+
 ### Admin UX layer + Phase 1 UI surfacing (owner 6.127, 2026-12-19)
 
 - Command palette (cmdk-style, vanilla): Ctrl/Cmd+K or the topbar search

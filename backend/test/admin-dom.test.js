@@ -66,6 +66,7 @@ class Element extends Node {
   append(...ns){ for(const n of ns.flat(Infinity)){ if(n==null||n===false) continue;
     this.appendChild(n instanceof Node?n:new TextNode(n)); } }
   replaceChildren(...ns){ this.childNodes=[]; this.append(...ns); }
+  replaceWith(n){ if(this.parentNode){ const i=this.parentNode.childNodes.indexOf(this); if(n.parentNode)n.parentNode.childNodes=n.parentNode.childNodes.filter(x=>x!==n); n.parentNode=this.parentNode; this.parentNode.childNodes[i]=n; this.parentNode=null; } }
   removeChild(n){ this.childNodes=this.childNodes.filter(x=>x!==n); n.parentNode=null; return n; }
   remove(){ if(this.parentNode){ this.parentNode.childNodes=this.parentNode.childNodes.filter(x=>x!==this); this.parentNode=null; } }
   contains(n){ for(let x=n;x;x=x.parentNode) if(x===this) return true; return false; }
@@ -106,6 +107,7 @@ document.activeElement=document.body;
 const PERMS=['content.read','content.write','content.manage','content.approve','site.read','site.write','site.publish','landing.read','landing.write','landing.publish','hub.manage','media.write','leads.read','leads.write','customers.read','customers.write','forms.read','forms.write','tracking.read','tracking.write','campaigns.read','campaigns.write','analytics.read','affiliates.read','affiliates.manage','referrals.read','referrals.manage','payments.read','payments.record','payments.confirm','commissions.read','commissions.approve','commissions.pay','commissions.manage','audit.read','settings.manage','notifications.manage','users.manage','knowledge.read','knowledge.write','knowledge.approve','pricing.read','pricing.write','pricing.publish','integrations.manage'];
 const calls=[];
 let spamReleased=false;
+const decided={guide:false,marketer:false,withdrawal:false,referral:false};
 const series=Array.from({length:14},(_,i)=>({day:`2026-12-${String(i+1).padStart(2,'0')}`,visits:10+i,leads:i%5}));
 async function fetchMock(url,opts={}){
   const method=opts.method||'GET'; calls.push({method,url,body:opts.body?JSON.parse(opts.body):undefined});
@@ -119,7 +121,9 @@ async function fetchMock(url,opts={}){
       commissions:{under_review:2,pending:1},commission_amounts:{payable:'700',approved:'300',under_review:'200',pending:'100',paid:'1000'}},
     affiliates:{active:9,pending:1,suspended:1,referrals:{open:4,successful:6}},
     pages:[{status:'published',n:12},{status:'draft',n:3},{status:'archived',n:1}],knowledge_pending:0,series,
-    recent_leads:[],recent_pages:[],recent_activity:[]});
+    recent_leads:[],recent_pages:[],recent_activity:[
+      {id:2,at:new Date(Date.now()-3600e3).toISOString(),actor_label:'Fares (w@example.com)',channel:'mcp',action:'landing_page.publish',entity_type:'landing_page',entity_id:'9'},
+      {id:1,at:new Date(Date.now()-2*864e5).toISOString(),actor_label:'w@example.com',channel:'admin',action:'lead.update',entity_type:'lead',entity_id:'3'}]});
   if(path.startsWith('/content/next')) return err(500,{error:'nope'});
   if(path==='/requests/attention') return ok({new:0,unread_replies:0});
   if(path.startsWith('/notifications')) return ok({unread:0});
@@ -130,6 +134,20 @@ async function fetchMock(url,opts={}){
     {id:1,name:'سارة',company_name:'أ',status:'active',email:'s@x.com',phone:'1',open_opportunities:1,opportunities:2,requests:3,affiliate_name:null,created_at:'2026-12-01T00:00:00Z'},
     {id:2,name:'أحمد',company_name:'ب',status:'active',email:'a@x.com',phone:'2',open_opportunities:0,opportunities:1,requests:1,affiliate_name:'مسوق',created_at:'2026-12-03T00:00:00Z'},
     {id:3,name:'محمد',company_name:'ج',status:'inactive',email:'m@x.com',phone:'3',open_opportunities:2,opportunities:4,requests:5,affiliate_name:null,created_at:'2026-12-02T00:00:00Z'}]});
+  if(path==='/content/guides') return ok({items:decided.guide?[]:[{key:'blog-run',title:'تعليمات كتابة المقالات',version:3,draft:{body:'نص مقترح',sha256:'abc123',note:'تشديد الأسلوب',by:'Fares',at:'2026-12-20T08:00:00Z'}}]});
+  if(path==='/content/guides/blog-run/decide'){ decided.guide=true; return ok({items:[]}); }
+  if(path.startsWith('/affiliates?status=pending_approval')) return ok({items:decided.marketer?[]:[{id:21,display_name:'مسوق جديد',email:'n@x.com',status:'pending_approval',created_at:'2026-12-19T09:00:00Z'}],counts:{}});
+  if(path.startsWith('/affiliates?status=pending_verification')) return ok({items:[],counts:{}});
+  if(path==='/affiliates/21/status'){ decided.marketer=true; return ok({id:21,status:'active'}); }
+  if(path.startsWith('/withdrawals?status=pending')) return ok({items:decided.withdrawal?[]:[{id:31,ref:'WD-31',affiliate_id:7,affiliate_name:'مسوق مغلق',amount:'250.00',currency:'SAR',commissions_count:2,created_at:'2026-12-19T10:00:00Z'}]});
+  if(path==='/withdrawals/31/approve'){ decided.withdrawal=true; return ok({id:31,status:'approved'}); }
+  if(path.startsWith('/referrals?status=under_review')) return ok({items:decided.referral?[]:[{id:6,affiliate_id:7,affiliate_name:'مسوق مغلق',lead_id:10,lead_ref:'NX-L-10',interest:'منصة',page_slug:'offer',status:'under_review',status_reason:null,created_at:'2026-12-19T11:00:00Z'}]});
+  if(path==='/referrals/6/review'){ decided.referral=true; return ok({id:6,status:'qualified'}); }
+  if(path.startsWith('/audit')) return ok({items:[
+    {id:2,at:'2026-12-20T09:00:00Z',actor_label:'Fares (w@example.com)',channel:'mcp',action:'landing_page.publish',entity_type:'landing_page',entity_id:'9',before:{status:'draft'},after:{status:'published'},meta:{}},
+    {id:1,at:'2026-12-20T08:00:00Z',actor_label:'w@example.com',channel:'admin',action:'lead.update',entity_type:'lead',entity_id:'3',before:null,after:{status:'qualified'},meta:{}}]});
+  if(path.startsWith('/emails/audience')) return ok({count:3,sample:[{name:'سارة',email:'s@x.com'}],opted_out:1});
+  if(path==='/emails') return ok({id:44});
   if(path.startsWith('/referrals')) return ok({items:[{id:5,affiliate_id:7,affiliate_name:'مسوق مغلق',lead_id:9,lead_ref:'NX-L-9',interest:'منصة',page_slug:'offer',status:'awaiting_payment',status_reason:null,created_at:'2026-12-18T00:00:00Z'}]});
   if(path==='/affiliates/7') return ok({id:7,display_name:'مسوق مغلق',email:'m@x.com',phone:'055',account_type:'individual',company_name:null,country:'SA',code:'M7',codes:[{code:'M7',status:'active'}],channels:[],website:null,social_profiles:[],experience:null,terms_version:'2',terms_accepted_at:'2026-12-01T00:00:00Z',status:'closed',status_reason:'إغلاق',stats:{clicks:10,unique_visitors:8,active_attributions:0,interested_leads:2,successful_referrals:1,conversion_rate:10},touch_outcomes:{},pages:[],referrals:[],history:[{at:'2026-12-10T00:00:00Z',from_status:'active',to_status:'closed',reason:'',actor_label:'admin'}]});
   if(path==='/affiliates/7/finance') return ok({balances:[{currency:'SAR',pending:'0',approved:'0',payable:'450.00',paid:'100',reversed:'0'}]});
@@ -141,7 +159,8 @@ const listeners={};
 const location={hash:'#/',origin:'https://nx.sa',replace(h){this.hash=h;}};
 const ctx={console,setTimeout,clearTimeout,setInterval,clearInterval,document,location,Node,Element,
   history:{state:null,replaceState(s){this.state=s;}},navigator:{clipboard:{writeText:async()=>{}}},
-  sessionStorage:{getItem:()=>null,setItem:()=>{}},localStorage:{getItem:()=>null,setItem:()=>{}},
+  sessionStorage:{getItem:()=>null,setItem:()=>{}},
+  localStorage:{_m:{'nx-admin-last-visit:w@example.com':String(Date.now()-864e5)},getItem(k){return this._m[k]??null;},setItem(k,v){this._m[k]=String(v);},removeItem(k){delete this._m[k];}},
   MutationObserver:class{observe(){}disconnect(){}},requestAnimationFrame:(cb)=>cb(),
   fetch:fetchMock,confirm:()=>true,prompt:()=>'سبب',URL,URLSearchParams,Blob:class{},Intl,Date,Math,JSON,
   addEventListener(t,fn){(listeners[t]=listeners[t]||[]).push(fn);},
@@ -150,7 +169,7 @@ const ctx={console,setTimeout,clearTimeout,setInterval,clearInterval,document,lo
 ctx.window=ctx; ctx.globalThis=ctx;
 vm.createContext(ctx);
 let src=fs.readFileSync(require('path').join(__dirname,'../src/admin/public/admin.js'),'utf8');
-src=src.replace(/\n  route\(\);\n\}\)\(\);/, '\n  window.__nx={toast,sortableTable,donutChart,openPalette,closePalette,errBox,act,arNorm};\n  route();\n})();');
+src=src.replace(/\n  route\(\);\n\}\)\(\);/, '\n  window.__nx={toast,sortableTable,donutChart,openPalette,closePalette,errBox,act,arNorm,emptyState,filterChips,toolCallCard};\n  route();\n})();');
 assert.ok(src.includes('__nx'));
 vm.runInContext(src,ctx);
 const tick=async(n=6)=>{for(let i=0;i<n;i++)await new Promise(r=>setTimeout(r,0));};
@@ -166,6 +185,36 @@ const findText=(txt)=>document.querySelectorAll('button').find(b=>b.textContent.
   const segs=document.querySelectorAll('.nx-donut-seg'); assert.ok(segs.length>=6,'donut segments '+segs.length);
   assert.ok(document.querySelector('.tb-cmdk'),'palette topbar button');
   console.log('boot+overview+donuts ok, segments',segs.length);
+
+  // change summary since last visit (6.128): seeded yesterday, 1 recent
+  // assistant activity + pending counts from the overview payload
+  const change=document.querySelector('.nx-change'); assert.ok(change,'change summary banner');
+  assert.ok(change.textContent.includes('منذ آخر زيارة'),'change summary title');
+  assert.ok(change.textContent.includes('إجراء مساعد'),'assistant count in summary: '+change.textContent);
+  change.querySelector('.nx-change-x').click();
+  assert.ok(!document.querySelector('.nx-change'),'change summary dismissible');
+  console.log('change summary ok');
+
+  // Decision Inbox (6.128): four groups, quick actions on existing endpoints
+  const inbox=document.querySelector('.nx-inbox'); assert.ok(inbox,'decision inbox section');
+  for(const t of ['صندوق القرارات','مقترحات التعليمات','مسوقون بانتظار القرار','طلبات سحب بانتظار المراجعة','إحالات قيد المراجعة','تعليمات كتابة المقالات','مسوق جديد','WD-31','R-00006'])
+    assert.ok(inbox.textContent.includes(t),'inbox shows '+t);
+  assert.ok(document.querySelectorAll('.nx-filter-chips .nx-chip').length>=5,'inbox filter chips');
+  const inboxBtn=(txt)=>document.querySelector('.nx-inbox').querySelectorAll('button').find(b=>b.textContent.trim()===txt);
+  inboxBtn('اعتماد ونشر').click(); await tick(10);
+  assert.ok(calls.some(c=>c.method==='POST'&&c.url.includes('/content/guides/blog-run/decide')&&c.body.accept===true&&c.body.expected_sha256==='abc123'),'guide decide with sha');
+  inboxBtn('موافقة وتفعيل').click(); await tick(10);
+  assert.ok(calls.some(c=>c.method==='POST'&&c.url.includes('/affiliates/21/status')&&c.body.status==='active'),'marketer approve');
+  inboxBtn('اعتماد').click(); await tick(10);
+  assert.ok(calls.some(c=>c.method==='POST'&&c.url.includes('/withdrawals/31/approve')),'withdrawal approve');
+  inboxBtn('مراجعة').click(); await tick(3);
+  const rdlg=document.querySelectorAll('dialog').find(d=>d.open); assert.ok(rdlg,'referral review dialog from inbox');
+  rdlg.querySelector('textarea').value='تم التحقق من العميل'; rdlg.querySelector('select').value='qualified';
+  rdlg.querySelector('form').dispatch('submit',{}); await tick(14);
+  assert.ok(calls.some(c=>c.method==='POST'&&c.url.includes('/referrals/6/review')&&c.body.status==='qualified'&&c.body.reason==='تم التحقق من العميل'),'referral review');
+  assert.ok(document.querySelector('.nx-inbox').textContent.includes('لا قرارات تنتظر'),'inbox empty state after decisions');
+  assert.ok(document.querySelector('.nx-inbox .nx-empty'),'emptyState rendered');
+  console.log('decision inbox ok');
 
   // palette: Ctrl+K, Arabic-normalized search, keyboard nav, Enter to spam list
   document.dispatch('keydown',{key:'k',ctrlKey:true});
@@ -235,5 +284,35 @@ const findText=(txt)=>document.querySelectorAll('button').find(b=>b.textContent.
   const wd=calls.find(c=>c.method==='POST'&&c.url.includes('/affiliates/7/withdrawals'));
   assert.ok(wd,'withdrawal POST'); assert.equal(wd.body.reason,'تسوية نهائية بعد الإغلاق'); assert.equal(wd.body.currency,'SAR');
   console.log('closed withdrawal ok',JSON.stringify(wd.body));
+  // audit tool-call cards + channel filter chips + empty state (6.128)
+  location.hash='#/audit'; ctx.dispatch('hashchange',{}); await tick(10);
+  let tools=document.querySelectorAll('.nx-tool'); assert.equal(tools.length,2,'tool cards for audit rows');
+  assert.ok(tools[0].textContent.includes('Fares'),'tool card actor');
+  assert.ok(tools[0].textContent.includes('landing_page.publish'),'tool card raw action in details');
+  assert.ok(tools[0].classList.contains('is-assistant'),'assistant card marked');
+  document.querySelectorAll('.nx-chip').find(b=>b.textContent.includes('إجراءات المساعدين')).click(); await tick(3);
+  tools=document.querySelectorAll('.nx-tool'); assert.equal(tools.length,1,'channel filter keeps mcp only');
+  document.querySelectorAll('.nx-chip').find(b=>b.textContent.includes('النظام')).click(); await tick(3);
+  assert.ok(document.querySelector('.nx-empty'),'audit empty state');
+  console.log('audit tool cards ok');
+
+  // email draft review (6.128): compose -> review/edit -> preview -> send
+  location.hash='#/emails/new'; ctx.dispatch('hashchange',{}); await tick(10);
+  const subj=document.querySelectorAll('input').find(i=>i.getAttribute('placeholder')==='عنوان الرسالة');
+  const bodyEl=document.querySelectorAll('textarea').find(t=>(t.getAttribute('placeholder')||'').includes('اكتب رسالتك'));
+  subj.value='عرض خاص'; subj.dispatch('input',{}); bodyEl.value='مرحباً {{name}}'; bodyEl.dispatch('input',{});
+  await new Promise(r=>setTimeout(r,450)); // audience count debounce
+  findText('مراجعة وإرسال').click(); await tick(3);
+  const edlg=document.querySelectorAll('dialog').find(d=>d.open); assert.ok(edlg,'draft review dialog');
+  assert.ok(edlg.textContent.includes('مراجعة المسودة قبل الإرسال'),'draft review title');
+  assert.ok(edlg.textContent.includes('3 مستلم'),'draft recipient summary: '+edlg.textContent.slice(0,200));
+  assert.ok(edlg.querySelector('.nx-draft-frame'),'draft preview panel');
+  const dBody=edlg.querySelectorAll('textarea')[0]; dBody.value='نص معدّل في المراجعة'; dBody.dispatch('input',{});
+  assert.equal(bodyEl.value,'نص معدّل في المراجعة','draft edits sync back to compose');
+  edlg.querySelector('form').dispatch('submit',{}); await tick(10);
+  const sent=calls.find(c=>c.method==='POST'&&c.url.endsWith('/emails'));
+  assert.ok(sent,'existing send API called'); assert.equal(sent.body.body,'نص معدّل في المراجعة'); assert.equal(sent.body.subject,'عرض خاص');
+  assert.equal(location.hash,'#/emails/campaigns/44','navigates to campaign after send');
+  console.log('email draft review ok');
   console.log('ALL DOM SIM OK'); process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1);});

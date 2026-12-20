@@ -618,7 +618,205 @@
         h('li', null, h('span', { class: 'fin-dot nx-donut-dot c' + (i % DONUT_COLORS.length) }),
           h('span', null, l), h('b', null, format(v)), h('small', { class: 'muted' }, `${Math.round(v / total * 100)}%`)))));
   }
-  async function logout() { await act(() => api('POST', '/auth/logout')); S.me = null; S.cache = {}; renderLogin(); }
+  // ---------------- affectui-inspired layer (owner 6.128) ----------------
+  // Additive only, vanilla + NX identity: Decision Inbox and a since-last-visit
+  // summary appended to the overview, expandable tool-call cards for assistant
+  // actions, an email draft review step, and reusable empty states / filter
+  // chips. Every action reuses an existing endpoint and its existing
+  // permission; nothing here invents an API or restyles a liked page.
+  function emptyState(ic, title, sub, action) {
+    return h('div', { class: 'nx-empty', role: 'status' }, icon(ic || 'inbox'),
+      h('b', null, title), sub ? h('span', null, sub) : null, action || null);
+  }
+  // Filter-menu chips: links keep server filters exactly; buttons filter rows
+  // already loaded. One active chip, count badge optional.
+  function filterChips(items, label) {
+    return h('nav', { class: 'nx-filter-chips', 'aria-label': label || 'تصفية' }, items.filter(Boolean).map(it =>
+      it.href
+        ? h('a', { class: 'nx-chip' + (it.active ? ' on' : ''), href: it.href, 'aria-current': it.active ? 'page' : null },
+            it.icon ? icon(it.icon) : null, it.label, it.count != null ? h('span', { class: 'nx-chip-n' }, num(it.count)) : null)
+        : h('button', { class: 'nx-chip' + (it.active ? ' on' : ''), type: 'button', 'aria-pressed': it.active ? 'true' : 'false', onclick: it.onClick },
+            it.icon ? icon(it.icon) : null, it.label, it.count != null ? h('span', { class: 'nx-chip-n' }, num(it.count)) : null)));
+  }
+  const CHANNEL_AR = { mcp: 'مساعد MCP', admin: 'اللوحة', api: 'API', system: 'النظام', public: 'عام' };
+  // One-line expandable card for an audit/assistant action: actor, action,
+  // entity and time on the summary line; raw code, channel and the
+  // before/after/meta payload inside. Text nodes only, as everywhere here.
+  function toolCallCard(a) {
+    const entity = a.entity_type ? `${AUD_E[a.entity_type] || a.entity_type}${a.entity_id != null ? ' #' + a.entity_id : ''}` : '—';
+    const detail = (a.before || a.after || (a.meta && Object.keys(a.meta).length))
+      ? h('pre', { class: 'mono nx-tool-json', dir: 'ltr' }, JSON.stringify({ before: a.before, after: a.after, meta: a.meta }, null, 2)) : null;
+    return h('details', { class: 'nx-tool' + (a.channel === 'mcp' ? ' is-assistant' : '') },
+      h('summary', null,
+        h('span', { class: 'nx-tool-ic' }, icon(a.channel === 'mcp' ? 'sparkles' : a.channel === 'system' ? 'server' : 'user')),
+        h('b', { class: 'nx-tool-actor' }, a.actor_label || '—'),
+        h('span', { class: 'nx-tool-act' }, auditLabel(a.action)),
+        h('span', { class: 'nx-tool-ent small muted' }, entity),
+        h('span', { class: 'spacer' }),
+        h('span', { class: 'small muted nx-tool-at' }, fmtDate(a.at)),
+        icon('chevron-down', 'nx-tool-caret')),
+      h('div', { class: 'nx-tool-body' },
+        h('div', { class: 'small muted' }, `القناة: ${CHANNEL_AR[a.channel] || a.channel || '—'} · `, h('span', { class: 'mono', dir: 'ltr' }, a.action || '')),
+        detail,
+        can('audit.read') && a.entity_type
+          ? h('a', { class: 'btn sm', href: `#/audit?entity_type=${encodeURIComponent(a.entity_type)}${a.entity_id != null ? '&entity_id=' + encodeURIComponent(a.entity_id) : ''}` }, icon('history'), 'كل أحداث هذا العنصر')
+          : null));
+  }
+  // Latest assistant (MCP) actions for the connections page; audit.read only,
+  // existing GET /audit, filtered to the mcp channel in the browser.
+  async function assistantActionsCard() {
+    if (!can('audit.read')) return null;
+    const list = await api('GET', '/audit').catch(() => null);
+    if (!list) return null;
+    const items = (list.items || []).filter(a => a.channel === 'mcp').slice(0, 8);
+    return h('section', { class: 'card raw nx-tools-card' },
+      h('div', { class: 'card-header' }, icon('sparkles'), h('h3', { class: 'card-title' }, 'آخر إجراءات المساعدين'),
+        h('span', { class: 'spacer' }), h('a', { class: 'btn sm', href: '#/audit' }, 'سجل التدقيق كاملاً', icon('chevron-left'))),
+      h('div', { class: 'card-body' }, items.length
+        ? h('div', { class: 'nx-tools' }, items.map(toolCallCard))
+        : emptyState('sparkles', 'لا إجراءات مساعدين بعد', 'عندما يعمل مساعد عبر اتصال MCP يظهر كل إجراء له هنا بسطر واحد قابل للتوسيع.')));
+  }
+  // Change summary since the last visit: a localStorage timestamp (per user)
+  // plus counts from the overview payload already loaded. First visit only
+  // seeds the timestamp; dismissing re-baselines it. Session-cached so
+  // re-rendering the overview does not make the banner vanish mid-visit.
+  function changeSummary(o) {
+    if (S.changeDismissed) return null;
+    if (!S.changeSummary) {
+      const key = `nx-admin-last-visit:${(S.me && S.me.email) || ''}`;
+      let prev = null;
+      try { prev = Number(localStorage.getItem(key)) || null; } catch (_) { prev = null; }
+      try { localStorage.setItem(key, String(Date.now())); } catch (_) { /* private mode */ }
+      if (!prev || prev > Date.now()) { S.changeSummary = { none: true }; return null; }
+      const activity = (o.recent_activity || []).filter(a => new Date(a.at).getTime() > prev);
+      const pending = (o.leads ? o.leads.new || 0 : 0) + (o.affiliates ? o.affiliates.pending || 0 : 0)
+        + (o.knowledge_pending || 0) + (o.finance && o.finance.payments ? o.finance.payments.pending || 0 : 0);
+      S.changeSummary = { prev, activity: activity.length,
+        assistant: activity.filter(a => a.channel === 'mcp').length, pending };
+    }
+    const s = S.changeSummary;
+    if (s.none || (!s.activity && !s.pending)) return null;
+    const parts = [];
+    if (s.activity) parts.push(`${num(s.activity)}${s.activity >= 10 ? '+' : ''} نشاطًا مسجلاً${s.assistant ? `، منها ${num(s.assistant)} إجراء مساعد` : ''}`);
+    if (s.pending) parts.push(`${num(s.pending)} عنصرًا ينتظر قرارك الآن`);
+    const box = h('section', { class: 'nx-change', role: 'status' }, icon('history'),
+      h('div', { class: 'nx-change-t' }, h('b', null, 'منذ آخر زيارة'), h('span', null,
+        ` (${fmtDate(new Date(s.prev).toISOString())}): ${parts.join(' · ')}.`)),
+      h('span', { class: 'spacer' }),
+      can('audit.read') ? h('a', { class: 'btn sm', href: '#/audit' }, 'سجل التدقيق') : null,
+      h('button', { class: 'nx-change-x', type: 'button', 'aria-label': 'إخفاء ملخص التغييرات', onclick: () => {
+        S.changeDismissed = true;
+        try { localStorage.setItem(`nx-admin-last-visit:${(S.me && S.me.email) || ''}`, String(Date.now())); } catch (_) { /* ignore */ }
+        box.remove();
+      } }, icon('x')));
+    return box;
+  }
+  // Decision Inbox (owner 6.128): everything waiting for the owner, in one
+  // appended overview section. Each group is permission-gated on its read
+  // permission, quick actions on the exact write permission the backend
+  // requires, and every call is an existing endpoint:
+  //   instruction proposals  GET /content/guides + POST /content/guides/:key/decide (content.manage)
+  //   pending marketers      GET /affiliates?status=… + POST /affiliates/:id/status (affiliates.manage)
+  //   withdrawals            GET /withdrawals?status=pending + POST /withdrawals/:id/approve|reject (commissions.approve)
+  //   referral reviews       GET /referrals?status=under_review + the existing review dialog (referrals.manage)
+  // Rejections that need a reason ask for it, exactly as their own pages do;
+  // a failed source is named, never silently dropped.
+  async function decisionInbox() {
+    const groups = [];
+    const load = async (key, label, ic, href, perm, fn) => {
+      if (!can(perm)) return;
+      try { groups.push({ key, label, ic, href, items: await fn() }); }
+      catch (e) { groups.push({ key, label, ic, href, items: [], err: e }); }
+    };
+    await Promise.all([
+      load('guides', 'مقترحات التعليمات', 'clipboard-list', '#/content/blog?tab=guides', 'content.read', async () =>
+        ((await api('GET', '/content/guides')).items || []).filter(g => g.draft).map(g => ({
+          title: g.title, sub: `مقترح من ${g.draft.by || 'المساعد'} · ${fmtDate(g.draft.at)}${g.draft.note ? ' · ' + g.draft.note : ''}`,
+          href: String(g.key).startsWith('social') ? '#/content/social?tab=guides' : '#/content/blog?tab=guides',
+          actions: can('content.manage') ? [
+            { label: 'اعتماد ونشر', primary: true, run: () => confirm('اعتماد هذا النص؟ يُطبق من التشغيل القادم.')
+              && act(() => api('POST', `/content/guides/${g.key}/decide`, { accept: true, expected_sha256: g.draft.sha256 }), 'اعتُمد الإصدار الجديد') },
+            { label: 'رفض', danger: true, run: () => confirm('رفض المقترح؟')
+              && act(() => api('POST', `/content/guides/${g.key}/decide`, { accept: false }), 'رُفض المقترح') },
+          ] : [],
+        }))),
+      load('marketers', 'مسوقون بانتظار القرار', 'users-group', '#/affiliates?status=pending_approval', 'affiliates.read', async () => {
+        const [a, b] = await Promise.all([api('GET', '/affiliates?status=pending_approval'),
+          api('GET', '/affiliates?status=pending_verification')]);
+        return [...(a.items || []), ...(b.items || [])].map(m => ({
+          title: m.display_name, sub: `${badgeText(m.status)} · ${m.email || ''} · سجّل ${fmtDate(m.created_at)}`,
+          href: `#/affiliates/${m.id}`,
+          actions: can('affiliates.manage') ? [
+            m.status === 'pending_verification'
+              ? { label: 'اعتبار البريد مؤكدًا', primary: true, run: () => confirm(`اعتبار بريد «${m.display_name}» مؤكدًا؟ ينتقل لانتظار الموافقة.`)
+                  && act(() => api('POST', `/affiliates/${m.id}/status`, { status: 'pending_approval' }), 'صار بانتظار الموافقة') }
+              : { label: 'موافقة وتفعيل', primary: true, run: () => confirm(`موافقة وتفعيل «${m.display_name}»؟ يُنشأ كوده ويصله بريد التفعيل.`)
+                  && act(() => api('POST', `/affiliates/${m.id}/status`, { status: 'active' }), 'فُعّل المسوق') },
+            { label: 'رفض', danger: true, run: () => { const reason = prompt('سبب الرفض (يُسجّل ويُرسل للمسوق):');
+                return reason && act(() => api('POST', `/affiliates/${m.id}/status`, { status: 'rejected', reason }), 'رُفض الطلب'); } },
+          ] : [],
+        }));
+      }),
+      load('withdrawals', 'طلبات سحب بانتظار المراجعة', 'cash', '#/payouts?status=pending', 'commissions.read', async () =>
+        ((await api('GET', '/withdrawals?status=pending')).items || []).map(w => ({
+          title: `${w.affiliate_name || 'مسوق'} · ${w.ref || '#' + w.id}`,
+          sub: `${fmtDate(w.created_at || w.requested_at)} · ${num(w.commissions_count || 0)} عمولة`,
+          amount: moneyEl(w.amount, w.currency), href: '#/payouts?status=pending',
+          actions: can('commissions.approve') ? [
+            { label: 'اعتماد', primary: true, run: () => confirm('اعتماد طلب السحب؟ التحويل البنكي خطوة منفصلة بعد الاعتماد.')
+              && act(() => api('POST', `/withdrawals/${w.id}/approve`, {}), 'اعتُمد طلب السحب') },
+            { label: 'رفض', danger: true, run: () => { const reason = prompt('سبب الرفض (يصل إلى المسوق):');
+                return reason && act(() => api('POST', `/withdrawals/${w.id}/reject`, { reason }), 'رُفض طلب السحب'); } },
+          ] : [],
+        }))),
+      load('referrals', 'إحالات قيد المراجعة', 'arrows-split-2', '#/referrals?status=under_review', 'referrals.read', async () =>
+        ((await api('GET', '/referrals?status=under_review')).items || []).map(r => ({
+          title: `R-${String(r.id).padStart(5, '0')} · ${r.affiliate_name}`,
+          sub: `${r.lead_ref || ''}${r.interest ? ' · ' + r.interest : ''} · ${fmtDate(r.created_at)}`,
+          href: '#/referrals?status=under_review',
+          // No safe one-click approve/reject exists: review needs a target
+          // status and a reason, so the inbox opens the existing dialog.
+          actions: can('referrals.manage') ? [{ label: 'مراجعة', primary: true, run: () => { reviewDialog(r); return null; } }] : [],
+        }))),
+    ]);
+    if (!groups.length) return null;
+    const order = ['guides', 'marketers', 'withdrawals', 'referrals'];
+    groups.sort((x, y) => order.indexOf(x.key) - order.indexOf(y.key));
+    const total = groups.reduce((n, g) => n + g.items.length, 0);
+    const section = h('section', { class: 'card raw nx-inbox', id: 'nx-decision-inbox' });
+    let filter = '';
+    const paint = () => {
+      const shown = groups.filter(g => !filter || g.key === filter);
+      section.replaceChildren(
+        h('div', { class: 'card-header' }, icon('inbox'), h('h3', { class: 'card-title' }, 'صندوق القرارات'),
+          total ? h('span', { class: 'nx-inbox-n' }, num(total)) : null,
+          h('span', { class: 'spacer' }), h('span', { class: 'small text-secondary' }, 'كل ما ينتظر قرارك في مكان واحد')),
+        h('div', { class: 'card-body' },
+          filterChips([{ label: 'الكل', active: !filter, count: total, onClick: () => { filter = ''; paint(); } },
+            ...groups.map(g => ({ label: g.label, icon: g.ic, active: filter === g.key, count: g.items.length,
+              onClick: () => { filter = filter === g.key ? '' : g.key; paint(); } }))], 'تصفية صندوق القرارات'),
+          !total && !groups.some(g => g.err)
+            ? emptyState('circle-check', 'لا قرارات تنتظر', 'مقترحات التعليمات والمسوقون وطلبات السحب والإحالات قيد المراجعة ستظهر هنا متى وُجدت.')
+            : shown.map(g => h('div', { class: 'nx-inbox-g' },
+                h('div', { class: 'nx-inbox-gh' }, icon(g.ic), h('b', null, g.label),
+                  h('span', { class: 'small muted' }, num(g.items.length)), h('span', { class: 'spacer' }),
+                  h('a', { class: 'btn sm', href: g.href }, 'فتح الصفحة', icon('chevron-left'))),
+                g.err ? h('p', { class: 'small muted' }, `تعذر تحميل هذه المجموعة الآن (${g.err.message}). افتح صفحتها للمراجعة.`)
+                  : !g.items.length ? h('p', { class: 'small muted nx-inbox-none' }, 'لا شيء هنا الآن.')
+                  : g.items.slice(0, 5).map(it => h('div', { class: 'nx-inbox-r' },
+                      h('div', { class: 'nx-inbox-m' }, h('a', { href: it.href }, h('b', null, it.title)),
+                        h('div', { class: 'small muted' }, it.sub)),
+                      it.amount ? h('b', { class: 'nx-inbox-amt' }, it.amount) : null,
+                      h('div', { class: 'row nx-inbox-a' }, it.actions.map(a =>
+                        h('button', { class: 'btn sm' + (a.primary ? ' primary' : a.danger ? ' danger' : ''), type: 'button',
+                          onclick: async () => { const r = await a.run(); if (r) { const fresh = await decisionInbox(); if (fresh) section.replaceWith(fresh); } } }, a.label))))),
+                g.items.length > 5 ? h('a', { class: 'small', href: g.href }, `و${num(g.items.length - 5)} أخرى في صفحتها…`) : null))));
+    };
+    paint();
+    return section;
+  }
+  const badgeText = (s) => T.status[s] || s;
+  async function logout() { await act(() => api('POST', '/auth/logout')); S.me = null; S.cache = {}; S.changeSummary = null; S.changeDismissed = false; renderLogin(); }
 
   function renderLogin() {
     const err = h('div');
@@ -808,7 +1006,12 @@
     if (o.knowledge_pending) main.appendChild(h('a', { class: 'attn-bar', href: '#/settings/knowledge?status=needs_confirmation' }, icon('alert-triangle'), h('span', null, h('b', null, `${num(o.knowledge_pending)} عنصر في قاعدة المعرفة بانتظار الاعتماد. `),
       'الأرقام والشهادات والأسعار لا تظهر في أي صفحة قبل اعتمادها.'), h('span', { class: 'spacer' }), h('span', { class: 'btn sm' }, 'راجعها')));
     const nx = can('content.read') ? await cdNext().catch(() => null) : null; if (nx) main.appendChild(cdFlows(nx, ['blog', 'blog_social', 'social']));
+    // Additive (6.128): since-last-visit summary, then the Decision Inbox
+    // section after the KPI grid. Existing overview order is unchanged.
+    const change = changeSummary(o); if (change) main.appendChild(change);
     main.appendChild(h('div', { class: 'kpi-grid' }, cards));
+    const inboxSlot = h('div'); main.appendChild(inboxSlot);
+    decisionInbox().then(x => { if (x && inboxSlot.parentNode) inboxSlot.replaceWith(x); }).catch(() => {});
     if (o.series) main.appendChild(h('div', { class: 'nx-grid2 charts' },
       h('div', { class: 'card raw' }, h('div', { class: 'card-header' }, h('h3', { class: 'card-title' }, 'الزيارات اليومية'), h('span', { class: 'spacer' }), h('span', { class: 'small text-secondary' }, 'آخر 14 يوماً')), h('div', { class: 'card-body' }, barChart(o.series, 'visits', 'زيارة'))),
       h('div', { class: 'card raw' }, h('div', { class: 'card-header' }, h('h3', { class: 'card-title' }, 'العملاء المحتملون يومياً'), h('span', { class: 'spacer' }), h('span', { class: 'small text-secondary' }, 'آخر 14 يوماً')), h('div', { class: 'card-body' }, barChart(o.series, 'leads', 'عميل محتمل')))));
@@ -2354,6 +2557,7 @@
     main.appendChild(h('p', { class: 'small muted' }, 'اللوحة تستخدم معيار MCP المفتوح: أنشئ اتصالاً مستقلاً لكل مساعد، وكل اتصال له مفتاحه وصلاحياته وحالته، ويمكنك إيقافه وحده دون أن يتأثر غيره.'));
     if (!can('users.manage')) {
       main.appendChild(h('section', { class: 'card' }, h('h2', null, 'اتصالات MCP'), h('p', { class: 'small' }, 'إنشاء الاتصالات والمفاتيح عند مدير النظام، لأنها تحتاج صلاحية إدارة المستخدمين.')));
+      const acts0 = await assistantActionsCard(); if (acts0) main.appendChild(acts0);
       return;
     }
     const box = h('div'); main.appendChild(box);
@@ -2492,6 +2696,7 @@
     await paint();
     await ctConnections(main, ['claude']);
     await mcpCatalog(main);
+    const acts = await assistantActionsCard(); if (acts) main.appendChild(acts);
   }
   async function aiApi(main, refresh) {
     const c = await api('GET', '/settings/claude' + (refresh ? '?refresh=1' : ''));
@@ -2909,8 +3114,9 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         foot: pending ? 'طلبات لم تُحسم بعد' : 'لا طلبات معلقة' })));
     main.appendChild(finFunnel('قمع شركاء التسويق', [['نقرات', clicks], ['إحالات', refs],
       ['مسوقون نشطون', finNum(list.counts.active)]]));
-    main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['pending_approval', 'بانتظار الموافقة'], ['pending_verification', 'بانتظار تأكيد البريد'], ['active', 'نشط'], ['suspended', 'موقوف'], ['rejected', 'مرفوض'], ['closed', 'مغلق']]
-      .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/affiliates' + (v ? '?status=' + v : '') }, l + (v && list.counts[v] != null ? ` (${list.counts[v]})` : '')))));
+    main.appendChild(filterChips([['', 'الكل'], ['pending_approval', 'بانتظار الموافقة'], ['pending_verification', 'بانتظار تأكيد البريد'], ['active', 'نشط'], ['suspended', 'موقوف'], ['rejected', 'مرفوض'], ['closed', 'مغلق']]
+      .map(([v, l]) => ({ label: l, active: (qs.get('status') || '') === v, href: '#/affiliates' + (v ? '?status=' + v : ''),
+        count: v && list.counts[v] != null ? list.counts[v] : null })), 'تصفية المسوقين حسب الحالة'));
     const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو البريد أو الكود', value: qs.get('q') || '' });
     main.appendChild(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); const n = new URLSearchParams(qs); if (q.value) n.set('q', q.value); else n.delete('q'); location.hash = '#/affiliates?' + n; } }, h('span', { class: 'spacer' }, q), h('button', { class: 'btn', type: 'submit' }, 'بحث')));
     main.appendChild(finSection('المسوقون', 'users-group', sortableTable(h('table', { class: 'cards' }, h('thead', null, h('tr', null, ['المسوق', 'الكود', 'النوع', 'القنوات', 'النقرات', 'الإحالات', 'التحويل', 'الحالة', 'التسجيل'].map(t => h('th', null, t)))),
@@ -3048,8 +3254,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     main.appendChild(finFunnel('قمع الإحالات المعروضة', [['مهتم', byStatus('interested_lead')],
       ['مؤهل', byStatus('qualified')], ['قيد التنفيذ', byStatus('in_progress')],
       ['بانتظار الدفع', byStatus('awaiting_payment')], ['ناجحة', byStatus('successful')]]));
-    main.appendChild(h('div', { class: 'row' }, [['', 'الكل'], ['under_review', 'قيد المراجعة'], ['interested_lead', 'عميل مهتم'], ['qualified', 'مؤهل'], ['in_progress', 'قيد التنفيذ'], ['awaiting_payment', 'بانتظار الدفع'], ['successful', 'ناجحة'], ['rejected', 'مرفوضة']]
-      .map(([v, l]) => h('a', { class: 'btn sm' + ((qs.get('status') || '') === v ? ' primary' : ''), href: '#/referrals' + (v ? '?status=' + v : '') }, l))));
+    main.appendChild(filterChips([['', 'الكل'], ['under_review', 'قيد المراجعة'], ['interested_lead', 'عميل مهتم'], ['qualified', 'مؤهل'], ['in_progress', 'قيد التنفيذ'], ['awaiting_payment', 'بانتظار الدفع'], ['successful', 'ناجحة'], ['rejected', 'مرفوضة']]
+      .map(([v, l]) => ({ label: l, active: (qs.get('status') || '') === v, href: '#/referrals' + (v ? '?status=' + v : '') })), 'تصفية الإحالات حسب الحالة'));
     main.appendChild(h('p', { class: 'small muted' }, 'تُنشأ الإحالة عندما يسجّل العميل اهتمامه خلال مدة الإسناد، وتثبت للمسوق. الإحالات قيد المراجعة تشمل العملاء الحاليين والإحالة الذاتية المحتملة والمسوقين غير النشطين.'));
     const rq = h('input', { type: 'search', placeholder: 'تصفية فورية بالمسوق أو العميل أو الصفحة' });
     const rSlot = h('div'); const drawRefs = () => { clear(rSlot); const qv = rq.value.trim();
@@ -3842,13 +4048,14 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         h('div', { class: 'small muted' }, `${fmtDate(c.created_at)} · ${c.created_by} · ${num(c.recipients)} مستلم`),
         h('div', { class: 'em-camp-k' }, [['أُرسلت', c.stats.sent], ['وصلت', pct(c.stats.delivered, c.stats.sent)], ['فُتحت', pct(c.stats.opened, c.stats.delivered || c.stats.sent)], ['ضغطوا', pct(c.stats.clicked, c.stats.opened)],
           ['ارتدّت', c.stats.bounced], ['تأخرت', c.stats.delayed], ['محظورة', c.stats.suppressed], ['جُدولت', c.stats.scheduled]]
-          .map(([k, v]) => h('div', null, h('small', null, k), h('b', null, typeof v === 'number' ? num(v) : v))))))) : h('div', { class: 'card muted' }, 'لا توجد حملات جماعية بعد. ابدأ من "رسالة جديدة" واختر فئة أو كل العملاء.'));
+          .map(([k, v]) => h('div', null, h('small', null, k), h('b', null, typeof v === 'number' ? num(v) : v))))))) : h('div', { class: 'card' }, emptyState('speakerphone', 'لا توجد حملات جماعية بعد', 'ابدأ من «رسالة جديدة» واختر فئة أو كل العملاء، وستمر بمراجعة المسودة قبل الإرسال.', can('leads.write') ? h('a', { class: 'btn primary sm', href: '#/emails/new' }, icon('send'), 'رسالة جديدة') : null)));
       return;
     }
-    main.appendChild(h('div', { class: 'em-filters' }, [['', 'الكل'], ['delivered', 'وصلت'], ['opened', 'فُتحت'], ['unopened', 'لم تُفتح'], ['clicked', 'ضغطوا رابطاً'], ['delayed', 'تأخر تسليمها'],
+    main.appendChild(filterChips([['', 'الكل'], ['delivered', 'وصلت'], ['opened', 'فُتحت'], ['unopened', 'لم تُفتح'], ['clicked', 'ضغطوا رابطاً'], ['delayed', 'تأخر تسليمها'],
       ['bounced', 'ارتدّت أو فشلت'], ['complained', 'شكاوى'], ['suppressed', 'محظورة لدى Resend'], ['scheduled', 'جُدولت']]
-      .map(([k, l]) => h('button', { type: 'button', class: 'chip' + (state === k ? ' on' : ''), onclick: () => go('state', k) }, l))));
-    main.appendChild(list.items.length ? h('div', { class: 'card em-list' }, list.items.map(emailRow)) : h('div', { class: 'card muted' }, 'لا توجد رسائل هنا.'));
+      .map(([k, l]) => ({ label: l, active: state === k, onClick: () => go('state', k) })), 'تصفية الرسائل حسب حالة التسليم'));
+    main.appendChild(list.items.length ? h('div', { class: 'card em-list' }, list.items.map(emailRow))
+      : h('div', { class: 'card' }, emptyState('mail', 'لا توجد رسائل هنا', state ? 'لا رسائل بهذه الحالة في الفترة المعروضة. جرّب تصفية أخرى.' : 'عندما ترسل رسالة من مركز المراسلات تظهر هنا مع حالة تسليمها وفتحها.')));
   }
   async function viewEmailCampaign(id) {
     dirtyCheck = null;
@@ -3956,16 +4163,45 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
             h('label', { class: 'f' }, h('span', null, 'إلى تاريخ'), h('input', { type: 'date', onchange: (e) => { v.to = e.target.value; refresh(); } }))));
       } else audBox.append(h('p', { class: 'small muted' }, 'كل من ترك بريداً، عدا من ألغى الاشتراك أو صُنّف مزعجاً. الرسائل الجماعية فيها رابط إلغاء اشتراك تلقائياً.'));
     };
-    const sendBtn = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+    // Email draft review (owner 6.128): sending always passes through a
+    // review step — recipient summary, editable subject/body synced back to
+    // the compose form, and a live preview panel — then the existing
+    // POST /emails send. Nothing is sent from the compose form directly.
+    const sendBtn = h('button', { class: 'btn primary', type: 'button', onclick: () => {
       if (!subj.value.trim() || !body.value.trim()) { toast('اكتب العنوان ونص الرسالة', true); return; }
       if (!v.count) { toast('لا يوجد مستلمون لهذا الاختيار', true); return; }
-      if (!confirm(v.kind === 'single' ? 'إرسال الرسالة الآن؟' : `إرسال الرسالة إلى ${v.count} عميل؟ لا يمكن التراجع بعد الإرسال.`)) return;
-      sendBtn.disabled = true;
-      const payload = { kind: v.kind, lead_id: v.lead_id, subject: subj.value, body: body.value, lang: lang.value, statuses: v.statuses, source: v.source, converted: v.converted, from: v.from, to: v.to,
-        cta: ctaU.value ? { url: ctaU.value, label: ctaL.value } : undefined };
-      const r = await act(() => api('POST', '/emails', payload), v.kind === 'single' ? 'أُرسلت الرسالة' : 'بدأ الإرسال', out);
-      if (r) location.hash = r.single ? `#/emails/e${r.single}` : `#/emails/campaigns/${r.id}`; else sendBtn.disabled = false;
-    } }, icon('send'), 'إرسال');
+      const dSubj = h('input', { type: 'text', maxlength: 180, value: subj.value, 'aria-label': 'عنوان المسودة' });
+      const dBody = h('textarea', { rows: 9, value: body.value, 'aria-label': 'نص المسودة' });
+      const dFrame = h('iframe', { class: 'em-frame nx-draft-frame', title: 'معاينة المسودة', sandbox: 'allow-same-origin' });
+      let dtm = null;
+      const paintDraft = () => { clearTimeout(dtm); dtm = setTimeout(() => {
+        const q = new URLSearchParams({ subject: dSubj.value, body: dBody.value, lang: lang.value, kind: v.kind, cta_label: ctaL.value, cta_url: ctaU.value });
+        dFrame.src = '/api/hub/emails/preview?' + q.toString();
+      }, 250); };
+      const sync = () => { subj.value = dSubj.value; body.value = dBody.value; refresh(); paintDraft(); };
+      dSubj.addEventListener('input', sync); dBody.addEventListener('input', sync); paintDraft();
+      const who = v.kind === 'single' ? 'عميل واحد محدد' : v.kind === 'segment' ? 'فئة من العملاء' : 'كل العملاء';
+      const dlg = dialog('مراجعة المسودة قبل الإرسال', [
+        h('div', { class: 'nx-draft-meta' }, icon('users'),
+          h('span', null, h('b', null, `${num(v.count)} مستلم`), ` · ${who} · ${lang.value === 'ar' ? 'العربية' : 'English'}`),
+          v.kind !== 'single' ? h('span', { class: 'small muted' }, 'لا يمكن التراجع بعد الإرسال، ومن ألغوا الاشتراك مستبعدون تلقائياً.') : null),
+        h('div', { class: 'nx-draft-grid' },
+          h('div', { class: 'nx-draft-edit' },
+            h('label', { class: 'f' }, h('span', null, 'العنوان'), dSubj),
+            h('label', { class: 'f' }, h('span', null, 'النص'), dBody,
+              h('small', null, 'أي تعديل هنا ينعكس في نموذج الرسالة والمعاينة فوراً، ولا يُرسل شيء حتى تضغط «إرسال الآن».'))),
+          h('div', { class: 'nx-draft-prev' }, h('h3', null, icon('eye'), ' معاينة كما تصل للعميل'), dFrame)),
+      ], async () => {
+        if (!dSubj.value.trim() || !dBody.value.trim()) { toast('اكتب العنوان ونص الرسالة', true); return null; }
+        sendBtn.disabled = true;
+        const payload = { kind: v.kind, lead_id: v.lead_id, subject: dSubj.value, body: dBody.value, lang: lang.value, statuses: v.statuses, source: v.source, converted: v.converted, from: v.from, to: v.to,
+          cta: ctaU.value ? { url: ctaU.value, label: ctaL.value } : undefined };
+        const r = await act(() => api('POST', '/emails', payload), v.kind === 'single' ? 'أُرسلت الرسالة' : 'بدأ الإرسال', out);
+        if (r) location.hash = r.single ? `#/emails/e${r.single}` : `#/emails/campaigns/${r.id}`; else sendBtn.disabled = false;
+        return r;
+      }, 'إرسال الآن');
+      dlg.classList.add('wide');
+    } }, icon('send'), 'مراجعة وإرسال');
     main.appendChild(out);
     main.appendChild(h('div', { class: 'em-compose' },
       h('div', { class: 'em-form' },
@@ -5074,9 +5310,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         return;
       }
       if (!items.length) {
-        wdSlot.appendChild(h('div', { class: 'empty' }, icon('wallet'),
-          h('b', null, wdFilter ? 'لا طلبات بهذه الحالة' : 'لا طلبات سحب بعد'),
-          h('span', null, 'عندما يطلب مسوق سحب عمولاته المستحقة يظهر طلبه هنا للمراجعة والاعتماد والتحويل.')));
+        wdSlot.appendChild(emptyState('wallet', wdFilter ? 'لا طلبات بهذه الحالة' : 'لا طلبات سحب بعد',
+          'عندما يطلب مسوق سحب عمولاته المستحقة يظهر طلبه هنا للمراجعة والاعتماد والتحويل، ويظهر أيضاً في صندوق قرارات النظرة العامة.'));
         return;
       }
       wdSlot.appendChild(sortableTable(h('table', { class: 'cards' }, h('thead', null, h('tr', null,
@@ -5191,7 +5426,11 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   // audit actions in words (journey test); the raw code stays under it for searching
   const AUD_E = { auth: 'الحساب', user: 'مستخدم', payment: 'دفعة', payout: 'صرف', lead: 'عميل محتمل', request: 'طلب', affiliate: 'مسوق', affiliate_group: 'مجموعة مسوقين', commission: 'عمولة', commission_rule: 'قاعدة عمولة',
     landing_page: 'صفحة هبوط', landing: 'صفحة هبوط', landing_hub: 'واجهة الصفحات', landing_category: 'تصنيف', site: 'صفحة موقع', form: 'نموذج', tracking_link: 'رابط تتبع', settings: 'الإعدادات', api_token: 'مفتاح وصول',
-    webhook: 'Webhook', notification_rule: 'قاعدة إشعار', opportunity: 'فرصة', referral: 'إحالة', media: 'وسائط', attribution_policy: 'سياسة الإسناد', customer: 'عميل' };
+    webhook: 'Webhook', notification_rule: 'قاعدة إشعار', opportunity: 'فرصة', referral: 'إحالة', media: 'وسائط', attribution_policy: 'سياسة الإسناد', customer: 'عميل',
+    content_guide: 'تعليمات المحتوى', content_item: 'عنصر محتوى', content_run: 'تشغيل محتوى', content_stream: 'قسم محتوى', content: 'محتوى', withdrawal: 'طلب سحب',
+    invoice: 'فاتورة', knowledge_entry: 'عنصر معرفة', email_campaign: 'حملة بريد', campaign: 'حملة', ai_job: 'مهمة ذكاء اصطناعي', db_backup: 'نسخة احتياطية',
+    affiliate_contract: 'عقد مسوق', affiliate_terms: 'شروط التسويق بالعمولة', blog_key: 'مفتاح مدونة', landing_guide: 'دليل صفحات الهبوط', media_asset: 'ملف وسائط',
+    pricing_service: 'خدمة تسعير', setting: 'إعداد', site_page: 'صفحة موقع', tracking_parameter: 'معامل تتبع', webhook_endpoint: 'Webhook' };
   const AUD_V = { login: 'تسجيل دخول', logout: 'تسجيل خروج', confirm: 'تأكيد', record: 'تسجيل', convert: 'تحويل لعميل', update: 'تعديل', create: 'إنشاء', status: 'تغيير الحالة', publish: 'نشر', email: 'رسالة للعميل',
     note: 'ملاحظة', save: 'حفظ', delete: 'حذف', approve: 'اعتماد', reverse: 'عكس', adjust: 'تعديل مبلغ', recalculate: 'إعادة احتساب', review: 'مراجعة', fail: 'فشل', archive: 'أرشفة', upsert: 'حفظ', revoke: 'إلغاء',
     secret_reveal: 'كشف مفتاح', secret_reveal_denied: 'محاولة كشف مفتاح مرفوضة', password_change: 'تغيير كلمة المرور', mfa_enable: 'تفعيل التحقق بخطوتين', mfa_disable: 'إيقاف التحقق بخطوتين', unlock: 'فك القفل',
@@ -5211,8 +5450,21 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     const type = h('input', { type: 'text', class: 'ltr', placeholder: 'entity_type مثل landing_page', value: qs.get('entity_type') || '' });
     const eid = h('input', { type: 'text', class: 'ltr', placeholder: 'entity_id', value: qs.get('entity_id') || '' });
     main.appendChild(h('form', { class: 'card row', onsubmit: (e) => { e.preventDefault(); location.hash = '#/audit?' + new URLSearchParams(Object.entries({ entity_type: type.value, entity_id: eid.value }).filter(([, v]) => v)); } }, type, eid, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
-    main.appendChild(h('p', { class: 'small muted' }, 'السجل للإضافة فقط ولا يمكن تعديله أو حذفه. يظهر آخر 200 حدث.'));
-    main.appendChild(auditTable(list.items));
+    main.appendChild(h('p', { class: 'small muted' }, 'السجل للإضافة فقط ولا يمكن تعديله أو حذفه. يظهر آخر 200 حدث، كل حدث بسطر واحد يفتح على تفاصيله.'));
+    // Tool-call cards (6.128) with a channel filter over the loaded events;
+    // the entity_type/entity_id server filter above is untouched.
+    const slot = h('div'); let channel = '';
+    const paintAudit = () => {
+      const items = (list.items || []).filter(a => !channel || a.channel === channel);
+      clear(slot).append(
+        filterChips([['', 'الكل'], ['mcp', 'إجراءات المساعدين'], ['admin', 'اللوحة'], ['system', 'النظام'], ['api', 'API']]
+          .map(([v, l]) => ({ label: l, active: channel === v,
+            count: v ? (list.items || []).filter(a => a.channel === v).length : (list.items || []).length,
+            onClick: () => { channel = v; paintAudit(); } })), 'تصفية سجل التدقيق حسب القناة'),
+        items.length ? h('div', { class: 'nx-tools' }, items.map(toolCallCard))
+          : emptyState('history', 'لا أحداث بهذه التصفية', 'جرّب قناة أخرى، أو امسح تصفية العنصر في الأعلى.'));
+    };
+    paintAudit(); main.appendChild(slot);
   }
 
   // ---------------- M7: analytics, campaigns, customers, integrations ----------------

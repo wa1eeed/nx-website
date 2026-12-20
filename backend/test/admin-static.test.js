@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin\.js\?v=40/); assert.match(html, /admin\.css\?v=34/);
+  assert.match(html, /admin\.js\?v=41/); assert.match(html, /admin\.css\?v=35/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -276,5 +276,43 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   // preservation: liked overview/blog/calendar/creative surfaces untouched in structure
   for (const m of ['الزيارات اليومية', 'العملاء المحتملون يومياً', "['#/content/calendar', 'تقويم المحتوى'",
     "['#/content/blog', 'المدونة'", 'finHero', 'finFunnel', 'قمع شركاء التسويق', 'تقدم التحصيل'])
+    assert.ok(SRC.includes(m), `preserved marker ${m}`);
+});
+
+test('affectui-inspired layer (owner 6.128): decision inbox, tool cards, draft review, change summary, empty states, filter chips', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  // Decision Inbox: four groups, existing endpoints only, exact write permissions
+  for (const m of ['function decisionInbox()', 'صندوق القرارات', "api('GET', '/content/guides')",
+    '/content/guides/${g.key}/decide', 'expected_sha256: g.draft.sha256',
+    "'/affiliates?status=pending_approval'", "'/affiliates?status=pending_verification'",
+    '/affiliates/${m.id}/status', "'/withdrawals?status=pending'",
+    '/withdrawals/${w.id}/approve', '/withdrawals/${w.id}/reject',
+    "'/referrals?status=under_review'", 'reviewDialog(r)',
+    "can('content.manage')", "can('affiliates.manage')", "can('commissions.approve')", "can('referrals.manage')",
+    'لا قرارات تنتظر']) assert.ok(SRC.includes(m), `inbox marker ${m}`);
+  // no invented decision endpoints
+  assert.doesNotMatch(SRC, /\/decisions\b|decision-inbox\//, 'no invented inbox API');
+  // Tool Call Card in audit + MCP connections, assistant channel marked
+  for (const m of ['function toolCallCard(a)', 'function assistantActionsCard()', 'آخر إجراءات المساعدين',
+    "a.channel === 'mcp'", 'nx-tool', 'CHANNEL_AR', "api('GET', '/audit')"]) assert.ok(SRC.includes(m), `tool marker ${m}`);
+  assert.ok((SRC.match(/assistantActionsCard\(\)/g) || []).length >= 3, 'assistant card wired into both MCP branches');
+  // Email draft review before the existing send, preview panel, sync back
+  for (const m of ['مراجعة المسودة قبل الإرسال', 'مراجعة وإرسال', 'إرسال الآن', 'nx-draft-frame',
+    '/api/hub/emails/preview?', "api('POST', '/emails', payload)"]) assert.ok(SRC.includes(m), `draft marker ${m}`);
+  // Change summary: per-user localStorage baseline, dismissible, overview data
+  for (const m of ['function changeSummary(o)', 'nx-admin-last-visit:', 'منذ آخر زيارة', 'nx-change-x',
+    'o.recent_activity']) assert.ok(SRC.includes(m), `change marker ${m}`);
+  // Reusable empty states + filter chips, applied without changing server filters
+  for (const m of ['function emptyState(ic, title, sub, action)', 'function filterChips(items, label)',
+    'nx-empty', 'nx-filter-chips', 'لا توجد حملات جماعية بعد', 'لا توجد رسائل هنا',
+    "href: '#/affiliates' + (v ? '?status=' + v : '')", "href: '#/referrals' + (v ? '?status=' + v : '')",
+    "go('state', k)"]) assert.ok(SRC.includes(m), `empty/chip marker ${m}`);
+  for (const cls of ['.nx-empty{', '.nx-filter-chips{', '.nx-chip.on{', '.nx-inbox-r{', '.nx-tool>summary{',
+    '.nx-tool.is-assistant{', '.nx-change{', '.nx-draft-grid{']) assert.ok(css.includes(cls), cls + ' styled');
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\.nx-chip/, 'reduced motion respected');
+  assert.match(css, /\.nx-chip:focus-visible/, 'focus-visible on chips');
+  // preservation: liked overview/blog/calendar/creative structure still present
+  for (const m of ['الزيارات اليومية', "['#/content/calendar', 'تقويم المحتوى'", "['#/content/blog', 'المدونة'",
+    'finHero', 'قمع شركاء التسويق', 'auditTable(o.recent_activity.slice(0, 8))'])
     assert.ok(SRC.includes(m), `preserved marker ${m}`);
 });
