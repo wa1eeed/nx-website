@@ -1009,37 +1009,13 @@ body.aff-dash-on .aff-onb-card .lpx-onb small,body.aff-dash-on .aff-onb-card .lp
 .lpx-auth .btn-primary{color:#fff;background:linear-gradient(120deg,#1D4ED8,#0369A1)}
 body.aff-dash-on .lpx-onb li.on .lpx-onb-dot,body.aff-dash-on .aff-onb-card .lpx-onb li.on .lpx-onb-dot{background:linear-gradient(120deg,#1D4ED8,#0369A1);color:#fff}
 
-/* Affiliate panel bold redesign (owner request): NX identity, AffectUI activity rhythm */
-body{background:radial-gradient(900px 420px at 85% -80px,rgba(44,116,179,.16),transparent 60%),#F4F6FA}
-.aff-top{background:linear-gradient(90deg,#0B2545,#0E2B50);border-bottom:3px solid #2C74B3;box-shadow:0 10px 28px rgba(11,37,69,.22)}
-.aff-top .aff-lang{color:#DCE9FA;font-weight:700}
-.aff-head{background:linear-gradient(135deg,#0B2545,#144272 55%,#205295);color:#fff;border-radius:20px;padding:1.4rem 1.5rem;box-shadow:0 18px 40px rgba(11,37,69,.26);margin-bottom:1.25rem}
-.aff-head h1{color:#fff;font-weight:800}.aff-head p{color:#DCE9FA}
-.aff-code{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff;font-weight:800}
-.aff-tabs{gap:.45rem;border:0;background:#fff;border-radius:14px;padding:.45rem;box-shadow:0 8px 22px rgba(11,37,69,.08)}
-.aff-tabs a{border:0;border-radius:10px;padding:.6rem 1rem;transition:background .15s,color .15s}
-.aff-tabs a.on{background:linear-gradient(90deg,#144272,#2C74B3);color:#fff;box-shadow:0 6px 16px rgba(20,66,114,.3)}
-.aff-stat{border-radius:18px;border-top:4px solid #2C74B3;box-shadow:0 10px 26px rgba(11,37,69,.09);transition:transform .18s,box-shadow .18s}
-.aff-stat:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(11,37,69,.14)}
-.aff-stat-v{font-size:2.05rem;background:linear-gradient(90deg,#0B2545,#2C74B3);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
-.aff-card,.aff-item{border-radius:18px;box-shadow:0 10px 26px rgba(11,37,69,.08)}
-.aff-item{transition:transform .18s,box-shadow .18s}.aff-item:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(11,37,69,.14)}
-.aff-table{border-radius:16px;box-shadow:0 10px 26px rgba(11,37,69,.08)}
-.aff-table th{background:linear-gradient(90deg,#0B2545,#144272);color:#fff}
-.aff-table tbody tr{transition:background .15s}.aff-table tbody tr:hover{background:#F0F5FC;box-shadow:inset 3px 0 0 #2C74B3}
-.aff-badge{font-weight:800;padding:.18rem .7rem}
-.aff-links{background:#fff;border:1px solid #E6EAF0;border-top:4px solid #144272;border-radius:18px;padding:1rem 1.1rem;box-shadow:0 10px 26px rgba(11,37,69,.08)}
-.aff-msg{border-inline-start:4px solid #2C74B3;font-weight:600}
-@media(prefers-reduced-motion:reduce){.aff-stat,.aff-item,.aff-tabs a,.aff-table tbody tr{transition:none}.aff-stat:hover,.aff-item:hover{transform:none}}
-.aff-side{background:linear-gradient(180deg,#0B2545,#0E2B50);box-shadow:8px 0 28px rgba(11,37,69,.2)}
-.aff-page-head{background:linear-gradient(135deg,#0B2545,#144272 55%,#205295);color:#fff;border-radius:20px;padding:1.3rem 1.5rem;box-shadow:0 18px 40px rgba(11,37,69,.26);margin-bottom:1.25rem}
-.aff-page-head h1,.aff-page-head h2{color:#fff;font-weight:800}
-.aff-kpi{border-radius:18px;border-top:4px solid #2C74B3;box-shadow:0 10px 26px rgba(11,37,69,.09);transition:transform .18s,box-shadow .18s}
-.aff-kpi:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(11,37,69,.14)}
-.aff-kpi-v{font-size:2.05rem;font-weight:800;background:linear-gradient(90deg,#0B2545,#2C74B3);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
-.aff-state-tile{border-radius:16px;box-shadow:0 8px 22px rgba(11,37,69,.08);transition:transform .15s,box-shadow .15s}
-.aff-state-tile:hover{transform:translateY(-2px)}
-.aff-state-tile.on{background:linear-gradient(90deg,#144272,#2C74B3);color:#fff}
-.aff-funnel-track{border-radius:999px;background:#E8EEF6;overflow:hidden}
-.aff-bottomnav{background:linear-gradient(90deg,#0B2545,#0E2B50);box-shadow:0 -10px 28px rgba(11,37,69,.22)}
-@media(prefers-reduced-motion:reduce){.aff-kpi,.aff-state-tile{transition:none}.aff-kpi:hover,.aff-state-tile:hover{transform:none}}
+/* Affiliate panel restoration (owner request): calm NX identity, scoped polish only.
+   Removes the conflicting unscoped override layer; keeps the approved aff-dash design. */
+body.aff-dash-on .aff-page-head h1{letter-spacing:0}
+body.aff-dash-on .aff-kpi,body.aff-dash-on .aff-panel,body.aff-dash-on .aff-item{border:1px solid #E6EAF0}
+body.aff-dash-on .aff-kpi-v{font-variant-numeric:tabular-nums}
+body.aff-dash-on .aff-table tbody tr{transition:background .15s}
+body.aff-dash-on .aff-table tbody tr:hover{background:#F4F8FC}
+body.aff-dash-on .aff-badge{font-weight:700}
+body.aff-dash-on a:focus-visible,body.aff-dash-on button:focus-visible{outline:3px solid rgba(44,116,179,.35);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){body.aff-dash-on .aff-table tbody tr{transition:none}}
