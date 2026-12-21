@@ -12,7 +12,7 @@ const { TOOLS } = require('./tools');
 const standards = require('./standards');
 const K = require('../modules/knowledge/service');
 
-const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const SERVER_INFO = { name: 'nx-business-hub', title: 'NX Business Hub', version: require('../../package.json').version };
 const INSTRUCTIONS = `NX Business Hub manages NX Solutions marketing landing pages at nx.sa/landing.
 MANDATORY: before creating or redesigning any landing page, call get_landing_design_guide and follow it. It is the owner's binding design guide, edited in /admin; its MUST and NEVER rules override any default style, and create_landing_page is refused until you have read the current version.

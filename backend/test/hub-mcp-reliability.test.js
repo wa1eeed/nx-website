@@ -43,3 +43,24 @@ test('pool safeguards: bounded size, idle-in-transaction timeout, queue watchdog
   assert.match(s, /event: 'queueing'/);
   assert.match(read('src/modules/health/service.js'), /waiting: pool\.waitingCount/);
 });
+
+test('protocol handshake: initialize negotiates, notification is silent, tools/list shape', async () => {
+  const { handleOne } = require('../src/mcp/server');
+  const actor = { tokenId: 1, permissions: new Set(['*']) };
+  for (const v of ['2025-11-25', '2025-06-18', '2025-03-26']) {
+    const r = await handleOne({ id: 1, method: 'initialize', params: { protocolVersion: v } }, actor);
+    assert.equal(r.jsonrpc, '2.0'); assert.equal(r.id, 1);
+    assert.equal(r.result.protocolVersion, v);
+    assert.ok(r.result.capabilities.tools);
+  }
+  const fallback = await handleOne({ id: 2, method: 'initialize', params: { protocolVersion: '1999-01-01' } }, actor);
+  assert.equal(fallback.result.protocolVersion, '2025-11-25');
+  assert.equal(await handleOne({ method: 'notifications/initialized', params: {} }, actor), null);
+  const list = await handleOne({ id: 3, method: 'tools/list', params: {} }, actor);
+  assert.ok(list.result.tools.length > 100);
+  for (const t of list.result.tools) { assert.ok(t.name && t.inputSchema); }
+  const ping = await handleOne({ id: 4, method: 'ping', params: {} }, actor);
+  assert.deepEqual(ping.result, {});
+  const unknown = await handleOne({ id: 5, method: 'nope/nope', params: {} }, actor);
+  assert.equal(unknown.error.code, -32601);
+});

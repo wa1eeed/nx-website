@@ -11,6 +11,20 @@ are named here.
 
 ## [Unreleased]
 
+### MCP protocol regression guarantee (owner 6.146, 2026-12-21)
+
+- Live `/mcp/health` answered ok (172 tools, db ok, pool idle) while the
+  assistant client `list-tools` aborted at an exact ~15s transport
+  timeout; unauthenticated POSTs and unrelated external POSTs from the
+  same VM egress hung the same way, proving the drop is in the client
+  egress path, not the hub or the protocol. Server now negotiates
+  protocol `2025-11-25` as well as older versions, and
+  `hub-mcp-reliability` regression-tests the full handshake:
+  initialize negotiation/fallback, silent initialized notification,
+  tools/list shape, ping, unknown-method error, and timeout behavior.
+  The assistant-side client retries only safe read handshake/list calls
+  with backoff and never replays tool calls.
+
 ### MCP reliability hardening (owner 6.145, 2026-12-21)
 
 - MCP requests no longer hang to the client timeout: auth is bounded (8s,
