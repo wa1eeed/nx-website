@@ -24,6 +24,7 @@ const { getSetting } = require('../../core/settings');
 const { FORMATS } = require('../../core/schema');
 const { HttpError } = require('../../lib/http');
 const F = require('../forms/service');
+const RS = require('../notifications/reminder-settings');
 const T = require('../tracking/service');
 
 const fail = (s, m, c, d) => { const e = new HttpError(s, m, c); if (d) e.details = d; throw e; };
@@ -726,6 +727,23 @@ async function mergeLead(actor, ref, input = {}) {
  * The lead leaves the lists; its requests stay in the requests inbox, and a
  * linked customer is not deleted.
  */
+/**
+ * Cancel every open follow-up alarm for a lead leaving operational life
+ * (owner 6.136): personal reminders are closed, the follow-up date is
+ * cleared so unarchiving/restoring cannot resurrect an overdue alarm, and
+ * unread in-app notices for the lead and its requests are marked read.
+ * Automatic stale notices are additionally suppressed at delivery time in
+ * the notifications module, covering events queued before the delete/archive.
+ */
+async function cancelLeadReminders(db, leadId) {
+  const closed = (await db.query(`UPDATE lead_reminders SET done_at=now()
+    WHERE lead_id=$1 AND done_at IS NULL RETURNING id`, [leadId])).rows.length;
+  await db.query('UPDATE hub_leads SET next_follow_up_at=NULL WHERE id=$1', [leadId]);
+  await db.query(`UPDATE notifications SET read_at=now() WHERE read_at IS NULL AND (
+    link=$1 OR link IN (SELECT '/admin/#/requests/' || id FROM form_submissions WHERE lead_id=$2))`,
+  [`/admin/#/leads/${leadId}`, leadId]);
+  return closed;
+}
 // Money attached to a lead (owner 6.126): invoices/payments through its
 // customer/opportunity, and commissions through its referral.
 async function leadMoney(db, leadId) {
@@ -754,8 +772,9 @@ async function deleteLead(actor, ref, x = {}) {
     if (money.invoices || money.openCommissions || money.paidCommissions)
       fail(409, `this lead carries money (${money.invoices} invoice(s), ${money.openCommissions} open and ${money.paidCommissions} paid commission(s)); archive it instead of deleting`, 'money_attached');
     await db.query('UPDATE hub_leads SET deleted_at=now(), deleted_by=$2, delete_reason=$3, updated_at=now() WHERE id=$1', [l.id, actor.label, reason]);
+    const remindersCancelled = await cancelLeadReminders(db, l.id);
     await activity(db, l.id, actor.label, 'note', `حُذف السجل (حذف ناعم): ${reason}`, { deleted: true });
-    await audit(db, actor, 'lead.delete', { entityType: 'lead', entityId: l.id, before: { ref_code: l.ref_code, status: l.status }, after: { deleted: true, reason } });
+    await audit(db, actor, 'lead.delete', { entityType: 'lead', entityId: l.id, before: { ref_code: l.ref_code, status: l.status }, after: { deleted: true, reason, reminders_cancelled: remindersCancelled } });
   });
   return { ok: true };
 }
@@ -764,6 +783,7 @@ async function restoreLead(actor, ref) {
   await tx(async (db) => {
     const l = await getLeadRow(db, ref, { allowDeleted: true });
     if (!l.deleted_at) fail(409, 'lead is not deleted', 'conflict');
+    if (l.purged_at) fail(409, 'this record was purged after 90 days in the trash and can no longer be restored', 'purged');
     // Restoring must not resurrect a duplicate beside the live record that
     // replaced it while it was deleted (owner 6.126).
     const clash = (await db.query(`SELECT ref_code FROM hub_leads WHERE id<>$1 AND deleted_at IS NULL
@@ -803,8 +823,9 @@ async function archiveLead(actor, ref, x = {}) {
     if (money.outstanding > 0 || money.openCommissions)
       fail(409, `this lead still has ${money.outstanding.toFixed(2)} outstanding and ${money.openCommissions} open commission(s); settle them before archiving`, 'money_attached');
     await db.query('UPDATE hub_leads SET archived_at=now(), archived_by=$2, archive_reason=$3, updated_at=now() WHERE id=$1', [l.id, actor.label, reason]);
+    const remindersCancelled = await cancelLeadReminders(db, l.id);
     await activity(db, l.id, actor.label, 'note', `أُرشف السجل: ${reason}`, { archived: true });
-    await audit(db, actor, 'lead.archive', { entityType: 'lead', entityId: l.id, before: { ref_code: l.ref_code, status: l.status }, after: { archived: true, reason } });
+    await audit(db, actor, 'lead.archive', { entityType: 'lead', entityId: l.id, before: { ref_code: l.ref_code, status: l.status }, after: { archived: true, reason, reminders_cancelled: remindersCancelled } });
   });
   return getLead(actor, ref);
 }
@@ -822,30 +843,37 @@ async function unarchiveLead(actor, ref) {
   return getLead(actor, ref);
 }
 
-// Stale-lead reminder (owner 6.90), mirroring request.stale: an open lead whose
-// follow-up date has passed, or with no movement for 7 days, raises one lead.stale
-// notice per Riyadh day on business days (Sunday to Thursday, fixed UTC+3).
+// Stale-lead reminder (owner 6.90, settings 6.136), mirroring request.stale:
+// an open lead whose follow-up date has passed, or idle longer than the
+// configured lead_idle_days (default 7), raises lead.stale on business days
+// (Sunday to Thursday, fixed UTC+3), at most once per Riyadh day, spaced by
+// repeat_days and capped per stale episode by max_reminders (0 = no cap).
+// Deleted, archived and merged leads never raise it.
 const RIYADH_OFFSET_MS = 3 * 3600e3;
 async function remindStaleLeads(now = new Date()) {
   const wall = new Date(now.getTime() + RIYADH_OFFSET_MS);
   if (wall.getUTCDay() > 4) return 0;
+  const st = await RS.getReminderSettings();
+  if (!st.enabled) return 0;
   const day = wall.toISOString().slice(0, 10);
   const candidates = (await query(`SELECT id FROM hub_leads
     WHERE deleted_at IS NULL AND merged_into_id IS NULL AND archived_at IS NULL AND status IN ('new','contacted','qualified','proposal','negotiation')
-      AND ((next_follow_up_at IS NOT NULL AND next_follow_up_at <= $1) OR updated_at < $1::timestamptz - interval '7 days')
-    ORDER BY updated_at LIMIT 200`, [now])).rows;
+      AND ((next_follow_up_at IS NOT NULL AND next_follow_up_at <= $1) OR updated_at < $1::timestamptz - make_interval(days => $2))
+    ORDER BY updated_at LIMIT 200`, [now, st.lead_idle_days])).rows;
   let sent = 0;
   for (const c of candidates) {
     const raised = await tx(async (db) => {
       const l = (await db.query('SELECT id, status, next_follow_up_at, updated_at, deleted_at, merged_into_id, archived_at FROM hub_leads WHERE id=$1 FOR UPDATE', [c.id])).rows[0];
       const byDate = l && l.next_follow_up_at && new Date(l.next_follow_up_at) <= now;
-      const byAge = l && (now.getTime() - new Date(l.updated_at).getTime()) > 7 * 86400e3;
+      const byAge = l && (now.getTime() - new Date(l.updated_at).getTime()) > st.lead_idle_days * 86400e3;
       if (!l || l.deleted_at || l.merged_into_id || l.archived_at || !OPEN.includes(l.status) || (!byDate && !byAge)) return false;
+      const anchor = byDate ? new Date(l.next_follow_up_at).toISOString() : new Date(l.updated_at).toISOString();
+      if (!await RS.canRemind(db, 'lead.stale', l.id, anchor, now, st)) return false;
       const evId = await emit(db, 'lead.stale', { aggregateType: 'lead', aggregateId: l.id,
-        payload: { lead_id: Number(l.id), kind: byDate ? 'follow_up' : 'idle' },
+        payload: { lead_id: Number(l.id), kind: byDate ? 'follow_up' : 'idle', anchor, idle_days: st.lead_idle_days },
         idempotencyKey: `lead.stale:${l.id}:${day}` });
       if (!evId) return false;
-      await activity(db, l.id, 'system', 'note', byDate ? 'تذكير بالمتابعة: حان موعد المتابعة المحدد لهذا العميل المحتمل.' : 'تذكير بالمتابعة: لا حركة على هذا العميل المحتمل منذ أكثر من 7 أيام.', { reminder: true });
+      await activity(db, l.id, 'system', 'note', byDate ? 'تذكير بالمتابعة: حان موعد المتابعة المحدد لهذا العميل المحتمل.' : `تذكير بالمتابعة: لا حركة على هذا العميل المحتمل منذ أكثر من ${st.lead_idle_days} أيام.`, { reminder: true });
       return true;
     });
     if (raised) sent++;
@@ -1187,5 +1215,5 @@ async function updateLeadSettings(actor, input = {}) {
   return tx(async (db) => { await putSetting(db, 'hub_leads', next); await audit(db, actor, 'settings.hub_leads', { entityType: 'setting', entityId: 'hub_leads', before: cur, after: next }); return next; });
 }
 
-module.exports = { STATUSES, SOURCES, PRIORITIES, OPEN, PIPELINE, BOARD_STAGES, submitForm, whatsappClick, intake, lockReferral, listLeads, getLead, updateLead, addNote, convertLead, mergeLead, deleteLead, restoreLead, archiveLead, unarchiveLead, remindStaleLeads, createLead, checkDuplicate, logEvent, markContacted, createReminder, updateReminder, remindDueReminders, board, metrics, draftTemplates, prioritySuggestion, lookupRef, exportLeads, leadStats, siteRequestStats,
+module.exports = { STATUSES, SOURCES, PRIORITIES, OPEN, PIPELINE, BOARD_STAGES, submitForm, whatsappClick, intake, lockReferral, listLeads, getLead, updateLead, addNote, convertLead, mergeLead, deleteLead, restoreLead, archiveLead, unarchiveLead, remindStaleLeads, createLead, checkDuplicate, logEvent, markContacted, createReminder, updateReminder, remindDueReminders, cancelLeadReminders, board, metrics, draftTemplates, prioritySuggestion, lookupRef, exportLeads, leadStats, siteRequestStats,
   listAssignees, getLeadSettings, updateLeadSettings, leadsSettings };

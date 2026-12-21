@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin\.js\?v=44/); assert.match(html, /admin\.css\?v=39/);
+  assert.match(html, /admin.js\?v=46/); assert.match(html, /admin\.css\?v=39/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -491,4 +491,11 @@ test('page title alignment (owner 6.134): bold titles at inline start, content p
   assert.doesNotMatch(css, /^\.nx-hero-t\{/m, 'title block rule stays bold-scoped');
   const map = SRC.slice(SRC.indexOf('const BOLD_SECTIONS'), SRC.indexOf('const boldSection'));
   for (const r of ['blog', 'social', 'calendar']) assert.ok(!map.includes(r), `${r} stays outside the bold scope`);
+});
+
+test('stale reminder settings in notification settings (owner 6.136)', () => {
+  for (const m of ['تذكيرات المتابعة التلقائية', 'خمول العميل المحتمل قبل التذكير (أيام)',
+    'بقاء الطلب «جديد» قبل التذكير (أيام عمل)', 'الفاصل بين تكرار التذكير (أيام)',
+    'الحد الأقصى للتذكيرات لكل فترة', '/notification-reminder-settings', 'reminder_settings'])
+    assert.ok(SRC.includes(m), `reminder settings marker ${m}`);
 });

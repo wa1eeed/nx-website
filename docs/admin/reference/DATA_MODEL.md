@@ -576,6 +576,7 @@
 | `deleted_at` | timestamp with time zone | yes |  |  |
 | `deleted_by` | text | yes |  |  |
 | `delete_reason` | text | yes |  |  |
+| `purged_at` | timestamp with time zone | yes |  |  |
 
 ## db_backups
 
@@ -704,6 +705,7 @@
 | `deleted_by` | text | yes |  |  |
 | `delete_reason` | text | yes |  |  |
 | `idempotency_key` | text | yes |  |  |
+| `purged_at` | timestamp with time zone | yes |  |  |
 
 ## forms
 
@@ -785,6 +787,7 @@
 | `archived_at` | timestamp with time zone | yes |  |  |
 | `archived_by` | text | yes |  |  |
 | `archive_reason` | text | yes |  |  |
+| `purged_at` | timestamp with time zone | yes |  |  |
 
 ## idempotency_keys
 

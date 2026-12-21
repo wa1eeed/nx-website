@@ -41,6 +41,7 @@ function shutdown(sig) {
     requests.remindStale().then(n => n && console.log('[requests] follow-up reminders raised:', n)).catch(e => console.error('[requests] reminder', e.message));
     require('./modules/leads/service').remindStaleLeads().then(n => n && console.log('[leads] stale reminders raised:', n)).catch(e => console.error('[leads] reminder', e.message));
     require('./modules/media/lifecycle').tick().then(r => r.ran && (r.deleted || r.notified) && console.log('[media] orphan cleanup:', r)).catch(e => console.error('[media] orphan tick', e.message));
+    requests.purgeExpiredTrash().then(r => (r.requests || r.leads || r.customers) && console.log('[trash] 90-day purge:', r)).catch(e => console.error('[trash] purge', e.message));
     require('./modules/leads/service').remindDueReminders().then(n => n && console.log('[leads] due reminders raised:', n)).catch(e => console.error('[leads] due reminder', e.message));
   };
   lifecycle = setInterval(tick, 60e3); lifecycle.unref(); tick();

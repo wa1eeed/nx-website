@@ -116,6 +116,7 @@ async function restoreCustomer(actor, id) {
   await tx(async (db) => {
     const c = await customerRow(db, id, { allowDeleted: true });
     if (!c.deleted_at) fail(409, 'customer is not deleted', 'conflict');
+    if (c.purged_at) fail(409, 'this record was purged after 90 days in the trash and can no longer be restored', 'purged');
     const clash = (await db.query(`SELECT id FROM customers WHERE id<>$1 AND deleted_at IS NULL
         AND (($2::text IS NOT NULL AND lower(email)=lower($2)) OR ($3::text IS NOT NULL AND phone=$3)) LIMIT 1`,
       [c.id, c.email, c.phone])).rows[0];

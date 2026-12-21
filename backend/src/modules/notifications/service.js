@@ -7,8 +7,11 @@
  *            recipients that already got it are skipped on the retry.
  * Team emails go only to the recipients the rule configures (roles, extra
  * addresses, assignee; MAIL_ADMIN when an active email rule resolves to
- * nobody) and carry the details the team needs to act, with a link into
- * /admin. Marketer-facing emails are separate and carry no customer data. */
+ * nobody) and carry the details the team needs to act. Owner 6.136: admin
+ * notification email has no CTA button (the in-app notice keeps its link),
+ * and CRM notices are re-checked at delivery time so a lead/request that
+ * was deleted, archived or merged after the event was queued is suppressed.
+ * Marketer-facing emails are separate and carry no customer data. */
 const { query, tx } = require('../../db/pool');
 const { on } = require('../../core/events');
 const { requirePerm } = require('../../core/actor');
@@ -16,6 +19,7 @@ const { audit } = require('../../core/audit');
 const { FORMATS } = require('../../core/schema');
 const { HttpError } = require('../../lib/http');
 const mailer = require('../../services/mailer');
+const RS = require('./reminder-settings');
 const config = require('../../config');
 // readable Arabic text for notices (journey test): statuses in words, amounts as "1,150.00 ريال"
 const REF_AR = { interested_lead: 'عميل مهتم', under_review: 'قيد المراجعة', qualified: 'مؤهل', in_progress: 'قيد التنفيذ', awaiting_payment: 'بانتظار الدفع', successful: 'ناجحة', rejected: 'مرفوضة', cancelled: 'ملغاة', reversed: 'معكوسة' };
@@ -25,6 +29,17 @@ const fail = (s, m, c) => { throw new HttpError(s, m, c); };
 const EVENT_TYPES = ['request.received', 'request.reply', 'request.stale', 'request.email_problem', 'lead.created', 'lead.stale', 'lead.reminder', 'lead.reply', 'lead.email_problem', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'withdrawal.requested', 'withdrawal.approved', 'withdrawal.rejected', 'withdrawal.paid', 'withdrawal.cancelled', 'content.problem', 'content.review', 'command.done', 'executor.changed', 'health.problem', 'backup.problem', 'media.orphan_expiring'];
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Delivery-time suppression (owner 6.136): producers already skip deleted /
+// archived / merged records, but an event can sit in the outbox (or retry
+// after a failed send) while the record is deleted or archived. Re-check
+// here so no admin email or in-app notice is delivered for it afterwards.
+const leadGone = (l) => !l || !!l.deleted_at || !!l.archived_at || !!l.merged_into_id;
+async function requestGone(submissionId) {
+  if (!submissionId) return true;
+  const r = (await query(`SELECT s.deleted_at, l.deleted_at AS lead_deleted_at, l.archived_at AS lead_archived_at, l.merged_into_id
+    FROM form_submissions s LEFT JOIN hub_leads l ON l.id=s.lead_id WHERE s.id=$1`, [submissionId])).rows[0];
+  return !r || !!r.deleted_at || !!r.lead_deleted_at || !!r.lead_archived_at || !!r.merged_into_id;
+}
 
 async function describe(ev) {
   const p = ev.payload || {};
@@ -33,7 +48,7 @@ async function describe(ev) {
     const r = (await query(`SELECT s.id FROM form_submissions s WHERE s.id=$1`, [p.submission_id])).rows[0];
     if (!r) return null;
     const q = await R.get(require('../../core/actor').systemActor('notifications'), r.id).catch(() => null);
-    if (!q || q.deleted_at) return null;
+    if (!q || q.deleted_at || await requestGone(p.submission_id)) return null;
     const c = q.customer; const v = q.visit || {}; const ss = v.session || {}; const dv = v.device || {};
     const dur = (n) => (n == null ? null : n < 60 ? `${n} ث` : n < 3600 ? `${Math.round(n / 60)} د` : `${Math.round(n / 3600)} س`);
     const DEVN = { mobile: 'جوال', tablet: 'جهاز لوحي', desktop: 'كمبيوتر' };
@@ -53,12 +68,12 @@ async function describe(ev) {
     const stats = [['قبل الإرسال', dur(ss.secs_before_submit)], ['صفحات تصفحها', pagesN ? String(pagesN) : null], ['زياراته', v.visitor ? String(v.visitor.visits) : null], ['الجهاز', DEVN[dv.type] || null]];
     return { title: `طلب جديد ${q.ref_code}: ${q.type}`, mailTitle: `طلب جديد: ${q.type}`, body: `${c.name || 'عميل'}${c.company ? ` من ${c.company}` : ''} أرسل طلباً من ${q.source.title}.`,
       link: `/admin/#/requests/${q.id}`, assigned: null, extraEmails: [], rows, sections, stats, customer: c, quote: q.message,
-      badge: `${q.known_customer ? 'عميل سابق' : 'طلب جديد'} · ${q.ref_code}`, cta: 'فتح الطلب في لوحة التحكم', subject: `طلب جديد ${q.ref_code}: ${q.type}${c.name ? ` · ${c.name}` : ''}` };
+      badge: `${q.known_customer ? 'عميل سابق' : 'طلب جديد'} · ${q.ref_code}`, subject: `طلب جديد ${q.ref_code}: ${q.type}${c.name ? ` · ${c.name}` : ''}` };
   }
   if (ev.type === 'request.reply') {
     const R = require('../requests/service');
     const q = await R.get(require('../../core/actor').systemActor('notifications'), p.submission_id).catch(() => null);
-    if (!q) return null;
+    if (!q || q.deleted_at || await requestGone(p.submission_id)) return null;
     const m = q.messages.find(x => x.id === p.message_id) || q.messages.filter(x => x.direction === 'in').pop();
     if (!m) return null;
     const c = q.customer;
@@ -66,12 +81,12 @@ async function describe(ev) {
       body: `رد على الطلب ${q.ref_code} (${q.type}). الرد ظاهر في صفحة الطلب وأُعيد فتحه.`,
       link: `/admin/#/requests/${q.id}`, assigned: q.assigned_to || null, extraEmails: [], customer: c, quote: m.body || '(رسالة بدون نص)', quoteTitle: 'رد العميل',
       sections: [{ title: 'الطلب', rows: [['رقم الطلب', q.ref_code], ['نوع الطلب', q.type], ['الموضوع', m.subject], ['من', m.from], ['المسؤول', q.assigned_email]] }],
-      badge: `رد جديد · ${q.ref_code}`, cta: 'فتح الطلب والرد', subject: `رد من ${c.name || m.from || 'العميل'} على ${q.ref_code}` };
+      badge: `رد جديد · ${q.ref_code}`, subject: `رد من ${c.name || m.from || 'العميل'} على ${q.ref_code}` };
   }
   if (ev.type === 'request.email_problem') {
     const R = require('../requests/service');
     const q = await R.get(require('../../core/actor').systemActor('notifications'), p.submission_id).catch(() => null);
-    if (!q) return null;
+    if (!q || q.deleted_at || await requestGone(p.submission_id)) return null;
     const m = q.messages.find(x => x.id === p.message_id) || {};
     const what = R.EV_AR[p.type] || p.type; const c = q.customer;
     const why = (m.delivery && ((m.delivery.bounced && m.delivery.bounced.message) || (m.delivery.failed && m.delivery.failed.reason))) || m.error || null;
@@ -79,81 +94,81 @@ async function describe(ev) {
       body: `رسالة الطلب ${q.ref_code} إلى ${c.email || ''}: ${what}. تواصل مع العميل بالجوال أو واتساب، أو تحقق من عنوانه.`,
       link: `/admin/#/requests/${q.id}`, assigned: q.assigned_to || null, extraEmails: [], customer: c,
       sections: [{ title: 'الرسالة', rows: [['رقم الطلب', q.ref_code], ['الموضوع', m.subject], ['إلى', m.to], ['ما حدث', what], ['السبب', why]] }],
-      badge: `تنبيه بريد · ${q.ref_code}`, cta: 'فتح الطلب', subject: `${what}: ${q.ref_code}` };
+      badge: `تنبيه بريد · ${q.ref_code}`, subject: `${what}: ${q.ref_code}` };
   }
   if (ev.type === 'media.orphan_expiring') {
     return { title: 'ملف وسائط يتيم سيُحذف تلقائيًا قريبًا', mailTitle: 'تنبيه حذف ملف يتيم',
       body: `ملف لا ترتبط به أي صفحة حية سيُحذف من R2 بعد ${p.days_left || 7} أيام ما لم تحتفظ به من مكتبة الوسائط، تبويب الملفات اليتيمة.`,
       link: '/admin/#/media?tab=orphans', assigned: null, extraEmails: [],
       sections: [{ title: 'الملف', rows: [['الرابط', p.url], ['الأيام المتبقية', p.days_left]] }],
-      badge: 'تنبيه وسائط', cta: 'فتح مكتبة الوسائط', subject: 'ملف يتيم سيُحذف تلقائيًا من R2 قريبًا' };
+      badge: 'تنبيه وسائط', subject: 'ملف يتيم سيُحذف تلقائيًا من R2 قريبًا' };
   }
   if (ev.type === 'lead.stale') {
-    const l = (await query(`SELECT ref_code, name, company, interest, status, assigned_to, next_follow_up_at, deleted_at, merged_into_id FROM hub_leads WHERE id=$1`, [p.lead_id])).rows[0];
-    if (!l || l.deleted_at || l.merged_into_id || !['new', 'contacted', 'qualified', 'proposal', 'negotiation'].includes(l.status)) return null;
+    const l = (await query(`SELECT ref_code, name, company, interest, status, assigned_to, next_follow_up_at, deleted_at, archived_at, merged_into_id FROM hub_leads WHERE id=$1`, [p.lead_id])).rows[0];
+    if (leadGone(l) || !['new', 'contacted', 'qualified', 'proposal', 'negotiation'].includes(l.status)) return null;
     const byDate = p.kind === 'follow_up';
     return { title: `تذكير بمتابعة العميل المحتمل ${l.ref_code}`, mailTitle: 'عميل محتمل يحتاج متابعة',
       body: byDate ? `حان موعد متابعة ${l.name || 'عميل محتمل'}${l.company ? ` من ${l.company}` : ''}. افتح ملفه وحدّث حالته أو موعد المتابعة.`
-        : `لا حركة على ${l.name || 'عميل محتمل'}${l.company ? ` من ${l.company}` : ''} منذ أكثر من 7 أيام. افتح ملفه وتابعه أو أغلقه.`,
+        : `لا حركة على ${l.name || 'عميل محتمل'}${l.company ? ` من ${l.company}` : ''} منذ أكثر من ${p.idle_days || 7} أيام. افتح ملفه وتابعه أو أغلقه.`,
       link: `/admin/#/leads/${p.lead_id}`, assigned: l.assigned_to, extraEmails: [],
       sections: [{ title: 'العميل المحتمل', rows: [['المرجع', l.ref_code], ['الاسم', l.name], ['المنشأة', l.company], ['مهتم بـ', l.interest]] }],
-      badge: `تذكير متابعة · ${l.ref_code}`, cta: 'فتح ملف العميل المحتمل', subject: `تذكير: متابعة العميل المحتمل ${l.ref_code}` };
+      badge: `تذكير متابعة · ${l.ref_code}`, subject: `تذكير: متابعة العميل المحتمل ${l.ref_code}` };
   }
   if (ev.type === 'lead.reply') {
-    const l = (await query(`SELECT ref_code, name, company, assigned_to, deleted_at, merged_into_id FROM hub_leads WHERE id=$1`, [p.lead_id])).rows[0];
+    const l = (await query(`SELECT ref_code, name, company, assigned_to, deleted_at, archived_at, merged_into_id FROM hub_leads WHERE id=$1`, [p.lead_id])).rows[0];
     const m = (await query(`SELECT from_addr, subject, body_text FROM lead_messages WHERE id=$1`, [p.message_id])).rows[0];
-    if (!l || !m || l.deleted_at || l.merged_into_id) return null;
+    if (leadGone(l) || !m) return null;
     return { title: `رد بالبريد من ${l.name || m.from_addr || 'عميل محتمل'} (${l.ref_code})`, mailTitle: `${l.name || 'العميل'} رد على رسالتك`,
       body: `رد ${l.name || 'العميل المحتمل'}${l.company ? ` من ${l.company}` : ''} على رسالتك بالبريد. الرد ظاهر في تبويب المراسلات في ملفه.`,
       link: `/admin/#/leads/${p.lead_id}`, assigned: l.assigned_to, extraEmails: [], quote: m.body_text || '(رسالة بدون نص)', quoteTitle: 'رد العميل',
       sections: [{ title: 'العميل المحتمل', rows: [['المرجع', l.ref_code], ['الاسم', l.name], ['المنشأة', l.company], ['الموضوع', m.subject], ['من', m.from_addr]] }],
-      badge: `رد جديد · ${l.ref_code}`, cta: 'فتح ملف العميل المحتمل', subject: `رد من ${l.name || m.from_addr || 'عميل محتمل'} على رسالتك` };
+      badge: `رد جديد · ${l.ref_code}`, subject: `رد من ${l.name || m.from_addr || 'عميل محتمل'} على رسالتك` };
   }
   if (ev.type === 'lead.email_problem') {
-    const l = (await query(`SELECT ref_code, name, email, assigned_to, deleted_at, merged_into_id FROM hub_leads WHERE id=$1`, [p.lead_id])).rows[0];
+    const l = (await query(`SELECT ref_code, name, email, assigned_to, deleted_at, archived_at, merged_into_id FROM hub_leads WHERE id=$1`, [p.lead_id])).rows[0];
     const o = (await query(`SELECT subject, to_addr, error, delivery FROM outbound_emails WHERE id=$1`, [p.outbound_id])).rows[0];
-    if (!l || !o || l.deleted_at || l.merged_into_id) return null;
+    if (leadGone(l) || !o) return null;
     const R = require('../requests/service'); const what = R.EV_AR[p.type] || p.type;
     return { title: `رسالتنا لم تصل إلى ${l.name || o.to_addr} (${l.ref_code})`, mailTitle: what,
       body: `رسالة إلى ${o.to_addr}: ${what}. تواصل مع العميل بالجوال أو واتساب، أو تحقق من عنوانه.`,
       link: `/admin/#/leads/${p.lead_id}`, assigned: l.assigned_to, extraEmails: [],
       sections: [{ title: 'الرسالة', rows: [['المرجع', l.ref_code], ['الموضوع', o.subject], ['إلى', o.to_addr], ['ما حدث', what], ['السبب', o.error]] }],
-      badge: `تنبيه بريد · ${l.ref_code}`, cta: 'فتح ملف العميل المحتمل', subject: `${what}: ${l.ref_code}` };
+      badge: `تنبيه بريد · ${l.ref_code}`, subject: `${what}: ${l.ref_code}` };
   }
   if (ev.type === 'lead.reminder') {
-    const r = (await query(`SELECT r.body AS reminder_body, r.due_at, r.done_at, l.ref_code, l.name, l.company, l.interest, l.assigned_to, l.deleted_at, l.merged_into_id
+    const r = (await query(`SELECT r.body AS reminder_body, r.due_at, r.done_at, l.ref_code, l.name, l.company, l.interest, l.assigned_to, l.deleted_at, l.archived_at, l.merged_into_id
       FROM lead_reminders r JOIN hub_leads l ON l.id=r.lead_id WHERE r.id=$1`, [p.reminder_id])).rows[0];
-    if (!r || r.done_at || r.deleted_at || r.merged_into_id) return null;
+    if (!r || r.done_at || leadGone(r)) return null;
     const due = new Date(r.due_at).toLocaleString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short' });
     return { title: `تذكير بمتابعة العميل المحتمل ${r.ref_code}`, mailTitle: 'حان موعد تذكير متابعة',
       body: `حان موعد التذكير الخاص بـ${r.name || 'عميل محتمل'}${r.company ? ` من ${r.company}` : ''}${r.reminder_body ? `: ${r.reminder_body}` : ''}. افتح ملفه وتابعه أو حدّث التذكير.`,
       link: `/admin/#/leads/${p.lead_id}`, assigned: r.assigned_to, extraEmails: [],
       sections: [{ title: 'العميل المحتمل', rows: [['المرجع', r.ref_code], ['الاسم', r.name], ['المنشأة', r.company], ['مهتم بـ', r.interest], ['موعد التذكير', due], ['نص التذكير', r.reminder_body]] }],
-      badge: `تذكير متابعة · ${r.ref_code}`, cta: 'فتح ملف العميل المحتمل', subject: `تذكير: متابعة العميل المحتمل ${r.ref_code}` };
+      badge: `تذكير متابعة · ${r.ref_code}`, subject: `تذكير: متابعة العميل المحتمل ${r.ref_code}` };
   }
   if (ev.type === 'request.stale') {
     const R = require('../requests/service');
     const q = await R.get(require('../../core/actor').systemActor('notifications'), p.submission_id).catch(() => null);
-    if (!q || q.deleted_at || (p.kind !== 'follow_up' && q.status !== 'new')) return null; // answered, moved on or deleted since the reminder was raised
+    if (!q || q.deleted_at || await requestGone(p.submission_id) || (p.kind !== 'follow_up' && q.status !== 'new')) return null; // answered, moved on, deleted or archived since the reminder was raised
     const c = q.customer;
     const arrived = new Date(q.created_at).toLocaleString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short' });
     return { title: `تذكير: الطلب ${q.ref_code} ما زال بلا رد`, mailTitle: 'طلب ما زال بانتظار أول رد',
-      body: p.kind === 'follow_up' ? `حان موعد متابعة طلب ${c.name || 'عميل'}${c.company ? ` من ${c.company}` : ''}. افتح الطلب وتابع العميل أو حدّث موعد المتابعة.` : `طلب ${c.name || 'عميل'}${c.company ? ` من ${c.company}` : ''} وصل منذ أكثر من يوم عمل وما زال جديداً. افتح الطلب ورد على العميل أو حدّث حالته.`,
+      body: p.kind === 'follow_up' ? `حان موعد متابعة طلب ${c.name || 'عميل'}${c.company ? ` من ${c.company}` : ''}. افتح الطلب وتابع العميل أو حدّث موعد المتابعة.` : `طلب ${c.name || 'عميل'}${c.company ? ` من ${c.company}` : ''} وصل منذ أكثر من ${p.business_days || 1} يوم عمل وما زال جديداً. افتح الطلب ورد على العميل أو حدّث حالته.`,
       link: `/admin/#/requests/${q.id}`, assigned: q.assigned_to || null, extraEmails: [], customer: c, quote: q.message,
       sections: [{ title: 'الطلب', rows: [['رقم الطلب', q.ref_code], ['نوع الطلب', q.type], ['وصل في', arrived], ['الحالة', 'جديد'], ['المسؤول', q.assigned_email]] }],
-      badge: `تذكير متابعة · ${q.ref_code}`, cta: 'فتح الطلب والرد', subject: `تذكير: الطلب ${q.ref_code} ما زال بلا رد${c.name ? ` · ${c.name}` : ''}` };
+      badge: `تذكير متابعة · ${q.ref_code}`, subject: `تذكير: الطلب ${q.ref_code} ما زال بلا رد${c.name ? ` · ${c.name}` : ''}` };
   }
   if (ev.type === 'lead.created') {
-    const l = (await query(`SELECT l.ref_code, l.source, l.interest, l.assigned_to, p.slug, (SELECT f.settings FROM form_submissions s JOIN forms f ON f.id=s.form_id WHERE s.lead_id=l.id ORDER BY s.id LIMIT 1) AS form_settings
+    const l = (await query(`SELECT l.ref_code, l.source, l.interest, l.assigned_to, l.deleted_at, l.archived_at, l.merged_into_id, p.slug, (SELECT f.settings FROM form_submissions s JOIN forms f ON f.id=s.form_id WHERE s.lead_id=l.id ORDER BY s.id LIMIT 1) AS form_settings
       FROM hub_leads l LEFT JOIN landing_pages p ON p.id=l.page_id WHERE l.id=$1`, [p.lead_id])).rows[0];
-    if (!l) return null;
+    if (leadGone(l)) return null;
     const where = l.slug ? ` · /landing/${l.slug}/` : '';
     return { title: `عميل محتمل جديد ${l.ref_code}`, body: `المصدر: ${l.source}${where}${l.interest ? ` · ${l.interest}` : ''}${p.referral ? ' · عن طريق مسوق' : ''}`,
       link: `/admin/#/leads/${p.lead_id}`, assigned: l.assigned_to, extraEmails: ((l.form_settings || {}).notify_emails || []) };
   }
   if (ev.type === 'referral.registered') {
-    const r = (await query(`SELECT r.status, ap.display_name, l.ref_code FROM referrals r JOIN affiliate_profiles ap ON ap.id=r.profile_id JOIN hub_leads l ON l.id=r.lead_id WHERE r.id=$1`, [p.referral_id])).rows[0];
-    if (!r) return null;
+    const r = (await query(`SELECT r.status, ap.display_name, l.ref_code, l.deleted_at, l.archived_at, l.merged_into_id FROM referrals r JOIN affiliate_profiles ap ON ap.id=r.profile_id JOIN hub_leads l ON l.id=r.lead_id WHERE r.id=$1`, [p.referral_id])).rows[0];
+    if (leadGone(r)) return null;
     return { title: `إحالة جديدة من ${r.display_name}`, body: `العميل المحتمل ${r.ref_code} · الحالة: ${REF_AR[r.status] || r.status}`, link: `/admin/#/leads/${p.lead_id}`, extraEmails: [] };
   }
   if (ev.type === 'affiliate.registered') {
@@ -189,7 +204,7 @@ async function describe(ev) {
           ['حساباته', (a.social_profiles || []).join(' · ') || null]] },
       ],
       quote: a.experience || null, quoteTitle: 'خبرته كما كتبها',
-      badge: `مسوق جديد · ${status}`, cta: 'مراجعة طلب المسوق',
+      badge: `مسوق جديد · ${status}`,
       subject: `طلب انضمام مسوق جديد: ${a.display_name}` };
   }
   // Finance notices carry references and amounts only, never customer contact details.
@@ -223,9 +238,9 @@ async function describe(ev) {
   }
   if (['content.problem', 'content.review', 'command.done', 'executor.changed'].includes(ev.type)) return require('../content/notices').describe(ev.type, p);
   if (ev.type === 'backup.problem') return { title: 'فشل النسخ الاحتياطي لقاعدة البيانات', body: `${p.detail || ''} افتح صفحة حالة المنصة، بطاقة النسخ الاحتياطي، لمعرفة السبب وإصلاحه ثم اضغط «نسخ الآن».`.trim(),
-    link: '/admin/#/health', extraEmails: [], badge: 'تنبيه النسخ الاحتياطي', cta: 'فتح حالة المنصة' };
+    link: '/admin/#/health', extraEmails: [], badge: 'تنبيه النسخ الاحتياطي' };
   if (ev.type === 'health.problem') return { title: `تنبيه حالة المنصة: ${p.label || 'فحص فاشل'}`, body: `${p.detail || ''} افتح صفحة حالة المنصة لمعرفة التفاصيل وطريقة الإصلاح.`.trim(),
-    link: '/admin/#/health', extraEmails: [], badge: 'تنبيه حالة المنصة', cta: 'فتح حالة المنصة' };
+    link: '/admin/#/health', extraEmails: [], badge: 'تنبيه حالة المنصة' };
   return null;
 }
 
@@ -265,12 +280,11 @@ async function handle(ev) {
       const d = (await query(`INSERT INTO notification_deliveries(event_id, rule_id, channel, recipient) VALUES ($1,$2,'email',$3)
         ON CONFLICT (event_id, rule_id, recipient) DO UPDATE SET attempts=notification_deliveries.attempts RETURNING *`, [ev.id, rule.id, to])).rows[0];
       if (d.status === 'sent' || d.status === 'skipped') continue;
-      const url = siteUrl() + info.link;
-      const mail = { ar: true, title: info.mailTitle || info.title, intro: info.body, rows: info.rows || [], quote: info.quote || null, cta: { label: info.cta || 'فتح في لوحة التحكم', url },
+      const mail = { ar: true, title: info.mailTitle || info.title, intro: info.body, rows: info.rows || [], quote: info.quote || null,
         footer: 'وصلك هذا الإشعار من لوحة تحكم NX لأن دورك يستقبل هذا النوع من الإشعارات. تُعدَّل من الإعدادات ← الإشعارات.', brand: 'NX Solutions', logo: `${siteUrl()}/assets/images/logo.png`, badge: info.badge || null,
         customer: info.customer || null, stats: info.stats || null, quoteTitle: info.quoteTitle || null, sections: info.sections || [{ rows: info.rows || [] }],
         time: new Date(ev.occurred_at || Date.now()).toLocaleString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short' }) };
-      const r = await mailer.send({ to, subject: info.subject || info.title, text: mailer.textOf({ ...mail, ctaUrl: url }), html: mailer.noticeLayout(mail) });
+      const r = await mailer.send({ to, subject: info.subject || info.title, text: mailer.textOf(mail), html: mailer.noticeLayout(mail) });
       const status = r.ok ? 'sent' : r.skipped ? 'skipped' : 'failed';
       await query(`UPDATE notification_deliveries SET status=$2, attempts=attempts+1, last_error=$3, sent_at=CASE WHEN $2='sent' THEN now() END WHERE id=$1`,
         [d.id, status, r.ok ? null : String(r.error || r.status || (r.skipped ? 'mail not configured' : 'failed')).slice(0, 300)]);
@@ -302,7 +316,7 @@ async function listRules(actor) {
   const log = (await query(`SELECT d.channel, d.recipient, d.status, d.attempts, d.last_error, d.created_at, e.type FROM notification_deliveries d LEFT JOIN domain_events e ON e.id=d.event_id
     WHERE d.channel='email' ORDER BY d.id DESC LIMIT 30`)).rows;
   return { rules: rules.map(r => ({ id: Number(r.id), event_type: r.event_type, channel: r.channel, roles: r.roles, emails: r.emails, to_assigned: r.to_assigned, active: r.active })),
-    event_types: EVENT_TYPES, email: mailer.status(), recent_emails: log };
+    event_types: EVENT_TYPES, email: mailer.status(), recent_emails: log, reminder_settings: await RS.getReminderSettings() };
 }
 async function saveRule(actor, input = {}) {
   requirePerm(actor, 'notifications.manage');
@@ -323,4 +337,4 @@ async function saveRule(actor, input = {}) {
   }).then(() => listRules(actor));
 }
 
-module.exports = { handle, listMine, markRead, listRules, saveRule, EVENT_TYPES };
+module.exports = { handle, listMine, markRead, listRules, saveRule, saveReminderSettings: RS.saveReminderSettings, EVENT_TYPES };

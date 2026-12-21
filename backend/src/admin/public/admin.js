@@ -3071,6 +3071,26 @@
       const nr = await api('GET', '/notification-rules');
       const roles = can('users.manage') ? ((await cached('roles', '/roles')).items || []) : ['super_admin', 'marketing_manager', 'marketing_editor', 'sales_agent', 'finance_manager', 'finance_viewer'].map(k => ({ key: k, name: k }));
       const EV = { 'request.received': 'طلب جديد من نموذج', 'request.reply': 'رد العميل على رسالة', 'request.stale': 'تذكير بمتابعة طلب', 'lead.stale': 'تذكير بمتابعة عميل محتمل', 'request.email_problem': 'رسالتنا للعميل لم تصل', 'lead.created': 'عميل محتمل جديد (يدوي)', 'lead.reply': 'رد العميل المحتمل على رسالة بريد', 'lead.email_problem': 'رسالتنا للعميل المحتمل لم تصل', 'lead.reminder': 'تذكير شخصي بمتابعة عميل محتمل', 'referral.registered': 'إحالة جديدة من مسوق', 'affiliate.registered': 'طلب انضمام مسوق جديد', 'command.done': 'اكتمل طلب من صفحة الأوامر', 'content.problem': 'مشكلة في تشغيل المحتوى أو نشره', 'content.review': 'محتوى ينتظر الاعتماد' };
+      { // Automatic stale-reminder settings (owner 6.136): frequency, spacing, cap, off.
+        const rs = nr.reminder_settings || { enabled: true, lead_idle_days: 7, request_new_business_days: 1, repeat_days: 1, max_reminders: 0 };
+        const outR = h('div');
+        const en = h('input', { type: 'checkbox', checked: rs.enabled !== false });
+        const numR = (k, min, max) => h('input', { type: 'number', min, max, step: 1, value: rs[k] });
+        const fR = { lead_idle_days: numR('lead_idle_days', 1, 365), request_new_business_days: numR('request_new_business_days', 1, 30),
+          repeat_days: numR('repeat_days', 1, 365), max_reminders: numR('max_reminders', 0, 100) };
+        main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault();
+          act(() => api('PUT', '/notification-reminder-settings', { enabled: en.checked,
+            ...Object.fromEntries(Object.entries(fR).map(([k, el]) => [k, Number(el.value)])) }), 'حُفظت إعدادات التذكير', outR); } },
+          h('h2', null, 'تذكيرات المتابعة التلقائية'), outR,
+          h('p', { class: 'small muted' }, 'يُفحص كل دقيقة في أيام العمل (الأحد إلى الخميس). العميل المحتمل المفتوح بلا حركة أطول من مدة الخمول، أو حان موعد متابعته، والطلب الذي بقي «جديد» أطول من أيام العمل المحددة أو حان موعد متابعته، يرفع تذكيرًا واحدًا في اليوم كحد أقصى، ويتكرر بفاصل التكرار حتى الحد الأقصى لكل فترة خمول أو موعد. يتوقف التذكير عند التعامل مع السجل أو إغلاقه أو حذفه أو أرشفته، وتُلغى تذكيراته الشخصية وموعد متابعته عند الحذف أو الأرشفة. التذكير الشخصي الذي تضعه بنفسك على عميل محتمل يصلك مرة واحدة في موعده ولا تشمله هذه الإعدادات، وقواعد الإشعارات بالأسفل تحدد القناة والمستلمين.'),
+          h('label', { class: 'check' }, en, h('span', null, 'تفعيل تذكيرات المتابعة التلقائية')),
+          h('div', { class: 'grid2' },
+            fld('خمول العميل المحتمل قبل التذكير (أيام)', fR.lead_idle_days, 'بلا أي حركة على السجل'),
+            fld('بقاء الطلب «جديد» قبل التذكير (أيام عمل)', fR.request_new_business_days, 'الأحد إلى الخميس'),
+            fld('الفاصل بين تكرار التذكير (أيام)', fR.repeat_days, '1 = مرة كل يوم عمل كحد أقصى'),
+            fld('الحد الأقصى للتذكيرات لكل فترة', fR.max_reminders, '0 = بلا حد أقصى')),
+          h('button', { class: 'btn primary', type: 'submit' }, 'حفظ إعدادات التذكير')));
+      }
       const card = h('div', { class: 'card' }, h('h2', null, 'قواعد الإشعارات'),
         h('p', { class: 'small muted' }, nr.email.configured ? `البريد مفعّل (المرسل: ${nr.email.from}).` : ['البريد غير مفعّل بعد: الإشعارات داخل اللوحة تعمل، ورسائل البريد تُسجّل كـ «تخطي». ', h('a', { href: '#/settings/email' }, 'فعّل البريد')]));
       for (const ev of nr.event_types) for (const ch of ['in_app', 'email']) {
@@ -3392,7 +3412,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     'العميل المحتمل: الشخص نفسه، برقمه NX-L. ينشأ تلقائياً مع أول طلب، وطلباته التالية تنضم إلى سجله نفسه عند تطابق الجوال أو البريد.',
     'العميل: لا يوجد إلا بعد تحويل عميل محتمل، وعندها تُنشأ له فرصة تجارية. لا يتحول أحد إلى عميل تلقائياً.'];
   const LC_DELETE = [
-    'الحذف هنا حذف ناعم: يختفي السجل من القوائم والإحصاءات، ويبقى في «المحذوفات» للاستعادة، ولا يُمحى نهائياً.',
+    'الحذف هنا حذف ناعم: يختفي السجل من القوائم والإحصاءات، ويبقى في «المحذوفات» 90 يومًا للاستعادة، وبعدها تُخفى بياناته الشخصية نهائيًا ولا يمكن استعادته.',
     'الحذف متاح لصاحب صلاحية الإعدادات فقط، ويتطلب سبباً، ويُسجل في سجل التدقيق.',
     'لا تُرسل أي نسخة إلى نظام خارجي، فالحذف والاستعادة داخل المنصة فقط.'];
   const prioBadge = (pr) => (pr && pr !== 'normal' ? h('span', { class: 'badge ' + (pr === 'high' ? 'rq-stale' : 'closed') }, 'أولوية ' + PRIO[pr]) : null);
@@ -3401,7 +3421,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     : null);
   const deletedBanner = (x, restoreUrl, backHash) => h('div', { class: 'rq-alert in' }, icon('trash'),
     h('b', null, `هذا السجل محذوف منذ ${fmtDate(x.deleted_at)}${x.deleted_by ? ' بواسطة ' + x.deleted_by : ''}.`),
-    x.delete_reason ? ` السبب: ${x.delete_reason}.` : '', ' لا يظهر في القوائم ولا الإحصاءات.',
+    x.delete_reason ? ` السبب: ${x.delete_reason}.` : '', ' لا يظهر في القوائم ولا الإحصاءات. يبقى قابلًا للاستعادة 90 يومًا من حذفه، ثم تُخفى بياناته الشخصية نهائيًا.',
     h('span', { class: 'spacer' }),
     h('button', { class: 'btn sm primary', type: 'button', onclick: async () => { if (await act(() => api('POST', restoreUrl), 'استُعيد السجل')) route(); } }, 'استعادة'),
     h('a', { class: 'btn sm', href: backHash }, 'المحذوفات'));
@@ -3413,7 +3433,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       h('ul', { class: 'small muted' }, lines.map(l => h('li', null, l))), reason,
       h('button', { class: 'btn danger w-100', type: 'button', onclick: () => {
         if (!reason.value.trim()) { toast('اكتب سبب الحذف أولاً', true); return; }
-        dialog(title, [h('p', null, 'الحذف للسجل الخاطئ أو المزعج أو التجريبي، وهو لصاحب صلاحية الإعدادات فقط. إن كان السجل صحيحاً لكنه منتهٍ أو متوقف، فالأرشفة أنسب: قابلة للتراجع ويعود السجل بطلب جديد.'), h('p', null, 'سيختفي السجل من القوائم والإحصاءات، ويمكن استعادته من المحذوفات. السبب: ', h('b', null, reason.value.trim()))],
+        dialog(title, [h('p', null, 'الحذف للسجل الخاطئ أو المزعج أو التجريبي، وهو لصاحب صلاحية الإعدادات فقط. إن كان السجل صحيحاً لكنه منتهٍ أو متوقف، فالأرشفة أنسب: قابلة للتراجع ويعود السجل بطلب جديد.'), h('p', null, 'سيختفي السجل من القوائم والإحصاءات، ويمكن استعادته من المحذوفات خلال 90 يومًا، وبعدها تُخفى بياناته الشخصية نهائيًا. السبب: ', h('b', null, reason.value.trim()))],
           async () => { const r = await api('POST', url, { reason: reason.value.trim() }); toast('حُذف السجل'); location.hash = backHash; return r; }, 'تأكيد الحذف');
       } }, 'حذف السجل'));
   }
@@ -3432,7 +3452,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     'الأرشفة هي الخيار المعتاد للسجل المنتهي أو المتوقف أو المكرر الذي عولج: يخرج من اللوحة وقوائم العمل والمؤشرات والتذكيرات، ويبقى تاريخه كاملاً في «المؤرشفة».',
     'الأرشفة قابلة للتراجع في أي وقت من ملف السجل، وتتطلب سبباً يُسجل في الخط الزمني وسجل التدقيق، ومتاحة لمن له صلاحية العمل على العملاء المحتملين.',
     'إن أرسل العميل المؤرشف طلباً جديداً عاد سجله تلقائياً إلى المتابعة بملاحظة «أُعيد تفعيله بطلب جديد»، فلا يضيع تاريخه ولا ينشأ سجل مكرر بجانبه.',
-    'الحذف مختلف: لصاحب صلاحية الإعدادات فقط، وللسجل الخاطئ أو المزعج أو التجريبي، ويبقى في «المحذوفات» للاستعادة.'];
+    'الحذف مختلف: لصاحب صلاحية الإعدادات فقط، وللسجل الخاطئ أو المزعج أو التجريبي، ويبقى في «المحذوفات» 90 يومًا للاستعادة ثم تُخفى بياناته الشخصية نهائيًا.'];
   const followUpCard = (x, patchUrl, reload, out) => {
     const at = h('input', { type: 'date', value: x.next_follow_up_at ? new Date(new Date(x.next_follow_up_at).getTime() + 3 * 3600e3).toISOString().slice(0, 10) : '' });
     return h('div', { class: 'card' }, h('h3', null, icon('bell'), ' موعد المتابعة القادمة'),
@@ -4386,7 +4406,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       h('div', { class: 'rq-scroll sm' },
         r.other_requests.map(o => h('a', { class: 'rq-other', href: `#/requests/${o.id}` }, h('span', { class: 'mono' }, o.ref_code), rsBadge(o.status), h('small', { class: 'muted' }, `${o.form_name} · ${fmtDate(o.created_at)}`))),
         (r.person_requests || []).map(o => h('a', { class: 'rq-other', href: `#/requests/${o.id}` }, h('span', { class: 'mono' }, o.ref_code), rsBadge(o.status), h('small', { class: 'muted' }, `${o.form_name} · سجل ${o.lead_ref || ''} · ${fmtDate(o.created_at)}`))))));
-    if (!r.deleted_at) { const dc = deleteCard('حذف هذا الطلب', ['يختفي الطلب من القوائم والإحصاءات ويمكن استعادته من المحذوفات.', 'لا يمس العميل المحتمل ولا العميل ولا طلباتهما الأخرى.', 'الحذف داخل المنصة فقط، ولا توجد نسخة خارجية تُحذف أو تُزامن.'], `/requests/${id}/delete`, '#/requests?deleted=1');
+    if (!r.deleted_at) { const dc = deleteCard('حذف هذا الطلب', ['يختفي الطلب من القوائم والإحصاءات ويمكن استعادته من المحذوفات.', 'إن كان هذا آخر طلب حي للعميل المحتمل أُرشف تلقائيًا واختفى من قائمة العملاء المحتملين وقمعهم، واستعادة الطلب تعيده. العميل المرتبط وذو المال أو الإحالة الحية لا يُخفى.', 'الحذف داخل المنصة فقط، ولا توجد نسخة خارجية تُحذف أو تُزامن.'], `/requests/${id}/delete`, '#/requests?deleted=1');
       if (dc) right.appendChild(dc); }
   }
   function manualLeadDialog() {

@@ -143,19 +143,32 @@ a lead is converted, which also creates an opportunity. Spam submissions create 
   day), duplicate warning linking the person's other requests, bulk status/assignment,
   source/UTM and linked lead/customer on the detail page.
 - **Leads:** manual `priority` (high/normal/low) plus an automatic fresh flag (48 hours),
-  `next_follow_up_at`, stale reminder (`lead.stale`: follow-up due or 7 idle days, once per
-  day on business days), merge of duplicates (requests and references move to the kept
+  `next_follow_up_at`, stale reminder (`lead.stale`: follow-up due or idle past the configured
+  days, default 7, once per day on business days; see owner 6.136), merge of duplicates (requests and references move to the kept
   record; activities are append-only so both timelines get a merge note; blocked with two
   referrals, two customers, or a converted source), clearer Arabic stage labels.
 - **Customers:** `status` (active/inactive/blocked), editable contact details, notes, and
   the full request history through linked leads.
 - **Soft deletion (all three):** `deleted_at`/`deleted_by`/`delete_reason`, reason required,
   `settings.manage` only, audited, trash view (`?deleted=1`) with restore. Lists, stats,
-  dashboard and analytics exclude deleted (and merged) records. Semantics: deleting a
-  request touches neither lead nor customer; deleting a lead keeps its requests in the
-  inbox and does not delete the customer; deleting a customer keeps lead/request history
-  and is blocked while open opportunities or live payments exist. Deletion is platform
-  only: nothing is synced to or from any external system.
+  dashboard and analytics exclude deleted (and merged) records. Semantics (owner 6.135):
+  deleting a person's last live request auto-archives their lead (marker
+  `auto:all-requests-deleted`), so the person leaves the leads list, board, counts and
+  metrics; guards keep the lead visible when a customer is linked, the stage is
+  converted, the lead was created manually, or an opportunity, invoice, open/paid
+  commission or live referral exists, and restoring a request unarchives only an
+  auto-archived lead. Migration 056 repairs already-drifted leads with the same guards.
+  Deleting a lead keeps its requests in the inbox and does not delete the customer;
+  deleting a customer keeps lead/request history and is blocked while open opportunities
+  or live payments exist. Deletion is platform only: nothing is synced to or from any
+  external system.
+- **Trash retention (owner 6.135):** soft-deleted requests, leads and customers stay
+  restorable in the trash for **90 days** from `deleted_at`. After that the scheduled
+  `purgeExpiredTrash` sweep (server tick) anonymises personal data irreversibly
+  (form answers, contact details, message bodies; `purged_at` stamped) and restore is
+  refused with a `purged` conflict, while append-only audit/activity skeletons and money
+  records remain so finance and audit history never break. Money-carrying records cannot
+  be soft-deleted in the first place, so the sweep never anonymises financial data.
 
 ## CRM pipeline (owner 6.91, migration 042)
 
@@ -211,6 +224,20 @@ quoted in the panel) and the route stays `#/leads`.
   after one business day (Sunday-Thursday, Asia/Riyadh) raises `request.stale`
   at most once per day, never on Friday or Saturday, with an age filter and an
   overdue badge in the requests list.
+- **Admin notification email and reminder settings (owner 6.136):** team
+  notification email carries no CTA button and no admin link (in-app notices
+  keep their link; customer/marketer email is unchanged). Delivery rechecks
+  record state, so a notice queued before a request/lead was deleted or a
+  lead archived is suppressed; archiving, deleting or auto-archiving a lead
+  cancels its open personal reminders, follow-up date and unread in-app
+  notices, and deleting a request clears its follow-up date and unread
+  notices. Automatic stale reminders are configurable in Settings ->
+  Notifications: enabled/off, lead idle days (default 7), request-new
+  business days (default 1), repeat spacing (default 1 day, at most once per
+  Riyadh day) and a per-episode maximum (default 0 = no cap). The server
+  tick checks every minute on business days; reminders stop when the record
+  is handled, closed, deleted or archived. Personal reminders fire once at
+  their own due time and are not governed by these settings.
 
 ## Lead archive (owner 6.93, migration 043)
 

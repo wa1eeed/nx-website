@@ -12,13 +12,14 @@
 const crypto = require('crypto');
 const { query, tx } = require('../../db/pool');
 const { emit } = require('../../core/events');
-const { requirePerm, can } = require('../../core/actor');
+const { requirePerm, can, systemActor } = require('../../core/actor');
 const { audit } = require('../../core/audit');
 const { getSetting } = require('../../core/settings');
 const { open } = require('../../core/secrets');
 const { HttpError } = require('../../lib/http');
 const mailer = require('../../services/mailer');
 const VC = require('../../core/visit-context');
+const RS = require('../notifications/reminder-settings');
 const pick = (o, ks) => Object.fromEntries(ks.filter(k => o && o[k] !== undefined && o[k] !== '').map(k => [k, o[k]]));
 
 const fail = (s, m, c = 'bad_request') => { throw new HttpError(s, m, c); };
@@ -47,48 +48,60 @@ const SITE_FORM_AR = { 'contact-page': 'صفحة تواصل معنا', 'start-pr
 const RIYADH_OFFSET_MS = 3 * 3600e3;
 const riyadhWall = (date) => new Date(new Date(date).getTime() + RIYADH_OFFSET_MS); // read with getUTC*
 const isBusinessWall = (wall) => wall.getUTCDay() <= 4; // 0 Sunday .. 4 Thursday
-function followUpDeadline(createdAt) {
+function followUpDeadline(createdAt, businessDays = 1) {
   const wall = riyadhWall(createdAt);
   if (!isBusinessWall(wall)) { // weekend arrival: count from the start of Sunday
     wall.setUTCDate(wall.getUTCDate() + (7 - wall.getUTCDay()));
     wall.setUTCHours(0, 0, 0, 0);
   }
-  do { wall.setUTCDate(wall.getUTCDate() + 1); } while (!isBusinessWall(wall));
+  for (let n = Math.max(1, businessDays); n > 0; n--) {
+    do { wall.setUTCDate(wall.getUTCDate() + 1); } while (!isBusinessWall(wall));
+  }
   return new Date(wall.getTime() - RIYADH_OFFSET_MS);
 }
-const followUpDue = (createdAt, now = new Date()) => followUpDeadline(createdAt) <= now;
+const followUpDue = (createdAt, now = new Date(), businessDays = 1) => followUpDeadline(createdAt, businessDays) <= now;
 /** Latest creation time that is already due at `now` (the deadline never moves backwards
  *  as the creation time grows, so a binary search finds the exact cut-off for SQL). */
-function followUpCutoff(now = new Date()) {
+function followUpCutoff(now = new Date(), businessDays = 1) {
   let lo = now.getTime() - 10 * 86400e3; let hi = now.getTime();
-  while (hi - lo > 1000) { const mid = Math.floor((lo + hi) / 2); if (followUpDeadline(mid) <= now) lo = mid; else hi = mid; }
+  while (hi - lo > 1000) { const mid = Math.floor((lo + hi) / 2); if (followUpDeadline(mid, businessDays) <= now) lo = mid; else hi = mid; }
   return new Date(lo);
 }
 const riyadhDate = (date) => riyadhWall(date).toISOString().slice(0, 10);
 /**
- * Raise one reminder notice (request.stale) for every request that is still "new" past its
- * deadline. Called from the server tick every minute; the notice itself is delivered by the
- * notifications module under its editable rules (in-app and email, migration 037).
- * No spam: reminders go out on business days only, and the idempotency key allows at most
- * one reminder per request per Riyadh day, however often the tick runs. A request that was
- * answered or moved on in the meantime is skipped here and again when the notice is built.
+ * Raise one reminder notice (request.stale) for every request still "new" past
+ * its deadline (configured request_new_business_days, default 1) or past its
+ * follow-up date. Called from the server tick every minute; delivery follows
+ * the editable notification rules (in-app and email, migration 037).
+ * No spam: business days only, at most one per request per Riyadh day,
+ * spaced by repeat_days and capped per episode by max_reminders (0 = no cap;
+ * owner 6.136). Deleted requests and deleted/archived/merged leads are
+ * skipped here and again when the notice is built.
  */
 async function remindStale(now = new Date()) {
   if (!isBusinessWall(riyadhWall(now))) return 0;
-  const candidates = (await query(`SELECT id, created_at, status, next_follow_up_at FROM form_submissions
-    WHERE deleted_at IS NULL AND lead_id IS NOT NULL AND (
-      (status='new' AND created_at < $1) OR (status IN ('new','in_progress','replied','waiting') AND next_follow_up_at IS NOT NULL AND next_follow_up_at <= $2))
-    ORDER BY created_at LIMIT 200`,
-  [new Date(now.getTime() - 23 * 3600e3), now])).rows.filter(r => (r.status === 'new' && followUpDue(r.created_at, now)) || (r.next_follow_up_at && new Date(r.next_follow_up_at) <= now));
+  const st = await RS.getReminderSettings();
+  if (!st.enabled) return 0;
+  const candidates = (await query(`SELECT s.id, s.created_at, s.status, s.next_follow_up_at FROM form_submissions s
+    JOIN hub_leads l ON l.id=s.lead_id
+    WHERE s.deleted_at IS NULL AND l.deleted_at IS NULL AND l.archived_at IS NULL AND l.merged_into_id IS NULL AND (
+      (s.status='new' AND s.created_at < $1) OR (s.status IN ('new','in_progress','replied','waiting') AND s.next_follow_up_at IS NOT NULL AND s.next_follow_up_at <= $2))
+    ORDER BY s.created_at LIMIT 200`,
+  [new Date(now.getTime() - 23 * 3600e3), now])).rows.filter(r => (r.status === 'new' && followUpDue(r.created_at, now, st.request_new_business_days)) || (r.next_follow_up_at && new Date(r.next_follow_up_at) <= now));
   let sent = 0;
   for (const c of candidates) {
     const raised = await tx(async (db) => {
-      const r = (await db.query(`SELECT id, status, created_at, next_follow_up_at, deleted_at FROM form_submissions WHERE id=$1 FOR UPDATE`, [c.id])).rows[0];
+      const r = (await db.query(`SELECT s.id, s.status, s.created_at, s.next_follow_up_at, s.deleted_at,
+          l.deleted_at AS lead_deleted_at, l.archived_at AS lead_archived_at, l.merged_into_id
+        FROM form_submissions s JOIN hub_leads l ON l.id=s.lead_id WHERE s.id=$1 FOR UPDATE OF s`, [c.id])).rows[0];
       const byDate = r && r.next_follow_up_at && new Date(r.next_follow_up_at) <= now && OPEN.includes(r.status);
-      const byAge = r && r.status === 'new' && followUpDue(r.created_at, now);
-      if (!r || r.deleted_at || (!byDate && !byAge)) return false;
+      const byAge = r && r.status === 'new' && followUpDue(r.created_at, now, st.request_new_business_days);
+      if (!r || r.deleted_at || r.lead_deleted_at || r.lead_archived_at || r.merged_into_id || (!byDate && !byAge)) return false;
+      const anchor = byDate ? new Date(r.next_follow_up_at).toISOString() : new Date(r.created_at).toISOString();
+      if (!await RS.canRemind(db, 'request.stale', r.id, anchor, now, st)) return false;
       const evId = await emit(db, 'request.stale', { aggregateType: 'request', aggregateId: r.id,
-        payload: { submission_id: Number(r.id), kind: byDate ? 'follow_up' : 'new', deadline: byDate ? new Date(r.next_follow_up_at).toISOString() : followUpDeadline(r.created_at).toISOString() },
+        payload: { submission_id: Number(r.id), kind: byDate ? 'follow_up' : 'new', anchor, business_days: st.request_new_business_days,
+          deadline: byDate ? new Date(r.next_follow_up_at).toISOString() : followUpDeadline(r.created_at, st.request_new_business_days).toISOString() },
         idempotencyKey: `request.stale:${r.id}:${riyadhDate(now)}` });
       if (!evId) return false; // already reminded today
       await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body) VALUES ($1,'system','reminder',$2)`,
@@ -158,7 +171,7 @@ function present(r, full = false) {
     linked_customer: r.lead_customer_id ? { id: Number(r.lead_customer_id), name: r.customer_name || null, status: r.customer_status || 'active', deleted: !!r.customer_deleted_at } : null,
     next_follow_up_at: r.next_follow_up_at || null,
     follow_up_overdue: !!(r.next_follow_up_at && OPEN.includes(r.status) && new Date(r.next_follow_up_at) <= new Date()),
-    deleted_at: r.deleted_at || null, deleted_by: r.deleted_by || null, delete_reason: r.delete_reason || null,
+    deleted_at: r.deleted_at || null, deleted_by: r.deleted_by || null, delete_reason: r.delete_reason || null, purged_at: r.purged_at || null,
     known_customer: !!r.duplicate, affiliate_name: r.affiliate_name || null,
     assigned_to: r.assigned_to && Number(r.assigned_to), assigned_email: r.assigned_email || null,
     replies_in: r.replies_in || 0, last_message_at: r.last_message_at || null, reply_unread_at: r.reply_unread_at || null,
@@ -428,9 +441,90 @@ async function releaseSpam(actor, ref) {
   });
   return get(actor, String(out));
 }
+
+// Deleted-request lead visibility (owner 6.135): deleting a person's last
+// live request must not leave them in the leads pipeline. The lead is
+// auto-archived (reversible, history kept) unless a guard says the person
+// still matters operationally: a linked customer / converted stage, an
+// opportunity, money (invoice or open/paid commission), a live referral,
+// or a manually created lead (known outside the form). Restoring a request
+// unarchives only a lead this rule archived (marker prefix), never one a
+// person archived deliberately.
+const AUTO_ARCHIVE_MARKER = 'auto:all-requests-deleted';
+async function syncLeadAfterRequestDelete(db, actor, leadId, refCode) {
+  if (!leadId) return false;
+  const l = (await db.query('SELECT * FROM hub_leads WHERE id=$1 FOR UPDATE', [leadId])).rows[0];
+  if (!l || l.deleted_at || l.merged_into_id || l.archived_at) return false;
+  const live = Number((await db.query(`SELECT count(*)::int AS n FROM form_submissions
+    WHERE lead_id=$1 AND deleted_at IS NULL AND status<>'spam'`, [leadId])).rows[0].n);
+  if (live > 0) return false;
+  if (l.customer_id || l.status === 'converted' || l.source === 'manual') return false;
+  const guard = (await db.query(`SELECT
+    EXISTS (SELECT 1 FROM opportunities WHERE lead_id=$1) AS opp,
+    EXISTS (SELECT 1 FROM invoices i WHERE i.lead_id=$1
+      OR i.opportunity_id IN (SELECT id FROM opportunities WHERE lead_id=$1)) AS inv,
+    EXISTS (SELECT 1 FROM commission_records c JOIN referrals r ON r.id=c.referral_id
+      WHERE r.lead_id=$1 AND c.status IN ('pending','under_review','approved','payable','paid')) AS comm,
+    EXISTS (SELECT 1 FROM referrals WHERE lead_id=$1
+      AND status NOT IN ('rejected','cancelled','reversed')) AS ref`, [leadId])).rows[0];
+  if (guard.opp || guard.inv || guard.comm || guard.ref) return false;
+  const reason = `${AUTO_ARCHIVE_MARKER} — أُرشف تلقائيًا: حُذف آخر طلب حي له (${refCode || ''}) فلا يظهر في العملاء المحتملين. استعادة الطلب تعيده.`;
+  await db.query('UPDATE hub_leads SET archived_at=now(), archived_by=$2, archive_reason=$3, updated_at=now() WHERE id=$1',
+    [leadId, actor.label, reason]);
+  const remindersCancelled = await require('../leads/service').cancelLeadReminders(db, leadId);
+  await db.query(`INSERT INTO lead_activities(lead_id, actor_label, kind, body, data) VALUES ($1,$2,'note',$3,$4)`,
+    [leadId, actor.label, 'أُرشف تلقائيًا لأن آخر طلب حي له حُذف؛ استعادة الطلب تعيده إلى المتابعة.',
+     JSON.stringify({ auto_archived: true, via: 'request_delete', request: refCode || null })]);
+  await audit(db, actor, 'lead.auto_archive', { entityType: 'lead', entityId: leadId,
+    before: { ref_code: l.ref_code, status: l.status }, after: { archived: true, via: 'request_delete', request: refCode || null, reminders_cancelled: remindersCancelled } });
+  return true;
+}
+async function syncLeadAfterRequestRestore(db, actor, leadId, refCode) {
+  if (!leadId) return false;
+  const l = (await db.query('SELECT * FROM hub_leads WHERE id=$1 FOR UPDATE', [leadId])).rows[0];
+  if (!l || !l.archived_at || !String(l.archive_reason || '').startsWith(AUTO_ARCHIVE_MARKER)) return false;
+  await db.query('UPDATE hub_leads SET archived_at=NULL, archived_by=NULL, archive_reason=NULL, updated_at=now() WHERE id=$1', [leadId]);
+  await db.query(`INSERT INTO lead_activities(lead_id, actor_label, kind, body, data) VALUES ($1,$2,'note',$3,$4)`,
+    [leadId, actor.label, 'أُعيد إلى المتابعة لأن طلبه استُعيد من المحذوفات.',
+     JSON.stringify({ auto_unarchived: true, via: 'request_restore', request: refCode || null })]);
+  await audit(db, actor, 'lead.auto_unarchive', { entityType: 'lead', entityId: leadId,
+    after: { archived: false, via: 'request_restore', request: refCode || null } });
+  return true;
+}
+// Trash retention (owner 6.135): soft-deleted requests/leads/customers stay
+// restorable in the trash for 90 days. After that their personal data is
+// anonymised irreversibly (append-only audit/activity skeletons and money
+// records stay, so finance and audit history never break) and restore is
+// refused. Money-carrying leads/customers cannot be soft-deleted in the
+// first place, so nothing financial is ever anonymised by this sweep.
+const TRASH_RETENTION_DAYS = 90;
+async function purgeExpiredTrash(now = new Date()) {
+  const cutoff = new Date(now.getTime() - TRASH_RETENTION_DAYS * 86400e3);
+  return tx(async (db) => {
+    const reqs = (await db.query(`UPDATE form_submissions
+      SET data='{}'::jsonb, consent='{}'::jsonb, ip_hash=NULL, purged_at=now(), updated_at=now()
+      WHERE deleted_at IS NOT NULL AND deleted_at < $1 AND purged_at IS NULL RETURNING id`, [cutoff])).rows;
+    for (const r of reqs) {
+      await db.query(`UPDATE request_messages SET from_addr=NULL, to_addr=NULL, subject=NULL, body_text=NULL WHERE submission_id=$1`, [r.id]);
+    }
+    const leads = (await db.query(`UPDATE hub_leads
+      SET name=NULL, email=NULL, phone=NULL, company=NULL, interest=NULL, message=NULL,
+          first_touch=NULL, last_touch=NULL, purged_at=now(), updated_at=now()
+      WHERE deleted_at IS NOT NULL AND deleted_at < $1 AND purged_at IS NULL RETURNING id`, [cutoff])).rows;
+    const customers = (await db.query(`UPDATE customers
+      SET name='[purged]', company_name=NULL, email=NULL, phone=NULL, notes=NULL, purged_at=now(), updated_at=now()
+      WHERE deleted_at IS NOT NULL AND deleted_at < $1 AND purged_at IS NULL RETURNING id`, [cutoff])).rows;
+    const total = reqs.length + leads.length + customers.length;
+    if (total) await audit(db, systemActor('system'), 'trash.purge', { entityType: 'trash', entityId: null,
+      after: { requests: reqs.length, leads: leads.length, customers: customers.length, retention_days: TRASH_RETENTION_DAYS } });
+    return { requests: reqs.length, leads: leads.length, customers: customers.length };
+  });
+}
 /**
- * Soft delete (owner 6.90): settings.manage only, reason required, audited.
- * Hides the request everywhere; the lead and the customer are untouched.
+ * Soft delete (owner 6.90, lead visibility 6.135): settings.manage only,
+ * reason required, audited. Hides the request everywhere; deleting the
+ * person's last live request auto-archives the lead (guards above), and
+ * restoring the request brings an auto-archived lead back.
  */
 async function deleteRequest(actor, ref, x = {}) {
   requirePerm(actor, 'settings.manage');
@@ -439,9 +533,11 @@ async function deleteRequest(actor, ref, x = {}) {
   await tx(async (db) => {
     const r = await row(db, ref, { allowDeleted: true });
     if (r.deleted_at) fail(409, 'request is already deleted', 'conflict');
-    await db.query('UPDATE form_submissions SET deleted_at=now(), deleted_by=$2, delete_reason=$3, reply_unread_at=NULL, updated_at=now() WHERE id=$1', [r.id, actor.label, reason]);
+    await db.query('UPDATE form_submissions SET deleted_at=now(), deleted_by=$2, delete_reason=$3, reply_unread_at=NULL, next_follow_up_at=NULL, updated_at=now() WHERE id=$1', [r.id, actor.label, reason]);
+    await db.query(`UPDATE notifications SET read_at=now() WHERE read_at IS NULL AND link=$1`, [`/admin/#/requests/${r.id}`]);
     await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, body) VALUES ($1,$2,'delete',$3)`, [r.id, actor.label, reason]);
     await audit(db, actor, 'request.delete', { entityType: 'request', entityId: r.id, before: { ref_code: r.ref_code, status: r.status }, after: { deleted: true, reason } });
+    await syncLeadAfterRequestDelete(db, actor, r.lead_id, r.ref_code);
   });
   return { ok: true };
 }
@@ -450,9 +546,11 @@ async function restoreRequest(actor, ref) {
   await tx(async (db) => {
     const r = await row(db, ref, { allowDeleted: true });
     if (!r.deleted_at) fail(409, 'request is not deleted', 'conflict');
+    if (r.purged_at) fail(409, 'this record was purged after 90 days in the trash and can no longer be restored', 'purged');
     await db.query('UPDATE form_submissions SET deleted_at=NULL, deleted_by=NULL, delete_reason=NULL, updated_at=now() WHERE id=$1', [r.id]);
     await db.query(`INSERT INTO request_events(submission_id, actor_label, kind) VALUES ($1,$2,'restore')`, [r.id, actor.label]);
     await audit(db, actor, 'request.restore', { entityType: 'request', entityId: r.id, after: { deleted: false } });
+    await syncLeadAfterRequestRestore(db, actor, r.lead_id, r.ref_code);
   });
   return get(actor, ref);
 }
@@ -761,4 +859,4 @@ async function forLead(actor, leadRef) {
   return { requests, messages, visits };
 }
 
-module.exports = { reconcileEmailEvents, releaseSpam, forLead, STATUSES, OPEN, list, stats, get, update, bulkUpdate, deleteRequest, restoreRequest, notifyStatus, addNote, markSeen, attention, remindStale, followUpDeadline, followUpDue, recentEmailEvents, EV_AR, sendEmail, inbound, verifySvix, present, answers };
+module.exports = { reconcileEmailEvents, releaseSpam, forLead, STATUSES, OPEN, list, stats, get, update, bulkUpdate, deleteRequest, restoreRequest, purgeExpiredTrash, TRASH_RETENTION_DAYS, notifyStatus, addNote, markSeen, attention, remindStale, followUpDeadline, followUpDue, recentEmailEvents, EV_AR, sendEmail, inbound, verifySvix, present, answers };

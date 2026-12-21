@@ -68,13 +68,18 @@ test('soft delete a request: hidden everywhere, trash is owner-only, restore bri
   await assert.rejects(RQ.list(sales, { deleted: '1' }), /settings.manage/, 'trash is owner-only');
   const trash = await RQ.list(admin(), { deleted: '1' });
   assert.ok(trash.items.some(x => x.id === item.id && x.delete_reason === 'طلب مكرر بالخطأ'));
-  const lead = (await LD.listLeads(admin(), { q: 'del@shop' })).items[0];
-  assert.ok(lead, 'deleting a request does not touch its lead');
+  assert.equal((await LD.listLeads(admin(), { q: 'del@shop' })).items.length, 0,
+    'deleting the last live request hides the lead from the pipeline (owner 6.135)');
+  assert.equal((await LD.board(admin())).stages.flatMap(x => x.items).some(x => x.email === 'del@shop.example'), false,
+    'and from the board');
+  const archived = (await LD.listLeads(admin(), { q: 'del@shop', archived: '1' })).items[0];
+  assert.ok(archived && archived.archive_reason.startsWith('auto:all-requests-deleted'), 'auto-archived with marker');
   const audit = (await pool.query(`SELECT action FROM audit_logs WHERE action='request.delete' AND entity_id=$1`, [String(item.id)])).rows;
   assert.equal(audit.length, 1);
   const restored = await RQ.restoreRequest(admin(), item.id);
   assert.equal(restored.deleted_at, null);
   assert.equal((await RQ.list(admin(), { q: 'del@shop' })).total, 1);
+  assert.equal((await LD.listLeads(admin(), { q: 'del@shop' })).items.length, 1, 'restoring the request brings the lead back');
   assert.ok(r.ref);
 });
 
@@ -170,4 +175,30 @@ test('notification config is surfaced honestly and recipients are editable', asy
   assert.deepEqual(after.extra_emails, ['boss@nx.test']);
   const stats = await RQ.stats(admin(), {});
   assert.ok(stats.notify && stats.notify.recipients.includes('boss@nx.test'), 'requests page gets the config');
+});
+
+test('deleting one of several requests keeps the lead; guards keep customer/money leads visible', async () => {
+  await submit({ name: 'متعدد', email: 'multi@shop.example', phone: '0553334466', message: 'أول' });
+  await submit({ name: 'متعدد', email: 'multi@shop.example', phone: '0553334466', message: 'ثان' });
+  const items = (await RQ.list(admin(), { q: 'multi@shop' })).items;
+  assert.equal(items.length, 2);
+  await RQ.deleteRequest(admin(), items[0].id, { reason: 'مكرر' });
+  assert.equal((await LD.listLeads(admin(), { q: 'multi@shop' })).items.length, 1, 'one live request remains: lead stays');
+  await RQ.deleteRequest(admin(), items[1].id, { reason: 'مكرر' });
+  assert.equal((await LD.listLeads(admin(), { q: 'multi@shop' })).items.length, 0, 'last live request deleted: lead hidden');
+});
+
+test('trash retention: 90 days restorable, then personal data anonymised and restore refused', async () => {
+  const r = await submit({ name: 'مهملات', email: 'trash@shop.example', phone: '0553334477', message: 'سيحذف' });
+  const item = (await RQ.list(admin(), { q: 'trash@shop' })).items[0];
+  await RQ.deleteRequest(admin(), item.id, { reason: 'تجريبي' });
+  assert.deepEqual(await RQ.purgeExpiredTrash(new Date(Date.now() + 89 * 86400e3)),
+    { requests: 0, leads: 0, customers: 0 }, 'inside 90 days nothing is purged');
+  const out = await RQ.purgeExpiredTrash(new Date(Date.now() + 91 * 86400e3));
+  assert.ok(out.requests >= 1, 'expired trash purged');
+  const row = (await pool.query('SELECT data, purged_at FROM form_submissions WHERE id=$1', [item.id])).rows[0];
+  assert.deepEqual(row.data, {}, 'personal answers anonymised');
+  assert.ok(row.purged_at);
+  await assert.rejects(RQ.restoreRequest(admin(), item.id), /purged after 90 days/);
+  assert.ok(r.ref);
 });

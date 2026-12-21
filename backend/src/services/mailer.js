@@ -213,7 +213,7 @@ function infoLayout({ ar, title, intro, rows, quote, cta, footer, brand = 'NX Pa
 // Team notice (owner 6.50): the branded layout for admin notifications. Email-safe: tables, inline
 // styles, solid colour fallbacks for gradients, no script, every value escaped. Labels are dark
 // and bold, values grey.
-function noticeLayout({ ar = true, badge, title, intro, time, customer, stats, sections, quote, quoteTitle, cta, footer, logo, brand = 'NX Solutions' }) {
+function noticeLayout({ ar = true, badge, title, intro, time, customer, stats, sections, quote, quoteTitle, footer, logo, brand = 'NX Solutions' }) { // owner 6.136: no CTA button in admin notification email
   const dir = ar ? 'rtl' : 'ltr'; const al = ar ? 'right' : 'left'; const op = ar ? 'left' : 'right';
   const F = "Tajawal,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif";
   const t = (s, w, size, c, extra = '') => `font-family:${F};font-weight:${w};font-size:${size}px;color:${c};direction:${dir};text-align:${al};${extra}`;
@@ -298,9 +298,6 @@ function noticeLayout({ ar = true, badge, title, intro, time, customer, stats, s
           </div>
         </td></tr>` : ''}
         ${secHtml}
-        ${cta ? `<tr><td style="padding:26px 28px 4px" align="center">
-          <a href="${esc(cta.url)}" style="display:inline-block;background:#205295;color:#FFFFFF;text-decoration:none;font-family:${F};font-weight:800;font-size:15px;padding:14px 30px;border-radius:12px">${esc(cta.label)}</a>
-        </td></tr>` : ''}
         <tr><td style="padding:22px 28px 26px">
           <div style="border-top:1px solid #E7EBF0;padding-top:14px;${t(0, 400, 12, '#9AA6B6', 'line-height:1.8')}">${esc(footer)}</div>
         </td></tr>
@@ -403,9 +400,8 @@ function newLeadMail({ lead, partner, adminUrl }) {
   return {
     subject: partner ? `New request via ${partner.name} — ${lead.name || 'client'}`
                      : `New direct request — ${lead.name || 'client'}`,
-    html: infoLayout({ ar: false, title, intro, rows, quote: lead.note,
-                       cta: { label: 'Open the requests queue', url: adminUrl }, footer }),
-    text: textOf({ title, intro, rows, quote: lead.note, ctaUrl: adminUrl, footer }),
+    html: infoLayout({ ar: false, title, intro, rows, quote: lead.note, footer }), // owner 6.136: admin email carries no button
+    text: textOf({ title, intro, rows, quote: lead.note, footer }),
   };
 }
 

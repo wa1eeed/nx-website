@@ -11,6 +11,48 @@ are named here.
 
 ## [Unreleased]
 
+### Admin notification email without CTA + configurable stale reminders (owner 6.136, 2026-12-21)
+
+- Admin notification email no longer carries a CTA button or an admin
+  link, for every event type (new request/lead, reply, email problem,
+  stale/follow-up reminder, personal reminder, referral, marketer
+  registration, content and command notices) in HTML and plain text; the
+  legacy new-lead mail lost its button too. In-app notices keep their
+  link, and customer/marketer email is unchanged.
+- Deleted or archived records no longer notify: delivery rechecks the
+  request/lead state, so an event queued before a delete or archive is
+  suppressed instead of emailing the team about a gone record.
+  Archiving, deleting or auto-archiving a lead cancels its open personal
+  reminders, clears its follow-up date and clears its unread in-app
+  notices; deleting a request does the same for that request.
+- Stale-reminder frequency is configurable in Settings -> Notifications:
+  enable/off, lead idle days (default 7), request-new business days
+  (default 1), repeat spacing in days (default 1, at most once per
+  Riyadh day) and a per-episode maximum (default 0 = no cap). Checks run
+  every minute on business days (Sunday-Thursday, Asia/Riyadh) and stop
+  when the record is handled, closed, deleted or archived. Personal
+  reminders still fire once at their own due time. Asset
+  `admin.js?v=46`.
+
+### Deleted-request lead visibility + 90-day trash retention (owner 6.135, 2026-12-21)
+
+- Deleting a person's last live request now auto-archives their lead, so
+  they leave the leads list, pipeline board, counts and metrics instead of
+  lingering after their requests were deleted. Guards keep the lead
+  visible when a customer is linked, the stage is converted, the lead was
+  created manually, or an opportunity, invoice, open/paid commission or
+  live referral exists. Restoring a request brings an auto-archived lead
+  back; a deliberate archive is never undone this way. Migration
+  `056_deleted_request_lead_visibility.sql` repairs already-drifted leads
+  with the same guards.
+- Trash retention is now explicit: soft-deleted requests, leads and
+  customers stay restorable for 90 days; after that a scheduled sweep
+  (`purgeExpiredTrash`, server tick) anonymises their personal data
+  irreversibly and restore is refused, while append-only audit/activity
+  skeletons and money records stay intact. Admin copy states the 90 days
+  in the delete dialog, the deleted banner and the section guides.
+  Asset `admin.js?v=45`.
+
 ### Tracking-link root destination + page title alignment (owner 6.134, 2026-12-21)
 
 - A tracking link whose custom destination is exactly `/` (the company
