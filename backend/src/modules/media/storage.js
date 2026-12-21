@@ -90,6 +90,36 @@ function unsafeSvg(buf) {
   const x = buf.toString('utf8').toLowerCase();
   return /<script|<foreignobject|<iframe|<embed|<object|<!entity|<!doctype|\son[a-z]+\s*=|javascript:|data:text\/html|<use[^>]+href\s*=\s*["'](?!#)|@import|<image[^>]+href\s*=\s*["'](?!data:image\/(png|jpe?g|gif|webp);)/.test(x);
 }
+/** Real pixel dimensions from the file bytes (PNG/JPEG/GIF/WebP), so the
+ * media registry never trusts uploader-declared width/height. The landing
+ * quality gate verifies the 1200x630 share image against these values. */
+function imageDimensions(buf, type) {
+  try {
+    if (type === 'image/png' && buf.length >= 24 && buf.toString('ascii', 1, 4) === 'PNG')
+      return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+    if (type === 'image/gif' && buf.length >= 10)
+      return { width: buf.readUInt16LE(6), height: buf.readUInt16LE(8) };
+    if (type === 'image/webp' && buf.length >= 30 && buf.toString('ascii', 0, 4) === 'RIFF') {
+      const fmt = buf.toString('ascii', 12, 16);
+      if (fmt === 'VP8X') return { width: 1 + buf.readUIntLE(24, 3), height: 1 + buf.readUIntLE(27, 3) };
+      if (fmt === 'VP8L') { const b = buf.readUInt32LE(21); return { width: 1 + (b & 0x3fff), height: 1 + ((b >> 14) & 0x3fff) }; }
+      if (fmt === 'VP8 ') return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+    }
+    if (type === 'image/jpeg' && buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+      let i = 2;
+      while (i + 9 < buf.length) {
+        if (buf[i] !== 0xff) { i++; continue; }
+        const marker = buf[i + 1];
+        if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc)
+          return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+        const len = buf.readUInt16BE(i + 2);
+        if (len < 2) break;
+        i += 2 + len;
+      }
+    }
+  } catch (_) { /* unreadable header: dimensions stay unknown, gate will say so */ }
+  return null;
+}
 const slugName = (n) => String(n || 'file').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'file';
 
 /** Check bytes before they are stored. */
@@ -107,7 +137,9 @@ async function store(actor, buf, t, x, source, max) {
   const c = await configured();
   const key = makeKey(c, x.filename, t, x.folder);
   await putBytes(c, key, buf, t);
-  const row = await M.register(actor, { url: `${c.publicUrl}/${key}`, kind: TYPES[t][1], alt_ar: x.alt_ar, alt_en: x.alt_en, width: x.width, height: x.height, page: x.page }, source, { stored: true });
+  const dims = TYPES[t][1] === 'image' ? imageDimensions(buf, t) : null;
+  const row = await M.register(actor, { url: `${c.publicUrl}/${key}`, kind: TYPES[t][1], alt_ar: x.alt_ar, alt_en: x.alt_en,
+    width: dims ? dims.width : x.width, height: dims ? dims.height : x.height, page: x.page }, source, { stored: true });
   await query('UPDATE media_assets SET bytes=$2 WHERE id=$1', [row.id, buf.length]);
   return { ...row, bytes: buf.length };
 }
@@ -218,4 +250,4 @@ async function test(actor) {
   const r = await client(c).fetch(`${c.endpoint || `https://${c.accountId}.r2.cloudflarestorage.com`}/${c.bucket}?list-type=2&max-keys=1`, { method: 'GET' });
   return { ok: r.ok, status: r.status };
 }
-module.exports = { get, save, status, isReady: async () => ready(await effective()), upload, uploadBase64, importFromUrl, signedUpload, objectBytes, listObjects, deleteObject, test, unsafeSvg, canonicalUrl, oldPublicUrls, blockedHost, effective, TYPES, MAX_BYTES, MAX_BASE64, MAX_SIGNED };
+module.exports = { get, save, status, isReady: async () => ready(await effective()), upload, uploadBase64, importFromUrl, signedUpload, objectBytes, listObjects, deleteObject, test, unsafeSvg, canonicalUrl, oldPublicUrls, blockedHost, effective, TYPES, MAX_BYTES, MAX_BASE64, MAX_SIGNED, imageDimensions };

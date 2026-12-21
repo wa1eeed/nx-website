@@ -128,12 +128,26 @@ function programmaticChecks(page, doc, ctx) {
   const needsExpiry = page.page_type === 'limited_time' || sections.some(s => (s.type === 'offer' && s.props.deadline_label) || (s.type === 'announcement_bar' && s.variant === 'offer')) || URGENCY.test(textOf(doc));
   check('urgency_real', !needsExpiry || !!page.expires_at, 'Urgency/deadline language or a limited-time page requires a real expiry date (expires_at).');
 
-  // SEO & sharing
+  // SEO, AEO, GEO & sharing. The owner guide makes these MUST rules, so the
+  // publish gate blocks on them instead of warning after the fact (6.148).
   const seo = doc.seo || {};
+  const social = doc.social || {};
+  const faqItems = sections.filter(s => s.type === 'faq').flatMap(s => (s.props && s.props.items) || []);
   if (page.indexable) {
     check('seo_title', !!seo.title, 'Indexable page needs seo.title.');
     check('seo_description', !!seo.description, 'Indexable page needs seo.description.');
-    check('seo_keyword', !!seo.primary_keyword, 'Indexable page needs an SEO strategy (primary keyword) (Spec §14).', 'warning');
+    check('seo_keyword', !!seo.primary_keyword, 'Indexable page needs an SEO strategy (primary keyword) (Spec §14).');
+    for (const [id, field, label] of [
+      ['seo_secondary_keywords', 'secondary_keywords', 'secondary keywords'],
+      ['seo_semantic_keywords', 'semantic_keywords', 'semantic keywords'],
+      ['seo_long_tail_keywords', 'long_tail_keywords', 'long-tail keywords'],
+      ['seo_related_queries', 'related_queries', 'related queries'],
+      ['seo_internal_links', 'internal_links', 'internal links to relevant site pages'],
+    ]) check(id, Array.isArray(seo[field]) && seo[field].length > 0, `SEO/AEO/GEO strategy needs ${label} (seo.${field}).`);
+    check('seo_search_intent', !!seo.search_intent, 'SEO strategy needs seo.search_intent.');
+    check('seo_unique_value', !!seo.unique_value, 'SEO strategy needs seo.unique_value (why this page, not a near-duplicate).');
+    check('seo_schema_type', !!seo.schema_type, 'Structured data needs seo.schema_type (Service, SoftwareApplication, Product or WebPage).');
+    check('seo_breadcrumb_label', !!seo.breadcrumb_label, 'Breadcrumb structured data needs seo.breadcrumb_label.');
     const t = [...String(seo.title || '')].length;
     if (seo.title) check('seo_title_len', t >= 25 && t <= 65, `Meta title is ${t} characters; aim for about 50–60.`, 'warning');
     const d = [...String(seo.description || '')].length;
@@ -143,10 +157,34 @@ function programmaticChecks(page, doc, ctx) {
     check('orphan', page.visibility === 'public', 'Indexable but unlisted: not linked from the hub (orphan risk). Link it internally or set noindex.', 'warning');
   }
   require('./slug').slugWarnings(page, ctx.slugPeers || []).forEach((w, i) => check(`slug:${i}`, false, w, 'warning'));
-  check('summary', !!doc.summary, 'Add an answer-first summary (AEO).', 'warning');
-  check('faq', sections.some(s => s.type === 'faq'), 'No FAQ section: consider one for objections and answer engines.', 'warning');
-  check('social_image', !!((doc.social && doc.social.image) || (doc.card && doc.card.cover)), 'No social share image (social.image or card.cover).', 'warning');
-  if (page.visibility === 'public') check('hub_card', !!(doc.card && doc.card.summary && doc.card.cover), 'Hub card needs a cover and summary.', 'warning');
+  if (page.indexable || page.visibility === 'public') {
+    check('summary', !!doc.summary, 'Add an answer-first summary (AEO/GEO): what is offered, to whom, and the value.');
+    check('faq', faqItems.length >= 3 && faqItems.every(f => f.q && f.a),
+      'AEO/GEO needs a visible FAQ section with at least 3 direct question-and-answer items (also emitted as FAQPage structured data).');
+    check('social_og_title', !!social.og_title, 'Social sharing needs social.og_title.');
+    check('social_og_description', !!social.og_description, 'Social sharing needs social.og_description.');
+    check('social_image', !!social.image, 'No dedicated social share image (social.image). A hub card cover alone is not a share image.');
+    check('social_image_alt', !!social.image_alt, 'Social sharing needs social.image_alt.');
+    check('social_x_card', social.x_card === 'summary_large_image', 'X sharing needs social.x_card = summary_large_image.');
+    if (social.image) {
+      check('social_image_format', /\.(jpe?g|png)(\?|$)/i.test(social.image),
+        'Social share image must be JPG or PNG; WebP/AVIF/SVG previews are dropped by some social and messaging apps.');
+      const media = ctx.mediaByUrl && ctx.mediaByUrl.get(social.image);
+      check('social_image_registered', !!media,
+        'Social share image is not in the media library, so its real dimensions cannot be verified. Upload/register it through the platform media tools.');
+      if (media) {
+        check('social_image_dimensions', Number(media.width) === 1200 && Number(media.height) === 630,
+          `Social share image must be exactly 1200x630; the registered image is ${media.width || '?'}x${media.height || '?'}.`);
+        if (media.bytes != null) {
+          check('social_image_bytes', Number(media.bytes) <= 5 * 1024 * 1024,
+            'Social share image is over 5 MB; social platforms may drop the preview.');
+          check('social_image_light', Number(media.bytes) <= 300 * 1024,
+            'Social share image is over 300 KB; messaging apps may drop or delay the thumbnail. Aim for a light JPG.', 'warning');
+        }
+      }
+    }
+  }
+  if (page.visibility === 'public') check('hub_card', !!(doc.card && doc.card.summary && doc.card.cover && doc.card.cover_alt), 'Hub card needs a cover, cover alt text and summary.');
   check('dashes', !/[—–]/.test(textOf(doc)), 'Text contains em/en dashes; NX style avoids them.', 'warning');
   if (sections.length > 9) check('sticky_mobile', !!sticky, 'Long page without a sticky mobile CTA.', 'warning');
   const aw = st.awareness_level;
@@ -156,7 +194,7 @@ function programmaticChecks(page, doc, ctx) {
   // Rendering (critical rendering issues)
   let html = '';
   try {
-    html = renderPage({ ...page, updated_at: new Date() }, doc, { siteUrl: ctx.siteUrl, lang: page.lang, knowledge: approvedOnly(ctx.knowledgeAll), pricing: ctx.pricing, contact, translations: [] });
+    html = renderPage({ ...page, updated_at: new Date() }, doc, { siteUrl: ctx.siteUrl, lang: page.lang, knowledge: approvedOnly(ctx.knowledgeAll), pricing: ctx.pricing, contact, translations: [], socialImage: ctx.mediaByUrl && social.image ? ctx.mediaByUrl.get(social.image) : null });
     check('render', true, '');
   } catch (e) { check('render', false, `Rendering failed: ${e.message}`); }
   if (html) {
@@ -165,6 +203,21 @@ function programmaticChecks(page, doc, ctx) {
     check('a11y_h1', h1 === 1, `Page renders ${h1} H1 elements; exactly one is required.`);
     check('a11y_img_alt', !/<img(?![^>]*\balt=)[^>]*>/.test(html), 'An image is missing alt text.');
     check('canonical', html.includes(`<link rel="canonical" href="${ctx.siteUrl}/landing/${page.slug}/">`), 'Canonical URL is not the clean main path.');
+    if (page.indexable) {
+      check('robots_indexable', html.includes('content="index, follow, max-image-preview:large"'), 'Indexable page must render index/follow robots metadata.');
+      check('hreflang_self', html.includes(`hreflang="${page.lang}" href="${ctx.siteUrl}/landing/${page.slug}/"`), 'Page must render a self-referencing hreflang alternate.');
+      check('jsonld_graph', html.includes('"@type":"Organization"') && html.includes('"@type":"WebPage"') && html.includes('"@type":"BreadcrumbList"'),
+        'Structured data must include Organization, WebPage and BreadcrumbList.');
+      if (faqItems.length) check('jsonld_faq', html.includes('"@type":"FAQPage"'), 'Visible FAQ must be emitted as FAQPage structured data.');
+      if (seo.schema_type && seo.schema_type !== 'WebPage') check('jsonld_entity', html.includes(`"@type":"${seo.schema_type}"`),
+        `Structured data must include the declared ${seo.schema_type} entity.`);
+    }
+    if (social.image) {
+      check('og_image_rendered', html.includes(`property="og:image" content="${social.image}"`), 'Rendered page must carry og:image with social.image.');
+      check('twitter_image_rendered', html.includes(`name="twitter:image" content="${social.image}"`), 'Rendered page must carry twitter:image with social.image.');
+      check('og_image_dimensions_rendered', html.includes('property="og:image:width" content="1200"') && html.includes('property="og:image:height" content="630"'),
+        'Rendered page must declare the verified 1200x630 share-image dimensions.');
+    }
     check('perf_images', (html.match(/<img/g) || []).length <= 40, 'Too many images for a fast mobile page.', 'warning');
   }
   return { blocking, warnings, passed };

@@ -32,7 +32,7 @@ test.before(async () => {
   await H.createDb();
   const { migrate } = require('../src/db/migrate');
   ({ pool } = require('../src/db/pool'));
-  await migrate(pool, { log: () => {} });
+  await migrate(pool, { log: () => {} }); await H.ensureShareImage(pool);
   const mailer = require('../src/services/mailer');
   mailer.send = async (m) => { sent.push(m); return { ok: true }; };
   const app = require('../src/app');
@@ -54,7 +54,7 @@ test.before(async () => {
       { id: 'demo', type: 'lead_form', purpose: 'conversion', props: { heading: 'اطلب عرضا توضيحيا', form_key: 'demo', privacy_note: H.PRIVACY } }] });
   await admin('POST', '/forms', H.standardForm('demo'));
   for (const [slug, en] of [['shipping', true], ['internal-only', false]]) {
-    const p = await L.createPage(actorMgr, { slug, lang: 'ar', page_type: 'saas', internal_name: slug, doc: doc(slug, en) });
+    const p = await L.createPage(actorMgr, { slug, lang: 'ar', page_type: 'saas', internal_name: slug, doc: H.compliantLanding(doc(slug, en)) });
     await L.submitQualityReview(actorMgr, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
     await L.publishPage(actorMgr, p.id, { pair_override_reason: 'test fixture: single-language page' });
   }
@@ -458,7 +458,7 @@ test('Affiliate portal language (owner 6.122): header switch only, offers conver
     sections: [
       { id: 'hero', type: 'hero', purpose: 'attention', props: { headline: 'Shipping page headline for the test', subheadline: 'Description.', primary_cta: { label: 'Book a platform demo', action: 'form', href: 'demo', goal: 'book_demo' } } },
       { id: 'demo', type: 'lead_form', purpose: 'conversion', props: { heading: 'Book a demo', form_key: 'demo', privacy_note: H.PRIVACY } }] };
-  const p = await L.createPage(actorMgr, { slug: 'shipping-en', lang: 'en', page_type: 'saas', internal_name: 'shipping-en', doc });
+  const p = await L.createPage(actorMgr, { slug: 'shipping-en', lang: 'en', page_type: 'saas', internal_name: 'shipping-en', doc: H.compliantLanding(doc) });
   await L.submitQualityReview(actorMgr, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
   await L.publishPage(actorMgr, p.id, {});
 

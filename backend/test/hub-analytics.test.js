@@ -40,7 +40,7 @@ const doc = (title) => ({ summary: 'صفحة اختبار للتحليلات ت�
     { id: 'hero', type: 'hero', purpose: 'attention', props: { headline: `عنوان ${title} للاختبار`, subheadline: 'وصف.', primary_cta: { label: 'اطلب عرضا توضيحيا للمنصة', action: 'form', href: 'demo', goal: 'book_demo' } } },
     { id: 'demo', type: 'lead_form', purpose: 'conversion', props: { heading: 'اطلب عرضا توضيحيا', form_key: 'demo', privacy_note: H.PRIVACY } }] });
 async function publish(slug) {
-  const p = await L.createPage(sys, { slug, lang: 'ar', page_type: 'saas', internal_name: slug, doc: doc(slug) });
+  const p = await L.createPage(sys, { slug, lang: 'ar', page_type: 'saas', internal_name: slug, doc: H.compliantLanding(doc(slug)) });
   await L.submitQualityReview(sys, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
   await L.publishPage(sys, p.id, { pair_override_reason: 'test fixture: single-language page' });
   return Number(p.id);
@@ -50,7 +50,7 @@ test.before(async () => {
   await H.createDb();
   const { migrate } = require('../src/db/migrate');
   ({ pool } = require('../src/db/pool'));
-  await migrate(pool, { log: () => {} });
+  await migrate(pool, { log: () => {} }); await H.ensureShareImage(pool);
   require('../src/services/mailer').send = async () => ({ ok: true });
   const app = require('../src/app');
   users = require('../src/core/users');

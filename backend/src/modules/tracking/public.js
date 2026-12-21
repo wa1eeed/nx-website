@@ -33,6 +33,44 @@ const ownHost = () => { try { return new URL(process.env.SITE_URL || 'https://nx
 // A real top-level navigation (not an <img>/<iframe>/fetch used for cookie stuffing §52).
 const isNavigation = (req) => { const d = req.get('sec-fetch-dest'); return !d || d === 'document'; };
 
+// Social/messaging preview crawlers: /go is disallowed in robots.txt and sent
+// with X-Robots-Tag noindex, so several platforms drop the preview image when
+// a tracked short link is shared. For a preview crawler only, answer with the
+// destination landing page's own Open Graph tags (canonical = the clean page
+// URL) plus a refresh to the tracked destination. Humans still get the 302
+// with attribution; crawlers never attribute (bot outcome in tracking).
+const PREVIEW_UA = /facebookexternalhit|facebot|twitterbot|whatsapp|telegrambot|linkedinbot|slackbot|discordbot|embedly|pinterest|skypeuripreview/i;
+const escAttr = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+async function previewHtml(dest, target) {
+  const m = /^\/landing\/([a-z0-9-]+)\/?$/.exec(dest || '');
+  if (!m) return null;
+  const row = (await query(`SELECT slug, lang, published_snapshot AS doc FROM landing_pages
+    WHERE slug=$1 AND status='published' AND visibility='public' AND published_snapshot IS NOT NULL`, [m[1]])).rows[0];
+  if (!row) return null;
+  const doc = row.doc || {}; const social = doc.social || {}; const seo = doc.seo || {};
+  const site = (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
+  const canonical = `${site}/landing/${row.slug}/`;
+  const title = social.og_title || seo.title || row.slug;
+  const description = social.og_description || seo.description || doc.summary || '';
+  const image = social.image || (doc.card && doc.card.cover) || `${site}/assets/images/og-cover.png`;
+  const type = /\.png(\?|$)/i.test(image) ? 'image/png' : /\.jpe?g(\?|$)/i.test(image) ? 'image/jpeg' : null;
+  const dims = (await query('SELECT width, height FROM media_assets WHERE url=$1', [image])).rows[0]
+    || (image.endsWith('/assets/images/og-cover.png') ? { width: 1200, height: 630 } : null);
+  return `<!doctype html><html lang="${row.lang}" dir="${row.lang === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
+<title>${escAttr(title)}</title><meta name="description" content="${escAttr(description)}">
+<link rel="canonical" href="${escAttr(canonical)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="NX Solutions">
+<meta property="og:locale" content="${row.lang === 'ar' ? 'ar_SA' : 'en_US'}">
+<meta property="og:title" content="${escAttr(title)}"><meta property="og:description" content="${escAttr(description)}">
+<meta property="og:url" content="${escAttr(canonical)}">
+<meta property="og:image" content="${escAttr(image)}"><meta property="og:image:secure_url" content="${escAttr(image)}">${type ? `\n<meta property="og:image:type" content="${type}">` : ''}
+${dims && dims.width && dims.height ? `<meta property="og:image:width" content="${dims.width}"><meta property="og:image:height" content="${dims.height}">` : ''}${social.image_alt ? `\n<meta property="og:image:alt" content="${escAttr(social.image_alt)}">` : ''}
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escAttr(title)}">
+<meta name="twitter:description" content="${escAttr(description)}"><meta name="twitter:image" content="${escAttr(image)}">
+<meta http-equiv="refresh" content="0;url=${escAttr(target)}"></head>
+<body><a href="${escAttr(target)}">${escAttr(title)}</a></body></html>`;
+}
+
 const notFound = (res) => res.status(404).set({ 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store', 'Content-Type': 'text/html; charset=utf-8' })
   .send('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="robots" content="noindex"><title>NX</title><body style="font-family:sans-serif;padding:4rem 1.5rem;text-align:center"><p>هذا الرابط غير متاح.</p><p><a href="/landing/">استعرض حلول NX</a></p></body></html>');
 
@@ -45,6 +83,10 @@ router.get('/go/:code', rateLimit({ windowMs: 60e3, max: 120, standardHeaders: t
     const live = l.status === 'active' && (!l.expires_at || new Date(l.expires_at) > new Date());
     res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
     if (!live) return res.redirect(302, dest);
+    if (PREVIEW_UA.test(req.get('user-agent') || '')) {
+      const html = await previewHtml(dest, dest).catch(() => null);
+      if (html) return res.set({ 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' }).status(200).send(html);
+    }
     const pv = privacy(req);
     const out = await T.record({
       visitorId: pv.visitorId, optedOut: pv.optedOut, query: req.query, path: dest, referrer: req.get('referer'), ownHost: ownHost(),

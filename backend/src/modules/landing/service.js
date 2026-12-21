@@ -336,8 +336,12 @@ async function renderContext(db, page, doc, extra = {}) {
   const formStd = (await require('../guide/service').liveBlocks()).form; // request form standard (owner 6.61)
   const priceKeys = [...new Set((doc.sections || []).filter(s => s.type === 'pricing' && s.props && s.props.service).map(s => s.props.service))];
   const pricing = await require('../pricing/service').liveMap(db, priceKeys); // owner 6.71: live packages only
+  const socialImageUrl = doc && doc.social && doc.social.image;
+  const socialImage = socialImageUrl
+    ? (await db.query('SELECT url, width, height, bytes FROM media_assets WHERE url=$1', [socialImageUrl])).rows[0] || null
+    : null;
   return { formStd, siteUrl: siteUrl(), lang: page.lang, knowledge: approvedOnly(all), knowledgeAll: all, pricing, contact: await getSetting(db, 'hub_contact'), translations,
-    pixels: await getSetting(db, 'hub_pixels'), forms, pageId: Number(page.id), pagePath: `/landing/${page.slug}/`, ...extra };
+    pixels: await getSetting(db, 'hub_pixels'), forms, pageId: Number(page.id), pagePath: `/landing/${page.slug}/`, socialImage, ...extra };
 }
 
 async function qualityReport(db, page, doc = page.doc) {
@@ -347,6 +351,10 @@ async function qualityReport(db, page, doc = page.doc) {
   ctx.otherKeywords = new Map((await db.query(
     `SELECT lower(trim(doc->'seo'->>'primary_keyword')) AS k, slug FROM landing_pages
       WHERE id<>$1 AND status IN ('published','scheduled') AND doc->'seo'->>'primary_keyword' IS NOT NULL`, [page.id])).rows.map(r => [r.k, r.slug]));
+  const mediaUrls = [...new Set([doc.social && doc.social.image, doc.card && doc.card.cover].filter(Boolean))];
+  ctx.mediaByUrl = new Map(mediaUrls.length
+    ? (await db.query('SELECT url, width, height, bytes FROM media_assets WHERE url = ANY($1)', [mediaUrls])).rows.map(r => [r.url, r])
+    : []);
   const checks = programmaticChecks(page, doc, ctx);
   const pair = await pairOf(db, page);
   const docHash = hash(doc);

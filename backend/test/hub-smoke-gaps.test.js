@@ -68,7 +68,7 @@ test.before(async () => {
   await H.createDb();
   const { migrate } = require('../src/db/migrate');
   ({ pool } = require('../src/db/pool'));
-  await migrate(pool, { log: () => {} });
+  await migrate(pool, { log: () => {} }); await H.ensureShareImage(pool);
   const mailer = require('../src/services/mailer');
   mailer.send = async (m) => { sent.push(m); return { ok: true, id: 'em_gap_' + sent.length }; };
   mailer.getReceived = async () => receivedBody;
@@ -92,7 +92,7 @@ test.before(async () => {
       { id: 'hero', type: 'hero', purpose: 'attention', props: { headline: 'TEST عنوان', subheadline: 'وصف.', primary_cta: { label: 'اطلب عرضا توضيحيا للمنصة', action: 'form', href: 'demo', goal: 'book_demo' } } },
       { id: 'demo', type: 'lead_form', purpose: 'conversion', props: { heading: 'اطلب عرضا', form_key: 'demo', privacy_note: H.PRIVACY } }] };
   await admin('POST', '/forms', H.standardForm('demo'));
-  const p = await L.createPage(actor, { slug: 'gaps', lang: 'ar', page_type: 'saas', internal_name: 'TEST gaps', doc });
+  const p = await L.createPage(actor, { slug: 'gaps', lang: 'ar', page_type: 'saas', internal_name: 'TEST gaps', doc: H.compliantLanding(doc) });
   pageId = Number(p.id);
   await L.submitQualityReview(actor, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
   await L.publishPage(actor, p.id, { pair_override_reason: 'test fixture: single-language page' });

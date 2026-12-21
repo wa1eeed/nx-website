@@ -981,6 +981,7 @@
 | `updated_by` | text | yes |  |  |
 | `created_at` | timestamp with time zone | no | `now()` |  |
 | `updated_at` | timestamp with time zone | no | `now()` |  |
+| `service_name` | text | yes |  |  |
 
 ## landing_preview_tokens
 

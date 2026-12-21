@@ -26,6 +26,7 @@ The server refuses to start in production when a secret is left at its developme
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | PostgreSQL 16 connection string. The Docker Compose file builds it from `DB_PASSWORD`. |
+| `PG_POOL_MAX` | `10` | Hub PostgreSQL pool size, clamped to 5-30 (owner 6.145). Raise only with database capacity to match. |
 | `SESSION_SECRET` | Signs first-party cookies. Also derives the settings encryption key when `SETTINGS_ENCRYPTION_KEY` is not set. 32+ random characters. |
 | `IP_SALT` | Salt for the one-way hashes of visitor IP addresses. 32+ random characters. |
 | `WEBHOOK_SECRET` | Shared secret of the legacy generic webhook endpoint. 32+ random characters. |

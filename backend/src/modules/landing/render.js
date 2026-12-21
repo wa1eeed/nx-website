@@ -47,7 +47,10 @@ const jsonld = (o) => `<script type="application/ld+json">${JSON.stringify(o).re
 function headTags({ ctx, title, description, canonical, robots, og, alternates = [], ld = [], chromeHead = null, extraCss = '' }) {
   const L = ctx.lang;
   // Every public page shares with an image: the page's own, or the site cover.
-  if (!og.image) og = { ...og, image: `${ctx.siteUrl || 'https://nx.sa'}/assets/images/og-cover.png`, imageAlt: og.imageAlt || 'NX Solutions' };
+  // Dimensions are declared only when verified (registered media or the known
+  // site cover); declaring 1200x630 for a different image misleads crawlers.
+  if (!og.image) og = { ...og, image: `${ctx.siteUrl || 'https://nx.sa'}/assets/images/og-cover.png`, imageAlt: og.imageAlt || 'NX Solutions', imageWidth: 1200, imageHeight: 630 };
+  const ogType = /\.png(\?|$)/i.test(og.image || '') ? 'image/png' : /\.jpe?g(\?|$)/i.test(og.image || '') ? 'image/jpeg' : null;
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
@@ -58,14 +61,14 @@ ${alternates.map(a => `<link rel="alternate" hreflang="${a.lang}" href="${esc(a.
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NX Solutions">
 <meta property="og:locale" content="${L === 'ar' ? 'ar_SA' : 'en_US'}">
-<meta property="og:title" content="${esc(og.title)}">
+${alternates.some(a => a.lang !== L && a.lang !== 'x-default') ? `<meta property="og:locale:alternate" content="${L === 'ar' ? 'en_US' : 'ar_SA'}">\n` : ''}<meta property="og:title" content="${esc(og.title)}">
 <meta property="og:description" content="${esc(og.description || '')}">
 ${canonical ? `<meta property="og:url" content="${esc(canonical)}">` : ''}
-${og.image ? `<meta property="og:image" content="${esc(og.image)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">${og.imageAlt ? `\n<meta property="og:image:alt" content="${esc(og.imageAlt)}">` : ''}` : ''}
+${og.image ? `<meta property="og:image" content="${esc(og.image)}">\n<meta property="og:image:secure_url" content="${esc(og.image)}">${ogType ? `\n<meta property="og:image:type" content="${ogType}">` : ''}${og.imageWidth && og.imageHeight ? `\n<meta property="og:image:width" content="${og.imageWidth}">\n<meta property="og:image:height" content="${og.imageHeight}">` : ''}${og.imageAlt ? `\n<meta property="og:image:alt" content="${esc(og.imageAlt)}">` : ''}` : ''}
 <meta name="twitter:card" content="${og.card || (og.image ? 'summary_large_image' : 'summary')}">
 <meta name="twitter:title" content="${esc(og.title)}">
 <meta name="twitter:description" content="${esc(og.description || '')}">
-${og.image ? `<meta name="twitter:image" content="${esc(og.image)}">` : ''}
+${og.image ? `<meta name="twitter:image" content="${esc(og.image)}">${og.imageAlt ? `\n<meta name="twitter:image:alt" content="${esc(og.imageAlt)}">` : ''}` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 ${chromeHead || `<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -116,6 +119,7 @@ function pageJsonLd(page, doc, ctx, canonical) {
   const graph = [organization(site),
     { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: (doc.seo && doc.seo.title) || name, description,
       inLanguage: page.lang, isPartOf: { '@id': `${site}/#website` }, publisher: { '@id': `${site}/#organization` },
+      ...((doc.social && doc.social.image) ? { primaryImageOfPage: { '@type': 'ImageObject', url: doc.social.image, width: 1200, height: 630 } } : {}),
       ...(page.published_at ? { datePublished: new Date(page.first_published_at || page.published_at).toISOString() } : {}),
       dateModified: new Date(page.updated_at || Date.now()).toISOString() },
     { '@type': 'BreadcrumbList', itemListElement: [
@@ -125,7 +129,10 @@ function pageJsonLd(page, doc, ctx, canonical) {
   ];
   const type = doc.seo && doc.seo.schema_type;
   if (type && type !== 'WebPage') {
-    const node = { '@type': type, name, description, provider: { '@id': `${site}/#organization` }, url: canonical };
+    const node = { '@type': type, name, description, provider: { '@id': `${site}/#organization` }, url: canonical,
+      ...(page.service_name ? { serviceType: page.service_name } : {}),
+      areaServed: { '@type': 'Country', name: 'Saudi Arabia' },
+      ...((doc.social && doc.social.image) ? { image: doc.social.image } : {}) };
     if (type === 'SoftwareApplication') node.applicationCategory = 'BusinessApplication';
     const offers = [];
     for (const s of doc.sections || []) {
@@ -196,7 +203,9 @@ function renderPage(page, doc, ctx) {
 <head>
 ${headTags({ ctx, title, description, canonical: ctx.preview ? null : canonical,
     robots: indexable ? 'index, follow, max-image-preview:large' : 'noindex, nofollow',
-    og: { title: social.og_title || title, description: social.og_description || description, image: social.image || (doc.card && doc.card.cover), imageAlt: social.image_alt, card: social.x_card },
+    og: { title: social.og_title || title, description: social.og_description || description, image: social.image || (doc.card && doc.card.cover), imageAlt: social.image_alt, card: social.x_card,
+      imageWidth: ctx.socialImage && ctx.socialImage.url === social.image ? Number(ctx.socialImage.width) || null : null,
+      imageHeight: ctx.socialImage && ctx.socialImage.url === social.image ? Number(ctx.socialImage.height) || null : null },
     alternates, ld: ctx.preview ? [] : [pageJsonLd(page, doc, ctx, canonical)],
     chromeHead: LPX_FONTS, extraCss: pageCss() })}
 </head>

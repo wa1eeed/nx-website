@@ -1,7 +1,7 @@
 # SEO, AEO and GEO Standards
 Version: 1.0 · Spec §14, §15, §55
 
-Before an indexable page: primary, secondary, semantic and long-tail keywords, commercial/transactional
+Enforced by the publish gate (owner 6.148): an indexable page cannot publish without the full strategy below, an answer-first summary, a visible FAQ with at least 3 direct Q&A items, and the social-sharing block. Before an indexable page: primary, secondary, semantic and long-tail keywords, commercial/transactional
 intent, related queries, internal links, overlap with existing pages and the page's unique value
 (`seo`). Use real data from search tools when available; never invent volumes or difficulty.
 

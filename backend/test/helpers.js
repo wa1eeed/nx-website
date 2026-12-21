@@ -39,4 +39,31 @@ function standardForm(key, extra = {}) {
   settings: { submit_label: 'اطلب العرض', success_message: 'وصلنا طلبك. سيتواصل معك مختص خلال يوم عمل.', interest: 'عرض توضيحي' }, ...extra };
 }
 const PRIVACY = 'بياناتك للتواصل بشأن طلبك فقط. [سياسة الخصوصية](/ar/legal/privacy/)';
-module.exports = { createDb, dropDb, NAME, standardForm, PRIVACY };
+
+// Owner 6.148: publish gate enforces SEO/AEO/GEO + 1200x630 share image.
+// Test fixtures that publish a page complete those fields through here.
+const SHARE_IMAGE = 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/landing/test-og-1200x630.jpg';
+async function ensureShareImage(pool) {
+  await pool.query(`INSERT INTO media_assets(url, kind, alt_ar, alt_en, width, height, bytes, source, created_by)
+    VALUES ($1, 'image', 'صورة مشاركة اختبار', 'Test share image', 1200, 630, 100000, 'test', 'test')
+    ON CONFLICT (url) DO NOTHING`, [SHARE_IMAGE]);
+}
+function compliantLanding(doc) {
+  const d = { ...doc };
+  d.summary = d.summary || 'صفحة اختبار تشرح الخدمة ولمن هي والقيمة التي تقدمها بوضوح للعميل في السعودية، مع دعوة واضحة للبدء.';
+  d.seo = { secondary_keywords: ['خدمة اختبار'], semantic_keywords: ['قيمة واضحة'], long_tail_keywords: ['كيف أبدأ مع الخدمة'],
+    search_intent: 'commercial', related_queries: ['هل تناسبني الخدمة'], internal_links: ['/landing/'],
+    unique_value: 'قيمة اختبار واضحة.', schema_type: 'Service', breadcrumb_label: 'خدمة اختبار', ...(d.seo || {}) };
+  d.social = { og_title: (d.seo && d.seo.title) || 'خدمة اختبار من NX', og_description: (d.seo && d.seo.description) || d.summary,
+    image: SHARE_IMAGE, image_alt: 'صورة مشاركة اختبار', x_card: 'summary_large_image', ...(d.social || {}) };
+  if (!d.social.image) d.social.image = SHARE_IMAGE;
+  d.card = { cover: SHARE_IMAGE, cover_alt: 'صورة مشاركة اختبار', summary: 'خدمة اختبار بقيمة واضحة للعميل.', ...(d.card || {}) };
+  d.sections = [...(d.sections || [])];
+  if (!d.sections.some(x => x.type === 'faq')) d.sections.push({ id: 'faq', type: 'faq', purpose: 'objection_handling',
+    props: { heading: 'أسئلة شائعة', items: [
+      { q: 'هل تناسبني الخدمة؟', a: 'نحدد ذلك في الاستشارة.' }, { q: 'كيف أبدأ؟', a: 'اطلب الاستشارة أولا.' },
+      { q: 'من يملك البيانات؟', a: 'بياناتك ملكك بالكامل.' }] } });
+  return d;
+}
+
+module.exports = { createDb, dropDb, NAME, standardForm, PRIVACY, SHARE_IMAGE, ensureShareImage, compliantLanding };

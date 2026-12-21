@@ -56,7 +56,7 @@ test.before(async () => {
   await H.createDb();
   const { migrate } = require('../src/db/migrate');
   ({ pool } = require('../src/db/pool'));
-  await migrate(pool, { log: () => {} });
+  await migrate(pool, { log: () => {} }); await H.ensureShareImage(pool);
   const mailer = require('../src/services/mailer');
   mailer.send = async (m) => { sent.push(m); return { ok: true, id: 'em_' + sent.length }; };
   mailer.getReceived = async () => ({ text: 'TEST رد العميل: العرض مناسب ونبدأ.\n\nOn Thu, NX wrote:\n> عرضك' });
@@ -80,7 +80,7 @@ test.before(async () => {
       { id: 'hero', type: 'hero', purpose: 'attention', props: { headline: 'TEST عنوان صفحة الرحلة', subheadline: 'وصف.', primary_cta: { label: 'اطلب عرضا توضيحيا للمنصة', action: 'form', href: 'demo', goal: 'book_demo' } } },
       { id: 'demo', type: 'lead_form', purpose: 'conversion', props: { heading: 'اطلب عرضا توضيحيا', form_key: 'demo', privacy_note: H.PRIVACY } }] };
   await admin('POST', '/forms', H.standardForm('demo'));
-  const p = await L.createPage(actorMgr, { slug: 'journey', lang: 'ar', page_type: 'saas', internal_name: 'TEST journey', doc });
+  const p = await L.createPage(actorMgr, { slug: 'journey', lang: 'ar', page_type: 'saas', internal_name: 'TEST journey', doc: H.compliantLanding(doc) });
   pageId = Number(p.id);
   await L.submitQualityReview(actorMgr, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
   await L.publishPage(actorMgr, p.id, { pair_override_reason: 'test fixture: single-language page' });

@@ -54,7 +54,7 @@ test.before(async () => {
   await H.createDb();
   const { migrate } = require('../src/db/migrate');
   ({ pool } = require('../src/db/pool'));
-  await migrate(pool, { log: () => {} });
+  await migrate(pool, { log: () => {} }); await H.ensureShareImage(pool);
   const app = require('../src/app');
   users = require('../src/core/users');
   L = require('../src/modules/landing/service');
@@ -89,7 +89,7 @@ test('S61 Forms: form builder validates definitions; a page with lead_form is bl
       { id: 'hero', type: 'hero', purpose: 'attention', props: { headline: 'عنوان صفحة اختبار النماذج', subheadline: 'وصف.', primary_cta: { label: 'اطلب عرضا توضيحيا للمنصة', action: 'form', href: 'demo', goal: 'book_demo' } } },
       { id: 'demo', type: 'lead_form', variant: 'split', purpose: 'conversion', props: { heading: 'اطلب عرضا توضيحيا', form_key: 'demo-request', privacy_note: H.PRIVACY } },
       { id: 'wa', type: 'whatsapp_cta', purpose: 'conversion', props: { heading: 'تحدث معنا', label: 'تواصل عبر واتساب الآن', message: 'السلام عليكم، أرغب في الاستفسار عن نظام إدارة الشحن.' } }] };
-  const p = await L.createPage(actorMgr, { slug: 'forms-page', lang: 'ar', page_type: 'saas', internal_name: 'Forms', doc });
+  const p = await L.createPage(actorMgr, { slug: 'forms-page', lang: 'ar', page_type: 'saas', internal_name: 'Forms', doc: H.compliantLanding(doc) });
   pageId = p.id;
   const q1 = await L.validatePage(actorMgr, p.id);
   assert.ok(q1.critical_issues.some(m => /demo-request/.test(m)), 'missing form blocks publishing');

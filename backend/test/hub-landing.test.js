@@ -13,15 +13,18 @@ const page1 = (over = {}) => ({
   strategy: { objective: 'حجز عروض توضيحية من شركات الشحن', icp: 'شركات الشحن والطرود في السعودية', awareness_level: 'solution_aware',
     primary_conversion_goal: 'book_demo', pain_points: ['تتبع يدوي'], objections: ['صعوبة الانتقال'], value_proposition: 'تشغيل أوضح',
     traffic_source: 'paid_social', copy_framework: 'PAS' },
-  seo: { title: 'نظام إدارة شركات الشحن والطرود | NX Logistic', description: 'نظام سحابي لإدارة شحنات شركات الطرود في السعودية: استلام وتوزيع وتتبع لحظي وتقارير تشغيل، مع ربط بشركات النقل. احجز عرضا توضيحيا.', primary_keyword: 'نظام إدارة شركات الشحن' },
-  social: { og_title: 'نظام إدارة شركات الشحن', image: 'https://media.nx.sa/landing/og-logistics.png', image_alt: 'لوحة نظام NX Logistic' },
+  seo: { title: 'نظام إدارة شركات الشحن والطرود | NX Logistic', description: 'نظام سحابي لإدارة شحنات شركات الطرود في السعودية: استلام وتوزيع وتتبع لحظي وتقارير تشغيل، مع ربط بشركات النقل. احجز عرضا توضيحيا.', primary_keyword: 'نظام إدارة شركات الشحن',
+    secondary_keywords: ['نظام تتبع شحنات'], semantic_keywords: ['تتبع لحظي', 'توزيع الطرود'], long_tail_keywords: ['كيف أدير شحنات شركتي من لوحة واحدة'],
+    search_intent: 'commercial', related_queries: ['هل يدعم الربط مع شركات النقل'], internal_links: ['/ar/sectors/logistics/', '/landing/'],
+    unique_value: 'إدارة الشحنة من الاستلام حتى التسليم في لوحة واحدة.', schema_type: 'Service', breadcrumb_label: 'نظام إدارة الشحن' },
+  social: { og_title: 'نظام إدارة شركات الشحن', og_description: 'استلام وتوزيع وتتبع لحظي لشحنات شركات الطرود في السعودية من لوحة واحدة.', image: 'https://media.nx.sa/landing/og-logistics.png', image_alt: 'لوحة نظام NX Logistic', x_card: 'summary_large_image' },
   card: { cover: 'https://media.nx.sa/landing/logistics.png', cover_alt: 'لوحة التحكم', summary: 'إدارة شحنات شركات الطرود من الاستلام حتى التسليم.', cta_label: 'اكتشف النظام' },
   design: { art_direction: 'premium_saas', color_scheme: 'light', accent: 'sky', navigation: 'minimal', sticky_mobile_cta: { label: 'احجز عرضا', action: 'anchor', href: 'final' } },
   sections: [
     { id: 'hero', type: 'hero', variant: 'split', purpose: 'attention', props: { headline: 'أدر شحنات شركتك من الاستلام حتى التسليم في لوحة واحدة', subheadline: 'نظام **NX Logistic** لشركات الشحن والطرود.', primary_cta: { label: 'احجز عرضا توضيحيا للمنصة', action: 'anchor', href: 'final', goal: 'book_demo' }, image: { src: 'https://media.nx.sa/landing/hero.png', alt: 'لوحة التحكم', width: 1200, height: 800 } } },
     { id: 'pains', type: 'pain_points', purpose: 'problem_recognition', props: { heading: 'أين تضيع الشحنات؟', items: [{ title: 'تتبع يدوي', text: 'جداول متفرقة' }, { title: 'تأخير التسليم', text: 'لا رؤية لحظية' }] } },
     { id: 'proof', type: 'testimonials', purpose: 'trust_building', props: { heading: 'ماذا يقول عملاؤنا', items: [{ source: 'testimonial.demo-client' }] } },
-    { id: 'faq', type: 'faq', purpose: 'objection_handling', props: { heading: 'أسئلة شائعة', items: [{ q: 'هل يدعم الربط مع شركات النقل؟', a: 'نعم عبر واجهات برمجية.' }, { q: 'كم يستغرق التشغيل؟', a: 'يعتمد على حجم العمليات.' }] } },
+    { id: 'faq', type: 'faq', purpose: 'objection_handling', props: { heading: 'أسئلة شائعة', items: [{ q: 'هل يدعم الربط مع شركات النقل؟', a: 'نعم عبر واجهات برمجية.' }, { q: 'كم يستغرق التشغيل؟', a: 'يعتمد على حجم العمليات.' }, { q: 'من يملك البيانات؟', a: 'البيانات ملك شركتك بالكامل.' }] } },
     { id: 'final', type: 'cta_banner', variant: 'primary', purpose: 'conversion', props: { heading: 'جاهز لرؤية النظام على بياناتك؟', primary_cta: { label: 'احجز عرضا توضيحيا للمنصة', action: 'whatsapp', message: 'أرغب في عرض توضيحي لنظام NX Logistic', goal: 'book_demo' } } },
   ],
   ...over,
@@ -57,7 +60,9 @@ test.before(async () => {
   managerToken = (await users.createToken({ userId: mgr.id, name: 'mgr' })).token;
   const ed = await users.createUser({ email: 'ed@test', full_name: 'Editor', roles: ['marketing_editor'] });
   editorToken = (await users.createToken({ userId: ed.id, name: 'ed', scopes: ['landing.read', 'landing.write', 'landing.publish'] })).token;
-  await pool.query(`INSERT INTO settings(key, value) VALUES ('hub_contact', '{"whatsapp":"966500000000","email":"hello@nx.sa"}')`);  // owner 6.56: an MCP identity reads the landing design guide before it may create pages
+  await pool.query(`INSERT INTO settings(key, value) VALUES ('hub_contact', '{"whatsapp":"966500000000","email":"hello@nx.sa"}')`);
+  await pool.query(`INSERT INTO media_assets(url, kind, alt_ar, width, height, bytes, source, created_by)
+    VALUES ('https://media.nx.sa/landing/og-logistics.png', 'image', 'لوحة نظام NX Logistic', 1200, 630, 100000, 'test', 'test')`);  // owner 6.56: an MCP identity reads the landing design guide before it may create pages
   for (const t of [aiToken, managerToken]) assert.equal((await call(t, 'get_landing_design_guide', {})).isError, false);
 });
 test.after(async () => { server && server.close(); events.stopWorker(); await pool.end(); await H.dropDb(); });
@@ -160,9 +165,12 @@ test('S29-02/07/17: second page with a different design; unlisted not in hub; En
     sections: [
       { id: 'hero', type: 'hero', variant: 'problem', purpose: 'attention', props: { problem: 'Insurance brokers lose renewals in spreadsheets.', headline: 'Run your insurance brokerage on one platform', subheadline: 'Quotes, policies and renewals.', primary_cta: { label: 'Book a platform demo', action: 'anchor', href: 'cta', goal: 'book_demo' } } },
       { id: 'steps', type: 'how_it_works', variant: 'timeline', purpose: 'value_demonstration', props: { heading: 'How it works', steps: [{ title: 'Connect', text: 'Import' }, { title: 'Quote', text: 'Compare' }] } },
+      { id: 'faq', type: 'faq', purpose: 'objection_handling', props: { heading: 'Questions', items: [
+        { q: 'Does it fit our brokerage?', a: 'It is shaped to your workflow.' }, { q: 'Who owns the data?', a: 'Your company owns it.' },
+        { q: 'How do we start?', a: 'With a scoped demo and a fixed quote.' }] } },
       { id: 'cta', type: 'cta_banner', variant: 'split', purpose: 'conversion', props: { heading: 'See it with your data', primary_cta: { label: 'Book a platform demo', action: 'link', href: '/en/contact/' } } },
     ],
-    seo: { title: 'Insurance broker platform for Saudi brokers | NX', description: 'A platform for Saudi insurance brokers to manage quotes, policies and renewals in one place, built for local compliance. Book a demo today.' },
+    seo: { ...page1().seo, title: 'Insurance broker platform for Saudi brokers | NX', description: 'A platform for Saudi insurance brokers to manage quotes, policies and renewals in one place, built for local compliance. Book a demo today.', primary_keyword: 'insurance broker platform Saudi Arabia' },
   });
   const c = await call(managerToken, 'create_landing_page', { slug: 'insurance-broker-platform', lang: 'en', page_type: 'industry', internal_name: 'IBP', visibility: 'unlisted', doc });
   assert.equal(c.isError, false, JSON.stringify(c.data));
@@ -240,7 +248,7 @@ test('S29-11: unpublish removes from hub and sitemap; slug rename keeps a 301', 
 });
 
 test('R-21-05/R-10-04: urgency needs a real expiry; expiry + scheduling run in the lifecycle', async () => {
-  const doc = page1({ sections: [...page1().sections.slice(0, 1), { id: 'deal', type: 'offer', purpose: 'decision', props: { heading: 'خصم الإطلاق', deadline_label: 'ساري حتى نهاية الشهر', cta: { label: 'اطلب عرض سعر لشركتك', action: 'anchor', href: 'hero' } } }, page1().sections[4]] });
+  const doc = page1({ sections: [...page1().sections.slice(0, 1), page1().sections[3], { id: 'deal', type: 'offer', purpose: 'decision', props: { heading: 'خصم الإطلاق', deadline_label: 'ساري حتى نهاية الشهر', cta: { label: 'اطلب عرض سعر لشركتك', action: 'anchor', href: 'hero' } } }, page1().sections[4]] });
   const c = await call(managerToken, 'create_landing_page', { slug: 'launch-offer', lang: 'ar', page_type: 'limited_time', internal_name: 'Launch', doc });
   let v = await call(managerToken, 'validate_landing_page', { page: c.data.id });
   assert.ok(v.data.critical_issues.some(i => /expiry/.test(i)));

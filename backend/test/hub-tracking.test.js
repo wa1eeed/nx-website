@@ -41,7 +41,7 @@ test.before(async () => {
   await H.createDb();
   const { migrate } = require('../src/db/migrate');
   ({ pool } = require('../src/db/pool'));
-  await migrate(pool, { log: () => {} });
+  await migrate(pool, { log: () => {} }); await H.ensureShareImage(pool);
   const app = require('../src/app');
   users = require('../src/core/users');
   L = require('../src/modules/landing/service');
@@ -63,7 +63,7 @@ test.before(async () => {
     sections: [
       { id: 'hero', type: 'hero', purpose: 'attention', props: { headline: 'عنوان صفحة اختبار التتبع', subheadline: 'وصف.', primary_cta: { label: 'احجز عرضا توضيحيا للمنصة', action: 'link', href: '/ar/contact/', goal: 'book_demo' } } },
       { id: 'final', type: 'cta_banner', purpose: 'conversion', props: { heading: 'ابدأ الآن', primary_cta: { label: 'احجز عرضا توضيحيا للمنصة', action: 'link', href: '/ar/contact/', goal: 'book_demo' } } }] };
-  const p = await L.createPage(actorMgr, { slug: 'tracked-page', lang: 'ar', page_type: 'saas', internal_name: 'Tracked', doc });
+  const p = await L.createPage(actorMgr, { slug: 'tracked-page', lang: 'ar', page_type: 'saas', internal_name: 'Tracked', doc: H.compliantLanding(doc) });
   pageId = p.id;
   await L.submitQualityReview(actorMgr, p.id, { scores: { offer: 13, hook: 9, audience: 9, content: 13, design: 9, cta: 14, trust: 8, seo: 9, performance: 5 } });
   await L.publishPage(actorMgr, p.id, { pair_override_reason: 'test fixture: single-language page' });
@@ -216,6 +216,14 @@ test('short links: /go keeps params + affiliate code, one click = one visit, ope
   assert.equal(loc.searchParams.get('utm_content'), 'video', 'incoming utm preserved');
   assert.equal(loc.searchParams.get('campaign_owner'), 'growth');
   assert.equal(loc.searchParams.get('ref'), 'NX-A1001');
+  // social preview crawler on the short link gets the destination OG tags
+  // (owner 6.148); a human still gets the attributed 302 above
+  const prev = await browser({ 'user-agent': 'facebookexternalhit/1.1' }).get(`/go/${link.json.code}`);
+  assert.equal(prev.status, 200);
+  const prevHtml = await prev.text();
+  assert.match(prevHtml, /property="og:image" content="https:\/\/pub-c9deab024d154a8e802f9651f954ec00\.r2\.dev\/hub\/landing\/test-og-1200x630\.jpg"/);
+  assert.match(prevHtml, /property="og:image:width" content="1200"/);
+  assert.match(prevHtml, /rel="canonical" href="https:\/\/nx\.sa\/landing\/tracked-page\/"/);
   await b.get(loc.pathname + loc.search);                       // the landing page the link opened
   const vid = b.jar.nx_vid;
   assert.equal((await pool.query('SELECT count(*)::int AS n FROM visits WHERE visitor_id=$1', [vid])).rows[0].n, 1, 'short link + landing page = one visit');
