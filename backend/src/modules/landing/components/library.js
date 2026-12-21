@@ -30,9 +30,20 @@ function agentPill(a, ctx) {
 <div class="lpx-agent-pill" aria-live="polite">${ev.map((e, i) => `<p class="lpx-agent-ev lpx-tone-${e.tone || 'ai'}${i === 0 ? ' is-on' : ''}"${i ? ' hidden' : ''}><span class="lpx-agent-tag">${icon(TONE_IC[e.tone || 'ai'] || 'chat', 'lpx-agent-ic')}${esc(e.tag)}</span>${e.who ? `<b>${esc(e.who)}</b>` : ''}<span class="lpx-agent-tx" data-text="${esc(e.text)}">${esc(e.text)}</span></p>`).join('')}</div>
 ${a.name ? `<p class="lpx-agent-name">${esc(a.name)}</p>` : ''}</div>`;
 }
+
+const bookingBoard = (p, ctx) => {
+  const en = ctx.lang === 'en';
+  const steps = (p.visual_steps && p.visual_steps.length ? p.visual_steps : (p.value_points || []).map(t => ({ title: t }))).slice(0, 4);
+  const slots = Array.from({ length: 12 }, (_, i) => `<span class="lp-cal-slot${[1,4,6,9].includes(i) ? ' is-booked' : [2,7].includes(i) ? ' is-live' : ''}" style="--d:${(i % 6) * 0.35}s"><i></i></span>`).join('');
+  return `<figure class="lp-cal" aria-label="${esc(p.visual_title || (en ? 'Live booking calendar' : 'تقويم حجوزات مباشر'))}">
+<div class="lp-cal-head"><span class="lp-cal-ic">${icon('calendar')}</span><span><b>${esc(p.visual_title || (en ? 'Live availability' : 'التوافر المباشر'))}</b><small>${en ? 'Slots confirm in real time' : 'الفترات تتأكد لحظيا'}</small></span><em><i></i>${en ? 'Live' : 'مباشر'}</em></div>
+<div class="lp-cal-grid" aria-hidden="true">${slots}</div>
+<ol class="lp-cal-steps">${steps.map((x,i)=>`<li style="--d:${i*0.5}s"><span>${icon(['calendar','card','bell','check'][i] || 'check')}</span><span><b>${esc(x.title)}</b>${x.text?`<small>${esc(x.text)}</small>`:''}</span></li>`).join('')}</ol>
+</figure>`;
+};
 def({
-  type: 'hero', category: 'attention', variants: ['cinematic', 'centered', 'split', 'problem', 'offer', 'video', 'showcase'],
-  description: 'Opening section. Holds the page\'s only H1 (headline), the supporting subheadline, the unique value proposition and the primary CTA above the fold. Variants: centered (message-led), split (text + visual: an image, or visual_steps when there is no real image), problem (opens on the pain), offer (offer-led, needs offer props), video (video hero), showcase (large product visual under the text), cinematic (recommended: dark animated stage, headline with a highlighted phrase, and an animated visual: visual_flow, a looping video or an image). A split or showcase hero with no visual falls back to the centered layout.',
+  type: 'hero', category: 'attention', variants: ['cinematic', 'centered', 'split', 'problem', 'offer', 'video', 'showcase', 'calendar'],
+  description: 'Opening section. Holds the page\'s only H1 (headline), the supporting subheadline, the unique value proposition and the primary CTA above the fold. Variants: centered (message-led), split (text + visual: an image, or visual_steps when there is no real image), problem (opens on the pain), offer (offer-led, needs offer props), video (video hero), showcase (large product visual under the text), cinematic (dark animated stage), calendar (light booking-calendar board: animated availability slots fill and confirm beside the text; for booking/scheduling offers, distinct from cinematic). A split or showcase hero with no visual falls back to the centered layout.',
   schema: { type: 'object', required: ['headline', 'subheadline', 'primary_cta'], properties: {
     eyebrow: T(60), headline: T(110, 8), highlight: T(60, 2, { description: 'Exact phrase from the headline to emphasise with the accent gradient.' }), subheadline: RICH(320),
     value_points: list(T(90, 2), 4), primary_cta: CTA, secondary_cta: CTA,
@@ -50,6 +61,7 @@ def({
     let media = v === 'video' || (v === 'cinematic' && p.video) ? video(p.video, { hero: true, lang: ctx.lang }) : img(p.image, { eager: true, cls: 'lp-hero-img' });
     // Server-built visual (e.g. the /affiliate referral card). Never from page content.
     if (!media && v === 'cinematic' && ctx.heroMedia) media = ctx.heroMedia;
+    if (v === 'calendar') media = bookingBoard(p, ctx);
     if (!media && (v === 'cinematic' || v === 'split') && p.visual_flow) media = M.stage(p.visual_flow, { compact: true, lang: ctx.lang });
     // No real image: a split hero can show its journey as a typographic visual (no invented screenshots).
     if (!media && v === 'split' && p.visual_steps && p.visual_steps.length) media = heroJourney(p.visual_title, p.visual_steps);
@@ -141,8 +153,8 @@ def({
 def({
   type: 'use_cases', category: 'persuasion', variants: ['cards', 'list'],
   description: 'Use cases by industry or role.',
-  schema: { type: 'object', required: ['items'], properties: { ...headProps, items: list({ type: 'object', required: ['title', 'text'], properties: { industry: T(60), title: T(90, 2), text: RICH(300), link: T(300, 1, { format: 'link' }) } }, 8, 2) } },
-  render: (p, s) => `<div class="wrap">${head(p)}<div class="lp-grid lp-${s.variant || 'cards'}">${p.items.map(i => `<article class="lp-item">${i.industry ? `<p class="lp-tag mono">${esc(i.industry)}</p>` : ''}<h3>${esc(i.title)}</h3><p>${inline(i.text)}</p>${i.link ? `<a class="lp-more" href="${esc(i.link)}">${icon('arrow')}</a>` : ''}</article>`).join('')}</div></div>`,
+  schema: { type: 'object', required: ['items'], properties: { ...headProps, items: list({ type: 'object', required: ['title', 'text'], properties: { industry: T(60), icon: ICON, title: T(90, 2), text: RICH(300), link: T(300, 1, { format: 'link' }) } }, 8, 2) } },
+  render: (p, s) => `<div class="wrap">${head(p)}<div class="lp-grid lp-${s.variant || 'cards'}">${p.items.map(i => `<article class="lp-item lp-sector">${i.icon ? `<span class="lp-sector-ic">${icon(i.icon)}</span>` : ''}${i.industry ? `<p class="lp-tag mono">${esc(i.industry)}</p>` : ''}<h3>${esc(i.title)}</h3><p>${inline(i.text)}</p>${i.link ? `<a class="lp-more" href="${esc(i.link)}">${icon('arrow')}</a>` : ''}</article>`).join('')}</div></div>`,
 });
 def({
   type: 'comparison_table', category: 'persuasion', variants: ['table'],

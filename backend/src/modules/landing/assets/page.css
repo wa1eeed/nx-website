@@ -924,3 +924,52 @@ html.lpx-sv-open{overflow:hidden}
 @media(max-width:760px){.lpx-term-hero-in{grid-template-columns:1fr}.lpx-term-art{display:none}.lpx-term-sum ul{grid-template-columns:1fr}.lpx-term-toc{grid-template-columns:1fr}.lpx-term-s{padding:22px 18px}.lpx-term-more{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.lpx-term-ring{animation:none}}
 @media print{.lpx-term-rail,.lpx-term-art,.lpx-term-more-s,.lpx-term-cta{display:none !important}.lpx-term-hero{background:none;color:#000;padding:0 0 12px}.lpx .lpx-terms-head h1,.lpx-term-meta b{color:#000}.lpx-term-meta{color:#333}.lpx-term-kicker,.lpx-term-crumb{display:none}.lpx-term-grid{display:block}.lpx-term-s,.lpx-term-sum{border:0;box-shadow:none;padding:0 0 10px;break-inside:avoid-page}.lpx-term-sum::before{display:none}}
+
+/* Distinct landing art (owner 6.147): light calendar hero, light simulation console, sector icons.
+   Brand tokens only: brand #1F5FD6, accent #2563EB, highlight #38BDF8, ink #0B1220, ink-2 #334155. */
+.lpx .lp-s-hero:has(.lp-hero-calendar){background:linear-gradient(160deg,#F4F9FF,#EAF3FF 55%,#FFF);color:#0B1220;overflow:hidden}
+@media(min-width:980px){.lpx .lp-hero-calendar{grid-template-columns:1.02fr .98fr;text-align:start}}
+.lpx .lp-hero-calendar .lp-sub{color:#334155}.lpx .lp-hero-calendar .eyebrow{color:#144272;background:#DBEAFE;border-color:#BFDBFE}
+.lp-cal{margin:0;background:#fff;border:1px solid #D7E6F8;border-radius:28px;padding:1.4rem;box-shadow:0 40px 80px -40px rgba(20,66,114,.45);transform:rotate(-1deg)}
+.lp-cal-head{display:flex;align-items:center;gap:.8rem;padding-bottom:1rem;border-bottom:1px solid #E2E8F0;color:#0B1220}
+.lp-cal-head b,.lp-cal-head small{display:block}.lp-cal-head small{color:#475569}
+.lp-cal-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#2563EB,#0EA5E9);color:#fff}
+.lp-cal-ic svg{width:24px;height:24px}
+.lp-cal-head em{margin-inline-start:auto;font-style:normal;font-size:.78rem;font-weight:700;color:#166534;background:#DCFCE7;padding:.35rem .7rem;border-radius:999px;display:flex;gap:.4rem;align-items:center}
+.lp-cal-head em i{width:8px;height:8px;border-radius:50%;background:#16A34A}
+.lp-cal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:1.1rem 0}
+.lp-cal-slot{height:52px;border-radius:14px;background:#F1F5F9;border:1px solid #E2E8F0;display:grid;place-items:center}
+.lp-cal-slot i{width:55%;height:8px;border-radius:99px;background:#CBD5E1}
+.lp-cal-slot.is-booked{background:#DBEAFE;border-color:#93C5FD}.lp-cal-slot.is-booked i{background:#2563EB}
+.lp-cal-slot.is-live{background:#FEF3C7;border-color:#F59E0B}.lp-cal-slot.is-live i{background:#D97706}
+.lp-cal-steps{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
+.lp-cal-steps li{display:flex;gap:.75rem;align-items:center;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:.75rem .9rem;color:#0B1220}
+.lp-cal-steps li>span:first-child{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:#EFF6FF;color:#1F5FD6}
+.lp-cal-steps svg{width:20px;height:20px}.lp-cal-steps b,.lp-cal-steps small{display:block}.lp-cal-steps small{color:#475569}
+@media(prefers-reduced-motion:no-preference){
+ .lp-anim .lp-cal{animation:lpxIn 1.1s var(--ease) both}
+ .lp-anim .lp-cal-slot{animation:lpCalFill 3.6s ease-in-out infinite alternate;animation-delay:var(--d)}
+ .lp-anim .lp-cal-steps li{animation:lpxUp .8s var(--ease) both;animation-delay:var(--d)}
+ .lp-anim .lp-cal-head em i{animation:lpxPulse 1.8s infinite}
+}
+@keyframes lpCalFill{from{transform:scale(.97)}to{transform:scale(1.02)}}
+/* Light simulation: a realistic modern platform console, not the dark stage. */
+.lpx-sim2-light{background:linear-gradient(165deg,#fff,#EFF6FF);color:#0B1220;border-color:#BFDBFE;box-shadow:0 40px 90px -50px rgba(20,66,114,.5)}
+.lpx-sim2-light .lpx-sim2-dot{border-color:#CBD5E1;color:#334155;background:#fff}
+.lpx-sim2-light .lpx-sim2-dot.is-on{background:#DBEAFE;border-color:#2563EB;color:#0B1220;box-shadow:0 0 0 4px rgba(37,99,235,.14)}
+.lpx-sim2-light .lpx-sim2-copy h3{color:#0B1220}.lpx-sim2-light .lpx-sim2-copy p{color:#334155}
+.lpx-sim2-light .lpx-sim2-rows li{background:#fff;border:1px solid #E2E8F0;color:#1E293B}
+.lpx-sim2-light .lpx-sim2-screen{background:#fff;border-color:#D7E6F8;box-shadow:0 30px 60px -35px rgba(20,66,114,.45)}
+.lpx-sim2-light .lpx-sim2-bar{border-color:#E2E8F0}.lpx-sim2-light .lpx-sim2-bar span{background:#CBD5E1}
+.lpx-sim2-light .lpx-sim2-bar b{color:#0B1220}.lpx-sim2-light .lpx-sim2-live{color:#166534}
+.lpx-sim2-light .lpx-sim2-fld{background:#F8FAFC;border-color:#E2E8F0}
+.lpx-sim2-light .lpx-sim2-fld small{color:#475569}.lpx-sim2-light .lpx-sim2-fld b{color:#0B1220}
+.lpx-sim2-light .lpx-sim2-mets>div{background:#EFF6FF}.lpx-sim2-light .lpx-sim2-mets small{color:#475569}.lpx-sim2-light .lpx-sim2-mets b{color:#144272}
+.lpx-sim2-light .lpx-sim2-log{color:#334155}.lpx-sim2-light .lpx-sim2-log div{background:#F1F5F9}.lpx-sim2-light .lpx-sim2-log .t{color:#1F5FD6}
+.lpx-sim2-light .lpx-sim2-note{color:#475569}
+.lpx-sim2-light .lpx-sim2-toast{border:1px solid #BBF7D0;box-shadow:0 24px 50px -18px rgba(20,66,114,.35)}
+/* Sector cards with a designed icon tile. */
+.lp-sector{position:relative;overflow:hidden}
+.lp-sector-ic{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);color:#144272;border:1px solid #BFDBFE;margin-bottom:1rem;box-shadow:inset 0 1px 0 #fff}
+.lp-sector-ic svg{width:27px;height:27px}
+.lp-sector .lp-tag{color:#144272;font-weight:700}

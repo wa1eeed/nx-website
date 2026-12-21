@@ -83,7 +83,7 @@ ${p.cta ? `<div class="lpx-count-cta">${buttons([p.cta], ctx)}</div>` : ''}</div
     },
   });
   def({
-    type: 'flow', category: 'persuasion', variants: ['stage'],
+    type: 'flow', category: 'persuasion', variants: ['stage', 'light_console'],
     description: 'Animated diagram of how the solution works end to end (source system -> NX core -> destination -> result). Ideal for integrations.',
     schema: { type: 'object', required: ['flow'], properties: { ...headProps, flow: FLOW, points: list(RICH(160), 4, 0) } },
     render: (p, s, ctx) => `<div class="wrap lpx-flow">${head(p)}<div class="lpx-flow-grid"><div class="lpx-flow-vis">${stage(p.flow, { lang: ctx.lang })}</div>${p.points && p.points.length ? `<div class="lpx-flow-pts">${pointsList(p.points)}</div>` : ''}</div></div>`,
@@ -142,8 +142,8 @@ ${p.cta ? `<div class="lpx-count-cta">${buttons([p.cta], ctx)}</div>` : ''}</div
     log: list(T(110, 2), 6, 0),
     toast: { type: 'object', required: ['title', 'text'], properties: { title: T(60, 2), text: T(120, 2) } } } };
   def({
-    type: 'simulation', category: 'persuasion', variants: ['stage'],
-    description: 'Interactive code animation like the sector pages: scenes cycle automatically and by tap, each showing a realistic live screen (typed fields, check rows lighting in sequence, count-up metrics, streamed event log, notification). Use to simulate how a system actually works: government verification, customer journey, automation, dashboard. Scene data is illustrative, never real customer data or results.',
+    type: 'simulation', category: 'persuasion', variants: ['stage', 'light_console'],
+    description: 'Interactive code animation like the sector pages (variant light_console = light modern platform console inside the section, distinct from the dark stage): scenes cycle automatically and by tap, each showing a realistic live screen (typed fields, check rows lighting in sequence, count-up metrics, streamed event log, notification). Use to simulate how a system actually works: government verification, customer journey, automation, dashboard. Scene data is illustrative, never real customer data or results.',
     schema: { type: 'object', required: ['scenes'], properties: { ...headProps, note: T(140, 2), scenes: list(simScene, 5, 2) } },
     render: (p, s, ctx) => {
       const en = ctx.lang === 'en';
@@ -157,7 +157,7 @@ ${sc.metrics && sc.metrics.length ? `<div class="lpx-sim2-mets">${sc.metrics.map
 ${sc.log && sc.log.length ? `<div class="lpx-sim2-log" data-log="${esc(JSON.stringify(sc.log))}" aria-hidden="true"></div>` : ''}
 ${sc.toast ? `<div class="lpx-sim2-toast" data-toast>${icon('check')}<span><b>${esc(sc.toast.title)}</b><small>${esc(sc.toast.text)}</small></span></div>` : ''}
 </div></div>`).join('');
-      return `<div class="wrap">${head(p)}<div class="lpx-sim2" data-lpx-sim2><div class="lpx-sim2-rail" role="group" aria-label="${en ? 'Simulation stages' : 'مراحل المحاكاة'}">${rail}</div><div class="lpx-sim2-stage">${scenes}</div>${p.note ? `<p class="lpx-sim2-note">${esc(p.note)}</p>` : ''}</div></div>`;
+      return `<div class="wrap">${head(p)}<div class="lpx-sim2${s.variant === 'light_console' ? ' lpx-sim2-light' : ''}" data-lpx-sim2><div class="lpx-sim2-rail" role="group" aria-label="${en ? 'Simulation stages' : 'مراحل المحاكاة'}">${rail}</div><div class="lpx-sim2-stage">${scenes}</div>${p.note ? `<p class="lpx-sim2-note">${esc(p.note)}</p>` : ''}</div></div>`;
     },
   });
   def({

@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+### Distinct landing art: calendar hero, light simulation, sector icons (owner 6.147, 2026-12-21)
+
+- Every new landing must look distinct. New hero variant `calendar`
+  (light animated booking-calendar board, availability slots fill and
+  confirm), simulation variant `light_console` (light modern platform
+  console inside the section instead of the dark stage), per-sector
+  icons on `use_cases` cards with a designed icon tile, and new line
+  icons (calendar, home, medical, scissors, trophy, car, gift,
+  building, mic, wrench, utensils, bell, card). Brand tokens only,
+  reduced-motion respected. Smart-booking drafts revised to this art;
+  sector heading broadened beyond restaurants. Regression:
+  `hub-landing-art`.
+
 ### MCP protocol regression guarantee (owner 6.146, 2026-12-21)
 
 - Live `/mcp/health` answered ok (172 tools, db ok, pool idle) while the
