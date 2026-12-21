@@ -11,6 +11,28 @@ are named here.
 
 ## [Unreleased]
 
+### Admin notification detail level + where-note (owner 6.137, 2026-12-21)
+
+- Notification settings already existed per event type and channel
+  (active, roles, extra addresses, assignee) in Settings ->
+  Notifications; each email rule now also carries a detail level
+  (migration `057_notification_detail_level.sql`): `detailed`
+  (default, full sections) or `summary` (title, intro and the
+  where-note only). One unified branded format is kept on purpose;
+  free-form templates are not offered.
+- Every admin notification email ends with a plain note instead of a
+  button: «يمكنك الاطلاع على التفاصيل عبر قسم …، صفحة …» (you can see
+  the details in section …, page …), mapped per notice type
+  (sales requests/leads, content blog/social run log, partners,
+  finance, system health, media orphans).
+- Content run problem/review/command notices are enriched: stream,
+  run number and origin, scheduled and alert times, assigned
+  executor and who claimed it, current status, what was expected,
+  the previous run and its outcome, instant-start attempts and the
+  recorded reason. Article/post failure notices carry stream,
+  channel, publish time, status and reason.
+- Asset `admin.js?v=47`.
+
 ### Admin notification email without CTA + configurable stale reminders (owner 6.136, 2026-12-21)
 
 - Admin notification email no longer carries a CTA button or an admin

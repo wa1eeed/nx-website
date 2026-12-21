@@ -213,7 +213,7 @@ function infoLayout({ ar, title, intro, rows, quote, cta, footer, brand = 'NX Pa
 // Team notice (owner 6.50): the branded layout for admin notifications. Email-safe: tables, inline
 // styles, solid colour fallbacks for gradients, no script, every value escaped. Labels are dark
 // and bold, values grey.
-function noticeLayout({ ar = true, badge, title, intro, time, customer, stats, sections, quote, quoteTitle, footer, logo, brand = 'NX Solutions' }) { // owner 6.136: no CTA button in admin notification email
+function noticeLayout({ ar = true, badge, title, intro, time, customer, stats, sections, quote, quoteTitle, note, footer, logo, brand = 'NX Solutions' }) { // owner 6.136: no CTA button in admin notification email
   const dir = ar ? 'rtl' : 'ltr'; const al = ar ? 'right' : 'left'; const op = ar ? 'left' : 'right';
   const F = "Tajawal,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif";
   const t = (s, w, size, c, extra = '') => `font-family:${F};font-weight:${w};font-size:${size}px;color:${c};direction:${dir};text-align:${al};${extra}`;
@@ -298,6 +298,7 @@ function noticeLayout({ ar = true, badge, title, intro, time, customer, stats, s
           </div>
         </td></tr>` : ''}
         ${secHtml}
+        ${note ? `<tr><td style="padding:22px 28px 0"><div style="background:#F4F8FD;border:1px solid #DCE8F5;border-radius:12px;padding:14px 16px;${t(0, 600, 13, '#144272', 'line-height:1.8')}">${esc(note)}</div></td></tr>` : ''}
         <tr><td style="padding:22px 28px 26px">
           <div style="border-top:1px solid #E7EBF0;padding-top:14px;${t(0, 400, 12, '#9AA6B6', 'line-height:1.8')}">${esc(footer)}</div>
         </td></tr>
@@ -374,10 +375,11 @@ function customerLayout({ ar = true, title, greeting, body, cta, ref, refLabel, 
 </html>`;
 }
 
-const textOf = ({ title, intro, rows, sections, quote, ctaUrl, footer }) => [
+const textOf = ({ title, intro, rows, sections, quote, note, ctaUrl, footer }) => [
   title, '', intro, '',
   ...(sections && sections.length ? sections.flatMap(s => [s.title ? `\n${s.title}` : '', ...(s.rows || []).filter(r => r && r[1]).map(([k, v]) => `${k}: ${v}`)]) : (rows || []).filter(r => r && r[1]).map(([k, v]) => `${k}: ${v}`)),
   quote ? `\n"${quote}"` : '',
+  note ? `\n${note}` : '',
   ctaUrl ? `\n${ctaUrl}` : '',
   '', footer,
 ].filter(x => x !== '').join('\n');

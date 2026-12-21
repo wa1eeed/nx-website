@@ -152,3 +152,40 @@ test('stale reminder settings: days, repeat, max and off are honoured', async ()
   await RQ.remindStale(new Date('2026-12-22T11:00:00+03:00')); // Tuesday: 2 business days
   assert.equal(await reqCount(), 1, 'reminded at configured business days');
 });
+
+test('content problem email is detailed with where-note and no button; summary rule strips details (owner 6.137)', async () => {
+  const prev = (await pool.query(`INSERT INTO content_runs(stream, origin, status, due_at, alert_at, created_by, finished_at)
+    VALUES ('blog_social','schedule','done','2026-12-20T10:55:00+03:00','2026-12-20T11:55:00+03:00','system','2026-12-20T11:10:00+03:00') RETURNING id`)).rows[0];
+  const run = (await pool.query(`INSERT INTO content_runs(stream, origin, status, due_at, alert_at, created_by)
+    VALUES ('blog_social','schedule','missed','2026-12-21T10:55:00+03:00','2026-12-21T11:55:00+03:00','system') RETURNING id`)).rows[0];
+  let before = sent.length;
+  await NT.handle(ev('content.problem', { run_id: Number(run.id), what: 'missed' }));
+  let mails = sent.slice(before);
+  assert.ok(mails.length >= 1, 'content problem email delivered');
+  for (const m of mails) {
+    assert.ok(m.html.includes('تفاصيل التشغيل') && m.html.includes('الموعد المجدول') && m.html.includes('المنفّذ المسند'), 'run details in HTML');
+    assert.ok(m.html.includes('التشغيل السابق') && m.html.includes('المتوقع إنجازه') && m.html.includes('السبب'), 'previous run, expected and reason');
+    assert.ok(m.html.includes('يمكنك الاطلاع على التفاصيل عبر قسم المحتوى، صفحة المدونة، تبويب سجل التشغيل'), 'where-note instead of button');
+    assert.ok(!m.html.includes('فتح السجل') && !m.html.includes('/admin/#/'), 'no button or admin link');
+    assert.ok(m.text.includes('يمكنك الاطلاع على التفاصيل عبر قسم المحتوى'), 'where-note in text');
+  }
+  // summary detail level: title, intro and where-note only
+  const rules = await NT.listRules(admin());
+  const rule = rules.rules.find(r => r.event_type === 'content.problem' && r.channel === 'email');
+  await NT.saveRule(admin(), { event_type: 'content.problem', channel: 'email', roles: rule.roles, emails: rule.emails,
+    to_assigned: rule.to_assigned, active: true, detail_level: 'summary' });
+  const run2 = (await pool.query(`INSERT INTO content_runs(stream, origin, status, due_at, alert_at, created_by)
+    VALUES ('blog_social','schedule','failed','2026-12-21T18:55:00+03:00','2026-12-21T19:55:00+03:00','system') RETURNING id`)).rows[0];
+  await pool.query(`UPDATE content_runs SET error='Buffer refused' WHERE id=$1`, [run2.id]);
+  before = sent.length;
+  await NT.handle(ev('content.problem', { run_id: Number(run2.id), what: 'failed' }));
+  mails = sent.slice(before);
+  assert.ok(mails.length >= 1);
+  for (const m of mails) {
+    assert.ok(!m.html.includes('تفاصيل التشغيل'), 'summary strips detail sections');
+    assert.ok(m.html.includes('يمكنك الاطلاع على التفاصيل عبر قسم المحتوى'), 'summary keeps where-note');
+  }
+  await NT.saveRule(admin(), { event_type: 'content.problem', channel: 'email', roles: rule.roles, emails: rule.emails,
+    to_assigned: rule.to_assigned, active: true, detail_level: 'detailed' });
+  assert.equal(NT.whereNote('lead.stale', '/admin/#/leads/1'), 'يمكنك الاطلاع على التفاصيل عبر قسم المبيعات، صفحة إدارة العملاء المحتملين.');
+});

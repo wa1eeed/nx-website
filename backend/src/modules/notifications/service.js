@@ -28,6 +28,30 @@ const amt = (v, c) => `${Number(v).toLocaleString('en-US', { minimumFractionDigi
 const fail = (s, m, c) => { throw new HttpError(s, m, c); };
 const EVENT_TYPES = ['request.received', 'request.reply', 'request.stale', 'request.email_problem', 'lead.created', 'lead.stale', 'lead.reminder', 'lead.reply', 'lead.email_problem', 'referral.registered', 'affiliate.registered', 'payment.recorded', 'referral.successful', 'commission.created', 'withdrawal.requested', 'withdrawal.approved', 'withdrawal.rejected', 'withdrawal.paid', 'withdrawal.cancelled', 'content.problem', 'content.review', 'command.done', 'executor.changed', 'health.problem', 'backup.problem', 'media.orphan_expiring'];
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
+// Owner 6.137: instead of a button, every admin email ends with a plain note
+// naming the dashboard section and page where the details live.
+function whereNote(type, link) {
+  const l = String(link || '');
+  const W = (section, page) => `يمكنك الاطلاع على التفاصيل عبر قسم ${section}، صفحة ${page}.`;
+  if (l.includes('/content/blog') && l.includes('tab=runs')) return W('المحتوى', 'المدونة، تبويب سجل التشغيل');
+  if (l.includes('/content/social') && l.includes('tab=runs')) return W('المحتوى', 'السوشال ميديا، تبويب سجل التشغيل');
+  if (l.includes('/content/blog') && l.includes('tab=social')) return W('المحتوى', 'المدونة، تبويب نشر المقالات في السوشال');
+  if (l.includes('/content/blog') && l.includes('tab=guides')) return W('المحتوى', 'المدونة، تبويب التعليمات');
+  if (l.includes('/content/social') && l.includes('tab=guides')) return W('المحتوى', 'السوشال ميديا، تبويب التعليمات');
+  if (l.includes('/content/blog')) return W('المحتوى', 'المدونة');
+  if (l.includes('/content/social')) return W('المحتوى', 'السوشال ميديا');
+  if (l.includes('/commands')) return W('المحتوى', 'الأوامر');
+  if (l.includes('/ai')) return W('النظام', 'الذكاء الاصطناعي واتصالات MCP');
+  if (l.includes('/requests')) return W('المبيعات', 'الطلبات');
+  if (l.includes('/leads')) return W('المبيعات', 'إدارة العملاء المحتملين');
+  if (l.includes('/affiliates')) return W('شركاء التسويق', 'المسوقون');
+  if (l.includes('/payments')) return W('المالية', 'المدفوعات');
+  if (l.includes('/commissions')) return W('المالية', 'العمولات');
+  if (l.includes('/payouts')) return W('المالية', 'الصرف والسحب');
+  if (l.includes('/media')) return W('المحتوى', 'مكتبة الوسائط، تبويب الملفات اليتيمة');
+  if (l.includes('/health')) return W('النظام', 'حالة المنصة');
+  return W('النظرة العامة', 'الإشعارات');
+}
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // Delivery-time suppression (owner 6.136): producers already skip deleted /
 // archived / merged records, but an event can sit in the outbox (or retry
@@ -280,9 +304,11 @@ async function handle(ev) {
       const d = (await query(`INSERT INTO notification_deliveries(event_id, rule_id, channel, recipient) VALUES ($1,$2,'email',$3)
         ON CONFLICT (event_id, rule_id, recipient) DO UPDATE SET attempts=notification_deliveries.attempts RETURNING *`, [ev.id, rule.id, to])).rows[0];
       if (d.status === 'sent' || d.status === 'skipped') continue;
-      const mail = { ar: true, title: info.mailTitle || info.title, intro: info.body, rows: info.rows || [], quote: info.quote || null,
+      const summary = rule.detail_level === 'summary';
+      const mail = { ar: true, title: info.mailTitle || info.title, intro: info.body, rows: summary ? [] : (info.rows || []), quote: summary ? null : (info.quote || null),
+        note: whereNote(ev.type, info.link),
         footer: 'وصلك هذا الإشعار من لوحة تحكم NX لأن دورك يستقبل هذا النوع من الإشعارات. تُعدَّل من الإعدادات ← الإشعارات.', brand: 'NX Solutions', logo: `${siteUrl()}/assets/images/logo.png`, badge: info.badge || null,
-        customer: info.customer || null, stats: info.stats || null, quoteTitle: info.quoteTitle || null, sections: info.sections || [{ rows: info.rows || [] }],
+        customer: summary ? null : (info.customer || null), stats: summary ? null : (info.stats || null), quoteTitle: info.quoteTitle || null, sections: summary ? [] : (info.sections || [{ rows: info.rows || [] }]),
         time: new Date(ev.occurred_at || Date.now()).toLocaleString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short' }) };
       const r = await mailer.send({ to, subject: info.subject || info.title, text: mailer.textOf(mail), html: mailer.noticeLayout(mail) });
       const status = r.ok ? 'sent' : r.skipped ? 'skipped' : 'failed';
@@ -315,13 +341,15 @@ async function listRules(actor) {
   const rules = (await query(`SELECT * FROM notification_rules ORDER BY event_type, channel`)).rows;
   const log = (await query(`SELECT d.channel, d.recipient, d.status, d.attempts, d.last_error, d.created_at, e.type FROM notification_deliveries d LEFT JOIN domain_events e ON e.id=d.event_id
     WHERE d.channel='email' ORDER BY d.id DESC LIMIT 30`)).rows;
-  return { rules: rules.map(r => ({ id: Number(r.id), event_type: r.event_type, channel: r.channel, roles: r.roles, emails: r.emails, to_assigned: r.to_assigned, active: r.active })),
+  return { rules: rules.map(r => ({ id: Number(r.id), event_type: r.event_type, channel: r.channel, roles: r.roles, emails: r.emails, to_assigned: r.to_assigned, active: r.active, detail_level: r.detail_level || 'detailed' })),
     event_types: EVENT_TYPES, email: mailer.status(), recent_emails: log, reminder_settings: await RS.getReminderSettings() };
 }
 async function saveRule(actor, input = {}) {
   requirePerm(actor, 'notifications.manage');
   if (!EVENT_TYPES.includes(input.event_type)) fail(400, `event_type must be one of ${EVENT_TYPES.join(', ')}`, 'bad_request');
   if (!['in_app', 'email'].includes(input.channel)) fail(400, 'channel must be in_app or email', 'bad_request');
+  const detail = input.detail_level == null ? 'detailed' : String(input.detail_level);
+  if (!['summary', 'detailed'].includes(detail)) fail(400, 'detail_level must be summary or detailed', 'bad_request');
   const roles = Array.isArray(input.roles) ? input.roles.map(String) : [];
   const known = new Set((await query('SELECT key FROM roles')).rows.map(r => r.key));
   for (const r of roles) if (!known.has(r)) fail(400, `unknown role ${r}`, 'bad_request');
@@ -330,11 +358,11 @@ async function saveRule(actor, input = {}) {
   if (input.channel === 'in_app' && emails.length) fail(400, 'in-app rules notify users by role, not email addresses', 'bad_request');
   return tx(async (db) => {
     const before = (await db.query('SELECT * FROM notification_rules WHERE event_type=$1 AND channel=$2', [input.event_type, input.channel])).rows[0] || null;
-    const { rows } = await db.query(`INSERT INTO notification_rules(event_type, channel, roles, emails, to_assigned, active) VALUES ($1,$2,$3,$4,$5,$6)
-      ON CONFLICT (event_type, channel) DO UPDATE SET roles=$3, emails=$4, to_assigned=$5, active=$6 RETURNING *`,
-    [input.event_type, input.channel, roles, emails, !!input.to_assigned, input.active !== false]);
+    const { rows } = await db.query(`INSERT INTO notification_rules(event_type, channel, roles, emails, to_assigned, active, detail_level) VALUES ($1,$2,$3,$4,$5,$6,$7)
+      ON CONFLICT (event_type, channel) DO UPDATE SET roles=$3, emails=$4, to_assigned=$5, active=$6, detail_level=$7 RETURNING *`,
+    [input.event_type, input.channel, roles, emails, !!input.to_assigned, input.active !== false, detail]);
     await audit(db, actor, 'notification_rule.save', { entityType: 'notification_rule', entityId: rows[0].id, before, after: rows[0] });
   }).then(() => listRules(actor));
 }
 
-module.exports = { handle, listMine, markRead, listRules, saveRule, saveReminderSettings: RS.saveReminderSettings, EVENT_TYPES };
+module.exports = { handle, whereNote, listMine, markRead, listRules, saveRule, saveReminderSettings: RS.saveReminderSettings, EVENT_TYPES };

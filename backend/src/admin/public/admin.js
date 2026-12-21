@@ -3070,7 +3070,7 @@
     {
       const nr = await api('GET', '/notification-rules');
       const roles = can('users.manage') ? ((await cached('roles', '/roles')).items || []) : ['super_admin', 'marketing_manager', 'marketing_editor', 'sales_agent', 'finance_manager', 'finance_viewer'].map(k => ({ key: k, name: k }));
-      const EV = { 'request.received': 'طلب جديد من نموذج', 'request.reply': 'رد العميل على رسالة', 'request.stale': 'تذكير بمتابعة طلب', 'lead.stale': 'تذكير بمتابعة عميل محتمل', 'request.email_problem': 'رسالتنا للعميل لم تصل', 'lead.created': 'عميل محتمل جديد (يدوي)', 'lead.reply': 'رد العميل المحتمل على رسالة بريد', 'lead.email_problem': 'رسالتنا للعميل المحتمل لم تصل', 'lead.reminder': 'تذكير شخصي بمتابعة عميل محتمل', 'referral.registered': 'إحالة جديدة من مسوق', 'affiliate.registered': 'طلب انضمام مسوق جديد', 'command.done': 'اكتمل طلب من صفحة الأوامر', 'content.problem': 'مشكلة في تشغيل المحتوى أو نشره', 'content.review': 'محتوى ينتظر الاعتماد' };
+      const EV = { 'request.received': 'طلب جديد من نموذج', 'request.reply': 'رد العميل على رسالة', 'request.stale': 'تذكير بمتابعة طلب', 'lead.stale': 'تذكير بمتابعة عميل محتمل', 'request.email_problem': 'رسالتنا للعميل لم تصل', 'lead.created': 'عميل محتمل جديد (يدوي)', 'lead.reply': 'رد العميل المحتمل على رسالة بريد', 'lead.email_problem': 'رسالتنا للعميل المحتمل لم تصل', 'lead.reminder': 'تذكير شخصي بمتابعة عميل محتمل', 'referral.registered': 'إحالة جديدة من مسوق', 'affiliate.registered': 'طلب انضمام مسوق جديد', 'command.done': 'اكتمل طلب من صفحة الأوامر', 'content.problem': 'مشكلة في تشغيل المحتوى أو نشره', 'content.review': 'محتوى ينتظر الاعتماد', 'executor.changed': 'تبديل منفّذ المحتوى', 'payment.recorded': 'دفعة جديدة', 'referral.successful': 'إحالة ناجحة', 'commission.created': 'عمولة جديدة', 'withdrawal.requested': 'طلب سحب جديد', 'withdrawal.approved': 'اعتماد طلب سحب', 'withdrawal.rejected': 'رفض طلب سحب', 'withdrawal.paid': 'صرف طلب سحب', 'withdrawal.cancelled': 'إلغاء طلب سحب', 'health.problem': 'مشكلة حالة المنصة', 'backup.problem': 'فشل النسخ الاحتياطي', 'media.orphan_expiring': 'ملف يتيم سيُحذف' };
       { // Automatic stale-reminder settings (owner 6.136): frequency, spacing, cap, off.
         const rs = nr.reminder_settings || { enabled: true, lead_idle_days: 7, request_new_business_days: 1, repeat_days: 1, max_reminders: 0 };
         const outR = h('div');
@@ -3092,6 +3092,8 @@
           h('button', { class: 'btn primary', type: 'submit' }, 'حفظ إعدادات التذكير')));
       }
       const card = h('div', { class: 'card' }, h('h2', null, 'قواعد الإشعارات'),
+        h('p', { class: 'small muted' }, 'لكل نوع إشعار قاعدة مستقلة: التفعيل، القناة (داخل اللوحة أو بريد)، الأدوار والمستلمون، ومستوى تفاصيل البريد (مفصّل يعرض كل البيانات، ومختصر يعرض العنوان والملخص وملاحظة مكان التفاصيل فقط). صيغة البريد موحدة بقالب الشركة وبلا زر؛ آخر البريد ملاحظة تسمي القسم والصفحة.'),
+
         h('p', { class: 'small muted' }, nr.email.configured ? `البريد مفعّل (المرسل: ${nr.email.from}).` : ['البريد غير مفعّل بعد: الإشعارات داخل اللوحة تعمل، ورسائل البريد تُسجّل كـ «تخطي». ', h('a', { href: '#/settings/email' }, 'فعّل البريد')]));
       for (const ev of nr.event_types) for (const ch of ['in_app', 'email']) {
         const r = nr.rules.find(x => x.event_type === ev && x.channel === ch) || { event_type: ev, channel: ch, roles: [], emails: [], to_assigned: false, active: false };
@@ -3100,11 +3102,13 @@
         const toA = h('input', { type: 'checkbox', checked: r.to_assigned });
         const boxes = roles.filter(x => x.key !== 'affiliate' && x.key !== 'customer' && x.key !== 'ai_agent').map(x => ({ key: x.key, el: h('input', { type: 'checkbox', checked: r.roles.includes(x.key) }), name: x.name }));
         const emails = ch === 'email' ? h('input', { type: 'text', class: 'ltr', value: r.emails.join(', '), placeholder: 'sales@nx.sa, ...' }) : null;
+        const detail = ch === 'email' ? h('select', null, h('option', { value: 'detailed', selected: (r.detail_level || 'detailed') === 'detailed' }, 'بريد مفصّل'), h('option', { value: 'summary', selected: r.detail_level === 'summary' }, 'بريد مختصر')) : null;
         card.appendChild(h('div', { class: 'rule' }, h('div', { class: 'row' }, h('strong', null, `${EV[ev] || ev} · ${ch === 'email' ? 'بريد' : 'داخل اللوحة'}`), h('span', { class: 'spacer' }), h('label', { class: 'check' }, act1, h('span', null, 'مفعّلة'))), out5,
           h('div', { class: 'row small' }, boxes.map(b => h('label', { class: 'check' }, b.el, h('span', null, b.name))), h('label', { class: 'check' }, toA, h('span', null, 'المسؤول عن العميل'))),
           emails ? h('label', { class: 'f' }, h('span', null, 'عناوين إضافية'), emails) : null,
+          detail ? h('label', { class: 'f' }, h('span', null, 'مستوى تفاصيل البريد'), detail) : null,
           h('button', { class: 'btn sm', type: 'button', onclick: () => act(() => api('PUT', '/notification-rules', { event_type: ev, channel: ch, active: act1.checked, to_assigned: toA.checked,
-            roles: boxes.filter(b => b.el.checked).map(b => b.key), emails: emails ? emails.value.split(/[\s,]+/).filter(Boolean) : [] }), 'حُفظت القاعدة', out5) }, 'حفظ')));
+            roles: boxes.filter(b => b.el.checked).map(b => b.key), detail_level: detail ? detail.value : 'detailed', emails: emails ? emails.value.split(/[\s,]+/).filter(Boolean) : [] }), 'حُفظت القاعدة', out5) }, 'حفظ')));
       }
       if (nr.recent_emails.length) card.append(h('h3', null, 'آخر رسائل البريد'), h('table', null, h('tbody', null, nr.recent_emails.map(d => h('tr', null, h('td', { class: 'small' }, fmtDate(d.created_at)), h('td', { class: 'mono' }, d.recipient), h('td', null, d.type), h('td', null, d.status), h('td', { class: 'small muted' }, d.last_error || ''))))));
       main.appendChild(card);

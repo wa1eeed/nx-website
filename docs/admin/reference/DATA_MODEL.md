@@ -1107,6 +1107,7 @@
 | `emails` | text[] | no | `'{}'::text[]` |  |
 | `to_assigned` | boolean | no | `false` |  |
 | `active` | boolean | no | `true` |  |
+| `detail_level` | text | no | `'detailed'::text` |  |
 
 ## notifications
 
