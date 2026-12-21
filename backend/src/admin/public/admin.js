@@ -2135,7 +2135,7 @@
       path: () => (isCustom() ? custom.value.trim() : page.value),
       value: () => { if (isCustom()) return { destination: custom.value.trim() }; const p = selected(); return p && p.page ? { page: p.page } : { destination: page.value }; },
       // default utm_campaign from the page: landing slug, else the path without the language
-      campaignKey: () => { const p = selected(); if (p && p.page) return slugify(p.page); const v = isCustom() ? custom.value : page.value; return slugify(String(v || '').replace(/^\/(ar|en)\//, '/').replace(/^\/affiliate\/en\//, '/affiliate/')) || (v === '/ar/' || v === '/en/' ? 'home' : ''); },
+      campaignKey: () => { const p = selected(); if (p && p.page) return slugify(p.page); const v = isCustom() ? custom.value : page.value; return slugify(String(v || '').replace(/^\/(ar|en)\//, '/').replace(/^\/affiliate\/en\//, '/affiliate/')) || (v === '/' || v === '/ar/' || v === '/en/' ? 'home' : ''); },
       focus: () => section.focus(),
     };
   }

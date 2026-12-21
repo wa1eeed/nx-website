@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin\.js\?v=43/); assert.match(html, /admin\.css\?v=38/);
+  assert.match(html, /admin\.js\?v=44/); assert.match(html, /admin\.css\?v=39/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -383,4 +383,112 @@ test('bold contrast (owner 6.132): no pale text on any bold surface', () => {
   assert.match(acss, /bold contrast correction \(owner 6\.132\)/);
   assert.match(css, /\.nx-bold-layout\{--nx-muted:#475569/);
   assert.match(acss, /body\.aff-dash-on\{--nx-muted:#475569/);
+});
+
+test('tracked-link card computed contrast (owner 6.133): live CSS order, exact classes', () => {
+  // Live dashboard order: site nx.css first, affiliate.css second.
+  const sheets = [fs.readFileSync(path.join(__dirname, '../../assets/css/nx.css'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/assets/affiliate.css'), 'utf8')]
+    .map(s => s.replace(/\/\*[\s\S]*?\*\//g, ''));
+  const rules = [];
+  sheets.forEach(sheet => {
+    for (const m of sheet.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+      const decls = {};
+      for (const d of m[2].split(';')) {
+        const i = d.indexOf(':'); if (i < 0) continue;
+        decls[d.slice(0, i).trim()] = d.slice(i + 1).trim();
+      }
+      for (const sel of m[1].split(',').map(s => s.trim()).filter(Boolean))
+        rules.push({ sel, decls, order: rules.length });
+    }
+  });
+  const compound = (el, part) => {
+    if (/::|:hover|:focus|:active/.test(part)) return false;
+    const nots = [...part.matchAll(/:not\(\.([\w-]+)\)/g)].map(x => x[1]);
+    if (nots.some(c => el.classes.includes(c))) return false;
+    if (part.includes(':last-child') && !el.lastChild) return false;
+    const clean = part.replace(/:not\([^)]+\)/g, '').replace(/:last-child/g, '');
+    const tag = clean.match(/^[a-zA-Z][\w-]*/);
+    if (tag && el.tag !== tag[0].toLowerCase()) return false;
+    return [...clean.matchAll(/\.([\w-]+)/g)].every(x => el.classes.includes(x[1]));
+  };
+  const matches = (chain, sel) => {
+    const parts = sel.replace(/\s*>\s*/g, ' > ').split(/\s+/).filter(Boolean);
+    let idx = chain.length - 1;
+    for (let i = parts.length - 1; i >= 0; i--) {
+      if (parts[i] === '>') continue;
+      if (i === parts.length - 1) { if (!compound(chain[idx], parts[i])) return false; idx--; continue; }
+      let found = -1;
+      for (let j = idx; j >= 0; j--) if (compound(chain[j], parts[i])) { found = j; break; }
+      if (found < 0) return false;
+      idx = found - 1;
+    }
+    return true;
+  };
+  const specificity = sel => [(sel.match(/\.[\w-]+/g) || []).length,
+    (sel.match(/(^|\s|>) *[a-zA-Z][\w-]*/g) || []).length];
+  const computed = (chain, prop) => {
+    let best = null;
+    for (const r of rules) {
+      if (!(prop in r.decls) || !matches(chain, r.sel)) continue;
+      const important = /!important/.test(r.decls[prop]) ? 1 : 0;
+      const key = [important, ...specificity(r.sel), r.order];
+      if (!best || key.join(',') > best.key.join(',')) best = { key, value: r.decls[prop].replace(/\s*!important$/, '') };
+    }
+    return best && best.value;
+  };
+  const el = (tag, classes = [], lastChild = false) => ({ tag, classes, lastChild });
+  const body = el('body', ['aff-dash-on', 'aff-sec-links']);
+  const banner = el('section', ['aff-code-banner']);
+  const bannerT = el('div', ['aff-code-banner-t']);
+  const bannerA = el('div', ['aff-code-banner-a']);
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)];
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const stops = computed([body, banner], 'background').match(/#[0-9A-Fa-f]{6}/g);
+  assert.ok(stops && stops.length >= 2, 'banner background stops computed');
+  const texts = [
+    ['kicker', [body, banner, bannerT, el('p', ['aff-code-k'])]],
+    ['heading', [body, banner, bannerT, el('h2')]],
+    ['code', [body, banner, bannerT, el('h2'), el('span', ['aff-code-big'])]],
+    ['copy', [body, banner, bannerT, el('p')]],
+    ['tip', [body, banner, bannerT, el('div', ['aff-tip'], true), el('p', [], true)]],
+    ['share', [body, banner, bannerA, el('div', ['aff-row']),
+      el('a', ['btn', 'btn-ghost', 'aff-sm', 'aff-on-dark'])]],
+    ['copy code', [body, banner, bannerA, el('div', ['aff-row']),
+      el('button', ['btn', 'btn-ghost', 'aff-sm'], true)]],
+  ];
+  for (const [name, chain] of texts) {
+    const fg = computed(chain, 'color');
+    assert.match(fg || '', /^#[0-9A-Fa-f]{6}$/, `${name} computed colour ${fg}`);
+    const own = (computed(chain, 'background') || '').match(/#[0-9A-Fa-f]{6}/g);
+    for (const bg of own || stops)
+      assert.ok(ratio(fg, bg) >= 4.5, `${name} ${fg} on ${own ? 'own' : 'banner'} stop ${bg} = ${ratio(fg, bg).toFixed(2)}`);
+  }
+  // Light portal cards audited the same way: small copy on white.
+  for (const [name, chain] of [
+    ['share meta', [body, el('div', ['aff-panel']), el('span', ['aff-share-meta'])]],
+    ['offer stat', [body, el('div', ['aff-od-stats']), el('div', ['aff-od-statgrid']), el('div'), el('small')]],
+    ['journey', [body, el('div', ['aff-od-journey']), el('li'), el('small')]],
+    ['crumb', [body, el('nav', ['aff-crumb']), el('span')]],
+  ]) {
+    const fg = computed(chain, 'color');
+    assert.ok(ratio(fg, '#FFFFFF') >= 4.5, `${name} ${fg} on white = ${ratio(fg, '#FFFFFF').toFixed(2)}`);
+  }
+});
+
+test('page title alignment (owner 6.134): bold titles at inline start, content pages untouched', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  // scoped to the bold stage only: blog / content calendar / social keep
+  // their existing (correct) head, with no global page-head alignment rule
+  assert.match(css, /\.main\.nx-bold \.nx-hero\{justify-content:flex-start;text-align:start\}/);
+  assert.match(css, /\.main\.nx-bold \.nx-hero-t\{margin-inline-end:auto;text-align:start\}/);
+  assert.match(css, /\.main\.nx-bold \.nx-hero \.page-pretitle,\.main\.nx-bold \.nx-hero \.page-title\{text-align:start\}/);
+  assert.match(css, /\.main\.nx-bold \.nx-hero \.actions\{margin-inline-start:auto\}/, 'actions stay at the opposite end');
+  assert.doesNotMatch(css, /^\.page-head\{[^}]*text-align:center/m, 'no centred page head');
+  assert.doesNotMatch(css, /^\.nx-hero-t\{/m, 'title block rule stays bold-scoped');
+  const map = SRC.slice(SRC.indexOf('const BOLD_SECTIONS'), SRC.indexOf('const boldSection'));
+  for (const r of ['blog', 'social', 'calendar']) assert.ok(!map.includes(r), `${r} stays outside the bold scope`);
 });

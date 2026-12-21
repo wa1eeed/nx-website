@@ -257,7 +257,7 @@ const newLinkCode = () => Array.from(crypto.randomBytes(6), b => LINK_CODE_CHARS
 function checkDestination(d) {
   const v = String(d || '').trim();
   // site paths only: no scheme, no protocol-relative, no backslashes or control chars (open-redirect guard §40)
-  if (!/^\/(?![\/\\])[^\s\\<>"'`]*$/.test(v) || v.length > 500) fail(400, 'destination must be a path on nx.sa, e.g. /landing/my-page/', 'bad_request');
+  if (!/^\/(?![\/\\])[^\s\\<>"'`]*$/.test(v) || v.length > 500) fail(400, 'الوجهة يجب أن تكون مسارًا داخل nx.sa يبدأ بـ / مثل /ar/contact/ أو / للصفحة الرئيسية، دون روابط خارجية', 'bad_request');
   return v;
 }
 async function checkLinkParams(p = {}) {
@@ -296,7 +296,7 @@ const LINK_SELECT = `SELECT l.*, ac.code AS affiliate_code,
 
 async function createLink(actor, input = {}) {
   requirePerm(actor, 'tracking.write');
-  if (!input.name) fail(400, 'name is required', 'bad_request');
+  if (!input.name || !String(input.name).trim()) fail(400, 'اسم الرابط مطلوب', 'bad_request');
   return tx(async (db) => {
     let page = await resolvePage(db, input.page);
     const destination = checkDestination(input.destination || (page ? `/landing/${page.slug}/` : null));

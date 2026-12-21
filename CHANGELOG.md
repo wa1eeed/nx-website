@@ -11,6 +11,30 @@ are named here.
 
 ## [Unreleased]
 
+### Tracking-link root destination + page title alignment (owner 6.134, 2026-12-21)
+
+- A tracking link whose custom destination is exactly `/` (the company
+  home page, e.g. for an email signature) no longer fails with a bare
+  "Server error": migration `055_tracking_link_root_destination.sql`
+  relaxes the destination check from migration 003, which required a
+  second character, while protocol-relative destinations stay blocked.
+  Destination and name validation now answer in Arabic, and the link
+  dialog defaults `utm_campaign=home` for `/`.
+- Bold admin page titles align to the inline start (right in Arabic,
+  left in English) instead of appearing centred, with actions at the
+  opposite end. The rule is scoped to `.main.nx-bold`, so the blog,
+  content calendar and social pages are untouched.
+
+### Tracked-link card contrast root fix (owner 6.133, 2026-12-20)
+
+- The marketer portal general tracked-link card no longer shows pale
+  near-white copy on a light background: the bold layer had grouped its
+  background with the light link row, while its text is authored for a
+  dark stage. The card is restored to a dark navy stage with explicit
+  descendant colours, small muted copy on light portal cards is darkened,
+  and a computed-style regression test resolves the exact card classes in
+  live stylesheet order (`nx.css`, then `affiliate.css`) at WCAG AA.
+
 ### Bold contrast correction (owner 6.132, 2026-12-20)
 
 - Bold design must not make text pale: every text-bearing bold gradient

@@ -266,6 +266,19 @@ test('link destinations: sections of the site + published landing pages; site pa
   // a landing URL given as destination is tied to its page (per-page stats)
   const viaPath = await req('POST', '/api/hub/tracking/links', { name: 'by path', destination: '/landing/tracked-page/' });
   assert.equal(viaPath.json.page_id, Number(pageId));
+  // root destination '/' is the company home page (owner 6.134): it used to
+  // pass validation then fail the DB check as a bare "Server error"
+  const root = await req('POST', '/api/hub/tracking/links', { name: 'رابط الشركة في توقيع الإيميل', destination: '/', channel: 'email',
+    params: { utm_source: 'newsletter', utm_medium: 'email', utm_campaign: 'home' } });
+  assert.equal(root.status, 200, JSON.stringify(root.json));
+  assert.equal(root.json.destination, '/');
+  const rr = await browser().get(`/go/${root.json.code}`);
+  assert.equal(rr.status, 302);
+  assert.equal(new URL(rr.headers.get('location'), base).pathname, '/');
+  // invalid destinations answer in Arabic, never a bare server error
+  const badDest = await req('POST', '/api/hub/tracking/links', { name: 'x', destination: 'https://evil.example/' });
+  assert.equal(badDest.status, 400);
+  assert.match(badDest.json.error, /الوجهة يجب أن تكون مسارًا داخل nx\.sa/);
 });
 
 test('beacon: same-origin only, records page views and CTA clicks; WhatsApp click is not a lead', async () => {
