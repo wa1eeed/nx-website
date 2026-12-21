@@ -87,6 +87,7 @@ function checkArgs(schema, args) {
 const windows = new Map();
 function rateOk(actor) {
   const k = actor.tokenId; const now = Date.now();
+  if (windows.size > 1000) for (const [key, w] of windows) if (now - w.start > 60e3) windows.delete(key);
   const w = windows.get(k);
   if (!w || now - w.start > 60e3) { windows.set(k, { start: now, n: 1 }); return true; }
   w.n++;
@@ -94,6 +95,23 @@ function rateOk(actor) {
 }
 
 const ok = (id, result) => ({ jsonrpc: '2.0', id, result });
+
+// Owner 6.145: MCP must fail fast and explain itself, never hang to the
+// client's own timeout. Auth is one indexed lookup, so 8s is generous;
+// read methods 10s; tool calls 35s (inside typical 45s client timeouts).
+const AUTH_TIMEOUT_MS = 8000, READ_TIMEOUT_MS = 10000, CALL_TIMEOUT_MS = 35000;
+class McpTimeout extends Error { constructor(what, ms) { super(`${what} timed out after ${ms}ms`); this.code = 'mcp_timeout'; this.status = 503; } }
+function withTimeout(promise, ms, what) {
+  let timer;
+  return Promise.race([Promise.resolve(promise),
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new McpTimeout(what, ms)), ms); })])
+    .finally(() => clearTimeout(timer));
+}
+// Structured one-line log, never secrets: no token, no arguments, no headers.
+function logMcp(fields) {
+  try { console.log(JSON.stringify({ svc: 'mcp', ts: new Date().toISOString(), ...fields })); } catch { /* logging never breaks a request */ }
+}
+const poolStats = () => ({ total: pool.totalCount, idle: pool.idleCount, waiting: pool.waitingCount });
 const fail = (id, code, message, data) => ({ jsonrpc: '2.0', id, error: { code, message, ...(data ? { data } : {}) } });
 
 async function handleOne(msg, actor) {
@@ -158,20 +176,58 @@ async function handleOne(msg, actor) {
 const router = express.Router();
 router.use(express.json({ limit: '1mb' }));
 async function endpoint(req, res) {
+  const started = Date.now();
   const header = req.get('authorization') || '';
   const raw = (header.match(/^Bearer\s+(.+)$/i) || [])[1] || req.params.token;
-  const actor = raw ? await tokenActor({ query: (t, p) => pool.query(t, p) }, decodeURIComponent(String(raw).trim()), 'mcp') : null;
+  let actor = null;
+  try {
+    // Fast auth failure: bounded, per-query timeout, one structured log line.
+    actor = raw ? await withTimeout(
+      tokenActor({ query: (t, params) => pool.query({ text: t, values: params, query_timeout: 5000 }) },
+        decodeURIComponent(String(raw).trim()), 'mcp'), AUTH_TIMEOUT_MS, 'mcp auth') : null;
+  } catch (e) {
+    logMcp({ event: 'auth_error', ms: Date.now() - started, error: e.code || e.message, pool: poolStats() });
+    return res.status(503).set('Cache-Control', 'no-store')
+      .json({ jsonrpc: '2.0', id: null, error: { code: -32002, message: 'MCP temporarily unavailable: authentication timed out or database unreachable. Retry shortly; check GET /mcp/health.' } });
+  }
   // 403 without WWW-Authenticate so connectors do not start an OAuth flow.
-  if (!actor) return res.status(403).json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Forbidden' } });
+  if (!actor) { logMcp({ event: 'auth_rejected', ms: Date.now() - started }); return res.status(403).json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Forbidden' } }); }
   if (req.method === 'GET') return res.json({ ok: true, transport: 'streamable-http', mode: 'stateless' });
   if (req.method === 'DELETE') return res.status(204).end();
   const body = req.body;
   if (!body || typeof body !== 'object') return res.status(400).json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
-  const out = Array.isArray(body) ? (await Promise.all(body.map(m => handleOne(m, actor)))).filter(Boolean) : await handleOne(body, actor);
-  if (out === null || (Array.isArray(out) && !out.length)) return res.status(202).end();
-  res.set('Cache-Control', 'no-store').json(out);
+  const msgs = Array.isArray(body) ? body : [body];
+  const method = msgs.map(m => m && m.method).filter(Boolean).join(',') || 'unknown';
+  const tool = msgs.map(m => m && m.params && m.params.name).filter(Boolean).join(',') || undefined;
+  const budget = msgs.some(m => m && m.method === 'tools/call') ? CALL_TIMEOUT_MS : READ_TIMEOUT_MS;
+  try {
+    const out = await withTimeout(
+      Promise.all(msgs.map(m => handleOne(m, actor))).then(r => r.filter(Boolean)), budget, `mcp ${method}`);
+    logMcp({ event: 'request', method, tool, token_id: actor.tokenId, ms: Date.now() - started, pool: poolStats() });
+    if (!out.length) return res.status(202).end();
+    return res.set('Cache-Control', 'no-store').json(Array.isArray(body) ? out : out[0]);
+  } catch (e) {
+    logMcp({ event: 'request_error', method, tool, token_id: actor.tokenId, ms: Date.now() - started, error: e.code || e.message, pool: poolStats() });
+    return res.status(503).set('Cache-Control', 'no-store')
+      .json({ jsonrpc: '2.0', id: null, error: { code: -32002, message: `MCP request did not complete in time (${method}). Retry; check GET /mcp/health.` } });
+  }
 }
+// Diagnostics without auth and without secrets: is the hub up, can it reach
+// the database within 2s, and is the pool queueing (the historic hang sign)?
+async function healthEndpoint(_req, res) {
+  const started = Date.now(); let db = 'down';
+  try {
+    await withTimeout(pool.query({ text: 'SELECT 1', query_timeout: 2000 }), 2500, 'mcp health db ping');
+    db = 'ok';
+  } catch { /* db stays down */ }
+  res.set('Cache-Control', 'no-store').status(db === 'ok' ? 200 : 503).json({
+    ok: db === 'ok', service: 'nx-business-hub-mcp', transport: 'streamable-http', mode: 'stateless',
+    tools: TOOLS.length, db, db_ping_ms: Date.now() - started, pool: poolStats(),
+    uptime_seconds: Math.floor(process.uptime()), time: new Date().toISOString(),
+  });
+}
+router.get('/health', healthEndpoint);
 router.all('/', endpoint);
 router.all('/:token', endpoint);
 
-module.exports = { router, handleOne, promptText, coerceArgs };
+module.exports = { router, handleOne, promptText, coerceArgs, withTimeout, McpTimeout, healthEndpoint, AUTH_TIMEOUT_MS, READ_TIMEOUT_MS, CALL_TIMEOUT_MS };

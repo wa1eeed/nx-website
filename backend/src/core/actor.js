@@ -29,19 +29,26 @@ async function userActor(db, user, channel = 'admin') {
 // API token → actor. Effective permissions = user's permissions ∩ token scopes.
 async function tokenActor(db, rawToken, channel = 'mcp') {
   if (!rawToken) return null;
+  // One indexed lookup including roles/permissions (owner 6.145): auth used to
+  // be three sequential pool queries, tripling queue time when the pool was
+  // saturated and pushing MCP past client timeouts.
   const { rows } = await db.query(
-    `SELECT t.*, u.email, u.status AS user_status FROM api_tokens t JOIN users u ON u.id = t.user_id
+    `SELECT t.*, u.email, u.status AS user_status,
+       COALESCE((SELECT array_agg(DISTINCT ur.role_key) FROM user_roles ur WHERE ur.user_id = t.user_id), '{}') AS roles,
+       COALESCE((SELECT array_agg(DISTINCT rp.permission_key) FROM user_roles ur
+                   JOIN role_permissions rp ON rp.role_key = ur.role_key WHERE ur.user_id = t.user_id), '{}') AS user_perms
+       FROM api_tokens t JOIN users u ON u.id = t.user_id
       WHERE t.token_hash = $1 AND t.revoked_at IS NULL AND (t.expires_at IS NULL OR t.expires_at > now())`,
     [sha256(rawToken)]);
   const t = rows[0];
   if (!t || t.user_status !== 'active') return null;
-  const userPerms = await permissionsOfUser(db, t.user_id);
+  const userPerms = new Set(t.user_perms || []);
   const perms = new Set(t.scopes.length ? t.scopes.filter(s => userPerms.has(s)) : userPerms);
   db.query('UPDATE api_tokens SET last_used_at = now() WHERE id = $1', [t.id]).catch(() => {});
   return {
     type: 'api_token', id: String(t.id), userId: t.user_id, tokenId: t.id,
     label: `${t.name} (${t.email})`, channel, ratePerMin: t.rate_per_min, tokenName: t.name, clientType: t.client_type || 'custom',
-    roles: await rolesOfUser(db, t.user_id), permissions: perms,
+    roles: t.roles || [], permissions: perms,
   };
 }
 

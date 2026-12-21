@@ -47,6 +47,7 @@ async function publicHandler(_req, res) {
   res.status(db.ok ? 200 : 503).json({
     ok: db.ok, service: 'nx-business-hub', version: VERSION,
     uptime_seconds: Math.floor(process.uptime()), db: db.ok ? 'ok' : 'down',
+    pool: { total: pool.totalCount, idle: pool.idleCount, waiting: pool.waitingCount },
     time: new Date().toISOString(),
   });
 }

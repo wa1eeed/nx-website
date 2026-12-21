@@ -11,6 +11,17 @@ are named here.
 
 ## [Unreleased]
 
+### MCP reliability hardening (owner 6.145, 2026-12-21)
+
+- MCP requests no longer hang to the client timeout: auth is bounded (8s,
+  single indexed query including roles/permissions, fast structured 503),
+  read methods 10s, tool calls 35s, with one-line JSON logs carrying no
+  token or arguments. New secret-free `GET /mcp/health` diagnostics (db
+  ping, tool count, pool total/idle/waiting, uptime); pool counts also in
+  `/api/health`; pool size env-tunable via `PG_POOL_MAX` with an
+  idle-in-transaction timeout and a saturation queue watchdog log.
+  Regression: `hub-mcp-reliability`.
+
 ### Hub hang resilience (owner 6.144, 2026-12-21)
 
 - MCP `list-tools` timed out while the site answered, then the whole hub
