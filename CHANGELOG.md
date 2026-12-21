@@ -11,6 +11,20 @@ are named here.
 
 ## [Unreleased]
 
+### Offer-card edits reflect immediately (owner 6.143, 2026-12-21)
+
+- Editing offer-card fields in the admin landing-page editor now shows on
+  the site offers hub and in the marketer portal immediately, without
+  republishing: `service_name`, category, priority and visibility are
+  live columns, and the document `card` / `affiliate` / `summary` blocks
+  are synced into the published snapshot on save for a published page.
+  Draft sections and SEO still wait for publish, and the editor says so.
+- The offers hub and affiliate program page no longer allow browser or
+  shared-cache staleness (`Cache-Control: no-cache`; the server render
+  cache was already invalidated by every write), so an edit is visible
+  on the next load instead of after the old 60s + stale-while-revalidate
+  window. Asset `admin.js?v=52`.
+
 ### Unified offer-card button (owner 6.142, 2026-12-21)
 
 - Every offers-hub card (`/landing/`, `/landing/en/`), in the featured

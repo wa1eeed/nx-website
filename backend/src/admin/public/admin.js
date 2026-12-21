@@ -1283,7 +1283,7 @@
       return r;
     }
     async function saveSettings(settings) {
-      const r = await act(() => api('PATCH', `/landing/pages/${id}`, { expected_version: page.version, settings }), 'حُفظت الإعدادات', msg);
+      const r = await act(() => api('PATCH', `/landing/pages/${id}`, { expected_version: page.version, settings }), 'حُفظت الإعدادات، وتظهر فورًا في صفحة العروض ولوحة المسوقين', msg);
       if (r) { page = r; if (!isDirty()) { doc = clone(r.doc); saved = JSON.stringify(doc); } draw(); }
     }
     const reload = async () => { page = await api('GET', `/landing/pages/${id}`); doc = clone(page.doc); saved = JSON.stringify(doc); draw(); refreshPreview(); };
@@ -1309,6 +1309,7 @@
     }
 
     function tabBlock(key) {
+      if (key === 'card' || key === 'conversion') body.appendChild(h('div', { class: 'msg info' }, 'حقول بطاقة العرض والتسويق بالعمولة تظهر فور الحفظ في صفحة العروض ولوحة المسوقين دون إعادة نشر. محتوى الصفحة وأقسامها ينتظر إعادة النشر من تبويب الجودة والنشر.'));
       if (key === 'conversion') {
         body.appendChild(field(docSchema.schema.properties.summary, 'summary', () => doc.summary, (v) => { doc.summary = v; }));
         body.appendChild(field(docSchema.schema.properties.conversion, 'conversion', () => doc.conversion, (v) => { doc.conversion = v || {}; }));
@@ -1384,7 +1385,7 @@
       const S2 = {
         type: 'object', properties: {
           internal_name: { type: 'string', maxLength: 160, description: 'لا يظهر للزوار.' },
-          service_name: { type: 'string', maxLength: 120, description: 'اسم الخدمة كما يظهر عنوانًا لبطاقة العرض في صفحة العروض ولوحة المسوقين، بلغة الصفحة. العنوان التسويقي يبقى داخل هيرو الصفحة فقط. مثال: الربط مع الفوترة الإلكترونية وZATCA.' },
+          service_name: { type: 'string', maxLength: 120, description: 'اسم الخدمة كما يظهر عنوانًا لبطاقة العرض في صفحة العروض ولوحة المسوقين فور الحفظ دون إعادة نشر، بلغة الصفحة. العنوان التسويقي يبقى داخل هيرو الصفحة فقط. مثال: الربط مع الفوترة الإلكترونية وZATCA.' },
           slug: { type: 'string', format: 'slug', maxLength: 80, description: 'تغيير الرابط لصفحة منشورة يحفظ تحويلاً 301 من الرابط القديم.' },
           page_type: { type: 'string', enum: meta.page_types },
           visibility: { type: 'string', enum: ['public', 'unlisted'], description: 'public تظهر كبطاقة في /landing، unlisted بالرابط فقط.' },

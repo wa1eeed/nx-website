@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin.js\?v=51/); assert.match(html, /admin\.css\?v=42/);
+  assert.match(html, /admin.js\?v=52/); assert.match(html, /admin\.css\?v=42/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -583,4 +583,17 @@ test('offer service name + compact marketer cards (owner 6.141)', () => {
   assert.match(css, /\.aff-lib\{grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,250px\),1fr\)\)/);
   assert.match(css, /\.aff-offer-name\{[^}]*color:#0B2545/);
   assert.match(css, /\.aff-offer-note\{[^}]*color:#475569/);
+});
+
+test('offer-card edits reflect immediately (owner 6.143)', () => {
+  const read = (p) => fs.readFileSync(path.join(__dirname, p), 'utf8');
+  const svc = read('../src/modules/landing/service.js');
+  // card/affiliate/summary sync into published snapshot on save, draft sections do not
+  assert.match(svc, /snapshot = \{ \.\.\.snapshot, card: doc\.card \|\| \{\}, affiliate: doc\.affiliate \|\| \{\} \}/);
+  assert.match(svc, /published_snapshot=\$16/);
+  assert.doesNotMatch(svc, /snapshot = \{ \.\.\.snapshot, sections/);
+  // no browser/shared-cache staleness on offers hub or affiliate program page
+  assert.match(read('../src/modules/landing/public.js'), /'Cache-Control': 'no-cache'/);
+  assert.match(read('../src/modules/affiliates/public.js'), /'Cache-Control': 'no-cache'/);
+  assert.ok(SRC.includes('تظهر فورًا في صفحة العروض ولوحة المسوقين'), 'admin explains immediacy');
 });

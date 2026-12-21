@@ -131,7 +131,10 @@ async function hub(req, res, lang) {
     if (page > totalPages) return { status: 404, html: '<!doctype html><title>404</title><p>Not found</p>' };
     return { html: renderHub({ lang, hub: hubC, pages, featured, latest, all, categories, q, category, sort, page, totalPages, total, ctx: { siteUrl: svc.siteUrl(), lang } }) };
   });
-  send(res, out);
+  // Owner 6.143: no browser/shared-cache staleness on the offers hub —
+  // an admin card edit must show on the next load (server cache is
+  // invalidated by every write via bumpCache).
+  send(res, { ...out, headers: { ...(out.headers || {}), 'Cache-Control': 'no-cache' } });
 }
 router.get('/', asyncH((req, res) => (req.originalUrl.split('?')[0].endsWith('/') ? hub(req, res, 'ar') : res.redirect(301, '/landing/' + qsOf(req)))));
 router.get('/en', (req, res) => res.redirect(301, '/landing/en/' + qsOf(req)));

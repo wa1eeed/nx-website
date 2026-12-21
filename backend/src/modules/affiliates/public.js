@@ -34,7 +34,7 @@ const appHeaders = { ...htmlHeaders, 'Cache-Control': 'no-store', 'X-Robots-Tag'
 router.get('/affiliate', (req, res) => res.redirect(301, '/affiliate/'));
 router.get('/affiliate/en', (req, res) => res.redirect(301, '/affiliate/en/'));
 router.get(['/affiliate/', '/affiliate/en/'], async (req, res, next) => {
-  try { res.set({ ...htmlHeaders, 'Cache-Control': 'public, max-age=60, stale-while-revalidate=300' }).send(MU.rewrite(await P.renderProgram(req.path.startsWith('/affiliate/en') ? 'en' : 'ar'))); } catch (e) { next(e); }
+  try { res.set({ ...htmlHeaders, 'Cache-Control': 'no-cache' /* owner 6.143: offer edits show immediately */ }).send(MU.rewrite(await P.renderProgram(req.path.startsWith('/affiliate/en') ? 'en' : 'ar'))); } catch (e) { next(e); }
 });
 router.get(['/affiliate/terms/', '/affiliate/en/terms/'], async (req, res, next) => {
   try { res.set({ ...htmlHeaders, 'Cache-Control': 'public, max-age=60' }).send(await P.renderTerms(req.path.startsWith('/affiliate/en') ? 'en' : 'ar')); } catch (e) { next(e); }

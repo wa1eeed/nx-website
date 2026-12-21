@@ -250,12 +250,24 @@ async function updatePage(actor, ref, input = {}) {
     if (next.expiry_behavior === 'redirect' && next.expiry_redirect && !/^\/(?!\/)/.test(next.expiry_redirect)) fail(400, 'expiry_redirect must be a site path', 'bad_request');
     if (next.status === 'expired' && next.expires_at && new Date(next.expires_at) > new Date()) next.status = 'published';
 
+    // Owner 6.143: offer-card fields are live metadata, not page content.
+    // service_name/category/priority/visibility are columns read directly by
+    // the offers hub and marketer portal; the card/affiliate/summary blocks
+    // live in the document, so on a published page they are synced into the
+    // published snapshot on save — editing them in admin reflects on both
+    // offer surfaces immediately, without republishing (and without leaking
+    // draft sections/SEO, which still wait for publish).
+    let snapshot = page.published_snapshot;
+    if (snapshot && ['published', 'expired'].includes(next.status)) {
+      snapshot = { ...snapshot, card: doc.card || {}, affiliate: doc.affiliate || {} };
+      if (doc.summary !== undefined) snapshot.summary = doc.summary; else delete snapshot.summary;
+    }
     const { rows } = await db.query(
       `UPDATE landing_pages SET slug=$2, page_type=$3, internal_name=$4, service_name=$5, visibility=$6, indexable=$7, priority=$8, category_id=$9,
-         expires_at=$10, expiry_behavior=$11, expiry_redirect=$12, doc=$13, status=$14, version=version+1, updated_by=$15, updated_at=now()
+         expires_at=$10, expiry_behavior=$11, expiry_redirect=$12, doc=$13, status=$14, published_snapshot=$16, version=version+1, updated_by=$15, updated_at=now()
        WHERE id=$1 RETURNING *`,
       [page.id, next.slug, next.page_type, next.internal_name, next.service_name || cleanServiceName(null, next.slug, page.lang, next.internal_name), next.visibility, next.indexable, next.priority, next.category_id,
-        next.expires_at, next.expiry_behavior, next.expiry_redirect, doc, next.status, actor.label]);
+        next.expires_at, next.expiry_behavior, next.expiry_redirect, doc, next.status, actor.label, snapshot]);
     const saved = rows[0];
     const rev = await addRevision(db, saved, 'save', actor, input.note);
     await audit(db, actor, 'landing_page.update', { entityType: 'landing_page', entityId: page.id, before, after: { settings: settingsOf(saved), revision: rev }, meta: { operations: (input.operations || []).map(o => o.op) } });
