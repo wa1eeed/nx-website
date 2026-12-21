@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin.js\?v=48/); assert.match(html, /admin\.css\?v=40/);
+  assert.match(html, /admin.js\?v=48/); assert.match(html, /admin\.css\?v=41/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -508,4 +508,26 @@ test('KPI cards (owner 6.138): number-only headline, frameless brand icon', () =
   assert.match(css, /\.kpi-ic\{[^}]*background:none;border:0;box-shadow:none;color:var\(--nx-brand\)\}/);
   assert.match(css, /\.main\.nx-bold \.kpi-ic\{[^}]*background:none;box-shadow:none\}/);
   assert.doesNotMatch(css, /\.kpi-ic\{[^}]*linear-gradient/);
+});
+
+test('email counters (owner 6.139): light cards, computed contrast, dark-surface sweep', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  const lum = (h) => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  // exact counter elements on their exact card backgrounds
+  for (const [fg, bg] of [['#2F4159', '#FFFFFF'], ['#0B2545', '#FFFFFF'], ['#475569', '#FFFFFF'],
+    ['#144272', '#FFFFFF'], ['#7F1D1D', '#FEF2F2'], ['#475569', '#FEF2F2'],
+    ['#92400E', '#FFFBEB'], ['#475569', '#FFFBEB'],
+    ['#D6E9FF', '#144272'], ['#FFFFFF', '#144272'], ['#D6E9FF', '#0B2545']])
+    assert.ok(ratio(fg, bg) >= 4.5, `${fg} on ${bg} = ${ratio(fg, bg).toFixed(2)}`);
+  assert.match(css, /\.em-kpi\{[^}]*background:#fff;color:#0B2545/);
+  assert.match(css, /\.em-kpi small\{[^}]*color:#2F4159/);
+  assert.match(css, /\.em-kpi em\{[^}]*color:#475569/);
+  assert.match(css, /\.em-kpi-ic\{[^}]*color:#144272;background:transparent;border:0;box-shadow:none\}/);
+  // the 6.132 override must never force dark text onto dark surfaces again
+  assert.doesNotMatch(css, /\.em-chart small\{opacity:1;color:#2F4159\}/);
+  assert.doesNotMatch(css, /\.ld-sum-item (small|em)[^{]*\{[^}]*color:#2F4159/);
+  assert.match(css, /\.main\.nx-bold \.ld-sum-item small,\.main\.nx-bold \.ld-sum-item em\{opacity:1;color:#D6E9FF\}/);
 });

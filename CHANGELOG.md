@@ -11,6 +11,16 @@ are named here.
 
 ## [Unreleased]
 
+### Email performance counters redesign (owner 6.139, 2026-12-21)
+
+- Correspondence counters redesigned as light professional cards on the
+  dark NX hero: brand top rule, frameless brand icon, dark label, value
+  and subtext with computed contrast at least 4.5:1 on each card;
+  bad/warn counters tinted with dark red/amber values. Root cause was a
+  bold-stage override forcing dark slate text onto the dark hero.
+- Same forced-dark override removed from the lead-detail dark summary;
+  finance hero stat labels raised for contrast. Asset `admin.css?v=41`.
+
 ### KPI card headline and icons (owner 6.138, 2026-12-21)
 
 - Requests KPI renamed to «طلبات صفحات الهبوط» (landing-page requests) with the number alone as the bold headline; KPI units render small and non-bold, and text status values render at a smaller size.
