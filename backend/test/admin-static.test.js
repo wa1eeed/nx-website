@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin.js\?v=49/); assert.match(html, /admin\.css\?v=42/);
+  assert.match(html, /admin.js\?v=50/); assert.match(html, /admin\.css\?v=42/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -552,4 +552,35 @@ test('requests page responsive (owner 6.140): wrap scroll on web, labelled cards
   assert.match(mobile, /table\.rq-table\.cards td\{display:grid;grid-template-columns:7\.25rem minmax\(0,1fr\)/);
   assert.match(mobile, /\.rq-table\{[^}]*min-width:0|table\.rq-table\.cards\{[^}]*min-width:0/);
   assert.match(css, /@media\(max-width:420px\)/);
+});
+
+test('offer service name + compact marketer cards (owner 6.141)', () => {
+  const read = (p) => fs.readFileSync(path.join(__dirname, p), 'utf8');
+  // dedicated field: migration, admin edit, MCP, service default
+  assert.match(read('../src/db/migrations/058_landing_service_name.sql'), /ADD COLUMN IF NOT EXISTS service_name/);
+  assert.match(read('../src/db/migrations/058_landing_service_name.sql'), /الربط مع الفوترة الإلكترونية وZATCA/);
+  assert.ok(SRC.includes("service_name: 'اسم الخدمة (عنوان بطاقة العرض)'"), 'admin label');
+  assert.ok(SRC.includes('service_name: page.service_name'), 'admin settings field');
+  const svc = read('../src/modules/landing/service.js');
+  assert.match(svc, /defaultServiceName/);
+  assert.match(svc, /تأسيس الكيان الرقمي ومواقع الشركات/);
+  assert.match(read('../src/mcp/tools.js'), /service_name: \{ type: 'string', description: 'Offer\/service name/);
+  // card titles use service name, never hero headline
+  const pub = read('../src/modules/landing/public.js');
+  assert.match(pub, /COALESCE\(NULLIF\(btrim\(service_name\),''\), internal_name\) AS title/);
+  assert.doesNotMatch(pub, /hero' LIMIT 1\), internal_name\) AS title/);
+  const aff = read('../src/modules/affiliates/service.js');
+  assert.match(aff, /title: r\.service_name \|\| r\.internal_name/);
+  assert.doesNotMatch(aff, /title: \(hero && hero\.props && hero\.props\.headline\)/);
+  // compact card: exactly the five contents, no cover/summary/clicks
+  const js = read('../src/modules/affiliates/assets/affiliate.js');
+  const card = js.slice(js.indexOf('function offerCard(p)'), js.indexOf('// One language switch only'));
+  for (const k of ['aff-offer-name', 'aff-offer-comm', 'aff-offer-note', 'aff-offer-refs', 'تفاصيل العرض'])
+    assert.ok(card.includes(k), `card has ${k}`);
+  for (const k of ['p.cover', 'aff-item-sum', 'نقرة', 'رابطك يعمل'])
+    assert.ok(!card.includes(k), `card excludes ${k}`);
+  const css = read('../src/modules/affiliates/assets/affiliate.css');
+  assert.match(css, /\.aff-lib\{grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,250px\),1fr\)\)/);
+  assert.match(css, /\.aff-offer-name\{[^}]*color:#0B2545/);
+  assert.match(css, /\.aff-offer-note\{[^}]*color:#475569/);
 });

@@ -175,7 +175,7 @@
     max_length: 'أقصى طول', show_if: 'إظهار بشرط', field: 'الحقل', equals: 'يساوي', consent_text: 'نص الموافقة', submit_label: 'نص زر الإرسال',
     success_message: 'رسالة النجاح', thank_you_path: 'صفحة الشكر', notify_emails: 'بريد إضافي للتنبيه', interest: 'المنتج / الخدمة المطلوبة',
     max_submissions_per_10min: 'أقصى عدد إرسال لكل شبكة خلال 10 دقائق', min_fill_ms: 'أقل زمن تعبئة (ملي ثانية)', duplicate_window_days: 'مدة كشف التكرار (أيام)', whatsapp_ref_days: 'صلاحية مرجع واتساب (أيام)',
-    channel: 'القناة', destination: 'الوجهة', affiliate_code: 'كود المسوق', expires_at: 'ينتهي في', page: 'صفحة الهبوط', params: 'معاملات التتبع',
+    service_name: 'اسم الخدمة (عنوان بطاقة العرض)', internal_name: 'الاسم الداخلي', channel: 'القناة', destination: 'الوجهة', affiliate_code: 'كود المسوق', expires_at: 'ينتهي في', page: 'صفحة الهبوط', params: 'معاملات التتبع',
   };
   const labelOf = (k) => (LABELS[k] ? `${LABELS[k]} (${k})` : k);
 
@@ -1376,7 +1376,7 @@
     }
 
     function tabSettings() {
-      const st = { internal_name: page.internal_name, slug: page.slug, page_type: page.page_type, visibility: page.visibility, indexable: page.indexable,
+      const st = { internal_name: page.internal_name, service_name: page.service_name || '', slug: page.slug, page_type: page.page_type, visibility: page.visibility, indexable: page.indexable,
         priority: page.priority, expires_at: page.expires_at, expiry_behavior: page.expiry_behavior };
       const cats = hubData.categories || [];
       const curCat = cats.find(c => Number(c.id) === page.category_id);
@@ -1384,6 +1384,7 @@
       const S2 = {
         type: 'object', properties: {
           internal_name: { type: 'string', maxLength: 160, description: 'لا يظهر للزوار.' },
+          service_name: { type: 'string', maxLength: 120, description: 'اسم الخدمة كما يظهر عنوانًا لبطاقة العرض في صفحة العروض ولوحة المسوقين، بلغة الصفحة. العنوان التسويقي يبقى داخل هيرو الصفحة فقط. مثال: الربط مع الفوترة الإلكترونية وZATCA.' },
           slug: { type: 'string', format: 'slug', maxLength: 80, description: 'تغيير الرابط لصفحة منشورة يحفظ تحويلاً 301 من الرابط القديم.' },
           page_type: { type: 'string', enum: meta.page_types },
           visibility: { type: 'string', enum: ['public', 'unlisted'], description: 'public تظهر كبطاقة في /landing، unlisted بالرابط فقط.' },

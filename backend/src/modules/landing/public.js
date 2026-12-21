@@ -69,10 +69,10 @@ router.get('/sitemap.xml', asyncH(async (req, res) => {
 // ---- llms.txt: what language models should know about the live landing pages (GEO) ----
 router.get('/llms.txt', asyncH(async (req, res) => {
   const out = await cached('llms', async () => {
-    const { rows } = await query(`SELECT slug, lang, internal_name, published_snapshot AS document FROM landing_pages
+    const { rows } = await query(`SELECT slug, lang, internal_name, service_name, published_snapshot AS document FROM landing_pages
       WHERE status='published' AND indexable AND visibility='public' AND (expires_at IS NULL OR expires_at > now()) ORDER BY lang, published_at DESC`);
     const line = (r) => { const d = r.document || {}; const seo = d.seo || {}; const hero = (d.sections || []).find(x => x.type === 'hero');
-      const t = seo.title || (hero && hero.props && hero.props.headline) || r.internal_name; const desc = (seo.description || d.summary || '').replace(/\s+/g, ' ').trim();
+      const t = r.service_name || seo.title || r.internal_name; const desc = (seo.description || d.summary || '').replace(/\s+/g, ' ').trim();
       return `- [${t}](${svc.siteUrl()}/landing/${r.slug}/)${desc ? ': ' + desc : ''}`; };
     const site = svc.siteUrl();
     const txt = `# NX Solutions: product and offer pages
@@ -113,9 +113,9 @@ async function hub(req, res, lang) {
     const args = [lang];
     let where = `status='published' AND visibility='public' AND lang=$1 AND (expires_at IS NULL OR expires_at > now())`;
     if (category) { args.push(category); where += ` AND category_id = (SELECT id FROM landing_categories WHERE slug=$${args.length})`; }
-    if (q) { args.push(`%${q}%`); where += ` AND (published_snapshot->>'summary' ILIKE $${args.length} OR published_snapshot->'card'->>'summary' ILIKE $${args.length} OR published_snapshot->'seo'->>'title' ILIKE $${args.length} OR published_snapshot->'sections'->0->'props'->>'headline' ILIKE $${args.length})`; }
+    if (q) { args.push(`%${q}%`); where += ` AND (published_snapshot->>'summary' ILIKE $${args.length} OR published_snapshot->'card'->>'summary' ILIKE $${args.length} OR published_snapshot->'seo'->>'title' ILIKE $${args.length} OR service_name ILIKE $${args.length})`; }
     const cols = `id, slug, category_id, published_snapshot->'card' AS card, published_snapshot->>'summary' AS summary,
-      COALESCE(published_snapshot->'card'->>'title', (SELECT s->'props'->>'headline' FROM jsonb_array_elements(published_snapshot->'sections') s WHERE s->>'type'='hero' LIMIT 1), internal_name) AS title`;
+      COALESCE(NULLIF(btrim(service_name),''), internal_name) AS title`;
     const order = sort === 'latest' ? 'published_at DESC' : 'priority DESC, published_at DESC';
     const total = Number((await query(`SELECT count(*) FROM landing_pages WHERE ${where}`, args)).rows[0].count);
     const pages = (await query(`SELECT ${cols} FROM landing_pages WHERE ${where} ORDER BY ${order} LIMIT ${per} OFFSET ${(page - 1) * per}`, args)).rows;

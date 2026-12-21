@@ -1055,21 +1055,19 @@
     return h('div', { class: 'aff-shortform' }, h('div', { class: 'aff-row' }, sel, btn), out);
   }
   function offerCard(p) {
+    // Owner 6.141: compact card, exactly service name, commission, small
+    // commission-notes text, referrals counter, offer-details button.
     var stats = p.stats || {};
-    return h('article', { class: 'aff-item aff-item-compact', 'data-search': ((p.title || '') + ' ' + (p.summary || '') + ' ' + (p.category || '')).toLowerCase(), 'data-lang': p.lang || 'ar' },
-      p.cover ? h('img', { src: p.cover, alt: p.cover_alt || '', loading: 'lazy', width: 1200, height: 630 }) : h('div', { class: 'aff-ph' }, svgIcon(IC.gift, 'lpx-ai')),
+    return h('article', { class: 'aff-item aff-item-compact aff-offer-mini', 'data-search': ((p.title || '') + ' ' + (p.summary || '') + ' ' + (p.category || '')).toLowerCase(), 'data-lang': p.lang || 'ar' },
       h('div', { class: 'aff-item-b' },
-        h('div', { class: 'aff-row aff-item-meta' },
-          h('p', { class: 'aff-meta' }, [p.category, p.campaign_type].filter(Boolean).join(' · ')),
-          h('span', { class: 'aff-spacer' }),
-          h('span', { class: 'aff-badge ' + (p.affiliate_link ? 'active' : 'paused') }, p.affiliate_link ? t('رابطك يعمل', 'Your link is live') : t('بانتظار التفعيل', 'Awaiting activation'))),
-        h('h3', null, p.title), h('p', { class: 'aff-item-sum' }, p.summary),
-        h('div', { class: 'aff-offer-stats' },
-          h('span', { class: 'aff-commission-pill' }, svgIcon(IC.coins, 'lpx-ai aff-ic'), t('العمولة: ', 'Commission: ') + (p.commission || t('تُعلن في لوحتك عند اعتمادها', 'shown here once set'))),
-          h('span', null, svgIcon(IC.click, 'lpx-ai aff-ic'), numFmt(stats.clicks) + t(' نقرة', ' clicks')),
-          h('span', null, svgIcon(IC.users, 'lpx-ai aff-ic'), numFmt(stats.leads) + t(' عميل مهتم', ' leads'))),
+        h('h3', { class: 'aff-offer-name' }, p.service_name || p.title),
+        h('p', { class: 'aff-offer-comm' }, svgIcon(IC.coins, 'lpx-ai aff-ic'),
+          t('العمولة: ', 'Commission: '), h('b', null, p.commission_headline || p.commission || t('تُعلن عند اعتمادها', 'shown once set'))),
+        p.commission_note ? h('p', { class: 'aff-offer-note' }, p.commission_note) : null,
+        h('p', { class: 'aff-offer-refs' }, svgIcon(IC.users, 'lpx-ai aff-ic'),
+          numFmt(stats.leads) + t(' إحالة', ' referrals')),
         h('a', { class: 'btn btn-primary aff-sm aff-offer-cta', href: '#offers/' + encodeURIComponent(p.slug || p.page_id) },
-          svgIcon(IC.target, 'lpx-ai aff-ic'), t('سوّق هذه الخدمة', 'Market this service'))));
+          svgIcon(IC.target, 'lpx-ai aff-ic'), t('تفاصيل العرض', 'Offer details'))));
   }
   // One language switch only (owner 6.122): the header pill. Offers are
   // fetched and rendered strictly in the portal language, so switching the

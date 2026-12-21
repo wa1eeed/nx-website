@@ -1447,6 +1447,15 @@ async function pageCommissionInfo(profileId, pageId, lang) {
   const r = await findRule({ query }, { profileId, productId: null, pageId, date: today(), currency: null });
   return r ? describeRule(r, lang) : null;
 }
+// Owner 6.141: marketer card shows the commission headline plus a small
+// dedicated commission-notes line under it.
+async function pageCommissionParts(profileId, pageId, lang) {
+  const r = await findRule({ query }, { profileId, productId: null, pageId, date: today(), currency: null });
+  if (!r) return { headline: null, note: lang === 'en' ? 'Calculated on the net amount actually collected, excluding VAT.' : 'تُحتسب على صافي المبلغ المحصّل فعليًا، دون ضريبة القيمة المضافة.' };
+  if (r.public_note) return { headline: describeRule(r, lang), note: lang === 'en' ? 'Credited only after the customer payment is confirmed collected.' : 'تُعتمد فقط بعد تأكيد تحصيل دفعة العميل.' };
+  if (r.kind === 'percentage') return { headline: `${Number(r.rate)}%`, note: lang === 'en' ? 'Of the net amount actually paid, excluding VAT.' : 'من صافي المبلغ المدفوع فعليًا، دون ضريبة القيمة المضافة.' };
+  return { headline: `${r.fixed_amount} ${r.currency}`, note: lang === 'en' ? 'Per qualifying payment, credited after collection is confirmed.' : 'عن كل دفعة مؤهلة، وتُعتمد بعد تأكيد التحصيل.' };
+}
 
 module.exports = { METHODS, financeSettings, findRule, calc, snapshot, balances, describeRule,
   listRules, saveRule, setRuleStatus, createPayment, updatePayment, confirmPayment, failPayment, refundPayment, listPayments, getPayment,
@@ -1454,5 +1463,5 @@ module.exports = { METHODS, financeSettings, findRule, calc, snapshot, balances,
   createPayout, listPayouts, getPayout, affiliateFinance, financeOverview, getFinanceSettings, updateFinanceSettings,
   validIban, normalizeIban, savePayoutDetails, payoutDetailsRow, presentPayoutDetails, portalWallet, createWithdrawal, cancelWithdrawal,
   listWithdrawals, getWithdrawal, reviewWithdrawal, payWithdrawal, createWithdrawalForAdmin, holdCommission, releaseCommissionHold, affiliateStatements,
-  portalCommissions, pageCommissionInfo, processConfirmed, previewCommission,
+  portalCommissions, pageCommissionInfo, pageCommissionParts, processConfirmed, previewCommission,
   createInvoice, listInvoices, getInvoice, recordInvoicePayment, voidInvoice, listAccountingEntries };

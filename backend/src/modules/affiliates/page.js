@@ -261,7 +261,7 @@ function copyFor(L, auto) {
 async function liveFacts() {
   const pol = (await query(`SELECT window_days FROM attribution_policies WHERE is_current`)).rows[0];
   const pages = (await query(`SELECT p.slug, p.lang, published_snapshot->'affiliate' AS a, published_snapshot->'card' AS card, published_snapshot->'social' AS social, published_snapshot->>'summary' AS summary,
-      (SELECT s->'props'->>'headline' FROM jsonb_array_elements(published_snapshot->'sections') s WHERE s->>'type'='hero' LIMIT 1) AS title,
+      COALESCE(NULLIF(btrim(p.service_name),''), p.internal_name) AS title,
       extract(epoch FROM p.published_at) AS at, c.name_ar, c.name_en
     FROM landing_pages p LEFT JOIN landing_categories c ON c.id=p.category_id
     WHERE p.status='published' AND p.visibility='public' AND (p.expires_at IS NULL OR p.expires_at > now())`)).rows
@@ -271,7 +271,7 @@ async function liveFacts() {
   const open = pages.filter(isOpen).length;
   // The newest open campaigns, shown as cards in the "promote" section (title and summary from the page card).
   const campaigns = pages.filter(isOpen).sort((a, b) => (b.at || 0) - (a.at || 0))
-    .map(p => ({ slug: p.slug, lang: p.lang, category: p.category, title: (p.card && p.card.title) || p.title, text: (p.card && p.card.summary) || p.summary, image: (p.card && p.card.cover) || (p.social && p.social.image) || null, imageAlt: (p.card && p.card.cover_alt) || (p.social && p.social.image_alt) || '' }))
+    .map(p => ({ slug: p.slug, lang: p.lang, category: p.category, title: p.title, text: (p.card && p.card.summary) || p.summary, image: (p.card && p.card.cover) || (p.social && p.social.image) || null, imageAlt: (p.card && p.card.cover_alt) || (p.social && p.social.image_alt) || '' }))
     .filter(x => x.title && x.text);
   const cats = (await query(`SELECT DISTINCT c.name_ar, c.name_en FROM landing_pages p JOIN landing_categories c ON c.id=p.category_id WHERE p.status='published' AND p.visibility='public'`)).rows;
   const auto = ((await getSetting({ query }, 'hub_affiliate')) || {}).approval_mode === 'auto';

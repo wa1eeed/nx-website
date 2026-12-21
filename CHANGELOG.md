@@ -11,6 +11,22 @@ are named here.
 
 ## [Unreleased]
 
+### Offer service name and compact marketer cards (owner 6.141, 2026-12-21)
+
+- New dedicated `service_name` field on landing pages (migration
+  `058_landing_service_name`), one per language row, editable in the admin
+  landing-page settings and through the MCP create/update tools. Backfill
+  and create-time defaults derive a sensible service name from the slug
+  (e.g. ZATCA e-invoicing integration, digital entity & corporate
+  websites), else the category name, else the internal name.
+- Offers-hub cards, the affiliate public carousel and the marketer portal
+  offer cards/detail now title cards with the service name; the hero
+  marketing headline stays inside the landing hero only.
+- Marketer offer cards are compact and contain exactly: service name,
+  commission, a small dedicated commission-notes line, referrals counter
+  and an offer-details button. NX identity colours, computed contrast
+  >= 4.5:1 on the white card. Asset `admin.js?v=50`.
+
 ### Requests page responsive layout (owner 6.140, 2026-12-21)
 
 - Requests page fits web and mobile widths: KPI cards go 3 -> 2 -> 1

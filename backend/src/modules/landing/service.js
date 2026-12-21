@@ -15,12 +15,28 @@ const { programmaticChecks, validateReview, CATEGORIES, approvedOnly } = require
 const config = require('../../config');
 
 const RESERVED = new Set(['en', 'ar', '_preview', '_a', 'page', 'category', 'sitemap-xml', 'admin', 'api', 'search']);
-const SETTINGS_FIELDS = ['slug', 'internal_name', 'page_type', 'visibility', 'indexable', 'priority', 'category', 'expires_at', 'expiry_behavior', 'expiry_redirect', 'lang'];
+const SETTINGS_FIELDS = ['slug', 'internal_name', 'service_name', 'page_type', 'visibility', 'indexable', 'priority', 'category', 'expires_at', 'expiry_behavior', 'expiry_redirect', 'lang'];
 const LIVE_FIELDS = new Set(['slug', 'visibility', 'indexable', 'expires_at', 'expiry_behavior', 'expiry_redirect']);
 
 const SLUG = require('./slug');
 const fail = (status, msg, code) => { throw new HttpError(status, msg, code); };
 const siteUrl = () => (process.env.SITE_URL || config.publicOrigin || 'https://nx.sa').replace(/\/$/, '');
+
+// Owner 6.141: card title = service name (per-language row), never the hero
+// marketing headline. Sensible default from the slug when none is given.
+function defaultServiceName(slug, lang, internalName) {
+  const s = String(slug || '');
+  const known = [
+    [/(zatca|fatoora)/, 'الربط مع الفوترة الإلكترونية وZATCA', 'ZATCA e-invoicing integration'],
+    [/due-diligence/, 'الفحص نافي الجهالة Due Diligence', 'Due Diligence readiness'],
+    [/(technology-partner|smart-website|digital-entity|corporate-website)/, 'تأسيس الكيان الرقمي ومواقع الشركات', 'Digital entity & corporate websites'],
+    [/(booking|clinic|salon|appointment)/, 'نظام الحجوزات والمواعيد', 'Booking & appointments system'],
+  ];
+  for (const [re, ar, en] of known) if (re.test(s)) return lang === 'en' ? en : ar;
+  return String(internalName || s).slice(0, 120);
+}
+const cleanServiceName = (v, slug, lang, internalName) =>
+  (typeof v === 'string' && v.trim() ? v.trim().slice(0, 120) : defaultServiceName(slug, lang, internalName));
 
 // ---- render cache (invalidated by every write) ----
 let cacheGen = 0;
@@ -61,7 +77,7 @@ async function addRevision(db, page, reason, actor, note) {
     [page.id, n, reason, { doc: page.doc, settings: settingsOf(page) }, note || null, actor.label]);
   return n;
 }
-const settingsOf = (p) => ({ slug: p.slug, lang: p.lang, page_type: p.page_type, internal_name: p.internal_name, visibility: p.visibility,
+const settingsOf = (p) => ({ slug: p.slug, lang: p.lang, page_type: p.page_type, internal_name: p.internal_name, service_name: p.service_name || null, visibility: p.visibility,
   indexable: p.indexable, category_id: p.category_id, expires_at: p.expires_at, expiry_behavior: p.expiry_behavior });
 
 function urls(p) {
@@ -69,7 +85,7 @@ function urls(p) {
 }
 function present(p, { full = true } = {}) {
   const out = {
-    id: Number(p.id), slug: p.slug, lang: p.lang, page_type: p.page_type, internal_name: p.internal_name, status: p.status,
+    id: Number(p.id), slug: p.slug, lang: p.lang, page_type: p.page_type, internal_name: p.internal_name, service_name: p.service_name || defaultServiceName(p.slug, p.lang, p.internal_name), status: p.status,
     visibility: p.visibility, indexable: p.indexable, featured: p.featured, featured_rank: p.featured_rank, priority: p.priority,
     category_id: p.category_id == null ? null : Number(p.category_id), translation_group: p.translation_group, version: p.version,
     publish_at: p.publish_at, published_at: p.published_at, expires_at: p.expires_at, expiry_behavior: p.expiry_behavior,
@@ -82,7 +98,7 @@ function present(p, { full = true } = {}) {
     ...(p._pair !== undefined ? { pair: p._pair, pair_missing: !p._pair } : {}),
   };
   if (full) out.doc = p.doc;
-  else out.title = (p.doc.seo && p.doc.seo.title) || p.internal_name;
+  else out.title = out.service_name;
   return out;
 }
 
@@ -122,7 +138,7 @@ async function listPages(actor, f = {}) {
   if (f.featured != null && f.featured !== '') add('featured = ?', f.featured === true || f.featured === 'true' || f.featured === 1 || f.featured === '1');
   if (f.page_type) add('page_type = ?', f.page_type);
   if (f.category) add('category_id = (SELECT id FROM landing_categories WHERE slug = ?)', f.category);
-  if (f.q) add(`(slug ILIKE ? OR internal_name ILIKE $${args.length + 1} OR doc::text ILIKE $${args.length + 1})`, `%${String(f.q).slice(0, 80)}%`);
+  if (f.q) add(`(slug ILIKE ? OR service_name ILIKE $${args.length + 1} OR internal_name ILIKE $${args.length + 1} OR doc::text ILIKE $${args.length + 1})`, `%${String(f.q).slice(0, 80)}%`);
   const limit = Math.min(Math.max(parseInt(f.limit || 25, 10), 1), 100);
   const offset = Math.max(parseInt(f.offset || 0, 10), 0);
   const sql = `SELECT *, count(*) OVER() AS total FROM landing_pages ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
@@ -177,10 +193,10 @@ async function createPage(actor, input = {}) {
       group = src.translation_group;
     }
     const { rows } = await db.query(
-      `INSERT INTO landing_pages(slug, lang, page_type, internal_name, visibility, indexable, priority, category_id, doc,
+      `INSERT INTO landing_pages(slug, lang, page_type, internal_name, service_name, visibility, indexable, priority, category_id, doc,
          expires_at, expiry_behavior, created_by, updated_by${group ? ', translation_group' : ''})
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$12${group ? ',$13' : ''}) RETURNING *`,
-      [slug, input.lang, input.page_type, String(input.internal_name).slice(0, 160), input.visibility === 'unlisted' ? 'unlisted' : 'public',
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$13${group ? ',$14' : ''}) RETURNING *`,
+      [slug, input.lang, input.page_type, String(input.internal_name).slice(0, 160), cleanServiceName(input.service_name, slug, input.lang, input.internal_name), input.visibility === 'unlisted' ? 'unlisted' : 'public',
         input.indexable !== false, parseInt(input.priority || 0, 10), await categoryId(db, input.category), doc,
         input.expires_at || null, input.expiry_behavior || 'unlist_and_notice', actor.label, ...(group ? [group] : [])]);
     const page = rows[0];
@@ -223,6 +239,7 @@ async function updatePage(actor, ref, input = {}) {
     if (s.lang && s.lang !== page.lang) fail(400, 'language cannot change; create a translation instead', 'bad_request');
     if (s.page_type) { if (!PAGE_TYPES.includes(s.page_type)) fail(400, 'invalid page_type', 'bad_request'); next.page_type = s.page_type; }
     if (s.internal_name) next.internal_name = String(s.internal_name).slice(0, 160);
+    if (s.service_name !== undefined) next.service_name = cleanServiceName(s.service_name, next.slug, page.lang, next.internal_name);
     if (s.visibility) { if (!['public', 'unlisted'].includes(s.visibility)) fail(400, 'visibility must be public or unlisted', 'bad_request'); next.visibility = s.visibility; }
     if (s.indexable != null) next.indexable = !!s.indexable;
     if (s.priority != null) next.priority = parseInt(s.priority, 10) || 0;
@@ -234,10 +251,10 @@ async function updatePage(actor, ref, input = {}) {
     if (next.status === 'expired' && next.expires_at && new Date(next.expires_at) > new Date()) next.status = 'published';
 
     const { rows } = await db.query(
-      `UPDATE landing_pages SET slug=$2, page_type=$3, internal_name=$4, visibility=$5, indexable=$6, priority=$7, category_id=$8,
-         expires_at=$9, expiry_behavior=$10, expiry_redirect=$11, doc=$12, status=$13, version=version+1, updated_by=$14, updated_at=now()
+      `UPDATE landing_pages SET slug=$2, page_type=$3, internal_name=$4, service_name=$5, visibility=$6, indexable=$7, priority=$8, category_id=$9,
+         expires_at=$10, expiry_behavior=$11, expiry_redirect=$12, doc=$13, status=$14, version=version+1, updated_by=$15, updated_at=now()
        WHERE id=$1 RETURNING *`,
-      [page.id, next.slug, next.page_type, next.internal_name, next.visibility, next.indexable, next.priority, next.category_id,
+      [page.id, next.slug, next.page_type, next.internal_name, next.service_name || cleanServiceName(null, next.slug, page.lang, next.internal_name), next.visibility, next.indexable, next.priority, next.category_id,
         next.expires_at, next.expiry_behavior, next.expiry_redirect, doc, next.status, actor.label]);
     const saved = rows[0];
     const rev = await addRevision(db, saved, 'save', actor, input.note);
@@ -255,7 +272,7 @@ async function updatePage(actor, ref, input = {}) {
 async function duplicatePage(actor, ref, { slug, internal_name, lang } = {}) {
   requirePerm(actor, 'landing.write');
   const src = await pageRow({ query }, ref);
-  const out = await createPage(actor, { slug, lang: lang || src.lang, page_type: src.page_type, internal_name: internal_name || `${src.internal_name} (copy)`,
+  const out = await createPage(actor, { slug, lang: lang || src.lang, page_type: src.page_type, internal_name: internal_name || `${src.internal_name} (copy)`, service_name: (!lang || lang === src.lang) ? src.service_name : undefined,
     visibility: src.visibility, indexable: src.indexable, doc: clone(src.doc), translation_of: lang && lang !== src.lang ? src.id : undefined });
   await tx(async (db) => audit(db, actor, 'landing_page.duplicate', { entityType: 'landing_page', entityId: out.id, meta: { from: Number(src.id) } }));
   return out;
@@ -603,5 +620,5 @@ module.exports = {
   getPage, listPages, createPage, updatePage, duplicatePage, createPairDraft, validatePage, submitQualityReview, publishPage,
   unpublishPage, archivePage, restorePage, listRevisions, rollbackPage, createPreviewLink,
   getHub, updateHub, manageCategories, setFeatured, reorderFeatured, updateVisibility,
-  runLifecycle, renderContext, pageRow, present, siteUrl, cacheGeneration, bumpCache, can,
+  runLifecycle, renderContext, pageRow, present, siteUrl, defaultServiceName, cacheGeneration, bumpCache, can,
 };

@@ -313,7 +313,7 @@ async function profileStats(profileId, { days = 90 } = {}) {
     commissions: await require('../finance/service').balances({ query }, profileId) };
 }
 async function pageBreakdown(profileId, days = 90) {
-  const { rows } = await query(`SELECT p.id, p.slug, COALESCE(p.published_snapshot->'card'->>'title', p.internal_name) AS title,
+  const { rows } = await query(`SELECT p.id, p.slug, COALESCE(NULLIF(btrim(p.service_name),''), p.internal_name) AS title,
       (SELECT count(*)::int FROM attribution_touchpoints t WHERE t.profile_id=$1 AND t.page_id=p.id AND t.outcome IN ('attributed','repeat','kept_existing') AND t.at > now() - make_interval(days => $2)) AS clicks,
       (SELECT count(*)::int FROM referrals r JOIN hub_leads l ON l.id=r.lead_id WHERE r.profile_id=$1 AND l.page_id=p.id AND r.status NOT IN ('rejected','cancelled','reversed') AND r.created_at > now() - make_interval(days => $2)) AS leads
     FROM landing_pages p WHERE p.status IN ('published','expired') ORDER BY p.published_at DESC`, [profileId, days]);
@@ -700,7 +700,7 @@ function deriveAssets(doc, lang) {
 async function portalLibrary(userId, lang = null) {
   const wanted = lang === 'en' ? 'en' : lang === 'ar' ? 'ar' : null;
   const p = await portalProfile(userId);
-  const { rows } = await query(`SELECT p.id, p.slug, p.lang, p.expires_at, p.published_snapshot AS doc, p.internal_name, c.name_ar, c.name_en
+  const { rows } = await query(`SELECT p.id, p.slug, p.lang, p.expires_at, p.published_snapshot AS doc, p.internal_name, p.service_name, c.name_ar, c.name_en
     FROM landing_pages p LEFT JOIN landing_categories c ON c.id=p.category_id
     WHERE p.status='published' AND p.visibility='public' AND (p.expires_at IS NULL OR p.expires_at > now()) ORDER BY p.priority DESC, p.published_at DESC`);
   const now = Date.now();
@@ -736,15 +736,16 @@ async function portalLibrary(userId, lang = null) {
     const url = `${siteUrl()}/landing/${r.slug}/`;
     const pairSlug = r.lang === 'en' ? r.slug.replace(/-en$/, '') : `${r.slug}-en`;
     const pair = bySlug.get(pairSlug);
-    items.push({ page_id: Number(r.id), slug: r.slug, lang: r.lang, pair_slug: pair && pair.lang !== r.lang ? pairSlug : null, title: (hero && hero.props && hero.props.headline) || r.internal_name, cover: card.cover || null, cover_alt: card.cover_alt || '',
+    const commParts = await F.pageCommissionParts(p.id, Number(r.id), wanted || r.lang);
+    items.push({ page_id: Number(r.id), slug: r.slug, lang: r.lang, pair_slug: pair && pair.lang !== r.lang ? pairSlug : null, title: r.service_name || r.internal_name, service_name: r.service_name || r.internal_name, cover: card.cover || null, cover_alt: card.cover_alt || '',
       summary: card.summary || doc.summary || '', audience: a.audience || (doc.strategy && doc.strategy.icp) || null, category: r.lang === 'en' ? r.name_en : r.name_ar, campaign_type: card.campaign_type_label || null,
       expires_at: r.expires_at, eligible_until: a.eligible_until || null, marketing_notes: a.marketing_notes || null, terms: a.terms || null,
       preview_url: url, affiliate_link: p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null,
       og_image: (doc.social && doc.social.image) || card.cover || null,
-      share_kit: shareKit({ ...generatedShareKit({ lang: r.lang, title: (hero && hero.props && hero.props.headline) || r.internal_name, summary: card.summary || doc.summary || '', audience: a.audience || (doc.strategy && doc.strategy.icp) || null }), ...(a.share_kit || {}) }, p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null),
+      share_kit: shareKit({ ...generatedShareKit({ lang: r.lang, title: r.service_name || r.internal_name, summary: card.summary || doc.summary || '', audience: a.audience || (doc.strategy && doc.strategy.icp) || null }), ...(a.share_kit || {}) }, p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null),
       assets: [...(a.assets || []).map(x => ({ src: x.src, label: x.label, kind: x.kind || (/\.(mp4|webm)(\?|$)/i.test(x.src) ? 'video' : 'image') })),
         ...deriveAssets(doc, r.lang).filter(x => !(a.assets || []).some(y => y.src === x.src))],
-      commission: await F.pageCommissionInfo(p.id, Number(r.id), wanted || r.lang),
+      commission: await F.pageCommissionInfo(p.id, Number(r.id), wanted || r.lang), commission_headline: commParts.headline, commission_note: commParts.note,
       stats: stats.get(Number(r.id)) || { clicks: 0, leads: 0 } });
   }
   return { code: p.code, status: p.status, lang: wanted, items, pairs };

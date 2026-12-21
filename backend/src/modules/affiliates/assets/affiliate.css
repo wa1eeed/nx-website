@@ -944,7 +944,11 @@ body.aff-dash-on .aff-share-tab.on,body.aff-dash-on .aff-tabs a.on{background:li
 body.aff-dash-on .aff-asset{border-radius:18px;overflow:hidden;transition:transform .18s,box-shadow .18s}
 body.aff-dash-on .aff-asset:hover{transform:translateY(-3px);box-shadow:0 20px 42px rgba(11,37,69,.16)}
 /* links + code */
-body.aff-dash-on .aff-linkrow,body.aff-dash-on .aff-code-banner{border-radius:18px;border:1px solid rgba(3,105,161,.2);background:linear-gradient(120deg,#fff,#EFF8FF);box-shadow:0 14px 34px rgba(11,37,69,.08)}
+body.aff-dash-on .aff-linkrow{border-radius:18px;border:1px solid rgba(3,105,161,.2);background:linear-gradient(120deg,#fff,#EFF8FF);box-shadow:0 14px 34px rgba(11,37,69,.08)}
+/* The general tracked-link card is a dark stage: its heading, copy, tip and
+   share actions are authored near-white, so it must never share the light
+   link-row background above (owner 6.133). */
+body.aff-dash-on .aff-code-banner{border-radius:18px;border:1px solid rgba(125,211,252,.35);color:#EAF0FA;background:linear-gradient(135deg,#081A38,#0B2545 55%,#123A6B);box-shadow:0 20px 44px rgba(8,26,56,.32)}
 body.aff-dash-on .aff-link{border-radius:12px;background:#EFF8FF;color:#0B2545;border:1px solid rgba(3,105,161,.35);font-weight:700}
 /* wallet / withdrawal */
 body.aff-dash-on .aff-wallet-hero{border-radius:24px;background:linear-gradient(130deg,#06281A,#0B3D2A 45%,#147A4D 120%);color:#fff;box-shadow:0 24px 52px rgba(6,40,26,.35);position:relative;overflow:hidden}
@@ -1009,31 +1013,42 @@ body.aff-dash-on .aff-onb-card .lpx-onb small,body.aff-dash-on .aff-onb-card .lp
 .lpx-auth .btn-primary{color:#fff;background:linear-gradient(120deg,#1D4ED8,#0369A1)}
 body.aff-dash-on .lpx-onb li.on .lpx-onb-dot,body.aff-dash-on .aff-onb-card .lpx-onb li.on .lpx-onb-dot{background:linear-gradient(120deg,#1D4ED8,#0369A1);color:#fff}
 
-/* Affiliate panel restoration (owner request): calm NX identity, scoped polish only.
-   Removes the conflicting unscoped override layer; keeps the approved aff-dash design. */
-body.aff-dash-on .aff-page-head h1{letter-spacing:0}
-body.aff-dash-on .aff-kpi,body.aff-dash-on .aff-panel,body.aff-dash-on .aff-item{border:1px solid #E6EAF0}
-body.aff-dash-on .aff-kpi-v{font-variant-numeric:tabular-nums}
-body.aff-dash-on .aff-table tbody tr{transition:background .15s}
-body.aff-dash-on .aff-table tbody tr:hover{background:#F4F8FC}
-body.aff-dash-on .aff-badge{font-weight:700}
-body.aff-dash-on a:focus-visible,body.aff-dash-on button:focus-visible{outline:3px solid rgba(44,116,179,.35);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){body.aff-dash-on .aff-table tbody tr{transition:none}}
-
-/* Affiliate contrast restoration (expert service affiliate-contrast-20261220-1):
-   روابطي was washed out: a light-background override on .aff-code-banner
-   conflicted with its approved light-on-navy text. Restore navy banner and
-   readable ink/muted text, scoped to the affiliate portal only. */
-body.aff-dash-on .aff-code-banner{background:linear-gradient(150deg,#0B2545,#0E2B50 55%,#123A6B);color:#EAF0FA;border-color:rgba(11,37,69,.35)}
-body.aff-dash-on .aff-code-banner h2{color:#fff}
-body.aff-dash-on .aff-code-banner .aff-code-k{color:#BFE0FF}
+/* ---------- tracked-link card contrast root fix (owner 6.133) ----------
+ * Explicit descendant colours, scoped to the dashboard body, so neither the
+ * site stylesheet loaded first (nx.css) nor a future grouped card rule can
+ * leave near-white copy on a light background again. */
+body.aff-dash-on .aff-code-banner .aff-code-k{color:#BAE6FD}
+body.aff-dash-on .aff-code-banner h2{color:#FFFFFF}
 body.aff-dash-on .aff-code-banner .aff-code-big{color:#7DD3FC}
-body.aff-dash-on .aff-code-banner-t p{color:#E2ECF8}
-body.aff-dash-on .aff-code-banner .aff-note,body.aff-dash-on .aff-code-banner .aff-od-ognote{color:#E2ECF8}
-body.aff-dash-on .aff-panel,body.aff-dash-on .aff-kpi,body.aff-dash-on .aff-item{color:#0A1A2F}
-body.aff-dash-on .aff-note,body.aff-dash-on .aff-meta,body.aff-dash-on .aff-page-head p,body.aff-dash-on .aff-panel-head p,body.aff-dash-on .aff-kpi-foot,body.aff-dash-on .aff-empty p{color:#3F5269}
-body.aff-dash-on .aff-share-meta,body.aff-dash-on .aff-share-subj,body.aff-dash-on .aff-funnel-c,body.aff-dash-on .aff-legend li{color:#33475F}
-body.aff-dash-on .aff-table tbody td{color:#0A1A2F}
-body.aff-dash-on .aff-link{color:#0A1A2F;background:#fff}
-body.aff-dash-on .aff-code-banner .aff-link{background:rgba(5,11,24,.55);color:#E0F2FE}
-body.aff-dash-on .btn-ghost,body.aff-dash-on .aff-share-tab{color:#16324F}
+body.aff-dash-on .aff-code-banner-t>p{color:#EAF0FA}
+body.aff-dash-on .aff-code-banner .aff-tip{background:rgba(37,99,235,.28);border-color:rgba(125,211,252,.55);color:#EAF3FE}
+body.aff-dash-on .aff-code-banner .aff-tip p{color:#EAF3FE}
+body.aff-dash-on .aff-code-banner .aff-tip svg{color:#7DD3FC}
+body.aff-dash-on .aff-code-banner .aff-on-dark{background:rgba(255,255,255,.12) !important;color:#FFFFFF !important;border-color:rgba(255,255,255,.45) !important}
+body.aff-dash-on .aff-code-banner .btn:not(.btn-primary):not(.aff-on-dark){background:#FFFFFF;color:#0B2545;border-color:#FFFFFF}
+/* Same audit across light portal cards: small muted copy is dark slate. */
+body.aff-dash-on .aff-share-meta,body.aff-dash-on .aff-od-statgrid small,
+body.aff-dash-on .aff-od-journey small,body.aff-dash-on .aff-crumb span,
+body.aff-dash-on .aff-meta,body.aff-dash-on .aff-stat-l,body.aff-dash-on .aff-f small,
+body.aff-dash-on .aff-alt,body.aff-dash-on .aff-palette-head,
+body.aff-dash-on .aff-palette-item small{color:#475569}
+
+/* ---------- compact marketer offer cards (owner 6.141) ----------
+ * Exactly: service name, commission, small commission note, referrals
+ * counter, details button. NX identity only; every text colour computed
+ * >=4.5:1 on its card background (white): name #0B2545, commission
+ * #0B2545 with value #144272, note/refs #475569, button white on
+ * #1D4ED8->#0369A1 gradient. */
+body.aff-dash-on .aff-lib{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:.9rem}
+body.aff-dash-on .aff-offer-mini{background:#fff;border:1px solid #DCE6F2;border-radius:16px;box-shadow:0 6px 18px -10px rgba(11,37,69,.18)}
+body.aff-dash-on .aff-offer-mini:hover{transform:translateY(-2px);border-color:#B9CFEA;box-shadow:0 14px 28px -14px rgba(11,37,69,.28)}
+body.aff-dash-on .aff-offer-mini .aff-item-b{padding:.95rem 1rem 1rem;gap:.35rem}
+body.aff-dash-on .aff-offer-name{margin:0;font-size:1rem;line-height:1.55;font-weight:800;color:#0B2545}
+body.aff-dash-on .aff-offer-comm{margin:.15rem 0 0;display:flex;align-items:center;gap:.4rem;font-size:.92rem;color:#0B2545}
+body.aff-dash-on .aff-offer-comm b{color:#144272;font-size:1.05rem}
+body.aff-dash-on .aff-offer-comm .aff-ic,body.aff-dash-on .aff-offer-refs .aff-ic{color:#144272}
+body.aff-dash-on .aff-offer-note{margin:0;font-size:.78rem;line-height:1.6;color:#475569}
+body.aff-dash-on .aff-offer-refs{margin:.35rem 0 .55rem;display:flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:700;color:#475569}
+body.aff-dash-on .aff-offer-mini .aff-offer-cta{margin-top:auto;justify-content:center;color:#fff;background:linear-gradient(120deg,#1D4ED8,#0369A1);border-color:transparent}
+@media(max-width:560px){body.aff-dash-on .aff-lib{grid-template-columns:1fr 1fr;gap:.65rem}body.aff-dash-on .aff-offer-mini .aff-item-b{padding:.8rem .8rem .85rem}}
+@media(max-width:380px){body.aff-dash-on .aff-lib{grid-template-columns:1fr}}
