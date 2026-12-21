@@ -76,5 +76,22 @@ test('admin list exposes featured badge, filter, quick toggle, rank edit and the
   assert.match(admin, /الحد الأقصى ست صفحات لكل لغة/);
   assert.match(admin, /h\('option', \{ value: 'true' \}, 'المميزة'\), h\('option', \{ value: 'false' \}, 'غير المميزة'\)/);
   assert.match(admin, /badge\('featured', `مميزة/);
-  assert.match(admin, /pagesTable\(list\.items, \{ featured: true \}\)/);
+  assert.match(admin, /pagesTable\(list\.items, \{ featured: true, enhance: true \}\)/);
+});
+
+test('every hub card button is unified «تفاصيل العرض» / "Offer details" (owner 6.142)', () => {
+  const custom = (i, label) => ({ ...mk(i), card: { summary: `ملخص ${i}`, cta_label: label } });
+  const ar = hub({ pages: [custom(1, 'اكتشف النظام'), mk(2)], featured: [custom(3, 'ابدأ الآن')] });
+  const arCtas = [...ar.matchAll(/class="lpx-hcard-cta"[^>]*>([^<]+)/g)].map(m => m[1].trim());
+  assert.equal(arCtas.length, 3, 'featured carousel + full list cards');
+  assert.deepEqual([...new Set(arCtas)], ['تفاصيل العرض']);
+  assert.ok(!ar.includes('اكتشف النظام') && !ar.includes('ابدأ الآن'), 'stored per-card labels are ignored');
+  const en = hub({ lang: 'en', pages: [custom(1, 'Explore now')], featured: [mk(2)] });
+  const enCtas = [...en.matchAll(/class="lpx-hcard-cta"[^>]*>([^<]+)/g)].map(m => m[1].trim());
+  assert.deepEqual([...new Set(enCtas)], ['Offer details']);
+  // The affiliate public carousel reuses the same card: same unified button.
+  const aff = fs.readFileSync(path.join(__dirname, '../src/modules/affiliates/page.js'), 'utf8');
+  assert.match(aff, /open: 'تفاصيل العرض'/);
+  assert.match(aff, /open: 'Offer details'/);
+  assert.ok(!aff.includes('افتح العرض') && !aff.includes('Open the offer'));
 });

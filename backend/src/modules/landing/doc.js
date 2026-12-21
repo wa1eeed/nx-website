@@ -87,7 +87,7 @@ const SOCIAL = {
 };
 const CARD = {
   type: 'object', description: 'How the page appears as a card in the hub and the affiliate library.',
-  properties: { cover: T(500, 1, { format: 'media' }), cover_alt: T(200, 3), summary: T(220, 20), cta_label: T(40, 2), campaign_type_label: T(40, 2) },
+  properties: { cover: T(500, 1, { format: 'media' }), cover_alt: T(200, 3), summary: T(220, 20), cta_label: T(40, 2, { description: 'Deprecated (owner 6.142): the hub card button is unified as «تفاصيل العرض» / "Offer details"; a stored value is kept but ignored.' }), campaign_type_label: T(40, 2) },
 };
 const DOC = {
   type: 'object', required: ['sections'],

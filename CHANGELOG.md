@@ -11,6 +11,17 @@ are named here.
 
 ## [Unreleased]
 
+### Unified offer-card button (owner 6.142, 2026-12-21)
+
+- Every offers-hub card (`/landing/`, `/landing/en/`), in the featured
+  carousel and the full list alike, now carries the same entry button:
+  «تفاصيل العرض» in Arabic, "Offer details" in English. A stored
+  per-card `cta_label` is kept for existing documents but ignored, and
+  the admin field is marked deprecated.
+- The affiliate public offers carousel, which reuses the same card,
+  uses the same unified button instead of «افتح العرض» / "Open the
+  offer". Asset `admin.js?v=51`.
+
 ### Offer service name and compact marketer cards (owner 6.141, 2026-12-21)
 
 - New dedicated `service_name` field on landing pages (migration

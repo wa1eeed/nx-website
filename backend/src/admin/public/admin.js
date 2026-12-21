@@ -165,7 +165,7 @@
     primary_conversion_goal: 'هدف التحويل الأساسي', traffic_source: 'مصدر الزيارات', copy_framework: 'إطار الكتابة', differentiators: 'عوامل التميز',
     primary_keyword: 'الكلمة المفتاحية الأساسية', secondary_keywords: 'كلمات ثانوية', search_intent: 'نية البحث', breadcrumb_label: 'اسم المسار',
     og_title: 'عنوان المشاركة', og_description: 'وصف المشاركة', image_alt: 'النص البديل للصورة', x_card: 'بطاقة X',
-    cover: 'صورة الغلاف', cover_alt: 'النص البديل للغلاف', cta_label: 'نص زر البطاقة', campaign_type_label: 'نوع الحملة (ظاهر)',
+    cover: 'صورة الغلاف', cover_alt: 'النص البديل للغلاف', cta_label: 'نص زر البطاقة (مهمل — الزر موحّد: تفاصيل العرض)', campaign_type_label: 'نوع الحملة (ظاهر)',
     primary_goal: 'الهدف الأساسي', secondary_goal: 'الهدف الثانوي', enabled: 'مفعّل', terms: 'الشروط', marketing_notes: 'ملاحظات للمسوقين',
     eligible_from: 'مؤهل من', eligible_until: 'مؤهل حتى', quote: 'الاقتباس', author: 'القائل', role: 'المنصب', company: 'الشركة',
     value: 'القيمة', as_of: 'تاريخ/مصدر الرقم', name: 'الاسم', logo: 'الشعار', client: 'العميل', link: 'الرابط', issuer: 'الجهة المانحة',

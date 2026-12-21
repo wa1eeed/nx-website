@@ -123,7 +123,7 @@ const COPY = {
       ['wallet', 'متى تنجح الإحالة', 'تنجح الإحالة بعد تسجيل دفعة مالية فعلية مؤكدة من العميل، وليس بمجرد التواصل أو طلب عرض سعر أو توقيع عقد.'],
       ['shield', 'تتبع عادل وشفاف', 'لا نحتسب النقرات الآلية أو المشبوهة أو الإحالة الذاتية، ونحتفظ بسجل كامل لكل قرار يخص إحالاتك.']],
     journeyTitle: 'رحلة الإحالة', journey: (d) => [['زيارة عبر رابطك', `تُنسب لك ${d} يوما من أول زيارة`], ['العميل يسجّل اهتمامه', 'تُثبت الإحالة باسمك'], ['دفعة مؤكدة من العميل', 'هنا تنجح الإحالة'], ['عمولتك', 'على المبلغ المحصّل فعلا']],
-    open: 'افتح العرض',
+    open: 'تفاصيل العرض',
     promote: 'ماذا تسوّق', promoteIntro: (n) => n ? `حاليا ${n} صفحة هبوط متاحة للتسويق، وتظهر أي عرض جديد في لوحتك تلقائيا فور نشرها.` : 'تظهر كل عرض جديد في لوحتك تلقائيا فور نشرها.',
     portal: 'لوحة المسوق', portalItems: [
       ['layers', 'مكتبة التسويق', 'كل العروض المتاحة في بطاقات، مع رابطك الخاص لكل صفحة ومعاينتها.'],
@@ -184,7 +184,7 @@ const COPY = {
       ['wallet', 'When a referral succeeds', 'A referral succeeds once an actual, confirmed payment from the customer is recorded, not at first contact, a quotation request or a signed contract.'],
       ['shield', 'Fair, transparent tracking', 'Automated or suspicious clicks and self-referrals are not counted, and every decision about your referrals is kept on record.']],
     journeyTitle: 'The referral journey', journey: (d) => [['A visit through your link', `Credited to you for ${d} days from the first visit`], ['The client registers interest', 'The referral locks to you'], ['A confirmed payment', 'This is where the referral succeeds'], ['Your commission', 'On the amount actually collected']],
-    open: 'Open the offer',
+    open: 'Offer details',
     promote: 'What you promote', promoteIntro: (n) => n ? `${n} landing pages are open to affiliates right now, and every new offer appears in your dashboard as soon as it is published.` : 'Every new offer appears in your dashboard as soon as it is published.',
     portal: 'Your affiliate dashboard', portalItems: [
       ['layers', 'Marketing library', 'Every open offer as a card, with your personal link and a preview.'],

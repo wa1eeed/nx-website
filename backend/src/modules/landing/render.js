@@ -32,11 +32,11 @@ function pixelAttr(ctx) {
 }
 const I18N = {
   ar: { home: 'الرئيسية', hub: 'حلول وعروض NX', all: 'الكل', byPriority: 'الأبرز', byLatest: 'الأحدث', search: 'ابحث في الحلول', searchBtn: 'بحث', featured: 'حملات مميزة',
-    prev: 'السابق', next: 'التالي', page: 'صفحة', noResults: 'لا توجد صفحات مطابقة.', explore: 'اكتشف', expired: 'انتهى هذا العرض. يمكنك استعراض عروضنا الحالية.',
+    prev: 'السابق', next: 'التالي', page: 'صفحة', noResults: 'لا توجد صفحات مطابقة.', expired: 'انتهى هذا العرض. يمكنك استعراض عروضنا الحالية.',
     privacy: 'سياسة الخصوصية', terms: 'الشروط والأحكام', preview: 'معاينة خاصة، غير منشورة', skip: 'تخطَّ إلى المحتوى', other: 'English',
     partnerK: 'برنامج شركاء NX', partnerH: 'تعرف منشآت تحتاج هذا الحل؟', partnerT: 'سوّق هذا العرض برابطك الخاص، واحصل على عمولة عن كل عميل تحيله ويدفع.', partnerJoin: 'انضم لبرنامج الشركاء', partnerLink: 'لديك حساب؟ احصل على رابط هذا العرض', rights: 'جميع الحقوق محفوظة' },
   en: { home: 'Home', hub: 'NX solutions & offers', all: 'All', byPriority: 'Top', byLatest: 'Latest', search: 'Search solutions', searchBtn: 'Search', featured: 'Featured campaigns',
-    prev: 'Previous', next: 'Next', page: 'Page', noResults: 'No matching pages.', explore: 'Explore', expired: 'This offer has ended. Browse our current offers.',
+    prev: 'Previous', next: 'Next', page: 'Page', noResults: 'No matching pages.', expired: 'This offer has ended. Browse our current offers.',
     privacy: 'Privacy policy', terms: 'Terms', preview: 'Private preview, not published', skip: 'Skip to content', other: 'العربية',
     partnerK: 'NX Partner Program', partnerH: 'Know businesses that need this?', partnerT: 'Promote this offer with your own link and earn a commission on every referred client who pays.', partnerJoin: 'Join the partner program', partnerLink: 'Have an account? Get this offer\'s link', rights: 'All rights reserved' },
 };
@@ -220,16 +220,18 @@ ${stickyCta(design, ctx)}
 const HUBX = {
   ar: { eyebrow: 'عروض NX', count: 'عرض متاح الآن', cats: 'مجالات', results: (n, q) => `${n} نتيجة لـ "${q}"`,
     emptyH: 'عروض جديدة في الطريق', emptyT: 'نجهّز عروضاً جديدة على حلول NX ومنتجاتها وخدماتها. إن كنت تبحث عن حل محدد فتواصل معنا.', clear: 'عرض كل العروض',
-    list: 'كل العروض', newest: 'جديد', featured: 'عروض مميزة', contact: 'تواصل معنا',
+    list: 'كل العروض', newest: 'جديد', featured: 'عروض مميزة', contact: 'تواصل معنا', offerDetails: 'تفاصيل العرض',
     featPrev: 'العرض المميز السابق', featNext: 'العرض المميز التالي', featGo: (n, total) => `الانتقال إلى العرض المميز ${n} من ${total}`,
     endK: 'لم تجد ما تبحث عنه؟', endH: 'أخبرنا بالتحدي، ونقترح عليك الحل المناسب', endT: 'فريق NX Solutions يساعدك في اختيار الحل أو المنتج أو الخدمة الأنسب لمنشأتك.' },
   en: { eyebrow: 'NX offers', count: 'offers available now', cats: 'areas', results: (n, q) => `${n} results for "${q}"`,
     emptyH: 'New offers are on the way', emptyT: 'New offers on NX solutions, products and services are being prepared. Looking for something specific? Talk to us.', clear: 'Show all offers',
-    list: 'All offers', newest: 'New', featured: 'Featured offers', contact: 'Contact us',
+    list: 'All offers', newest: 'New', featured: 'Featured offers', contact: 'Contact us', offerDetails: 'Offer details',
     featPrev: 'Previous featured offer', featNext: 'Next featured offer', featGo: (n, total) => `Go to featured offer ${n} of ${total}`,
     endK: 'Not finding what you need?', endH: 'Tell us the challenge and we will suggest the right solution', endT: 'The NX Solutions team helps you choose the solution, product or service that fits your business.' },
 };
-// Every hub card is the same size, in the featured carousel and in the full list alike.
+// Every hub card is the same size, in the featured carousel and in the full list alike, and every
+// card carries the same entry button (owner 6.142): «تفاصيل العرض» / "Offer details". A stored
+// per-card cta_label no longer changes it.
 function hubCard(p, lang, cats, { isNew = false } = {}) {
   const c = p.card || {};
   const cat = p.category_id && cats.get(p.category_id);
@@ -240,7 +242,7 @@ function hubCard(p, lang, cats, { isNew = false } = {}) {
     ${meta.length ? `<p class="lpx-hcard-meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</p>` : ''}
     <h3><a href="${pagePath(p.slug)}">${esc(p.title)}</a></h3>
     <p>${esc(c.summary || p.summary || '')}</p>
-    <a class="lpx-hcard-cta" href="${pagePath(p.slug)}">${esc(c.cta_label || I18N[lang].explore)} ${icon('arrow', 'lp-ic lp-ic-arrow')}</a>
+    <a class="lpx-hcard-cta" href="${pagePath(p.slug)}">${esc(HUBX[lang].offerDetails)} ${icon('arrow', 'lp-ic lp-ic-arrow')}</a>
   </div></article>`;
 }
 
