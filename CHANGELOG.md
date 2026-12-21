@@ -11,6 +11,20 @@ are named here.
 
 ## [Unreleased]
 
+### Hub hang resilience (owner 6.144, 2026-12-21)
+
+- MCP `list-tools` timed out while the site answered, then the whole hub
+  stopped answering (Coolify 503 / timeouts). Root-cause class: the mailer
+  send fetch had no timeout and notification handlers run inside the outbox
+  transaction, while the events worker ticked every 3s with no overlap
+  guard — a hung send could hold pool clients until the pg pool (max 10,
+  no connection/statement timeouts) was exhausted and every query,
+  including MCP auth, queued forever. Fixes: 15s fetch timeout on send,
+  single-flight events worker and 60s lifecycle tick, pool
+  `connectionTimeoutMillis` 5s + `query_timeout`/`statement_timeout` 30s,
+  and the HTTP listener starts before env bootstraps so health answers
+  even if a bootstrap query hangs. Regression: `hub-resilience`.
+
 ### Offer-card edits reflect immediately (owner 6.143, 2026-12-21)
 
 - Editing offer-card fields in the admin landing-page editor now shows on

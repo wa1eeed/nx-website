@@ -76,9 +76,17 @@ async function runOnce(pool, { limit = 20 } = {}) {
 }
 
 let timer = null;
+let running = false;
 function startWorker(pool, { everyMs = 3000 } = {}) {
   if (timer) return;
-  const tick = () => runOnce(pool).catch(e => console.error('[events]', e.message));
+  // Single-flight (owner 6.144): handlers may send email inside the outbox
+  // transaction; overlapping ticks each hold a pool client and can exhaust
+  // the pool, hanging every query including MCP auth. Never overlap.
+  const tick = () => {
+    if (running) return;
+    running = true;
+    runOnce(pool).catch(e => console.error('[events]', e.message)).finally(() => { running = false; });
+  };
   timer = setInterval(tick, everyMs);
   timer.unref();
 }

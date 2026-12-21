@@ -24,13 +24,18 @@ function shutdown(sig) {
 ['SIGINT', 'SIGTERM'].forEach(s => process.on(s, () => shutdown(s)));
 
 (async () => {
-  // optional bootstraps from env — never block boot
+  server = app.listen(config.port, () => console.log(`[nx-hub] listening on :${config.port} (${config.env})`));
+  // optional bootstraps from env — after listen, never block boot (6.144)
   try { if (await ensureHubAdminFromEnv()) console.log('[hub-admin] super admin ready'); } catch (e) { console.error('[hub-admin] bootstrap failed:', e.message); }
   try { if (await ensureMcpTokenFromEnv()) console.log('[mcp] MCP_TOKEN identity ready'); } catch (e) { console.error('[mcp] token bootstrap failed:', e.message); }
   events.startWorker(pool);
   require('./core/site-shell').start(); // site header/footer for /landing and /affiliate
   // scheduled publishing and campaign expiry (Spec §21)
+  let ticking = false;
   const tick = () => {
+    if (ticking) return; // single-flight: a hung job must not pile up ticks and exhaust the pool (6.144)
+    ticking = true;
+    setTimeout(() => { ticking = false; }, 55e3).unref();
     landing.runLifecycle().then(c => c.length && console.log('[landing] lifecycle:', c.join(', '))).catch(e => console.error('[landing] lifecycle', e.message));
     tracking.expireAttributions().then(n => n && console.log('[tracking] expired attributions:', n)).catch(e => console.error('[tracking] expiry', e.message));
     // commission holding periods (§49): approved → payable when the hold ends
@@ -45,7 +50,6 @@ function shutdown(sig) {
     require('./modules/leads/service').remindDueReminders().then(n => n && console.log('[leads] due reminders raised:', n)).catch(e => console.error('[leads] due reminder', e.message));
   };
   lifecycle = setInterval(tick, 60e3); lifecycle.unref(); tick();
-  server = app.listen(config.port, () => console.log(`[nx-hub] listening on :${config.port} (${config.env})`));
   // Health self-check (owner 6.84): logs what the platform depends on and sends
   // deduplicated failure notices. Non-blocking; a failed check never stops boot.
   const health = require('./modules/health/service');

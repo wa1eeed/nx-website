@@ -78,6 +78,7 @@ async function send({ to, subject, html, text, from, replyTo, headers }) {
         ...((replyTo || cfg.replyTo) ? { reply_to: replyTo || cfg.replyTo } : {}),
         ...(headers ? { headers } : {}),
       }),
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) {
       const body = await res.text().catch(() => '');

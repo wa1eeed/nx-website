@@ -2,7 +2,7 @@
 const { Pool } = require('pg');
 const config = require('../config');
 
-const pool = new Pool({ connectionString: config.databaseUrl, max: 10, idleTimeoutMillis: 30000 });
+const pool = new Pool({ connectionString: config.databaseUrl, max: 10, idleTimeoutMillis: 30000, connectionTimeoutMillis: 5000, query_timeout: 30000, statement_timeout: 30000 });
 
 pool.on('error', err => console.error('[pg] idle client error', err.message));
 
