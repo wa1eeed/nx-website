@@ -92,10 +92,10 @@ html[dir=rtl] .snav-a.on::before{border-radius:3px 0 0 3px}
 .kpi-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));margin-bottom:1rem}
 .kpi{padding:1.1rem 1.2rem 1rem;margin:0;display:flex;flex-direction:column}
 .kpi-top{display:flex;align-items:center;gap:.55rem;margin-bottom:.6rem}
-.kpi-ic{width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--tblr-primary-lt);color:var(--nx-brand)}
-.kpi-ic .icon{width:1.15rem;height:1.15rem}
+.kpi-ic{display:inline-flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;color:var(--nx-brand)}
+.kpi-ic .icon{width:1.35rem;height:1.35rem}
 .kpi-t{font-size:.86rem;font-weight:700;color:var(--nx-ink-2)}
-.kpi-v{font-size:2.05rem;font-weight:800;line-height:1.15;color:var(--nx-ink);font-variant-numeric:tabular-nums}
+.kpi-unit{font-size:.82rem;font-weight:500;color:var(--nx-ink-2);margin-inline-start:.45rem}.kpi-v.small{font-size:1.25rem;font-weight:700}.kpi-v{font-size:2.05rem;font-weight:800;line-height:1.15;color:var(--nx-ink);font-variant-numeric:tabular-nums}
 .kpi-foot{font-size:.8rem;color:var(--nx-muted);margin-top:.1rem}
 .kpi-rows{margin-top:.85rem;padding-top:.7rem;border-top:1px dashed var(--nx-line);display:grid;gap:.35rem}
 .kpi-r{display:flex;justify-content:space-between;gap:1rem;font-size:.84rem;color:var(--nx-ink-2)}
@@ -1465,7 +1465,7 @@ button.crm-step-btn:hover .crm-step-dot{border-color:var(--nx-brand);color:var(-
 .main.nx-bold .card-title{font-size:1.05rem}
 .main.nx-bold .kpi{position:relative;overflow:hidden;padding:1.35rem 1.4rem 1.15rem}
 .main.nx-bold .kpi::before{content:"";position:absolute;inset-inline:0;top:0;height:5px;background:linear-gradient(90deg,var(--nx-bold-a),var(--nx-bold-b),var(--nx-bold-c))}
-.main.nx-bold .kpi-ic{width:42px;height:42px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--nx-bold-a),var(--nx-bold-b));box-shadow:0 10px 22px rgba(31,95,214,.3)}
+.main.nx-bold .kpi-ic{width:auto;height:auto;border-radius:0;color:var(--nx-brand);background:none;box-shadow:none}.main.nx-bold .kpi-ic .icon{width:1.5rem;height:1.5rem}
 .main.nx-bold .kpi-v{font-size:2.6rem;letter-spacing:-.02em}
 .main.nx-bold .kpi-rows{border-top-style:solid;border-color:rgba(31,95,214,.12)}
 .main.nx-bold .attn-bar,.main.nx-bold .nx-change{border-radius:18px;box-shadow:0 14px 34px rgba(11,37,69,.1)}

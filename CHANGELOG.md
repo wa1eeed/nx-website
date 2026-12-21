@@ -11,6 +11,11 @@ are named here.
 
 ## [Unreleased]
 
+### KPI card headline and icons (owner 6.138, 2026-12-21)
+
+- Requests KPI renamed to «طلبات صفحات الهبوط» (landing-page requests) with the number alone as the bold headline; KPI units render small and non-bold, and text status values render at a smaller size.
+- KPI icons are frameless: no coloured tile, gradient or shadow; the icon itself carries the NX brand colour on every admin KPI card. Assets `admin.js?v=48`, `admin.css?v=40`.
+
 ### Admin notification detail level + where-note (owner 6.137, 2026-12-21)
 
 - Notification settings already existed per event type and channel

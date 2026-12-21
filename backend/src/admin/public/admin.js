@@ -961,7 +961,7 @@
 
   // ---------------- views ----------------
   // KPI card: one headline number, a trend against the previous period, and its breakdown underneath.
-  function kpi({ title, ic, value, href, trend, rows, foot, tone }) {
+  function kpi({ title, ic, value, unit, small, href, trend, rows, foot, tone }) {
     const tr = trend && trend.prev != null ? (() => {
       const { now, prev } = trend; if (!prev && !now) return null;
       const pct = prev ? Math.round(((now - prev) / prev) * 100) : null;
@@ -970,7 +970,7 @@
     })() : null;
     return h(href ? 'a' : 'div', { class: 'card raw kpi' + (tone ? ' ' + tone : ''), href },
       h('div', { class: 'kpi-top' }, h('span', { class: 'kpi-ic' }, icon(ic)), h('span', { class: 'kpi-t' }, title), h('span', { class: 'spacer' }), tr),
-      h('div', { class: 'kpi-v' }, value),
+      h('div', { class: 'kpi-v' + (small ? ' small' : '') }, value, unit ? h('span', { class: 'kpi-unit' }, unit) : null),
       rows && rows.length ? h('div', { class: 'kpi-rows' }, rows.filter(Boolean).map(([l, v, cls]) => h('div', { class: 'kpi-r' + (cls ? ' ' + cls : '') }, h('span', null, l), h('b', null, v)))) : null,
       foot ? h('div', { class: 'kpi-foot' }, foot) : null);
   }
@@ -3221,7 +3221,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       kpi({ ic: 'users', title: 'عملاء مهتمون', value: num(a.stats.interested_leads) }),
       kpi({ ic: 'circle-check', title: 'إحالات ناجحة', value: num(a.stats.successful_referrals),
         rows: [['نسبة التحويل', a.stats.conversion_rate + '%', 'good']] }),
-      kpi({ ic: 'file-text', title: 'العقد والشروط', value: a.terms_version ? 'إصدار ' + a.terms_version : '—',
+      kpi({ ic: 'file-text', title: 'العقد والشروط', value: a.terms_version || '—', unit: a.terms_version ? 'إصدار الشروط' : null,
         foot: a.terms_accepted_at ? 'قُبلت ' + fmtDate(a.terms_accepted_at) : 'لم تُقبل بعد' })));
     main.appendChild(finFunnel('رحلة إحالات هذا المسوق', [['نقرات', a.stats.clicks],
       ['زوار فريدون', a.stats.unique_visitors], ['عملاء مهتمون', a.stats.interested_leads],
@@ -3956,7 +3956,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     }
     main.append(h('div', { class: 'kpi-grid' }, [
       kpi({ title: 'طلبات آخر 30 يوماً', ic: 'inbox', value: num(st.total), rows: [['جديدة بانتظار أول رد', num(st.new)], ['متأخرة بلا رد (أكثر من يوم عمل)', num(st.stale || 0)], ['قيد المتابعة', num(st.working)], ['مكتملة', num(st.done)], ['مفتوحة الآن (كل الفترات)', num(st.open)]] }),
-      kpi({ title: 'من أين وصلت (30 يوماً)', ic: 'route', value: `${num(st.from_landing)} من صفحات الهبوط`, rows: [['من الموقع', num(st.total - st.from_landing)], ['من عملاء سابقين', num(st.known)]] }),
+      kpi({ title: 'طلبات صفحات الهبوط (30 يوماً)', ic: 'route', value: num(st.from_landing), rows: [['من الموقع', num(st.total - st.from_landing)], ['من عملاء سابقين', num(st.known)]] }),
       kpi({ title: 'حسب النموذج (30 يوماً)', ic: 'forms', value: num(st.by_form.length), rows: st.by_form.slice(0, 4).map(x => [x.name, num(x.n)]) }),
     ]));
     const chip = (v, l) => { const q = new URLSearchParams(qs); q.delete('offset'); q.delete('unread'); if (v) q.set('status', v); else q.delete('status');
@@ -5936,8 +5936,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         kpi({ title: 'صفحات منشورة', ic: 'file-text', value: num(d.totals.pages), foot: d.totals.pages ? `${num(d.totals.pages_with_data)} منها لديها بيانات في الفترة` : 'لا توجد صفحات منشورة بعد' }),
         kpi({ title: 'زيارات صفحات الهبوط', ic: 'chart-bar', value: num(d.totals.visits), foot: `${num(d.totals.page_views)} مشاهدة` }),
         kpi({ title: 'طلبات النموذج', ic: 'inbox', value: num(d.totals.submissions), href: '#/requests' }),
-        kpi({ title: 'نسبة التحويل العامة', ic: 'target', value: d.totals.conversion_rate == null ? 'لا بيانات بعد' : `${d.totals.conversion_rate}%`,
-          foot: 'طلبات النموذج مقسومة على الزيارات' })),
+        kpi({ title: 'نسبة التحويل العامة', ic: 'target', value: d.totals.conversion_rate == null ? '—' : `${d.totals.conversion_rate}%`, foot: d.totals.conversion_rate == null ? 'لا بيانات بعد' : 'طلبات النموذج مقسومة على الزيارات' })),
       h('div', { class: 'card' },
         d.items.length ? h('table', null,
           h('thead', null, h('tr', null, ['الصفحة', 'زيارات', 'مشاهدات', 'طلبات النموذج', 'نسبة التحويل', 'أبرز المصادر'].map(t => h('th', null, t)))),
@@ -6233,10 +6232,10 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
   function ctStrip(s, o, slim) {
     const last = s.last_run; const ready = (s.counts.scheduled || 0) + (s.counts.approved || 0); const run = last && ['queued', 'fired', 'claimed'].includes(last.status);
     return h('div', { class: 'kpi-grid ct-kpi' + (slim ? ' slim' : '') },
-      kpi({ title: 'التشغيل القادم', ic: 'clock', value: s.enabled ? (s.next_run_at ? RY(s.next_run_at, { hour: 'numeric', minute: '2-digit' }) : '—') : 'متوقف', foot: s.enabled ? (s.next_run_at ? ctDayName(ctDay(s.next_run_at)) : 'لا توجد مواعيد') : 'شغّله من الإعدادات', tone: s.enabled ? '' : 'attn' }),
+      kpi({ title: 'التشغيل القادم', ic: 'clock', value: s.enabled ? (s.next_run_at ? RY(s.next_run_at, { hour: 'numeric', minute: '2-digit' }) : '—') : 'متوقف', small: !s.enabled, foot: s.enabled ? (s.next_run_at ? ctDayName(ctDay(s.next_run_at)) : 'لا توجد مواعيد') : 'شغّله من الإعدادات', tone: s.enabled ? '' : 'attn' }),
       kpi({ title: 'ينتظر اعتمادك', ic: 'checks', value: num(s.counts.review || 0), tone: s.counts.review ? 'attn' : '', foot: s.counts.review ? 'لن يُنشر قبل موافقتك' : 'لا شيء الآن' }),
       kpi({ title: 'جاهز ومجدول', ic: 'calendar', value: num(ready), foot: s.key === 'blog_social' ? `منشور: ${num(s.counts.published || 0)}` : `في الخطة: ${num((s.counts.planned || 0) + (s.counts.changes || 0))} موضوع` }),
-      kpi({ title: run ? 'التشغيل الحالي' : 'آخر تشغيل', ic: 'history', value: last ? (CT_RUN[last.status] || [last.status])[0] : 'لم يعمل بعد', foot: last ? RY(last.created_at, { weekday: 'long', hour: 'numeric', minute: '2-digit' }) : '', tone: last && ['failed', 'missed'].includes(last.status) ? 'attn' : '' }));
+      kpi({ title: run ? 'التشغيل الحالي' : 'آخر تشغيل', ic: 'history', value: last ? (CT_RUN[last.status] || [last.status])[0] : 'لم يعمل بعد', small: true, foot: last ? RY(last.created_at, { weekday: 'long', hour: 'numeric', minute: '2-digit' }) : '', tone: last && ['failed', 'missed'].includes(last.status) ? 'attn' : '' }));
   }
 
   // Executor chooser for run-now/create buttons (owner 6.81): the pinned executor is the

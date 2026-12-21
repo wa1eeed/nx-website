@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin.js\?v=47/); assert.match(html, /admin\.css\?v=39/);
+  assert.match(html, /admin.js\?v=48/); assert.match(html, /admin\.css\?v=40/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -498,4 +498,14 @@ test('stale reminder settings in notification settings (owner 6.136)', () => {
     'بقاء الطلب «جديد» قبل التذكير (أيام عمل)', 'الفاصل بين تكرار التذكير (أيام)',
     'الحد الأقصى للتذكيرات لكل فترة', '/notification-reminder-settings', 'reminder_settings'])
     assert.ok(SRC.includes(m), `reminder settings marker ${m}`);
+});
+
+test('KPI cards (owner 6.138): number-only headline, frameless brand icon', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  assert.ok(SRC.includes("title: 'طلبات صفحات الهبوط (30 يوماً)', ic: 'route', value: num(st.from_landing)"), 'landing requests card is number only');
+  assert.ok(!SRC.includes('من صفحات الهبوط`'), 'no giant bold label in KPI value');
+  assert.match(css, /\.kpi-unit\{font-size:\.82rem;font-weight:500/);
+  assert.match(css, /\.kpi-ic\{[^}]*background:none;border:0;box-shadow:none;color:var\(--nx-brand\)\}/);
+  assert.match(css, /\.main\.nx-bold \.kpi-ic\{[^}]*background:none;box-shadow:none\}/);
+  assert.doesNotMatch(css, /\.kpi-ic\{[^}]*linear-gradient/);
 });
