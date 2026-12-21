@@ -572,17 +572,18 @@ test('offer service name + compact marketer cards (owner 6.141)', () => {
   const aff = read('../src/modules/affiliates/service.js');
   assert.match(aff, /title: r\.service_name \|\| r\.internal_name/);
   assert.doesNotMatch(aff, /title: \(hero && hero\.props && hero\.props\.headline\)/);
-  // compact card: exactly the five contents, no cover/summary/clicks
+  // compact card (owner 6.149): offer image plus the five contents, no summary/clicks
   const js = read('../src/modules/affiliates/assets/affiliate.js');
   const card = js.slice(js.indexOf('function offerCard(p)'), js.indexOf('// One language switch only'));
-  for (const k of ['aff-offer-name', 'aff-offer-comm', 'aff-offer-note', 'aff-offer-refs', 'تفاصيل العرض'])
+  for (const k of ['aff-offer-img', 'p.cover', 'aff-offer-name', 'aff-offer-comm', 'aff-offer-note', 'aff-offer-refs', 'تفاصيل العرض'])
     assert.ok(card.includes(k), `card has ${k}`);
-  for (const k of ['p.cover', 'aff-item-sum', 'نقرة', 'رابطك يعمل'])
+  for (const k of ['aff-item-sum', 'نقرة', 'رابطك يعمل'])
     assert.ok(!card.includes(k), `card excludes ${k}`);
   const css = read('../src/modules/affiliates/assets/affiliate.css');
   assert.match(css, /\.aff-lib\{grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,250px\),1fr\)\)/);
   assert.match(css, /\.aff-offer-name\{[^}]*color:#0B2545/);
   assert.match(css, /\.aff-offer-note\{[^}]*color:#475569/);
+  assert.match(css, /\.aff-offer-img\{[^}]*aspect-ratio:1200\/630[^}]*object-fit:cover/);
 });
 
 test('offer-card edits reflect immediately (owner 6.143)', () => {

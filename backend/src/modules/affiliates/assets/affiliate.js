@@ -1055,10 +1055,14 @@
     return h('div', { class: 'aff-shortform' }, h('div', { class: 'aff-row' }, sel, btn), out);
   }
   function offerCard(p) {
-    // Owner 6.141: compact card, exactly service name, commission, small
-    // commission-notes text, referrals counter, offer-details button.
+    // Owner 6.141 + 6.149: compact card with the offer image on top, then
+    // service name, commission, small commission note, referrals counter,
+    // offer-details button.
     var stats = p.stats || {};
     return h('article', { class: 'aff-item aff-item-compact aff-offer-mini', 'data-search': ((p.title || '') + ' ' + (p.summary || '') + ' ' + (p.category || '')).toLowerCase(), 'data-lang': p.lang || 'ar' },
+      p.cover || p.og_image
+        ? h('img', { class: 'aff-offer-img', src: p.cover || p.og_image, alt: p.cover_alt || p.service_name || p.title || '', width: 1200, height: 630, loading: 'lazy' })
+        : h('div', { class: 'aff-offer-img aff-offer-img-empty', 'aria-hidden': 'true' }, svgIcon(IC.target, 'lpx-ai')),
       h('div', { class: 'aff-item-b' },
         h('h3', { class: 'aff-offer-name' }, p.service_name || p.title),
         h('p', { class: 'aff-offer-comm' }, svgIcon(IC.coins, 'lpx-ai aff-ic'),
