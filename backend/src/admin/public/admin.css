@@ -1628,3 +1628,54 @@ button.crm-step-btn:hover .crm-step-dot{border-color:var(--nx-brand);color:var(-
 .main.nx-bold .set-head h2,.main.nx-bold .set-head p{text-align:start}
 .main.nx-bold .fin-hero-t{text-align:start}
 .main.nx-bold .fin-hero-t h2,.main.nx-bold .fin-hero-t p{text-align:start}
+
+/* ---------- requests page responsive (owner 6.140) ----------
+ * The requests table never opted into the mobile card pattern and its
+ * .table-wrap had no overflow rule, so the page itself scrolled sideways
+ * on phones and narrow web windows. Now: the table scrolls inside its
+ * wrap on web widths, and becomes labelled stacked cards on mobile.
+ * Design/contrast unchanged; layout only. */
+.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.rq-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rq-kpis .kpi{min-width:0}
+.rq-kpis .kpi-r span{min-width:0;overflow-wrap:anywhere}
+.rq-chips{margin-bottom:1rem}
+.rq-filters,.rq-bulk{flex-wrap:wrap}
+.rq-filters>.spacer{flex:2 1 260px;min-width:min(100%,260px)}
+.rq-filters .spacer input{width:100%;min-width:0}
+.rq-filters select,.rq-bulk select{flex:1 1 150px;min-width:0;width:auto;max-width:100%}
+.rq-bulk b{flex:1 1 100%}
+.rq-alert{flex-wrap:wrap}
+.rq-alert b{min-width:0;overflow-wrap:anywhere}
+.rq-table-wrap{border-radius:18px}
+.rq-table{min-width:920px;width:100%}
+.rq-table td{min-width:0;overflow-wrap:anywhere}
+.rq-table .rq-who{min-width:0}
+.rq-table .rq-who>div{min-width:0}
+.rq-table input[type=checkbox]{width:20px;height:20px;accent-color:var(--nx-brand)}
+@media(max-width:1180px){.rq-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rq-kpis .kpi:last-child{grid-column:1/-1}}
+@media(max-width:860px){
+  .rq-kpis{grid-template-columns:minmax(0,1fr)}
+  .rq-kpis .kpi:last-child{grid-column:auto}
+  .rq-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.35rem;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  .rq-chips .btn{flex:none}
+  .rq-filters select{flex:1 1 calc(50% - .3rem)}
+  .rq-filters .btn,.rq-bulk .btn{flex:1 1 100%;justify-content:center}
+  .rq-bulk select{flex:1 1 calc(50% - .3rem)}
+  .rq-alert .spacer{display:none}
+  .rq-table-wrap{overflow:visible;border-radius:0}
+  .main.nx-bold table.rq-table.cards{border:0;box-shadow:none;background:none;min-width:0;width:100%}
+  table.rq-table.cards tbody tr{padding:.85rem 1rem;border-radius:16px;box-shadow:0 10px 28px rgba(11,37,69,.07)}
+  table.rq-table.cards td{display:grid;grid-template-columns:7.25rem minmax(0,1fr);align-items:start;text-align:start;padding:.45rem 0!important}
+  table.rq-table.cards td::before{flex:none;color:#475569}
+  table.rq-table.cards td>*{min-width:0}
+  table.rq-table.cards td.nowrap{white-space:normal}
+  table.rq-table.cards .rq-snip{max-width:none;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  table.rq-table.cards .nx-spam-rel .btn{white-space:normal;text-align:center}
+  table.rq-table.cards td[colspan]{display:block;text-align:center}
+}
+@media(max-width:420px){
+  .rq-filters select,.rq-bulk select{flex:1 1 100%}
+  table.rq-table.cards td{grid-template-columns:6.25rem minmax(0,1fr)}
+  .main.nx-bold .kpi{padding:1.1rem 1rem .95rem}
+}

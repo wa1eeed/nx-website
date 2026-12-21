@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin.js\?v=48/); assert.match(html, /admin\.css\?v=41/);
+  assert.match(html, /admin.js\?v=49/); assert.match(html, /admin\.css\?v=42/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -530,4 +530,26 @@ test('email counters (owner 6.139): light cards, computed contrast, dark-surface
   assert.doesNotMatch(css, /\.em-chart small\{opacity:1;color:#2F4159\}/);
   assert.doesNotMatch(css, /\.ld-sum-item (small|em)[^{]*\{[^}]*color:#2F4159/);
   assert.match(css, /\.main\.nx-bold \.ld-sum-item small,\.main\.nx-bold \.ld-sum-item em\{opacity:1;color:#D6E9FF\}/);
+});
+
+test('requests page responsive (owner 6.140): wrap scroll on web, labelled cards on mobile', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  // table opts into the shared mobile-card pattern with a label per cell
+  assert.ok(SRC.includes("class: 'rq-table cards'"), 'requests table uses cards pattern');
+  for (const l of ['تحديد', 'الطلب', 'العميل', 'نوع الطلب', 'من أين', 'الحالة والمتابعة', 'الوقت'])
+    assert.ok(SRC.includes(`'data-label': '${l}'`), `cell label ${l}`);
+  for (const c of ['kpi-grid rq-kpis', 'row rq-chips', 'filters rq-filters', 'card row rq-bulk', 'table-wrap rq-table-wrap'])
+    assert.ok(SRC.includes(c), `responsive hook ${c}`);
+  // web widths: page never scrolls sideways, the wrap does
+  assert.match(css, /\.table-wrap\{max-width:100%;overflow-x:auto/);
+  assert.match(css, /\.rq-table\{min-width:920px;width:100%\}/);
+  assert.match(css, /\.rq-kpis\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/);
+  assert.match(css, /@media\(max-width:1180px\)\{\.rq-kpis\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
+  // mobile: single-column KPIs, scrollable chips, stacked labelled cards
+  const mobile = css.slice(css.indexOf('@media(max-width:860px){\n  .rq-kpis'));
+  assert.match(mobile, /\.rq-kpis\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(mobile, /\.rq-chips\{flex-wrap:nowrap;overflow-x:auto/);
+  assert.match(mobile, /table\.rq-table\.cards td\{display:grid;grid-template-columns:7\.25rem minmax\(0,1fr\)/);
+  assert.match(mobile, /\.rq-table\{[^}]*min-width:0|table\.rq-table\.cards\{[^}]*min-width:0/);
+  assert.match(css, /@media\(max-width:420px\)/);
 });

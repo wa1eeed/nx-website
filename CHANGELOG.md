@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+### Requests page responsive layout (owner 6.140, 2026-12-21)
+
+- Requests page fits web and mobile widths: KPI cards go 3 -> 2 -> 1
+  columns, status chips scroll in one row on mobile, filters and the
+  bulk-action bar wrap with full-width controls on small screens, and
+  alerts wrap without overflow.
+- Requests table: scrolls inside its wrap on narrow web windows instead
+  of pushing the page sideways (`.table-wrap` overflow, shared by the
+  other wrapped tables), and becomes labelled stacked cards at mobile
+  widths with every field, checkbox and spam-release action reachable.
+  Layout only; design and contrast unchanged. Assets `admin.js?v=49`,
+  `admin.css?v=42`.
+
 ### Email performance counters redesign (owner 6.139, 2026-12-21)
 
 - Correspondence counters redesigned as light professional cards on the

@@ -3954,7 +3954,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     } else {
       main.append(h('p', { class: 'small muted' }, icon('mail'), ` تنبيه الطلب الجديد يصل بالبريد إلى: ${nt.recipients.join('، ')}. تغيير المستلمين من `, h('a', { href: '#/settings/email' }, 'الإعدادات ثم البريد الإلكتروني'), '.'));
     }
-    main.append(h('div', { class: 'kpi-grid' }, [
+    main.append(h('div', { class: 'kpi-grid rq-kpis' }, [
       kpi({ title: 'طلبات آخر 30 يوماً', ic: 'inbox', value: num(st.total), rows: [['جديدة بانتظار أول رد', num(st.new)], ['متأخرة بلا رد (أكثر من يوم عمل)', num(st.stale || 0)], ['قيد المتابعة', num(st.working)], ['مكتملة', num(st.done)], ['مفتوحة الآن (كل الفترات)', num(st.open)]] }),
       kpi({ title: 'طلبات صفحات الهبوط (30 يوماً)', ic: 'route', value: num(st.from_landing), rows: [['من الموقع', num(st.total - st.from_landing)], ['من عملاء سابقين', num(st.known)]] }),
       kpi({ title: 'حسب النموذج (30 يوماً)', ic: 'forms', value: num(st.by_form.length), rows: st.by_form.slice(0, 4).map(x => [x.name, num(x.n)]) }),
@@ -3965,7 +3965,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     if (st.unread_replies) main.append(h('a', { class: 'rq-alert', href: '#/requests?' + uq }, icon('mail-opened'), h('b', null, st.unread_replies === 1 ? 'رد جديد من عميل لم يُقرأ بعد' : `${num(st.unread_replies)} ردود جديدة من العملاء لم تُقرأ بعد`), h('span', { class: 'spacer' }), 'عرضها ←'));
     if (st.stale && qs.get('age') !== 'stale') main.append(h('a', { class: 'rq-alert', href: '#/requests?age=stale' }, icon('bell'), h('b', null, st.stale === 1 ? 'طلب جديد واحد مر عليه أكثر من يوم عمل دون رد' : `${num(st.stale)} طلبات جديدة مر عليها أكثر من يوم عمل دون رد`), h('span', { class: 'spacer' }), 'عرضها ←'));
     if (st.followups_due && qs.get('followup') !== 'due') main.append(h('a', { class: 'rq-alert', href: '#/requests?followup=due' }, icon('bell'), h('b', null, st.followups_due === 1 ? 'موعد متابعة طلب واحد قد حان' : `مواعيد متابعة ${num(st.followups_due)} طلبات قد حانت`), h('span', { class: 'spacer' }), 'عرضها ←'));
-    main.append(h('div', { class: 'row' }, h('a', { class: 'btn sm' + (qs.get('unread') ? ' primary' : ''), href: '#/requests?' + uq }, icon('mail-opened'), ` ردود جديدة (${num(st.unread_replies || 0)})`),
+    main.append(h('div', { class: 'row rq-chips' }, h('a', { class: 'btn sm' + (qs.get('unread') ? ' primary' : ''), href: '#/requests?' + uq }, icon('mail-opened'), ` ردود جديدة (${num(st.unread_replies || 0)})`),
       chip('', 'الكل'), chip('open', 'المفتوحة'), Object.entries(RS).map(([k, l]) => chip(k, l)), trashChip('#/requests', qs)));
     const q = h('input', { type: 'search', placeholder: 'بحث بالاسم أو الشركة أو البريد أو الجوال أو رقم الطلب', value: qs.get('q') || '' });
     const form = h('select', null, h('option', { value: '' }, 'كل النماذج'), list.forms.map(f => h('option', { value: f.key }, `${f.name} (${f.n})`)));
@@ -3978,7 +3978,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       h('option', { value: 'week' }, 'آخر 7 أيام'), h('option', { value: 'older' }, 'أقدم من 7 أيام'),
       h('option', { value: 'stale' }, 'متأخرة بلا رد (جديدة منذ أكثر من يوم عمل)'));
     age.value = qs.get('age') || '';
-    main.append(h('form', { class: 'card row filters', onsubmit: (e) => { e.preventDefault();
+    main.append(h('form', { class: 'card row filters rq-filters', onsubmit: (e) => { e.preventDefault();
       const n = new URLSearchParams(Object.entries({ status: qs.get('status') || '', q: q.value, form: form.value, source: src.value, assigned: asg.value, age: age.value }).filter(([, v]) => v));
       location.hash = '#/requests?' + n; } }, h('span', { class: 'spacer' }, q), form, src, asg, age, h('button', { class: 'btn', type: 'submit' }, 'تصفية')));
     const picked = new Set();
@@ -3987,7 +3987,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       const bulkSt = h('select', null, h('option', { value: '' }, 'تغيير الحالة إلى'), Object.entries(RS).map(([k, l]) => h('option', { value: k }, l)));
       const people = await cached('assignees', '/leads/assignees').catch(() => []);
       const bulkAsg = h('select', null, h('option', { value: '' }, 'إسناد إلى'), h('option', { value: 'none' }, 'بدون مسؤول'), people.map(u => h('option', { value: u.id }, u.name ? `${u.name} (${u.email})` : u.email)));
-      main.append(bulkOut, h('div', { class: 'card row' }, h('b', null, 'إجراء جماعي على المحدد:'), bulkSt, bulkAsg,
+      main.append(bulkOut, h('div', { class: 'card row rq-bulk' }, h('b', null, 'إجراء جماعي على المحدد:'), bulkSt, bulkAsg,
         h('button', { class: 'btn', type: 'button', onclick: async () => {
           if (!picked.size) { toast('حدد طلباً واحداً على الأقل', true); return; }
           const body = { ids: [...picked] };
@@ -3997,22 +3997,22 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
           if (await act(() => api('POST', '/requests/bulk', body), 'طُبق على الطلبات المحددة', bulkOut)) route();
         } }, 'تطبيق')));
     }
-    main.append(h('div', { class: 'table-wrap' }, sortableTable(h('table', { class: 'rq-table' },
+    main.append(h('div', { class: 'table-wrap rq-table-wrap' }, sortableTable(h('table', { class: 'rq-table cards' },
       h('thead', null, h('tr', null, ['', 'الطلب', 'العميل', 'نوع الطلب', 'من أين', 'الحالة والمتابعة', 'الوقت'].map(t => h('th', null, t)))),
       h('tbody', null, list.items.length ? list.items.map(r => h('tr', { class: r.reply_unread_at ? 'rq-replied-row' : r.status === 'new' ? 'rq-unread' : null, onclick: (e) => { if (r.status !== 'spam' && !e.target.closest('a') && !e.target.closest('input') && !e.target.closest('button')) location.hash = `#/requests/${r.id}`; } },
-        h('td', null, can('leads.write') && qs.get('deleted') !== '1' ? h('input', { type: 'checkbox', 'aria-label': 'تحديد الطلب ' + r.ref_code, onchange: (e) => { if (e.target.checked) picked.add(r.id); else picked.delete(r.id); } }) : null),
-        h('td', null, h('a', { href: `#/requests/${r.id}`, class: 'mono nowrap' }, r.ref_code),
+        h('td', { 'data-label': 'تحديد' }, can('leads.write') && qs.get('deleted') !== '1' ? h('input', { type: 'checkbox', 'aria-label': 'تحديد الطلب ' + r.ref_code, onchange: (e) => { if (e.target.checked) picked.add(r.id); else picked.delete(r.id); } }) : null),
+        h('td', { 'data-label': 'الطلب' }, h('a', { href: `#/requests/${r.id}`, class: 'mono nowrap' }, r.ref_code),
           r.deleted_at ? h('div', null, h('span', { class: 'badge spam' }, 'محذوف')) : null,
           r.reply_unread_at ? h('div', null, h('span', { class: 'rq-newreply' }, icon('mail-opened'), ' رد جديد'), h('div', { class: 'small muted' }, ago(r.reply_unread_at)))
             : r.replies_in ? h('div', { class: 'small rq-reply' }, icon('mail-opened'), ` ${r.replies_in} رد`) : null),
-        h('td', null, h('div', { class: 'rq-who' }, h('span', { class: 'rq-av' }, initials(r.customer.name)),
+        h('td', { 'data-label': 'العميل' }, h('div', { class: 'rq-who' }, h('span', { class: 'rq-av' }, initials(r.customer.name)),
           h('div', null, h('b', null, r.customer.name || '—'), r.customer.company ? h('div', { class: 'small muted' }, r.customer.company) : null,
             r.known_customer ? h('div', null, h('span', { class: 'badge open' }, 'عميل سابق')) : null))),
-        h('td', null, h('div', null, r.type), r.message ? h('div', { class: 'small muted rq-snip' }, r.message) : null),
-        h('td', null, srcChip(r.source), h('div', { class: 'small muted' }, r.source.title)),
-        h('td', null, rsBadge(r.status), (() => { const b = releaseSpamBtn(r, () => route()); return b ? h('div', { class: 'nx-spam-rel' }, b) : null; })(), r.follow_up_due ? h('div', null, h('span', { class: 'badge rq-stale' }, icon('bell'), ' متأخر بلا رد')) : null, followBadge(r),
+        h('td', { 'data-label': 'نوع الطلب' }, h('div', null, r.type), r.message ? h('div', { class: 'small muted rq-snip' }, r.message) : null),
+        h('td', { 'data-label': 'من أين' }, srcChip(r.source), h('div', { class: 'small muted' }, r.source.title)),
+        h('td', { 'data-label': 'الحالة والمتابعة' }, rsBadge(r.status), (() => { const b = releaseSpamBtn(r, () => route()); return b ? h('div', { class: 'nx-spam-rel' }, b) : null; })(), r.follow_up_due ? h('div', null, h('span', { class: 'badge rq-stale' }, icon('bell'), ' متأخر بلا رد')) : null, followBadge(r),
           r.assigned_email ? h('div', { class: 'small muted' }, r.assigned_email) : null),
-        h('td', { class: 'small nowrap', 'data-sort-value': r.created_at || '' }, fmtDate(r.created_at), h('div', { class: 'muted' }, ago(r.created_at)))))
+        h('td', { class: 'small nowrap', 'data-label': 'الوقت', 'data-sort-value': r.created_at || '' }, fmtDate(r.created_at), h('div', { class: 'muted' }, ago(r.created_at)))))
         : h('tr', null, h('td', { colspan: 7, class: 'muted' }, qs.get('deleted') === '1' ? 'لا طلبات محذوفة.' : 'لا توجد طلبات بهذه التصفية.')))), { label: 'الطلبات' })));
     const off = Number(qs.get('offset') || 0);
     if (list.total > off + list.items.length) { const n = new URLSearchParams(qs); n.set('offset', off + 50); main.appendChild(h('a', { class: 'btn', href: '#/requests?' + n }, 'التالي')); }
