@@ -30,7 +30,7 @@ are named here.
   the site CSS deploy, and the marquee intrinsic width widened its grid
   column, squeezing the title column. Hero tracks are now
   `minmax(0,...)` (service-connect.css v6) and the same critical guard
-  ships inline in the hero markup, so published HTML cannot overflow
+  ships as inline style attributes in the hero markup, so published HTML cannot overflow
   while static CSS lags behind.
 
 
