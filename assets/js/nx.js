@@ -350,14 +350,14 @@
             ['ضمان المال', ['عربون من المحفظة','مبلغ أمانة حتى النقل','تذكرة اعتراض','تحقّق قبل التحويل']],
             ['قواعد المزاد', ['تمديد تلقائي','توقيت موحّد','كشف مزايدات','حدّ أدنى للزيادة']],
             ['المنصّة', ['ويب','تطبيق iOS و Android','تنبيهات فورية','قصص السوق']]
-          ], visit: 'زيارة ومشاهدة المشروع', full: 'دراسة الحالة الكاملة', start: 'ابدأ مشروعاً مماثلاً', casePath: '/ar/work/plate-auctions/' },
+          ], visit: 'زيارة ومشاهدة المشروع', full: 'الصفحة ذات الصلة', start: 'ابدأ مشروعاً مماثلاً', casePath: '/ar/solutions/plate-market/' },
         en: { title: 'Plate Trading Marketplace', live: 'Live', head: 'Everything the platform does',
           groups: [
             ['Ways to sell', ['Timed auction','Fixed price','Sealed offers','Secret reserve']],
             ['Money safety', ['Wallet-held deposit','Funds held to transfer','Dispute ticket','Verified before release']],
             ['Auction rules', ['Auto-extension','One shared clock','Public bid ledger','Minimum increment']],
             ['Platform', ['Web','iOS and Android apps','Instant alerts','Market stories']]
-          ], visit: 'Visit the live product', full: 'Full case study', start: 'Start a project like this', casePath: '/en/work/plate-auctions/' }
+          ], visit: 'Visit the live product', full: 'Related page', start: 'Start a project like this', casePath: '/en/solutions/plate-market/' }
       },
       ibp: {
         prefix: 'ibp', shots: ['dashboard','clients','requests','claims'], url: 'ibp.payone.one',
@@ -368,14 +368,14 @@
             ['تكامل حكومي', ['نفاذ','واثق','يقين','زاتكا','العنوان الوطني']],
             ['الأمان والامتثال', ['PDPL','NCA','AML/CFT','عزل تام','داخل المملكة']],
             ['النموذج', ['سحابي متعدد الاشتراكات','تملّك كأصل رقمي']]
-          ], visit: 'زيارة ومشاهدة المشروع', full: 'دراسة الحالة الكاملة', start: 'ابدأ مشروعاً مماثلاً', casePath: '/ar/work/ibp/' },
+          ], visit: 'زيارة ومشاهدة المشروع', full: 'الصفحة ذات الصلة', start: 'ابدأ مشروعاً مماثلاً', casePath: '/ar/sectors/insurtech/' },
         en: { title: 'IBP · Insurance Broker Platform', live: 'Live', head: 'Everything the platform does',
           groups: [
             ['Modules', ['Clients','Production','Underwriting','Policies','Claims','Commissions','Finance','Compliance','Service','Reports']],
             ['Government', ['Nafath','Wathiq','Yaqeen','ZATCA','National Address']],
             ['Security', ['PDPL','NCA','AML/CFT','Tenant isolation','In-Kingdom']],
             ['Model', ['Cloud, multi-subscription','Own it as an asset']]
-          ], visit: 'Visit & explore the project', full: 'Full case study', start: 'Start a similar project', casePath: '/en/work/ibp/' }
+          ], visit: 'Visit & explore the project', full: 'Related page', start: 'Start a similar project', casePath: '/en/sectors/insurtech/' }
       },
       nqlah: {
         prefix: 'nqlah', shots: ['fleet','tracking','escrow','wallet'], url: 'nqlah.nx.sa',
@@ -386,14 +386,14 @@
             ['الأدوار', ['ناقل','عميل','سائق','إدارة']],
             ['الدفع والامتثال', ['Escrow','فواتير زاتكا','هيئة النقل','سجل تدقيق','داخل المملكة']],
             ['النموذج', ['منصة سوق','عمولة على كل معاملة']]
-          ], visit: '', full: 'دراسة الحالة الكاملة', start: 'ابدأ مشروعاً مماثلاً', casePath: '/ar/work/nqlah/' },
+          ], visit: '', full: 'الصفحة ذات الصلة', start: 'ابدأ مشروعاً مماثلاً', casePath: '/ar/solutions/delivery/' },
         en: { title: 'Nqlah · Logistics platform', live: 'Nqlah', head: 'Everything the platform does',
           groups: [
             ['Modules', ['Fleet','Drivers','Orders','Tracking','Escrow','Wallets','Commissions','Disputes','Promotions','Reports']],
             ['Roles', ['Carrier','Client','Driver','Admin']],
             ['Payment & compliance', ['Escrow','ZATCA invoices','TGA','Audit trail','In-Kingdom']],
             ['Model', ['Marketplace','Commission per transaction']]
-          ], visit: '', full: 'Full case study', start: 'Start a similar project', casePath: '/en/work/nqlah/' }
+          ], visit: '', full: 'Related page', start: 'Start a similar project', casePath: '/en/solutions/delivery/' }
       },
       nxhealth: {
         prefix: 'health', shots: ['command','dashboard','patient','telemed'], url: 'NX Health',
@@ -404,14 +404,14 @@
             ['المنصّات', ['ويب','تطبيق مريض','مركز قيادة']],
             ['الامتثال', ['نفيس NPHIES','وزارة الصحة','CBAHI','PDPL/NCA','داخل المملكة']],
             ['النموذج', ['متعدد الفروع','متعدد التخصصات']]
-          ], visit: '', full: 'دراسة الحالة الكاملة', start: 'ابدأ مشروعاً مماثلاً', casePath: '/ar/work/nx-health/' },
+          ], visit: '', full: 'الصفحة ذات الصلة', start: 'ابدأ مشروعاً مماثلاً', casePath: '/ar/sectors/healthtech/' },
         en: { title: 'NX Health · Clinic system', live: 'NX Health', head: 'Everything the system does',
           groups: [
             ['Modules', ['Appointments','Records','Telemedicine','Pharmacy','Lab','Radiology','Billing','Branches']],
             ['Platforms', ['Web','Patient app','Command center']],
             ['Compliance', ['NPHIES','Ministry of Health','CBAHI','PDPL/NCA','In-Kingdom']],
             ['Model', ['Multi-branch','Multi-specialty']]
-          ], visit: '', full: 'Full case study', start: 'Start a similar project', casePath: '/en/work/nx-health/' }
+          ], visit: '', full: 'Related page', start: 'Start a similar project', casePath: '/en/sectors/healthtech/' }
       },
       nxlogistic: {
         prefix: 'lam', shots: ['dashboard','tracking','orgchart','billing'], url: 'lam.nx.sa',
@@ -422,14 +422,14 @@
             ['العمليات', ['الصيانة','العقود والتأجير','السائقون','الامتثال']],
             ['التتبّع', ['خريطة مباشرة','سياجات','أجهزة','تنبيهات']],
             ['المنصّة', ['اشتراك سحابي','متعدد المستأجرين','TGA','PDPL']]
-          ], visit: '', full: 'دراسة الحالة الكاملة', start: 'ابدأ مشروعاً مماثلاً', casePath: '/ar/work/nx-logistic/' },
+          ], visit: '', full: 'الصفحة ذات الصلة', start: 'ابدأ مشروعاً مماثلاً', casePath: '/ar/sectors/logistics/' },
         en: { title: 'NX Logistic · Fleet ops', live: 'lam.nx.sa', head: 'Everything the platform does',
           groups: [
             ['Assets', ['Registry','Acquisition','Custody','Disposal']],
             ['Operations', ['Maintenance','Contracts & rental','Drivers','Compliance']],
             ['Tracking', ['Live map','Geofences','Devices','Alerts']],
             ['Platform', ['Seat-based SaaS','Multi-tenant','TGA','PDPL']]
-          ], visit: '', full: 'Full case study', start: 'Start a similar project', casePath: '/en/work/nx-logistic/' }
+          ], visit: '', full: 'Related page', start: 'Start a similar project', casePath: '/en/sectors/logistics/' }
       },
       iwork: {
         prefix: 'iwork', shots: ['overview','agent','landing','platform'], url: 'bznss.one',
@@ -440,14 +440,14 @@
             ['التشغيل', ['CRM','حجوزات','طلبات','متجر']],
             ['القنوات', ['واتساب','تيليجرام','موقعك']],
             ['الحوكمة', ['موافقات','صلاحيات','سقف توكنز','PDPL']]
-          ], visit: '', full: 'دراسة الحالة الكاملة', start: 'ابدأ مشروعاً مماثلاً', casePath: '/ar/work/iwork/' },
+          ], visit: '', full: 'الصفحة ذات الصلة', start: 'ابدأ مشروعاً مماثلاً', casePath: '/ar/sectors/business-systems/' },
         en: { title: 'iWork · AI workforce', live: 'bznss.one', head: 'Everything the platform does',
           groups: [
             ['Team', ['AI agents','Departments','Skills','Knowledge']],
             ['Operations', ['CRM','Bookings','Orders','Store']],
             ['Channels', ['WhatsApp','Telegram','Your site']],
             ['Governance', ['Approvals','Permissions','Token caps','PDPL']]
-          ], visit: '', full: 'Full case study', start: 'Start a similar project', casePath: '/en/work/iwork/' }
+          ], visit: '', full: 'Related page', start: 'Start a similar project', casePath: '/en/sectors/business-systems/' }
       }
     };
     const openRich = (proj) => {

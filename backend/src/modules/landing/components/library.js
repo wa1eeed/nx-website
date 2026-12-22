@@ -324,7 +324,7 @@ function successPanel(st, L) {
 <h3 class="lp-done-t">${esc(st.success_title || (en ? 'Request received' : 'تم استلام طلبك'))}</h3>
 <p class="lp-done-m">${esc(st.success_message || (en ? 'Thank you. We will contact you soon.' : 'شكراً لك، سنتواصل معك قريباً.'))}</p>
 <p class="lp-done-ref" hidden><span>${en ? 'Request number' : 'رقم الطلب'}</span> <b dir="ltr"></b></p>
-<div class="lp-done-a"><a href="/${en ? 'en' : 'ar'}/">${en ? 'Back to home' : 'العودة للرئيسية'}</a><a href="/${en ? 'en' : 'ar'}/work/">${en ? 'See our work' : 'تصفّح أعمالنا'}</a></div>
+<div class="lp-done-a"><a href="/${en ? 'en' : 'ar'}/">${en ? 'Back to home' : 'العودة للرئيسية'}</a><a href="/${en ? 'en' : 'ar'}/solutions/">${en ? 'See our solutions' : 'تصفّح حلولنا'}</a></div>
 </div>`;
 }
 def({

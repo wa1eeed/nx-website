@@ -25,7 +25,11 @@ are named here.
   the 12 plate-auctions screenshots were dropped from the media lifecycle
   static-share registry so they orphan and delete, and prepared home page
   documents (site-content ar/en index.json, no work section) ship with the
-  Hub so the published home pages can be reloaded and republished.
+  Hub so the published home pages can be reloaded and republished. The
+  landing success panel and the home showcase data in nx.js (v146) no
+  longer link to work pages; they point at solutions and the matching
+  sectors pages. Footer verified free of work links in the Hub shell and
+  every static page.
 
 ### Plate-auctions offer screen (owner 6.159, 2026-12-22)
 
