@@ -11,6 +11,28 @@ are named here.
 
 ## [Unreleased]
 
+### Plate-auctions offer screen (owner 6.159, 2026-12-22)
+
+- Owner's follow-up sealed-offer (som) capture (R2 media 104) added to
+  the case study ar/en: it now illustrates the offers selling path and a
+  new feature row explains the live 2.5% commission/total calculation,
+  no deposit held on offers, and a new offer replacing the previous one,
+  with floating notifications. Deploy: site + Hub; no blog, no migration.
+
+### Plate-auctions extra screens (owner 6.158, 2026-12-22)
+
+- Owner's follow-up overview, wallet and payment-completion captures
+  (R2 media 101-103) added to the case study ar/en: a payment-completion
+  feature row in the deal journey and an overview/wallet screenshot pair
+  with floating notifications. Deploy: site + Hub; no blog, no migration.
+
+### Plate-auctions case study refresh (owner 6.157, 2026-12-22)
+
+- Laptop-frame hero auto-scrolling the full homepage capture, all eight
+  owner-supplied screenshots (R2 media 93-100) replacing the old ones,
+  rewritten ar/en feature copy, floating notification animation around
+  every screenshot. Deploy: site + Hub; no blog, no migration.
+
 ### All designed offer share images installed (owner 6.156, 2026-12-22)
 
 - Owner directed updating the social share image of every page designed
