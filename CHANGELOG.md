@@ -11,6 +11,20 @@ are named here.
 
 ## [Unreleased]
 
+### Home page design restored after Our Work removal (owner 6.160, 2026-12-22)
+
+- Correction: the prepared home documents first shipped for the Our Work
+  removal were generated from the old static home page, so publishing
+  them replaced the developed Hub home design (body.hv2, home-v2
+  styles/scripts, about/film/path/offers/sticky blocks) with the old
+  static layout. The prepared documents now carry the developed design
+  exactly as published before (Hub v20), with only the selected-work
+  block, the hero work button and the hero panel work links removed
+  (panels retargeted to sector/solution pages), and the retired Zoho
+  script swapped for nx-analytics. Republished live as Hub v23 ar/en.
+  Deploy: Hub (prepared documents); no site, blog or migration needed
+  for the live pages.
+
 ### Regulators marquee on Connect hero (owner 6.162, 2026-12-22)
 
 - The empty space under the interactive approval board on
