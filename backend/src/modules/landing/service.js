@@ -482,6 +482,38 @@ const unpublishPage = (a, r, o) => setStatus(a, r, 'draft', o);
 const archivePage = (a, r, o) => setStatus(a, r, 'archived', o);
 const restorePage = (a, r, o) => setStatus(a, r, 'restore', o);
 
+// Permanent deletion (owner 6.151): super_admin (owner) only, typed slug
+// confirmation and a recorded reason. A live page must be unpublished or
+// archived first, so deletion is never one click from production. The row
+// and its revisions/preview tokens/quality reviews/page affiliate access
+// cascade away; leads, requests and tracking keep their history with the
+// page link nulled (FK SET NULL), and commission rules / AI jobs are
+// unlinked explicitly (their FKs have no cascade). Media files the page
+// used become orphans for the normal lifecycle cleanup. Audit + event are
+// written before the row goes, so the deletion itself stays on record.
+async function deletePage(actor, ref, { confirm_slug, reason } = {}) {
+  if (!actor || !(actor.roles || []).includes('super_admin')) fail(403, 'permanent deletion is owner-only (super_admin)', 'forbidden');
+  if (!reason || !String(reason).trim()) fail(400, 'a deletion reason is required (recorded in the audit log)', 'bad_request');
+  const out = await tx(async (db) => {
+    const page = await pageRow(db, ref, { lock: true });
+    if (confirm_slug !== page.slug) fail(400, `confirmation must type the page slug exactly: ${page.slug}`, 'bad_request');
+    if (['published', 'scheduled'].includes(page.status)) fail(409, `cannot delete a ${page.status} page; unpublish or archive it first`, 'conflict');
+    const revisions = (await db.query('SELECT count(*)::int AS n FROM landing_page_revisions WHERE page_id=$1', [page.id])).rows[0].n;
+    await db.query('UPDATE commission_rules SET page_id=NULL WHERE page_id=$1', [page.id]);
+    await db.query('UPDATE ai_jobs SET page_id=NULL WHERE page_id=$1', [page.id]);
+    await audit(db, actor, 'landing_page.delete', { entityType: 'landing_page', entityId: page.id,
+      before: { slug: page.slug, lang: page.lang, status: page.status, internal_name: page.internal_name, revisions },
+      meta: { reason: String(reason).trim() } });
+    await emit(db, 'landing_page.deleted', { aggregateType: 'landing_page', aggregateId: page.id, payload: { slug: page.slug, lang: page.lang } });
+    await db.query('DELETE FROM landing_pages WHERE id=$1', [page.id]);
+    bumpCache();
+    return { deleted: page.slug, id: Number(page.id), lang: page.lang, revisions_deleted: revisions,
+      note: 'Page and revisions permanently deleted. Leads/requests/tracking history kept unlinked; media files it used become orphans for lifecycle cleanup.' };
+  });
+  require('../media/lifecycle').refreshSoon('landing delete');
+  return out;
+}
+
 async function listRevisions(actor, ref, { limit = 30 } = {}) {
   requirePerm(actor, 'landing.read');
   const page = await pageRow({ query }, ref);
@@ -638,7 +670,7 @@ async function runLifecycle() {
 
 module.exports = {
   getPage, listPages, createPage, updatePage, duplicatePage, createPairDraft, validatePage, submitQualityReview, publishPage,
-  unpublishPage, archivePage, restorePage, listRevisions, rollbackPage, createPreviewLink,
+  unpublishPage, archivePage, restorePage, deletePage, listRevisions, rollbackPage, createPreviewLink,
   getHub, updateHub, manageCategories, setFeatured, reorderFeatured, updateVisibility,
   runLifecycle, renderContext, pageRow, present, siteUrl, defaultServiceName, cacheGeneration, bumpCache, can,
 };

@@ -1466,6 +1466,22 @@
         else row.appendChild(h('button', { class: 'btn', type: 'button', onclick: () => after(() => api('POST', `/landing/pages/${id}/restore`, {}), 'استُعيدت كمسودة') }, 'استعادة كمسودة'));
         lifecycle.appendChild(row);
       } else lifecycle.appendChild(h('p', { class: 'small muted' }, 'النشر يحتاج صلاحية landing.publish.'));
+      // Permanent deletion (owner 6.151): super_admin only, typed slug + reason.
+      if ((S.me.roles || []).includes('super_admin')) lifecycle.appendChild(h('div', { class: 'row' },
+        ['published', 'scheduled'].includes(page.status)
+          ? h('span', { class: 'small muted' }, 'الحذف النهائي متاح بعد إلغاء النشر أو الأرشفة.')
+          : h('button', { class: 'btn danger', type: 'button', onclick: () => {
+            const slugIn = h('input', { type: 'text', class: 'ltr', required: true, placeholder: page.slug });
+            const reasonIn = h('input', { type: 'text', required: true, placeholder: 'سبب الحذف (يُسجّل في التدقيق)' });
+            dialog('حذف الصفحة نهائيًا', [
+              h('p', null, 'سيُحذف «', h('b', null, page.internal_name), '» وكل إصداراته نهائيًا ولا يمكن التراجع. تبقى سجلات العملاء والطلبات والتتبع دون ربط بالصفحة، وتصبح ملفات الوسائط يتيمة تُحذف بدورة حياتها.'),
+              h('label', { class: 'f' }, h('span', null, `اكتب رابط الصفحة للتأكيد: ${page.slug}`), slugIn),
+              h('label', { class: 'f' }, h('span', null, 'سبب الحذف'), reasonIn),
+            ], async () => {
+              const r = await api('POST', `/landing/pages/${id}/delete`, { confirm_slug: slugIn.value.trim(), reason: reasonIn.value.trim() });
+              toast('حُذفت الصفحة نهائيًا'); location.hash = '#/pages'; return r;
+            }, 'حذف نهائي');
+          } }, 'حذف نهائي')));
       if (can('hub.manage')) lifecycle.appendChild(h('div', { class: 'row' },
         h('button', { class: 'btn', type: 'button', 'aria-pressed': page.featured ? 'true' : 'false', onclick: () => after(() => api('POST', `/landing/pages/${id}/featured`, { featured: !page.featured }), page.featured ? 'أُزيلت من العروض المميزة' : 'أصبحت من العروض المميزة') }, page.featured ? 'إزالة من العروض المميزة' : 'تمييز في «عروض مميزة»'),
         page.featured ? h('span', { class: 'small muted' }, `مميزة${page.featured_rank == null ? '' : `، ترتيبها ${page.featured_rank}`} — الترتيب يُعدَّل من قائمة صفحات الهبوط، ولا تظهر في القسم إلا وهي منشورة وعامة`) : h('span', { class: 'small muted' }, 'تظهر في قسم «عروض مميزة» أعلى /landing متى كانت منشورة وعامة')));

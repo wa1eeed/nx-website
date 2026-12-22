@@ -11,6 +11,16 @@ are named here.
 
 ## [Unreleased]
 
+### Permanent landing page deletion (owner 6.151, 2026-12-22)
+
+- Owner-only (`super_admin`) permanent deletion of a landing page from the
+  admin lifecycle card and the `delete_landing_page` MCP tool, with typed
+  slug confirmation and a recorded reason. Published/scheduled pages must
+  be unpublished or archived first. The page and its revisions are removed;
+  leads/requests/tracking history stays unlinked, commission rules and AI
+  jobs are unlinked, media files become orphans for lifecycle cleanup, and
+  the deletion is audited. No migration.
+
 ### Auction showcase landing art cloned from plate-market (owner 6.150, 2026-12-22)
 
 - Hero variant `auction` (live plate board with toast, leading/outbid

@@ -386,3 +386,28 @@ test('AR/EN pair: first publish blocked without the pair, scaffold draft unblock
   assert.equal(re.isError, false, JSON.stringify(re.data));
   assert.match(re.data.pair_warning, /no English pair/);
 });
+
+test('permanent landing deletion is owner-only with slug confirmation (6.151)', async () => {
+  const owner = await users.createUser({ email: 'owner@test', full_name: 'Owner', password: 'secret-pass-1', roles: ['super_admin'] });
+  const ownerToken = (await users.createToken({ userId: owner.id, name: 'owner' })).token;
+  const c = await call(managerToken, 'create_landing_page', { slug: 'delete-me-check', lang: 'ar', page_type: 'saas', internal_name: 'Delete me', doc: page1() });
+  assert.equal(c.isError, false, JSON.stringify(c.data));
+  // non-owner refused even with correct confirmation
+  const denied = await call(managerToken, 'delete_landing_page', { page: c.data.id, confirm_slug: 'delete-me-check', reason: 'test' });
+  assert.equal(denied.isError, true); assert.equal(denied.data.code, 'forbidden');
+  // wrong slug / missing reason refused
+  assert.equal((await call(ownerToken, 'delete_landing_page', { page: c.data.id, confirm_slug: 'wrong', reason: 'test' })).isError, true);
+  assert.equal((await call(ownerToken, 'delete_landing_page', { page: c.data.id, confirm_slug: 'delete-me-check', reason: ' ' })).isError, true);
+  // published pages must be unpublished/archived first
+  await pool.query(`UPDATE landing_pages SET status='published' WHERE id=$1`, [c.data.id]);
+  const live = await call(ownerToken, 'delete_landing_page', { page: c.data.id, confirm_slug: 'delete-me-check', reason: 'test' });
+  assert.equal(live.isError, true); assert.equal(live.data.code, 'conflict');
+  await pool.query(`UPDATE landing_pages SET status='archived' WHERE id=$1`, [c.data.id]);
+  const del = await call(ownerToken, 'delete_landing_page', { page: c.data.id, confirm_slug: 'delete-me-check', reason: 'owner asked to remove it' });
+  assert.equal(del.isError, false, JSON.stringify(del.data));
+  assert.equal(del.data.deleted, 'delete-me-check'); assert.ok(del.data.revisions_deleted >= 1);
+  assert.equal((await pool.query('SELECT count(*)::int n FROM landing_pages WHERE id=$1', [c.data.id])).rows[0].n, 0);
+  assert.equal((await pool.query('SELECT count(*)::int n FROM landing_page_revisions WHERE page_id=$1', [c.data.id])).rows[0].n, 0);
+  const aud = (await pool.query(`SELECT meta FROM audit_logs WHERE entity_type='landing_page' AND entity_id=$1 AND action='landing_page.delete'`, [String(c.data.id)])).rows;
+  assert.equal(aud.length, 1); assert.equal(aud[0].meta.reason, 'owner asked to remove it');
+});

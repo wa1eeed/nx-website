@@ -109,6 +109,7 @@ router.post('/landing/pages/:ref/publish', A((a, r) => L.publishPage(a, r.params
 router.post('/landing/pages/:ref/unpublish', A((a, r) => L.unpublishPage(a, r.params.ref, r.body)));
 router.post('/landing/pages/:ref/archive', A((a, r) => L.archivePage(a, r.params.ref, r.body)));
 router.post('/landing/pages/:ref/restore', A((a, r) => L.restorePage(a, r.params.ref, r.body)));
+router.post('/landing/pages/:ref/delete', A((a, r) => L.deletePage(a, r.params.ref, r.body || {}))); // owner-only permanent deletion (6.151)
 router.post('/landing/pages/:ref/rollback', A((a, r) => L.rollbackPage(a, r.params.ref, r.body)));
 router.post('/landing/pages/:ref/featured', A((a, r) => L.setFeatured(a, r.params.ref, r.body)));
 // hub
