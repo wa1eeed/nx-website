@@ -11,6 +11,18 @@ are named here.
 
 ## [Unreleased]
 
+### Regulators marquee on Connect hero (owner 6.162, 2026-12-22)
+
+- The empty space under the interactive approval board on
+  ar/en services/connect now carries a small moving strip like the home
+  trust strip: the regulatory-integration label over a slow marquee of
+  authority logos (SAMA, CMA, ZATCA, Ministry of Commerce, REGA, TGA,
+  Nafath), styled in the page dossier language with edge fade, pause on
+  hover and a static wrap under prefers-reduced-motion. Static HTML and
+  prepared site-content documents updated; service-connect.css v4.
+  Deploy: Site + Hub; no blog, no migration.
+
+
 ### Landing permanent deletion unblocked for attributed pages (owner 6.161, 2026-12-22)
 
 - Permanently deleting a landing page referenced by affiliate attribution

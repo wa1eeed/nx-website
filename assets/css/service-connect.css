@@ -39,6 +39,22 @@ body.gc .gc-pr{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0;margin:0;list-
 body.gc .gc-pr li{display:flex;align-items:center;gap:7px;font-size:.9rem;color:var(--gc-ink)}
 body.gc .gc-pr svg{width:17px;height:17px;color:var(--gc-g3);stroke-width:2.4}
 
+
+/* regulators marquee under the approval board: same dossier paper,
+   dashed rule and institutional ink as the board above it */
+body.gc .gc-reg{margin-top:26px;text-align:center}
+body.gc .gc-reg-lbl{display:flex;align-items:center;gap:14px;justify-content:center;font-size:.86rem;font-weight:600;color:var(--gc-ink2);margin-bottom:14px}
+body.gc .gc-reg-lbl::before,body.gc .gc-reg-lbl::after{content:"";height:1px;flex:1;background:repeating-linear-gradient(90deg,var(--gc-ln) 0 6px,transparent 6px 12px)}
+body.gc .gc-reg-marquee{direction:ltr;overflow:hidden;padding:4px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+body.gc .gc-reg-track{display:flex;width:max-content;animation:gc-reg-scroll 30s linear infinite}
+body.gc .gc-reg-marquee:hover .gc-reg-track{animation-play-state:paused}
+body.gc .gc-reg-group{display:flex;gap:10px;padding-inline-end:10px}
+body.gc .gc-reg .reg{display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--gc-ln);border-radius:12px;padding:.45rem .9rem;height:56px;box-shadow:0 10px 22px -18px rgba(15,49,61,.55);transition:border-color .2s,transform .2s}
+body.gc .gc-reg .reg:hover{border-color:var(--gc-au);transform:translateY(-2px)}
+body.gc .gc-reg .reg img{height:36px;width:auto;max-width:118px;display:block;object-fit:contain}
+@keyframes gc-reg-scroll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){body.gc .gc-reg-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}body.gc .gc-reg-group[aria-hidden="true"]{display:none}body.gc .gc-reg-group{flex-wrap:wrap;justify-content:center}}
+
 /* approval board */
 body.gc .gc-bd{position:relative;padding:22px;border-radius:18px;background:#fff;border:1px solid var(--gc-ln);box-shadow:0 40px 70px -40px rgba(15,49,61,.45),0 0 0 8px rgba(255,255,255,.6)}
 body.gc .gc-bd::before{content:"";position:absolute;top:-14px;inset-inline-start:28px;width:120px;height:16px;border-radius:8px 8px 0 0;background:var(--gc-g)}
