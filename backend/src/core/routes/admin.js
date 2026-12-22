@@ -38,6 +38,7 @@ const CTC = require('../../modules/content/connections');
 const CTE = require('../../modules/content/engine');
 const CMD = require('../../modules/content/commands');
 const ART = require('../../modules/content/articles');
+const VF = require('../../modules/verify/service');
 
 const COOKIE = 'nx_hub';
 const router = express.Router();
@@ -569,5 +570,20 @@ router.post('/content/blog-keys/:id/revoke', A((a, r) => CTC.revokeBlogKey(a, r.
 router.post('/content/blog-keys/:id/test', A((a, r) => CTC.testBlogKey(a, r.params.id)));
 router.post('/content/blog-keys/:id/reveal', revealLimiter, A((a, r) => CTC.revealBlogKey(a, r.params.id, r.body || {})));
 router.post('/content/blog-keys/:id', A((a, r) => CTC.updateBlogKey(a, r.params.id, r.body || {})));
+
+// Social Intelligence Center (owner 6.163)
+router.get('/verify/overview', A((a) => VF.overview(a)));
+router.get('/verify/catalog', A((a) => VF.catalog(a)));
+router.put('/verify/settings', A((a, r) => VF.saveSettings(a, r.body || {})));
+router.put('/verify/key', A((a, r) => VF.saveKey(a, r.body || {})));
+router.post('/verify/catalog/sync', A((a) => VF.syncCatalog(a)));
+router.post('/verify/run', A((a, r) => VF.runTool(a, r.body || {})));
+router.post('/verify/claim', A((a, r) => VF.verifyClaim(a, r.body || {})));
+router.get('/verify/results/:id', A((a, r) => VF.getResult(a, r.params.id)));
+router.get('/verify/investigations', A((a) => VF.listInvestigations(a)));
+router.get('/verify/watchlists', A((a) => VF.watchlists(a, {}, 'GET')));
+router.post('/verify/watchlists', A((a, r) => VF.watchlists(a, r.body || {}, 'POST')));
+router.delete('/verify/watchlists/:id', A((a, r) => VF.watchlists(a, { id: r.params.id }, 'DELETE')));
+router.get('/verify/export', A((a, r) => VF.exportData(a, r.query.kind)));
 
 module.exports = router;

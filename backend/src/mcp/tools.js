@@ -27,6 +27,7 @@ const { HttpError } = require('../lib/http');
 const standards = require('./standards');
 const GUIDE = require('../modules/guide/service');
 const PRICING = require('../modules/pricing/service');
+const VF = require('../modules/verify/service');
 
 const REF = { type: ['string', 'integer'], description: 'Landing page id or slug.' };
 const VER = { type: 'integer', description: 'Optimistic concurrency: the page version you read. The call fails with version_conflict if someone changed it since.' };
@@ -484,5 +485,37 @@ tool('list_audit_log', 'audit.read', 'The latest 200 audit entries (who did what
     if (x.entity_id) { args.push(String(x.entity_id)); w += ` AND entity_id=$${args.length}`; }
     return { items: (await query(`SELECT id, at, actor_type, actor_label, channel, action, entity_type, entity_id, before, after, meta FROM audit_logs WHERE ${w} ORDER BY id DESC LIMIT 200`, args)).rows };
   });
+
+
+// ---------------- Social Intelligence Center (owner 6.163) ----------------
+// Free-only Monid tools. Every run passes quota reserve/commit/release and
+// maxCost=0; cached, empty and failed calls consume nothing.
+const VF_IN = { query:{type:'string'}, handle:{type:'string'}, url:{type:'string'}, limit:{type:'integer'},
+  postedWithin:{type:'string'}, sort:{type:'string'}, input:{type:'object'},
+  urgent:{type:'boolean'}, force_refresh:{type:'boolean'}, idempotency_key:{type:'string'} };
+const vfRun=(provider,endpoint)=>(a,x)=>VF.runTool(a,{provider,endpoint,
+  input:{...(x.input||{}),...(x.query?{query:x.query}:{}),
+    ...(x.handle?{handle:String(x.handle).replace(/^@/,''),username:String(x.handle).replace(/^@/,''),account:x.handle}:{}),
+    ...(x.url?{url:x.url}:{}),...(x.limit?{limit:Math.min(20,x.limit)}:{}),
+    ...(x.postedWithin?{postedWithin:x.postedWithin}:{}),...(x.sort?{sort:x.sort}:{})},
+  urgent:x.urgent,force_refresh:x.force_refresh,idempotency_key:x.idempotency_key});
+tool('verify_quota_status','verify.read','Social Intelligence Center quota: remaining today/hour per platform and group, reset 03:00 Riyadh, Monid key configured (never the key), catalog check state.',obj({}),async(a)=>({ok:true,...await VF.quota()}));
+tool('verify_catalog','verify.read','All 56 free Monid endpoints registered in NX with Arabic usage instructions, limits and $0 price. Paid tools are never enabled.',obj({}),(a)=>VF.catalog(a));
+tool('verify_claim','verify.run','Composite verification of a claim, URL or topic. Call with plan_only=true first to see declared quota cost, then without it to execute and save evidence with a transparent confidence verdict.',obj({claim:{type:'string'},query:{type:'string'},url:{type:'string'},title:{type:'string'},kind:{type:'string'},plan_only:{type:'boolean'},idempotency_key:{type:'string'}}),(a,x)=>VF.verifyClaim(a,x));
+const VF_PLAT={tiktok:'/free/tiktok',youtube:'/free/youtube',reddit:'/free/reddit',instagram:'/free/instagram',linkedin:'/free/linkedin'};
+tool('social_search','verify.run','Search TikTok/YouTube/Reddit by keyword, window and sort. One quota unit only on a real result.',obj({platform:{type:'string',enum:['tiktok','youtube','reddit']},...VF_IN},['platform']),(a,x)=>vfRun('sft',VF_PLAT[x.platform]+'/search')(a,x));
+tool('social_profile','verify.run','Public profile/channel/account on TikTok, YouTube, Instagram, Reddit or LinkedIn.',obj({platform:{type:'string',enum:['tiktok','youtube','instagram','reddit','linkedin']},...VF_IN},['platform']),(a,x)=>vfRun('sft',VF_PLAT[x.platform]+(x.platform==='youtube'?'/channel':x.platform==='reddit'?'/user':x.platform==='linkedin'?'/enrich':'/profile'))(a,x));
+tool('social_posts','verify.run','Latest posts/videos/reels/subreddit posts for an account or community.',obj({platform:{type:'string',enum:['tiktok','youtube','instagram','reddit']},kind:{type:'string',enum:['posts','reels']},...VF_IN},['platform']),(a,x)=>vfRun('sft',VF_PLAT[x.platform]+(x.platform==='tiktok'?'/videos':x.platform==='youtube'?'/channel-videos':x.platform==='reddit'?'/subreddit-posts':x.kind==='reels'?'/reels':'/posts'))(a,x));
+tool('social_post','verify.run','Details of one TikTok/YouTube/Reddit post by URL.',obj({platform:{type:'string',enum:['tiktok','youtube','reddit']},...VF_IN},['platform']),(a,x)=>vfRun('sft',VF_PLAT[x.platform]+(x.platform==='reddit'?'/post':'/video'))(a,x));
+tool('social_comments','verify.run','Comments on one TikTok/YouTube/Instagram/Reddit post.',obj({platform:{type:'string',enum:['tiktok','youtube','instagram','reddit']},...VF_IN},['platform']),(a,x)=>vfRun('sft',VF_PLAT[x.platform]+'/comments')(a,x));
+tool('social_transcript','verify.run','Transcript of one TikTok or YouTube video.',obj({platform:{type:'string',enum:['tiktok','youtube']},...VF_IN},['platform']),(a,x)=>vfRun('sft',VF_PLAT[x.platform]+'/transcript')(a,x));
+tool('people_search','verify.people','Restricted: find people by professional description. Public professional data only, fully audited, 30/day and 3/min.',obj(VF_IN),vfRun('sft','/free/people/search-by-description'));
+tool('people_enrich','verify.people','Restricted: enrich one professional profile. Public professional data only, fully audited, 30/day and 3/min.',obj(VF_IN),vfRun('sft','/free/people/enrich'));
+tool('web_search','verify.run','TinyFish free web/news/research search for cross-verification.',obj(VF_IN),vfRun('tinyfish','/free/search'));
+tool('web_fetch','verify.run','TinyFish free fetch of selected public URLs (SSRF-guarded, up to 10 URLs, quota per URL).',obj({urls:{type:'array',items:{type:'string'}},...VF_IN}),(a,x)=>VF.runTool(a,{provider:'tinyfish',endpoint:'/free/fetch',input:{urls:x.urls||(x.url?[x.url]:[]),...(x.input||{})},urgent:x.urgent,force_refresh:x.force_refresh,idempotency_key:x.idempotency_key}));
+tool('crypto_snapshot','verify.run','DefiLlama free snapshot: chains TVL by default, or a named free endpoint from verify_catalog. Timestamped, not investment advice.',obj({endpoint:{type:'string'},...VF_IN}),(a,x)=>vfRun('defillama',x.endpoint||'/free/v2/chains')(a,x));
+tool('verify_get_result','verify.read','Saved evidence result by id or ref, no quota consumed.',obj({id:{type:['string','integer']}},['id']),(a,x)=>VF.getResult(a,x.id));
+tool('verify_list_investigations','verify.read','Saved investigations with verdicts and evidence ids, no quota consumed.',obj({}),(a)=>VF.listInvestigations(a));
+tool('verify_watchlists','verify.read','List watchlists, or create/delete one with action and verify.watch permission.',obj({action:{type:'string',enum:['list','create','delete']},id:{type:'integer'},name:{type:'string'},query:{type:'string'},kind:{type:'string'},platforms:{type:'array',items:{type:'string'}},cadence:{type:'string'}}),(a,x)=>VF.watchlists(a,x,x.action==='create'?'POST':x.action==='delete'?'DELETE':'GET'));
 
 module.exports = { TOOLS: t };

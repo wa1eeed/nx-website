@@ -21,6 +21,7 @@ The /affiliate program page works the same way: get_affiliate_page → update_af
 The main site's own pages (home, services, solutions, sectors, work, contact, legal) work the same way: list_site_pages → import_site_page (once) → get_site_page → update_site_page (draft; keep the site's markup and classes) → preview_site_page → publish_site_page only when the owner asks.
 You can also manage leads, customers, affiliates, referrals, forms, campaigns, tracking, notifications, webhooks and non-secret settings. Finance is read-only for the default identity: never record, confirm or refund payments or approve commissions.
 The blog and social media content is planned, timed, approved and logged here too (get_content_overview, list_content_items, update_content_schedule...). Register your pass once with register_executor_pass. A scheduled pass calls get_executor_status first: mode active claims work, mode standby stops at once and reads nothing. A platform order in command overrides: STOP means disable your own scheduled pass task immediately and do not pass again until START; START means re-enable or resume your usual pass schedule stored in the registry. A session started with "NX content run <id>" calls claim_content_run first and follows the steps it returns; publishing is done by the Hub.
+Social Intelligence Center tools (verify_*, social_*, people_*, web_*, crypto_snapshot) are free-only Monid checks behind NX quotas: call verify_quota_status and verify_catalog first, declare plan cost with verify_claim plan_only, and never ask for the Monid key. Cached, empty and failed calls consume no quota.
 Never invent prices, clients, testimonials, statistics or claims: proof sections only take APPROVED knowledge entries. Use specific CTAs. No em dashes. Arabic pages are native Arabic copy, not translations.`;
 
 const PROMPTS = [
@@ -227,6 +228,7 @@ async function healthEndpoint(_req, res) {
   });
 }
 router.get('/health', healthEndpoint);
+router.all('/verify', endpoint);
 router.all('/', endpoint);
 router.all('/:token', endpoint);
 

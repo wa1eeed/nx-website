@@ -11,6 +11,21 @@ are named here.
 
 ## [Unreleased]
 
+### Social Intelligence Center (owner 6.163, 2026-12-22)
+
+- New «مركز التحقق والرصد الذكي» page in the Hub (Marketing section):
+  free-only Monid verification across TikTok, YouTube, Reddit, Instagram,
+  LinkedIn, people, TinyFish web search/fetch and DefiLlama — 56 free
+  endpoints checked live 2026-12-22, `maxCost=0` on every run, paid tools
+  never enabled. Quota engine with transactional reserve/commit/release,
+  platform allocations, borrowing, urgent reserve, cache and idempotency;
+  saved evidence, investigations with transparent verdicts, watchlists,
+  audit log and tool registry with Arabic instructions. General MCP at
+  `/mcp/verify` plus REST under `/api/hub/verify`, same counters.
+  Migration `063_social_intelligence`. Deploy: Hub only; owner then
+  enters the Monid key in the page (sealed at rest) and runs the live
+  catalog check.
+
 ### Home page design restored after Our Work removal (owner 6.160, 2026-12-22)
 
 - Correction: the prepared home documents first shipped for the Our Work

@@ -57,6 +57,8 @@ The server refuses to start in production when a secret is left at its developme
 | `MEDIA_HOSTS` | `media.nx.sa,nx.sa,www.nx.sa` | Hosts accepted for media URLs in pages and the media library. |
 | `STANDARDS_DIR` | `backend/standards` | Folder of the 15 permanent standards served over MCP. |
 | `RESEND_API_KEY` | none | Fallback for the Resend key. Prefer الإعدادات → البريد الإلكتروني. |
+| `MONID_API_KEY` | none | Fallback Monid key for the Social Intelligence Center. Prefer the sealed key entered by the owner in the center page; never exposed to browsers, MCP or logs. |
+| `MONID_API_BASE` | `https://api.monid.ai` | Monid API origin override (tests). |
 | `RESEND_INBOUND_SECRET` | none | Fallback for the Resend Inbound webhook signing secret (`whsec_…`) that verifies customer replies at `/api/hub/webhooks/resend`. Prefer الإعدادات → البريد الإلكتروني. |
 | `MAIL_FROM` | `NX Solutions <no-reply@server.nx.sa>` | Fallback sender. Prefer the panel setting. |
 | `MAIL_REPLY_TO` | `hello@nx.sa` | Fallback reply-to. |

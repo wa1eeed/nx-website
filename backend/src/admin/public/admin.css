@@ -1679,3 +1679,23 @@ button.crm-step-btn:hover .crm-step-dot{border-color:var(--nx-brand);color:var(-
   table.rq-table.cards td{grid-template-columns:6.25rem minmax(0,1fr)}
   .main.nx-bold .kpi{padding:1.1rem 1rem .95rem}
 }
+
+/* Social Intelligence Center (6.163): light surfaces, NX blue accent, AA text. */
+.si-hero{display:grid;grid-template-columns:minmax(260px,1.4fr) repeat(3,minmax(150px,.6fr));gap:16px;align-items:stretch;margin:16px 0}
+.si-hero>div:first-child{background:linear-gradient(135deg,#eef5ff,#fff);border:1px solid #cfe0f5;border-radius:18px;padding:22px;color:#0b1220}
+.si-hero h2{margin:10px 0 8px;font-size:26px;line-height:1.35;color:#0b2a5b}
+.si-ring-card{display:flex;gap:14px;align-items:center;padding:18px}
+.si-ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
+.si-ring-in{width:70px;height:70px;border-radius:50%;background:#fff;display:grid;place-content:center;text-align:center;color:#0b2a5b}
+.si-ring-in b{font-size:24px;line-height:1}.si-ring-in small{color:#475569}
+.si-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.si-plat{padding:18px}.si-plat.warn{border-color:#f59e0b}.si-plat.danger{border-color:#dc2626}
+.si-bar{height:10px;background:#e6edf7;border-radius:99px;overflow:hidden;margin:12px 0}
+.si-bar span{display:block;height:100%;background:linear-gradient(90deg,#1f5fd6,#38bdf8);border-radius:99px}
+.si-h{margin:24px 0 12px}.si-builder{padding:20px;margin:20px 0}
+.si-form{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.si-form input{flex:1 1 280px;min-height:44px}
+.si-form select,.si-form button{min-height:44px}.si-plan{background:#f4f8ff;border:1px dashed #9dbfe8;border-radius:12px;padding:14px;margin-top:14px;color:#17365d}
+.si-slider{display:grid;grid-template-columns:110px 1fr 52px;gap:12px;align-items:center;min-height:44px}
+@media(max-width:900px){.si-hero{grid-template-columns:1fr 1fr}.si-hero>div:first-child{grid-column:1/-1}}
+@media(max-width:560px){.si-hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.si-bar span{transition:none}}

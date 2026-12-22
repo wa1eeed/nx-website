@@ -281,7 +281,7 @@
       ['#/media', 'مكتبة الوسائط', 'photo', 'landing.read']]],
     ['المبيعات', [['#/requests', 'الطلبات', 'inbox', 'leads.read'], ['#/leads', 'إدارة العملاء المحتملين', 'user-search', 'leads.read'], ['#/emails', 'المراسلات', 'mail', 'leads.read'], ['#/customers', 'العملاء', 'users', 'customers.read'], ['#/forms', 'النماذج', 'forms', 'forms.read']]],
     ['التسويق', [['#/links', 'روابط التتبع', 'link', 'tracking.read'], ['#/campaigns', 'الحملات', 'speakerphone', 'campaigns.read'], ['#/analytics', 'التحليلات', 'chart-bar', 'analytics.read'],
-      ['#/landing-performance', 'أداء صفحات الهبوط', 'target', 'analytics.read']]],
+      ['#/landing-performance', 'أداء صفحات الهبوط', 'target', 'analytics.read'], ['#/verification-center', 'مركز التحقق والرصد الذكي', 'shield-check', 'verify.read']]],
     ['شركاء التسويق', [['#/affiliates', 'المسوقون', 'users-group', 'affiliates.read'], ['#/referrals', 'الإحالات', 'arrows-split-2', 'referrals.read'], ['#/affiliate-program', 'برنامج التسويق بالعمولة', 'award', 'affiliates.read']]],
     ['المالية', [['#/invoices', 'الفواتير والقيود', 'receipt', 'payments.read'], ['#/payments', 'المدفوعات', 'credit-card', 'payments.read'], ['#/commissions', 'العمولات', 'coins', 'commissions.read'], ['#/payouts', 'الصرف والسحب', 'cash', 'commissions.read']]],
     ['النظام', [['#/ai', 'الذكاء الاصطناعي والربط', 'sparkles', 'content.manage'], ['#/health', 'حالة المنصة', 'server', 'content.manage'], ['#/settings', 'الإعدادات', 'settings', '*settings'], ['#/audit', 'سجل التدقيق', 'history', 'audit.read']]],
@@ -320,7 +320,7 @@
   const BOLD_SECTIONS = [
     [/^#\/?$/, 'overview', 'نظرة عامة'],
     [/^#\/(requests|leads|emails|customers|forms|notifications)(\/|$)/, 'sales', 'المبيعات'],
-    [/^#\/(pages|hub|links|campaigns|analytics|landing-performance)(\/|$)/, 'marketing', 'التسويق والعروض'],
+    [/^#\/(pages|hub|links|campaigns|analytics|landing-performance|verification-center)(\/|$)/, 'marketing', 'التسويق والعروض'],
     [/^#\/(affiliates|referrals|affiliate-program)(\/|$)/, 'partners', 'شركاء التسويق'],
     [/^#\/(invoices|payments|commissions|payouts)(\/|$)/, 'finance', 'المالية'],
     [/^#\/(ai|ai-jobs|health|settings|audit|account|commands)(\/|$)/, 'system', 'النظام والربط'],
@@ -874,6 +874,132 @@
     code.focus();
   }
 
+  // Social Intelligence Center (owner 6.163): free-only verification command center.
+  async function viewSocialIntel() {
+    dirtyCheck = null;
+    const [o, cat] = await Promise.all([api('GET', '/verify/overview'), api('GET', '/verify/catalog')]);
+    const main = shell('مركز التحقق والرصد الذكي', [
+      can('verify.manage') ? h('button', { class: 'btn', type: 'button', onclick: async () => {
+        try { const x = await api('POST', '/verify/catalog/sync'); toast(`فُحص الكتالوج الحي: ${x.free_endpoints} أداة مجانية`); route(); }
+        catch (e) { toast(errText(e), true); } } }, icon('refresh'), 'فحص كتالوج Monid الحي') : null]);
+    main.querySelector('.page-pretitle').textContent = 'Social Intelligence Center · NX Verification & Social Intelligence Center';
+    const ring = (label, b, sub) => {
+      const pct = b.limit ? Math.min(100, Math.round(b.used / b.limit * 100)) : 0;
+      const tone = pct >= 90 ? '#dc2626' : pct >= 80 ? '#d97706' : '#1f5fd6';
+      return h('div', { class: 'card raw si-ring-card' },
+        h('div', { class: 'si-ring', style: `background:conic-gradient(${tone} ${pct * 3.6}deg,#e6edf7 0)` },
+          h('div', { class: 'si-ring-in' }, h('b', null, num(b.remaining)), h('small', null, 'متبقي'))),
+        h('div', null, h('b', null, label), h('div', { class: 'small muted' }, `${num(b.used)} من ${num(b.limit)} · ${sub}`)));
+    };
+    main.appendChild(h('section', { class: 'si-hero' },
+      h('div', null, h('span', { class: 'badge bg-blue-lt' }, icon('shield-check'), 'مجاني فقط · maxCost=0'),
+        h('h2', null, 'تحقق ورصد عبر المنصات، بعدّادات لا تنقص خطأً'),
+        h('p', null, 'حجز قبل النداء، تثبيت عند نتيجة فعلية، وتحرير عند الفشل أو الفراغ أو حد المزود. الكاش بلا خصم، والأدلة محفوظة هنا.'),
+        h('div', { class: 'small' }, o.monid_key.set ? `مفتاح Monid مضبوط ····${o.monid_key.last4}` : 'مفتاح Monid غير مضبوط بعد',
+          ' · التجديد 03:00 فجرًا بتوقيت الرياض · ', o.catalog.checked_at ? 'آخر فحص كتالوج ' + fmtDate(o.catalog.checked_at) : 'لم يُفحص الكتالوج حيًا بعد')),
+      ring('تواصل اليوم', o.buckets.social_day, '200 مشتركة'),
+      ring('تواصل الساعة', o.buckets.social_hour, '50/ساعة'),
+      ring('كل sft اليوم', o.buckets.sft_day, '300/يوم')));
+    (o.alerts || []).forEach(a => main.appendChild(h('div', { class: 'alert alert-warning' }, icon('alert-triangle'), a)));
+    // Platform cards
+    const grid = h('div', { class: 'si-grid' });
+    for (const [k, p] of Object.entries(o.platforms)) {
+      const pct = p.pct_of_allocation == null ? 0 : Math.min(100, p.pct_of_allocation);
+      grid.appendChild(h('article', { class: 'card raw si-plat' + (pct >= 90 ? ' danger' : pct >= 80 ? ' warn' : '') },
+        h('div', { class: 'row' }, h('b', null, p.label), h('span', { class: 'muted small' }, p.ar), h('span', { class: 'spacer' }),
+          h('span', { class: 'badge ' + (pct >= 90 ? 'bg-red-lt' : pct >= 80 ? 'bg-yellow-lt' : 'bg-blue-lt') },
+            p.allocation == null ? `${num(p.used_today)} اليوم` : `${num(p.remaining_allocation)} متبقي من ${num(p.allocation)}`)),
+        p.allocation == null ? null : h('div', { class: 'si-bar', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 },
+          h('span', { style: `width:${pct}%` })),
+        h('div', { class: 'small muted' }, p.last_run ? 'آخر عملية ' + fmtDate(p.last_run.created_at) + ' · ' + p.last_run.status : 'لا عمليات بعد'),
+        h('button', { class: 'btn sm primary', type: 'button', onclick: () => {
+          const q = document.getElementById('si-query'); if (q) { q.focus(); q.placeholder = 'تحقق عبر ' + p.label + ': حساب أو رابط أو موضوع'; }
+          const sel = document.getElementById('si-template'); if (sel) sel.value = k;
+        } }, icon('search'), 'تحقق الآن')));
+    }
+    main.appendChild(h('h3', { class: 'si-h' }, 'المنصات والمجموعات')); main.appendChild(grid);
+    // Verification builder
+    const query = h('input', { id: 'si-query', placeholder: 'تحقق من هذا الحساب أو الرابط أو الادعاء أو الموضوع', 'aria-label': 'مدخل التحقق' });
+    const template = h('select', { id: 'si-template', 'aria-label': 'قالب التحقق' },
+      [['claim','تحقق من ادعاء أو خبر'],['account','تحقق من حساب أو قناة'],['trend','رصد ترند عبر المنصات'],
+       ['competitor','تحليل منافس'],['content','فرص محتوى وأسئلة جمهور'],['person','تحقق مهني من شخص'],
+       ['cross','تحقق متقاطع اجتماعي + ويب'],['defi','لقطة سوق DeFi']].map(([v,t]) => h('option', { value: v }, t)));
+    const planBox = h('div', { class: 'si-plan', 'aria-live': 'polite' }, 'اعرض الخطة أولًا: ستظهر تكلفتها بالطلبات قبل أي تنفيذ.');
+    const runClaim = async (planOnly) => {
+      if (!query.value.trim()) return toast('أدخل حسابًا أو رابطًا أو ادعاءً أولًا', true);
+      try {
+        if (template.value === 'defi' && !planOnly) {
+          const r = await api('POST', '/verify/run', { provider: 'defillama', endpoint: '/free/v2/chains', input: {} });
+          toast(r.cached ? 'لقطة من الذاكرة، بلا خصم' : 'حُفظت لقطة السوق'); return route();
+        }
+        const r = await api('POST', '/verify/claim', { claim: query.value, kind: template.value, plan_only: planOnly });
+        if (planOnly) { clear(planBox).appendChild(h('div', null, h('b', null, `الخطة: ${r.plan.total_quota} طلبات كحد أعلى`),
+          h('ul', null, r.plan.steps.map(s => h('li', null, `${s.why} · ${s.provider} ${s.endpoint} · طلب واحد`))),
+          h('small', { class: 'muted' }, r.plan.note))); }
+        else { toast(`اكتمل التحقق: ثقة ${r.verdict.confidence_pct}% · خصم ${r.quota_used}`); route(); }
+      } catch (e) { toast(errText(e), true); }
+    };
+    main.appendChild(h('section', { class: 'card raw si-builder' },
+      h('h3', null, icon('sparkles'), ' منشئ التحقق الذكي'),
+      h('div', { class: 'si-form' }, template, query,
+        h('button', { class: 'btn', type: 'button', onclick: () => runClaim(true) }, 'عرض الخطة والتكلفة'),
+        h('button', { class: 'btn primary', type: 'button', onclick: () => runClaim(false) }, icon('shield-check'), 'تنفيذ التحقق')),
+      planBox));
+    // Quota allocation + key
+    if (can('verify.manage')) {
+      const alloc = { ...o.config.allocations }; const inputs = {};
+      const allocCard = h('section', { class: 'card raw' }, h('h3', null, 'محرك توزيع الحصص'),
+        h('p', { class: 'small muted' }, 'النسب من 200 يوميًا ومجموعها 100%. الاقتراض من فائض منصة أخرى مسجل، والاحتياطي العاجل للمالك فقط.'));
+      for (const k of ['tiktok','youtube','instagram','reddit','linkedin']) {
+        inputs[k] = h('input', { type: 'range', min: 0, max: 100, value: alloc[k], 'aria-label': 'نسبة ' + k });
+        const val = h('b', null, alloc[k] + '%');
+        inputs[k].addEventListener('input', () => { val.textContent = inputs[k].value + '%'; });
+        allocCard.appendChild(h('label', { class: 'si-slider' }, h('span', null, k), inputs[k], val));
+      }
+      const borrow = h('input', { type: 'checkbox', checked: o.config.borrowing });
+      allocCard.appendChild(h('div', { class: 'row' }, h('label', { class: 'row' }, borrow, 'الاقتراض التلقائي'),
+        h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+          const a = Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, Number(el.value)]));
+          try { await api('PUT', '/verify/settings', { allocations: a, borrowing: borrow.checked }); toast('حُفظ التوزيع'); route(); }
+          catch (e) { toast(errText(e), true); } } }, 'حفظ التوزيع')));
+      const key = h('input', { type: 'password', placeholder: 'مفتاح Monid (يُخزن مشفرًا ولا يظهر مجددًا)', autocomplete: 'off' });
+      allocCard.appendChild(h('div', { class: 'si-form' }, key,
+        h('button', { class: 'btn', type: 'button', onclick: async () => {
+          try { await api('PUT', '/verify/key', { key: key.value }); key.value = ''; toast('حُفظ المفتاح مشفرًا'); route(); }
+          catch (e) { toast(errText(e), true); } } }, icon('key'), 'حفظ المفتاح بأمان')));
+      main.appendChild(allocCard);
+    }
+    // Evidence + audit + watchlists
+    const table = (title, heads, rows) => h('section', { class: 'card raw' }, h('h3', null, title),
+      rows.length ? h('div', { class: 'table-wrap' }, h('table', null, h('thead', null, h('tr', null, heads.map(x => h('th', null, x)))),
+        h('tbody', null, rows))) : h('p', { class: 'muted' }, 'لا بيانات بعد.'));
+    main.appendChild(table('لوحة الأدلة والنتائج', ['النتيجة','المنصة','العنوان','المصدر','وقت الجلب'],
+      o.recent_results.map(r => h('tr', null, h('td', { class: 'mono' }, r.ref), h('td', null, r.platform),
+        h('td', null, r.title || r.summary || '—'),
+        h('td', null, r.source_url ? h('a', { href: r.source_url, target: '_blank', rel: 'noopener noreferrer' }, 'المصدر') : '—'),
+        h('td', null, fmtDate(r.fetched_at))))));
+    main.appendChild(table('سجل العمليات والتدقيق', ['الوقت','الأداة','الحالة','الخصم','الطالب'],
+      o.recent_runs.map(r => h('tr', null, h('td', null, fmtDate(r.created_at)),
+        h('td', { class: 'mono small' }, r.provider + ' ' + r.endpoint), h('td', null, r.status),
+        h('td', null, r.status === 'committed' ? num(r.quota_units) : '0'), h('td', null, r.actor_label || r.channel || '—')))));
+    if (can('verify.watch')) {
+      const wq = h('input', { placeholder: 'موضوع أو منافس أو كلمة للرصد', 'aria-label': 'قائمة رصد' });
+      main.appendChild(h('section', { class: 'card raw' }, h('h3', null, 'قوائم الرصد'),
+        h('div', { class: 'si-form' }, wq, h('button', { class: 'btn', type: 'button', onclick: async () => {
+          try { await api('POST', '/verify/watchlists', { query: wq.value, name: wq.value }); toast('أُضيفت قائمة الرصد'); route(); }
+          catch (e) { toast(errText(e), true); } } }, 'إضافة رصد')),
+        o.watchlists.length ? h('ul', null, o.watchlists.map(w => h('li', null, w.name + ' · ' + w.cadence))) : h('p', { class: 'muted' }, 'لا قوائم رصد بعد.')));
+    }
+    main.appendChild(table(`سجل الأدوات المجانية (${cat.total})`, ['الأداة','المنصة','التعليمات','الحدود','السعر'],
+      cat.items.map(c => h('tr', null, h('td', { class: 'mono small' }, c.provider + ' ' + c.endpoint),
+        h('td', null, c.platform), h('td', { class: 'small' }, c.instructions_ar),
+        h('td', { class: 'small' }, c.limits_text), h('td', null, c.enabled ? '$0.00' : 'موقوفة')))));
+    main.appendChild(h('section', { class: 'card raw' }, h('h3', null, 'ربط الوكلاء'),
+      h('p', null, 'MCP عام واحد لأي مزود يدعم MCP، برموز مستقلة من إعدادات مفاتيح الوصول وصلاحيات verify.read وverify.run وverify.people.'),
+      h('code', { dir: 'ltr' }, (S.site || location.origin) + '/mcp/verify'),
+      h('p', { class: 'small muted' }, 'REST بديل بنفس العدادات: /api/hub/verify · لا يرى أي وكيل مفتاح Monid ولا يتصل به مباشرة.')));
+  }
+
   const ROUTES = [
     [/^#\/?$/, viewOverview], [/^#\/account$/, viewAccount], [/^#\/pages$/, viewPages], [/^#\/pages\/(\d+)$/, viewPage], [/^#\/hub$/, viewHub], [/^#\/site$/, viewSite], [/^#\/site\/(\d+)$/, viewSitePage],
     [/^#\/media$/, viewMedia], [/^#\/content\/calendar$/, viewCalendar], [/^#\/content\/article\/([a-z0-9-]+)$/, viewArticle], [/^#\/content\/blog$/, viewContentBlog], [/^#\/content\/social$/, viewContentSocial], [/^#\/commands$/, viewCommands], [/^#\/ai$/, viewAi], [/^#\/health$/, viewHealth],
@@ -883,7 +1009,7 @@
     [/^#\/requests$/, viewRequests], [/^#\/requests\/(\d+)$/, viewRequest], [/^#\/leads$/, viewLeads], [/^#\/leads\/(\d+)$/, viewLead], [/^#\/forms$/, viewForms], [/^#\/forms\/([a-z0-9-]+)$/, viewForm], [/^#\/notifications$/, viewNotifications],
     [/^#\/invoices$/, viewInvoices], [/^#\/invoices\/(\d+)$/, viewInvoice], [/^#\/payments$/, viewPayments], [/^#\/payments\/(\d+)$/, viewPayment], [/^#\/commissions$/, viewCommissions], [/^#\/commissions\/(\d+)$/, viewCommission],
      [/^#\/payouts$/, viewPayouts],
-    [/^#\/analytics$/, viewAnalytics], [/^#\/landing-performance$/, viewLandingPerformance], [/^#\/campaigns$/, viewCampaigns], [/^#\/campaigns\/(\d+)$/, viewCampaign], [/^#\/customers$/, viewCustomers], [/^#\/customers\/(\d+)$/, viewCustomer],
+    [/^#\/verification-center$/, viewSocialIntel], [/^#\/analytics$/, viewAnalytics], [/^#\/landing-performance$/, viewLandingPerformance], [/^#\/campaigns$/, viewCampaigns], [/^#\/campaigns\/(\d+)$/, viewCampaign], [/^#\/customers$/, viewCustomers], [/^#\/customers\/(\d+)$/, viewCustomer],
      [/^#\/ai-jobs\/(\d+)$/, viewAiJob],
   ];
   // ---- scroll position (owner 6.59) ----
