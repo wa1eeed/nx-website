@@ -11,6 +11,22 @@ are named here.
 
 ## [Unreleased]
 
+### Social Intelligence Center UX fix (owner 6.165, 2026-12-22)
+
+- Owner pressed verify, saw nothing, pressed again and got three runs;
+  results also showed no clips/images and only a few items. The builder
+  and tool-run buttons now disable immediately with a spinner, elapsed
+  status and a re-entry guard, and reuse one idempotency key per intent
+  so retries cannot duplicate a run. Media normalization now recurses
+  into nested provider shapes (cover/play_addr/avatar url_lists, YouTube
+  thumbnails derived from video id) and extracts playable video URLs;
+  cards render inline video with poster and play badges, and stored
+  results are re-normalized on read so old runs gain media without
+  re-running. All items are reachable: inline load-more per result,
+  paginated detail overlay (12/page), evidence gallery load-more over
+  the latest 50 results, up to 50 items kept per result. Admin assets
+  bumped (admin.js v58, admin.css v45). Deploy: Hub only, no migration.
+
 ### Social Intelligence Center visual redesign (owner 6.164, 2026-12-22)
 
 - Owner rejected the first design and text-only results. The page is now a

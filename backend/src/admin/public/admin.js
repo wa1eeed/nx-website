@@ -920,8 +920,11 @@
       h('span', { class: 'si-glyph', 'aria-hidden': 'true' }, p.glyph),
       h('span', { class: 'si-cover-plat' }, p.label));
     const src = item && (item.image || item.cover || item.avatar);
-    if (src) { const img = h('img', { src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
+    if (item && item.video && big) { const v = h('video', { src: item.video, poster: src || null, controls: true, preload: 'metadata', playsinline: true });
+      v.addEventListener('error', () => v.remove()); box.insertBefore(v, box.firstChild); }
+    else if (src) { const img = h('img', { src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
       img.addEventListener('error', () => img.remove()); box.insertBefore(img, box.firstChild); }
+    if (item && (item.video || item.url) && !big) box.appendChild(h('span', { class: 'si-play', 'aria-hidden': 'true' }, '▶'));
     if (item && item.duration) box.appendChild(h('span', { class: 'si-dur' }, Math.floor(item.duration / 60) + ':' + String(Math.round(item.duration % 60)).padStart(2, '0')));
     return box;
   }
@@ -951,7 +954,15 @@
         r.summary && r.summary !== r.title ? h('p', { class: 'si-summary' }, r.summary) : null,
         siMetricChips(n.metrics || head.metrics, 5),
         siEngagement(n.metrics || head.metrics, p.c1),
-        items.length > 1 ? h('div', { class: 'si-thumbs' }, items.slice(1, 5).map(it => siCover(it, r.platform))) : null,
+        items.length > 1 ? (() => { let shown = 4; const wrap = h('div', { class: 'si-inline-items' });
+          const render = () => { clear(wrap);
+            wrap.appendChild(h('div', { class: 'si-thumbs big' }, items.slice(1, 1 + shown).map(it =>
+              h('button', { class: 'si-thumb-btn', type: 'button', title: it.title || it.text || '', onclick: () => onOpen(r) }, siCover(it, r.platform)))));
+            wrap.appendChild(h('div', { class: 'si-pager' },
+              h('span', { class: 'small muted' }, `عرض ${Math.min(items.length, 1 + shown)} من ${items.length} عنصرًا`),
+              shown + 1 < items.length ? h('button', { class: 'btn sm', type: 'button', onclick: () => { shown += 8; render(); } }, 'عرض المزيد') : null,
+              shown > 4 ? h('button', { class: 'btn sm', type: 'button', onclick: () => { shown = 4; render(); } }, 'عرض أقل') : null)); };
+          render(); return wrap; })() : null,
         h('div', { class: 'si-actions' },
           h('button', { class: 'btn sm primary', type: 'button', onclick: () => onOpen(r) }, icon('eye'), 'عرض كل العناصر'),
           r.source_url ? h('a', { class: 'btn sm', href: r.source_url, target: '_blank', rel: 'noopener noreferrer' }, icon('external-link'), 'المصدر') : null)));
@@ -1012,7 +1023,14 @@
             h('button', { class: 'btn sm', type: 'button', onclick: () => { detail.hidden = true; } }, icon('x'), 'إغلاق')),
           h('div', { class: 'small muted' }, full.ref + ' · ' + (n.item_count || items.length) + ' عنصر · جُلبت ' + fmtDate(full.fetched_at)),
           siMetricChips(n.metrics, 6), siEngagement(n.metrics, siPlat(full.platform).c1),
-          items.length ? h('div', { class: 'si-items' }, items.map(it => siItemCard(it, full.platform)))
+          items.length ? (() => { let page = 0; const per = 12; const wrap = h('div', null);
+            const render = () => { clear(wrap); const pages = Math.ceil(items.length / per);
+              wrap.appendChild(h('div', { class: 'si-items' }, items.slice(page * per, page * per + per).map(it => siItemCard(it, full.platform))));
+              wrap.appendChild(h('div', { class: 'si-pager' },
+                h('button', { class: 'btn sm', type: 'button', disabled: page === 0, onclick: () => { page--; render(); } }, 'السابق'),
+                h('span', { class: 'small muted' }, `صفحة ${page + 1} من ${pages} · ${items.length} عنصرًا كاملًا`),
+                h('button', { class: 'btn sm', type: 'button', disabled: page >= pages - 1, onclick: () => { page++; render(); } }, 'التالي'))); };
+            render(); return wrap; })()
             : h('p', { class: 'muted' }, full.summary || 'لا عناصر مفصلة في هذه النتيجة.')));
       } catch (e) { clear(detail).appendChild(h('div', { class: 'si-detail-card' }, errBox(e),
         h('button', { class: 'btn', type: 'button', onclick: () => { detail.hidden = true; } }, 'إغلاق'))); }
@@ -1032,16 +1050,37 @@
         icon(ic), t)));
     const planBox = h('div', { class: 'si-plan', 'aria-live': 'polite' },
       h('b', null, 'كيف تتحقق؟ '), 'اختر قالبًا واكتب المدخل، ثم «عرض الخطة» لترى التكلفة قبل أي خصم، ثم «تنفيذ التحقق». النتائج تظهر هنا بطاقات بصرية وتُحفظ في لوحة الأدلة أسفل الصفحة.');
+    let siBusy = false; let pendingKey = null; let pendingSig = '';
+    const planBtn = h('button', { class: 'btn', type: 'button', onclick: () => runClaim(true) }, icon('list-details'), 'عرض الخطة والتكلفة');
+    const runBtn = h('button', { class: 'btn primary', type: 'button', onclick: () => runClaim(false) }, icon('shield-check'), 'تنفيذ التحقق');
+    const setBusy = (on, label) => { siBusy = on;
+      [planBtn, runBtn].forEach(b => { b.disabled = on; b.setAttribute('aria-busy', on ? 'true' : 'false'); });
+      query.disabled = on; chips.querySelectorAll('.si-template').forEach(c => { c.disabled = on; });
+      runBtn.innerHTML = on ? '<span class="si-spinner" aria-hidden="true"></span>' + (label || 'جار التحقق… لا تضغط مجددًا') : '';
+      if (!on) { runBtn.appendChild(icon('shield-check')); runBtn.appendChild(document.createTextNode('تنفيذ التحقق')); } };
     const runClaim = async (planOnly) => {
+      if (siBusy) return toast('التحقق جارٍ الآن — انتظر اكتماله، لن تُنفذ عملية مكررة', true);
       if (!query.value.trim() && template !== 'defi') return toast('أدخل حسابًا أو رابطًا أو ادعاءً أولًا', true);
+      const sig = template + '|' + query.value.trim() + '|' + planOnly;
+      if (pendingSig !== sig || !pendingKey) { pendingSig = sig;
+        pendingKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'si-' + Date.now() + '-' + Math.random().toString(36).slice(2); }
+      setBusy(true, planOnly ? 'جار عرض الخطة…' : 'جار التحقق… لا تضغط مجددًا');
+      const t0 = Date.now();
+      clear(planBox).appendChild(h('div', { class: 'si-loading', role: 'status' },
+        h('span', { class: 'si-spinner dark', 'aria-hidden': 'true' }),
+        h('div', null, h('b', null, planOnly ? 'جار تجهيز الخطة والتكلفة…' : 'التحقق جارٍ الآن'),
+          h('div', { class: 'small muted si-elapsed' }, 'حجز آمن أولًا، ثم جلب من المنصات. لا خصم إلا عند نتيجة فعلية. 0 ثانية'))));
+      const elapsedEl = planBox.querySelector('.si-elapsed');
+      const timer = setInterval(() => { if (elapsedEl) elapsedEl.textContent =
+        'حجز آمن أولًا، ثم جلب من المنصات. لا خصم إلا عند نتيجة فعلية. ' + Math.round((Date.now() - t0) / 1000) + ' ثانية'; }, 1000);
       try {
         if (template === 'defi' && !planOnly) {
-          const r = await api('POST', '/verify/run', { provider: 'defillama', endpoint: '/free/v2/chains', input: {} });
+          const r = await api('POST', '/verify/run', { provider: 'defillama', endpoint: '/free/v2/chains', input: {}, idempotency_key: pendingKey });
           clear(planBox).appendChild(h('div', null, h('b', null, r.cached ? 'لقطة من الذاكرة، بلا خصم' : 'حُفظت لقطة السوق'),
             r.result ? siResultCard(r.result, openDetail) : null));
           return;
         }
-        const r = await api('POST', '/verify/claim', { claim: query.value, kind: template, plan_only: planOnly });
+        const r = await api('POST', '/verify/claim', { claim: query.value, kind: template, plan_only: planOnly, idempotency_key: pendingKey });
         if (planOnly) {
           clear(planBox).appendChild(h('div', null,
             h('b', null, `خطة التحقق: ${r.plan.total_quota} طلبات كحد أعلى — لا خصم إلا عند نتيجة فعلية`),
@@ -1063,14 +1102,18 @@
               : h('p', { class: 'muted' }, 'لا أدلة ناجحة في هذه المحاولة — لم يُخصم إلا ما نجح فعلًا. راجع سجل العمليات.')));
           toast(`اكتمل التحقق: ثقة ${v.confidence_pct || 0}% · خصم ${r.quota_used}`);
         }
-      } catch (e) { toast(errText(e), true); }
+        pendingKey = null; pendingSig = '';
+        planBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (e) { clear(planBox).appendChild(h('div', null, errBox(e),
+        h('p', { class: 'small muted' }, 'لم تُنفذ عملية مكررة. يمكنك إعادة المحاولة بنفس المدخل وسيُستخدم مفتاح عدم التكرار نفسه.')));
+        toast(errText(e), true); }
+      finally { clearInterval(timer); setBusy(false); }
     };
+    query.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runClaim(false); } });
     main.appendChild(h('section', { class: 'card raw si-builder' },
       h('h3', null, icon('sparkles'), ' منشئ التحقق الذكي'),
       chips,
-      h('div', { class: 'si-form' }, query,
-        h('button', { class: 'btn', type: 'button', onclick: () => runClaim(true) }, icon('list-details'), 'عرض الخطة والتكلفة'),
-        h('button', { class: 'btn primary', type: 'button', onclick: () => runClaim(false) }, icon('shield-check'), 'تنفيذ التحقق')),
+      h('div', { class: 'si-form' }, query, planBtn, runBtn),
       planBox));
     // ---- operations console: every free tool, runnable here ----
     const tools = cat.items.filter(c => c.enabled);
@@ -1111,7 +1154,8 @@
         h('div', { class: 'si-form' }, fieldFor(tool).map(([k, label, ph]) => {
             fields[k] = h('input', { placeholder: ph, 'aria-label': label, dir: k === 'url' || k === 'urls' || k === 'handle' ? 'ltr' : null });
             return h('label', { class: 'si-field' }, h('span', null, label), fields[k]); }),
-          h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+          (() => { const btn = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+            if (btn.disabled) return;
             const input = {};
             for (const [k, el] of Object.entries(fields)) { const v = el.value.trim(); if (!v) continue;
               if (k === 'limit') input.limit = Math.min(20, Number(v) || 10);
@@ -1119,16 +1163,21 @@
               else if (k === 'input') { try { Object.assign(input, JSON.parse(v)); } catch (_) { return toast('مدخلات JSON غير صالحة', true); } }
               else if (k === 'handle') { input.handle = v.replace(/^@/, ''); input.username = input.handle; input.account = v; }
               else input[k] = v; }
-            const out = h('div', { class: 'si-op-out' }, h('p', { class: 'muted' }, 'جار التنفيذ… الحجز أولًا، ولا خصم إلا عند نتيجة فعلية.'));
+            btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+            btn.innerHTML = '<span class="si-spinner" aria-hidden="true"></span>جار التنفيذ… لا تضغط مجددًا';
+            const out = h('div', { class: 'si-op-out' }, h('div', { class: 'si-loading', role: 'status' },
+              h('span', { class: 'si-spinner dark', 'aria-hidden': 'true' }),
+              h('div', null, h('b', null, 'العملية جارية الآن'), h('div', { class: 'small muted' }, 'الحجز أولًا، ولا خصم إلا عند نتيجة فعلية.'))));
             opBox.appendChild(out);
             try {
-              const r = await api('POST', '/verify/run', { provider: tool.provider, endpoint: tool.endpoint, input });
+              const r = await api('POST', '/verify/run', { provider: tool.provider, endpoint: tool.endpoint, input, idempotency_key: btn.dataset.idem || (btn.dataset.idem = 'si-tool-' + Date.now() + '-' + Math.random().toString(36).slice(2)) }); btn.dataset.idem = '';
               clear(out).appendChild(h('div', null,
                 h('b', null, r.empty ? 'نتيجة فارغة — لم يُخصم من العداد'
                   : r.cached ? 'من الذاكرة المؤقتة — بلا خصم' : `تم — خُصم ${r.quota_used} من العداد`),
                 r.result ? siResultCard(r.result, openDetail) : null));
             } catch (e) { clear(out).appendChild(errBox(e)); }
-          } }, icon('player-play'), 'تشغيل الأداة'))));
+            finally { btn.disabled = false; btn.innerHTML = ''; btn.appendChild(icon('player-play')); btn.appendChild(document.createTextNode('تشغيل الأداة')); }
+          } }, icon('player-play'), 'تشغيل الأداة'); return btn; })())));
       const first = opBox.querySelector('input'); if (first) first.focus();
     };
     toolSearch.addEventListener('input', renderTools); renderTools();
@@ -1171,7 +1220,13 @@
     // ---- evidence gallery ----
     main.appendChild(h('h3', { class: 'si-h' }, icon('photo'), ' لوحة الأدلة والنتائج'));
     if (o.recent_results.length) {
-      main.appendChild(h('div', { class: 'si-results' }, o.recent_results.map(r => siResultCard(r, openDetail))));
+      let shownR = 6; const wrapR = h('div', null);
+      const renderR = () => { clear(wrapR);
+        wrapR.appendChild(h('div', { class: 'si-results' }, o.recent_results.slice(0, shownR).map(r => siResultCard(r, openDetail))));
+        wrapR.appendChild(h('div', { class: 'si-pager' },
+          h('span', { class: 'small muted' }, `عرض ${Math.min(shownR, o.recent_results.length)} من ${o.recent_results.length} نتيجة محفوظة`),
+          shownR < o.recent_results.length ? h('button', { class: 'btn sm primary', type: 'button', onclick: () => { shownR += 6; renderR(); } }, 'عرض المزيد من النتائج') : null)); };
+      renderR(); main.appendChild(wrapR);
     } else {
       const sample = { platform: 'tiktok', ref: 'مثال توضيحي', title: 'هكذا تظهر نتيجتك: فيديو بصورته ومؤشراته',
         summary: 'بعد أول تحقق ناجح تظهر هنا بطاقات حقيقية بصور المحتوى والحساب ومشاهداته وإعجابه وتعليقاته ورسم تفاعله، لا نصوص فقط.',

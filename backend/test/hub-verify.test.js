@@ -93,3 +93,17 @@ test('visual normalization extracts media, author and metrics for cards (owner 6
   assert.equal(n.metrics.views, 1200800); assert.equal(n.metrics.likes, 3440);
   assert.equal(n.metrics.comments, 56);
 });
+
+test('nested provider media and video are extracted for display (owner 6.165)', () => {
+  const n = VF.normalize({ name: 'TikTok Search' }, {}, { data: { videos: [
+    { desc: 'Nested', video: { cover: { url_list: ['https://img.example/nested.jpg'] },
+        play_addr: { url_list: ['https://cdn.example/v.mp4'] }, duration: 31 },
+      author: { nickname: 'NX', unique_id: 'nx', avatar_thumb: { url_list: ['https://img.example/av.jpg'] } },
+      stats: { play_count: 9000, digg_count: 120 } },
+    { title: 'YT', videoId: 'abcdefghijk', channelTitle: 'NX', viewCount: 50 }] } });
+  assert.equal(n.items[0].image, 'https://img.example/nested.jpg');
+  assert.equal(n.items[0].video, 'https://cdn.example/v.mp4');
+  assert.equal(n.items[0].avatar, 'https://img.example/av.jpg');
+  assert.equal(n.items[1].image, 'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg');
+  assert.equal(n.video, 'https://cdn.example/v.mp4');
+});

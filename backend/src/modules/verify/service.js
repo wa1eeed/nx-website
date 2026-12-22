@@ -100,11 +100,11 @@ async function quota(db=pool){
 async function overview(actor){requirePerm(actor,'verify.read');await ensureCatalog();
   const q=await quota();
   const [results,runs,inv,watch]=await Promise.all([
-    pool.query('SELECT id,ref,platform,grp,endpoint,title,summary,source_url,normalized,fetched_at FROM verify_results ORDER BY id DESC LIMIT 12'),
+    pool.query('SELECT id,ref,platform,grp,endpoint,provider,title,summary,source_url,normalized,payload,fetched_at FROM verify_results ORDER BY id DESC LIMIT 50'),
     pool.query(`SELECT id,ref,provider,endpoint,platform,grp,operation,status,quota_units,borrowed_from,actor_label,channel,error_code,created_at,completed_at,result_id FROM verify_runs ORDER BY id DESC LIMIT 30`),
     pool.query('SELECT * FROM verify_investigations ORDER BY id DESC LIMIT 20'),
     pool.query('SELECT * FROM verify_watchlists ORDER BY id DESC LIMIT 20')]);
-  return {ok:true,...q,recent_results:results.rows,recent_runs:runs.rows,investigations:inv.rows,watchlists:watch.rows,
+  return {ok:true,...q,recent_results:results.rows.map(renormalizeRow),recent_runs:runs.rows,investigations:inv.rows,watchlists:watch.rows,
     mcp_url:'/mcp/verify',rest_url:'/api/hub/verify'};}
 async function catalog(actor){requirePerm(actor,'verify.read');await ensureCatalog();
   const {rows}=await pool.query('SELECT provider,endpoint,display_name,description,platform,grp,limits_text,price_usd::float price_usd,enabled,permanent,instructions_ar,input_schema,checked_at FROM verify_catalog ORDER BY grp,platform,endpoint');
@@ -267,32 +267,54 @@ function itemMetrics(o){const m={};if(!o||typeof o!=='object')return m;
     for(const a of aliases){const v=numVal(o[a])??numVal(o.stats&&o.stats[a])??numVal(o.statistics&&o.statistics[a]);
       if(v!=null){m[k]=v;break;}}
   return m;}
+const URL_RE=/^https?:\/\//i;
+function findMedia(o,keyRe,depth=0,seen=new Set()){
+  if(!o||typeof o!=='object'||depth>6||seen.has(o))return '';
+  seen.add(o);
+  for(const [k,v] of Object.entries(o)){
+    if(typeof v==='string'&&URL_RE.test(v)&&keyRe.test(k))return v;
+    if(Array.isArray(v)&&keyRe.test(k))for(const x of v){
+      if(typeof x==='string'&&URL_RE.test(x))return x;
+      const u=findMedia(x,/^(url|src|href)$/i,depth+1,seen); if(u)return u;}
+    if(v&&typeof v==='object'&&keyRe.test(k)){
+      const u=findMedia(v,/^(url|src|href|url_list|urls)$/i,depth+1,seen)||findMedia(v,keyRe,depth+1,seen); if(u)return u;}
+  }
+  for(const v of Object.values(o))if(v&&typeof v==='object'){
+    const u=findMedia(v,keyRe,depth+1,seen); if(u)return u;}
+  return '';}
 function normalizeItem(o){
   if(!o||typeof o!=='object')return null;
+  if(o.node&&typeof o.node==='object')o={...o.node,...o};
   const authorObj=o.author||o.channel||o.owner||o.user||o.account||{};
-  const image=deepStr(o,['cover','cover_url','coverUrl','thumbnail','thumbnail_url','thumbnailUrl','image','image_url','imageUrl','display_url','displayUrl','media_url','poster','preview','video_cover','origin_cover','dynamic_cover','thumbnails.0.url','thumbnail.0.url'])
-    ||deepStr(o,['avatar','avatar_url','avatarUrl','profile_pic_url','profilePicUrl','author.avatar','author.avatar_url','channel.avatar','user.avatar']);
-  const avatar=deepStr(o,['avatar','avatar_url','avatarUrl','profile_pic_url','profilePicUrl','author.avatar','author.avatar_url','author.profile_pic_url','channel.avatar','user.avatar','owner.avatar']);
-  const item={title:strVal(o,['title','name','caption','headline','text','description','bio']),
-    text:strVal(o,['text','caption','description','snippet','summary','bio','selftext','body']),
+  const avatar=findMedia(o,/avatar|profile_?pic|profile_?image|channel_?image|owner_?image/i)||null;
+  let image=findMedia(o,/cover|thumbnail|thumb|poster|preview_?image|display_?url|image_?url|image|photo|picture|media_?url|origin_?cover|dynamic_?cover|og_?image/i)||avatar;
+  const video=findMedia(o,/video_?url|play_?url|play_?addr|download_?addr|download_?url|stream_?url|mp4|video_?file/i)||null;
+  let url=deepStr(o,['url','link','permalink','share_url','shareUrl','web_url','canonical_url'])
+    ||findMedia(o,/permalink|share_?url|web_?url|canonical/i)||null;
+  const vid=strVal(o,['video_id','videoId','id']);
+  if(!url&&vid&&/^[A-Za-z0-9_-]{11}$/.test(vid)&&(o.channel||o.channelTitle||o.viewCount!=null))url='https://www.youtube.com/watch?v='+vid;
+  if(!image&&url){const m=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+    if(m)image=`https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`;}
+  const item={title:strVal(o,['title','name','desc','caption','headline','text','description','bio']),
+    text:strVal(o,['text','desc','caption','description','snippet','summary','bio','selftext','body']),
     author:strVal(authorObj,['name','nickname','display_name','displayName','title'])||strVal(o,['author_name','channel_name','channelTitle','owner_name','nickname']),
-    handle:(strVal(authorObj,['handle','username','unique_id','uniqueId','screen_name'])||strVal(o,['handle','username','unique_id','uniqueId','author_handle'])).replace(/^@/,''),
-    image:image||null,avatar:avatar||null,
-    url:deepStr(o,['url','link','permalink','share_url','shareUrl','web_url','canonical_url'])||null,
+    handle:(strVal(authorObj,['handle','username','unique_id','uniqueId','screen_name'])||strVal(o,['handle','username','unique_id','uniqueId','author_handle'])).replace(/^@/,'' ),
+    image:image||null,video,avatar,url,
     published_at:strVal(o,['published_at','publishedAt','created_at','createdAt','create_time','timestamp','date','upload_date'])||null,
-    duration:numVal(o.duration??o.duration_seconds??o.length_seconds),
+    duration:numVal(o.duration??o.duration_seconds??o.length_seconds??(o.video&&o.video.duration)),
     metrics:itemMetrics(o)};
-  return (item.title||item.text||item.image||item.url||Object.keys(item.metrics).length)?item:null;}
+  return (item.title||item.text||item.image||item.video||item.url||Object.keys(item.metrics).length)?item:null;}
 function extractItems(output){
   if(Array.isArray(output))return output;
   if(!output||typeof output!=='object')return [];
-  for(const k of ['results','items','videos','posts','reels','comments','data','chains','protocols','stablecoins','accounts','people','profiles','entries','hits'])
+  for(const k of ['results','items','videos','posts','reels','comments','data','chains','protocols','stablecoins','accounts','people','profiles','entries','hits','edges','nodes','list'])
     if(Array.isArray(output[k])&&output[k].length)return output[k];
-  if(output.output)return extractItems(output.output);
+  for(const v of Object.values(output))if(v&&typeof v==='object'){
+    const r=extractItems(v); if(r.length&&!(r.length===1&&r[0]===v&&!v.title&&!v.text&&!v.name))return r;}
   return [output];}
 function normalize(c,input,output){
   const raw=extractItems(output);
-  const items=raw.map(normalizeItem).filter(Boolean).slice(0,20);
+  const items=raw.map(normalizeItem).filter(Boolean).slice(0,50);
   const first=items[0]||{};
   const metrics={};
   for(const it of items)for(const [k,v] of Object.entries(it.metrics))
@@ -301,8 +323,13 @@ function normalize(c,input,output){
     summary:first.text||first.title||'',
     source_url:first.url||strVal(input,['url','link'])||null,
     item_count:raw.length,items,metrics,
-    cover:(items.find(i=>i.image)||{}).image||null,
+    cover:(items.find(i=>i.image)||{}).image||null,video:(items.find(i=>i.video)||{}).video||null,
     avatar:(items.find(i=>i.avatar)||{}).avatar||null};}
+function renormalizeRow(r){
+  try{const out=r.payload&&(r.payload.output!==undefined?r.payload.output:r.payload);
+    if(out){const n=normalize({name:r.title,platform:r.platform}, {}, out);
+      if(n.items.length)r={...r,normalized:{...n,title:r.normalized?.title||n.title}};}}catch(_){}
+  const {payload,...rest}=r; return rest;}
 async function runTool(actor,{provider,endpoint,input={},operation,urgent,force_refresh,idempotency_key,investigation_id}={}){
   requirePerm(actor,'verify.run'); await ensureCatalog();
   const c=findTool(provider,endpoint);
@@ -397,7 +424,7 @@ async function verifyClaim(actor,x={}){
   return {ok:true,plan,investigation_id:inv.id,quota_used:usedQuota,evidence,verdict,quota:await quota()};}
 async function getResult(actor,id){requirePerm(actor,'verify.read');
   const r=(await pool.query('SELECT * FROM verify_results WHERE id=$1 OR ref=$2',[Number(id)||0,String(id)])).rows[0];
-  if(!r)throw new HttpError(404,'النتيجة غير موجودة','not_found'); return {ok:true,result:r};}
+  if(!r)throw new HttpError(404,'النتيجة غير موجودة','not_found'); return {ok:true,result:renormalizeRow(r)};}
 async function listInvestigations(actor){requirePerm(actor,'verify.read');
   return {ok:true,items:(await pool.query('SELECT * FROM verify_investigations ORDER BY id DESC LIMIT 100')).rows};}
 async function watchlists(actor,body,method){
