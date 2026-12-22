@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+### Auction showcase landing art cloned from plate-market (owner 6.150, 2026-12-22)
+
+- Hero variant `auction` (live plate board with toast, leading/outbid
+  states, bid bump, countdown extension, manual bid) and component
+  `auction_showcase` (rail, market, account, deal, wallet, admin,
+  rules, plates, calculator): server-rendered browser-window product
+  screens in plate-market tokens, auto-scrolling showcase rail,
+  commission calculator, ticking countdowns, Saudi plate SVG,
+  illustrative figures labelled, reduced-motion static, readable
+  without JS. This realistic-simulation professionalism is the
+  standing standard for future offer pages. Regression:
+  `hub-landing-art`.
+
 ### Distinct landing art: calendar hero, light simulation, sector icons (owner 6.147, 2026-12-21)
 
 - Every new landing must look distinct. New hero variant `calendar`

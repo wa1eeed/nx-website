@@ -606,6 +606,79 @@
     });
   }
 
+
+  // ---- auction showcase (owner 6.150): live hero, rail, calculator, countdowns ----
+  document.querySelectorAll('[data-lp-auc-hero]').forEach(function (box) {
+    var bidEl = box.querySelector('[data-auc-bid]'), clock = box.querySelector('[data-auc-clock]'),
+      btn = box.querySelector('[data-auc-go]'), toast = box.querySelector('[data-auc-toast]'),
+      stage = box.querySelector('.lp-auc-stage');
+    var bid = +box.getAttribute('data-bid') || 148000, step = +box.getAttribute('data-step') || 2500,
+      secs = +box.getAttribute('data-secs') || 277, lead = true, timers = [], running = false;
+    var fmt = function (n) { return n.toLocaleString('en-US'); };
+    function showToast(t, out) { toast.textContent = t; toast.hidden = false; toast.classList.toggle('is-out', !!out);
+      clearTimeout(showToast.t); showToast.t = setTimeout(function () { toast.hidden = true; }, 3400); }
+    function paint() { bidEl.textContent = fmt(bid); bidEl.classList.remove('is-bump'); void bidEl.offsetWidth; bidEl.classList.add('is-bump');
+      btn.disabled = lead; btn.textContent = lead ? (document.documentElement.lang === 'en' ? 'You lead' : 'أنت الأعلى')
+        : (document.documentElement.lang === 'en' ? 'Bid ' + fmt(bid + step) : 'زايد ' + fmt(bid + step));
+      stage.classList.toggle('is-out', !lead); }
+    function cycle() { if (RM || !running) return;
+      timers.push(setTimeout(function () { lead = !lead; bid += step; paint();
+        showToast(lead ? box.getAttribute('data-lead') : box.getAttribute('data-out'), !lead); cycle(); }, lead ? 4200 : 5200)); }
+    btn.addEventListener('click', function () { if (lead) return; lead = true; bid += step;
+      if (secs < 60) { secs += 30; showToast(box.getAttribute('data-ext')); } else showToast(box.getAttribute('data-lead'));
+      paint(); timers.forEach(clearTimeout); timers = []; cycle(); });
+    paint();
+    if (!RM) { setInterval(function () { if (!running) return; secs = secs > 0 ? secs - 1 : 600;
+      clock.textContent = String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0');
+      clock.classList.toggle('is-hot', secs < 60); }, 1000);
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+        es.forEach(function (e) { running = e.isIntersecting; if (running) cycle(); }); }, { threshold: 0.15 }).observe(box);
+      else { running = true; cycle(); } }
+  });
+  document.querySelectorAll('[data-lp-auc-rail]').forEach(function (box) {
+    var track = box.querySelector('[data-auc-track]'), hold = 0, last = null;
+    function pause(ms) { hold = performance.now() + ms; }
+    function frame(t) { if (last == null) last = t; var dt = Math.min(50, t - last); last = t;
+      if (!RM && performance.now() > hold) { track.scrollLeft += 44 * dt / 1000;
+        if (track.scrollLeft >= track.scrollWidth / 2) track.scrollLeft -= track.scrollWidth / 2; }
+      requestAnimationFrame(frame); }
+    requestAnimationFrame(frame);
+    track.addEventListener('pointerenter', function () { pause(1e9); });
+    track.addEventListener('pointerleave', function () { hold = 0; });
+    track.addEventListener('focusin', function () { pause(1e9); });
+    track.addEventListener('wheel', function () { pause(1400); }, { passive: true });
+    var drag = null;
+    track.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, l: track.scrollLeft }; pause(1e9); });
+    track.addEventListener('pointermove', function (e) { if (drag) track.scrollLeft = drag.l - (e.clientX - drag.x); });
+    ['pointerup', 'pointercancel'].forEach(function (ev) { track.addEventListener(ev, function () { drag = null; pause(1800); }); });
+    box.querySelectorAll('[data-auc-prev],[data-auc-next]').forEach(function (b) {
+      b.addEventListener('click', function () { pause(2600);
+        track.scrollBy({ left: (b.hasAttribute('data-auc-next') ? 340 : -340), behavior: RM ? 'auto' : 'smooth' }); }); });
+  });
+  document.querySelectorAll('[data-lp-auc-calc]').forEach(function (box) {
+    var sides = 2;
+    function calc() { var v = {};
+      box.querySelectorAll('[data-auc-in]').forEach(function (i) { v[i.getAttribute('data-auc-in')] = +i.value;
+        box.querySelector('[data-auc-v="' + i.getAttribute('data-auc-in') + '"]').textContent =
+          i.getAttribute('data-auc-in') === 'rate' ? (+i.value).toFixed(1) + '%' : (+i.value).toLocaleString('en-US'); });
+      var month = Math.round(v.deals * v.avg * v.rate / 100 * sides);
+      box.querySelector('[data-auc-month]').textContent = month.toLocaleString('en-US');
+      box.querySelector('[data-auc-year]').textContent = (month * 12).toLocaleString('en-US'); }
+    box.querySelectorAll('[data-auc-in]').forEach(function (i) { i.addEventListener('input', calc); });
+    box.querySelectorAll('[data-auc-side]').forEach(function (b) { b.addEventListener('click', function () {
+      sides = +b.getAttribute('data-auc-side');
+      box.querySelectorAll('[data-auc-side]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); calc(); }); });
+    calc();
+  });
+  document.querySelectorAll('[data-lp-auc-cd]').forEach(function (box) {
+    var parts = box.getAttribute('data-lp-auc-cd').split(':').map(Number);
+    var total = ((parts[0] * 24 + parts[1]) * 60 + parts[2]) * 60 + parts[3], cells = box.querySelectorAll('b');
+    if (RM) return;
+    setInterval(function () { if (total > 0) total--;
+      var v = [Math.floor(total / 86400), Math.floor(total / 3600) % 24, Math.floor(total / 60) % 60, total % 60];
+      cells.forEach(function (c, i) { c.textContent = String(v[i]).padStart(2, '0'); }); }, 1000);
+  });
+
   // ---- first-party beacon (same origin, no third parties, no personal data) ----
   var pid = parseInt(document.body.getAttribute('data-lp-page') || '', 10);
   if (isPreview || !window.fetch) return;

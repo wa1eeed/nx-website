@@ -33,3 +33,32 @@ test('distinct landing art validates and renders (owner 6.147)', () => {
   assert.match(css, /\.lpx-sim2-light\{background:linear-gradient\(165deg,#fff/);
   assert.match(css, /prefers-reduced-motion:no-preference\)\{\s*\.lp-anim \.lp-cal/);
 });
+
+test('auction showcase clones plate-market simulations (owner 6.150)', () => {
+  const d = { sections: [
+    { id:'hero', type:'hero', variant:'auction', props:{ headline:'منصة مزادات باسمك', subheadline:'سوق جاهز',
+      primary_cta:{label:'اطلب عرضا',action:'anchor',href:'final',goal:'book_demo'} } },
+    ...['rail','market','account','deal','wallet','admin','rules','plates','calculator'].map(v => ({
+      id:'auc-'+v, type:'auction_showcase', variant:v,
+      props:{ heading:'محاكاة '+v, note:'أمثلة توضيحية', items:[
+        {label:'مزاد',title:'مزاد مباشر',text:'عربون محجوز',value:'45,000',meta:'L26-1',state:'gold'},
+        {label:'بيع',title:'بيع مباشر',text:'ضغطة واحدة',value:'240,000',meta:'L26-2',state:'green'}] } })),
+  ]};
+  assert.deepEqual(validateDoc(d), []);
+  const ctx = { lang:'ar' };
+  const hero = REGISTRY.get('hero').render(d.sections[0].props, d.sections[0], ctx);
+  assert.match(hero, /lp-hero-auction/); assert.match(hero, /data-lp-auc-hero/); assert.match(hero, /lp-plate/);
+  for (const s of d.sections.slice(1)) {
+    const html = REGISTRY.get('auction_showcase').render(s.props, s, ctx);
+    assert.match(html, /lp-auc/, s.variant);
+  }
+  const rail = REGISTRY.get('auction_showcase').render(d.sections[1].props, d.sections[1], ctx);
+  assert.match(rail, /data-lp-auc-rail/);
+  const calc = REGISTRY.get('auction_showcase').render(d.sections[9].props, d.sections[9], ctx);
+  assert.match(calc, /data-lp-auc-calc/); assert.match(calc, /90,000/);
+  const css = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/page.css'), 'utf8');
+  assert.match(css, /\.lp-auc-screen\{background:#fff;border:2px solid #0A1A2F/);
+  assert.match(css, /@keyframes lpAucNudge/);
+  const js = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/landing.js'), 'utf8');
+  assert.match(js, /data-lp-auc-hero/); assert.match(js, /data-lp-auc-calc/);
+});

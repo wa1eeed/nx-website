@@ -11,6 +11,7 @@ const card = { type: 'object', required: ['title', 'text'], properties: { icon: 
 const C = [];
 const def = (o) => C.push(o);
 const M = require('./motion');
+const A = require('./auction');
 
 // ---------- Attention & hook ----------
 def({
@@ -42,8 +43,8 @@ const bookingBoard = (p, ctx) => {
 </figure>`;
 };
 def({
-  type: 'hero', category: 'attention', variants: ['cinematic', 'centered', 'split', 'problem', 'offer', 'video', 'showcase', 'calendar'],
-  description: 'Opening section. Holds the page\'s only H1 (headline), the supporting subheadline, the unique value proposition and the primary CTA above the fold. Variants: centered (message-led), split (text + visual: an image, or visual_steps when there is no real image), problem (opens on the pain), offer (offer-led, needs offer props), video (video hero), showcase (large product visual under the text), cinematic (dark animated stage), calendar (light booking-calendar board: animated availability slots fill and confirm beside the text; for booking/scheduling offers, distinct from cinematic). A split or showcase hero with no visual falls back to the centered layout.',
+  type: 'hero', category: 'attention', variants: ['cinematic', 'centered', 'split', 'problem', 'offer', 'video', 'showcase', 'calendar', 'auction'],
+  description: 'Opening section. Holds the page\'s only H1 (headline), the supporting subheadline, the unique value proposition and the primary CTA above the fold. Variants: centered (message-led), split (text + visual: an image, or visual_steps when there is no real image), problem (opens on the pain), offer (offer-led, needs offer props), video (video hero), showcase (large product visual under the text), cinematic (dark animated stage), calendar (light booking-calendar board: animated availability slots fill and confirm beside the text; for booking/scheduling offers, distinct from cinematic), auction (live plate auction board cloned from the plate-market page: Saudi plate on a stage, pulsing live pill, animated bid/toast/clock with extension; owner 6.150). A split or showcase hero with no visual falls back to the centered layout.',
   schema: { type: 'object', required: ['headline', 'subheadline', 'primary_cta'], properties: {
     eyebrow: T(60), headline: T(110, 8), highlight: T(60, 2, { description: 'Exact phrase from the headline to emphasise with the accent gradient.' }), subheadline: RICH(320),
     value_points: list(T(90, 2), 4), primary_cta: CTA, secondary_cta: CTA,
@@ -62,6 +63,7 @@ def({
     // Server-built visual (e.g. the /affiliate referral card). Never from page content.
     if (!media && v === 'cinematic' && ctx.heroMedia) media = ctx.heroMedia;
     if (v === 'calendar') media = bookingBoard(p, ctx);
+    if (v === 'auction') media = A.auctionBoard(p, ctx);
     if (!media && (v === 'cinematic' || v === 'split') && p.visual_flow) media = M.stage(p.visual_flow, { compact: true, lang: ctx.lang });
     // No real image: a split hero can show its journey as a typographic visual (no invented screenshots).
     if (!media && v === 'split' && p.visual_steps && p.visual_steps.length) media = heroJourney(p.visual_title, p.visual_steps);
@@ -356,6 +358,7 @@ def({
 });
 
 M.register(def);
+A.register(def);
 
 const REGISTRY = new Map(C.map(c => [c.type, c]));
 module.exports = { REGISTRY, COMPONENTS: C };
