@@ -26,6 +26,12 @@ are named here.
   and strip now share one column wrapper (`.gc-side`) so the hero is
   exactly as before with the strip only under the board; grid children
   get `min-width:0`. service-connect.css v5.
+- Second correction (same day): Hub-published hero HTML went live before
+  the site CSS deploy, and the marquee intrinsic width widened its grid
+  column, squeezing the title column. Hero tracks are now
+  `minmax(0,...)` (service-connect.css v6) and the same critical guard
+  ships inline in the hero markup, so published HTML cannot overflow
+  while static CSS lags behind.
 
 
 ### Landing permanent deletion unblocked for attributed pages (owner 6.161, 2026-12-22)
