@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin.js\?v=53/); assert.match(html, /admin\.css\?v=42/);
+  assert.match(html, /admin.js\?v=54/); assert.match(html, /admin\.css\?v=42/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -597,4 +597,14 @@ test('offer-card edits reflect immediately (owner 6.143)', () => {
   assert.match(read('../src/modules/landing/public.js'), /'Cache-Control': 'no-cache'/);
   assert.match(read('../src/modules/affiliates/public.js'), /'Cache-Control': 'no-cache'/);
   assert.ok(SRC.includes('تظهر فورًا في صفحة العروض ولوحة المسوقين'), 'admin explains immediacy');
+});
+
+test('site offers live in the landing pages section, not hub/categories (owner 6.153)', () => {
+  const pages = SRC.slice(SRC.indexOf('async function viewPages()'), SRC.indexOf('function dialog(title'));
+  const hub = SRC.slice(SRC.indexOf('async function viewHub()'), SRC.indexOf('// ---------- marketing knowledge base'));
+  assert.match(pages, /await siteOffersSection\(main, can\('hub\.manage'\)\)/, 'site offers rendered under صفحات الهبوط');
+  assert.doesNotMatch(hub, /siteOffersSection/, 'site offers removed from واجهة الصفحات والتصنيفات');
+  const section = SRC.slice(SRC.indexOf('async function siteOffersSection'), SRC.indexOf('async function viewHub()'));
+  assert.doesNotMatch(section, /viewHub\(\)/, 'save/delete refresh stays in landing pages section');
+  assert.match(section, /viewPages\(\)/, 'save/delete refresh returns to landing pages');
 });

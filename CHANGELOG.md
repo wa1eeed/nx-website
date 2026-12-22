@@ -11,10 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+### Site offers moved to the landing pages section (owner 6.153, 2026-12-22)
+
+- The «عروض من صفحات الموقع» admin section moved from واجهة الصفحات
+  والتصنيفات (`#/hub`) to صفحات الهبوط (`#/pages`), below the landing
+  pages table, at the owner's direction. Functionality, API, permissions
+  (`hub.manage` for editing) and data are unchanged; save/delete refresh
+  stays in the landing pages section. Asset `admin.js?v=54`; regression
+  in `admin-static`.
+
 ### Site pages as offers (owner 6.152, 2026-12-22)
 
 - The owner can select any main-site solution, sector or service page
-  (site catalog) as an offer from `/admin` → واجهة الصفحات والتصنيفات →
+  (site catalog) as an offer from `/admin` → صفحات الهبوط (`#/pages`) →
   «عروض من صفحات الموقع»: service name, summary, image, commission
   percentage, and toggles for the offers hub (`/landing/`, `/landing/en/`)
   and the marketer portal. The image defaults to the page's own share

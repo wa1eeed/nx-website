@@ -1211,6 +1211,7 @@
     main.appendChild(featuredHow());
     main.appendChild(h('p', { class: 'small muted' }, `${list.total} صفحة`));
     main.appendChild(pagesTable(list.items, { featured: true, enhance: true }));
+    await siteOffersSection(main, can('hub.manage'));
     if (qs.get('new') && can('landing.write')) newPageDialog(meta);
   }
 
@@ -1594,7 +1595,7 @@
           sort_order: parseInt(f.sort_order.value || '0', 10),
           show_in_hub: f.show_in_hub.checked, show_in_portal: f.show_in_portal.checked });
         toast(offer ? 'حُفظ العرض' : 'أُضيف العرض ونسخته باللغة الأخرى');
-        viewHub();
+        viewPages();
         return r;
       });
     };
@@ -1634,7 +1635,7 @@
           h('td', null, editable ? [h('button', { class: 'btn sm', type: 'button', onclick: () => form(page, o) }, 'تعديل'), ' ',
             h('button', { class: 'btn sm danger', type: 'button', onclick: async () => {
               if (confirm(`حذف عرض «${o.service_name}» (${o.path})؟ الصفحة نفسها لا تتأثر، ونسخة اللغة الأخرى تبقى.`)) {
-                if (await act(() => api('DELETE', `/landing/site-offers/${o.id}`), 'حُذف العرض', out)) viewHub();
+                if (await act(() => api('DELETE', `/landing/site-offers/${o.id}`), 'حُذف العرض', out)) viewPages();
               }
             } }, 'حذف')] : null));
       }))));
@@ -1689,7 +1690,6 @@
       main.appendChild(h('div', { class: 'card' }, h('h3', null, T.lang[lang]), listEl,
         editable ? h('button', { class: 'btn', type: 'button', onclick: () => act(() => api('POST', '/landing/featured/order', { lang, order }), 'حُفظ الترتيب') }, 'حفظ الترتيب') : null));
     }
-    await siteOffersSection(main, editable);
   }
 
   // ---------- marketing knowledge base (Settings → مراجع Claude, owner 6.60) ----------
