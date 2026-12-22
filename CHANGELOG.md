@@ -11,6 +11,18 @@ are named here.
 
 ## [Unreleased]
 
+### Our Work section removed (owner 6.160, 2026-12-22)
+
+- Owner directed deleting the whole Our Work section with all its pages
+  (ar/en index and eight case studies). Every old URL answers 301 to its
+  nearest alternative: the index to home, plate auctions to
+  solutions/plate-market, and each case study to its matching solutions or
+  sectors page (seeded in page_redirects by migration 061). Nav and footer
+  links removed site-wide, the home showcase section removed, hero sector
+  panels retargeted, contact cards point at solutions, catalog/sitemap/llms
+  entries dropped, and migration 061 removes the imported records and the
+  work section. Deploy: site + Hub (migration 061); no blog.
+
 ### Plate-auctions offer screen (owner 6.159, 2026-12-22)
 
 - Owner's follow-up sealed-offer (som) capture (R2 media 104) added to

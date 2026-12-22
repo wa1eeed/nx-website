@@ -63,24 +63,6 @@ const CATALOG = [
   {"path": "/en/sectors/logistics/", "section": "sectors", "name": "Logistics & Supply Chain, Route AI, WMS & IoT Telemetry"},
   {"path": "/en/sectors/on-demand/", "section": "sectors", "name": "On-Demand Platforms, Dispatch, Matching & Surge Pricing"},
   {"path": "/en/sectors/proptech/", "section": "sectors", "name": "PropTech & Real Estate, REGA & Ejar Integration"},
-  {"path": "/ar/work/", "section": "work", "name": "أعمالنا، أصول رقمية مبنية"},
-  {"path": "/ar/work/ibp/", "section": "work", "name": "IBP"},
-  {"path": "/ar/work/iwork/", "section": "work", "name": "iWork"},
-  {"path": "/ar/work/nitaq/", "section": "work", "name": "نطاق"},
-  {"path": "/ar/work/nqlah/", "section": "work", "name": "نقلة"},
-  {"path": "/ar/work/nx-health/", "section": "work", "name": "NX Health"},
-  {"path": "/ar/work/nx-logistic/", "section": "work", "name": "NX Logistic"},
-  {"path": "/ar/work/plate-auctions/", "section": "work", "name": "سوق تداول اللوحات"},
-  {"path": "/ar/work/real-estate-brokerage/", "section": "work", "name": "منصة وساطة عقارية"},
-  {"path": "/en/work/", "section": "work", "name": "Our Work, Engineered Digital Assets"},
-  {"path": "/en/work/ibp/", "section": "work", "name": "IBP"},
-  {"path": "/en/work/iwork/", "section": "work", "name": "iWork"},
-  {"path": "/en/work/nitaq/", "section": "work", "name": "Nitaq"},
-  {"path": "/en/work/nqlah/", "section": "work", "name": "Nqlah"},
-  {"path": "/en/work/nx-health/", "section": "work", "name": "NX Health"},
-  {"path": "/en/work/nx-logistic/", "section": "work", "name": "NX Logistic"},
-  {"path": "/en/work/plate-auctions/", "section": "work", "name": "Plate Trading Marketplace"},
-  {"path": "/en/work/real-estate-brokerage/", "section": "work", "name": "Real Estate Brokerage Platform"},
   {"path": "/ar/contact/", "section": "contact", "name": "تواصل معنا، NX Solutions"},
   {"path": "/en/contact/", "section": "contact", "name": "Contact, NX Solutions"},
   {"path": "/ar/legal/privacy/", "section": "legal", "name": "سياسة الخصوصية"},
@@ -92,6 +74,6 @@ const CATALOG = [
   {"path": "/en/legal/sla/", "section": "legal", "name": "Service Level Agreement"},
   {"path": "/en/legal/terms/", "section": "legal", "name": "Terms of Use"}
 ];
-const SECTIONS = ['home', 'services', 'solutions', 'sectors', 'work', 'contact', 'legal'];
+const SECTIONS = ['home', 'services', 'solutions', 'sectors', 'contact', 'legal'];
 const sectionOf = (path) => { const m = /^\/(ar|en)\/([a-z0-9-]+)\//.exec(path); return !m ? 'home' : (SECTIONS.includes(m[2]) ? m[2] : null); };
 module.exports = { CATALOG, SECTIONS, sectionOf };

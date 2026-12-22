@@ -41,8 +41,8 @@ test.after(async () => { server.close(); await pool.end(); await H.dropDb(); });
 test('the site map lists every static page by section; nothing is served by the Hub before publishing', async () => {
   const l = await call('list_site_pages');
   assert.equal(l.isError, false);
-  assert.deepEqual(l.data.sections.map(s => s.key), ['home', 'services', 'solutions', 'sectors', 'work', 'contact', 'legal']);
-  assert.ok(l.data.pages.length >= 80);
+  assert.deepEqual(l.data.sections.map(s => s.key), ['home', 'services', 'solutions', 'sectors', 'contact', 'legal']);
+  assert.ok(l.data.pages.length >= 70);
   assert.equal(l.data.pages.find(p => p.path === '/ar/').status, 'not_imported');
   assert.equal((await get('/ar/')).status, 404, 'unpublished paths fall through (nginx keeps the static file)');
 });
@@ -51,7 +51,7 @@ test('the home page imports with its own markup: same sections, head fields, scr
   const r = await call('import_site_page', { path: '/ar/' });
   assert.equal(r.isError, false, JSON.stringify(r.data));
   const ids = r.data.doc.blocks.map(b => b.id);
-  assert.deepEqual(ids, ['hero', 'trust', 'services', 'why', 'sectors', 'work', 'band', 'proc', 'faq', 'contact']);
+  assert.deepEqual(ids, ['hero', 'trust', 'services', 'why', 'sectors', 'band', 'proc', 'faq', 'contact']);
   assert.equal(r.data.doc.body_class, 'p-home');
   assert.match(r.data.doc.head.title, /NX Solutions/);
   assert.ok(r.data.doc.head.jsonld.length >= 2);

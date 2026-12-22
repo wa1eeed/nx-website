@@ -53,13 +53,6 @@ to NX that its pages do not state.
 
 ### Case studies
 
-- [Plate Trading Marketplace — vehicle plate auctions](https://nx.sa/en/work/plate-auctions/): Case study: a marketplace for distinctive vehicle plates with three ways to sell — auction, fixed price and sealed offers — with wallet-held deposits, a secret reserve, auto-extension, and funds held until ownership transfers through Absher.
-- [NX Logistic — Fleet & asset operations platform for transport companies](https://nx.sa/en/work/nx-logistic/): NX Logistic is a complete Saudi platform for managing transport companies' assets and operations NX designed and built: an asset registry and readiness KPIs, live GPS tracking and geofences, maintenance and rental/operating contracts, compliance and safety, and full asset lifecycle from acquisition to disposal, on a seat-based SaaS subscription with modules.
-- [NX Health — Hospital & clinic management system](https://nx.sa/en/work/nx-health/): NX Health is a complete Saudi platform for managing hospitals and clinics NX designed and built: appointments with a smart engine, an electronic medical record, video telemedicine, pharmacy, lab and radiology, billing and insurance, and a patient mobile app, across multiple branches and specialties, built to align with NPHIES, the Ministry of Health, and data-protection rules.
-- [IBP — Insurance Broker Platform](https://nx.sa/en/work/ibp/): IBP is the complete platform a Saudi insurance brokerage runs on end to end — a product we designed, own, and operate: clients, government verification, issuance, claims, finance, commissions, and reporting, compliant with PDPL and NCA and wired to Nafath, Wathiq, Yaqeen, and ZATCA. Available at ibp.payone.one.
-- [Nqlah — Logistics & transport platform](https://nx.sa/en/work/nqlah/): Nqlah is a Saudi logistics marketplace NX designed and built: it connects shipping companies with vetted carriers, with fleet and driver management, live shipment tracking, escrow payments released on delivery, wallets, commissions, and reconciliation — built to align with the Transport General Authority, ZATCA, and data-protection rules.
-- [iWork — an AI workforce that runs your business](https://nx.sa/en/work/iwork/): iWork is a Saudi platform that gives your business its own website with products, services and bookings, a CRM, and a team of AI employees for every department — sales, support, operations, finance and marketing — working with real tools, memory and permissions, answering across WhatsApp, Telegram and your website around the clock. Not a chatbot — a governed workforce.
-- [Nitaq · نطاق](https://nx.sa/en/work/nitaq/): A service marketplace built for the Saudi enterprise procurement cycle. Companies post requests across legal, accounting, design, IT, marketing and mo
 
 ## الصفحات العربية
 
@@ -105,13 +98,6 @@ to NX that its pages do not state.
 
 ### أعمالنا
 
-- [سوق تداول اللوحات — منصّة مزادات لوحات المركبات](https://nx.sa/ar/work/plate-auctions/): دراسة حالة: سوق لتداول لوحات المركبات المميّزة بثلاث طرق بيع — مزاد وسعر مباشر وسوم — مع عربون من المحفظة، وسعر احتياطي سرّي، وتمديد تلقائي، ومال محفوظ حتى نقل الملكية عبر أبشر.
-- [NX Logistic — منصة إدارة أساطيل شركات النقل وأصولها](https://nx.sa/ar/work/nx-logistic/): NX Logistic منصة سعودية متكاملة لإدارة أصول شركات النقليات وعملياتها صمّمناها وبنيناها: سجل أصول ومؤشرات جاهزية، وتتبّع GPS مباشر وسياجات جغرافية، وصيانة وعقود تشغيل وتأجير، وامتثال وسلامة، ودورة حياة الأصل من الاقتناء حتى الاستبعاد، باشتراك SaaS بمقاعد ووحدات.
-- [NX Health — نظام إدارة المستشفيات والعيادات](https://nx.sa/ar/work/nx-health/): NX Health منصة سعودية متكاملة لإدارة المستشفيات والعيادات صمّمناها وبنيناها: مواعيد بمحرّك ذكي، وملف طبي إلكتروني، وطب اتصالي بالفيديو، وصيدلية ومختبر وأشعة، وفواتير وتأمين، وتطبيق جوال للمريض، عبر فروع وتخصصات متعددة، بتصميم متوافق مع نفيس ووزارة الصحة وحماية البيانات.
-- [IBP — منصة وساطة التأمين](https://nx.sa/ar/work/ibp/): IBP منصة متكاملة تُدار بها شركة وساطة تأمين سعودية بالكامل، صمّمناها ونملكها ونشغّلها: عملاء وتحقق حكومي وإصدار ومطالبات ومالية وعمولات وتقارير، بامتثال PDPL وNCA وربط نفاذ وواثق ويقين وزاتكا. متاحة على ibp.payone.one.
-- [نقلة · Nqlah — منصة اللوجستيات والنقل](https://nx.sa/ar/work/nqlah/): نقلة منصة سوق لوجستية سعودية صمّمناها وبنيناها: تربط الشركات الشاحنة بالناقلين المعتمدين، بإدارة أسطول وسائقين، وتتبّع مباشر للشحنات، ودفع عبر Escrow يُصرف عند التسليم، ومحافظ وعمولات وتسويات، وتصميم متوافق مع هيئة النقل وزاتكا وحماية البيانات.
-- [iWork — قوى عاملة بالذكاء الاصطناعي تُدير عملك](https://nx.sa/ar/work/iwork/): iWork منصة سعودية تمنح عملك موقعاً إلكترونياً بمنتجات وخدمات وحجوزات، ونظام CRM، وفريق موظفين بالذكاء الاصطناعي لكل قسم — مبيعات وخدمة عملاء وعمليات ومالية وتسويق — يعملون بأدوات وذاكرة وصلاحيات، ويردّون عبر واتساب وتيليجرام وموقعك على مدار الساعة. ليست شات بوت، بل قوى عاملة محكومة.
-- [نطاق · Nitaq](https://nx.sa/ar/work/nitaq/): سوق خدمات مصمّم لدورة شراء المؤسسات السعودية. تنشر الشركات طلباتها في القانوني، المحاسبي، التصميم، تقنية المعلومات، التسويق وأكثر، ويتقدّم المزوّدون ا
 
 ## Optional
 
