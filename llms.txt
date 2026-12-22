@@ -30,6 +30,27 @@ to NX that its pages do not state.
 - [Multi-Party Logistics Payment System](https://nx.sa/en/solutions/commerce/logistics-pay/): Embed payments in transport management: hold the shipment value at booking, capture on proof of delivery, and split it across carrier, driver and partner.
 - [Expert & Creator Session Booking Platform](https://nx.sa/en/solutions/commerce/experts/): Launch a marketplace for consultants, coaches and creators: sell sessions, take a commission, give each expert a clear balance, and pay them out.
 
+### Sectors we serve
+
+- [Blockchain & Digital Assets](https://nx.sa/en/sectors/blockchain/): We build permissioned blockchain platforms in Saudi Arabia: asset and real-estate tokenisation, smart contracts for escrow and settlement, supply-chain traceability, and verifiable certificates and digital identity. Personal data stays off-chain, and no trading platforms.
+- [Booking & Reservations Platform](https://nx.sa/en/sectors/booking/): We build booking and appointment platforms in Saudi Arabia for clinics, salons, chalets, tourism and gyms: real-time availability with no double-booking, mada and Apple Pay deposits, WhatsApp reminders, multi-branch calendars and ZATCA-compliant invoices.
+- [Business Operating Systems (ERP)](https://nx.sa/en/sectors/business-systems/): We build ERP and business operating systems in Saudi Arabia: finance with ZATCA e-invoicing, HR and payroll ready for GOSI and Mudad, inventory, sales and reporting, with role-based access and audit trails, in one system.
+- [Enterprise E-Commerce, ZATCA-Ready, Surge-Proof](https://nx.sa/en/sectors/ecommerce/): We build enterprise online stores and multi-vendor marketplaces in Saudi Arabia that hold up under campaigns: a fast storefront, ZATCA Phase 2 invoicing, mada and Apple Pay across several gateways, smart Arabic search and automated returns.
+- [FinTech & Open Banking](https://nx.sa/en/sectors/fintech/): We build financial apps and systems in Saudi Arabia: wallets, financing and BNPL, collection, settlement and treasury, IBAN and business verification, with open banking and payments through central-bank-licensed partners.
+- [HealthTech & Telemedicine, MOH, Nafis & PDPL-Ready](https://nx.sa/en/sectors/healthtech/): We build telemedicine platforms, FHIR-ready health records and appointment and prescription systems in Saudi Arabia, connected to Nafis, MOH and health insurance, with Nafath identity and PDPL-aligned data handling.
+- [InsurTech, CCHI, Najm & Claims Automation](https://nx.sa/en/sectors/insurtech/): We build insurance platforms in Saudi Arabia that settle claims automatically, with instant quotes, automated underwriting and fraud detection, connected to CCHI, Najm and Nafath to Insurance Authority standards. You own the platform; we are not an insurer.
+- [Logistics & Supply Chain, Route AI, WMS & IoT Telemetry](https://nx.sa/en/sectors/logistics/): We build logistics platforms in Saudi Arabia: AI route optimisation, warehouse management, live shipment tracking, IoT and cold-chain telemetry, multi-carrier integration, FASAH customs flows and a returns engine.
+- [On-Demand Platforms, Dispatch, Matching & Surge Pricing](https://nx.sa/en/sectors/on-demand/): We build on-demand platforms in Saudi Arabia for ride-hailing, delivery and home services: matching and dispatch, honest ETAs, fair surge pricing, customer and provider apps, payments with ZATCA invoicing, and Nafath and Qiwa onboarding.
+- [PropTech & Real Estate, REGA & Ejar Integration](https://nx.sa/en/sectors/proptech/): We build real estate platforms in Saudi Arabia: listings with verified deeds, map search, digital Ejar contracts, conflict-safe auctions, deposit escrow and a broker portal, connected to REGA, Ejar and municipality data.
+
+### NX services
+
+- [NX 360, Core Operations Automation & Smart Integrations](https://nx.sa/en/services/automation360/): We turn repetitive manual work into automated flows: ZATCA-compliant e-invoicing, approval workflows, scheduled reports, accounting, ERP and CRM integration, Nafath verification and WhatsApp notifications. We start with the process that costs you most time.
+- [NX Connect, Saudi Regulatory Integration](https://nx.sa/en/services/connect/): We integrate your platform with Saudi government systems: ZATCA Fatoora Phase 2, Nafath, SAMA open banking, NCA cybersecurity controls, Ejar and REGA, and Nphies. We test in the sandbox and follow through to approval.
+- [NX Grow, Tech-Debt Liquidation & Refactoring](https://nx.sa/en/services/grow/): We modernize your existing platform while it runs: technical assessment, performance tuning, load readiness, automated tests with instant rollback, security fixes and NCA controls, and documentation handed to your team. In Saudi Arabia.
+- [NX Launch, Your Digital Foundation](https://nx.sa/en/services/launch/): We build your platform from scratch: an Arabic and English website, an admin panel, a mobile and web customer experience, automation and reports, as one system. A fixed quote in milestones, you own the code and data, and Saudi requirements covered.
+- [NX Scale, VC Due-Diligence Engine](https://nx.sa/en/services/scale/): We prepare your platform for an investor's technical due diligence before the round: technical audit, tamper-proof audit logs, security fixes and NCA controls, governance and access, load tests and a capacity plan, and data-room documents in Arabic and English.
+
 ### Case studies
 
 - [Plate Trading Marketplace — vehicle plate auctions](https://nx.sa/en/work/plate-auctions/): Case study: a marketplace for distinctive vehicle plates with three ways to sell — auction, fixed price and sealed offers — with wallet-held deposits, a secret reserve, auto-extension, and funds held until ownership transfers through Absher.
@@ -60,6 +81,27 @@ to NX that its pages do not state.
 - [نظام مدفوعات الامتياز التجاري وإدارة الفروع](https://nx.sa/ar/solutions/commerce/franchise/): كل فرع حساب فرعي مستقل، ورسوم الامتياز ومساهمة صندوق التسويق تُقتطع من كل فاتورة لحظة الدفع، مع رؤية موحّدة للمقر الرئيسي ودون مطالبات شهرية.
 - [نظام مدفوعات الشحن والنقل متعدد الأطراف](https://nx.sa/ar/solutions/commerce/logistics-pay/): ادمج الدفع داخل نظام إدارة النقل: حجز قيمة الشحنة عند الطلب، تحصيلها بعد إثبات التسليم، وتوزيعها على الناقل والسائق والشريك والمنصة.
 - [منصة حجز جلسات الخبراء والمدربين](https://nx.sa/ar/solutions/commerce/experts/): أطلق منصة للمستشارين والمدربين وصنّاع المحتوى: بيع جلسات وخدمات، عمولة للمنصة، رصيد واضح لكل خبير، واشتراك شهري يضيف مصدر دخل ثانيًا.
+
+### قطاعات نخدمها
+
+- [البلوكتشين والأصول الرقمية](https://nx.sa/ar/sectors/blockchain/): نبني منصات بلوكتشين مُصرّح بها في السعودية: ترميز الأصول والعقارات، وعقود ذكية للضمان والتسوية، وتتبع سلسلة الإمداد، وشهادات وهوية رقمية قابلة للتحقق. البيانات الشخصية خارج السلسلة، ولا منصات تداول.
+- [منصة الحجوزات والمواعيد](https://nx.sa/ar/sectors/booking/): نبني منصات حجز ومواعيد في السعودية للعيادات والصالونات والشاليهات والسياحة والنوادي: توفر لحظي بلا حجز مزدوج، وعربون بمدى وApple Pay، وتذكيرات واتساب، وفروع متعددة، وفواتير متوافقة مع زاتكا.
+- [أنظمة تشغيل الأعمال (ERP)](https://nx.sa/ar/sectors/business-systems/): نبني أنظمة ERP وتشغيل أعمال في السعودية: المالية والفوترة الإلكترونية المتوافقة مع زاتكا، والموارد البشرية والرواتب الجاهزة للتأمينات ومدد، والمخزون والمبيعات والتقارير، بصلاحيات حسب الدور وسجل تدقيق، في نظام واحد.
+- [التجارة الإلكترونية المؤسسية، جاهزة لـ ZATCA ومحصّنة من الموجات](https://nx.sa/ar/sectors/ecommerce/): نبني متاجر إلكترونية للشركات ومنصات متعددة البائعين في السعودية تتحمل ضغط الحملات: واجهة سريعة، وفوترة ZATCA المرحلة الثانية، ومدى وApple Pay مع عدة بوابات دفع، وبحث عربي ذكي، ومرتجعات تلقائية.
+- [التقنية المالية والمصرفية المفتوحة](https://nx.sa/ar/sectors/fintech/): نبني التطبيقات والأنظمة المالية في السعودية: محافظ، ومنصات تمويل و BNPL، وتحصيل وتسوية وخزينة، والتحقق من الآيبان والمنشآت، مع ربط المصرفية المفتوحة والمدفوعات عبر شركاء مرخّصين من البنك المركزي.
+- [التقنية الصحية والطب عن بُعد، تكامل وزارة الصحة ونفيس و PDPL](https://nx.sa/ar/sectors/healthtech/): نبني منصات الطب عن بُعد والسجلات الصحية المتوافقة مع FHIR وأنظمة المواعيد والوصفات في السعودية، مربوطة بنفيس ووزارة الصحة والتأمين الصحي، مع تحقق عبر نفاذ ومعالجة بيانات وفق PDPL.
+- [تقنية التأمين، CCHI ونجم وأتمتة المطالبات](https://nx.sa/ar/sectors/insurtech/): نبني منصات تأمين في السعودية تسوّي المطالبات تلقائياً، بتسعير فوري واكتتاب آلي وكشف احتيال، مربوطة بـ CCHI ونجم ونفاذ وبمعايير هيئة التأمين. نبني المنصة التي تملكها، ولسنا شركة تأمين.
+- [اللوجستيات وسلسلة التوريد، ذكاء المسارات و WMS وقياسات IoT](https://nx.sa/ar/sectors/logistics/): نبني منصات لوجستية في السعودية: تحسين المسارات بالذكاء الاصطناعي، وإدارة المستودعات، وتتبع الشحنات لحظياً، وقياسات IoT وسلاسل التبريد، وربط شركات الشحن، وتدفق فسح للجمارك، ومحرك المرتجعات.
+- [منصات حسب الطلب، الإرسال والمطابقة وتسعير الذروة](https://nx.sa/ar/sectors/on-demand/): نبني منصات الخدمات حسب الطلب في السعودية: طلب النقل والتوصيل والخدمات المنزلية، بمحرك مطابقة وإسناد، ووقت وصول صادق، وتسعير ذروة عادل، وتطبيقات للعميل والمزوّد، ودفع وفوترة ZATCA، وربط نفاذ وقوى.
+- [تقنية العقارات، تكامل REGA و إيجار](https://nx.sa/ar/sectors/proptech/): نبني منصات عقارية في السعودية: إعلانات بصكوك موثقة، وبحث بالخريطة، وعقود إيجار رقمية، ومزايدات آمنة من التعارض، وضمان للودائع، وبوابة للوسطاء، مربوطة بريقا وإيجار وبيانات الأمانات.
+
+### خدمات NX
+
+- [NX 360، أتمتة العمليات الجوهرية والتكاملات الذكية](https://nx.sa/ar/services/automation360/): نحوّل العمل اليدوي المتكرر إلى مسارات آلية: فوترة إلكترونية متوافقة مع زاتكا، ومسارات موافقات، وتقارير مجدولة، وربط المحاسبة وERP وCRM، وتحقق عبر نفاذ، وإشعارات واتساب. نبدأ بالعملية التي تستهلك وقتك أكثر.
+- [NX Connect، ربط الأنظمة الحكومية والتنظيمية](https://nx.sa/ar/services/connect/): ننفذ ربط منصتك مع الجهات الحكومية في السعودية: فاتورة زاتكا المرحلة الثانية، ونفاذ، والمصرفية المفتوحة لساما، وضوابط الأمن السيبراني، وإيجار والهيئة العامة للعقار، ونفيس. نختبر في البيئة التجريبية ونتابع حتى الاعتماد.
+- [NX Grow، تطوير وتحسين منصتك القائمة](https://nx.sa/ar/services/grow/): نطوّر منصتك أو نظامك الحالي وهو يعمل: تقييم تقني، تحسين الأداء والسرعة، تحمل الضغط، اختبارات تلقائية وتراجع فوري، سد الثغرات وضوابط الأمن السيبراني، وتوثيق وتسليم لفريقك. في السعودية.
+- [NX Launch، بناء وتأسيس منصتك الرقمية](https://nx.sa/ar/services/launch/): نبني منصتك من الصفر: موقع بالعربية والإنجليزية، ولوحة إدارة، وتجربة عملاء على الجوال والويب، وأتمتة وتقارير، في نظام واحد. عرض سعر ثابت على مراحل، والكود والبيانات ملكك، ومتوافقة مع متطلبات الجهات السعودية.
+- [NX Scale، محرك العناية الواجبة للمستثمرين](https://nx.sa/ar/services/scale/): نجهّز منصتك للمراجعة التقنية للمستثمر قبل الجولة: تدقيق تقني، سجلات تدقيق لا تُعدّل، سد الثغرات وضوابط الأمن السيبراني، حوكمة وصلاحيات، اختبارات حمل وخطة سعة، ووثائق غرفة البيانات بالعربية والإنجليزية.
 
 ### أعمالنا
 

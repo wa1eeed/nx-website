@@ -748,6 +748,35 @@ async function portalLibrary(userId, lang = null) {
       commission: await F.pageCommissionInfo(p.id, Number(r.id), wanted || r.lang), commission_headline: commParts.headline, commission_note: commParts.note,
       stats: stats.get(Number(r.id)) || { clicks: 0, leads: 0 } });
   }
+  // Site offers (owner 6.152): selected site solution/sector/service pages,
+  // same card shape as landing offers; the tracked link is the site page URL
+  // carrying the marketer code (attribution stamps the offer, see tracking).
+  const SO = require('../site/offers');
+  const siteRows = [...(wanted && wanted !== 'ar' ? [] : await SO.portalOffers('ar')),
+    ...(wanted && wanted !== 'en' ? [] : await SO.portalOffers('en'))];
+  const siteByPath = new Map(siteRows.map(r => [r.path, r]));
+  for (const r of siteRows) {
+    const url = `${siteUrl()}${r.path}`;
+    const link = p.code && p.status === 'active' ? `${url}?ref=${encodeURIComponent(p.code)}` : null;
+    const pair = siteByPath.get(SO.pairPath(r.path));
+    if (wanted && r.lang !== wanted && pair) { pairs[`site-${r.id}`] = `site-${pair.id}`; continue; }
+    if (wanted && r.lang !== wanted) continue;
+    const commParts = await F.siteOfferCommissionParts(p.id, r.id, wanted || r.lang);
+    const st = (await query(`SELECT
+      (SELECT count(*)::int FROM attribution_touchpoints WHERE site_offer_id=$1 AND profile_id=$2 AND outcome IN ('attributed','repeat','kept_existing')) AS clicks,
+      (SELECT count(*)::int FROM referrals WHERE site_offer_id=$1 AND profile_id=$2) AS leads`, [r.id, p.id])).rows[0];
+    items.push({ page_id: null, site_offer_id: r.id, slug: `site-${r.id}`, lang: r.lang,
+      pair_slug: pair && pair.lang !== r.lang ? `site-${pair.id}` : null,
+      title: r.service_name, service_name: r.service_name, cover: r.image_url, cover_alt: r.service_name,
+      summary: r.summary || '', audience: null, category: r.section_label, campaign_type: null,
+      expires_at: null, eligible_until: null, marketing_notes: null, terms: null,
+      preview_url: url, affiliate_link: link, og_image: r.image_url,
+      share_kit: shareKit(generatedShareKit({ lang: r.lang, title: r.service_name, summary: r.summary || '', audience: null }), link),
+      assets: r.image_url ? [{ src: r.image_url, label: r.lang === 'en' ? 'Offer image' : 'صورة العرض', kind: 'image' }] : [],
+      commission: await F.siteOfferCommissionInfo(p.id, r.id, wanted || r.lang),
+      commission_headline: commParts.headline, commission_note: commParts.note,
+      stats: { clicks: st.clicks, leads: st.leads } });
+  }
   return { code: p.code, status: p.status, lang: wanted, items, pairs };
 }
 // Self-service short links (§40): only for pages in the affiliate's own library, always
@@ -768,16 +797,20 @@ async function portalCreateLink(userId, input = {}) {
   const p = await portalProfile(userId);
   if (p.status !== 'active' || !p.code) fail(403, 'Your account must be active to create links', 'inactive');
   const lib = await portalLibrary(userId);
-  const page = lib.items.find(x => x.page_id === Number(input.page_id));
+  const page = input.site_offer_id
+    ? lib.items.find(x => x.site_offer_id === Number(input.site_offer_id))
+    : lib.items.find(x => x.page_id === Number(input.page_id));
   if (!page) fail(422, 'This page is not open to affiliates', 'bad_request');
   const st = await programSettings();
   const n = Number((await query(`SELECT count(*) FROM tracking_links l JOIN affiliate_codes c ON c.id=l.affiliate_code_id WHERE c.profile_id=$1 AND l.status='active'`, [p.id])).rows[0].count);
   if (n >= st.max_links_per_affiliate) fail(422, `You can keep up to ${st.max_links_per_affiliate} active links. Pause one first.`, 'limit');
   const channel = CHANNELS.includes(input.channel) ? input.channel : null;
   const label = clean(input.name, 120) || `${page.slug}${channel ? ' · ' + channel : ''}`;
-  const params = { utm_source: 'affiliate', utm_medium: channel || 'referral', utm_campaign: require('../landing/slug').campaignKey(page) };
+  const params = { utm_source: 'affiliate', utm_medium: channel || 'referral',
+    utm_campaign: page.site_offer_id ? `site-offer-${page.site_offer_id}` : require('../landing/slug').campaignKey(page) };
   const T = require('../tracking/service');
-  const l = await T.createLink(require('../../core/actor').systemActor(`affiliate:${p.id}`), { name: label, page: page.page_id, affiliate_code: p.code, params, channel });
+  const l = await T.createLink(require('../../core/actor').systemActor(`affiliate:${p.id}`),
+    { name: label, page: page.page_id, site_offer_id: page.site_offer_id || null, affiliate_code: p.code, params, channel });
   delete l.created_by; return l;
 }
 async function portalSetLinkStatus(userId, linkId, status) {

@@ -1539,6 +1539,107 @@
   }
 
   // ---------- hub ----------
+  // Site offers (owner 6.152): pick a site solution/sector/service page as an
+  // offer — card fields, commission %, hub/portal toggles. Saving one language
+  // creates its ar/en pair row automatically; each row is then edited alone.
+  async function siteOffersSection(main, editable) {
+    const d = await api('GET', '/landing/site-offers');
+    const SEC_AR = { solutions: 'الحلول', sectors: 'القطاعات', services: 'الخدمات' };
+    const out = h('div');
+    main.appendChild(h('h2', null, 'عروض من صفحات الموقع'));
+    main.appendChild(h('div', { class: 'msg info' },
+      'اختر أي صفحة من حلول أو قطاعات أو خدمات الموقع لتظهر عرضًا: في صفحة العروض (/landing) و/أو في لوحة المسوقين برابط متتبع وعمولة. ',
+      'عند اختيار صفحة تُنشأ نسختها باللغة الأخرى تلقائيًا، وتحرّر كل لغة على حدة بعدها. ',
+      'نسبة العمولة تُحتسب على صافي المبلغ المحصّل فعليًا من العميل بعد تأكيد الدفعة.'));
+    main.appendChild(out);
+    const form = (page, offer) => {
+      const f = {
+        service_name: h('input', { type: 'text', required: true, maxlength: 120, value: (offer && offer.service_name) || page.catalog_name }),
+        summary: h('textarea', { rows: 3, maxlength: 400, placeholder: 'تلقائيًا من وصف الصفحة (meta description)' }, (offer && offer.summary) || ''),
+        image_url: h('input', { type: 'url', class: 'ltr', dir: 'ltr', placeholder: 'تلقائيًا من صورة مشاركة الصفحة (og:image)', value: (offer && offer.image_url) || '' }),
+        commission_rate: h('input', { type: 'number', min: '0', max: '100', step: '0.25', value: offer && offer.commission_rate != null ? offer.commission_rate : '' }),
+        sort_order: h('input', { type: 'number', step: '1', value: offer ? offer.sort_order : 0 }),
+        show_in_hub: h('input', { type: 'checkbox', checked: !offer || offer.show_in_hub }),
+        show_in_portal: h('input', { type: 'checkbox', checked: !offer || offer.show_in_portal }),
+      };
+      const L = (label, el, hint) => h('label', { class: 'f' }, h('span', null, label), el, hint ? h('small', null, hint) : null);
+      // Auto image from the page share image (og:image), replaceable by upload.
+      const autoImg = page.seo && page.seo.og_image;
+      const imgPrev = h('div', { class: 'row' });
+      const drawPrev = () => { clear(imgPrev); const src = f.image_url.value || autoImg;
+        if (src) imgPrev.appendChild(h('img', { src, alt: '', width: 240, height: 126, style: 'object-fit:cover;border-radius:10px' }));
+        imgPrev.appendChild(h('span', { class: 'small muted' }, f.image_url.value
+          ? 'صورة مخصصة لهذا العرض.'
+          : autoImg ? 'ستُستخدم صورة مشاركة الصفحة تلقائيًا. ارفع صورة لاستبدالها (يفضل 1200×630).'
+          : 'لا صورة مشاركة في الصفحة؛ ارفع صورة (يفضل 1200×630).')); };
+      f.image_url.addEventListener('input', drawPrev); drawPrev();
+      const seoIssues = (page.seo && page.seo.issues) || [];
+      dialog(`${offer ? 'تعديل عرض' : 'إضافة عرض'} — ${page.path}`, [
+        L('اسم الخدمة (عنوان بطاقة العرض)', f.service_name),
+        L('الملخص', f.summary, 'يظهر تحت العنوان في بطاقة العرض ولوحة المسوقين.'),
+        L('صورة العرض', f.image_url, 'اتركها فارغة لاستخدام صورة مشاركة الصفحة تلقائيًا، أو ارفع صورة بديلة.'),
+        imgPrev,
+        h('div', { class: 'row' }, h('button', { class: 'btn sm', type: 'button', onclick: () => pickMedia('image', (x) => { f.image_url.value = x.url; drawPrev(); }) }, icon('photo'), 'رفع / اختيار صورة بديلة'),
+          f.image_url.value ? h('button', { class: 'btn sm', type: 'button', onclick: () => { f.image_url.value = ''; drawPrev(); } }, 'العودة لصورة الصفحة') : null),
+        seoIssues.length ? h('div', { class: 'msg info' }, `تنبيه SEO لهذه الصفحة: ${seoIssues.join('، ')}. راجع وسوم المشاركة والمخطط والأسئلة الشائعة في الصفحة نفسها.`) : null,
+        L('نسبة عمولة المسوق ٪', f.commission_rate, 'اتركها فارغة إن لم تكن هناك عمولة خاصة بهذا العرض.'),
+        L('ترتيب الظهور (الأعلى أولًا)', f.sort_order),
+        h('label', { class: 'f' }, f.show_in_hub, h('span', null, 'إظهار في صفحة العروض /landing')),
+        h('label', { class: 'f' }, f.show_in_portal, h('span', null, 'إظهار في لوحة المسوقين (رابط متتبع + عمولة)')),
+      ], async () => {
+        const r = await api('POST', '/landing/site-offers', { path: page.path,
+          service_name: f.service_name.value, summary: f.summary.value || null,
+          image_url: f.image_url.value || null,
+          commission_rate: f.commission_rate.value === '' ? null : Number(f.commission_rate.value),
+          sort_order: parseInt(f.sort_order.value || '0', 10),
+          show_in_hub: f.show_in_hub.checked, show_in_portal: f.show_in_portal.checked });
+        toast(offer ? 'حُفظ العرض' : 'أُضيف العرض ونسخته باللغة الأخرى');
+        viewHub();
+        return r;
+      });
+    };
+    if (editable) {
+      const free = d.pages.filter(p => !p.offer);
+      if (free.length) {
+        const sel = h('select', { 'aria-label': 'اختيار صفحة من الموقع' },
+          ['solutions', 'sectors', 'services'].map(sec => h('optgroup', { label: SEC_AR[sec] },
+            free.filter(p => p.section === sec).map(p => h('option', { value: p.path },
+              `${p.lang === 'ar' ? 'عربي' : 'English'} — ${p.catalog_name} (${p.path})`)))));
+        main.appendChild(h('div', { class: 'row' }, sel,
+          h('button', { class: 'btn primary', type: 'button', onclick: () => {
+            const page = d.pages.find(p => p.path === sel.value);
+            if (page) form(page, null);
+          } }, icon('plus'), 'إضافة كعرض')));
+      }
+    }
+    if (!d.offers.length) {
+      main.appendChild(h('p', { class: 'muted small' }, 'لا عروض من صفحات الموقع بعد. اختر صفحة أعلاه لتظهر في صفحة العروض ولوحة المسوقين.'));
+      return;
+    }
+    main.appendChild(h('table', null,
+      h('thead', null, h('tr', null, ['الصورة', 'اسم الخدمة', 'الصفحة', 'العمولة', 'صفحة العروض', 'لوحة المسوقين', ''].map(t => h('th', null, t)))),
+      h('tbody', null, d.offers.map(o => {
+        const page = d.pages.find(p => p.path === o.path) || { path: o.path, catalog_name: o.service_name };
+        return h('tr', null,
+          h('td', null, o.image_url ? h('img', { src: o.image_url, alt: '', width: 96, height: 50, loading: 'lazy', style: 'object-fit:cover;border-radius:8px' }) : h('span', { class: 'muted small' }, 'بدون صورة')),
+          h('td', null, h('b', null, o.service_name), o.summary ? h('div', { class: 'small muted' }, o.summary) : null),
+          h('td', null, h('a', { class: 'ltr', href: o.path, target: '_blank', rel: 'noopener' }, o.path),
+            h('div', { class: 'small muted' }, `${SEC_AR[o.section]} · ${o.lang === 'ar' ? 'العربية' : 'English'}`),
+            page.seo && page.seo.issues && page.seo.issues.length
+              ? h('div', null, badge('pending', `SEO: ${page.seo.issues.join('، ')}`))
+              : h('div', null, badge('active', 'SEO مكتمل'))),
+          h('td', null, o.commission_rate != null ? `${o.commission_rate}٪` : '—'),
+          h('td', null, o.show_in_hub ? badge('active', 'يظهر') : badge('archived', 'مخفي')),
+          h('td', null, o.show_in_portal ? badge('active', 'يظهر') : badge('archived', 'مخفي')),
+          h('td', null, editable ? [h('button', { class: 'btn sm', type: 'button', onclick: () => form(page, o) }, 'تعديل'), ' ',
+            h('button', { class: 'btn sm danger', type: 'button', onclick: async () => {
+              if (confirm(`حذف عرض «${o.service_name}» (${o.path})؟ الصفحة نفسها لا تتأثر، ونسخة اللغة الأخرى تبقى.`)) {
+                if (await act(() => api('DELETE', `/landing/site-offers/${o.id}`), 'حُذف العرض', out)) viewHub();
+              }
+            } }, 'حذف')] : null));
+      }))));
+  }
+
   async function viewHub() {
     dirtyCheck = null;
     const d = await api('GET', '/landing/hub');
@@ -1588,6 +1689,7 @@
       main.appendChild(h('div', { class: 'card' }, h('h3', null, T.lang[lang]), listEl,
         editable ? h('button', { class: 'btn', type: 'button', onclick: () => act(() => api('POST', '/landing/featured/order', { lang, order }), 'حُفظ الترتيب') }, 'حفظ الترتيب') : null));
     }
+    await siteOffersSection(main, editable);
   }
 
   // ---------- marketing knowledge base (Settings → مراجع Claude, owner 6.60) ----------

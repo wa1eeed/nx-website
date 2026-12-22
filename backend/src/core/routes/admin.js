@@ -26,6 +26,7 @@ const CP = require('../../modules/campaigns/service');
 const CU = require('../../modules/customers/service');
 const IG = require('../../modules/integrations/service');
 const SP = require('../../modules/site/service');
+const SO = require('../../modules/site/offers');
 const { REGISTRY, COMPONENTS } = require('../../modules/landing/components/library');
 const D = require('../../modules/landing/doc');
 const { getSetting, putSetting } = require('../settings');
@@ -117,6 +118,10 @@ router.get('/landing/hub', A((a) => L.getHub(a)));
 router.put('/landing/hub/:lang', A((a, r) => L.updateHub(a, r.params.lang, r.body)));
 router.post('/landing/categories', A((a, r) => L.manageCategories(a, r.body)));
 router.post('/landing/featured/order', A((a, r) => L.reorderFeatured(a, r.body)));
+// site offers (owner 6.152): site solution/sector/service pages selected as offers
+router.get('/landing/site-offers', A((a) => SO.listAdmin(a)));
+router.post('/landing/site-offers', A((a, r) => SO.save(a, r.body || {})));
+router.delete('/landing/site-offers/:id', A((a, r) => SO.remove(a, r.params.id)));
 // knowledge
 router.get('/knowledge-meta', A(async (a) => { requirePerm(a, 'knowledge.read'); return { kinds: K.KINDS, data_schemas: K.DATA_SCHEMAS, counts: await K.summary(a) }; }));
 router.get('/knowledge', A((a, r) => K.list(a, r.query)));

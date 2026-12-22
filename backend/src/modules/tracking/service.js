@@ -123,10 +123,15 @@ async function pageEligible(db, pageId, profileId = null) {
  * Apply one affiliate touch. Returns { outcome, attribution_id?, reason? }.
  * Outcomes: attributed | repeat | kept_existing | invalid | bot | suspicious | opted_out.
  */
-async function affiliateTouch(db, { visitorId, visitId, code, linkId, pageId, bot, suspicious, optedOut, sessionUserId, ipH }) {
+async function affiliateTouch(db, { visitorId, visitId, code, linkId, pageId, path, bot, suspicious, optedOut, sessionUserId, ipH }) {
+  // Site offer (owner 6.152): the tracked link's offer, else the offer whose
+  // site page this touch landed on (only while it is open to marketers).
+  let siteOfferId = null;
+  if (linkId) siteOfferId = ((await db.query('SELECT site_offer_id FROM tracking_links WHERE id=$1', [linkId])).rows[0] || {}).site_offer_id || null;
+  if (!siteOfferId && path) siteOfferId = ((await db.query('SELECT id FROM site_offers WHERE path=$1 AND show_in_portal', [String(path).split('?')[0]])).rows[0] || {}).id || null;
   const log = async (outcome, extra = {}) => {
-    await db.query(`INSERT INTO attribution_touchpoints(visitor_id, visit_id, code_raw, profile_id, attribution_id, outcome, reason, link_id, page_id, ip_hash)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, [visitorId || null, visitId || null, code, extra.profile_id || null, extra.attribution_id || null, outcome, extra.reason || null, linkId || null, pageId || null, ipH]);
+    await db.query(`INSERT INTO attribution_touchpoints(visitor_id, visit_id, code_raw, profile_id, attribution_id, outcome, reason, link_id, page_id, site_offer_id, ip_hash)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, [visitorId || null, visitId || null, code, extra.profile_id || null, extra.attribution_id || null, outcome, extra.reason || null, linkId || null, pageId || null, siteOfferId, ipH]);
     return { outcome, ...extra };
   };
   if (bot) return log('bot', { reason: 'automated traffic' });
@@ -163,9 +168,9 @@ async function affiliateTouch(db, { visitorId, visitId, code, linkId, pageId, bo
     return log('kept_existing', { profile_id: c.profile_id, attribution_id: active.id, reason: 'first valid touch already active for another affiliate' });
   }
   const pol = await currentPolicy(db);
-  const { rows } = await db.query(`INSERT INTO affiliate_attributions(visitor_id, profile_id, code_id, code_used, policy_id, policy_version, window_days, expires_at, visit_id, link_id, page_id)
-    VALUES ($1,$2,$3,$4,$5,$6,$7, now() + make_interval(days => $7), $8,$9,$10) RETURNING id, expires_at`,
-  [visitorId, c.profile_id, c.id, c.code, pol.id, pol.version, pol.window_days, visitId || null, linkId || null, pageId || null]);
+  const { rows } = await db.query(`INSERT INTO affiliate_attributions(visitor_id, profile_id, code_id, code_used, policy_id, policy_version, window_days, expires_at, visit_id, link_id, page_id, site_offer_id)
+    VALUES ($1,$2,$3,$4,$5,$6,$7, now() + make_interval(days => $7), $8,$9,$10,$11) RETURNING id, expires_at`,
+  [visitorId, c.profile_id, c.id, c.code, pol.id, pol.version, pol.window_days, visitId || null, linkId || null, pageId || null, siteOfferId]);
   return log('attributed', { profile_id: c.profile_id, attribution_id: rows[0].id, expires_at: rows[0].expires_at });
 }
 
@@ -200,14 +205,14 @@ async function record(input) {
     let affiliate = null;
     if (code && input.navigation !== false) {
       const suspicious = await suspiciousBurst(db, ipH, code, st.suspicious_clicks_per_hour);
-      affiliate = await affiliateTouch(db, { visitorId, visitId: visit.id, code, linkId: input.linkId, pageId: input.pageId, bot, suspicious, optedOut: input.optedOut, sessionUserId: input.sessionUserId, ipH });
+      affiliate = await affiliateTouch(db, { visitorId, visitId: visit.id, code, linkId: input.linkId, pageId: input.pageId, path: input.path, bot, suspicious, optedOut: input.optedOut, sessionUserId: input.sessionUserId, ipH });
     } else if (input.typedCode) {
       // A code the customer typed on a site form (owner 6.34). Same checks and first-valid-touch rule as a
       // link; the caller opens the resulting referral UNDER REVIEW, never as an automatic one.
       const typed = normCode(input.typedCode);
       if (typed) {
         const suspicious = await suspiciousBurst(db, ipH, typed, st.suspicious_clicks_per_hour);
-        affiliate = { ...(await affiliateTouch(db, { visitorId, visitId: visit.id, code: typed, pageId: input.pageId, bot, suspicious, optedOut: input.optedOut, sessionUserId: input.sessionUserId, ipH })), typed: true, code: typed };
+        affiliate = { ...(await affiliateTouch(db, { visitorId, visitId: visit.id, code: typed, pageId: input.pageId, path: input.path, bot, suspicious, optedOut: input.optedOut, sessionUserId: input.sessionUserId, ipH })), typed: true, code: typed };
       }
     }
     if (input.eventType) {
@@ -283,7 +288,7 @@ async function resolveAffiliateCode(db, code) {
   if (!c || c.status === 'retired') fail(400, 'unknown affiliate code', 'bad_request');
   return c;
 }
-const presentLink = (l) => ({ id: Number(l.id), code: l.code, short_url: `${siteUrl()}/go/${l.code}`, name: l.name, destination: l.destination, page_id: l.page_id && Number(l.page_id),
+const presentLink = (l) => ({ id: Number(l.id), code: l.code, short_url: `${siteUrl()}/go/${l.code}`, name: l.name, destination: l.destination, page_id: l.page_id && Number(l.page_id), site_offer_id: l.site_offer_id && Number(l.site_offer_id),
   campaign_id: l.campaign_id && Number(l.campaign_id), affiliate_code: l.affiliate_code || null, params: l.params, channel: l.channel, status: l.status,
   expires_at: l.expires_at, created_by: l.created_by, created_at: l.created_at, updated_at: l.updated_at,
   ...(l.clicks != null ? { clicks: Number(l.clicks), human_clicks: Number(l.human_clicks), visits: Number(l.visits || 0) } : {}) });
@@ -299,7 +304,12 @@ async function createLink(actor, input = {}) {
   if (!input.name || !String(input.name).trim()) fail(400, 'اسم الرابط مطلوب', 'bad_request');
   return tx(async (db) => {
     let page = await resolvePage(db, input.page);
-    const destination = checkDestination(input.destination || (page ? `/landing/${page.slug}/` : null));
+    let siteOffer = null;
+    if (input.site_offer_id) {
+      siteOffer = (await db.query('SELECT id, path FROM site_offers WHERE id=$1', [Number(input.site_offer_id) || 0])).rows[0];
+      if (!siteOffer) fail(404, `site offer ${input.site_offer_id} not found`, 'not_found');
+    }
+    const destination = checkDestination(input.destination || (page ? `/landing/${page.slug}/` : siteOffer ? siteOffer.path : null));
     // A destination that is a landing page's own URL links to that page, so its stats include the link.
     if (!page) { const m = /^\/landing\/([a-z0-9-]+)\/$/.exec(destination); if (m) page = (await db.query('SELECT id, slug, lang FROM landing_pages WHERE slug=$1', [m[1]])).rows[0] || null; }
     const aff = await resolveAffiliateCode(db, input.affiliate_code);
@@ -312,9 +322,9 @@ async function createLink(actor, input = {}) {
     for (let i = 0; i < 6 && !row; i++) {
       const code = input.code ? String(input.code) : newLinkCode();
       if (!/^[A-Za-z0-9]{4,16}$/.test(code)) fail(400, 'code must be 4-16 letters/digits', 'bad_request');
-      const r = await db.query(`INSERT INTO tracking_links(code, name, destination, page_id, campaign_id, affiliate_code_id, params, channel, expires_at, created_by)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (code) DO NOTHING RETURNING *`,
-      [code, clean(input.name, 160), destination, page ? page.id : null, input.campaign_id || null, aff ? aff.id : null, params, clean(input.channel, 60), expires, actor.label]);
+      const r = await db.query(`INSERT INTO tracking_links(code, name, destination, page_id, site_offer_id, campaign_id, affiliate_code_id, params, channel, expires_at, created_by)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT (code) DO NOTHING RETURNING *`,
+      [code, clean(input.name, 160), destination, page ? page.id : null, siteOffer ? siteOffer.id : null, input.campaign_id || null, aff ? aff.id : null, params, clean(input.channel, 60), expires, actor.label]);
       row = r.rows[0];
       if (!row && input.code) fail(409, 'this short code is taken', 'conflict');
     }

@@ -54,11 +54,12 @@ async function balances(db, profileId) {
 }
 
 // ---------------------------------------------------------------- rules (§49)
-// Specificity: affiliate 16, group 8, page 5, campaign 4, product 2. Highest wins; ties → newest effective_from, newest id.
-async function findRule(db, { profileId, productId, pageId, date, currency }) {
+// Specificity: affiliate 16, group 8, page/site-offer 5, campaign 4, product 2. Highest wins; ties → newest effective_from, newest id.
+async function findRule(db, { profileId, productId, pageId, siteOfferId, date, currency }) {
   const { rows } = await db.query(`SELECT r.*,
       (CASE WHEN r.profile_id IS NOT NULL THEN 16 ELSE 0 END + CASE WHEN r.group_id IS NOT NULL THEN 8 ELSE 0 END +
-       CASE WHEN r.page_id IS NOT NULL THEN 5 ELSE 0 END + CASE WHEN r.campaign_id IS NOT NULL THEN 4 ELSE 0 END +
+       CASE WHEN r.page_id IS NOT NULL THEN 5 ELSE 0 END + CASE WHEN r.site_offer_id IS NOT NULL THEN 5 ELSE 0 END +
+       CASE WHEN r.campaign_id IS NOT NULL THEN 4 ELSE 0 END +
        CASE WHEN r.product_id IS NOT NULL THEN 2 ELSE 0 END) AS specificity
     FROM commission_rules r
     WHERE r.status='active' AND r.effective_from <= $4::date AND (r.effective_until IS NULL OR r.effective_until >= $4::date)
@@ -66,14 +67,15 @@ async function findRule(db, { profileId, productId, pageId, date, currency }) {
       AND (r.group_id IS NULL OR EXISTS (SELECT 1 FROM affiliate_group_members m WHERE m.group_id=r.group_id AND m.profile_id=$1))
       AND (r.product_id IS NULL OR r.product_id = $2)
       AND (r.page_id IS NULL OR r.page_id = $3)
+      AND (r.site_offer_id IS NULL OR r.site_offer_id = $6)
       AND (r.campaign_id IS NULL OR EXISTS (SELECT 1 FROM campaign_pages cp WHERE cp.campaign_id=r.campaign_id AND cp.page_id=$3))
       AND ($5::text IS NULL OR r.currency = $5 OR r.kind = 'percentage')
-    ORDER BY specificity DESC, r.effective_from DESC, r.id DESC LIMIT 1`, [profileId, productId || null, pageId || null, date, currency || null]);
+    ORDER BY specificity DESC, r.effective_from DESC, r.id DESC LIMIT 1`, [profileId, productId || null, pageId || null, date, currency || null, siteOfferId || null]);
   return rows[0] || null;
 }
 const snapshot = (r) => ({ id: Number(r.id), name: r.name, kind: r.kind, rate: r.rate, fixed_amount: r.fixed_amount, currency: r.currency, applies_to: r.applies_to,
   min_payment: r.min_payment, holding_days: r.holding_days, approval: r.approval, scope: { profile_id: r.profile_id && Number(r.profile_id), group_id: r.group_id && Number(r.group_id),
-    product_id: r.product_id, page_id: r.page_id && Number(r.page_id), campaign_id: r.campaign_id && Number(r.campaign_id) }, effective_from: r.effective_from, effective_until: r.effective_until });
+    product_id: r.product_id, page_id: r.page_id && Number(r.page_id), site_offer_id: r.site_offer_id && Number(r.site_offer_id), campaign_id: r.campaign_id && Number(r.campaign_id) }, effective_from: r.effective_from, effective_until: r.effective_until });
 // Commission (halalas) for a base under a frozen rule; 0 when the base is below the rule minimum.
 function calc(snap, baseH) {
   if (baseH <= 0) return 0;
@@ -86,7 +88,7 @@ const describeRule = (r, lang = 'ar') => {
   return lang === 'en' ? `${r.fixed_amount} ${r.currency} per qualifying payment` : `${r.fixed_amount} ${r.currency} عن كل دفعة مؤهلة`;
 };
 
-const RULE_FIELDS = ['name', 'kind', 'rate', 'fixed_amount', 'currency', 'profile_id', 'group_id', 'product_id', 'page_id', 'campaign_id', 'applies_to', 'min_payment', 'holding_days', 'approval', 'effective_from', 'effective_until', 'public_note'];
+const RULE_FIELDS = ['name', 'kind', 'rate', 'fixed_amount', 'currency', 'profile_id', 'group_id', 'product_id', 'page_id', 'site_offer_id', 'campaign_id', 'applies_to', 'min_payment', 'holding_days', 'approval', 'effective_from', 'effective_until', 'public_note'];
 async function normRule(db, input, prev = {}) {
   const r = { ...prev };
   for (const k of RULE_FIELDS) if (input[k] !== undefined) r[k] = input[k] === '' ? null : input[k];
@@ -101,25 +103,27 @@ async function normRule(db, input, prev = {}) {
   r.effective_from = isoDate(r.effective_from || today(), 'effective_from');
   if (r.effective_until) { r.effective_until = isoDate(r.effective_until, 'effective_until'); if (r.effective_until < r.effective_from) fail(400, 'effective_until is before effective_from'); }
   if (r.page_id && r.campaign_id) fail(400, 'choose a page or a campaign, not both');
+  if (r.site_offer_id && (r.page_id || r.campaign_id)) fail(400, 'choose a site offer, a page or a campaign, not more than one');
   const exists = async (sql, id, what) => { if (id != null && !(await db.query(sql, [id])).rows[0]) fail(400, `${what} ${id} not found`); };
   await exists('SELECT 1 FROM affiliate_profiles WHERE id=$1', r.profile_id, 'affiliate');
   await exists('SELECT 1 FROM affiliate_groups WHERE id=$1', r.group_id, 'group');
   await exists('SELECT 1 FROM products WHERE id=$1', r.product_id, 'product');
   await exists('SELECT 1 FROM landing_pages WHERE id=$1', r.page_id, 'page');
+  await exists('SELECT 1 FROM site_offers WHERE id=$1', r.site_offer_id, 'site offer');
   await exists('SELECT 1 FROM campaigns WHERE id=$1', r.campaign_id, 'campaign');
   r.public_note = clean(r.public_note, 300);
   return r;
 }
 const presentRule = (r) => ({ id: Number(r.id), name: r.name, kind: r.kind, rate: r.rate, fixed_amount: r.fixed_amount, currency: r.currency,
   profile_id: r.profile_id && Number(r.profile_id), affiliate_name: r.affiliate_name || null, group_id: r.group_id && Number(r.group_id), group_name: r.group_name || null,
-  product_id: r.product_id, product_name: r.product_name || null, page_id: r.page_id && Number(r.page_id), page_slug: r.page_slug || null, campaign_id: r.campaign_id && Number(r.campaign_id), campaign_name: r.campaign_name || null,
+  product_id: r.product_id, product_name: r.product_name || null, page_id: r.page_id && Number(r.page_id), page_slug: r.page_slug || null, site_offer_id: r.site_offer_id && Number(r.site_offer_id), site_offer_path: r.site_offer_path || null, campaign_id: r.campaign_id && Number(r.campaign_id), campaign_name: r.campaign_name || null,
   applies_to: r.applies_to, min_payment: r.min_payment, holding_days: r.holding_days, approval: r.approval, effective_from: r.effective_from, effective_until: r.effective_until,
   status: r.status, public_note: r.public_note, summary: describeRule(r), created_by: r.created_by, activated_by: r.activated_by, activated_at: r.activated_at, created_at: r.created_at, updated_at: r.updated_at,
   ...(r.uses != null ? { commissions: Number(r.uses) } : {}) });
-const RULE_SELECT = `SELECT r.*, ap.display_name AS affiliate_name, g.name AS group_name, pr.name_ar AS product_name, lp.slug AS page_slug, c.name AS campaign_name,
+const RULE_SELECT = `SELECT r.*, ap.display_name AS affiliate_name, g.name AS group_name, pr.name_ar AS product_name, lp.slug AS page_slug, so.path AS site_offer_path, c.name AS campaign_name,
   (SELECT count(*) FROM commission_records x WHERE x.rule_id=r.id) AS uses
   FROM commission_rules r LEFT JOIN affiliate_profiles ap ON ap.id=r.profile_id LEFT JOIN affiliate_groups g ON g.id=r.group_id
-  LEFT JOIN products pr ON pr.id=r.product_id LEFT JOIN landing_pages lp ON lp.id=r.page_id LEFT JOIN campaigns c ON c.id=r.campaign_id`;
+  LEFT JOIN products pr ON pr.id=r.product_id LEFT JOIN landing_pages lp ON lp.id=r.page_id LEFT JOIN site_offers so ON so.id=r.site_offer_id LEFT JOIN campaigns c ON c.id=r.campaign_id`;
 
 async function listRules(actor, { status } = {}) {
   requirePerm(actor, 'commissions.read');
@@ -136,9 +140,9 @@ async function saveRule(actor, id, input = {}) {
   return tx(async (db) => {
     if (!id) {
       const r = await normRule(db, input);
-      const row = (await db.query(`INSERT INTO commission_rules(name, kind, rate, fixed_amount, currency, profile_id, group_id, product_id, page_id, campaign_id, applies_to, min_payment, holding_days, approval, effective_from, effective_until, public_note, created_by)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING id`,
-      [r.name, r.kind, r.rate, r.fixed_amount, r.currency, r.profile_id, r.group_id, r.product_id, r.page_id, r.campaign_id, r.applies_to, r.min_payment, r.holding_days, r.approval, r.effective_from, r.effective_until, r.public_note, actor.label])).rows[0];
+      const row = (await db.query(`INSERT INTO commission_rules(name, kind, rate, fixed_amount, currency, profile_id, group_id, product_id, page_id, site_offer_id, campaign_id, applies_to, min_payment, holding_days, approval, effective_from, effective_until, public_note, created_by)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) RETURNING id`,
+      [r.name, r.kind, r.rate, r.fixed_amount, r.currency, r.profile_id, r.group_id, r.product_id, r.page_id, r.site_offer_id, r.campaign_id, r.applies_to, r.min_payment, r.holding_days, r.approval, r.effective_from, r.effective_until, r.public_note, actor.label])).rows[0];
       await audit(db, actor, 'commission_rule.create', { entityType: 'commission_rule', entityId: row.id, after: r });
       return presentRule(await getRule(db, row.id));
     }
@@ -160,9 +164,9 @@ async function saveRule(actor, id, input = {}) {
         effective_until: prev.effective_until instanceof Date ? prev.effective_until.toISOString().slice(0, 10) : prev.effective_until };
       next = await normRule(db, input, base);
     }
-    await db.query(`UPDATE commission_rules SET name=$2, kind=$3, rate=$4, fixed_amount=$5, currency=$6, profile_id=$7, group_id=$8, product_id=$9, page_id=$10, campaign_id=$11,
-      applies_to=$12, min_payment=$13, holding_days=$14, approval=$15, effective_from=$16, effective_until=$17, public_note=$18, updated_at=now() WHERE id=$1`,
-    [prev.id, next.name, next.kind, next.rate, next.fixed_amount, next.currency, next.profile_id, next.group_id, next.product_id, next.page_id, next.campaign_id,
+    await db.query(`UPDATE commission_rules SET name=$2, kind=$3, rate=$4, fixed_amount=$5, currency=$6, profile_id=$7, group_id=$8, product_id=$9, page_id=$10, site_offer_id=$11, campaign_id=$12,
+      applies_to=$13, min_payment=$14, holding_days=$15, approval=$16, effective_from=$17, effective_until=$18, public_note=$19, updated_at=now() WHERE id=$1`,
+    [prev.id, next.name, next.kind, next.rate, next.fixed_amount, next.currency, next.profile_id, next.group_id, next.product_id, next.page_id, next.site_offer_id, next.campaign_id,
       next.applies_to, next.min_payment, next.holding_days, next.approval, next.effective_from, next.effective_until, next.public_note]);
     await audit(db, actor, 'commission_rule.update', { entityType: 'commission_rule', entityId: prev.id, before: presentRule(prev), after: next });
     return presentRule(await getRule(db, prev.id));
@@ -322,7 +326,7 @@ async function processConfirmed(db, pay, actorLabel) {
   const prof = (await db.query('SELECT id, status FROM affiliate_profiles WHERE id=$1', [r.profile_id])).rows[0];
   const lead = (await db.query('SELECT page_id FROM hub_leads WHERE id=$1', [r.lead_id])).rows[0] || {};
   const paidAt = pay.paid_at instanceof Date ? pay.paid_at.toISOString().slice(0, 10) : String(pay.paid_at);
-  const rule = await findRule(db, { profileId: r.profile_id, productId: pay.product_id, pageId: lead.page_id, date: paidAt, currency: pay.currency });
+  const rule = await findRule(db, { profileId: r.profile_id, productId: pay.product_id, pageId: lead.page_id, siteOfferId: r.site_offer_id, date: paidAt, currency: pay.currency });
   let amountH = null; let status = 'under_review'; let reason = null; let snap = null;
   if (!rule) reason = 'no active commission rule applies; set one up, then recalculate';
   else {
@@ -583,7 +587,7 @@ async function recalculateCommission(actor, id) {
     const p = (await db.query('SELECT * FROM payment_records WHERE id=$1', [c.payment_id])).rows[0];
     const r = (await db.query('SELECT * FROM referrals WHERE id=$1', [c.referral_id])).rows[0];
     const lead = (await db.query('SELECT page_id FROM hub_leads WHERE id=$1', [r.lead_id])).rows[0] || {};
-    const rule = await findRule(db, { profileId: c.profile_id, productId: p.product_id, pageId: lead.page_id, date: d10(p.paid_at), currency: p.currency });
+    const rule = await findRule(db, { profileId: c.profile_id, productId: p.product_id, pageId: lead.page_id, siteOfferId: r.site_offer_id, date: d10(p.paid_at), currency: p.currency });
     if (!rule) fail(422, 'still no active rule for this payment date, affiliate, page and product', 'no_rule');
     const snap = snapshot(rule);
     const refunded = H((await db.query('SELECT COALESCE(sum(eligible_net_amount),0) AS n FROM refund_records WHERE payment_id=$1', [p.id])).rows[0].n);
@@ -719,7 +723,7 @@ async function previewCommission(actor, input = {}) {
   const netH = input.eligible_net_amount ? M.toHalalas(input.eligible_net_amount, 'eligible_net_amount') : amountH - taxH;
   const profileId = Number(input.affiliate_id) || 0;
   if (!(await query('SELECT 1 FROM affiliate_profiles WHERE id=$1', [profileId])).rows[0]) fail(404, 'affiliate not found', 'not_found');
-  const rule = await findRule({ query }, { profileId, productId: input.product_id || null, pageId: input.page_id || null, date: input.paid_at ? isoDate(input.paid_at, 'paid_at') : today(), currency: String(input.currency || 'SAR').toUpperCase() });
+  const rule = await findRule({ query }, { profileId, productId: input.product_id || null, pageId: input.page_id || null, siteOfferId: input.site_offer_id || null, date: input.paid_at ? isoDate(input.paid_at, 'paid_at') : today(), currency: String(input.currency || 'SAR').toUpperCase() });
   if (!rule) return { rule: null, eligible_net: S(netH), commission: null, note: 'No active rule applies: the referral can still succeed, and the commission waits for a rule (no rate is assumed).' };
   return { rule: presentRule(rule), eligible_net: S(netH), commission: S(calc(snapshot(rule), netH)), note: rule.applies_to === 'first_payment' ? 'This rule pays only the first qualifying payment of a referral.' : null };
 }
@@ -1447,10 +1451,21 @@ async function pageCommissionInfo(profileId, pageId, lang) {
   const r = await findRule({ query }, { profileId, productId: null, pageId, date: today(), currency: null });
   return r ? describeRule(r, lang) : null;
 }
+async function siteOfferCommissionInfo(profileId, siteOfferId, lang) {
+  const r = await findRule({ query }, { profileId, productId: null, pageId: null, siteOfferId, date: today(), currency: null });
+  return r ? describeRule(r, lang) : null;
+}
 // Owner 6.141: marketer card shows the commission headline plus a small
 // dedicated commission-notes line under it.
 async function pageCommissionParts(profileId, pageId, lang) {
   const r = await findRule({ query }, { profileId, productId: null, pageId, date: today(), currency: null });
+  return commissionParts(r, lang);
+}
+async function siteOfferCommissionParts(profileId, siteOfferId, lang) {
+  const r = await findRule({ query }, { profileId, productId: null, pageId: null, siteOfferId, date: today(), currency: null });
+  return commissionParts(r, lang);
+}
+function commissionParts(r, lang) {
   if (!r) return { headline: null, note: lang === 'en' ? 'Calculated on the net amount actually collected, excluding VAT.' : 'تُحتسب على صافي المبلغ المحصّل فعليًا، دون ضريبة القيمة المضافة.' };
   if (r.public_note) return { headline: describeRule(r, lang), note: lang === 'en' ? 'Credited only after the customer payment is confirmed collected.' : 'تُعتمد فقط بعد تأكيد تحصيل دفعة العميل.' };
   if (r.kind === 'percentage') return { headline: `${Number(r.rate)}%`, note: lang === 'en' ? 'Of the net amount actually paid, excluding VAT.' : 'من صافي المبلغ المدفوع فعليًا، دون ضريبة القيمة المضافة.' };
@@ -1463,5 +1478,5 @@ module.exports = { METHODS, financeSettings, findRule, calc, snapshot, balances,
   createPayout, listPayouts, getPayout, affiliateFinance, financeOverview, getFinanceSettings, updateFinanceSettings,
   validIban, normalizeIban, savePayoutDetails, payoutDetailsRow, presentPayoutDetails, portalWallet, createWithdrawal, cancelWithdrawal,
   listWithdrawals, getWithdrawal, reviewWithdrawal, payWithdrawal, createWithdrawalForAdmin, holdCommission, releaseCommissionHold, affiliateStatements,
-  portalCommissions, pageCommissionInfo, pageCommissionParts, processConfirmed, previewCommission,
+  portalCommissions, pageCommissionInfo, pageCommissionParts, siteOfferCommissionInfo, siteOfferCommissionParts, processConfirmed, previewCommission,
   createInvoice, listInvoices, getInvoice, recordInvoicePayment, voidInvoice, listAccountingEntries };

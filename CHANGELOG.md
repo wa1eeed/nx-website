@@ -11,6 +11,37 @@ are named here.
 
 ## [Unreleased]
 
+### Site pages as offers (owner 6.152, 2026-12-22)
+
+- The owner can select any main-site solution, sector or service page
+  (site catalog) as an offer from `/admin` → واجهة الصفحات والتصنيفات →
+  «عروض من صفحات الموقع»: service name, summary, image, commission
+  percentage, and toggles for the offers hub (`/landing/`, `/landing/en/`)
+  and the marketer portal. The image defaults to the page's own share
+  image (`og:image`, previewed in the form) and the summary to its meta
+  description; the image can be replaced by upload/library pick or URL.
+  One row per language (migration `059_site_offers`); saving one language
+  creates its ar/en pair row with its own page image and summary.
+- Hub cards merge with landing offers (search, sort, pagination; a category
+  filter excludes site offers) and link to the site page. The affiliate
+  public page and the marketer portal list portal-enabled site offers with
+  image, commission and the marketer's tracked link (`?ref=` on the site
+  page, plus self-service short links).
+- The commission percentage syncs into a real commission rule scoped to the
+  offer; attribution and referrals stamp `site_offer_id`, so a confirmed
+  payment earns the offer rate through the existing commission engine
+  (a more specific affiliate/group rule still wins).
+- SEO/GEO/AEO for the selectable pages: all 58 solutions/sectors/services
+  pages (ar + en) now carry complete OG/Twitter metadata (site name,
+  locale + alternate, image secure_url/type/1200x630/alt, twitter image
+  alt; duplicate twitter tags removed, missing og:title/description added
+  on the Scale pages), Service/SoftwareApplication schema with image,
+  inLanguage and serviceType, plus existing Breadcrumb + FAQ schema.
+  Sectors and services were added to `llms.txt` (ar + en), hub-enabled
+  site offers appear in `/landing/llms.txt`, and the admin offers section
+  shows a per-page SEO audit badge. Regression: `hub-site-offers`,
+  `site-seo`.
+
 ### Permanent landing page deletion (owner 6.151, 2026-12-22)
 
 - Owner-only (`super_admin`) permanent deletion of a landing page from the

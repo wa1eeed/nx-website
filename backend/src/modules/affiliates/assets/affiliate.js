@@ -1045,7 +1045,7 @@
     var out = h('div');
     btn.addEventListener('click', function () {
       btn.disabled = true;
-      api('POST', '/links', { page_id: p.page_id, channel: sel.value || undefined }).then(function (l) {
+      api('POST', '/links', p.site_offer_id ? { site_offer_id: p.site_offer_id, channel: sel.value || undefined } : { page_id: p.page_id, channel: sel.value || undefined }).then(function (l) {
         btn.disabled = false; clear(out);
         out.appendChild(linkRow(l.short_url, p.title));
         toast(t('أُنشئ رابطك المختصر', 'Your short link was created'));

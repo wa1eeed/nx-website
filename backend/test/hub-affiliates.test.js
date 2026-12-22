@@ -70,7 +70,7 @@ test('S61 Affiliate: /affiliate public page (ar/en) explains the program from li
   assert.match(ar.text, /90 يوما/, 'window from the current attribution policy');
   assert.match(ar.text, /"@type":"FAQPage"/);
   assert.match(ar.text, /href="\/affiliate\/register"/);
-  assert.match(ar.text, /1 صفحة هبوط متاحة للتسويق/, 'live count of open campaigns (affiliate-disabled page excluded)');
+  assert.match(ar.text, /1 عرض متاح للتسويق/, 'live count of open campaigns (affiliate-disabled page excluded)');
   assert.doesNotMatch(ar.text, /\d+\s*(%|٪)|ريال|SAR/, 'no commission rates or amounts');
   const en = await c.get('/affiliate/en/');
   assert.match(en.text, /<html lang="en" dir="ltr">/);

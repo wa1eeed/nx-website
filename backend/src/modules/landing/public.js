@@ -75,6 +75,9 @@ router.get('/llms.txt', asyncH(async (req, res) => {
       const t = r.service_name || seo.title || r.internal_name; const desc = (seo.description || d.summary || '').replace(/\s+/g, ' ').trim();
       return `- [${t}](${svc.siteUrl()}/landing/${r.slug}/)${desc ? ': ' + desc : ''}`; };
     const site = svc.siteUrl();
+    // Site offers (owner 6.152): hub-enabled site pages are offers too.
+    const siteOffers = [...await require('../site/offers').hubOffers('en'), ...await require('../site/offers').hubOffers('ar')];
+    const siteLine = (r) => `- [${r.service_name}](${site}${r.path})${r.summary ? ': ' + String(r.summary).replace(/\s+/g, ' ').trim() : ''}`;
     const txt = `# NX Solutions: product and offer pages
 
 > Landing pages for NX Solutions products, services and current offers in Saudi Arabia.
@@ -92,7 +95,7 @@ ${rows.filter(r => r.lang === 'en').map(line).join('\n') || '- (none yet)'}
 ## الصفحات العربية
 
 ${rows.filter(r => r.lang === 'ar').map(line).join('\n') || '- (لا توجد بعد)'}
-`;
+${siteOffers.length ? `\n## Site offers (solution, sector and service pages)\n\n${siteOffers.map(siteLine).join('\n')}\n` : ''}`;
     return { html: txt };
   });
   res.set({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' }).send(MU.rewrite(out.html));
@@ -114,11 +117,18 @@ async function hub(req, res, lang) {
     let where = `status='published' AND visibility='public' AND lang=$1 AND (expires_at IS NULL OR expires_at > now())`;
     if (category) { args.push(category); where += ` AND category_id = (SELECT id FROM landing_categories WHERE slug=$${args.length})`; }
     if (q) { args.push(`%${q}%`); where += ` AND (published_snapshot->>'summary' ILIKE $${args.length} OR published_snapshot->'card'->>'summary' ILIKE $${args.length} OR published_snapshot->'seo'->>'title' ILIKE $${args.length} OR service_name ILIKE $${args.length})`; }
-    const cols = `id, slug, category_id, published_snapshot->'card' AS card, published_snapshot->>'summary' AS summary,
+    const cols = `id, slug, category_id, priority, published_at, published_snapshot->'card' AS card, published_snapshot->>'summary' AS summary,
       COALESCE(NULLIF(btrim(service_name),''), internal_name) AS title`;
-    const order = sort === 'latest' ? 'published_at DESC' : 'priority DESC, published_at DESC';
-    const total = Number((await query(`SELECT count(*) FROM landing_pages WHERE ${where}`, args)).rows[0].count);
-    const pages = (await query(`SELECT ${cols} FROM landing_pages WHERE ${where} ORDER BY ${order} LIMIT ${per} OFFSET ${(page - 1) * per}`, args)).rows;
+    // Site offers (owner 6.152) merge into the same list: their card links to
+    // the site page. A category filter excludes them (they carry a site
+    // section label, not a landing category); search matches name/summary.
+    const landingRows = (await query(`SELECT ${cols} FROM landing_pages WHERE ${where}`, args)).rows;
+    const siteRows = category ? [] : await require('../site/offers').hubOffers(lang, q);
+    const merged = [...landingRows, ...siteRows].sort((a, b) => sort === 'latest'
+      ? new Date(b.published_at) - new Date(a.published_at)
+      : (Number(b.priority) || 0) - (Number(a.priority) || 0) || new Date(b.published_at) - new Date(a.published_at));
+    const total = merged.length;
+    const pages = merged.slice((page - 1) * per, page * per);
     const featured = (await query(`SELECT ${cols} FROM landing_pages WHERE status='published' AND visibility='public' AND featured AND lang=$1
       AND (expires_at IS NULL OR expires_at > now()) ORDER BY featured_rank NULLS LAST, published_at DESC LIMIT 6`, [lang])).rows;
     const latest = (await query(`SELECT ${cols} FROM landing_pages WHERE status='published' AND visibility='public' AND lang=$1
@@ -126,7 +136,8 @@ async function hub(req, res, lang) {
     const used = new Set((await query(`SELECT DISTINCT category_id FROM landing_pages WHERE status='published' AND visibility='public' AND lang=$1
       AND category_id IS NOT NULL AND (expires_at IS NULL OR expires_at > now())`, [lang])).rows.map(r => Number(r.category_id)));
     categories.forEach(c => { c.used = used.has(Number(c.id)); });
-    const all = category || q ? Number((await query(`SELECT count(*) FROM landing_pages WHERE status='published' AND visibility='public' AND lang=$1 AND (expires_at IS NULL OR expires_at > now())`, [lang])).rows[0].count) : total;
+    const all = category || q ? Number((await query(`SELECT count(*) FROM landing_pages WHERE status='published' AND visibility='public' AND lang=$1 AND (expires_at IS NULL OR expires_at > now())`, [lang])).rows[0].count)
+      + (await require('../site/offers').hubOffers(lang)).length : total;
     const totalPages = Math.max(1, Math.ceil(total / per));
     if (page > totalPages) return { status: 404, html: '<!doctype html><title>404</title><p>Not found</p>' };
     return { html: renderHub({ lang, hub: hubC, pages, featured, latest, all, categories, q, category, sort, page, totalPages, total, ctx: { siteUrl: svc.siteUrl(), lang } }) };

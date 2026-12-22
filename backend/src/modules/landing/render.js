@@ -244,14 +244,17 @@ const HUBX = {
 function hubCard(p, lang, cats, { isNew = false } = {}) {
   const c = p.card || {};
   const cat = p.category_id && cats.get(p.category_id);
-  const meta = [c.campaign_type_label, cat && (lang === 'ar' ? cat.name_ar : cat.name_en)].filter(Boolean);
+  // Site offers (owner 6.152) carry their own href (the site page) and section
+  // label; landing offers link to /landing/<slug>/ as before.
+  const href = p.href || pagePath(p.slug);
+  const meta = [c.campaign_type_label, p.category_label || (cat && (lang === 'ar' ? cat.name_ar : cat.name_en))].filter(Boolean);
   return `<article class="lpx-hcard">
-  <a class="lpx-hcard-media" href="${pagePath(p.slug)}" tabindex="-1" aria-hidden="true">${c.cover ? `<img src="${esc(c.cover)}" alt="" loading="lazy" width="1200" height="630">` : `<span class="lpx-hcard-ph">${icon('layers')}</span>`}${isNew ? `<span class="lpx-hcard-new">${HUBX[lang].newest}</span>` : ''}</a>
+  <a class="lpx-hcard-media" href="${esc(href)}" tabindex="-1" aria-hidden="true">${c.cover ? `<img src="${esc(c.cover)}" alt="" loading="lazy" width="1200" height="630">` : `<span class="lpx-hcard-ph">${icon('layers')}</span>`}${isNew ? `<span class="lpx-hcard-new">${HUBX[lang].newest}</span>` : ''}</a>
   <div class="lpx-hcard-body">
     ${meta.length ? `<p class="lpx-hcard-meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</p>` : ''}
-    <h3><a href="${pagePath(p.slug)}">${esc(p.title)}</a></h3>
+    <h3><a href="${esc(href)}">${esc(p.title)}</a></h3>
     <p>${esc(c.summary || p.summary || '')}</p>
-    <a class="lpx-hcard-cta" href="${pagePath(p.slug)}">${esc(HUBX[lang].offerDetails)} ${icon('arrow', 'lp-ic lp-ic-arrow')}</a>
+    <a class="lpx-hcard-cta" href="${esc(href)}">${esc(HUBX[lang].offerDetails)} ${icon('arrow', 'lp-ic lp-ic-arrow')}</a>
   </div></article>`;
 }
 
@@ -275,7 +278,7 @@ function renderHub({ lang, hub, pages, featured, latest = [], all, categories, q
   const other = lang === 'ar' ? 'en' : 'ar';
   const ld = { '@context': 'https://schema.org', '@graph': [organization(ctx.siteUrl),
     { '@type': 'CollectionPage', '@id': `${canonical}#webpage`, url: canonical, name: hub.seo_title || hub.title, description: hub.seo_description || hub.intro, inLanguage: lang },
-    { '@type': 'ItemList', itemListElement: pages.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${ctx.siteUrl}${pagePath(p.slug)}`, name: p.title })) }] };
+    { '@type': 'ItemList', itemListElement: pages.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${ctx.siteUrl}${p.href || pagePath(p.slug)}`, name: p.title })) }] };
   const newIds = new Set(latest.slice(0, 2).map(p => Number(p.id)));
   const usedCats = categories.filter(c => c.used);
   const deck = latest.filter(p => p.card && p.card.cover).slice(0, 3);
@@ -325,7 +328,7 @@ ${featSection}
   <div class="lpx-hub-bar"><h2>${q ? esc(x.results(total, q)) : x.list}</h2>
   <nav class="lpx-chips" aria-label="categories"><a href="${qs({ category: null, page: 1 })}#all"${!category ? ' aria-current="page"' : ''}>${t.all}</a>${categories.map(c => `<a href="${qs({ category: c.slug, page: 1 })}#all"${category === c.slug ? ' aria-current="page"' : ''}>${esc(lang === 'ar' ? c.name_ar : c.name_en)}</a>`).join('')}</nav>
   <span class="lpx-sort"><a href="${qs({ sort: null, page: 1 })}#all"${sort !== 'latest' ? ' aria-current="true"' : ''}>${t.byPriority}</a><a href="${qs({ sort: 'latest', page: 1 })}#all"${sort === 'latest' ? ' aria-current="true"' : ''}>${t.byLatest}</a></span></div>
-  ${pages.length ? `<div class="lpx-hcards">${pages.map(p => hubCard(p, lang, cats, { isNew: newIds.has(Number(p.id)) })).join('')}</div>`
+  ${pages.length ? `<div class="lpx-hcards">${pages.map(p => hubCard(p, lang, cats, { isNew: !p.site_offer && newIds.has(Number(p.id)) })).join('')}</div>`
     : `<div class="lpx-hub-empty">${icon('layers')}<h3>${filtered ? t.noResults : x.emptyH}</h3><p>${filtered ? '' : x.emptyT}</p><p class="lp-ctas">${filtered ? `<a class="btn btn-primary" href="${base}">${x.clear}</a>` : `<a class="btn btn-primary" href="/${lang}/contact/">${x.contact}</a>`}</p></div>`}
   ${totalPages > 1 ? `<nav class="lp-pager" aria-label="pagination">${page > 1 ? `<a rel="prev" href="${qs({ page: page - 1 })}#all">${t.prev}</a>` : ''}${Array.from({ length: totalPages }, (_, i) => i + 1).map(n => n === page ? `<span aria-current="page">${n}</span>` : `<a href="${qs({ page: n })}#all">${n}</a>`).join('')}${page < totalPages ? `<a rel="next" href="${qs({ page: page + 1 })}#all">${t.next}</a>` : ''}</nav>` : ''}
 </div></section>

@@ -162,8 +162,8 @@ async function lockReferral(db, lead, attribution, { contactAt = new Date(), act
   if (profile.user_email && lead.email && profile.user_email.toLowerCase() === String(lead.email).toLowerCase()) { status = 'under_review'; reason = 'possible self-referral (same email as the affiliate)'; }
   const digits = (v) => String(v || '').replace(/\D/g, '').slice(-9);
   if (profile.user_phone && lead.phone && digits(profile.user_phone) && digits(profile.user_phone) === digits(lead.phone)) { status = 'under_review'; reason = 'possible self-referral (same phone as the affiliate)'; }
-  const { rows } = await db.query(`INSERT INTO referrals(profile_id, attribution_id, lead_id, customer_id, policy_version, status, status_reason)
-    VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`, [profile.id, attribution.id, lead.id, lead.customer_id || null, attribution.policy_version, status, reason]);
+  const { rows } = await db.query(`INSERT INTO referrals(profile_id, attribution_id, lead_id, customer_id, policy_version, status, status_reason, site_offer_id)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`, [profile.id, attribution.id, lead.id, lead.customer_id || null, attribution.policy_version, status, reason, attribution.site_offer_id || null]);
   await db.query(`UPDATE affiliate_attributions SET locked_at=COALESCE(locked_at, now()), updated_at=now() WHERE id=$1`, [attribution.id]);
   await db.query(`UPDATE hub_leads SET affiliate_profile_id=$2, attribution_id=$3, updated_at=now() WHERE id=$1`, [lead.id, profile.id, attribution.id]);
   await activity(db, lead.id, actorLabel, 'referral', `سُجّلت إحالة للمسوق ${profile.display_name} (${status})`, { referral_id: Number(rows[0].id), profile_id: Number(profile.id), policy_version: attribution.policy_version, reason });

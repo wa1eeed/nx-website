@@ -142,3 +142,7 @@ Any element with `data-nx-consent` reopens the banner (for a footer "Cookie sett
    `/assets/js/` where needed).
 3. Shared header and footer as editable site settings.
 4. A visual builder on top of the same blocks.
+
+## Site offers (owner 6.152)
+
+A solutions, sectors or services page can be selected as an offer without importing or editing it: `/admin` → واجهة الصفحات والتصنيفات → «عروض من صفحات الموقع». The offer row (`site_offers`, one per language, ar/en pair auto-created) carries the service name, summary, image URL, commission percentage and hub/portal toggles. Hub-enabled offers merge into `/landing/` (card links to the site page); portal-enabled offers appear on the affiliate public page and in the marketer portal with a tracked link. See OWNER_DECISIONS 6.152.

@@ -124,7 +124,7 @@ const COPY = {
       ['shield', 'تتبع عادل وشفاف', 'لا نحتسب النقرات الآلية أو المشبوهة أو الإحالة الذاتية، ونحتفظ بسجل كامل لكل قرار يخص إحالاتك.']],
     journeyTitle: 'رحلة الإحالة', journey: (d) => [['زيارة عبر رابطك', `تُنسب لك ${d} يوما من أول زيارة`], ['العميل يسجّل اهتمامه', 'تُثبت الإحالة باسمك'], ['دفعة مؤكدة من العميل', 'هنا تنجح الإحالة'], ['عمولتك', 'على المبلغ المحصّل فعلا']],
     open: 'تفاصيل العرض',
-    promote: 'ماذا تسوّق', promoteIntro: (n) => n ? `حاليا ${n} صفحة هبوط متاحة للتسويق، وتظهر أي عرض جديد في لوحتك تلقائيا فور نشرها.` : 'تظهر كل عرض جديد في لوحتك تلقائيا فور نشرها.',
+    promote: 'ماذا تسوّق', promoteIntro: (n) => n ? `حاليا ${n} عرض متاح للتسويق، وتظهر أي عرض جديد في لوحتك تلقائيا فور نشرها.` : 'تظهر كل عرض جديد في لوحتك تلقائيا فور نشرها.',
     portal: 'لوحة المسوق', portalItems: [
       ['layers', 'مكتبة التسويق', 'كل العروض المتاحة في بطاقات، مع رابطك الخاص لكل صفحة ومعاينتها.'],
       ['chart', 'أرقامك أولا بأول', 'الزيارات والزوار والعملاء المهتمين ونسبة التحويل لكل صفحة.'],
@@ -185,7 +185,7 @@ const COPY = {
       ['shield', 'Fair, transparent tracking', 'Automated or suspicious clicks and self-referrals are not counted, and every decision about your referrals is kept on record.']],
     journeyTitle: 'The referral journey', journey: (d) => [['A visit through your link', `Credited to you for ${d} days from the first visit`], ['The client registers interest', 'The referral locks to you'], ['A confirmed payment', 'This is where the referral succeeds'], ['Your commission', 'On the amount actually collected']],
     open: 'Offer details',
-    promote: 'What you promote', promoteIntro: (n) => n ? `${n} landing pages are open to affiliates right now, and every new offer appears in your dashboard as soon as it is published.` : 'Every new offer appears in your dashboard as soon as it is published.',
+    promote: 'What you promote', promoteIntro: (n) => n ? `${n} offers are open to affiliates right now, and every new offer appears in your dashboard as soon as it is published.` : 'Every new offer appears in your dashboard as soon as it is published.',
     portal: 'Your affiliate dashboard', portalItems: [
       ['layers', 'Marketing library', 'Every open offer as a card, with your personal link and a preview.'],
       ['chart', 'Live numbers', 'Visits, visitors, interested customers and conversion rate per page.'],
@@ -268,11 +268,17 @@ async function liveFacts() {
     .map(r => ({ ...r, at: Number(r.at) || 0, category: { ar: r.name_ar, en: r.name_en } }));
   const now = Date.now();
   const isOpen = (p) => { const a = p.a || {}; return a.enabled !== false && !(a.eligible_from && Date.parse(a.eligible_from) > now) && !(a.eligible_until && Date.parse(a.eligible_until) < now); };
-  const open = pages.filter(isOpen).length;
+  // Site offers (owner 6.152) open to marketers join the same carousel.
+  const SO = require('../site/offers');
+  const siteOffers = [...await SO.portalOffers('ar'), ...await SO.portalOffers('en')]
+    .map(r => ({ slug: null, href: r.path, lang: r.lang, category: { ar: SO.SECTION_LABEL[r.section].ar, en: SO.SECTION_LABEL[r.section].en },
+      title: r.service_name, text: r.summary || '', image: r.image_url, imageAlt: r.service_name, at: new Date(r.updated_at).getTime() / 1000 }));
+  const open = pages.filter(isOpen).length + siteOffers.length;
   // The newest open campaigns, shown as cards in the "promote" section (title and summary from the page card).
-  const campaigns = pages.filter(isOpen).sort((a, b) => (b.at || 0) - (a.at || 0))
-    .map(p => ({ slug: p.slug, lang: p.lang, category: p.category, title: p.title, text: (p.card && p.card.summary) || p.summary, image: (p.card && p.card.cover) || (p.social && p.social.image) || null, imageAlt: (p.card && p.card.cover_alt) || (p.social && p.social.image_alt) || '' }))
-    .filter(x => x.title && x.text);
+  const campaigns = [...pages.filter(isOpen)
+    .map(p => ({ slug: p.slug, href: null, lang: p.lang, category: p.category, title: p.title, text: (p.card && p.card.summary) || p.summary, image: (p.card && p.card.cover) || (p.social && p.social.image) || null, imageAlt: (p.card && p.card.cover_alt) || (p.social && p.social.image_alt) || '', at: p.at })),
+    ...siteOffers].sort((a, b) => (b.at || 0) - (a.at || 0))
+    .filter(x => x.title && (x.text || x.href));
   const cats = (await query(`SELECT DISTINCT c.name_ar, c.name_en FROM landing_pages p JOIN landing_categories c ON c.id=p.category_id WHERE p.status='published' AND p.visibility='public'`)).rows;
   const auto = ((await getSetting({ query }, 'hub_affiliate')) || {}).approval_mode === 'auto';
   const fin = (await getSetting({ query }, 'finance')) || {};
@@ -295,12 +301,12 @@ function promoteSection(L, c, o, f, fill) {
       ...(f.cats.length ? [f.cats.map(x => (L === 'en' ? x.name_en : x.name_ar)).filter(Boolean).join(' · ')] : [])] } };
   }
   const card = (x) => `<article class="lpx-hcard">
-  <a class="lpx-hcard-media" href="/landing/${esc(x.slug)}/" tabindex="-1" aria-hidden="true">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" width="1200" height="630">` : `<span class="lpx-hcard-ph">${icon('layers')}</span>`}</a>
+  <a class="lpx-hcard-media" href="${esc(x.href || `/landing/${x.slug}/`)}" tabindex="-1" aria-hidden="true">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" width="1200" height="630">` : `<span class="lpx-hcard-ph">${icon('layers')}</span>`}</a>
   <div class="lpx-hcard-body">
     ${x.category && x.category[L] ? `<p class="lpx-hcard-meta"><span>${esc(String(x.category[L]).slice(0, 60))}</span></p>` : ''}
-    <h3><a href="/landing/${esc(x.slug)}/">${esc(String(x.title).slice(0, 90))}</a></h3>
+    <h3><a href="${esc(x.href || `/landing/${x.slug}/`)}">${esc(String(x.title).slice(0, 90))}</a></h3>
     <p>${esc(String(x.text).slice(0, 300))}</p>
-    <a class="lpx-hcard-cta" href="/landing/${esc(x.slug)}/">${esc(c.open)} ${icon('arrow', 'lp-ic lp-ic-arrow')}</a>
+    <a class="lpx-hcard-cta" href="${esc(x.href || `/landing/${x.slug}/`)}">${esc(c.open)} ${icon('arrow', 'lp-ic lp-ic-arrow')}</a>
   </div></article>`;
   return { id: 'promote', html: () => `<div class="wrap"><div class="lp-head"><p class="eyebrow">${esc(c.promoteK)}</p><h2 id="lpx-aff-offers-title">${esc(heading)}</h2><p>${esc(intro.slice(0, 400))}</p></div>
 <div class="lpx-aff-offers" data-lpx-feat>
