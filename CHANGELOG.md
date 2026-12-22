@@ -11,6 +11,22 @@ are named here.
 
 ## [Unreleased]
 
+### Social Intelligence Center visual redesign (owner 6.164, 2026-12-22)
+
+- Owner rejected the first design and text-only results. The page is now a
+  visual command center: radar hero with quota rings, three-step how-to,
+  template chips with an inline verdict gauge and evidence cards, and a
+  full operations console where every one of the 56 free tools is
+  searchable, runnable in-platform with its own input form (like the Monid
+  site) and returns a visual card immediately. Results are media cards —
+  cover/avatar, author, metric chips and log-scale engagement charts —
+  with a detail overlay listing every item; investigations show confidence
+  gauges, platforms show usage charts, audit is a status timeline and the
+  tool registry is grouped by platform. Server normalization now extracts
+  per-item media, author, link, time and metrics into `normalized`
+  (raw payload kept for audit) and the overview returns it. Admin assets
+  bumped (admin.js v57, admin.css v44). Deploy: Hub only, no migration.
+
 ### Social Intelligence Center (owner 6.163, 2026-12-22)
 
 - New «مركز التحقق والرصد الذكي» page in the Hub (Marketing section):

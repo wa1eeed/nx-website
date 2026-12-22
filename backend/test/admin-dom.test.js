@@ -63,6 +63,9 @@ class Element extends Node {
   removeAttribute(k){ delete this.attributes[k]; if(k==='hidden')this.hidden=false; if(k==='open')this.open=false; }
   appendChild(n){ if(n.parentNode) n.parentNode.childNodes=n.parentNode.childNodes.filter(x=>x!==n);
     n.parentNode=this; this.childNodes.push(n); return n; }
+  insertBefore(n,ref){ if(n.parentNode) n.parentNode.childNodes=n.parentNode.childNodes.filter(x=>x!==n);
+    n.parentNode=this; const i=ref?this.childNodes.indexOf(ref):-1;
+    if(i<0) this.childNodes.push(n); else this.childNodes.splice(i,0,n); return n; }
   append(...ns){ for(const n of ns.flat(Infinity)){ if(n==null||n===false) continue;
     this.appendChild(n instanceof Node?n:new TextNode(n)); } }
   replaceChildren(...ns){ this.childNodes=[]; this.append(...ns); }
@@ -104,7 +107,7 @@ document.documentElement.appendChild(document.body);
 const app=new Element('div'); app.id='app'; document.body.appendChild(app);
 document.activeElement=document.body;
 
-const PERMS=['content.read','content.write','content.manage','content.approve','site.read','site.write','site.publish','landing.read','landing.write','landing.publish','hub.manage','media.write','leads.read','leads.write','customers.read','customers.write','forms.read','forms.write','tracking.read','tracking.write','campaigns.read','campaigns.write','analytics.read','affiliates.read','affiliates.manage','referrals.read','referrals.manage','payments.read','payments.record','payments.confirm','commissions.read','commissions.approve','commissions.pay','commissions.manage','audit.read','settings.manage','notifications.manage','users.manage','knowledge.read','knowledge.write','knowledge.approve','pricing.read','pricing.write','pricing.publish','integrations.manage'];
+const PERMS=['content.read','content.write','content.manage','content.approve','site.read','site.write','site.publish','landing.read','landing.write','landing.publish','hub.manage','media.write','leads.read','leads.write','customers.read','customers.write','forms.read','forms.write','tracking.read','tracking.write','campaigns.read','campaigns.write','analytics.read','affiliates.read','affiliates.manage','referrals.read','referrals.manage','payments.read','payments.record','payments.confirm','commissions.read','commissions.approve','commissions.pay','commissions.manage','audit.read','settings.manage','notifications.manage','users.manage','knowledge.read','knowledge.write','knowledge.approve','pricing.read','pricing.write','pricing.publish','integrations.manage','verify.read','verify.run','verify.people','verify.manage','verify.watch'];
 const calls=[];
 let spamReleased=false;
 const decided={guide:false,marketer:false,withdrawal:false,referral:false};
@@ -154,6 +157,20 @@ async function fetchMock(url,opts={}){
   if(path==='/affiliates/7/finance') return ok({balances:[{currency:'SAR',pending:'0',approved:'0',payable:'450.00',paid:'100',reversed:'0'}]});
   if(path.startsWith('/commissions?')) return ok({items:[]});
   if(path==='/affiliates/7/withdrawals') return ok({id:99,ref:'WD-99',status:'pending',amount:'450.00',currency:'SAR'});
+  if(path==='/verify/overview') return ok({monid_key:{set:true,last4:'1234'},catalog:{checked_at:'2026-12-22T10:00:00Z'},
+    config:{allocations:{tiktok:35,youtube:25,instagram:20,reddit:10,linkedin:10},borrowing:true},alerts:[],
+    buckets:{social_day:{used:12,limit:200,remaining:188},social_hour:{used:3,limit:50,remaining:47},sft_day:{used:15,limit:300,remaining:285}},
+    platforms:{tiktok:{label:'TikTok',ar:'تيك توك',used_today:12,allocation:70,remaining_allocation:58,pct_of_allocation:17,last_run:null},
+      youtube:{label:'YouTube',ar:'يوتيوب',used_today:0,allocation:50,remaining_allocation:50,pct_of_allocation:0,last_run:null}},
+    recent_results:[{id:9,ref:'VE-TEST',platform:'tiktok',title:'فيديو رائج',summary:'وصف',source_url:'https://example.com/v',fetched_at:'2026-12-22T10:00:00Z',
+      normalized:{item_count:20,cover:'https://img.example/c.jpg',metrics:{views:1200000,likes:84500,comments:3200},
+        items:[{title:'فيديو رائج',image:'https://img.example/c.jpg',author:'NX',handle:'nx',metrics:{views:1200000,likes:84500,comments:3200}}]}}],
+    recent_runs:[{id:1,provider:'sft',endpoint:'/free/tiktok/search',platform:'tiktok',operation:'TikTok Search',status:'committed',quota_units:1,actor_label:'Waleed',created_at:'2026-12-22T10:00:00Z'}],
+    investigations:[{id:1,ref:'VI-TEST',title:'ادعاء',status:'completed',created_at:'2026-12-22T10:00:00Z',verdict:{confidence_pct:72,unverified:'حدود الثقة',supporting:[{platform:'tiktok'}]}}],
+    watchlists:[]});
+  if(path==='/verify/catalog') return ok({total:2,items:[
+    {provider:'sft',endpoint:'/free/tiktok/search',display_name:'TikTok Search',platform:'tiktok',enabled:true,instructions_ar:'بحث',limits_text:'50/hour'},
+    {provider:'tinyfish',endpoint:'/free/search',display_name:'Web Search',platform:'web',enabled:true,instructions_ar:'ويب',limits_text:'30/min'}]});
   return err(404,{error:'not mocked '+path});
 }
 const listeners={};
@@ -331,5 +348,17 @@ const findText=(txt)=>document.querySelectorAll('button').find(b=>b.textContent.
   assert.ok(document.querySelector('.nx-hero .nx-hero-chip').textContent.includes('مكتبة الوسائط'),'media hero chip');
   assert.ok(app.textContent.includes('صورة تجريبية')&&app.textContent.includes('صفحة هبوط: شريكك التقني'),'media card + usage tag');
   console.log('bold media ok');
+  // Social Intelligence Center visual redesign (6.164): cards, charts, console
+  location.hash='#/verification-center'; ctx.dispatch('hashchange',{}); await tick(12);
+  assert.ok(app.textContent.includes('تحقق ورصد عبر المنصات، ونتائج بصرية بالأدلة'),'si hero');
+  assert.ok(app.textContent.includes('كيف تتحقق؟')||app.textContent.includes('اختر واكتب'),'si how-to steps');
+  assert.ok(app.textContent.includes('وحدة العمليات'),'si operations console');
+  assert.ok(document.querySelectorAll('.si-tool').length>=2,'si tool picker');
+  assert.ok(document.querySelector('.si-result'),'si visual result card');
+  assert.ok(app.textContent.includes('1.2M')&&app.textContent.includes('مشاهدة'),'si metric chips');
+  assert.ok(document.querySelector('.si-chart'),'si engagement chart');
+  assert.ok(document.querySelector('.si-gauge'),'si confidence gauge');
+  assert.ok(app.textContent.includes('سجل العمليات والتدقيق'),'si audit timeline');
+  console.log('social intel visual ok');
   console.log('ALL DOM SIM OK'); process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -79,3 +79,17 @@ test('claim plan declares quota before execution', async () => {
   assert.equal(p.plan.total_quota, 4);
   assert.ok(p.plan.steps.every(s => s.quota === 1));
 });
+
+test('visual normalization extracts media, author and metrics for cards (owner 6.164)', () => {
+  const n = VF.normalize({ name: 'TikTok Search' }, { query: 'nx' }, { videos: [
+    { title: 'First', cover: 'https://img.example/1.jpg', share_url: 'https://example.com/1',
+      author: { nickname: 'NX', unique_id: 'nx', avatar: 'https://img.example/a.jpg' },
+      play_count: '1.2M', digg_count: 3400, comment_count: 56 },
+    { title: 'Second', thumbnail_url: 'https://img.example/2.jpg', view_count: 800, like_count: 40 }] });
+  assert.equal(n.item_count, 2);
+  assert.equal(n.cover, 'https://img.example/1.jpg');
+  assert.equal(n.avatar, 'https://img.example/a.jpg');
+  assert.equal(n.items[0].author, 'NX'); assert.equal(n.items[0].handle, 'nx');
+  assert.equal(n.metrics.views, 1200800); assert.equal(n.metrics.likes, 3440);
+  assert.equal(n.metrics.comments, 56);
+});

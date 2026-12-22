@@ -69,6 +69,20 @@ and counters. Claim verdicts list supporting evidence, confidence factors
 and what remains unverified; social data alone is never presented as
 conclusive proof. DeFi data is timestamped and not investment advice.
 
+## Visual results and operations console (owner 6.164)
+
+Results are visual evidence cards, never text-only rows: server
+normalization extracts per-item cover/avatar, author/handle, source link,
+publish time, duration and metrics (views, likes, comments, shares,
+followers, TVL, price) into `verify_results.normalized`, while the raw
+provider payload stays stored for audit. The page renders metric chips,
+log-scale engagement charts, thumbnail strips and a detail overlay with
+every item; investigations render a confidence gauge with its factors.
+The operations console makes every free tool runnable inside the Hub —
+searchable tool picker, per-tool input form (query, handle, URL, URL list
+or JSON for DeFi), run, and an immediate visual result card — the same
+operations as the Monid site, under the same quota counters.
+
 ## Deploy
 
 Hub only (migration 063 runs on boot). After deploy the owner enters the

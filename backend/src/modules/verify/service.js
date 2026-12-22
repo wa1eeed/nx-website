@@ -100,7 +100,7 @@ async function quota(db=pool){
 async function overview(actor){requirePerm(actor,'verify.read');await ensureCatalog();
   const q=await quota();
   const [results,runs,inv,watch]=await Promise.all([
-    pool.query('SELECT id,ref,platform,endpoint,title,summary,source_url,fetched_at FROM verify_results ORDER BY id DESC LIMIT 12'),
+    pool.query('SELECT id,ref,platform,grp,endpoint,title,summary,source_url,normalized,fetched_at FROM verify_results ORDER BY id DESC LIMIT 12'),
     pool.query(`SELECT id,ref,provider,endpoint,platform,grp,operation,status,quota_units,borrowed_from,actor_label,channel,error_code,created_at,completed_at,result_id FROM verify_runs ORDER BY id DESC LIMIT 30`),
     pool.query('SELECT * FROM verify_investigations ORDER BY id DESC LIMIT 20'),
     pool.query('SELECT * FROM verify_watchlists ORDER BY id DESC LIMIT 20')]);
@@ -240,14 +240,69 @@ async function monidRun(key,c,input,idem){
       {headers:{authorization:'Bearer '+key},signal:AbortSignal.timeout(15000)});
     j=await r.json().catch(()=>({})); if(['COMPLETED','FAILED','BLOCKED'].includes(j.status))break;}
   return {http:r.status,body:j,retryAfter:r.headers&&r.headers.get?r.headers.get('retry-after'):null};}
+/* Visual normalization (owner 6.164): results are cards, not text rows.
+   Extract per-item media (cover/avatar), author, link, time and metrics
+   from whatever shape the free provider returned, keep the raw payload
+   untouched in verify_results.payload for audit. */
+const numVal=(v)=>{ if(typeof v==='number'&&Number.isFinite(v))return v;
+  if(typeof v==='string'){const m=v.trim().replace(/,/g,'').match(/^(-?[\d.]+)\s*([KMB])?$/i);
+    if(m)return Math.round(parseFloat(m[1])*({K:1e3,M:1e6,B:1e9}[(m[2]||'').toUpperCase()]||1));}
+  return null; };
+const strVal=(o,ks)=>{for(const k of ks){const v=o&&o[k];
+  if(typeof v==='string'&&v.trim())return v.trim().slice(0,600);
+  if(typeof v==='number')return String(v);}return '';};
+const deepStr=(o,paths)=>{for(const path of paths){let v=o;
+  for(const k of path.split('.'))v=v&&typeof v==='object'?v[k]:undefined;
+  if(typeof v==='string'&&/^https?:\/\//i.test(v))return v;}return '';};
+const METRIC_KEYS={views:['views','view_count','viewCount','play_count','playCount','plays'],
+  likes:['likes','like_count','likeCount','digg_count','diggCount','upvotes','score','favorite_count'],
+  comments:['comments','comment_count','commentCount','num_comments'],
+  shares:['shares','share_count','shareCount'],
+  followers:['followers','follower_count','followerCount','subscribers','subscriber_count','subscriberCount'],
+  following:['following','following_count','followingCount'],
+  posts:['posts','post_count','media_count','mediaCount','video_count','videoCount'],
+  tvl:['tvl','totalLiquidityUSD','total_liquidity_usd'],price:['price','price_usd','usd']};
+function itemMetrics(o){const m={};if(!o||typeof o!=='object')return m;
+  for(const [k,aliases] of Object.entries(METRIC_KEYS))
+    for(const a of aliases){const v=numVal(o[a])??numVal(o.stats&&o.stats[a])??numVal(o.statistics&&o.statistics[a]);
+      if(v!=null){m[k]=v;break;}}
+  return m;}
+function normalizeItem(o){
+  if(!o||typeof o!=='object')return null;
+  const authorObj=o.author||o.channel||o.owner||o.user||o.account||{};
+  const image=deepStr(o,['cover','cover_url','coverUrl','thumbnail','thumbnail_url','thumbnailUrl','image','image_url','imageUrl','display_url','displayUrl','media_url','poster','preview','video_cover','origin_cover','dynamic_cover','thumbnails.0.url','thumbnail.0.url'])
+    ||deepStr(o,['avatar','avatar_url','avatarUrl','profile_pic_url','profilePicUrl','author.avatar','author.avatar_url','channel.avatar','user.avatar']);
+  const avatar=deepStr(o,['avatar','avatar_url','avatarUrl','profile_pic_url','profilePicUrl','author.avatar','author.avatar_url','author.profile_pic_url','channel.avatar','user.avatar','owner.avatar']);
+  const item={title:strVal(o,['title','name','caption','headline','text','description','bio']),
+    text:strVal(o,['text','caption','description','snippet','summary','bio','selftext','body']),
+    author:strVal(authorObj,['name','nickname','display_name','displayName','title'])||strVal(o,['author_name','channel_name','channelTitle','owner_name','nickname']),
+    handle:(strVal(authorObj,['handle','username','unique_id','uniqueId','screen_name'])||strVal(o,['handle','username','unique_id','uniqueId','author_handle'])).replace(/^@/,''),
+    image:image||null,avatar:avatar||null,
+    url:deepStr(o,['url','link','permalink','share_url','shareUrl','web_url','canonical_url'])||null,
+    published_at:strVal(o,['published_at','publishedAt','created_at','createdAt','create_time','timestamp','date','upload_date'])||null,
+    duration:numVal(o.duration??o.duration_seconds??o.length_seconds),
+    metrics:itemMetrics(o)};
+  return (item.title||item.text||item.image||item.url||Object.keys(item.metrics).length)?item:null;}
+function extractItems(output){
+  if(Array.isArray(output))return output;
+  if(!output||typeof output!=='object')return [];
+  for(const k of ['results','items','videos','posts','reels','comments','data','chains','protocols','stablecoins','accounts','people','profiles','entries','hits'])
+    if(Array.isArray(output[k])&&output[k].length)return output[k];
+  if(output.output)return extractItems(output.output);
+  return [output];}
 function normalize(c,input,output){
-  const items=Array.isArray(output)?output:(output&&(output.results||output.items||output.videos||output.posts||output.comments||output.data))||[];
-  const first=Array.isArray(items)&&items[0]?items[0]:output;
-  const pick=(o,ks)=>{for(const k of ks)if(o&&o[k])return String(o[k]).slice(0,500);return '';};
-  return {title:pick(first,['title','name','caption','text','headline'])||c.name,
-    summary:pick(first,['summary','description','snippet','bio','text','caption']),
-    source_url:pick(first,['url','link','permalink'])||pick(input,['url','link'])||null,
-    item_count:Array.isArray(items)?items.length:(output?1:0)};}
+  const raw=extractItems(output);
+  const items=raw.map(normalizeItem).filter(Boolean).slice(0,20);
+  const first=items[0]||{};
+  const metrics={};
+  for(const it of items)for(const [k,v] of Object.entries(it.metrics))
+    metrics[k]=k==='followers'||k==='following'||k==='posts'?Math.max(metrics[k]||0,v):(metrics[k]||0)+v;
+  return {title:first.title||c.name,
+    summary:first.text||first.title||'',
+    source_url:first.url||strVal(input,['url','link'])||null,
+    item_count:raw.length,items,metrics,
+    cover:(items.find(i=>i.image)||{}).image||null,
+    avatar:(items.find(i=>i.avatar)||{}).avatar||null};}
 async function runTool(actor,{provider,endpoint,input={},operation,urgent,force_refresh,idempotency_key,investigation_id}={}){
   requirePerm(actor,'verify.run'); await ensureCatalog();
   const c=findTool(provider,endpoint);
@@ -360,4 +415,4 @@ async function exportData(actor,kind='results'){
   const rows=(await pool.query(`SELECT * FROM ${table} ORDER BY id DESC LIMIT 500`)).rows;
   return {ok:true,kind,items:rows};}
 module.exports={overview,catalog,saveSettings,saveKey,syncCatalog,runTool,verifyClaim,planClaim,
-  getResult,listInvestigations,watchlists,exportData,quota,ensureCatalog,_setFetchForTest,DEFAULTS,isEmpty};
+  getResult,listInvestigations,watchlists,exportData,quota,ensureCatalog,_setFetchForTest,DEFAULTS,isEmpty,normalize};
