@@ -189,11 +189,11 @@
  "scripts": [
   "/assets/js/nx-form.js?v=122",
   "/assets/js/nx-analytics.js?v=120",
-  "/assets/js/home-v2.js?v=2",
+  "/assets/js/home-v2.js?v=3",
   "/assets/js/commerce-v3.js?v=1"
  ],
  "styles": [
-  "/assets/css/home-v2.css?v=2",
+  "/assets/css/home-v2.css?v=3",
   "/assets/css/commerce-v3.css?v=1"
  ]
 }

@@ -108,10 +108,10 @@ test('S61 Forms: form builder validates definitions; a page with lead_form is bl
   assert.match(html, /data-show-if="size" data-show-equals="large"/, 'conditional logic');
   assert.match(html, /أوافق على تواصل NX معي/);
   assert.match(html, /اطلب العرض/);
-  // owner 6.70: contact form experience (+966 prefix, busy label, home and work buttons in the success card)
+  // owner 6.70: contact form experience (+966 prefix, busy label, home and solutions buttons in the success card)
   assert.match(html, /<div class="lp-phone" dir="ltr"><span>\+966<\/span><input id="f-phone" type="tel" name="phone"/);
   assert.match(html, /data-sending="جارٍ الإرسال…"><span data-label>/);
-  assert.match(html, /<div class="lp-done-a"><a href="\/ar\/">العودة للرئيسية<\/a><a href="\/ar\/work\/">تصفّح أعمالنا<\/a><\/div>/);
+  assert.match(html, /<div class="lp-done-a"><a href="\/ar\/">العودة للرئيسية<\/a><a href="\/ar\/solutions\/">تصفّح حلولنا<\/a><\/div>/);
 });
 
 test('S61 Lead Conversion: valid submission is stored, creates a lead, locks the affiliate referral and notifies the team', async () => {
