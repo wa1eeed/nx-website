@@ -30,6 +30,12 @@ are named here.
   longer link to work pages; they point at solutions and the matching
   sectors pages. Footer verified free of work links in the Hub shell and
   every static page.
+  Cleanup: remaining work links removed from the blog shell (nav and
+  footer), 404 page and llms.txt; dead work carousel/story/switcher code
+  removed from nx.js (v147), work styles from nx.css (v144) and the home
+  showcase stage from home-v2 (v3); the stale hub-leads assertion now
+  expects the solutions link. Static work files still need manual
+  deletion in GitHub (snapshot push cannot delete files).
 
 ### Plate-auctions offer screen (owner 6.159, 2026-12-22)
 

@@ -3,14 +3,13 @@
    Loaded only by the Hub-managed home page (site page doc.styles) and
    scoped to body.hv2, so the static pages and nx.css stay untouched.
    Works with nx.js: .rv reveal, .band count-up, .faq accordion, .nxv tabs,
-   #work carousel + stories. Extra behaviour lives in /assets/js/home-v2.js.
    ================================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
 /* type: the same system as the landing (offer) pages, owner 2026-12-13.
    English: Sora display + Inter text. Arabic: Alexandria display + IBM Plex Sans Arabic text.
-   Overriding --sans makes every nx.css component on this page (nav, footer, work cards, FAQ, form) use it. */
+   Overriding --sans makes every nx.css component on this page (nav, footer, FAQ, form) use it. */
 body.hv2{--fd:'Sora','Inter',system-ui,sans-serif;--fb:'Inter',system-ui,sans-serif;--sans:var(--fb)}
 html[dir="rtl"] body.hv2{--fd:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;--fb:'IBM Plex Sans Arabic',system-ui,sans-serif}
 body.hv2,html[dir="rtl"] body.hv2{font-family:var(--fb)}
@@ -187,137 +186,6 @@ body.hv2 .x-sx:hover .si{background:var(--grad);color:#fff}
 body.hv2 .x-sx .si svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8}
 body.hv2 .x-sx b{font-size:.98rem;color:var(--x-ink);line-height:1.4}
 body.hv2 .x-sx span{font-size:.8rem;color:var(--muted);line-height:1.55}
-
-/* ---------------- WORK: interactive showcase stage (owner 2026-12-13: "far more creative than cards")
-   One project at a time on a big tilted device with live screens (nx.js rotates them), floating
-   feature chips and a per-project accent; a rail of numbered tabs with story-style progress bars
-   auto-advances (home-v2.js: [data-x-show]). Keyboard: arrows/Home/End on the rail. ---------------- */
-body.hv2 #work.sec{position:relative;isolation:isolate;overflow:hidden;padding:clamp(80px,10vw,130px) 0 clamp(70px,8vw,110px);color:#fff;--acc:#3E8BD6;
-  background:radial-gradient(900px 520px at 85% 0%,rgba(62,139,214,.22),transparent 60%),radial-gradient(800px 520px at 5% 100%,rgba(19,107,126,.28),transparent 60%),var(--x-night)}
-body.hv2 #work.sec::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;
-  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px;
-  -webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%);animation:wkGrid 24s linear infinite}
-@keyframes wkGrid{to{background-position:56px 56px,56px 56px}}
-/* the accent glow follows the project on stage */
-body.hv2 #work.sec::after{content:"";position:absolute;z-index:-1;pointer-events:none;width:900px;height:700px;top:18%;inset-inline-start:-10%;border-radius:50%;
-  background:radial-gradient(closest-side,var(--acc),transparent);opacity:.22;filter:blur(30px);transition:background .9s}
-body.hv2 #work .sec-head h2{font-size:clamp(1.9rem,4vw,3rem);letter-spacing:-.02em;color:#fff}
-html[dir="rtl"] body.hv2 #work .sec-head h2{letter-spacing:0}
-body.hv2 #work .sec-head p{color:var(--x-text-d)}
-body.hv2 #work .eyebrow{color:var(--x-cyan)}
-body.hv2 #work .eyebrow::before{background:var(--x-cyan)}
-body.hv2 #work [data-project="ibp"]{--acc:#3E8BD6}
-body.hv2 #work [data-project="nxhealth"]{--acc:#22C3A6}
-body.hv2 #work [data-project="plateauctions"]{--acc:#D4AF37}
-body.hv2 #work [data-project="nxlogistic"]{--acc:#F08A4B}
-body.hv2 #work [data-project="nqlah"]{--acc:#5BC8E8}
-body.hv2 #work [data-project="nitaq"]{--acc:#8B7CF6}
-body.hv2 #work [data-project="iwork"]{--acc:#E36FAE}
-
-body.hv2 .xs{margin-top:clamp(28px,4vw,48px);display:flex;flex-direction:column;gap:clamp(28px,4vw,44px)}
-body.hv2 .xs-stage{display:grid}
-body.hv2 .xs-panel{grid-area:1/1;display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(32px,5vw,72px);align-items:center;opacity:0;visibility:hidden;transition:opacity .6s var(--x-ease),visibility 0s .6s}
-body.hv2 .xs-panel.on{opacity:1;visibility:visible;transition:opacity .6s var(--x-ease),visibility 0s}
-
-/* visual: tilted browser device + big outlined number + floating chips */
-body.hv2 .xs-visual{position:relative;padding:28px 0;perspective:1400px}
-body.hv2 .xs-num{position:absolute;top:-34px;inset-inline-start:-14px;font-family:var(--fd);font-weight:800;font-size:clamp(6rem,13vw,11rem);line-height:1;color:transparent;
-  -webkit-text-stroke:1px rgba(255,255,255,.12);letter-spacing:-.04em;pointer-events:none;transform:translateY(20px);opacity:0;transition:transform 1s var(--x-ease),opacity 1s}
-body.hv2 .xs-panel.on .xs-num{transform:none;opacity:1}
-body.hv2 .xs-device{position:relative;z-index:1;display:block;border-radius:16px;overflow:hidden;background:#0b1a2c;text-decoration:none;
-  box-shadow:0 50px 100px -40px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.12),0 0 80px -20px var(--acc);
-  transform:rotateY(calc(-9deg + var(--ry,0deg))) rotateX(calc(5deg + var(--rx,0deg))) translateX(-40px) scale(.94);opacity:0;
-  transition:transform 1s var(--x-ease),opacity .8s,box-shadow .8s}
-html[dir="rtl"] body.hv2 .xs-device{transform:rotateY(calc(9deg + var(--ry,0deg))) rotateX(calc(5deg + var(--rx,0deg))) translateX(40px) scale(.94)}
-body.hv2 .xs-panel.on .xs-device{opacity:1;transform:rotateY(calc(-6deg + var(--ry,0deg))) rotateX(calc(3deg + var(--rx,0deg)))}
-html[dir="rtl"] body.hv2 .xs-panel.on .xs-device{transform:rotateY(calc(6deg + var(--ry,0deg))) rotateX(calc(3deg + var(--rx,0deg)))}
-body.hv2 .xs-visual.tilting .xs-device{transition:transform .15s linear,opacity .8s,box-shadow .8s}
-body.hv2 .xs-chrome{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;background:linear-gradient(180deg,#132842,#0e2036);border-bottom:1px solid rgba(255,255,255,.08)}
-body.hv2 .xs-chrome i{width:9px;height:9px;border-radius:50%;background:#ff5f57}
-body.hv2 .xs-chrome i:nth-child(2){background:#febc2e}
-body.hv2 .xs-chrome i:nth-child(3){background:#28c840}
-body.hv2 .xs-chrome .url{margin-inline-start:12px;flex:1;max-width:260px;font-family:var(--mono);font-size:.68rem;color:rgba(234,243,255,.6);background:rgba(255,255,255,.06);border-radius:7px;padding:.28rem .7rem;direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.hv2 .xs-screen{position:relative;display:block;aspect-ratio:16/10;background:#0b1a2c}
-body.hv2 .xs-screen .carousel{position:absolute;inset:0;display:block}
-body.hv2 .xs-screen .slide{display:block}
-body.hv2 .xs-screen .slide img{object-fit:cover;object-position:top center;background:#0b1a2c;transform:scale(1.05);transition:transform 6s linear}
-body.hv2 .xs-screen .slide.active img{transform:scale(1)}
-/* light sweep across the screen whenever a project comes on stage */
-body.hv2 .xs-screen::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.2) 50%,transparent 65%);transform:translateX(-120%)}
-body.hv2 .xs-panel.on .xs-screen::after{animation:xsSweep 1.6s .5s var(--x-ease) both}
-@keyframes xsSweep{to{transform:translateX(120%)}}
-body.hv2 .xs-chip{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:.5rem;font-size:.8rem;font-weight:600;color:#fff;white-space:nowrap;
-  background:rgba(10,26,47,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);padding:.55rem .9rem;border-radius:12px;box-shadow:0 18px 40px -18px rgba(0,0,0,.8);
-  opacity:0;transform:translateY(14px) scale(.9);transition:opacity .6s var(--x-ease),transform .6s var(--x-ease)}
-body.hv2 .xs-chip i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}
-body.hv2 .xs-chip.c1{top:4%;inset-inline-end:-4%}
-body.hv2 .xs-chip.c2{bottom:12%;inset-inline-end:-7%}
-body.hv2 .xs-chip.c3{bottom:-2%;inset-inline-start:8%}
-body.hv2 .xs-chip.c4{top:38%;inset-inline-start:-6%}
-body.hv2 .xs-panel.on .xs-chip{opacity:1;transform:none;animation:xsFloat 6s ease-in-out infinite}
-body.hv2 .xs-panel.on .xs-chip.c1{transition-delay:.45s;animation-delay:1s}
-body.hv2 .xs-panel.on .xs-chip.c2{transition-delay:.6s;animation-delay:2.2s}
-body.hv2 .xs-panel.on .xs-chip.c3{transition-delay:.75s;animation-delay:3.1s}
-body.hv2 .xs-panel.on .xs-chip.c4{transition-delay:.9s;animation-delay:.4s}
-@keyframes xsFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
-
-/* info: lines rise in one after another */
-body.hv2 .xs-info>*{opacity:0;transform:translateY(18px);transition:opacity .6s var(--x-ease),transform .6s var(--x-ease)}
-body.hv2 .xs-panel.on .xs-info>*{opacity:1;transform:none}
-body.hv2 .xs-panel.on .xs-info>:nth-child(2){transition-delay:.08s}
-body.hv2 .xs-panel.on .xs-info>:nth-child(3){transition-delay:.16s}
-body.hv2 .xs-panel.on .xs-info>:nth-child(4){transition-delay:.24s}
-body.hv2 .xs-panel.on .xs-info>:nth-child(5){transition-delay:.32s}
-body.hv2 .xs-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.78rem;font-weight:700;color:#fff;background:color-mix(in srgb,var(--acc) 22%,transparent);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);padding:.38rem .8rem;border-radius:999px}
-body.hv2 .xs-info h3{font-size:clamp(1.9rem,3.4vw,2.8rem);line-height:1.15;color:#fff;margin:1rem 0 .8rem;letter-spacing:-.02em}
-html[dir="rtl"] body.hv2 .xs-info h3{letter-spacing:0;line-height:1.3}
-body.hv2 .xs-info p{color:var(--x-text-d);font-size:1.05rem;line-height:1.8;margin:0 0 1.2rem}
-body.hv2 .xs-feats{list-style:none;padding:0;margin:0 0 1.6rem;display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1rem}
-body.hv2 .xs-feats li{display:flex;align-items:center;gap:.55rem;color:#E3EEF9;font-size:.92rem}
-body.hv2 .xs-feats li::before{content:"";flex:0 0 18px;height:18px;border-radius:6px;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E") center/12px no-repeat}
-body.hv2 .xs-act{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-body.hv2 .xs-act .story-cap{color:#CFE3F5}
-body.hv2 .xs-act .story-core{border-color:#0b1a2c}
-
-/* rail: numbered tabs with story-style progress bars */
-body.hv2 .xs-rail{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
-body.hv2 .xs-tab{position:relative;display:flex;align-items:flex-start;gap:.6rem;text-align:start;background:none;border:0;color:rgba(234,243,255,.55);padding:16px 2px 4px;cursor:pointer;font:inherit;transition:color .3s}
-body.hv2 .xs-tab .bar{position:absolute;top:0;inset-inline:0;height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
-body.hv2 .xs-tab .bar i{position:absolute;inset-block:0;inset-inline-start:0;width:0;background:var(--acc);border-radius:3px}
-body.hv2 .xs-tab[aria-selected="true"] .bar i{animation:xsFill var(--xs-dur,7s) linear forwards}
-body.hv2 .xs.paused .xs-tab[aria-selected="true"] .bar i{animation-play-state:paused}
-body.hv2 .xs.static .xs-tab[aria-selected="true"] .bar i{animation:none;width:100%}
-@keyframes xsFill{to{width:100%}}
-body.hv2 .xs-tab .n{font-family:var(--mono);font-size:.74rem;padding-top:.2rem;color:inherit}
-body.hv2 .xs-tab .t{display:flex;flex-direction:column;gap:.2rem;min-width:0}
-body.hv2 .xs-tab b{font-family:var(--fd);font-size:.95rem;font-weight:700;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.hv2 .xs-tab small{font-size:.72rem;color:rgba(234,243,255,.42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.hv2 .xs-tab:hover,body.hv2 .xs-tab[aria-selected="true"]{color:#fff}
-body.hv2 .xs-tab[aria-selected="true"] .n{color:var(--acc)}
-body.hv2 .xs-tab:focus-visible{outline:2px solid var(--x-cyan);outline-offset:4px;border-radius:6px}
-
-body.hv2 #work .work-all{margin-top:clamp(36px,5vw,56px)}
-body.hv2 #work .work-all .btn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:none}
-body.hv2 #work .work-all .btn:hover{background:#fff;color:var(--x-ink)}
-
-@media (max-width:1100px){body.hv2 .xs-tab small{display:none}}
-@media (max-width:900px){
-  body.hv2 .xs-panel{grid-template-columns:1fr;gap:28px}
-  body.hv2 .xs-rail{order:-1;display:flex;overflow-x:auto;scrollbar-width:none;gap:14px;margin-inline:-20px;padding-inline:20px;scroll-snap-type:x mandatory}
-  body.hv2 .xs-rail::-webkit-scrollbar{display:none}
-  body.hv2 .xs-tab{flex:0 0 auto;min-width:130px;scroll-snap-align:start}
-  body.hv2 .xs-num{font-size:5.5rem;top:-18px}
-  body.hv2 .xs-chip.c3,body.hv2 .xs-chip.c4{display:none}
-  body.hv2 .xs-chip{font-size:.72rem;padding:.45rem .7rem}
-  body.hv2 .xs-chip.c1{inset-inline-end:2%}
-  body.hv2 .xs-chip.c2{inset-inline-end:4%;bottom:4%}
-  body.hv2 .xs-device,html[dir="rtl"] body.hv2 .xs-device,body.hv2 .xs-panel.on .xs-device,html[dir="rtl"] body.hv2 .xs-panel.on .xs-device{transform:none}
-  body.hv2 .xs-device{opacity:0}
-  body.hv2 .xs-panel.on .xs-device{opacity:1}
-}
-@media (prefers-reduced-motion:reduce){
-  body.hv2 .xs-device,body.hv2 .xs-chip,body.hv2 .xs-info>*,body.hv2 .xs-num{transform:none!important}
-}
 
 /* ---------------- COMPANY FILM (owner 6.33) ----------------
    48 s cinematic intro (rendered from an HTML motion scene, stored on media.nx.sa). Muted autoplay
