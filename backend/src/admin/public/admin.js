@@ -144,7 +144,7 @@
       interested_lead: 'عميل مهتم', under_review: 'قيد المراجعة', in_progress: 'قيد التنفيذ', awaiting_payment: 'بانتظار الدفع', successful: 'ناجحة',
       cancelled: 'ملغاة', reversed: 'معكوسة', open: 'مفتوحة', won: 'رابحة',
       pending: 'معلّقة', requested: 'بانتظار المراجعة', processing: 'قيد التحويل', held: 'موقوفة مؤقتًا', on_hold: 'موقوفة مؤقتًا', confirmed: 'مؤكدة', failed: 'فاشلة', partially_refunded: 'مستردة جزئيا', refunded: 'مستردة', payable: 'مستحقة الصرف', paid: 'مدفوعة', adjusted: 'معدّلة',
-      verified: 'موثّقة', unverified: 'غير موثّقة', not_imported: 'صفحة ثابتة (غير مستوردة)', changed: 'فيها تعديلات غير منشورة' },
+      verified: 'موثّقة', unverified: 'غير موثّقة', not_imported: 'صفحة ثابتة (غير مستوردة)', changed: 'فيها تعديلات غير منشورة', redirected: 'محذوفة بتحويل 301', gone: 'محذوفة (410)' },
     source: { form: 'نموذج', whatsapp: 'واتساب', phone: 'اتصال', email: 'بريد', manual: 'يدوي', referral: 'إحالة', event: 'فعالية' },
     visibility: { public: 'عامة (تظهر في الـ Hub)', unlisted: 'غير مدرجة (بالرابط فقط)' },
     lang: { ar: 'العربية', en: 'English' },
@@ -1228,6 +1228,17 @@
     document.body.appendChild(dlg); dlg.showModal();
     return dlg;
   }
+  // Optional 301 alternative at archive/delete (owner 6.155): pick an internal
+  // page or leave empty for 410. Suggestions cover the common destinations.
+  function redirectField() {
+    const listId = 'nx-redirect-targets';
+    const input = h('input', { type: 'text', class: 'ltr', list: listId, placeholder: '/ar/solutions/commerce/' });
+    const el = h('label', { class: 'f' }, h('span', null, 'رابط بديل 301 (اختياري)'),
+      input,
+      h('datalist', { id: listId }, ['/landing/', '/landing/en/', '/ar/', '/en/', '/ar/blog/', '/en/blog/', '/ar/solutions/commerce/', '/en/solutions/commerce/'].map(v => h('option', { value: v }))),
+      h('span', { class: 'small muted' }, 'اختر صفحة قريبة من صفحاتك أو الصق رابطًا داخليًا، فيصلها الزائر ومحرك البحث مباشرة وتنتقل قيمة الرابط إليها. اتركه فارغًا لترجع الصفحة 410 (ذهبت نهائيًا) وتُزال من الفهرس.'));
+    return { el, value: () => input.value.trim() || undefined };
+  }
   function newPageDialog(meta) {
     const name = h('input', { type: 'text', required: true, maxlength: 160 });
     const slug = h('input', { type: 'text', required: true, class: 'ltr', pattern: '[a-z0-9]+(-[a-z0-9]+)*', placeholder: 'logistics-management-system' });
@@ -1463,7 +1474,14 @@
           page.pair_missing && !page.first_published_at ? h('label', { class: 'f' }, h('span', null, pairCheck, ' النشر دون النسخة الأخرى (استثناء مقصود)'), pairReason) : null);
         const row = h('div', { class: 'row' });
         if (['published', 'scheduled', 'expired'].includes(page.status)) row.appendChild(h('button', { class: 'btn', type: 'button', onclick: () => confirm('إلغاء نشر الصفحة؟ ستختفي من /landing ومن sitemap.') && after(() => api('POST', `/landing/pages/${id}/unpublish`, {}), 'أُلغي النشر') }, 'إلغاء النشر'));
-        if (page.status !== 'archived') row.appendChild(h('button', { class: 'btn danger', type: 'button', onclick: () => confirm('أرشفة الصفحة؟ ستُرجع 410 للزوار.') && after(() => api('POST', `/landing/pages/${id}/archive`, {}), 'أُرشفت') }, 'أرشفة'));
+        if (page.status !== 'archived') row.appendChild(h('button', { class: 'btn danger', type: 'button', onclick: () => {
+          const rf = redirectField();
+          dialog('أرشفة الصفحة', [h('p', null, 'ستختفي الصفحة عن الزوار والعروض وخريطة الموقع.'), rf.el], async () => {
+            const r = await api('POST', `/landing/pages/${id}/archive`, { redirect_to: rf.value() });
+            toast(r.redirect && r.redirect.to_path ? `أُرشفت، والرابط يحوّل 301 إلى ${r.redirect.to_path}` : 'أُرشفت، والرابط يرجع 410');
+            await reload(); return r;
+          }, 'أرشفة');
+        } }, 'أرشفة'));
         else row.appendChild(h('button', { class: 'btn', type: 'button', onclick: () => after(() => api('POST', `/landing/pages/${id}/restore`, {}), 'استُعيدت كمسودة') }, 'استعادة كمسودة'));
         lifecycle.appendChild(row);
       } else lifecycle.appendChild(h('p', { class: 'small muted' }, 'النشر يحتاج صلاحية landing.publish.'));
@@ -1474,12 +1492,13 @@
           : h('button', { class: 'btn danger', type: 'button', onclick: () => {
             const slugIn = h('input', { type: 'text', class: 'ltr', required: true, placeholder: page.slug });
             const reasonIn = h('input', { type: 'text', required: true, placeholder: 'سبب الحذف (يُسجّل في التدقيق)' });
+            const rf = redirectField();
             dialog('حذف الصفحة نهائيًا', [
               h('p', null, 'سيُحذف «', h('b', null, page.internal_name), '» وكل إصداراته نهائيًا ولا يمكن التراجع. تبقى سجلات العملاء والطلبات والتتبع دون ربط بالصفحة، وتصبح ملفات الوسائط يتيمة تُحذف بدورة حياتها.'),
               h('label', { class: 'f' }, h('span', null, `اكتب رابط الصفحة للتأكيد: ${page.slug}`), slugIn),
-              h('label', { class: 'f' }, h('span', null, 'سبب الحذف'), reasonIn),
+              h('label', { class: 'f' }, h('span', null, 'سبب الحذف'), reasonIn), rf.el,
             ], async () => {
-              const r = await api('POST', `/landing/pages/${id}/delete`, { confirm_slug: slugIn.value.trim(), reason: reasonIn.value.trim() });
+              const r = await api('POST', `/landing/pages/${id}/delete`, { confirm_slug: slugIn.value.trim(), reason: reasonIn.value.trim(), redirect_to: rf.value() });
               toast('حُذفت الصفحة نهائيًا'); location.hash = '#/pages'; return r;
             }, 'حذف نهائي');
           } }, 'حذف نهائي')));
@@ -4860,7 +4879,31 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         h('td', { class: 'mono ltr' }, h('a', { href: p.url, target: '_blank', rel: 'noopener' }, p.path)),
         h('td', null, name[p.section] || p.section), h('td', null, T.lang[p.lang] || p.lang), h('td', null, badge(p.status)),
         h('td', { class: 'small' }, p.updated_at ? fmtDate(p.updated_at) : '—'),
-        h('td', null, p.id ? h('a', { class: 'btn sm', href: `#/site/${p.id}` }, 'فتح') : (can('site.write') ? importBtn(p) : null)))))));
+        h('td', null, h('div', { class: 'row' },
+          p.id ? h('a', { class: 'btn sm', href: `#/site/${p.id}` }, 'فتح') : (can('site.write') && !['redirected', 'gone'].includes(p.status) ? importBtn(p) : null),
+          ['redirected', 'gone'].includes(p.status)
+            ? (can('site.publish') ? h('button', { class: 'btn sm', type: 'button', onclick: async () => { if (confirm(`استعادة ${p.path}؟ يزول ${p.redirect_to ? 'التحويل 301' : '410'} وتعود الصفحة كما كانت.`) && await act(() => api('POST', '/site/pages/restore-path', { path: p.path }), 'استُعيدت الصفحة')) viewSite(); } }, 'استعادة') : null)
+            : (can('site.publish') ? h('button', { class: 'btn sm danger', type: 'button', onclick: () => {
+                const rf = redirectField();
+                dialog('أرشفة الصفحة', [h('p', null, 'ستختفي ', h('b', { class: 'ltr' }, p.path), ' عن الزوار، ويُزال عرضها من صفحة العروض ولوحة المسوقين إن وُجد.'), rf.el], async () => {
+                  const r = await api('POST', '/site/pages/archive', { path: p.path, redirect_to: rf.value() });
+                  toast(r.redirect && r.redirect.to_path ? `أُرشفت، والرابط يحوّل 301 إلى ${r.redirect.to_path}` : 'أُرشفت، والرابط يرجع 410');
+                  viewSite(); return r;
+                }, 'أرشفة');
+              } }, 'أرشفة') : null),
+          (S.me.roles || []).includes('super_admin') && !['redirected', 'gone'].includes(p.status) ? h('button', { class: 'btn sm danger', type: 'button', onclick: () => {
+            const pathIn = h('input', { type: 'text', class: 'ltr', required: true, placeholder: p.path });
+            const reasonIn = h('input', { type: 'text', required: true, placeholder: 'سبب الحذف (يُسجّل في التدقيق)' });
+            const rf = redirectField();
+            dialog('حذف الصفحة نهائيًا', [
+              h('p', null, 'سيُحذف سجل ', h('b', { class: 'ltr' }, p.path), ' المستورد وإصداراته وعرضه نهائيًا. يبقى الرابط يجيب بالبديل المختار أو 410 حتى بعد الحذف.'),
+              h('label', { class: 'f' }, h('span', null, `اكتب مسار الصفحة للتأكيد: ${p.path}`), pathIn),
+              h('label', { class: 'f' }, h('span', null, 'سبب الحذف'), reasonIn), rf.el,
+            ], async () => {
+              const r = await api('POST', '/site/pages/delete', { path: p.path, confirm_path: pathIn.value.trim(), reason: reasonIn.value.trim(), redirect_to: rf.value() });
+              toast('حُذفت الصفحة نهائيًا'); viewSite(); return r;
+            }, 'حذف نهائي');
+          } }, 'حذف نهائي') : null)))))));
   }
   async function viewSitePage(id) {
     const p = await api('GET', `/site/pages/${id}`);

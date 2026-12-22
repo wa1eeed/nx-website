@@ -10,6 +10,7 @@ const crypto = require('crypto');
 const { query } = require('../../db/pool');
 const { asyncH } = require('../../lib/http');
 const svc = require('./service');
+const PR = require('../../core/page-redirects');
 const { renderPage, renderHub, renderSitemap, hubPath } = require('./render');
 
 const router = express.Router({ strict: true });
@@ -166,6 +167,10 @@ router.get('/:slug/', asyncH(async (req, res) => {
   const slug = req.params.slug;
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return res.status(404).send('Not found');
   const out = await cached(`page:${slug}`, async () => {
+    // Owner 6.155: an archived/deleted path answers 301 to the owner's chosen
+    // alternative, else 410 — the registry outlives the page row.
+    const gone = await PR.lookup(`/landing/${slug}/`);
+    if (gone) return gone.to_path ? { redirect: gone.to_path, status: 301 } : { status: 410 };
     let p = (await query(`SELECT * FROM landing_pages WHERE slug=$1`, [slug])).rows[0];
     if (!p) {
       const r = (await query(`SELECT p.slug FROM landing_redirects r JOIN landing_pages p ON p.id=r.page_id WHERE r.from_slug=$1`, [slug])).rows[0];

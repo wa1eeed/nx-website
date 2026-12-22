@@ -75,10 +75,10 @@ tool('publish_landing_page', 'landing.publish', 'Publish now (needs landing.publ
 tool('schedule_landing_page', 'landing.publish', 'Schedule this version to go live at publish_at (ISO). Same quality gate and AR/EN pair rule as publishing: a first schedule without the other-language pair needs pair_override_reason.',
   obj({ page: REF, publish_at: { type: 'string' }, override_reason: { type: 'string' }, pair_override_reason: { type: 'string' } }, ['page', 'publish_at']), (a, x) => L.publishPage(a, x.page, x));
 tool('unpublish_landing_page', 'landing.publish', 'Take a live page offline (back to draft). History, leads and analytics are kept.', obj({ page: REF, reason: { type: 'string' } }, ['page']), (a, x) => L.unpublishPage(a, x.page, x));
-tool('archive_landing_page', 'landing.publish', 'Archive a page (offline, read-only, answers 410).', obj({ page: REF, reason: { type: 'string' } }, ['page']), (a, x) => L.archivePage(a, x.page, x));
+tool('archive_landing_page', 'landing.publish', 'Archive a page (offline, read-only). Ask the owner for an internal alternative URL (redirect_to): the old URL then answers 301 to it, keeping search value; without one it answers 410.', obj({ page: REF, reason: { type: 'string' }, redirect_to: { type: 'string', description: 'Internal alternative path, e.g. /landing/ or /ar/solutions/commerce/. Omit for 410.' } }, ['page']), (a, x) => L.archivePage(a, x.page, x));
 tool('restore_landing_page', 'landing.publish', 'Restore an archived page to draft.', obj({ page: REF }, ['page']), (a, x) => L.restorePage(a, x.page, x));
 tool('delete_landing_page', 'landing.publish', 'PERMANENTLY delete a landing page and all its revisions. Owner-only (super_admin): the service refuses other actors. Requires confirm_slug typed exactly as the page slug and a recorded reason. A published/scheduled page must be unpublished or archived first. Leads/requests/tracking history is kept unlinked; media files become orphans. Irreversible: only on the owner explicit instruction naming the page.',
-  obj({ page: REF, confirm_slug: { type: 'string' }, reason: { type: 'string' } }, ['page', 'confirm_slug', 'reason']), (a, x) => L.deletePage(a, x.page, x));
+  obj({ page: REF, confirm_slug: { type: 'string' }, reason: { type: 'string' }, redirect_to: { type: 'string', description: 'Internal alternative path for a 301 after deletion, e.g. /landing/. Omit for 410. The redirect survives the deletion.' } }, ['page', 'confirm_slug', 'reason']), (a, x) => L.deletePage(a, x.page, x));
 tool('rollback_landing_page', 'landing.write', 'Restore the content of an earlier revision into the working copy (new revision). publish:true also republishes it (needs landing.publish and passes the gate). Leads and analytics are unaffected.',
   obj({ page: REF, rev_no: { type: 'integer' }, publish: { type: 'boolean' }, override_reason: { type: 'string' }, pair_override_reason: { type: 'string' } }, ['page', 'rev_no']), (a, x) => L.rollbackPage(a, x.page, x));
 tool('get_landing_page_revisions', 'landing.read', 'Revision history (newest first).', obj({ page: REF, limit: { type: 'integer' } }, ['page']), (a, x) => L.listRevisions(a, x.page, x));
@@ -354,6 +354,14 @@ tool('restore_site_page_revision', 'site.write', 'Copy an earlier revision back 
   obj({ page: SPAGE, revision_id: { type: 'integer' }, note: { type: 'string' } }, ['page', 'revision_id']), (a, x) => SP.restoreRevision(a, x.page, x));
 tool('discard_site_page_draft', 'site.write', 'Throw away draft changes: the draft goes back to the live version.',
   obj({ page: SPAGE }, ['page']), (a, x) => SP.discardDraft(a, x.page));
+tool('archive_site_page', 'site.publish', 'Archive a main-site page (solutions/sectors/services/...): offline for visitors, its site offer removed. Ask the owner for an internal alternative URL (redirect_to): the old URL then answers 301 to it, keeping search value; without one it answers 410. Works even for a never-imported static page.',
+  obj({ path: { type: 'string', description: 'Page path, e.g. /ar/sectors/fintech/.' }, redirect_to: { type: 'string', description: 'Internal alternative path. Omit for 410.' }, reason: { type: 'string' } }, ['path']),
+  (a, x) => SP.archivePage(a, x));
+tool('delete_site_page', 'site.publish', 'PERMANENTLY delete a main-site page record, its revisions and its site offer. Owner-only (super_admin). Requires confirm_path typed exactly and a recorded reason. The URL keeps answering 301 to redirect_to, or 410 without one. Only on the owner explicit instruction naming the page.',
+  obj({ path: { type: 'string' }, confirm_path: { type: 'string' }, reason: { type: 'string' }, redirect_to: { type: 'string', description: 'Internal alternative path. Omit for 410.' } }, ['path', 'confirm_path', 'reason']),
+  (a, x) => SP.deletePage(a, x));
+tool('restore_site_page', 'site.publish', 'Restore an archived/deleted site page path: removes its 301/410 registry entry so the page answers again.',
+  obj({ path: { type: 'string' } }, ['path']), (a, x) => SP.restorePage(a, x));
 
 tool('get_affiliate_page', 'affiliates.read', 'The /affiliate page: live content, the current draft (if any), the default text of every built-in section, section ids and the section types you may add. Read it before editing.',
   obj({}), (a) => AF.getAffiliatePage(a));

@@ -308,6 +308,10 @@ router.post('/site/pages/:id/publish', A((a, r) => SP.publishPage(a, r.params.id
 router.post('/site/pages/:id/discard', A((a, r) => SP.discardDraft(a, r.params.id)));
 router.get('/site/pages/:id/revisions', A((a, r) => SP.listRevisions(a, r.params.id, r.query)));
 router.post('/site/pages/:id/restore', A((a, r) => SP.restoreRevision(a, r.params.id, r.body || {})));
+// archive/delete/restore any site page with optional 301 alternative (6.155)
+router.post('/site/pages/archive', A((a, r) => SP.archivePage(a, r.body || {})));
+router.post('/site/pages/delete', A((a, r) => SP.deletePage(a, r.body || {})));
+router.post('/site/pages/restore-path', A((a, r) => SP.restorePage(a, r.body || {})));
 
 // forms, leads, notifications (M4)
 router.get('/forms', A((a) => FM.listForms(a)));

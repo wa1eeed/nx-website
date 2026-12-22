@@ -119,7 +119,24 @@ function serveFile(res, file, { status = 200, cache, noindex } = {}) {
   fs.createReadStream(file).pipe(res);
 }
 
-function serveBlog(req, res, pathname) {
+// Page redirects (owner 6.155): a deleted/unpublished article answers 301 to
+// the owner's chosen alternative, else 410, from the Hub registry (cached).
+const redirectCache = new Map();
+async function goneRedirect(pathname) {
+  const hit = redirectCache.get(pathname);
+  if (hit && hit.until > Date.now()) return hit.value;
+  let value = null;
+  try {
+    const r = await fetch(`${config.siteUrl}/api/hub/redirects/lookup?path=${encodeURIComponent(pathname)}`, {
+      redirect: 'error', signal: AbortSignal.timeout(4000), headers: { authorization: `Bearer ${config.mcpToken}` } });
+    if (r.ok) { const b = await r.json(); if (b && b.found) value = { to_path: b.to_path || null }; }
+  } catch { /* Hub unreachable: fall through to the plain 404 */ }
+  if (redirectCache.size > 500) redirectCache.clear();
+  redirectCache.set(pathname, { until: Date.now() + 60_000, value });
+  return value;
+}
+
+async function serveBlog(req, res, pathname, search = '') {
   const m = /^\/(ar|en)\/blog(\/.*)?$/.exec(pathname);
   if (!m) return false;
   const lang = m[1];
@@ -138,6 +155,14 @@ function serveBlog(req, res, pathname) {
         : ext === '.html' ? 'public, max-age=60, must-revalidate'
           : 'public, max-age=300';
     serveFile(res, file, { cache, noindex: preview });
+    return true;
+  }
+  const gone = preview ? null : await goneRedirect(pathname.endsWith('/') ? pathname : pathname + '/');
+  if (gone && gone.to_path) { send(res, 301, '', { location: gone.to_path + search }); return true; }
+  if (gone) {
+    const nf = path.join(config.distDir, lang, 'blog', '404.html');
+    if (fs.existsSync(nf)) serveFile(res, nf, { status: 410, cache: 'no-store', noindex: true });
+    else send(res, 410, 'Gone');
     return true;
   }
   const nf = path.join(config.distDir, lang, 'blog', '404.html');
@@ -183,7 +208,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, '');
-    if (serveBlog(req, res, pathname)) return;
+    if (await serveBlog(req, res, pathname, url.search)) return;
     if (config.dev && serveDevSite(res, pathname)) return;
     send(res, 404, 'Not found');
   } catch (e) {

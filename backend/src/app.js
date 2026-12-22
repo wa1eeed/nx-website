@@ -63,6 +63,29 @@ app.get('/api/hub/content/blog-guide', rateLimit({ windowMs: 60e3, max: 60 }), (
 app.post('/api/hub/content/blog-key/verify', rateLimit({ windowMs: 60e3, max: 120 }), (req, res, next) => require('./modules/content/connections')
   .verifyBlogKey((/^Bearer\s+(.+)$/i.exec(req.get('authorization') || '') || [])[1], req.body && req.body.token)
   .then(g => res.json(g)).catch(next));
+// Page redirects (owner 6.155): the blog app registers an article's fate at
+// delete/unpublish (301 alternative or 410) and looks it up on a miss. It
+// proves itself with its env token, same as blog-key verification: a wrong
+// caller token throws 403 there, a right one returns {ok:false} for the
+// dummy presented key.
+const blogCaller = async (req) => {
+  const token = (/^Bearer\s+(.+)$/i.exec(req.get('authorization') || '') || [])[1];
+  await require('./modules/content/connections').verifyBlogKey(token, null);
+};
+app.post('/api/hub/redirects/register', rateLimit({ windowMs: 60e3, max: 60 }), (req, res, next) => (async () => {
+  await blogCaller(req);
+  const PR = require('./core/page-redirects');
+  const { tx } = require('./db/pool');
+  const b = req.body || {};
+  if (b.clear) { await tx((db) => PR.clear(db, b.from_path)); return res.json({ ok: true, cleared: b.from_path }); }
+  const out = await tx((db) => PR.record(db, { label: 'blog' }, { fromPath: b.from_path, toPath: b.to_path, kind: 'blog', reason: b.reason }));
+  res.json({ ok: true, ...out });
+})().catch(next));
+app.get('/api/hub/redirects/lookup', rateLimit({ windowMs: 60e3, max: 240 }), (req, res, next) => (async () => {
+  await blogCaller(req);
+  const hit = await require('./core/page-redirects').lookup(req.query.path);
+  res.json({ ok: true, found: !!hit, to_path: hit ? hit.to_path : null });
+})().catch(next));
 app.use('/api/hub', require('./core/routes/admin'));                 // Hub admin API (users, landing, knowledge, audit)
 
 app.use((_req, res) => res.status(404).json({ ok: false, error: 'Not found', code: 'not_found' }));

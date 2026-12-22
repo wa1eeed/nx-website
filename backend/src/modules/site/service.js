@@ -14,6 +14,7 @@ const siteShell = require('../../core/site-shell');
 const D = require('./doc');
 const { CATALOG, SECTIONS, sectionOf } = require('./catalog');
 const { getSetting } = require('../../core/settings');
+const PR = require('../../core/page-redirects');
 
 const fail = (status, msg, code) => { throw new HttpError(status, msg, code); };
 const siteUrl = () => (process.env.SITE_URL || 'https://nx.sa').replace(/\/$/, '');
@@ -62,11 +63,12 @@ async function revision(db, page, kind, doc, actor, note) {
 async function listPages(actor, { section, lang } = {}) {
   requirePerm(actor, 'site.read');
   const { rows } = await query('SELECT id, path, lang, section_key, name, version, live_version, published_at, published_by, updated_at, updated_by FROM site_pages');
+  const gone = new Map((await query("SELECT from_path, to_path FROM page_redirects WHERE kind='site'")).rows.map(r => [r.from_path, r.to_path]));
   const byPath = new Map(rows.map(r => [r.path, r]));
   const sections = (await query('SELECT * FROM site_sections ORDER BY position')).rows;
   const extra = rows.filter(r => !inCatalog(r.path)).map(r => ({ path: r.path, section: r.section_key, name: r.name }));
   const all = [...CATALOG, ...extra].filter(c => (!section || c.section === section) && (!lang || c.path.startsWith(`/${lang}/`)));
-  const pages = all.map(c => { const r = byPath.get(c.path); return r ? present(r) : { path: c.path, lang: c.path.slice(1, 3), section: c.section, name: c.name, status: 'not_imported', url: `${siteUrl()}${c.path}` }; });
+  const pages = all.map(c => { const r = byPath.get(c.path); const base = r ? present(r) : { path: c.path, lang: c.path.slice(1, 3), section: c.section, name: c.name, status: 'not_imported', url: `${siteUrl()}${c.path}` }; return gone.has(c.path) ? { ...base, status: gone.get(c.path) ? 'redirected' : 'gone', redirect_to: gone.get(c.path) } : base; });
   const count = (k, s) => pages.filter(p => p.section === k && (!s || p.status === s)).length;
   return {
     sections: sections.filter(s => !section || s.key === section).map(s => ({ key: s.key, name: s.name_ar, name_en: s.name_en,
@@ -267,6 +269,7 @@ async function publishPage(actor, ref, { note } = {}) {
     const errs = D.validate(r.doc);
     if (errs.length) fail(400, 'Invalid page: ' + errs.join('; '), 'bad_request');
     if (r.live_version === r.version) return { ...present(r), unchanged: true };
+    await PR.clear(db, r.path); // live again: no 301/410 (6.155)
     const page = (await db.query('UPDATE site_pages SET live_doc=doc, live_version=version, published_at=now(), published_by=$2 WHERE id=$1 RETURNING *', [r.id, actor.label])).rows[0];
     await revision(db, page, 'publish', page.doc, actor, note);
     await audit(db, actor, 'site.page_publish', { entityType: 'site_page', entityId: String(page.id), before: { live_version: r.live_version }, after: { live_version: page.live_version, note } });
@@ -313,6 +316,63 @@ async function restoreRevision(actor, ref, { revision_id, note } = {}) {
   });
 }
 
+// ---- archive / delete / restore (owner 6.155) ----
+// Archiving takes the page offline (live version cleared) and records its
+// fate in page_redirects: 301 to the owner's chosen internal alternative, or
+// 410 with none. The registry is answered by the Hub before nginx can fall
+// back to the static file, so even a never-imported catalog page (solutions,
+// sectors, services) can be archived/deleted this way. Deleting also removes
+// the imported record (owner-only, like landing pages) and any site offer.
+async function removeOffer(db, actor, pth) {
+  const offer = (await db.query('SELECT id FROM site_offers WHERE path=$1 FOR UPDATE', [pth])).rows[0];
+  if (!offer) return;
+  await db.query("UPDATE commission_rules SET status='archived', updated_at=now() WHERE site_offer_id=$1 AND status='active'", [offer.id]);
+  await db.query('DELETE FROM site_offers WHERE id=$1', [offer.id]);
+}
+async function archivePage(actor, { path: p, redirect_to, reason } = {}) {
+  requirePerm(actor, 'site.publish');
+  const pth = normPath(p);
+  if (!PATH_RE.test(pth)) fail(400, 'path must look like /ar/sectors/fintech/', 'bad_request');
+  const out = await tx(async (db) => {
+    const redirect = await PR.record(db, actor, { fromPath: pth, toPath: redirect_to, kind: 'site', reason });
+    await db.query('UPDATE site_pages SET live_doc=NULL, live_version=NULL, published_at=NULL, updated_at=now(), updated_by=$2 WHERE path=$1', [pth, actor.label]);
+    await removeOffer(db, actor, pth);
+    await audit(db, actor, 'site.page_archive', { entityType: 'site_page', entityId: pth, after: { redirect_to: redirect.to_path, redirect_status: redirect.status, reason: reason || null } });
+    return { archived: pth, redirect };
+  });
+  gen++; cache.clear();
+  require('../landing/service').bumpCache(); require('../affiliates/page').bump();
+  return out;
+}
+async function deletePage(actor, { path: p, confirm_path, reason, redirect_to } = {}) {
+  if (!actor || !(actor.roles || []).includes('super_admin')) fail(403, 'permanent deletion is owner-only (super_admin)', 'forbidden');
+  if (!reason || !String(reason).trim()) fail(400, 'a deletion reason is required (recorded in the audit log)', 'bad_request');
+  const pth = normPath(p);
+  if (confirm_path !== pth) fail(400, `confirmation must type the page path exactly: ${pth}`, 'bad_request');
+  const out = await tx(async (db) => {
+    const redirect = await PR.record(db, actor, { fromPath: pth, toPath: redirect_to, kind: 'site', reason });
+    await removeOffer(db, actor, pth);
+    const del = await db.query('DELETE FROM site_pages WHERE path=$1 RETURNING id', [pth]);
+    await audit(db, actor, 'site.page_delete', { entityType: 'site_page', entityId: pth,
+      before: { imported_id: del.rows[0] ? Number(del.rows[0].id) : null },
+      meta: { reason: String(reason).trim(), redirect_to: redirect.to_path, redirect_status: redirect.status } });
+    return { deleted: pth, redirect, note: 'The path keeps answering ' + (redirect.to_path ? `301 to ${redirect.to_path}` : '410') + '; the static file in the repo is overridden by the registry until restored.' };
+  });
+  gen++; cache.clear();
+  require('../landing/service').bumpCache(); require('../affiliates/page').bump();
+  return out;
+}
+async function restorePage(actor, { path: p } = {}) {
+  requirePerm(actor, 'site.publish');
+  const pth = normPath(p);
+  await tx(async (db) => {
+    await PR.clear(db, pth);
+    await audit(db, actor, 'site.page_restore', { entityType: 'site_page', entityId: pth, after: { restored: true } });
+  });
+  gen++; cache.clear();
+  return { restored: pth, note: 'Registry entry removed; the static page (or the imported live version, if republished) answers again.' };
+}
+
 // ---- public rendering ----
 function renderDoc(r, doc, { preview = false, track = null } = {}) {
   const L = r.lang;
@@ -348,4 +408,4 @@ async function renderPreview(token) {
 /** Settings that change every rendered page (tracking ids) drop the render cache. */
 function bumpCache() { gen++; cache.clear(); }
 
-module.exports = { bumpCache, loadPrepared, listPrepared, listPages, getPage, importPage, updatePage, previewPage, publishPage, discardDraft, listRevisions, restoreRevision, renderLive, renderPreview, normPath, PATH_RE };
+module.exports = { bumpCache, loadPrepared, listPrepared, listPages, getPage, importPage, updatePage, previewPage, publishPage, discardDraft, listRevisions, restoreRevision, archivePage, deletePage, restorePage, renderLive, renderPreview, normPath, PATH_RE };

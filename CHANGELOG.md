@@ -11,6 +11,20 @@ are named here.
 
 ## [Unreleased]
 
+### Optional 301 alternative at archive/delete for every page (owner 6.155, 2026-12-22)
+
+- Deleting or archiving any page — landing, site solution/sector/service,
+  blog article — now offers an owner-chosen internal alternative URL
+  («رابط بديل 301» in the admin dialogs, `redirect_to` in MCP): the old URL
+  answers 301 to it and keeps its search value; left empty it answers 410
+  and leaves the index cleanly. New `page_redirects` registry (migration
+  `060_page_redirects.sql`) outlives permanent deletion; restoring or republishing clears it.
+  Site pages gained archive, owner-only permanent delete and restore
+  (admin `#/site`, MCP tools), overriding the static file. Blog delete/
+  unpublish register in the Hub first and the blog server answers 301/410
+  on a miss. Asset `admin.js?v=55`; regression `hub-page-redirects` 3/3.
+  Deploy: Hub (migration 060) + blog; no site deploy.
+
 ### Commerce and FinTech share images (owner 6.154, 2026-12-22)
 
 - The approved v2 offer images (1200x630 JPG, original NX logo composited,

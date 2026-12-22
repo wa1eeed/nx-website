@@ -13,6 +13,7 @@ const { validateDoc, emptyDoc, PAGE_TYPES } = require('./doc');
 const { applyOperations } = require('./operations');
 const { programmaticChecks, validateReview, CATEGORIES, approvedOnly } = require('./quality');
 const config = require('../../config');
+const PR = require('../../core/page-redirects');
 
 const RESERVED = new Set(['en', 'ar', '_preview', '_a', 'page', 'category', 'sitemap-xml', 'admin', 'api', 'search']);
 const SETTINGS_FIELDS = ['slug', 'internal_name', 'service_name', 'page_type', 'visibility', 'indexable', 'priority', 'category', 'expires_at', 'expiry_behavior', 'expiry_redirect', 'lang'];
@@ -403,6 +404,7 @@ async function publishPage(actor, ref, { publish_at, override_reason, pair_overr
   const out = await tx(async (db) => {
     const page = await pageRow(db, ref, { lock: true });
     if (page.status === 'archived') fail(409, 'archived pages must be restored before publishing', 'conflict');
+    await PR.clear(db, `/landing/${page.slug}/`); // live again: no 301/410 (6.155)
     const report = await qualityReport(db, page);
     if (report.publishing_readiness === 'blocked') {
       throw Object.assign(new HttpError(422, `Publishing blocked by the quality gate: ${report.critical_issues.slice(0, 6).join(' | ')}`, 'quality_gate_blocked'), { details: report });
@@ -460,7 +462,7 @@ async function publishPage(actor, ref, { publish_at, override_reason, pair_overr
   return out;
 }
 
-async function setStatus(actor, ref, to, { reason } = {}) {
+async function setStatus(actor, ref, to, { reason, redirect_to } = {}) {
   requirePerm(actor, 'landing.publish');
   return tx(async (db) => {
     const page = await pageRow(db, ref, { lock: true });
@@ -472,10 +474,15 @@ async function setStatus(actor, ref, to, { reason } = {}) {
     const { rows } = await db.query(`UPDATE landing_pages SET status=$2, publish_at=NULL, scheduled_revision_no=NULL, featured=CASE WHEN $2='archived' THEN false ELSE featured END,
       version=version+1, updated_at=now(), updated_by=$3 WHERE id=$1 RETURNING *`, [page.id, status, actor.label]);
     const action = to === 'draft' ? 'unpublish' : to === 'archived' ? 'archive' : 'restore';
-    await audit(db, actor, `landing_page.${action}`, { entityType: 'landing_page', entityId: page.id, before: { status: page.status }, after: { status }, meta: reason ? { reason } : {} });
+    // Owner 6.155: archiving records the path's fate (301 to the chosen
+    // internal alternative, else 410); restoring clears it.
+    let redirect = null;
+    if (to === 'archived') redirect = await PR.record(db, actor, { fromPath: `/landing/${page.slug}/`, toPath: redirect_to, kind: 'landing', reason });
+    if (to === 'restore') await PR.clear(db, `/landing/${page.slug}/`);
+    await audit(db, actor, `landing_page.${action}`, { entityType: 'landing_page', entityId: page.id, before: { status: page.status }, after: { status }, meta: { ...(reason ? { reason } : {}), ...(redirect ? { redirect_to: redirect.to_path, redirect_status: redirect.status } : {}) } });
     await emit(db, `landing_page.${action === 'restore' ? 'restored' : action === 'archive' ? 'archived' : 'unpublished'}`, { aggregateType: 'landing_page', aggregateId: page.id, payload: { slug: page.slug } });
     bumpCache();
-    return present(rows[0]);
+    return { ...present(rows[0]), ...(redirect ? { redirect } : {}) };
   });
 }
 const unpublishPage = (a, r, o) => setStatus(a, r, 'draft', o);
@@ -491,7 +498,7 @@ const restorePage = (a, r, o) => setStatus(a, r, 'restore', o);
 // unlinked explicitly (their FKs have no cascade). Media files the page
 // used become orphans for the normal lifecycle cleanup. Audit + event are
 // written before the row goes, so the deletion itself stays on record.
-async function deletePage(actor, ref, { confirm_slug, reason } = {}) {
+async function deletePage(actor, ref, { confirm_slug, reason, redirect_to } = {}) {
   if (!actor || !(actor.roles || []).includes('super_admin')) fail(403, 'permanent deletion is owner-only (super_admin)', 'forbidden');
   if (!reason || !String(reason).trim()) fail(400, 'a deletion reason is required (recorded in the audit log)', 'bad_request');
   const out = await tx(async (db) => {
@@ -505,9 +512,12 @@ async function deletePage(actor, ref, { confirm_slug, reason } = {}) {
       before: { slug: page.slug, lang: page.lang, status: page.status, internal_name: page.internal_name, revisions },
       meta: { reason: String(reason).trim() } });
     await emit(db, 'landing_page.deleted', { aggregateType: 'landing_page', aggregateId: page.id, payload: { slug: page.slug, lang: page.lang } });
+    // Owner 6.155: the registry row outlives the page, so the deleted path
+    // keeps answering 301 (chosen alternative) or 410, never a bare 404.
+    const redirect = await PR.record(db, actor, { fromPath: `/landing/${page.slug}/`, toPath: redirect_to, kind: 'landing', reason });
     await db.query('DELETE FROM landing_pages WHERE id=$1', [page.id]);
     bumpCache();
-    return { deleted: page.slug, id: Number(page.id), lang: page.lang, revisions_deleted: revisions,
+    return { deleted: page.slug, id: Number(page.id), lang: page.lang, revisions_deleted: revisions, redirect,
       note: 'Page and revisions permanently deleted. Leads/requests/tracking history kept unlinked; media files it used become orphans for lifecycle cleanup.' };
   });
   require('../media/lifecycle').refreshSoon('landing delete');

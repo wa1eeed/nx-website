@@ -33,6 +33,24 @@ async function currentGuide() {
   return live;
 }
 
+
+// Page redirects (owner 6.155): deleting/unpublishing an article records its
+// fate in the Hub registry — 301 to the owner's chosen internal alternative,
+// else 410 — so search value is kept or the URL leaves the index cleanly.
+// Registration happens first and failure aborts the delete: never silently
+// lose the redirect. Publishing again clears the entry (best effort).
+async function registerRedirect(lang, slug, toPath, { clear = false } = {}) {
+  const r = await fetch(`${config.siteUrl}/api/hub/redirects/register`, {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
+    headers: { authorization: `Bearer ${config.mcpToken}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ from_path: postUrl(lang, slug), to_path: toPath || null, clear }),
+  });
+  const b = await r.json().catch(() => null);
+  if (!r.ok || !b || b.ok !== true) throw new Error(`Could not register the redirect in the Hub (HTTP ${r.status}${b && b.error ? ': ' + b.error : ''}). Nothing was deleted.`);
+  return b;
+}
+const REDIRECT_TO = { type: 'string', description: 'Optional internal alternative URL chosen by the owner, e.g. "/ar/blog/" or "/ar/solutions/commerce/". The old article URL then answers 301 to it, keeping its search value. Leave out for 410 (gone for good).' };
+
 const CAT_KEYS = Object.keys(CATEGORIES);
 const LANG = { type: 'string', enum: ['ar', 'en'], description: 'Article language: "ar" (Arabic) or "en" (English).' };
 const SLUG = { type: 'string', description: 'URL slug in English: lowercase words joined by hyphens, e.g. "saudi-open-banking-guide". The Arabic and English versions of one article share the same slug.' };
@@ -260,6 +278,7 @@ export const tools = [
         data.date = nowIso();
       }
       data.status = 'published';
+      await registerRedirect(lang, slug, null, { clear: true }).catch(() => {}); // live again: no 301/410 (6.155)
       const res = await save(slug, lang, data, p.body);
       const post = readPost(slug, lang);
       const pinged = isLive(post)
@@ -274,22 +293,23 @@ export const tools = [
   },
   {
     name: 'unpublish_post',
-    description: 'Takes a published article offline (back to draft). It stays saved and can be published again.',
-    inputSchema: { type: 'object', properties: { slug: SLUG, lang: LANG }, required: ['slug', 'lang'] },
-    run: async ({ slug, lang }) => {
+    description: 'Takes a published article offline (back to draft). It stays saved and can be published again. Ask the owner for an alternative URL (redirect_to) or it answers 410.',
+    inputSchema: { type: 'object', properties: { slug: SLUG, lang: LANG, redirect_to: REDIRECT_TO }, required: ['slug', 'lang'] },
+    run: async ({ slug, lang, redirect_to }) => {
       checkSlug(slug); checkLang(lang);
       const p = need(readPost(slug, lang), slug, lang);
+      const redirect = await registerRedirect(lang, slug, redirect_to);
       const data = { ...p.data, status: 'draft' };
       const res = await save(slug, lang, data, p.body);
-      return { ok: true, ...summary(readPost(slug, lang)), ...res };
+      return { ok: true, ...summary(readPost(slug, lang)), redirect, ...res };
     },
   },
   {
     name: 'delete_post',
-    description: 'Deletes an article in one language. Confirm with the user first. Its last version stays in history and can be brought back with restore_version.',
+    description: 'Deletes an article in one language. Confirm with the user first, and ask for an alternative URL (redirect_to) or the old URL answers 410. Its last version stays in history and can be brought back with restore_version.',
     inputSchema: {
       type: 'object',
-      properties: { slug: SLUG, lang: LANG, confirm: { type: 'boolean', description: 'Must be true: the user confirmed the deletion.' } },
+      properties: { slug: SLUG, lang: LANG, confirm: { type: 'boolean', description: 'Must be true: the user confirmed the deletion.' }, redirect_to: REDIRECT_TO },
       required: ['slug', 'lang', 'confirm'],
     },
     run: async ({ slug, lang, confirm }) => {
