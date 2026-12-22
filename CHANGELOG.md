@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+### Commerce and FinTech share images (owner 6.154, 2026-12-22)
+
+- The approved v2 offer images (1200x630 JPG, original NX logo composited,
+  never redrawn) are now also the social share images: all four uploaded to R2 media (ids 51-54) and wired into
+  `og:image`, `og:image:secure_url`, `twitter:image` and, for fintech,
+  the Service schema image (type `image/jpeg`, 1200x630), replacing the
+  old commerce share images and the generic `og-cover.png` on fintech.
+  Binary files cannot travel through the GitHub snapshot push, so the
+  images are served from R2; the media lifecycle counts these static
+  share images and site-offer images as displayed usage, so they are
+  never orphaned.
+  Social platforms may keep a cached preview for the same URL.
+
 ### Site offers moved to the landing pages section (owner 6.153, 2026-12-22)
 
 - The «عروض من صفحات الموقع» admin section moved from واجهة الصفحات

@@ -38,7 +38,14 @@ const MU = require('../../core/media-url');
 
 const GRACE_HOURS = 24; // a fresh upload may not be placed in a document yet
 const AUTO_DELETE_DAYS = 30; // orphaned this long -> scheduled deletion (owner 6.100)
-const NOTICE_DAYS = 7; // owner is notified this many days before scheduled deletion
+const NOTICE_DAYS = 7;
+const STATIC_SHARE_IMAGES = [
+  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/commerce/2026/12/commerce-offer-ar-v2-1200x630-77d48033.jpg', '/ar/solutions/commerce/'],
+  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/commerce/2026/12/commerce-offer-en-v2-1200x630-6103489d.jpg', '/en/solutions/commerce/'],
+  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/fintech/2026/12/fintech-offer-ar-v2-1200x630-ab302113.jpg', '/ar/sectors/fintech/'],
+  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/fintech/2026/12/fintech-offer-en-v2-1200x630-b65d81c9.jpg', '/en/sectors/fintech/'],
+];
+ // owner is notified this many days before scheduled deletion
 const fail = (m, s = 400) => { throw new HttpError(s, m, s === 400 ? 'bad_request' : 'conflict'); };
 
 /** Every media-bucket URL inside a JSON/text value, canonicalised. */
@@ -88,6 +95,14 @@ async function collectUsage(db = { query }) {
       label: r.title || r.slug || r.channel || r.stream, ref: r.slug || r.channel || String(r.stream), status: r.status };
     add(r.text, tag); add(r.media, tag); add(r.data, tag);
   }
+  // Site offers (owner 6.152) display their image on the offers hub and in
+  // the marketer portal; count it as usage so it is never orphaned.
+  for (const r of (await db.query('SELECT path, service_name, image_url FROM site_offers')).rows)
+    add(r.image_url, { type: 'offers', label: r.service_name || r.path, ref: r.path });
+  // Static main-site pages reference these share images in their HTML
+  // (owner 6.154); they live outside the database, so list them here.
+  for (const [url, ref] of STATIC_SHARE_IMAGES)
+    add(url, { type: 'site', label: ref, ref });
   for (const r of (await db.query("SELECT key, title, data, body FROM knowledge_entries WHERE status = 'approved'")).rows) {
     const tag = { type: 'knowledge', label: r.title || r.key, ref: r.key };
     add(r.data, tag); add(r.body, tag);
