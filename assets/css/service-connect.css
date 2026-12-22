@@ -42,7 +42,9 @@ body.gc .gc-pr svg{width:17px;height:17px;color:var(--gc-g3);stroke-width:2.4}
 
 /* regulators marquee under the approval board: same dossier paper,
    dashed rule and institutional ink as the board above it */
-body.gc .gc-reg{margin-top:26px;text-align:center}
+body.gc .gc-ht>*{min-width:0}
+body.gc .gc-side{min-width:0;max-width:100%}
+body.gc .gc-reg{margin-top:26px;text-align:center;min-width:0;max-width:100%}
 body.gc .gc-reg-lbl{display:flex;align-items:center;gap:14px;justify-content:center;font-size:.86rem;font-weight:600;color:var(--gc-ink2);margin-bottom:14px}
 body.gc .gc-reg-lbl::before,body.gc .gc-reg-lbl::after{content:"";height:1px;flex:1;background:repeating-linear-gradient(90deg,var(--gc-ln) 0 6px,transparent 6px 12px)}
 body.gc .gc-reg-marquee{direction:ltr;overflow:hidden;padding:4px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}

@@ -21,6 +21,11 @@ are named here.
   hover and a static wrap under prefers-reduced-motion. Static HTML and
   prepared site-content documents updated; service-connect.css v4.
   Deploy: Site + Hub; no blog, no migration.
+- Correction (same day): the strip first shipped as a third child of the
+  two-column hero grid, which broke the original hero layout. The board
+  and strip now share one column wrapper (`.gc-side`) so the hero is
+  exactly as before with the strip only under the board; grid children
+  get `min-width:0`. service-connect.css v5.
 
 
 ### Landing permanent deletion unblocked for attributed pages (owner 6.161, 2026-12-22)
