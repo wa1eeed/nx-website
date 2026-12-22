@@ -11,6 +11,23 @@ are named here.
 
 ## [Unreleased]
 
+### All designed offer share images installed (owner 6.156, 2026-12-22)
+
+- Owner directed updating the social share image of every page designed
+  today, none missed. Latest registered 1200x630 JPGs (original NX logo
+  composited, never redrawn) are now `og:image`, `og:image:secure_url`,
+  `twitter:image` and schema image on booking (media 61/62), insurtech
+  (63/64), healthtech (65/66), proptech (67/68), ecommerce (71/72),
+  sectors general on the ar/en homepages (73/74), logistics (75/76),
+  on-demand (77/78), blockchain v2 (81/82), business-systems (83/84)
+  and services/launch v4 (91/92), joining commerce and fintech from
+  6.154. Homepages gained secure_url/type/1200x630/alt. All 22 image
+  URLs verified reachable as image/jpeg; each is registered in the
+  media lifecycle static share list so it is never orphaned, and
+  `site-seo` now accepts registered R2 share images (2/2).
+  Deploy: site + Hub; no blog, no migration. Social platforms may
+  keep a cached preview for the same URL.
+
 ### Optional 301 alternative at archive/delete for every page (owner 6.155, 2026-12-22)
 
 - Deleting or archiving any page — landing, site solution/sector/service,

@@ -54,10 +54,20 @@ test('site offer pages: complete meta, OG 1200x630, schema and FAQ', () => {
     }
     at(html.includes('name="twitter:card" content="summary_large_image"'), 'twitter large card');
     const og = (/<meta property="og:image" content="([^"]*)"/.exec(html) || [])[1];
-    at(/^https:\/\/nx\.sa\/assets\//.test(og), `og:image on nx.sa (${og})`);
-    const local = path.join(ROOT, new URL(og).pathname);
-    at(fs.existsSync(local), `og:image file exists (${og})`);
-    assert.deepEqual(imageDims(local), [1200, 630], `${p.path}: og:image is really 1200x630`);
+    if (/^https:\/\/nx\.sa\/assets\//.test(og)) {
+      const local = path.join(ROOT, new URL(og).pathname);
+      at(fs.existsSync(local), `og:image file exists (${og})`);
+      assert.deepEqual(imageDims(local), [1200, 630], `${p.path}: og:image is really 1200x630`);
+    } else {
+      // Owner-designed share images live on R2 media (binary cannot travel
+      // through the GitHub snapshot push); each must be registered as a
+      // static share image in the media lifecycle, which also keeps it
+      // from ever being orphaned. Dimensions were verified 1200x630 at
+      // upload/registration (owner 6.154/6.156).
+      const lifecycle = fs.readFileSync(path.join(ROOT, 'backend/src/modules/media/lifecycle.js'), 'utf8');
+      at(lifecycle.includes(`'${og}'`), `og:image registered static share image (${og})`);
+      at(/-1200x630-[0-9a-f]+\.jpg$/.test(og), `og:image is a 1200x630 jpg (${og})`);
+    }
     const types = []; let faq = 0;
     for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
       const d = JSON.parse(m[1]); // throws on invalid JSON-LD
