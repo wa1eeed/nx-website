@@ -21,7 +21,11 @@ are named here.
   links removed site-wide, the home showcase section removed, hero sector
   panels retargeted, contact cards point at solutions, catalog/sitemap/llms
   entries dropped, and migration 061 removes the imported records and the
-  work section. Deploy: site + Hub (migration 061); no blog.
+  work section. Deploy: site + Hub (migration 061); no blog. Follow-up:
+  the 12 plate-auctions screenshots were dropped from the media lifecycle
+  static-share registry so they orphan and delete, and prepared home page
+  documents (site-content ar/en index.json, no work section) ship with the
+  Hub so the published home pages can be reloaded and republished.
 
 ### Plate-auctions offer screen (owner 6.159, 2026-12-22)
 

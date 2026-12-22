@@ -66,18 +66,6 @@ const STATIC_SHARE_IMAGES = [
   ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/business-systems/2026/12/business-systems-offer-en-1200x630-27fc2279.jpg', '/en/sectors/business-systems/'],
   ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/launch/2026/12/launch-offer-ar-v4-1200x630-f58196db.jpg', '/ar/services/launch/'],
   ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/launch/2026/12/launch-offer-en-v4-1200x630-621dac73.jpg', '/en/services/launch/'],
-  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/plate-auctions/2026/12/plate-2026-home-e5d05ffe.jpg', '/ar/work/plate-auctions/'],
-  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/plate-auctions/2026/12/plate-2026-auction-665de4d1.jpg', '/ar/work/plate-auctions/'],
-  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/plate-auctions/2026/12/plate-2026-leading-0f628830.jpg', '/ar/work/plate-auctions/'],
-  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/plate-auctions/2026/12/plate-2026-market-ea0135e1.jpg', '/ar/work/plate-auctions/'],
-  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/plate-auctions/2026/12/plate-2026-deal-buyer-c4f60653.jpg', '/ar/work/plate-auctions/'],
-  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/plate-auctions/2026/12/plate-2026-deal-seller-fcd3e357.jpg', '/ar/work/plate-auctions/'],
-  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/plate-auctions/2026/12/plate-2026-sales-ca0c31f3.jpg', '/ar/work/plate-auctions/'],
-  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/plate-auctions/2026/12/plate-2026-purchases-ae326b9e.jpg', '/ar/work/plate-auctions/'],
-  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/plate-auctions/2026/12/plate-2026-overview-a678147f.jpg', '/ar/work/plate-auctions/'],
-  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/plate-auctions/2026/12/plate-2026-wallet-d386f345.jpg', '/ar/work/plate-auctions/'],
-  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/plate-auctions/2026/12/plate-2026-payment-b676c846.jpg', '/ar/work/plate-auctions/'],
-  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/plate-auctions/2026/12/plate-2026-som-7cd78804.jpg', '/ar/work/plate-auctions/'],
 ];
  // owner is notified this many days before scheduled deletion
 const fail = (m, s = 400) => { throw new HttpError(s, m, s === 400 ? 'bad_request' : 'conflict'); };
