@@ -50,6 +50,24 @@ test('landing archive with alternative answers 301; delete without answers 410 a
   await assert.rejects(() => L.archivePage(owner, c, { redirect_to: '/landing/gone-forever/' }), /gone \(410\)/);
 });
 
+test('landing delete succeeds when attribution touchpoints reference the page (owner 6.161)', async () => {
+  const L = require('../src/modules/landing/service');
+  const id = (await pool.query(
+    `INSERT INTO landing_pages(slug, lang, status, internal_name, page_type, doc, first_published_at)
+     VALUES ('due-diligence-like','ar','draft','DD','service','{}'::jsonb, now()) RETURNING id`)).rows[0].id;
+  const tp = (await pool.query(
+    `INSERT INTO attribution_touchpoints(outcome, page_id) VALUES ('attributed', $1) RETURNING id`, [id])).rows[0].id;
+  const del = await L.deletePage(owner, id, {
+    confirm_slug: 'due-diligence-like', reason: 'better version in services scale', redirect_to: '/ar/services/scale/' });
+  assert.equal(del.redirect.status, 301);
+  assert.equal(del.redirect.to_path, '/ar/services/scale/');
+  const kept = (await pool.query('SELECT page_id FROM attribution_touchpoints WHERE id=$1', [tp])).rows[0];
+  assert.equal(kept.page_id, null, 'touchpoint history kept, page link nulled');
+  // direct mutation of the append-only evidence stays forbidden
+  await assert.rejects(() => pool.query(`UPDATE attribution_touchpoints SET outcome='repeat' WHERE id=$1`, [tp]),
+    /append-only|forbidden|mutation/i);
+});
+
 test('site page archive/delete override the static file; restore brings it back', async () => {
   const SP = require('../src/modules/site/service');
   const arch = await SP.archivePage(owner, { path: '/ar/sectors/fintech/', redirect_to: '/ar/solutions/commerce/' });

@@ -11,13 +11,26 @@ are named here.
 
 ## [Unreleased]
 
+### Landing permanent deletion unblocked for attributed pages (owner 6.161, 2026-12-22)
+
+- Permanently deleting a landing page referenced by affiliate attribution
+  touchpoints (e.g. the Due Diligence page, redirecting to
+  /ar/services/scale/) failed with a bare "Server error": the touchpoints
+  table is append-only evidence and its page_id FK is ON DELETE SET NULL,
+  so the page delete fired an UPDATE the append-only trigger forbade.
+  Migration 062_touchpoint_page_unlink recreates that trigger with the same depth guard as page
+  revisions (migrations 002/060): direct edits stay forbidden, only the
+  referential unlink from deleting the page passes, keeping touchpoint
+  history with its page link nulled. Regression test in
+  hub-page-redirects. Deploy: Hub only (migration 062); no site, no blog.
+
 ### Our Work section removed (owner 6.160, 2026-12-22)
 
 - Owner directed deleting the whole Our Work section with all its pages
   (ar/en index and eight case studies). Every old URL answers 301 to its
   nearest alternative: the index to home, plate auctions to
   solutions/plate-market, and each case study to its matching solutions or
-  sectors page (seeded in page_redirects by migration 061). Nav and footer
+  sectors page (seeded in page_redirects by migration 061_remove_work_section). Nav and footer
   links removed site-wide, the home showcase section removed, hero sector
   panels retargeted, contact cards point at solutions, catalog/sitemap/llms
   entries dropped, and migration 061 removes the imported records and the
