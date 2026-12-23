@@ -249,3 +249,81 @@ html:not([dir=rtl]) .lp-fback svg{transform:scaleX(-1)}
 .lp-step-in{animation:lpStepIn .35s ease both}
 @keyframes lpStepIn{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){.lp-step-in{animation:none}}
+
+/* Structured offer price (owner 6.168): heading on its own line, price as a designed block */
+.lp-offer-price{margin:1.4rem 0;padding:1.3rem 1.4rem;border:1px solid color-mix(in srgb,var(--lp-acc) 32%,var(--lp-line));border-radius:calc(var(--lp-r)*.8);background:color-mix(in srgb,var(--lp-acc) 6%,var(--lp-surf))}
+.lp-offer-badges{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .9rem}
+.lp-offer-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.42rem .85rem;border-radius:999px;background:color-mix(in srgb,var(--ok,#10B981) 14%,transparent);color:color-mix(in srgb,var(--ok,#10B981) 72%,var(--lp-ink));font-weight:700;font-size:.88rem}
+.lp-offer-badge-ic{width:16px;height:16px;color:var(--ok,#10B981)}
+.lp-offer-save{display:inline-flex;align-items:center;padding:.42rem .8rem;border-radius:999px;background:var(--lp-acc);color:#fff;font-weight:700;font-size:.88rem}
+.lp-offer-price-label{margin:0;color:var(--lp-ink2);font-weight:600;font-size:.95rem}
+.lp-offer-price-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:.55rem;margin:.15rem 0 0;line-height:1.05}
+.lp-offer-now{font-size:clamp(2.6rem,6vw,3.9rem);font-weight:800;letter-spacing:-.02em;color:var(--lp-ink)}
+.lp-offer-price-row .lp-sar{width:1.7rem;height:1.9rem;color:var(--lp-acc)}
+.lp-offer-was{font-size:1.35rem;color:var(--lp-ink2);text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:color-mix(in srgb,#E11D48 65%,transparent)}
+.lp-offer-price-note{margin:.7rem 0 0;color:var(--lp-ink2);font-size:.92rem}
+
+/* Countdown inline phrase (owner 6.168): remaining time as coloured text in parentheses */
+.lpx-count-inline{font-size:clamp(1.08rem,2.2vw,1.32rem);font-weight:600;line-height:1.9}
+.lpx-count-text{color:var(--hi,#38BDF8);font-weight:800;font-variant-numeric:tabular-nums}
+.lpx-count-inline.is-done{color:var(--warn,#F59E0B);font-weight:800}
+.lpx-count.is-done .lpx-count-clock{opacity:.5}
+
+/* Journey lead form (owner 6.168): metro map, story stations, live blueprint, summary.
+   Without JS the metro/blueprint/keywords/nav stay hidden and every station is visible. */
+.lp-journey-grid{display:grid;gap:1.4rem}
+.lp-form.is-journey .lp-journey-grid{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.lp-form.is-journey .lp-journey-grid{grid-template-columns:minmax(0,1.25fr) minmax(250px,.75fr);align-items:start}}
+.lp-journey-main{display:flex;flex-direction:column;gap:1.1rem;min-width:0}
+.lp-metro-wrap{display:flex;flex-direction:column;gap:.55rem}
+.lp-journey-prog{margin:0;font-size:.85rem;font-weight:700;color:var(--lp-ink2)}
+.lp-metro{list-style:none;margin:0;padding:.2rem 0;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;position:relative}
+.lp-metro::-webkit-scrollbar{display:none}
+.lp-metro li{flex:1 0 auto;min-width:74px;position:relative;text-align:center}
+.lp-metro li::before{content:"";position:absolute;top:17px;inset-inline:-50% 50%;height:3px;border-radius:3px;background:var(--lp-line)}
+.lp-metro li:first-child::before{display:none}
+.lp-metro-st{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:.4rem;width:100%;padding:0 .2rem;border:0;background:none;font:inherit;cursor:pointer;color:var(--lp-ink2)}
+.lp-metro-st:disabled{cursor:default;opacity:.55}
+.lp-metro-dot{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--lp-surf,#fff);border:2.5px solid var(--lp-line);font-size:.82rem;font-weight:700;transition:border-color .3s,background .3s,color .3s,box-shadow .3s}
+.lp-metro-st.is-done .lp-metro-dot{border-color:var(--lp-acc);color:var(--lp-acc)}
+.lp-metro-st.is-on{color:var(--lp-ink);font-weight:700}
+.lp-metro-st.is-on .lp-metro-dot{background:var(--lp-acc);border-color:var(--lp-acc);color:#fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--lp-acc) 18%,transparent)}
+.lp-metro-t{font-size:.76rem;line-height:1.3;white-space:nowrap}
+.lp-journey-bar{height:6px;border-radius:6px;background:var(--lp-line);overflow:hidden}
+.lp-journey-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lp-acc),color-mix(in srgb,var(--lp-acc) 55%,#7C3AED));border-radius:6px;transition:width .5s cubic-bezier(.2,.7,.1,1)}
+.lp-journey-kw{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.lp-journey-kw-t{font-size:.72rem;letter-spacing:.08em;color:var(--lp-ink2);text-transform:uppercase}
+html[lang=ar] .lp-journey-kw-t{letter-spacing:0;text-transform:none;font-size:.82rem;font-weight:700}
+.lp-journey-kw-b{padding:.42rem .85rem;border-radius:999px;border:1.5px dashed color-mix(in srgb,var(--lp-acc) 45%,var(--lp-line));background:color-mix(in srgb,var(--lp-acc) 5%,transparent);color:var(--lp-acc);font:600 .85rem inherit;cursor:pointer;transition:background .2s,transform .2s}
+.lp-journey-kw-b:hover{background:color-mix(in srgb,var(--lp-acc) 13%,transparent);transform:translateY(-1px)}
+.lp-journey-fields{display:block}
+.lp-station{padding:1.1rem 0 .2rem}
+.lp-station[hidden]{display:none !important}
+.lp-station-k{margin:0 0 .3rem;font-size:.78rem;font-weight:700;color:var(--lp-acc);letter-spacing:.06em}
+html[lang=ar] .lp-station-k{letter-spacing:0}
+.lp-station-q{margin:0 0 1.1rem;font-size:clamp(1.35rem,3vw,1.8rem);line-height:1.4;outline:0}
+.lp-station-fields{display:flex;flex-wrap:wrap;gap:1rem}
+.lp-journey-nav{margin-top:.4rem}
+.lp-blueprint{border-radius:18px;padding:1.2rem 1.25rem;color:#E8EEF8;background:linear-gradient(160deg,#0B1A3A,#050B18);box-shadow:0 24px 50px -24px rgba(5,11,24,.65);position:relative;overflow:hidden}
+.lp-blueprint::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(125,211,252,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(125,211,252,.07) 1px,transparent 1px);background-size:26px 26px;pointer-events:none}
+.lp-blueprint>*{position:relative}
+.lp-blueprint-t{display:flex;align-items:center;gap:.5rem;margin:0 0 1rem;font-weight:800;font-size:1.02rem;color:#fff}
+.lp-blueprint-ic{width:20px;height:20px;color:#7DD3FC}
+.lp-blueprint-pct{margin-inline-start:auto;color:#7DD3FC;font-size:.9rem}
+.lp-blueprint-lines{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
+.lp-blueprint-lines li{display:flex;justify-content:space-between;gap:1rem;padding-bottom:.65rem;border-bottom:1px dashed rgba(255,255,255,.14);font-size:.9rem}
+.lp-blueprint-l{color:#93A4BF;flex:none}
+.lp-blueprint-v{color:#64748B;text-align:end;overflow-wrap:anywhere}
+.lp-blueprint-lines li.is-filled .lp-blueprint-v{color:#fff;font-weight:700}
+.lp-blueprint-lines li.is-filled .lp-blueprint-l{color:#7DD3FC}
+.lp-blueprint-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:1rem}
+.lp-blueprint-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563EB,#22D3EE);border-radius:6px;transition:width .5s cubic-bezier(.2,.7,.1,1)}
+.lp-journey-summary{margin-bottom:1.1rem}
+.lp-journey-dl{display:grid;grid-template-columns:minmax(110px,.8fr) 1.4fr;gap:.7rem 1.1rem;margin:0}
+.lp-journey-dl dt{color:var(--lp-ink2);font-weight:600;font-size:.9rem;padding-top:.15rem}
+.lp-journey-dl dd{margin:0;display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem;font-weight:600;overflow-wrap:anywhere}
+.lp-journey-dl dd .is-empty{color:var(--lp-ink2);font-weight:400}
+.lp-journey-edit{flex:none;border:0;background:none;color:var(--lp-acc);font:700 .85rem inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:.15rem 0}
+.lp-form.is-done .lp-journey-grid{display:none}
+@media(max-width:560px){.lp-journey-dl{grid-template-columns:1fr;gap:.25rem}.lp-journey-dl dd{margin-bottom:.6rem}.lp-metro li{min-width:62px}.lp-metro-t{font-size:.7rem}}
+@media(prefers-reduced-motion:reduce){.lp-journey-bar span,.lp-blueprint-bar span,.lp-metro-dot,.lp-journey-kw-b{transition:none}.lp-journey-kw-b:hover{transform:none}}

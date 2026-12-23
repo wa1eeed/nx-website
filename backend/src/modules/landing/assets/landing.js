@@ -131,13 +131,40 @@
     vids.forEach(function (v) { v.muted = true; vio.observe(v); });
   } else vids.forEach(function (v) { v.setAttribute('controls', ''); });
   // live countdown to a real, sourced date
+  // Text form for the opt-in inline phrase (owner 6.168); same formatter as components/motion.js.
+  function countText(ms, lang) {
+    var t = Math.max(0, Math.floor(ms / 1000));
+    var v = [Math.floor(t / 86400), Math.floor(t / 3600) % 24, Math.floor(t / 60) % 60, t % 60];
+    if (lang === 'en') {
+      var u = ['day', 'hour', 'minute', 'second'], parts = [];
+      v.forEach(function (n, i) { if (n) parts.push(n + ' ' + u[i] + (n === 1 ? '' : 's')); });
+      return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : (parts[0] || '0 seconds');
+    }
+    var ar = function (n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? n + ' ' + few : n + ' ' + many; };
+    var ps = [
+      v[0] ? ar(v[0], 'يوم واحد', 'يومان', 'أيام', 'يوماً') : '',
+      v[1] ? ar(v[1], 'ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة') : '',
+      v[2] ? ar(v[2], 'دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة') : '',
+      v[3] ? ar(v[3], 'ثانية واحدة', 'ثانيتان', 'ثوانٍ', 'ثانية') : ''
+    ].filter(Boolean);
+    return ps.length ? ps.join(' و') : '0 ثانية';
+  }
   document.querySelectorAll('[data-lpx-count]').forEach(function (box) {
     var t = Date.parse(box.getAttribute('data-lpx-count')); var cells = box.querySelectorAll('[data-u]');
+    var phrase = box.querySelector('[data-count-inline]'), txt = box.querySelector('[data-lpx-count-text]');
     function upd() {
       var ms = Math.max(0, t - Date.now());
       var v = [Math.floor(ms / 864e5), Math.floor(ms / 36e5) % 24, Math.floor(ms / 6e4) % 60, Math.floor(ms / 1e3) % 60];
       cells.forEach(function (c, i) { var n = (v[i] < 10 ? '0' : '') + v[i]; if (c.textContent !== n) { c.textContent = n; if (MOTION) { c.classList.remove('is-tick'); void c.offsetWidth; c.classList.add('is-tick'); } } });
-      if (!ms && box.getAttribute('data-done')) { var cl = box.querySelector('.lpx-count-clock'); if (cl) cl.textContent = box.getAttribute('data-done'); clearInterval(iv); }
+      if (txt && ms) txt.textContent = countText(ms, txt.getAttribute('data-lang') || 'ar');
+      if (!ms) {
+        box.classList.add('is-done');
+        if (phrase) { // the phrase itself becomes the clear ended state; the clock rests at zero
+          phrase.classList.add('is-done');
+          phrase.textContent = box.getAttribute('data-done') || ((txt && txt.getAttribute('data-lang') === 'en') ? 'The offer has ended' : 'انتهى العرض');
+        } else if (box.getAttribute('data-done')) { var cl = box.querySelector('.lpx-count-clock'); if (cl) cl.textContent = box.getAttribute('data-done'); }
+        clearInterval(iv);
+      }
     }
     var iv = setInterval(upd, 1000); upd();
   });
@@ -536,6 +563,176 @@
     return { reset: function () { cur = 0; show(false); }, goTo: function (key) {
       steps.forEach(function (g, n) { g.forEach(function (f) { if (f.getAttribute('data-field') === key) cur = n; }); }); show(true); } };
   }
+  // Journey lead form (owner 6.168): presentation only over the same form — metro progress,
+  // one story question per station, a live blueprint, quick-word keywords and a summary with
+  // edit before sending. Submission, fields and validation stay exactly the shared form's;
+  // server field errors return to their station through goTo(), like multi_step.
+  function setupJourney(form) {
+    if (!form.hasAttribute('data-lp-journey')) return null;
+    var stations = Array.prototype.slice.call(form.querySelectorAll('.lp-station'));
+    if (stations.length < 2) return null;
+    var metroWrap = form.querySelector('[data-journey-metro]');
+    var metroBtns = Array.prototype.slice.call(form.querySelectorAll('[data-go-station]'));
+    var prog = form.querySelector('[data-journey-prog]');
+    var bar = form.querySelector('[data-journey-bar]');
+    var blueprint = form.querySelector('[data-journey-blueprint]');
+    var kw = form.querySelector('[data-journey-kw]');
+    var nav = form.querySelector('[data-journey-nav]');
+    var back = form.querySelector('[data-journey-back]');
+    var next = form.querySelector('[data-journey-next]');
+    var nextLabel = form.querySelector('[data-journey-next-label]');
+    var summaryBox = form.querySelector('[data-journey-summary]');
+    var submit = form.querySelector('button[type=submit]');
+    var cur = 0, maxReached = 0, autoTimer = null;
+    [metroWrap, blueprint, kw, nav, summaryBox].forEach(function (el) { if (el) el.hidden = false; });
+    form.classList.add('is-journey');
+    function fieldEls(key) { return Array.prototype.slice.call(form.querySelectorAll('[name="' + key + '"]')); }
+    function displayValue(key) {
+      var els = fieldEls(key); if (!els.length) return '';
+      var first = els[0];
+      if (first.type === 'radio' || first.type === 'checkbox') {
+        var vals = [];
+        els.forEach(function (el) {
+          if (!el.checked) return;
+          var lab = el.closest ? el.closest('label') : null;
+          var t = lab && lab.querySelector('.lp-chip-t') ? lab.querySelector('.lp-chip-t').textContent : (lab ? lab.textContent : el.value);
+          vals.push(String(t).replace(/\s+/g, ' ').trim());
+        });
+        return vals.join('، ');
+      }
+      if (first.tagName === 'SELECT') { var op = first.options[first.selectedIndex]; return first.value && op ? op.textContent.trim() : ''; }
+      var v = String(first.value || '').trim();
+      if (v && first.type === 'tel') return '+966 ' + v.replace(/^\+?966\s*/, '');
+      return v;
+    }
+    function updateBlueprint() {
+      if (!blueprint) return;
+      var rows = blueprint.querySelectorAll('[data-bp-row]'), filled = 0;
+      rows.forEach(function (row) {
+        var v = displayValue(row.getAttribute('data-bp-row'));
+        var cell = row.querySelector('[data-bp]');
+        if (cell) cell.textContent = v || cell.getAttribute('data-empty') || cell.textContent;
+        row.classList.toggle('is-filled', !!v);
+        if (v) filled++;
+      });
+      var pct = rows.length ? Math.round(filled / rows.length * 100) : 0;
+      var pctEl = blueprint.querySelector('[data-blueprint-pct]'); if (pctEl) pctEl.textContent = pct + '%';
+      var bpBar = blueprint.querySelector('[data-blueprint-bar]'); if (bpBar) bpBar.style.width = pct + '%';
+    }
+    // remember each blueprint cell's empty placeholder ("لسا" / "Not yet")
+    if (blueprint) blueprint.querySelectorAll('[data-bp]').forEach(function (c) { c.setAttribute('data-empty', c.textContent); });
+    function buildSummary() {
+      if (!summaryBox) return;
+      summaryBox.innerHTML = '';
+      var dl = document.createElement('dl'); dl.className = 'lp-journey-dl';
+      stations.forEach(function (st, i) {
+        if (st.getAttribute('data-station') === 'summary') return;
+        st.querySelectorAll('.lp-field').forEach(function (f) {
+          var key = f.getAttribute('data-field');
+          var lab = f.querySelector('label, legend');
+          var dt = document.createElement('dt'); dt.textContent = lab ? lab.textContent.replace(/\*/g, '').replace(/\s+/g, ' ').trim() : key;
+          var dd = document.createElement('dd');
+          var v = displayValue(key);
+          var span = document.createElement('span'); span.textContent = v || form.getAttribute('data-j-empty') || '';
+          if (!v) span.className = 'is-empty';
+          var edit = document.createElement('button'); edit.type = 'button'; edit.className = 'lp-journey-edit';
+          edit.textContent = form.getAttribute('data-j-edit') || 'Edit';
+          edit.setAttribute('data-edit-station', i);
+          edit.setAttribute('aria-label', (form.getAttribute('data-j-edit') || 'Edit') + ': ' + dt.textContent);
+          dd.appendChild(span); dd.appendChild(edit);
+          dl.appendChild(dt); dl.appendChild(dd);
+        });
+      });
+      summaryBox.appendChild(dl);
+    }
+    function validateStation(i) {
+      var ok = true;
+      stations[i].querySelectorAll('input,select,textarea').forEach(function (inp) {
+        if (ok && !inp.disabled && !inp.checkValidity()) { inp.reportValidity(); ok = false; }
+      });
+      return ok;
+    }
+    function show(i, focus) {
+      cur = Math.max(0, Math.min(stations.length - 1, i));
+      maxReached = Math.max(maxReached, cur);
+      stations.forEach(function (st, n) {
+        st.hidden = n !== cur;
+        st.classList.toggle('lp-step-in', n === cur);
+      });
+      metroBtns.forEach(function (b, n) {
+        b.disabled = n > maxReached;
+        b.classList.toggle('is-on', n === cur);
+        b.classList.toggle('is-done', n < cur || (n <= maxReached && n !== cur));
+        if (n === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      if (prog) prog.textContent = (form.getAttribute('data-j-progress') || '{n} / {t}')
+        .replace('{n}', cur + 1).replace('{t}', stations.length);
+      if (bar) bar.style.width = ((cur + 1) / stations.length * 100) + '%';
+      var last = cur === stations.length - 1;
+      if (back) back.style.display = cur ? '' : 'none';
+      if (next) next.style.display = last ? 'none' : '';
+      if (nextLabel) nextLabel.textContent = cur === stations.length - 2
+        ? (form.getAttribute('data-j-review') || nextLabel.textContent)
+        : (form.getAttribute('data-j-next') || nextLabel.textContent);
+      if (submit) submit.style.display = last ? '' : 'none';
+      if (last) buildSummary();
+      updateBlueprint();
+      if (focus) { var q = stations[cur].querySelector('.lp-station-q'); if (q) q.focus({ preventScroll: true }); }
+    }
+    function advance() { if (validateStation(cur) && cur < stations.length - 1) show(cur + 1, true); }
+    if (next) next.addEventListener('click', function () { clearTimeout(autoTimer); advance(); });
+    if (back) back.addEventListener('click', function () { clearTimeout(autoTimer); show(cur - 1, true); });
+    metroBtns.forEach(function (b, n) { b.addEventListener('click', function () { clearTimeout(autoTimer); if (n <= maxReached) show(n, true); }); });
+    form.addEventListener('click', function (e) {
+      var ed = e.target.closest ? e.target.closest('[data-edit-station]') : null;
+      if (ed) { show(parseInt(ed.getAttribute('data-edit-station'), 10) || 0, true); return; }
+      var kb = e.target.closest ? e.target.closest('[data-kw-field]') : null;
+      if (!kb) return;
+      var key = kb.getAttribute('data-kw-field'), val = kb.getAttribute('data-kw-value');
+      fieldEls(key).forEach(function (el) {
+        if (el.type === 'radio' || el.type === 'checkbox') el.checked = el.value === val;
+        else el.value = val;
+      });
+      form.dispatchEvent(new Event('change'));
+      updateBlueprint();
+      stations.forEach(function (st, n) { if (st.querySelector('.lp-field[data-field="' + key + '"]')) { maxReached = Math.max(maxReached, n); show(n, true); } });
+    });
+    form.addEventListener('input', updateBlueprint);
+    form.addEventListener('change', function (e) {
+      updateBlueprint();
+      // a single-choice station answers and moves on, like the qualifier quiz
+      var t = e.target;
+      if (!t || t.type !== 'radio') return;
+      var st = stations[cur];
+      if (!st.contains(t) || cur >= stations.length - 2) return;
+      if (st.querySelectorAll('.lp-field').length !== 1) return;
+      clearTimeout(autoTimer);
+      autoTimer = setTimeout(function () { if (stations[cur] === st) advance(); }, RM ? 60 : 420);
+    });
+    form.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var t = e.target;
+      if (!t || !/^(text|tel|email|number|search)$/.test(t.type || '')) return;
+      if (cur >= stations.length - 1) return;
+      e.preventDefault(); clearTimeout(autoTimer); advance();
+    });
+    // native validation on a hidden station must land the visitor on that station
+    form.addEventListener('invalid', function (e) {
+      var t = e.target;
+      stations.forEach(function (st, n) { if (st.contains(t) && n !== cur) { maxReached = Math.max(maxReached, n); show(n, false); } });
+    }, true);
+    show(0, false);
+    return {
+      reset: function () { maxReached = 0; show(0, false); },
+      goTo: function (key) {
+        stations.forEach(function (st, n) {
+          if (st.querySelector('.lp-field[data-field="' + key + '"]')) { maxReached = Math.max(maxReached, n); show(n, false); }
+        });
+        var f = form.querySelector('.lp-field[data-field="' + key + '"] input, .lp-field[data-field="' + key + '"] select, .lp-field[data-field="' + key + '"] textarea');
+        if (f) f.focus({ preventScroll: true });
+      }
+    };
+  }
   // success chime, same as the site's "start your project" form (Web Audio API, no asset)
   var audioCtx;
   function chime() {
@@ -569,7 +766,7 @@
   document.querySelectorAll('form[data-lp-form]').forEach(function (form) {
     applyConditions(form);
     form.addEventListener('change', function () { applyConditions(form); });
-    var steps = setupSteps(form);
+    var steps = setupSteps(form) || setupJourney(form);
     var msg = form.querySelector('.lp-form-msg');
     var btn = form.querySelector('button[type=submit]');
     var btnLabel = btn.querySelector('[data-label]'); var idleLabel = btnLabel ? btnLabel.textContent : '';

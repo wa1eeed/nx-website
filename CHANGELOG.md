@@ -11,6 +11,36 @@ are named here.
 
 ## [Unreleased]
 
+### Business Hub offer price, inline countdown phrase, journey lead form (owner 6.168, 2026-12-23)
+
+- Owner directed three presentation upgrades for the live Business Hub offer
+  pages (Arabic v51, English v19), code first, then owner Deploy from Coolify,
+  then landing publish from the panel/MCP. (1) `offer` gains an optional
+  structured `price {current, was, currency, label, note, badge}`: the heading
+  stays its own line and the price renders as a designed block under it —
+  current price large with the riyal symbol, previous price struck through, a
+  derived saving chip, the fee-basis label (setup fee before VAT) and a badge
+  (no monthly operating package); display strings as approved, no price prop
+  means the previous markup unchanged. (2) `countdown` gains opt-in
+  `inline_phrase {before, after}`: one sentence with the remaining time as
+  coloured text in parentheses («ينتهي العرض خلال (19 يوماً و4 ساعات…) بتوقيت
+  الرياض» / "The offer ends in (19 days…) Riyadh time", no date or clock time
+  in the phrase), ticking with the professional days/hours/minutes/seconds
+  clock, the source date dropped to avoid repetition, and a clear ended state
+  (`done_text` replaces the phrase, clock rests at zero). Regulatory
+  countdowns without `inline_phrase` are unchanged. (3) `lead_form` gains the
+  `journey` variant: the same form, action (`/landing/_form/<key>`), fields,
+  validation and success panel as a customer-journey assistant — metro
+  progress map, one story question per station in selling order (audience,
+  branches, current_site, message/goal, company, contact, summary), a live
+  blueprint that fills with the answers, optional quick-word keywords that set
+  existing fields, per-station validation, server errors returning to their
+  station, and a blueprint summary with edit before sending. Without JS the
+  plain form stays complete and submittable. RTL/LTR, mobile and reduced
+  motion throughout; NX identity and fonts unchanged; MacBook Scroll and the
+  header untouched. Regression in `hub-components`. Deploy: Hub only, no
+  migration; then publish the landing pages from the panel/MCP.
+
 ### Business Hub one-package offer countdown (owner 6.167, 2026-12-23)
 
 - Owner directed one Integrated Business Hub package at SAR 4,900 instead of

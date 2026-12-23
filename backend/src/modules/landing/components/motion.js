@@ -69,6 +69,27 @@ function macItem(it, i, ctx) {
 <div class="lpx-mac-stage">${macFrame(it.image, it.title)}</div></article>`;
 }
 
+
+// Text countdown for the inline phrase (owner 6.168): "19 يوماً و4 ساعات و12 دقيقة و30 ثانية".
+// landing.js carries the same formatter so the phrase ticks with the clock cells.
+function countText(ms, lang) {
+  const t = Math.max(0, Math.floor(ms / 1000));
+  const v = [Math.floor(t / 86400), Math.floor(t / 3600) % 24, Math.floor(t / 60) % 60, t % 60];
+  if (lang === 'en') {
+    const u = ['day', 'hour', 'minute', 'second'];
+    const parts = v.map((n, i) => n ? `${n} ${u[i]}${n === 1 ? '' : 's'}` : '').filter(Boolean);
+    return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : (parts[0] || '0 seconds');
+  }
+  const ar = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+  const parts = [
+    v[0] ? ar(v[0], 'يوم واحد', 'يومان', 'أيام', 'يوماً') : '',
+    v[1] ? ar(v[1], 'ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة') : '',
+    v[2] ? ar(v[2], 'دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة') : '',
+    v[3] ? ar(v[3], 'ثانية واحدة', 'ثانيتان', 'ثوانٍ', 'ثانية') : '',
+  ].filter(Boolean);
+  return parts.length ? parts.join(' و') : '0 ثانية';
+}
+
 function register(def) {
   def({
     type: 'ticker', category: 'attention', variants: ['marquee', 'static'],
@@ -82,11 +103,14 @@ function register(def) {
   });
   def({
     type: 'countdown', category: 'attention', variants: ['band', 'card'],
-    description: 'Live countdown to a REAL date (a regulatory deadline, a launch, an event) with its public source. Not for invented urgency: source_url is required and the date must be true.',
+    description: 'Live countdown to a REAL date (a regulatory deadline, a launch, an event) with its public source. Not for invented urgency: source_url is required and the date must be true. Opt-in inline_phrase (owner 6.168) adds one sentence with the remaining time as coloured text in parentheses, e.g. "ينتهي العرض خلال (19 يوماً و4 ساعات…) بتوقيت الرياض" / "The offer ends in (19 days…) Riyadh time" — no date or clock time in the phrase; the professional days/hours/minutes/seconds clock stays, the source date line drops its date to avoid repetition, and done_text replaces the phrase when the offer ends. Without inline_phrase nothing changes (regulatory countdowns keep their date line).',
     schema: { type: 'object', required: ['heading', 'target', 'source_label', 'source_url'], properties: { eyebrow: T(60), heading: HEADING, text: RICH(300),
       target: T(40, 10, { format: 'date_time', description: 'ISO date or date-time of the real deadline.' }),
       source_label: T(120, 2, { description: 'Who announced the date, e.g. "هيئة الزكاة والضريبة والجمارك".' }),
       source_url: T(400, 8, { format: 'link', description: 'Public https link to the announcement.' }),
+      inline_phrase: { type: 'object', description: 'Opt-in inline sentence around a live text countdown in parentheses. Empty object uses the defaults for the page language.',
+        properties: { before: T(80, 2, { description: 'Text before the parentheses, e.g. "ينتهي العرض خلال" / "The offer ends in".' }),
+          after: T(80, 2, { description: 'Text after the parentheses, e.g. "بتوقيت الرياض" / "Riyadh time". No date or clock time here.' }) } },
       done_text: T(160, 2, { description: 'Shown after the date has passed.' }), cta: CTA } },
     render: (p, s, ctx) => {
       const L = ctx.lang === 'en' ? 'en' : 'ar';
@@ -95,9 +119,18 @@ function register(def) {
       const ms = Math.max(0, t - Date.now());
       const v = [Math.floor(ms / 864e5), Math.floor(ms / 36e5) % 24, Math.floor(ms / 6e4) % 60, Math.floor(ms / 1e3) % 60];
       const date = new Date(t).toLocaleDateString(L === 'en' ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Riyadh' });
-      return `<div class="wrap"><div class="lpx-count lpx-count-${s.variant || 'band'}" data-lpx-count="${esc(new Date(t).toISOString())}"${p.done_text ? ` data-done="${esc(p.done_text)}"` : ''}>
-<div class="lpx-count-copy">${p.eyebrow ? `<p class="eyebrow">${esc(p.eyebrow)}</p>` : ''}<h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}
-<p class="lpx-count-src">${icon('clock')}<time datetime="${esc(new Date(t).toISOString())}">${esc(date)}</time> · <a href="${esc(p.source_url)}" rel="noopener" target="_blank">${esc(p.source_label)}</a></p></div>
+      const ip = p.inline_phrase;
+      const done = ms <= 0;
+      const doneText = p.done_text || (L === 'en' ? 'The offer has ended' : 'انتهى العرض');
+      const phrase = ip ? (done
+        ? `<p class="lpx-count-inline is-done" data-count-inline>${esc(doneText)}</p>`
+        : `<p class="lpx-count-inline" data-count-inline>${esc(ip.before || (L === 'en' ? 'The offer ends in' : 'ينتهي العرض خلال'))} (<span class="lpx-count-text" data-lpx-count-text data-lang="${L}">${esc(countText(ms, L))}</span>) ${esc(ip.after || (L === 'en' ? 'Riyadh time' : 'بتوقيت الرياض'))}</p>`) : '';
+      const src = ip
+        ? `<p class="lpx-count-src">${icon('clock')}<a href="${esc(p.source_url)}" rel="noopener" target="_blank">${esc(p.source_label)}</a></p>`
+        : `<p class="lpx-count-src">${icon('clock')}<time datetime="${esc(new Date(t).toISOString())}">${esc(date)}</time> · <a href="${esc(p.source_url)}" rel="noopener" target="_blank">${esc(p.source_label)}</a></p>`;
+      return `<div class="wrap"><div class="lpx-count lpx-count-${s.variant || 'band'}${done ? ' is-done' : ''}" data-lpx-count="${esc(new Date(t).toISOString())}"${p.done_text ? ` data-done="${esc(p.done_text)}"` : ''}>
+<div class="lpx-count-copy">${p.eyebrow ? `<p class="eyebrow">${esc(p.eyebrow)}</p>` : ''}<h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}${phrase}
+${src}</div>
 <div class="lpx-count-clock" role="timer" aria-live="off">${v.map((n, i) => `<div><b class="mono" data-u="${i}">${String(n).padStart(2, '0')}</b><span>${lab[i]}</span></div>`).join('')}</div>
 ${p.cta ? `<div class="lpx-count-cta">${buttons([p.cta], ctx)}</div>` : ''}</div></div>`;
     },
@@ -205,4 +238,4 @@ ${sc.toast ? `<div class="lpx-sim2-toast" data-toast>${icon('check')}<span><b>${
   });
 }
 
-module.exports = { register, stage, headline, qrPattern, FLOW, macFrame, macItem };
+module.exports = { register, stage, headline, qrPattern, FLOW, macFrame, macItem, countText };
