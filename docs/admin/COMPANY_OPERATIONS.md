@@ -1,4 +1,4 @@
-# Company operations — compliance & tender opportunities (owner 6.170, polished 6.171, mobile 6.172, executor pass 6.173)
+# Company operations — compliance & tender opportunities (owner 6.170, polished 6.171, mobile 6.172, executor pass 6.173, source links + pass request 6.174)
 
 Two owner-facing modules under the new sidebar section «الشركة» (Company) in
 `/admin`, sharing one service (`backend/src/modules/company/service.js`) across
@@ -6,7 +6,8 @@ the panel, REST (`/api/hub/compliance`, `/api/hub/tenders`) and MCP, so
 permissions, validation and audit are identical on every channel. Migration
 `064_company_compliance_tenders.sql`, polished by
 `065_company_pages_polish.sql` (owner 6.171), executor pass/read state by
-`066_tender_executor_pass.sql` (owner 6.173).
+`066_tender_executor_pass.sql` (owner 6.173) and
+`067_tender_source_links.sql` (owner 6.174).
 
 ## «الامتثال والتشغيل» — compliance & renewals (`#/compliance`)
 
@@ -94,6 +95,37 @@ The company's own register: what expires, when, and how many days remain.
   which stamps the pass and computes the next due time. Saving the cadence
   needs `tenders.manage` and never consumes the default search
   instructions (separate `executor_updated_*` columns).
+- Source links (owner 6.174): «مصادر البحث — روابط المواقع» card in the
+  settings tab — structured extra source websites {name, url, enabled,
+  note} with add (name optional, auto from host; URL validated http/https,
+  normalized and deduped by normalized URL server-side), edit,
+  enable/disable toggle, delete and open-link. Defaults اعتماد
+  (tenders.etimad.sa), تنافُس (tanafos.sa) and فرصة (forsah.sa) show marked
+  «افتراضي» while `source_links` is NULL (never saved); every change saves
+  the explicit list immediately (`PUT /tenders/source-links`,
+  `tenders.manage`, audited `tender.source_links`), so deleting a default
+  sticks and defaults never resurrect. **Cumulative semantics** (stated in
+  the card and the MCP binding text): written instructions + structured
+  fields + every enabled source link are executed together on each pass —
+  sources only add where to look and never override the written scope
+  (IT/telecom only, direct purchase, exclusions, dedupe bind every result);
+  an unreachable or login-walled source is noted in the pass summary and
+  the executor continues with the others. MCP instructions return only
+  enabled links; `record_tender_executor_pass` accepts `sources_checked`
+  (names/URLs actually checked), stored and shown in the executor card.
+- Executor pass request (owner 6.174): «اطلب مرور المنفذ الآن» button in the
+  executor card (optional note, `tenders.manage`, audited
+  `tender.executor_request`) records a request that makes `due_now` true
+  immediately regardless of cadence (even with the cadence toggle off);
+  the card shows the pending state with a cancel button
+  (`tender.executor_request_cancel`), and `executor.pending_request` is
+  surfaced by `get_tender_executor_status` and
+  `get_tender_search_instructions` with the binding rule to run the update
+  in that pass and honour the note. Recording the pass clears the request.
+  Honest limit, stated in the UI: the platform cannot wake an assistant
+  instantly — the executor picks the request up on its next scheduled pass
+  or conversation. REST: `POST /tenders/executor/request`,
+  `POST /tenders/executor/request/cancel`.
 - Read/unread (owner 6.173): new opportunities are unread (`read_at` null;
   pre-existing rows stayed unread). The sidebar shows the unread count
   beside «فرص المناقصات» exactly like orders (`.snav-count`, fed by
@@ -122,16 +154,16 @@ The company's own register: what expires, when, and how many days remain.
 
 | Tool | Permission | Purpose |
 |---|---|---|
-| `get_tender_search_instructions` | `tenders.read` | **Mandatory first step before searching**; returns the owner's binding instructions plus `settings.executor` (cadence, last pass, `next_due_at`, `due_now`) |
-| `get_tender_executor_status` | `tenders.read` | Cheap executor-pass check: cadence, last pass/result, next due, `due_now`; if due, search + upsert + record the pass |
-| `record_tender_executor_pass` | `tenders.write` | Stamp a completed pass (found/added counts + summary); computes the next due time |
+| `get_tender_search_instructions` | `tenders.read` | **Mandatory first step before searching**; returns the owner's binding instructions, enabled `settings.source_links` (cumulative: check every one, scope still binds) plus `settings.executor` (cadence, last pass, `next_due_at`, `due_now`, `pending_request`) |
+| `get_tender_executor_status` | `tenders.read` | Cheap executor-pass check: cadence, last pass/result + `last_sources_checked`, next due, `due_now`, `pending_request` (owner asked for a pass now); if due, search + upsert + record the pass |
+| `record_tender_executor_pass` | `tenders.write` | Stamp a completed pass (found/added counts + summary + `sources_checked`); computes the next due time and clears any pending owner pass request |
 | `list_tender_opportunities` | `tenders.read` | Recorded opportunities with score and days to deadline |
 | `get_tender_opportunity` | `tenders.read` | Full details incl. notes |
 | `upsert_tender_opportunity` | `tenders.write` | Create/update, deduped as above |
 | `add_tender_note` | `tenders.write` | Note on an opportunity |
 | `update_tender_status` | `tenders.write` | Pipeline move |
 | `delete_tender_opportunity` | `tenders.manage` | Permanent delete, owner instruction only |
-| `update_tender_search_instructions` | `tenders.manage` | Save/merge the binding search instructions, owner instruction only |
+| `update_tender_search_instructions` | `tenders.manage` | Save/merge the binding search instructions incl. `source_links`, owner instruction only |
 | `list_compliance_items` | `compliance.read` | Register with countdowns + summary |
 | `upsert_compliance_item` | `compliance.write` | Create/update (id, or category + reference number) |
 
@@ -155,10 +187,13 @@ and the executor save button stretches full width.
 ## Audit and tests
 
 Every mutation (compliance create/update/delete; tender create/update/
-status/note/note-delete/settings/delete/read/read-all/executor-settings/
-executor-pass) writes an `audit_logs` row in the same transaction
+status/note/note-delete/settings/source-links/delete/read/read-all/
+executor-settings/executor-pass/executor-request/cancel) writes an
+`audit_logs` row in the same transaction
 (`compliance.*`, `tender.*`). Covered by `backend/test/hub-company.test.js`
 (permissions, CRUD, urgency computation, dedupe, notes, delete, settings,
-executor cadence/due math, summary boundaries, read state, audit), the
+executor cadence/due math, summary boundaries, read state, source-link
+normalization/dedupe/defaults/delete-sticks/disabled-excluded, pass request
+due/cancel/clear + `sources_checked`, audit), the
 company assertions in `admin-static.test.js`, and the banner/pages exercise
 in `admin-dom.test.js`.

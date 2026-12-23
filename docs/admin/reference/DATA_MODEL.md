@@ -1568,6 +1568,13 @@
 | `executor_last_by` | text | yes |  |  |
 | `executor_updated_at` | timestamp with time zone | yes |  |  |
 | `executor_updated_by` | text | yes |  |  |
+| `source_links` | jsonb | yes |  |  |
+| `source_links_updated_at` | timestamp with time zone | yes |  |  |
+| `source_links_updated_by` | text | yes |  |  |
+| `executor_last_sources` | jsonb | no | `'[]'::jsonb` |  |
+| `executor_requested_at` | timestamp with time zone | yes |  |  |
+| `executor_requested_by` | text | yes |  |  |
+| `executor_request_note` | text | no | `''::text` |  |
 
 ## tracking_events
 

@@ -1394,7 +1394,7 @@
       'الدائرة درجة الملاءمة من 100، والشريحة الملونة عدّاد إغلاق التقديم، وتحت العنوان الجهة والمصدر والمدينة، وفي الأسفل القيمة التقديرية وقيمة الوثائق والخطوة التالية. فتح البطاقة يعرض التفاصيل الكاملة والملاحظات.',
       'الفلاتر فوق القائمة تصفّي بالنوع (مناقصة/شراء مباشر/أخرى) والمدينة والجهة والمصدر والحالة وموعد الإغلاق وأدنى درجة ملاءمة، وتجتمع مع البحث والترتيب.']],
     ['مرور المنفذ والمقروء', [
-      'في تبويب «الإعدادات» بطاقة «إعدادات المنفذ ومروره»: حدّد كل كم يحدّث المنفذ الفرص (يومي، أسبوعي، أو كل عدد ساعات تختاره)، فإذا مرّ وكان التحديث مستحقاً بحث وسجّل الجديد ثم سجّل مروره ونتيجته.',
+      'في تبويب «الإعدادات» بطاقة «إعدادات المنفذ ومروره»: حدّد كل كم يحدّث المنفذ الفرص (يومي، أسبوعي، أو كل عدد ساعات تختاره)، فإذا مرّ وكان التحديث مستحقاً بحث وسجّل الجديد ثم سجّل مروره ونتيجته. وتقدر تطلب مروره الآن من نفس البطاقة، وتضيف روابط مواقع كمصادر بحث إضافية تراكمية مع تعليماتك المكتوبة.',
       'الفرص الجديدة غير مقروءة: يظهر عددها بجانب «فرص المناقصات» في القائمة كما في الطلبات، وبنر أحدث الفرص يلخص فرص اليوم والأسبوع والشهر وأحدث فرصة وجهتها. فتح الفرصة يجعلها مقروءة، وزر «تعليم الكل كمقروء» في البنر يصفّر العدد.']]]);
   function coDaysText(days) {
     if (days == null) return 'بدون تاريخ';
@@ -1848,7 +1848,9 @@
     if (!canManage) [enabled, cadence, hours].forEach(el => { el.disabled = true; });
     const cadenceAr = ex.cadence === 'weekly' ? 'أسبوعي' : ex.cadence === 'custom'
       ? `كل ${num(ex.interval_hours)} ساعة` : 'يومي';
-    const state = !ex.enabled ? h('span', { class: 'ct-tag warn' }, icon('clock'), ' التحديث موقوف')
+    const pending = ex.pending_request || null;
+    const state = pending ? h('span', { class: 'ct-tag bad' }, icon('send'), ' طلب مرور بانتظار المنفذ')
+      : !ex.enabled ? h('span', { class: 'ct-tag warn' }, icon('clock'), ' التحديث موقوف')
       : ex.due_now ? h('span', { class: 'ct-tag bad' }, icon('clock'), ex.last_run_at ? ' مستحق الآن — تأخر المرور' : ' مستحق الآن — لم يمر المنفذ بعد')
       : h('span', { class: 'ct-tag ok' }, icon('circle-check'), ` المرور القادم ${fmtDate(ex.next_due_at)}`);
     const facts = [
@@ -1856,8 +1858,27 @@
       ['آخر مرور', ex.last_run_at ? `${fmtDate(ex.last_run_at)}${ex.last_by ? ' · ' + ex.last_by : ''}` : 'لم يمر بعد'],
       ['نتيجة آخر مرور', ex.last_run_at
         ? `وجد ${num(ex.last_found || 0)} فرصة مطابقة، أضاف ${num(ex.last_added || 0)} جديدة${ex.last_summary ? ' — ' + ex.last_summary : ''}` : '—'],
-      ['المرور القادم', !ex.enabled ? 'موقوف' : ex.due_now ? 'مستحق الآن' : fmtDate(ex.next_due_at)],
+      ['المرور القادم', pending ? 'بطلبك — عند أول مرور للمنفذ' : !ex.enabled ? 'موقوف' : ex.due_now ? 'مستحق الآن' : fmtDate(ex.next_due_at)],
+      ...(ex.last_run_at && (ex.last_sources_checked || []).length
+        ? [['مصادر آخر مرور', ex.last_sources_checked.join('، ')]] : []),
+      ...(pending ? [['طلب المرور', `طلبته ${fmtDate(pending.requested_at)}${pending.requested_by ? ' · ' + pending.requested_by : ''}${pending.note ? ' — ' + pending.note : ''}`]] : []),
     ];
+    const noteIn = h('input', { type: 'text', maxlength: 1000, placeholder: 'ملاحظة للمنفذ (اختيارية): ركّز على الشراء المباشر مثلاً' });
+    noteIn.setAttribute('aria-label', 'ملاحظة طلب المرور');
+    const requestRow = !canManage ? null : pending
+      ? h('div', { class: 'co-reqrow' },
+          h('p', { class: 'small muted co-req-s' }, 'طلبك مسجل والمرور مستحق الآن. المنصة لا تستطيع إيقاظ المساعد لحظياً: سيلتقط المنفذ الطلب عند مروره المجدول أو أول محادثة، فيبحث ويسجّل الجديد ثم يُغلق الطلب تلقائياً.'),
+          h('button', { class: 'btn', type: 'button', onclick: async () => {
+            const r = await act(() => api('POST', '/tenders/executor/request/cancel'), 'أُلغي طلب المرور');
+            if (r) route();
+          } }, icon('x'), 'إلغاء طلب المرور'))
+      : h('div', { class: 'co-reqrow' }, coField('اطلب مرور المنفذ الآن', noteIn,
+            'يُسجَّل طلبك ويصبح التحديث مستحقاً فوراً مهما كانت الوتيرة، ويلتقطه المنفذ عند مروره المجدول أو أول محادثة — المنصة لا توقظ المساعد لحظياً.'),
+          h('button', { class: 'btn', type: 'button', onclick: async () => {
+            const r = await act(() => api('POST', '/tenders/executor/request', { note: noteIn.value }),
+              'سُجّل طلب المرور — سيلتقطه المنفذ عند مروره');
+            if (r) route();
+          } }, icon('send'), 'اطلب مرور المنفذ الآن'));
     return h('section', { class: 'card raw co-settings co-executor' },
       h('div', { class: 'card-header' }, icon('robot'), h('h3', { class: 'card-title' }, 'إعدادات المنفذ ومروره'),
         h('span', { class: 'spacer' }), state),
@@ -1868,6 +1889,7 @@
         h('div', { class: 'grid2' }, coField('وتيرة التحديث', cadence), hoursField),
         h('dl', { class: 'co-facts co-executor-facts' },
           facts.map(([l, v]) => h('div', null, h('dt', null, l), h('dd', null, v)))),
+        requestRow,
         canManage ? h('div', { class: 'nx-row end' },
           h('button', { class: 'btn primary', type: 'button', onclick: async () => {
             const r = await act(() => api('PUT', '/tenders/executor', {
@@ -1876,6 +1898,79 @@
             if (r) route();
           } }, icon('check'), 'حفظ إعدادات المنفذ')) : h('p', { class: 'small muted' },
           'عرض فقط: حفظ إعدادات المنفذ يحتاج صلاحية tenders.manage.')));
+  }
+  // Source links card (owner 6.174): extra websites as search sources,
+  // cumulative with the written instructions — every enabled link is checked
+  // on every pass, scope restrictions still bind. Each change saves the
+  // explicit list immediately (PUT /tenders/source-links), so deleting a
+  // default source sticks.
+  function coSourceLinksCard(s, canManage) {
+    const links = (s.source_links || []).map(x => ({ ...x }));
+    const save = async (next, msg) => {
+      const r = await act(() => api('PUT', '/tenders/source-links', { source_links: next }), msg);
+      if (r) route();
+      return r;
+    };
+    const editDialog = (idx) => {
+      const cur = idx == null ? { name: '', url: '', note: '', enabled: true } : links[idx];
+      const name = h('input', { type: 'text', maxlength: 200, value: cur.name || '', placeholder: 'مثال: منصة اعتماد' });
+      const url = h('input', { type: 'url', class: 'ltr', required: true, value: cur.url || '', placeholder: 'https://example.sa' });
+      const note = h('input', { type: 'text', maxlength: 500, value: cur.note || '', placeholder: 'ملاحظة اختيارية عن هذا المصدر' });
+      dialog(idx == null ? 'إضافة مصدر بحث' : 'تعديل مصدر البحث', [
+        coField('اسم المصدر (اختياري)', name, 'يُستنتج من رابط الموقع إن تركته فارغاً'),
+        coField('رابط الموقع', url, 'مثال: tenders.etimad.sa أو https://tanafos.sa', true),
+        coField('ملاحظة', note),
+      ], async () => {
+        const item = { name: name.value, url: url.value, note: note.value, enabled: cur.enabled !== false };
+        const next = idx == null ? [...links, item] : links.map((x, i) => (i === idx ? item : x));
+        const r = await api('PUT', '/tenders/source-links', { source_links: next });
+        toast(idx == null ? 'أُضيف المصدر' : 'حُفظ المصدر'); route(); return r;
+      }, idx == null ? 'إضافة المصدر' : 'حفظ المصدر');
+    };
+    const rows = links.map((x, i) => {
+      const toggle = h('input', { type: 'checkbox', class: 'form-check-input' });
+      toggle.checked = x.enabled !== false;
+      toggle.disabled = !canManage;
+      toggle.setAttribute('aria-label', 'تفعيل مصدر ' + (x.name || x.url));
+      toggle.addEventListener('change', () => save(
+        links.map((y, j) => (j === i ? { ...y, enabled: toggle.checked } : y)),
+        toggle.checked ? 'فُعّل المصدر' : 'عُطّل المصدر'));
+      return h('div', { class: 'co-src' + (x.enabled === false ? ' is-off' : '') },
+        h('span', { class: 'co-src-ic' }, icon('world')),
+        h('div', { class: 'co-src-b' },
+          h('div', { class: 'co-src-t' }, x.name || x.url,
+            s.source_links_is_default ? h('span', { class: 'ct-tag' }, 'افتراضي') : null,
+            x.enabled === false ? h('span', { class: 'ct-tag warn' }, 'معطّل') : null),
+          h('a', { class: 'co-src-u ltr', href: x.url, target: '_blank', rel: 'noopener noreferrer' }, x.url),
+          x.note ? h('small', { class: 'muted' }, x.note) : null),
+        h('label', { class: 'co-src-tg', title: 'مفعّل' }, toggle),
+        h('a', { class: 'btn sm co-src-btn', href: x.url, target: '_blank', rel: 'noopener noreferrer',
+          'aria-label': 'فتح ' + (x.name || x.url) }, icon('external-link')),
+        canManage ? h('button', { class: 'btn sm co-src-btn', type: 'button', 'aria-label': 'تعديل المصدر',
+          onclick: () => editDialog(i) }, icon('pencil')) : null,
+        canManage ? h('button', { class: 'btn sm danger co-src-btn', type: 'button', 'aria-label': 'حذف المصدر',
+          onclick: () => dialog('حذف مصدر البحث',
+            [h('p', null, `سيُحذف «${x.name || x.url}» من مصادر البحث نهائياً، ولن يعود تلقائياً.`)],
+            async () => { const r = await api('PUT', '/tenders/source-links',
+              { source_links: links.filter((_, j) => j !== i) }); toast('حُذف المصدر'); route(); return r; },
+            'حذف نهائي') }, icon('trash')) : null);
+    });
+    const enabledCount = links.filter(x => x.enabled !== false).length;
+    return h('section', { class: 'card raw co-settings co-sources' },
+      h('div', { class: 'card-header' }, icon('world'), h('h3', { class: 'card-title' }, 'مصادر البحث — روابط المواقع'),
+        h('span', { class: 'spacer' }),
+        h('span', { class: 'ct-tag ok' }, icon('circle-check'), ` ${num(enabledCount)} مصدر مفعّل`)),
+      h('div', { class: 'card-body co-form' },
+        h('p', { class: 'small muted co-executor-s' },
+          'أضف روابط مواقع لتكون مصادر إضافية لوفرة الفرص. المصادر تراكمية لا بديلة: في كل مرور يفحص المنفذ كل مصدر مفعّل هنا إضافة إلى تعليماتك المكتوبة وحقولها، ولا تتعارض معها — قيود النطاق في تعليماتك (تقنية المعلومات والاتصالات فقط، الشراء المباشر، منع التكرار) ملزمة لنتائج كل مصدر، فالمصدر يضيف أين يبحث فقط. إن تعذّر فتح مصدر أو احتاج تسجيل دخول، يذكره المنفذ في ملخص مروره ويكمل بقية المصادر.'),
+        s.source_links_is_default ? h('p', { class: 'small muted' },
+          'هذه المصادر الافتراضية الجاهزة؛ عطّل أو احذف أيّاً منها أو أضف غيرها، وحذفك يثبت ولا تعود تلقائياً.') : null,
+        links.length ? h('div', { class: 'co-src-list' }, rows)
+          : h('p', { class: 'small muted' }, 'لا مصادر روابط حالياً؛ البحث يعتمد على تعليماتك المكتوبة فقط.'),
+        canManage ? h('div', { class: 'nx-row end' },
+          h('button', { class: 'btn primary', type: 'button', onclick: () => editDialog(null) },
+            icon('plus'), 'إضافة مصدر')) : h('p', { class: 'small muted' },
+          'عرض فقط: تعديل المصادر يحتاج صلاحية tenders.manage.')));
   }
   async function coTenderSettings(main) {
     const { settings: s } = await api('GET', '/tenders/settings');
@@ -1900,6 +1995,7 @@
       h('div', null, h('b', null, 'هذه تعليماتك الملزمة للمساعد أثناء بحثه عن الفرص. '),
         'يقرؤها عبر MCP بأداة get_tender_search_instructions قبل أي بحث، ويلتزم بالكلمات والأنشطة والمناطق والمصادر وحدود القيمة والموعد وإرشادات الدرجة والاستبعادات، ثم يسجّل كل فرصة بأداة upsert_tender_opportunity فتظهر في تبويب «الفرص» دون تكرار.')));
     main.appendChild(coExecutorCard(s, canManage));
+    main.appendChild(coSourceLinksCard(s, canManage));
     main.appendChild(h('section', { class: 'card raw co-settings' },
       h('div', { class: 'card-header' }, icon('settings'), h('h3', { class: 'card-title' }, 'تعليمات بحث الفرص'),
         h('span', { class: 'spacer' }),

@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin.js\?v=61/); assert.match(html, /admin\.css\?v=49/);
+  assert.match(html, /admin.js\?v=62/); assert.match(html, /admin\.css\?v=50/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -674,4 +674,23 @@ test('tender executor pass, unread badge, latest banner (owner 6.173)', () => {
   assert.match(routes, /out\.tenders = await CO\.tenderSummary\(a\)/, 'overview tender summary');
   assert.match(routes, /router\.get\('\/tenders\/attention'/, 'attention route');
   assert.match(routes, /router\.post\('\/tenders\/read-all'/, 'read-all route before :id');
+});
+
+test('tender source links + executor pass request (owner 6.174)', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  for (const t of ['مصادر البحث — روابط المواقع', 'إضافة مصدر', 'تراكمية لا بديلة', 'كل مصدر مفعّل',
+    '/tenders/source-links', 'coSourceLinksCard', 'اطلب مرور المنفذ الآن', '/tenders/executor/request',
+    'إلغاء طلب المرور', 'طلب مرور بانتظار المنفذ', 'لا توقظ المساعد لحظياً', 'مصادر آخر مرور']) {
+    assert.ok(SRC.includes(t), `source links/request ${t}`);
+  }
+  const m = css.slice(css.indexOf('tender source links + executor pass request (owner 6.174)'));
+  assert.match(m, /\.co-src-btn\{[^}]*min-height:44px/, 'source actions 44px');
+  assert.match(m, /\.co-src-tg\{[^}]*min-height:44px/, 'source toggle 44px');
+  assert.match(m, /@media \(max-width:720px\)/, 'mobile breakpoint');
+  assert.match(m, /\.co-src\{flex-wrap:wrap/, 'source rows wrap on mobile');
+  assert.match(m, /\.co-reqrow \.btn\{width:100%/, 'request button full width on mobile');
+  const routes = fs.readFileSync(path.join(__dirname, '../src/core/routes/admin.js'), 'utf8');
+  assert.match(routes, /router\.put\('\/tenders\/source-links'/, 'source-links route');
+  assert.match(routes, /router\.post\('\/tenders\/executor\/request'/, 'executor request route');
+  assert.match(routes, /router\.post\('\/tenders\/executor\/request\/cancel'/, 'executor request cancel route');
 });
