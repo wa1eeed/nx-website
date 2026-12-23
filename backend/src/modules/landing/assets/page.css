@@ -1142,4 +1142,4 @@ html.lpx-sv-open{overflow:hidden}
 .lpx .lp-journey-nav>.btn{width:auto;min-width:0;min-height:56px;font-size:1.02rem;border-radius:14px}
 .lpx .lp-journey-nav>.lp-fback{background:#F1F5F9;color:var(--ink);border:1px solid #E2E8F0}
 .lpx .lp-form-journey .lp-submit{min-height:58px}
-@media(prefers-reduced-motion:reduce){.lpx .lp-offer-price,.lpx .lp-blueprint{transition:none}}
+@media(prefers-reduced-motion:reduce){.lpx .lp-offer-price{transition:none}}

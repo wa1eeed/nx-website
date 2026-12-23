@@ -361,7 +361,7 @@ test('lead_form journey: same form/action/fields/success, at most three fast sta
   for (const f of fields) assert.match(html, new RegExp(`name="${f.key}"`), `field ${f.key} present`);
   assert.match(html, /name="audience" value="b2b" required/, 'required validation untouched');
   assert.match(html, /data-journey-metro hidden/, 'metro starts hidden: plain form without JS');
-  assert.match(html, /data-journey-blueprint hidden/, 'blueprint starts hidden');
+  assert.doesNotMatch(html, /lp-blueprint|data-journey-blueprint|مخطط موقعك الحي/, 'owner 6.176: blueprint rectangle removed, form only (existing blueprint_title still accepted)');
   assert.match(html, /data-journey-kw hidden>.*data-kw-field="audience" data-kw-value="b2b"/s, 'quick-word keyword fills an existing field');
   assert.match(html, /data-station="summary"[^>]*hidden/, 'empty summary station hidden without JS');
   assert.match(html, /lp-done-t">تم استلام طلبك/, 'shared success panel unchanged');
@@ -378,7 +378,8 @@ test('lead_form journey: same form/action/fields/success, at most three fast sta
   assert.match(js, /setupSteps\(form\) \|\| setupJourney\(form\)/, 'journey wired into the shared form handler (server errors goTo their station)');
   assert.match(js, /data-edit-station/, 'summary edit returns to the station');
   const css = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/landing.css'), 'utf8');
-  assert.match(css, /\.lp-form\.is-done \.lp-journey-grid\{display:none\}/, 'success panel replaces the journey');
-  assert.match(css, /@media\(max-width:899px\)\{\.lp-form\.is-journey \.lp-blueprint\{display:none\}\}/, 'live blueprint never obstructs the mobile form');
+  assert.match(css, /\.lp-form\.is-done \.lp-journey-main\{display:none\}/, 'success panel replaces the journey');
+  assert.doesNotMatch(css, /\.lp-blueprint/, 'no blueprint styles remain');
+  assert.match(css, /\.lp-journey-main\{[^}]*max-width:720px[^}]*margin-inline:auto/, 'form alone in one clean centered column');
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.lp-journey-bar span/, 'reduced motion respected');
 });
