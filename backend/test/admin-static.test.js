@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin.js\?v=60/); assert.match(html, /admin\.css\?v=48/);
+  assert.match(html, /admin.js\?v=61/); assert.match(html, /admin\.css\?v=49/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -642,4 +642,36 @@ test('company pages mobile formatting (owner 6.172)', () => {
   assert.match(m, /\.co-form input[^{]*\{font-size:16px\}/, 'no focus zoom');
   assert.match(m, /\.dlg-foot \.btn\{min-height:48px\}/, 'dialog actions 48px');
   assert.match(m, /@media \(max-width:420px\)/, 'small-phone breakpoint');
+});
+
+test('tender executor pass, unread badge, latest banner (owner 6.173)', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  // sidebar badge reuses the orders snav-count pattern, fed by attention
+  assert.match(SRC, /api\('GET', '\/tenders\/attention'\)\.then\(a => \{ if \(!tenderBadgeLocal\) setTenderBadge\(a\.unread\); \}\)/, 'tenders attention badge fetch');
+  assert.match(SRC, /data-nav="#\/tenders"[^]*snav-count hot/, 'badge beside tenders nav');
+  assert.match(css, /\.snav-count\.hot\{/, 'hot badge style shared with orders');
+  // banner + mark all + unread cards
+  assert.ok(SRC.includes('coTenderBanner(data.summary, canWrite)'), 'banner on tenders page');
+  for (const t of ['أحدث الفرص', 'هذا الأسبوع', 'هذا الشهر', 'تعليم الكل كمقروء', '/tenders/read-all', 'غير مقروءة']) {
+    assert.ok(SRC.includes(t), `banner/read ${t}`);
+  }
+  assert.match(css, /\.co-tbanner\{/, 'banner style');
+  assert.match(css, /a\.co-tender\.is-unread\{/, 'unread card distinction');
+  assert.match(SRC, /api\('POST', `\/tenders\/\$\{it\.id\}\/read`\)/, 'opening details marks read');
+  // executor card in settings tab
+  for (const t of ['إعدادات المنفذ ومروره', 'وتيرة التحديث', 'كل كم ساعة؟', 'آخر مرور', 'نتيجة آخر مرور',
+    'المرور القادم', 'مستحق الآن', '/tenders/executor', 'حفظ إعدادات المنفذ']) {
+    assert.ok(SRC.includes(t), `executor card ${t}`);
+  }
+  // mobile: banner stats 3-col grid, full-width mark-all, 44px
+  const m = css.slice(css.indexOf('tender executor pass, read state, latest banner (owner 6.173)'));
+  assert.match(m, /@media \(max-width:720px\)/, 'mobile breakpoint');
+  assert.match(m, /\.co-tbanner-stats\{width:100%;display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/, 'banner stats grid');
+  assert.match(m, /\.co-tbanner-read\{width:100%;justify-content:center\}/, 'mark-all full width');
+  assert.match(m, /\.co-tbanner-read\{[^}]*min-height:44px/, 'mark-all 44px');
+  // overview payload carries the tender summary (unread badge count source)
+  const routes = fs.readFileSync(path.join(__dirname, '../src/core/routes/admin.js'), 'utf8');
+  assert.match(routes, /out\.tenders = await CO\.tenderSummary\(a\)/, 'overview tender summary');
+  assert.match(routes, /router\.get\('\/tenders\/attention'/, 'attention route');
+  assert.match(routes, /router\.post\('\/tenders\/read-all'/, 'read-all route before :id');
 });

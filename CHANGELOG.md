@@ -11,6 +11,33 @@ are named here.
 
 ## [Unreleased]
 
+### Tender executor pass, unread opportunities, latest banner (owner 6.173, 2026-12-24)
+
+- «إعدادات المنفذ ومروره» card in the tenders settings tab: enable toggle,
+  update cadence daily / weekly / custom every N hours (1–720), last pass
+  time and result (found/added + summary), next due time and due-now/overdue
+  state. Default: enabled, daily, due immediately until the first recorded
+  pass. Migration `066_tender_executor_pass`.
+- Executor contract via MCP: `get_tender_search_instructions` now also
+  returns `settings.executor` (cadence, last pass, `next_due_at`, `due_now`)
+  with the binding rule that whenever an executor passes and the refresh is
+  due it searches, upserts, then calls the new `record_tender_executor_pass`
+  (`tenders.write`); new `get_tender_executor_status` (`tenders.read`) is the
+  cheap pass check. REST: `GET/PUT /tenders/executor`,
+  `POST /tenders/executor/pass`.
+- Read/unread opportunities (`read_at`; existing rows stay unread): unread
+  count badge beside «فرص المناقصات» in the sidebar, exactly like orders
+  (`snav-count`, `GET /tenders/attention`, updated in place after mark-read);
+  overview payload carries the tender summary. Opening the details marks an
+  opportunity read (explicit button too), «تعليم الكل كمقروء» in the banner,
+  unread cards get an accent edge, bold title and «غير مقروءة» chip, plus a
+  read-state filter. REST: `POST /tenders/:id/read`, `POST /tenders/read-all`,
+  `GET /tenders/summary`.
+- Distinctive latest-opportunities banner on the tenders page: counts added
+  today / this week / this month (Asia/Riyadh boundaries), unread count, and
+  the newest opportunity title + entity + relative time, mobile-safe at
+  360px. Panel assets css v49 / js v61.
+
 ### Company pages mobile formatting (owner 6.172, 2026-12-23)
 
 - Mobile layout of «الامتثال والتشغيل», «فرص المناقصات» (list, details,

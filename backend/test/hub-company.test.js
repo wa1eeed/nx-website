@@ -188,3 +188,133 @@ test('tenders: dedupe, pipeline, notes, settings, delete, audit', async () => {
   await assert.rejects(() => CO.listTenders(nobody, {}), /tenders\.read/);
   await assert.rejects(() => CO.upsertTender(owner, { title: 'x', fit_score: 101 }), /fit_score/);
 });
+
+test('summary boundaries are Asia/Riyadh calendar (today / Sunday week / month)', () => {
+  // Thursday 2026-12-24 00:30 Riyadh
+  const b = CO.summaryBoundaries(new Date('2026-12-24T00:30:00+03:00'));
+  assert.equal(b.today_start, '2026-12-23T21:00:00.000Z');
+  assert.equal(b.week_start, '2026-12-19T21:00:00.000Z', 'week starts Sunday 2026-12-20 Riyadh');
+  assert.equal(b.month_start, '2026-11-30T21:00:00.000Z');
+  // Sunday 00:30 Riyadh: week and today start together
+  const sun = CO.summaryBoundaries(new Date('2026-12-20T00:30:00+03:00'));
+  assert.equal(sun.week_start, sun.today_start);
+  // 1 January 00:30 Riyadh: month and today start together
+  const jan = CO.summaryBoundaries(new Date('2027-01-01T00:30:00+03:00'));
+  assert.equal(jan.month_start, jan.today_start);
+  assert.equal(jan.today_start, '2026-12-31T21:00:00.000Z');
+});
+
+test('executor cadence math: daily / weekly / custom hours, due and overdue (6.173)', () => {
+  const now = new Date('2026-12-24T12:00:00Z');
+  const row = (over) => ({ executor_enabled: true, executor_cadence: 'daily', executor_interval_hours: 24,
+    executor_last_run_at: null, ...over });
+  // never passed: due now, no next due yet
+  let ex = CO.executorStatusOf(row({}), now);
+  assert.equal(ex.due_now, true); assert.equal(ex.next_due_at, null); assert.equal(ex.overdue, false);
+  // daily: passed 23h ago -> not due; 25h ago -> due + overdue
+  ex = CO.executorStatusOf(row({ executor_last_run_at: '2026-12-23T13:00:00Z' }), now);
+  assert.equal(ex.next_due_at, '2026-12-24T13:00:00.000Z'); assert.equal(ex.due_now, false);
+  ex = CO.executorStatusOf(row({ executor_last_run_at: '2026-12-23T11:00:00Z' }), now);
+  assert.equal(ex.due_now, true); assert.equal(ex.overdue, true);
+  // weekly: 6 days ago not due, 8 days due
+  ex = CO.executorStatusOf(row({ executor_cadence: 'weekly', executor_last_run_at: '2026-12-18T12:00:00Z' }), now);
+  assert.equal(ex.effective_interval_hours, 168); assert.equal(ex.due_now, false);
+  ex = CO.executorStatusOf(row({ executor_cadence: 'weekly', executor_last_run_at: '2026-12-16T12:00:00Z' }), now);
+  assert.equal(ex.due_now, true);
+  // custom every 6 hours
+  ex = CO.executorStatusOf(row({ executor_cadence: 'custom', executor_interval_hours: 6,
+    executor_last_run_at: '2026-12-24T07:00:00Z' }), now);
+  assert.equal(ex.effective_interval_hours, 6); assert.equal(ex.next_due_at, '2026-12-24T13:00:00.000Z');
+  assert.equal(ex.due_now, false);
+  ex = CO.executorStatusOf(row({ executor_cadence: 'custom', executor_interval_hours: 6,
+    executor_last_run_at: '2026-12-24T05:00:00Z' }), now);
+  assert.equal(ex.due_now, true);
+  // disabled: never due
+  ex = CO.executorStatusOf(row({ executor_enabled: false, executor_last_run_at: '2026-01-01T00:00:00Z' }), now);
+  assert.equal(ex.due_now, false); assert.equal(ex.overdue, false);
+});
+
+test('tender summary counts, unread badge count, mark read single/all (6.173)', async () => {
+  await pool.query('DELETE FROM tender_opportunities');
+  const b = CO.summaryBoundaries();
+  const mk = async (title, createdAt) => {
+    const t = await CO.upsertTender(agent, { title, entity: 'جهة ' + title, source: 'اعتماد', external_ref: title });
+    await pool.query('UPDATE tender_opportunities SET created_at=$1 WHERE id=$2', [createdAt, t.item.id]);
+    return t.item;
+  };
+  const stamps = [new Date().toISOString(),
+    new Date(Date.parse(b.today_start) - 3600e3).toISOString(),
+    new Date(Date.parse(b.month_start) - 7200e3).toISOString()];
+  const items = [];
+  for (let i = 0; i < stamps.length; i++) items.push(await mk('فرصة-' + i, stamps[i]));
+  const expect = (key) => stamps.filter(t => t >= b[key]).length;
+  const sum = await CO.tenderSummary(owner);
+  assert.equal(sum.total, 3);
+  assert.equal(sum.today, expect('today_start'));
+  assert.equal(sum.week, expect('week_start'));
+  assert.equal(sum.month, expect('month_start'));
+  assert.equal(sum.unread, 3, 'new opportunities are unread');
+  assert.equal(sum.newest.title, 'فرصة-0'); assert.equal(sum.newest.entity, 'جهة فرصة-0');
+  assert.equal(sum.newest.unread, true);
+  assert.equal((await CO.tenderAttention(owner)).unread, 3, 'sidebar badge count');
+  const listed = await CO.listTenders(owner, {});
+  assert.equal(listed.summary.unread, 3);
+  assert.ok(listed.items.every(i => i.unread));
+
+  const one = await CO.markTenderRead(owner, items[0].id);
+  assert.equal(one.item.unread, false); assert.ok(one.item.read_at); assert.equal(one.unread, 2);
+  const again = await CO.markTenderRead(owner, items[0].id);
+  assert.equal(again.unread, 2, 'mark-read is idempotent');
+  await assert.rejects(() => CO.markTenderRead(finance, items[1].id), /tenders\.write/);
+  await assert.rejects(() => CO.tenderSummary(nobody), /tenders\.read/);
+  const all = await CO.markAllTendersRead(owner);
+  assert.equal(all.marked, 2); assert.equal(all.unread, 0);
+  assert.equal((await CO.tenderAttention(owner)).unread, 0);
+  assert.equal((await CO.markAllTendersRead(owner)).marked, 0);
+  const audit = (await pool.query(
+    `SELECT action FROM audit_logs WHERE action IN ('tender.read','tender.read_all') ORDER BY id`)).rows.map(r => r.action);
+  assert.deepEqual(audit, ['tender.read', 'tender.read_all']);
+});
+
+test('executor settings + recorded pass end to end (6.173)', async () => {
+  // default: enabled, daily, never passed -> due now
+  let ex = (await CO.tenderExecutorStatus(agent)).executor;
+  assert.equal(ex.enabled, true); assert.equal(ex.cadence, 'daily'); assert.equal(ex.due_now, true);
+  // instructions payload carries the executor contract
+  const ins = await CO.tenderSearchInstructions(agent);
+  assert.equal(ins.settings.executor.cadence, 'daily');
+  assert.match(ins.binding, /record_tender_executor_pass/);
+  assert.match(ins.binding, /due_now/);
+  // only tenders.manage configures the cadence
+  await assert.rejects(() => CO.saveTenderExecutor(agent, { cadence: 'weekly' }), /tenders\.manage/);
+  await assert.rejects(() => CO.saveTenderExecutor(owner, { cadence: 'hourly' }), /cadence/);
+  await assert.rejects(() => CO.saveTenderExecutor(owner, { cadence: 'custom', interval_hours: 0 }), /interval_hours/);
+  await assert.rejects(() => CO.saveTenderExecutor(owner, { cadence: 'custom', interval_hours: 721 }), /interval_hours/);
+  ex = (await CO.saveTenderExecutor(owner, { cadence: 'custom', interval_hours: 6 })).executor;
+  assert.equal(ex.cadence, 'custom'); assert.equal(ex.effective_interval_hours, 6);
+  // recording a pass stamps last run/result and clears due (ai_agent may)
+  await assert.rejects(() => CO.recordTenderExecutorPass(agent, { found_count: 2, added_count: 3 }), /must not exceed/);
+  ex = (await CO.recordTenderExecutorPass(agent, { found_count: 11, added_count: 4, summary: 'أربع فرص جديدة' })).executor;
+  assert.ok(ex.last_run_at); assert.equal(ex.last_found, 11); assert.equal(ex.last_added, 4);
+  assert.equal(ex.last_summary, 'أربع فرص جديدة'); assert.equal(ex.due_now, false);
+  assert.ok(Date.parse(ex.next_due_at) > Date.now() + 5 * 3600e3, 'next due ~6h out');
+  // backdate the pass beyond the custom interval -> due + overdue again
+  await pool.query("UPDATE tender_settings SET executor_last_run_at = now() - interval '7 hours' WHERE id=1");
+  ex = (await CO.tenderExecutorStatus(owner)).executor;
+  assert.equal(ex.due_now, true); assert.equal(ex.overdue, true);
+  // weekly + disabled
+  ex = (await CO.saveTenderExecutor(owner, { cadence: 'weekly' })).executor;
+  assert.equal(ex.effective_interval_hours, 168); assert.equal(ex.due_now, false);
+  ex = (await CO.saveTenderExecutor(owner, { enabled: false })).executor;
+  assert.equal(ex.enabled, false); assert.equal(ex.due_now, false);
+  await CO.saveTenderExecutor(owner, { enabled: true, cadence: 'daily' });
+  const audit = (await pool.query(
+    `SELECT action FROM audit_logs WHERE action LIKE 'tender.executor%' ORDER BY id`)).rows.map(r => r.action);
+  assert.ok(audit.includes('tender.executor_settings') && audit.includes('tender.executor_pass'));
+  // saving executor settings alone must not consume the default instructions
+  await pool.query("UPDATE tender_settings SET instructions='', updated_by=NULL WHERE id=1");
+  await CO.saveTenderExecutor(owner, { cadence: 'weekly' });
+  const s = (await CO.tenderSettings(owner)).settings;
+  assert.equal(s.is_default, true, 'default instructions survive an executor-only save');
+  assert.equal(s.executor.cadence, 'weekly');
+});

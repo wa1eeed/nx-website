@@ -1537,6 +1537,7 @@
 | `updated_by` | text | yes |  |  |
 | `created_at` | timestamp with time zone | no | `now()` |  |
 | `updated_at` | timestamp with time zone | no | `now()` |  |
+| `read_at` | timestamp with time zone | yes |  |  |
 
 ## tender_settings
 
@@ -1557,6 +1558,16 @@
 | `required_output_fields` | jsonb | no | `'[]'::jsonb` |  |
 | `updated_at` | timestamp with time zone | no | `now()` |  |
 | `updated_by` | text | yes |  |  |
+| `executor_enabled` | boolean | no | `true` |  |
+| `executor_cadence` | text | no | `'daily'::text` |  |
+| `executor_interval_hours` | integer | no | `24` |  |
+| `executor_last_run_at` | timestamp with time zone | yes |  |  |
+| `executor_last_found` | integer | yes |  |  |
+| `executor_last_added` | integer | yes |  |  |
+| `executor_last_summary` | text | no | `''::text` |  |
+| `executor_last_by` | text | yes |  |  |
+| `executor_updated_at` | timestamp with time zone | yes |  |  |
+| `executor_updated_by` | text | yes |  |  |
 
 ## tracking_events
 

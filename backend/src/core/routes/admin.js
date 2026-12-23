@@ -210,6 +210,7 @@ router.get('/overview', A(async (a) => {
     a.permissions.has('referrals.read') ? { referrals: (await query(`SELECT count(*) FILTER (WHERE status NOT IN ('successful','rejected','cancelled','reversed'))::int AS open,
       count(*) FILTER (WHERE status='successful')::int AS successful, count(*) FILTER (WHERE created_at >= now() - interval '30 days')::int AS month FROM referrals`)).rows[0] } : {});
   if (a.permissions.has('compliance.read')) out.compliance = await CO.complianceSummary(a);
+  if (a.permissions.has('tenders.read')) out.tenders = await CO.tenderSummary(a);
   if (a.permissions.has('audit.read')) out.recent_activity = (await query(`SELECT id, at, actor_label, channel, action, entity_type, entity_id FROM audit_logs ORDER BY id DESC LIMIT 10`)).rows;
   return out;
 }));
@@ -597,9 +598,16 @@ router.delete('/compliance/:id', A((a, r) => CO.deleteCompliance(a, r.params.id)
 router.get('/tenders', A((a, r) => CO.listTenders(a, r.query)));
 router.get('/tenders/settings', A((a) => CO.tenderSettings(a)));
 router.put('/tenders/settings', A((a, r) => CO.saveTenderSettings(a, r.body || {})));
+router.get('/tenders/attention', A((a) => CO.tenderAttention(a)));
+router.get('/tenders/summary', A((a) => CO.tenderSummary(a)));
+router.get('/tenders/executor', A((a) => CO.tenderExecutorStatus(a)));
+router.put('/tenders/executor', A((a, r) => CO.saveTenderExecutor(a, r.body || {})));
+router.post('/tenders/executor/pass', A((a, r) => CO.recordTenderExecutorPass(a, r.body || {})));
+router.post('/tenders/read-all', A((a) => CO.markAllTendersRead(a)));
 router.post('/tenders', A((a, r) => CO.upsertTender(a, r.body || {})));
 router.get('/tenders/:id', A((a, r) => CO.getTender(a, r.params.id)));
 router.post('/tenders/:id', A((a, r) => CO.upsertTender(a, { ...(r.body || {}), id: r.params.id })));
+router.post('/tenders/:id/read', A((a, r) => CO.markTenderRead(a, r.params.id)));
 router.post('/tenders/:id/status', A((a, r) => CO.updateTenderStatus(a, r.params.id, (r.body || {}).status)));
 router.delete('/tenders/:id', A((a, r) => CO.deleteTender(a, r.params.id)));
 router.post('/tenders/:id/notes', A((a, r) => CO.addTenderNote(a, r.params.id, (r.body || {}).body)));

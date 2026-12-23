@@ -2066,3 +2066,43 @@ a.co-tender:hover{box-shadow:0 12px 28px rgba(11,37,69,.1);transform:translateY(
   .co-tender-t{flex:1 1 100%}
 }
 @media (max-width:720px){.co-form label.f>small{white-space:normal;overflow-wrap:anywhere;line-height:1.6}}
+
+/* ---------- tender executor pass, read state, latest banner (owner 6.173) ---------- */
+.co-tbanner{display:flex;align-items:center;gap:1rem;padding:1.05rem 1.2rem;margin-bottom:1.1rem;border-radius:18px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(120deg,#0C2545,#0E3A5C 55%,#0B5563);box-shadow:0 14px 32px rgba(11,37,69,.22)}
+.co-tbanner::before{content:"";position:absolute;inset-inline-end:-6rem;top:-9rem;width:24rem;height:24rem;border-radius:50%;background:radial-gradient(closest-side,rgba(63,208,192,.4),transparent);pointer-events:none}
+.co-tbanner.has-unread::before{background:radial-gradient(closest-side,rgba(245,176,65,.42),transparent)}
+.co-tbanner>*{position:relative}
+.co-tbanner-ic{flex:none;width:3.2rem;height:3.2rem;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#BFF1EA}
+.co-tbanner-ic .icon{width:1.6rem;height:1.6rem}
+.co-tbanner-m{flex:1;min-width:0}
+.co-tbanner-k{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;font-size:.8rem;font-weight:800;color:#BFF1EA;letter-spacing:.02em}
+.co-tbanner-unread{display:inline-flex;align-items:center;gap:.3rem;background:#F5B041;color:#3A2703;border-radius:999px;padding:.12rem .6rem;font-size:.76rem;font-weight:800}
+.co-tbanner-t{display:block;color:#fff;font-size:1.12rem;font-weight:800;line-height:1.55;margin-top:.2rem;overflow-wrap:anywhere;text-decoration:none}
+a.co-tbanner-t:hover{text-decoration:underline}
+.co-tbanner-s{margin:.15rem 0 0;color:#B9CFE8;font-size:.9rem;line-height:1.7;overflow-wrap:anywhere}
+.co-tbanner-stats{display:flex;gap:.55rem;flex:none}
+.co-tbanner-stat{display:flex;flex-direction:column;align-items:center;min-width:4.6rem;padding:.55rem .7rem;border-radius:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+.co-tbanner-stat b{font-size:1.5rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.co-tbanner-stat small{color:#B9CFE8;font-size:.72rem;white-space:nowrap}
+.co-tbanner-read{flex:none;min-height:44px;background:#fff;color:#0C2545;border-color:#fff;font-weight:700}
+.co-tbanner-read:hover{background:#EAF6F3;color:#0C2545}
+a.co-tender.is-unread{border-inline-start:4px solid #F5B041;background:linear-gradient(120deg,#FFF9EC,#fff 55%)}
+a.co-tender.is-unread .co-tender-t{font-weight:800;color:#0C2545}
+.co-unread-chip{background:#FFF3DC;color:#8A5A00;border:1px solid #F3D9A4;font-weight:800}
+.co-unread-chip i{width:.5rem;height:.5rem;border-radius:50%;background:#E59A00;display:inline-block;margin-inline-end:.35rem}
+.co-executor{margin-bottom:1.1rem}
+.co-executor-s{line-height:1.8;margin:0 0 .9rem}
+.co-executor-facts{margin:.4rem 0 1rem}
+@media (prefers-reduced-motion:reduce){.co-tbanner{box-shadow:none}}
+@media (max-width:720px){
+  .co-tbanner{flex-wrap:wrap;padding:.95rem;gap:.8rem;border-radius:16px}
+  .co-tbanner-ic{width:2.7rem;height:2.7rem;border-radius:12px}
+  .co-tbanner-t{font-size:1.02rem}
+  .co-tbanner-stats{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+  .co-tbanner-stat{min-width:0;padding:.5rem .35rem}
+  .co-tbanner-stat b{font-size:1.3rem}
+  .co-tbanner-stat small{white-space:normal;text-align:center;line-height:1.35}
+  .co-tbanner-read{width:100%;justify-content:center}
+  .co-executor .card-header{flex-wrap:wrap}
+  .co-executor .nx-row.end .btn{flex:1;justify-content:center;min-height:44px}
+}

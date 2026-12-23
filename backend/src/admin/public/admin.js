@@ -328,6 +328,16 @@
     [/^#\/media(\/|$)/, 'media', 'مكتبة الوسائط'],
   ];
   const boldSection = (hash) => { for (const [re, key, label] of BOLD_SECTIONS) if (re.test(hash)) return { key, label }; return null; };
+  // Sidebar unread count for tender opportunities (owner 6.173): one badge,
+  // updated in place after mark-read so it never needs a reload.
+  let tenderBadgeLocal = false; // a mark-read in this shell beats a stale attention fetch
+  function setTenderBadge(n) {
+    tenderBadgeLocal = true;
+    const el = document.querySelector('[data-nav="#/tenders"]');
+    if (!el) return;
+    el.querySelectorAll('.snav-count').forEach(x => x.remove());
+    if (n) el.appendChild(h('span', { class: 'snav-count hot', title: `${n} فرصة غير مقروءة` }, n > 99 ? '99+' : n));
+  }
   function baseShell(title, actions, pretitle) {
     const prevSide = document.querySelector('.side');
     if (prevSide) sideScroll = prevSide.scrollTop;
@@ -374,6 +384,9 @@
     // requests that need attention: new ones and unread customer replies (owner 6.51)
     if (allowed('leads.read')) api('GET', '/requests/attention').then(a => { const n = (a.new || 0) + (a.unread_replies || 0); const el = nav.querySelector('[data-nav="#/requests"]');
       if (n && el) el.appendChild(h('span', { class: 'snav-count' + (a.unread_replies ? ' hot' : ''), title: `${a.new} جديد · ${a.unread_replies} رد جديد` }, n > 99 ? '99+' : n)); }).catch(() => {});
+    // unread tender opportunities beside «فرص المناقصات», exactly like orders (owner 6.173)
+    tenderBadgeLocal = false;
+    if (allowed('tenders.read')) api('GET', '/tenders/attention').then(a => { if (!tenderBadgeLocal) setTenderBadge(a.unread); }).catch(() => {});
     api('GET', '/notifications?unread=1').then(n => { if (n.unread) bell.appendChild(h('span', { class: 'tb-count' }, n.unread > 99 ? '99+' : n.unread)); }).catch(() => {});
     closeNav();
     clear($app).appendChild(h('div', { class: 'layout' + (bold ? ` nx-bold-layout nx-sec-${bold.key}` : '') }, side, h('div', { class: 'scrim', onclick: closeNav }), h('div', { class: 'page' }, top, main)));
@@ -1379,7 +1392,10 @@
       'وتستطيع إضافة فرصة يدوياً من زر «إضافة فرصة».']],
     ['كيف تقرأ البطاقة؟', [
       'الدائرة درجة الملاءمة من 100، والشريحة الملونة عدّاد إغلاق التقديم، وتحت العنوان الجهة والمصدر والمدينة، وفي الأسفل القيمة التقديرية وقيمة الوثائق والخطوة التالية. فتح البطاقة يعرض التفاصيل الكاملة والملاحظات.',
-      'الفلاتر فوق القائمة تصفّي بالنوع (مناقصة/شراء مباشر/أخرى) والمدينة والجهة والمصدر والحالة وموعد الإغلاق وأدنى درجة ملاءمة، وتجتمع مع البحث والترتيب.']]]);
+      'الفلاتر فوق القائمة تصفّي بالنوع (مناقصة/شراء مباشر/أخرى) والمدينة والجهة والمصدر والحالة وموعد الإغلاق وأدنى درجة ملاءمة، وتجتمع مع البحث والترتيب.']],
+    ['مرور المنفذ والمقروء', [
+      'في تبويب «الإعدادات» بطاقة «إعدادات المنفذ ومروره»: حدّد كل كم يحدّث المنفذ الفرص (يومي، أسبوعي، أو كل عدد ساعات تختاره)، فإذا مرّ وكان التحديث مستحقاً بحث وسجّل الجديد ثم سجّل مروره ونتيجته.',
+      'الفرص الجديدة غير مقروءة: يظهر عددها بجانب «فرص المناقصات» في القائمة كما في الطلبات، وبنر أحدث الفرص يلخص فرص اليوم والأسبوع والشهر وأحدث فرصة وجهتها. فتح الفرصة يجعلها مقروءة، وزر «تعليم الكل كمقروء» في البنر يصفّر العدد.']]]);
   function coDaysText(days) {
     if (days == null) return 'بدون تاريخ';
     if (days < 0) return `انتهت قبل ${num(Math.abs(days))} يوم`;
@@ -1431,6 +1447,31 @@
           h('b', null, c.next_expiry.days_remaining == null ? '—' : num(Math.abs(c.next_expiry.days_remaining))),
           h('small', null, c.next_expiry.days_remaining < 0 ? 'يوم منذ الانتهاء' : 'يوم لأقرب انتهاء')) : null,
         h('a', { class: 'btn primary', href: '#/compliance?tab=all' }, 'فتح الامتثال والتشغيل', icon('chevron-left'))));
+  }
+
+  // Latest-opportunities summary banner (owner 6.173): added today / this
+  // week / this month (Asia/Riyadh), unread count, newest opportunity+entity.
+  function coTenderBanner(sum, canWrite) {
+    if (!sum) return null;
+    const n = sum.newest;
+    const stat = (v, l) => h('span', { class: 'co-tbanner-stat' }, h('b', null, num(v)), h('small', null, l));
+    return h('section', { class: 'co-tbanner' + (sum.unread ? ' has-unread' : ''), 'aria-label': 'ملخص أحدث الفرص' },
+      h('span', { class: 'co-tbanner-ic' }, icon('sparkles')),
+      h('div', { class: 'co-tbanner-m' },
+        h('div', { class: 'co-tbanner-k' }, 'أحدث الفرص',
+          sum.unread ? h('span', { class: 'co-tbanner-unread' }, icon('bell'), `${num(sum.unread)} غير مقروءة`) : null),
+        n ? h('a', { class: 'co-tbanner-t', href: `#/tenders/${n.id}` }, n.title)
+          : h('b', { class: 'co-tbanner-t' }, 'لا فرص مسجلة بعد'),
+        h('p', { class: 'co-tbanner-s' }, n
+          ? [n.entity || n.source || '', `أُضيفت ${ago(n.created_at)}`,
+             n.fit_score != null ? `درجة ملاءمة ${num(n.fit_score)}` : ''].filter(Boolean).join(' · ')
+          : 'حين يمر المنفذ ويجد فرصة مطابقة لتعليماتك ستظهر هنا أولاً، مع عدد فرص اليوم والأسبوع والشهر.')),
+      h('div', { class: 'co-tbanner-stats' },
+        stat(sum.today, 'اليوم'), stat(sum.week, 'هذا الأسبوع'), stat(sum.month, 'هذا الشهر')),
+      sum.unread && canWrite ? h('button', { class: 'btn co-tbanner-read', type: 'button', onclick: async () => {
+        const r = await act(() => api('POST', '/tenders/read-all'), 'عُلّمت كل الفرص كمقروءة');
+        if (r) { setTenderBadge(0); route(); }
+      } }, icon('checks'), 'تعليم الكل كمقروء') : null);
   }
   function coField(label, input, hint, req) { return fld(label, input, hint, req); }
   function coSelect(options, value) {
@@ -1675,7 +1716,7 @@
   }
   function coTenderCard(it) {
     const pct = it.fit_score == null ? 0 : Math.max(0, Math.min(100, it.fit_score));
-    return h('a', { class: 'ct-post co-tender', href: `#/tenders/${it.id}` },
+    return h('a', { class: 'ct-post co-tender' + (it.unread ? ' is-unread' : ''), href: `#/tenders/${it.id}` },
       h('span', { class: 'co-score ' + coScoreTone(it.fit_score),
           style: `background:conic-gradient(currentColor ${pct}%, #EDF1F6 0)`,
           'aria-label': it.fit_score == null ? 'بدون درجة ملاءمة' : `درجة الملاءمة ${it.fit_score} من 100` },
@@ -1683,6 +1724,7 @@
       h('span', { class: 'ct-post-b' },
         h('span', { class: 'nx-row' }, h('b', { class: 'co-tender-t' }, it.title), coDeadlineChip(it)),
         h('span', { class: 'nx-row ct-chips' },
+          it.unread ? h('span', { class: 'ct-tag co-unread-chip' }, h('i', { 'aria-hidden': 'true' }), 'غير مقروءة') : null,
           h('span', { class: 'ct-tag ' + (it.tender_type === 'direct_purchase' ? 'warn' : 'info') }, icon(it.tender_type === 'direct_purchase' ? 'bolt' : 'target'), ' ', CO_TTYPE[it.tender_type] || it.tender_type),
           h('span', { class: 'ct-tag' }, CO_TSTATUS[it.status] || it.status),
           it.source ? h('span', { class: 'ct-tag info' }, icon('building'), ' ', it.source) : null,
@@ -1727,6 +1769,7 @@
     }));
     main.appendChild(ctTabs('#/tenders', [['', 'الفرص', data.total], ['settings', 'الإعدادات']], tab));
     if (tab === 'settings') { await coTenderSettings(main); return; }
+    main.appendChild(coTenderBanner(data.summary, canWrite));
     main.appendChild(coHowTenders());
     const uniq = (k) => [...new Set(data.items.map(i => i[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
     const q = h('input', { type: 'search', placeholder: 'بحث بالعنوان أو الجهة أو النشاط أو الرقم', 'aria-label': 'بحث في الفرص' });
@@ -1738,8 +1781,9 @@
     const win = coSelect([['', 'أي موعد إغلاق'], ['7', 'تُغلق خلال 7 أيام'], ['30', 'تُغلق خلال 30 يوماً'], ['90', 'تُغلق خلال 90 يوماً'], ['-1', 'أُغلقت'], ['none', 'بدون موعد']], '');
     const score = coSelect([['', 'أي درجة ملاءمة'], ['45', '45 فأعلى'], ['70', '70 فأعلى'], ['85', '85 فأعلى']], '');
     const sort = coSelect([['score', 'الأعلى ملاءمة'], ['deadline', 'الأقرب إغلاقاً'], ['newest', 'الأحدث']], 'score');
+    const readSt = coSelect([['', 'مقروءة وغير مقروءة'], ['unread', 'غير المقروءة فقط'], ['read', 'المقروءة فقط']], qs.get('read') || '');
     const fields = [['بحث', q, 'search'], ['نوع الفرصة', type], ['المدينة / المنطقة', region], ['الجهة', entity],
-      ['المصدر / المنصة', src], ['الحالة', st], ['موعد الإغلاق', win], ['درجة الملاءمة', score], ['الترتيب', sort]];
+      ['المصدر / المنصة', src], ['الحالة', st], ['موعد الإغلاق', win], ['درجة الملاءمة', score], ['المقروء', readSt], ['الترتيب', sort]];
     fields.forEach(([l, el]) => el.setAttribute('aria-label', l));
     const clearBtn = h('button', { class: 'btn sm co-clear', type: 'button', hidden: true }, icon('x'), 'مسح الفلاتر');
     const countEl = h('span', { class: 'co-fcount', 'aria-live': 'polite' });
@@ -1755,11 +1799,12 @@
           : win.value === '-1' ? (it.days_to_deadline != null && it.days_to_deadline < 0)
           : (it.days_to_deadline != null && it.days_to_deadline >= 0 && it.days_to_deadline <= Number(win.value))))
         && (!score.value || (it.fit_score != null && it.fit_score >= Number(score.value)))
+        && (!readSt.value || (readSt.value === 'unread' ? it.unread : !it.unread))
         && (!needle || arNorm(`${it.title} ${it.entity} ${it.activity} ${it.external_ref} ${it.region} ${it.source}`).includes(needle)));
       if (sort.value === 'deadline') items = [...items].sort((a, b) => String(a.submission_deadline || '9999').localeCompare(String(b.submission_deadline || '9999')));
       else if (sort.value === 'newest') items = [...items].sort((a, b) => b.id - a.id);
       else items = [...items].sort((a, b) => (b.fit_score ?? -1) - (a.fit_score ?? -1));
-      const activeFilters = [q, type, region, entity, src, st, win, score].filter(el => el.value).length;
+      const activeFilters = [q, type, region, entity, src, st, win, score, readSt].filter(el => el.value).length;
       clearBtn.hidden = !activeFilters;
       clearBtn.replaceChildren(icon('x'), `مسح الفلاتر (${num(activeFilters)})`);
       countEl.textContent = items.length === data.items.length
@@ -1777,13 +1822,60 @@
           h('span', { class: 'ct-n' }, num(items.length))),
         h('div', { class: 'ct-posts co-tenders' }, items.map(coTenderCard))));
     };
-    clearBtn.addEventListener('click', () => { [q, type, region, entity, src, st, win, score].forEach(el => { el.value = ''; }); draw(); });
+    clearBtn.addEventListener('click', () => { [q, type, region, entity, src, st, win, score, readSt].forEach(el => { el.value = ''; }); draw(); });
     fields.forEach(([, el]) => el.addEventListener('input', draw));
     main.appendChild(h('div', { class: 'card co-filterbar co-filterbar-t' },
       fields.map(([l, el, ic]) => h('label', { class: 'co-f' + (el === q ? ' co-f-grow' : '') },
         h('span', null, ic ? icon(ic) : null, l), el)),
       h('div', { class: 'co-fbar-foot' }, countEl, h('span', { class: 'spacer' }), clearBtn)));
     main.appendChild(listBox); draw();
+  }
+
+  // Executor pass card (owner 6.173): cadence daily/weekly/custom hours,
+  // last pass + result, next due / overdue. Saved via PUT /tenders/executor.
+  function coExecutorCard(s, canManage) {
+    const ex = s.executor || { enabled: true, cadence: 'daily', interval_hours: 24 };
+    const enabled = h('input', { type: 'checkbox', class: 'form-check-input' });
+    enabled.checked = !!ex.enabled;
+    const cadence = coSelect([['daily', 'يومي — كل 24 ساعة'], ['weekly', 'أسبوعي — كل 7 أيام'],
+      ['custom', 'مخصص — كل عدد ساعات']], ex.cadence || 'daily');
+    cadence.setAttribute('aria-label', 'وتيرة تحديث الفرص');
+    const hours = h('input', { type: 'number', min: 1, max: 720, step: 1, value: ex.interval_hours || 24 });
+    hours.setAttribute('aria-label', 'كل كم ساعة');
+    const hoursField = coField('كل كم ساعة؟', hours, 'من ساعة واحدة إلى 720 ساعة (30 يوماً)');
+    const syncHours = () => { hoursField.style.display = cadence.value === 'custom' ? '' : 'none'; };
+    cadence.addEventListener('change', syncHours); syncHours();
+    if (!canManage) [enabled, cadence, hours].forEach(el => { el.disabled = true; });
+    const cadenceAr = ex.cadence === 'weekly' ? 'أسبوعي' : ex.cadence === 'custom'
+      ? `كل ${num(ex.interval_hours)} ساعة` : 'يومي';
+    const state = !ex.enabled ? h('span', { class: 'ct-tag warn' }, icon('clock'), ' التحديث موقوف')
+      : ex.due_now ? h('span', { class: 'ct-tag bad' }, icon('clock'), ex.last_run_at ? ' مستحق الآن — تأخر المرور' : ' مستحق الآن — لم يمر المنفذ بعد')
+      : h('span', { class: 'ct-tag ok' }, icon('circle-check'), ` المرور القادم ${fmtDate(ex.next_due_at)}`);
+    const facts = [
+      ['الوتيرة الحالية', cadenceAr],
+      ['آخر مرور', ex.last_run_at ? `${fmtDate(ex.last_run_at)}${ex.last_by ? ' · ' + ex.last_by : ''}` : 'لم يمر بعد'],
+      ['نتيجة آخر مرور', ex.last_run_at
+        ? `وجد ${num(ex.last_found || 0)} فرصة مطابقة، أضاف ${num(ex.last_added || 0)} جديدة${ex.last_summary ? ' — ' + ex.last_summary : ''}` : '—'],
+      ['المرور القادم', !ex.enabled ? 'موقوف' : ex.due_now ? 'مستحق الآن' : fmtDate(ex.next_due_at)],
+    ];
+    return h('section', { class: 'card raw co-settings co-executor' },
+      h('div', { class: 'card-header' }, icon('robot'), h('h3', { class: 'card-title' }, 'إعدادات المنفذ ومروره'),
+        h('span', { class: 'spacer' }), state),
+      h('div', { class: 'card-body co-form' },
+        h('p', { class: 'small muted co-executor-s' },
+          'حدّد كل كم يحدّث المنفذ فرص المناقصات. كل ما مرّ المنفذ بالمنصة وكان التحديث مستحقاً، بحث ملتزماً بتعليماتك أسفله، وسجّل الفرص الجديدة دون تكرار، ثم سجّل مروره ونتيجته هنا. الفرص الجديدة تظهر غير مقروءة وبعددها بجانب «فرص المناقصات» في القائمة.'),
+        h('label', { class: 'f co-check' }, enabled, h('span', null, 'تفعيل تحديث الفرص عند مرور المنفذ')),
+        h('div', { class: 'grid2' }, coField('وتيرة التحديث', cadence), hoursField),
+        h('dl', { class: 'co-facts co-executor-facts' },
+          facts.map(([l, v]) => h('div', null, h('dt', null, l), h('dd', null, v)))),
+        canManage ? h('div', { class: 'nx-row end' },
+          h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+            const r = await act(() => api('PUT', '/tenders/executor', {
+              enabled: enabled.checked, cadence: cadence.value,
+              interval_hours: Number(hours.value) || 24 }), 'حُفظت إعدادات المنفذ ومروره');
+            if (r) route();
+          } }, icon('check'), 'حفظ إعدادات المنفذ')) : h('p', { class: 'small muted' },
+          'عرض فقط: حفظ إعدادات المنفذ يحتاج صلاحية tenders.manage.')));
   }
   async function coTenderSettings(main) {
     const { settings: s } = await api('GET', '/tenders/settings');
@@ -1807,6 +1899,7 @@
     main.appendChild(h('div', { class: 'ct-help' }, icon('info-circle', 'ct-help-i'),
       h('div', null, h('b', null, 'هذه تعليماتك الملزمة للمساعد أثناء بحثه عن الفرص. '),
         'يقرؤها عبر MCP بأداة get_tender_search_instructions قبل أي بحث، ويلتزم بالكلمات والأنشطة والمناطق والمصادر وحدود القيمة والموعد وإرشادات الدرجة والاستبعادات، ثم يسجّل كل فرصة بأداة upsert_tender_opportunity فتظهر في تبويب «الفرص» دون تكرار.')));
+    main.appendChild(coExecutorCard(s, canManage));
     main.appendChild(h('section', { class: 'card raw co-settings' },
       h('div', { class: 'card-header' }, icon('settings'), h('h3', { class: 'card-title' }, 'تعليمات بحث الفرص'),
         h('span', { class: 'spacer' }),
@@ -1848,6 +1941,10 @@
         [h('p', null, `ستُحذف «${it.title}» وملاحظاتها (${num(notes.length)}) نهائياً.`)],
         async () => { const r = await api('DELETE', `/tenders/${it.id}`); toast('حُذفت الفرصة'); location.hash = '#/tenders'; return r; }, 'حذف نهائي') }, icon('trash'), 'حذف الفرصة') : null]);
     main.classList.add('ct-page', 'co-page');
+    // Opening the details marks the opportunity read (owner 6.173).
+    if (it.unread && canWrite) {
+      try { const r = await api('POST', `/tenders/${it.id}/read`); it.read_at = r.item.read_at; it.unread = false; setTenderBadge(r.unread); } catch (_) {}
+    }
     const statusSel = coSelect(Object.entries(CO_TSTATUS), it.status);
     statusSel.setAttribute('aria-label', 'حالة الفرصة');
     statusSel.disabled = !canWrite;
@@ -1860,10 +1957,17 @@
         h('b', null, it.fit_score == null ? '—' : num(it.fit_score)), h('small', null, 'درجة الملاءمة')),
       h('div', { class: 'co-hero-m' },
         h('div', { class: 'nx-row' }, h('span', { class: 'ct-tag info' }, CO_TTYPE[it.tender_type] || it.tender_type),
-          h('span', { class: 'ct-tag info' }, CO_TSTATUS[it.status] || it.status), coDeadlineChip(it)),
+          h('span', { class: 'ct-tag info' }, CO_TSTATUS[it.status] || it.status),
+          it.unread ? h('span', { class: 'ct-tag co-unread-chip' }, h('i', { 'aria-hidden': 'true' }), 'غير مقروءة')
+            : h('span', { class: 'ct-tag ok' }, icon('checks'), ' مقروءة'),
+          coDeadlineChip(it)),
         h('p', { class: 'co-hero-s' }, [it.entity, it.source, it.external_ref ? `رقم ${it.external_ref}` : '', it.activity, it.region].filter(Boolean).join(' · ') || '—'),
         it.next_step ? h('p', null, h('b', null, 'الخطوة التالية: '), it.next_step) : null),
       h('div', { class: 'co-hero-a' },
+        it.unread && canWrite ? h('button', { class: 'btn', type: 'button', onclick: async () => {
+          const r = await act(() => api('POST', `/tenders/${it.id}/read`), 'عُلّمت الفرصة كمقروءة');
+          if (r) { setTenderBadge(r.unread); route(); }
+        } }, icon('checks'), 'تعليم كمقروءة') : null,
         h('label', { class: 'f' }, h('span', null, 'الحالة'), statusSel),
         it.source_url ? h('a', { class: 'btn primary', href: it.source_url, target: '_blank', rel: 'noopener' }, icon('external-link'), 'فتح في المصدر') : null)));
     const section = (title, ic, body) => body ? h('section', { class: 'card raw' },
