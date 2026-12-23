@@ -1,0 +1,408 @@
+'use strict';
+/* Company operations (owner 6.170): «الامتثال والتشغيل» (records, licences,
+ * subscriptions, contracts/obligations with expiry countdowns) and
+ * «فرص المناقصات» (tender opportunities + the owner's binding MCP search
+ * instructions). One service for the panel, REST and MCP: permissions are
+ * checked here, every mutation is audited in its transaction, and no record
+ * is ever seeded — the panel's starter templates only prefill a form. */
+const { pool, tx } = require('../../db/pool');
+const { HttpError, bad } = require('../../lib/http');
+const { requirePerm } = require('../../core/actor');
+const { audit } = require('../../core/audit');
+
+const CATEGORIES = ['records', 'subscriptions', 'obligations'];
+const CYCLES = ['', 'once', 'monthly', 'quarterly', 'semiannual', 'annual', 'biennial', 'other'];
+const COMPLIANCE_STATUS = ['active', 'pending', 'archived', 'cancelled'];
+const TENDER_TYPES = ['competition', 'direct_purchase', 'other'];
+const TENDER_STATUS = ['new', 'reviewing', 'interested', 'preparing', 'submitted', 'won', 'lost', 'excluded', 'expired'];
+
+const txt = (v, max = 2000) => (v == null ? '' : String(v).trim().slice(0, max));
+const has = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k) && o[k] !== undefined;
+function oneOf(v, allowed, name) { if (!allowed.includes(v)) bad(`${name} must be one of: ${allowed.join(', ')}`); return v; }
+function optUrl(v, name) {
+  const s = txt(v, 2000); if (!s) return '';
+  let u; try { u = new URL(s); } catch (_) { bad(`${name} must be a valid URL`); }
+  if (!['http:', 'https:'].includes(u.protocol)) bad(`${name} must start with http:// or https://`);
+  return s;
+}
+function optDate(v, name) {
+  if (v == null || v === '') return null;
+  const s = String(v).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || Number.isNaN(Date.parse(s + 'T00:00:00Z'))) bad(`${name} must be a date (YYYY-MM-DD)`);
+  return s;
+}
+function optTs(v, name) {
+  if (v == null || v === '') return null;
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) bad(`${name} must be an ISO date/time`);
+  return d.toISOString();
+}
+function optMoney(v, name) {
+  if (v == null || v === '') return null;
+  const s = String(v).trim().replace(/,/g, '');
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) bad(`${name} must be a non-negative amount`);
+  return s;
+}
+function optInt(v, name, min, max) {
+  if (v == null || v === '') return null;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < min || n > max) bad(`${name} must be an integer between ${min} and ${max}`);
+  return n;
+}
+function strArr(v, name, maxItems = 100) {
+  if (v == null || v === '') return [];
+  const a = Array.isArray(v) ? v : String(v).split(/[\n,،]/);
+  const out = a.map(x => txt(x, 500)).filter(Boolean);
+  if (out.length > maxItems) bad(`${name} has too many items (max ${maxItems})`);
+  return out;
+}
+const currency = (v) => { const s = txt(v || 'SAR', 3).toUpperCase(); if (!/^[A-Z]{3}$/.test(s)) bad('currency must be a 3-letter code'); return s; };
+
+// "Today" for countdowns is the Riyadh calendar day, wherever the server is.
+const riyadhToday = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+const dayDiff = (from, to) => Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 864e5);
+
+function urgencyOf(item, today = riyadhToday()) {
+  if (['archived', 'cancelled'].includes(item.status)) return { days_remaining: null, urgency: 'closed' };
+  if (!item.expiry_date) return { days_remaining: null, urgency: 'no-date' };
+  const days = dayDiff(today, String(item.expiry_date).slice(0, 10));
+  const reminder = Number(item.reminder_days == null ? 30 : item.reminder_days);
+  const urgency = days < 0 ? 'expired' : days <= Math.max(reminder, 30) ? 'urgent' : days <= 90 ? 'soon' : 'ok';
+  return { days_remaining: days, urgency };
+}
+
+/* ---------------- compliance ---------------- */
+const C_COLS = `id, category, item_type, title, issuer, reference_number,
+  issue_date::text AS issue_date, expiry_date::text AS expiry_date, reminder_days,
+  amount::text AS amount, currency, billing_cycle, status, responsible, url,
+  document_url, notes, auto_renew, created_by, updated_by, created_at, updated_at`;
+const decorateC = (r) => ({ ...r, ...urgencyOf(r) });
+
+function normalizeCompliance(input, base = {}) {
+  const pick = (k, fn, dflt) => (has(input, k) ? fn(input[k]) : (base[k] !== undefined ? base[k] : dflt));
+  const out = {
+    category: pick('category', v => oneOf(txt(v), CATEGORIES, 'category'), 'records'),
+    item_type: pick('item_type', v => txt(v, 120), ''),
+    title: pick('title', v => txt(v, 300), ''),
+    issuer: pick('issuer', v => txt(v, 300), ''),
+    reference_number: pick('reference_number', v => txt(v, 200), ''),
+    issue_date: pick('issue_date', v => optDate(v, 'issue_date'), null),
+    expiry_date: pick('expiry_date', v => optDate(v, 'expiry_date'), null),
+    reminder_days: pick('reminder_days', v => optInt(v, 'reminder_days', 0, 3650), 30),
+    amount: pick('amount', v => optMoney(v, 'amount'), null),
+    currency: pick('currency', currency, 'SAR'),
+    billing_cycle: pick('billing_cycle', v => oneOf(txt(v), CYCLES, 'billing_cycle'), ''),
+    status: pick('status', v => oneOf(txt(v), COMPLIANCE_STATUS, 'status'), 'active'),
+    responsible: pick('responsible', v => txt(v, 200), ''),
+    url: pick('url', v => optUrl(v, 'url'), ''),
+    document_url: pick('document_url', v => optUrl(v, 'document_url'), ''),
+    notes: pick('notes', v => txt(v, 5000), ''),
+    auto_renew: pick('auto_renew', v => !!v, false),
+  };
+  if (out.reminder_days == null) out.reminder_days = 30;
+  if (!out.title) bad('title is required');
+  if (out.issue_date && out.expiry_date && out.expiry_date < out.issue_date) bad('expiry_date must not be before issue_date');
+  return out;
+}
+const C_FIELDS = ['category', 'item_type', 'title', 'issuer', 'reference_number', 'issue_date', 'expiry_date',
+  'reminder_days', 'amount', 'currency', 'billing_cycle', 'status', 'responsible', 'url', 'document_url', 'notes', 'auto_renew'];
+
+async function complianceSummary(actor) {
+  requirePerm(actor, 'compliance.read');
+  const { rows } = await pool.query(`SELECT ${C_COLS} FROM compliance_items ORDER BY expiry_date ASC NULLS LAST, id`);
+  const items = rows.map(decorateC);
+  const live = items.filter(i => i.urgency !== 'closed');
+  const by = (u) => live.filter(i => i.urgency === u);
+  const dated = live.filter(i => i.days_remaining != null).sort((a, b) => a.days_remaining - b.days_remaining);
+  const next = dated.find(i => i.days_remaining >= 0) || dated[0] || null;
+  const urgentItems = [...by('expired'), ...by('urgent')].sort((a, b) => a.days_remaining - b.days_remaining);
+  return {
+    total: live.length,
+    by_category: Object.fromEntries(CATEGORIES.map(c => [c, live.filter(i => i.category === c).length])),
+    expired: by('expired').length, urgent: by('urgent').length, soon: by('soon').length,
+    ok: by('ok').length, no_date: by('no-date').length,
+    health: by('expired').length ? 'expired' : by('urgent').length ? 'urgent' : by('soon').length ? 'soon' : live.length ? 'ok' : 'empty',
+    next_expiry: next ? { id: next.id, title: next.title, category: next.category, expiry_date: next.expiry_date, days_remaining: next.days_remaining, urgency: next.urgency } : null,
+    urgent_items: urgentItems.slice(0, 5).map(i => ({ id: i.id, title: i.title, category: i.category, expiry_date: i.expiry_date, days_remaining: i.days_remaining, urgency: i.urgency })),
+  };
+}
+
+async function listCompliance(actor, q = {}) {
+  requirePerm(actor, 'compliance.read');
+  const args = []; let w = 'true';
+  if (q.category) { args.push(oneOf(txt(q.category), CATEGORIES, 'category')); w += ` AND category=$${args.length}`; }
+  if (q.status) { args.push(oneOf(txt(q.status), COMPLIANCE_STATUS, 'status')); w += ` AND status=$${args.length}`; }
+  if (q.q) { args.push('%' + txt(q.q, 200) + '%'); w += ` AND (title ILIKE $${args.length} OR issuer ILIKE $${args.length} OR reference_number ILIKE $${args.length} OR item_type ILIKE $${args.length})`; }
+  const { rows } = await pool.query(`SELECT ${C_COLS} FROM compliance_items WHERE ${w} ORDER BY expiry_date ASC NULLS LAST, id`, args);
+  let items = rows.map(decorateC);
+  if (q.urgency) items = items.filter(i => i.urgency === txt(q.urgency));
+  const rank = { expired: 0, urgent: 1, soon: 2, ok: 3, 'no-date': 4, closed: 5 };
+  if (q.sort === 'title') items.sort((a, b) => a.title.localeCompare(b.title, 'ar'));
+  else if (q.sort === 'newest') items.sort((a, b) => b.id - a.id);
+  else items.sort((a, b) => (rank[a.urgency] - rank[b.urgency]) || ((a.days_remaining ?? 1e9) - (b.days_remaining ?? 1e9)));
+  return { ok: true, items, total: items.length, summary: await complianceSummary(actor) };
+}
+
+async function getComplianceRow(db, id) {
+  const { rows } = await db.query(`SELECT ${C_COLS} FROM compliance_items WHERE id=$1`, [id]);
+  if (!rows[0]) throw new HttpError(404, 'compliance item not found', 'not_found');
+  return rows[0];
+}
+async function upsertCompliance(actor, input = {}) {
+  requirePerm(actor, 'compliance.write');
+  return tx(async (db) => {
+    let existing = null;
+    if (input.id) existing = await getComplianceRow(db, Number(input.id));
+    else if (txt(input.reference_number) && input.category) {
+      const { rows } = await db.query(`SELECT ${C_COLS} FROM compliance_items WHERE category=$1 AND reference_number=$2 ORDER BY id LIMIT 1`,
+        [txt(input.category), txt(input.reference_number)]);
+      existing = rows[0] || null;
+    }
+    const v = normalizeCompliance(input, existing || {});
+    const vals = C_FIELDS.map(f => v[f]);
+    let row;
+    if (existing) {
+      const sets = C_FIELDS.map((f, i) => `${f}=$${i + 1}`).join(', ');
+      row = (await db.query(`UPDATE compliance_items SET ${sets}, updated_by=$${C_FIELDS.length + 1}, updated_at=now() WHERE id=$${C_FIELDS.length + 2} RETURNING ${C_COLS}`,
+        [...vals, actor.label, existing.id])).rows[0];
+    } else {
+      row = (await db.query(`INSERT INTO compliance_items(${C_FIELDS.join(', ')}, created_by, updated_by)
+        VALUES (${C_FIELDS.map((_, i) => '$' + (i + 1)).join(', ')}, $${C_FIELDS.length + 1}, $${C_FIELDS.length + 1}) RETURNING ${C_COLS}`,
+        [...vals, actor.label])).rows[0];
+    }
+    await audit(db, actor, existing ? 'compliance.update' : 'compliance.create',
+      { entityType: 'compliance_item', entityId: row.id, before: existing || undefined, after: decorateC(row) });
+    return { ok: true, created: !existing, item: decorateC(row) };
+  });
+}
+async function deleteCompliance(actor, id) {
+  requirePerm(actor, 'compliance.write');
+  return tx(async (db) => {
+    const existing = await getComplianceRow(db, Number(id));
+    await db.query('DELETE FROM compliance_items WHERE id=$1', [existing.id]);
+    await audit(db, actor, 'compliance.delete', { entityType: 'compliance_item', entityId: existing.id, before: decorateC(existing) });
+    return { ok: true, deleted: existing.id };
+  });
+}
+
+/* ---------------- tenders ---------------- */
+const T_COLS = `id, title, entity, source, external_ref, source_url, dedupe_key, tender_type,
+  activity, region, description, scope, requirements, documents, eligibility,
+  published_at, questions_deadline, submission_deadline, opening_at,
+  document_price::text AS document_price, estimated_value::text AS estimated_value, currency,
+  fit_score, score_reasons, risks, next_step, status, created_by, updated_by, created_at, updated_at`;
+function decorateT(r) {
+  const days = r.submission_deadline
+    ? dayDiff(riyadhToday(), new Date(new Date(r.submission_deadline).getTime() + 3 * 3600e3).toISOString().slice(0, 10)) : null;
+  return { ...r, days_to_deadline: days, deadline_urgency: days == null ? 'no-date' : days < 0 ? 'expired' : days <= 7 ? 'urgent' : days <= 30 ? 'soon' : 'ok' };
+}
+const dedupeKeyOf = (v) => {
+  const src = txt(v.source, 200).toLowerCase(); const ref = txt(v.external_ref, 200).toLowerCase();
+  if (src && ref) return `ref:${src}:${ref}`;
+  const url = txt(v.source_url, 2000).toLowerCase().replace(/\/+$/, '');
+  return url ? `url:${url}` : null;
+};
+function normalizeTender(input, base = {}) {
+  const pick = (k, fn, dflt) => (has(input, k) ? fn(input[k]) : (base[k] !== undefined ? base[k] : dflt));
+  const out = {
+    title: pick('title', v => txt(v, 500), ''),
+    entity: pick('entity', v => txt(v, 300), ''),
+    source: pick('source', v => txt(v, 200), ''),
+    external_ref: pick('external_ref', v => txt(v, 200), ''),
+    source_url: pick('source_url', v => optUrl(v, 'source_url'), ''),
+    tender_type: pick('tender_type', v => oneOf(txt(v), TENDER_TYPES, 'tender_type'), 'competition'),
+    activity: pick('activity', v => txt(v, 300), ''),
+    region: pick('region', v => txt(v, 200), ''),
+    description: pick('description', v => txt(v, 20000), ''),
+    scope: pick('scope', v => txt(v, 20000), ''),
+    requirements: pick('requirements', v => strArr(v, 'requirements'), []),
+    documents: pick('documents', v => strArr(v, 'documents'), []),
+    eligibility: pick('eligibility', v => txt(v, 10000), ''),
+    published_at: pick('published_at', v => optTs(v, 'published_at'), null),
+    questions_deadline: pick('questions_deadline', v => optTs(v, 'questions_deadline'), null),
+    submission_deadline: pick('submission_deadline', v => optTs(v, 'submission_deadline'), null),
+    opening_at: pick('opening_at', v => optTs(v, 'opening_at'), null),
+    document_price: pick('document_price', v => optMoney(v, 'document_price'), null),
+    estimated_value: pick('estimated_value', v => optMoney(v, 'estimated_value'), null),
+    currency: pick('currency', currency, 'SAR'),
+    fit_score: pick('fit_score', v => optInt(v, 'fit_score', 0, 100), null),
+    score_reasons: pick('score_reasons', v => strArr(v, 'score_reasons', 50), []),
+    risks: pick('risks', v => strArr(v, 'risks', 50), []),
+    next_step: pick('next_step', v => txt(v, 2000), ''),
+    status: pick('status', v => oneOf(txt(v), TENDER_STATUS, 'status'), 'new'),
+  };
+  if (!out.title) bad('title is required');
+  out.dedupe_key = dedupeKeyOf(out);
+  return out;
+}
+const T_FIELDS = ['title', 'entity', 'source', 'external_ref', 'source_url', 'dedupe_key', 'tender_type', 'activity',
+  'region', 'description', 'scope', 'requirements', 'documents', 'eligibility', 'published_at', 'questions_deadline',
+  'submission_deadline', 'opening_at', 'document_price', 'estimated_value', 'currency', 'fit_score',
+  'score_reasons', 'risks', 'next_step', 'status'];
+const jsonCols = new Set(['requirements', 'documents', 'score_reasons', 'risks']);
+const tVal = (f, v) => (jsonCols.has(f) ? JSON.stringify(v || []) : v);
+
+async function listTenders(actor, q = {}) {
+  requirePerm(actor, 'tenders.read');
+  const args = []; let w = 'true';
+  if (q.status) { args.push(oneOf(txt(q.status), TENDER_STATUS, 'status')); w += ` AND status=$${args.length}`; }
+  if (q.source) { args.push(txt(q.source, 200)); w += ` AND source=$${args.length}`; }
+  if (q.q) { args.push('%' + txt(q.q, 200) + '%'); w += ` AND (title ILIKE $${args.length} OR entity ILIKE $${args.length} OR activity ILIKE $${args.length} OR external_ref ILIKE $${args.length})`; }
+  const order = q.sort === 'deadline' ? 'submission_deadline ASC NULLS LAST, fit_score DESC NULLS LAST'
+    : q.sort === 'newest' ? 'id DESC' : 'fit_score DESC NULLS LAST, submission_deadline ASC NULLS LAST';
+  const { rows } = await pool.query(`SELECT ${T_COLS} FROM tender_opportunities WHERE ${w} ORDER BY ${order} LIMIT 500`, args);
+  const items = rows.map(decorateT);
+  const sources = (await pool.query(`SELECT DISTINCT source FROM tender_opportunities WHERE source<>'' ORDER BY source`)).rows.map(r => r.source);
+  const counts = Object.fromEntries(TENDER_STATUS.map(s => [s, items.filter(i => i.status === s).length]));
+  return { ok: true, items, total: items.length, sources, counts,
+    closing_soon: items.filter(i => i.days_to_deadline != null && i.days_to_deadline >= 0 && i.days_to_deadline <= 7
+      && !['won', 'lost', 'excluded', 'expired', 'submitted'].includes(i.status)).length };
+}
+async function getTenderRow(db, id) {
+  const { rows } = await db.query(`SELECT ${T_COLS} FROM tender_opportunities WHERE id=$1`, [id]);
+  if (!rows[0]) throw new HttpError(404, 'tender opportunity not found', 'not_found');
+  return rows[0];
+}
+async function getTender(actor, id) {
+  requirePerm(actor, 'tenders.read');
+  const row = await getTenderRow(pool, Number(id));
+  const notes = (await pool.query('SELECT id, tender_id, body, author, created_at FROM tender_notes WHERE tender_id=$1 ORDER BY created_at DESC, id DESC', [row.id])).rows;
+  return { ok: true, item: decorateT(row), notes };
+}
+async function upsertTender(actor, input = {}) {
+  requirePerm(actor, 'tenders.write');
+  return tx(async (db) => {
+    let existing = null;
+    if (input.id) existing = await getTenderRow(db, Number(input.id));
+    else {
+      const key = dedupeKeyOf({ source: input.source, external_ref: input.external_ref, source_url: input.source_url });
+      const url = txt(input.source_url, 2000).toLowerCase().replace(/\/+$/, '');
+      if (key || url) existing = (await db.query(
+        `SELECT ${T_COLS} FROM tender_opportunities
+          WHERE ($1::text IS NOT NULL AND dedupe_key=$1)
+             OR ($2::text <> '' AND lower(rtrim(source_url, '/'))=$2)
+          ORDER BY id LIMIT 1`, [key, url])).rows[0] || null;
+    }
+    const v = normalizeTender(input, existing || {});
+    // A deduped re-import must not reset the owner's pipeline decision.
+    if (existing && !has(input, 'status')) v.status = existing.status;
+    const vals = T_FIELDS.map(f => tVal(f, v[f]));
+    let row;
+    try {
+      if (existing) {
+        const sets = T_FIELDS.map((f, i) => `${f}=$${i + 1}`).join(', ');
+        row = (await db.query(`UPDATE tender_opportunities SET ${sets}, updated_by=$${T_FIELDS.length + 1}, updated_at=now() WHERE id=$${T_FIELDS.length + 2} RETURNING ${T_COLS}`,
+          [...vals, actor.label, existing.id])).rows[0];
+      } else {
+        row = (await db.query(`INSERT INTO tender_opportunities(${T_FIELDS.join(', ')}, created_by, updated_by)
+          VALUES (${T_FIELDS.map((_, i) => '$' + (i + 1)).join(', ')}, $${T_FIELDS.length + 1}, $${T_FIELDS.length + 1}) RETURNING ${T_COLS}`,
+          [...vals, actor.label])).rows[0];
+      }
+    } catch (e) {
+      if (e.code === '23505') throw new HttpError(409, 'another opportunity already carries this source/reference or URL', 'duplicate');
+      throw e;
+    }
+    await audit(db, actor, existing ? 'tender.update' : 'tender.create',
+      { entityType: 'tender_opportunity', entityId: row.id, before: existing || undefined, after: decorateT(row) });
+    return { ok: true, created: !existing, deduped: !!existing && !input.id, item: decorateT(row) };
+  });
+}
+async function updateTenderStatus(actor, id, status) {
+  requirePerm(actor, 'tenders.write');
+  const s = oneOf(txt(status), TENDER_STATUS, 'status');
+  return tx(async (db) => {
+    const existing = await getTenderRow(db, Number(id));
+    const row = (await db.query(`UPDATE tender_opportunities SET status=$1, updated_by=$2, updated_at=now() WHERE id=$3 RETURNING ${T_COLS}`,
+      [s, actor.label, existing.id])).rows[0];
+    await audit(db, actor, 'tender.status', { entityType: 'tender_opportunity', entityId: row.id, before: { status: existing.status }, after: { status: s } });
+    return { ok: true, item: decorateT(row) };
+  });
+}
+async function deleteTender(actor, id) {
+  requirePerm(actor, 'tenders.manage');
+  return tx(async (db) => {
+    const existing = await getTenderRow(db, Number(id));
+    const notes = (await db.query('SELECT count(*)::int AS n FROM tender_notes WHERE tender_id=$1', [existing.id])).rows[0].n;
+    await db.query('DELETE FROM tender_opportunities WHERE id=$1', [existing.id]);
+    await audit(db, actor, 'tender.delete', { entityType: 'tender_opportunity', entityId: existing.id, before: decorateT(existing), meta: { notes_deleted: notes } });
+    return { ok: true, deleted: existing.id };
+  });
+}
+async function addTenderNote(actor, id, body) {
+  requirePerm(actor, 'tenders.write');
+  const text = txt(body, 5000);
+  if (!text) bad('note body is required');
+  return tx(async (db) => {
+    const tender = await getTenderRow(db, Number(id));
+    const note = (await db.query('INSERT INTO tender_notes(tender_id, body, author) VALUES ($1,$2,$3) RETURNING id, tender_id, body, author, created_at',
+      [tender.id, text, actor.label])).rows[0];
+    await audit(db, actor, 'tender.note', { entityType: 'tender_opportunity', entityId: tender.id, after: { note_id: note.id } });
+    return { ok: true, note };
+  });
+}
+async function deleteTenderNote(actor, id, noteId) {
+  requirePerm(actor, 'tenders.manage');
+  return tx(async (db) => {
+    const tender = await getTenderRow(db, Number(id));
+    const { rows } = await db.query('DELETE FROM tender_notes WHERE id=$1 AND tender_id=$2 RETURNING id, body', [Number(noteId), tender.id]);
+    if (!rows[0]) throw new HttpError(404, 'note not found', 'not_found');
+    await audit(db, actor, 'tender.note_delete', { entityType: 'tender_opportunity', entityId: tender.id, before: rows[0] });
+    return { ok: true, deleted: rows[0].id };
+  });
+}
+
+/* ---------------- tender search instructions ---------------- */
+const S_COLS = `instructions, include_keywords, exclude_keywords, activities, regions, sources,
+  min_estimated_value::text AS min_estimated_value, max_estimated_value::text AS max_estimated_value,
+  min_days_to_deadline, scoring_guidance, exclusions, required_output_fields, updated_at, updated_by`;
+async function tenderSettings(actor) {
+  requirePerm(actor, 'tenders.read');
+  const { rows } = await pool.query(`SELECT ${S_COLS} FROM tender_settings WHERE id=1`);
+  return { ok: true, settings: rows[0] };
+}
+async function saveTenderSettings(actor, input = {}) {
+  requirePerm(actor, 'tenders.manage');
+  const cur = (await tenderSettings(actor)).settings;
+  const pick = (k, fn) => (has(input, k) ? fn(input[k]) : cur[k]);
+  const v = {
+    instructions: pick('instructions', x => txt(x, 20000)),
+    include_keywords: pick('include_keywords', x => strArr(x, 'include_keywords')),
+    exclude_keywords: pick('exclude_keywords', x => strArr(x, 'exclude_keywords')),
+    activities: pick('activities', x => strArr(x, 'activities')),
+    regions: pick('regions', x => strArr(x, 'regions')),
+    sources: pick('sources', x => strArr(x, 'sources')),
+    min_estimated_value: pick('min_estimated_value', x => optMoney(x, 'min_estimated_value')),
+    max_estimated_value: pick('max_estimated_value', x => optMoney(x, 'max_estimated_value')),
+    min_days_to_deadline: pick('min_days_to_deadline', x => optInt(x, 'min_days_to_deadline', 0, 3650)),
+    scoring_guidance: pick('scoring_guidance', x => txt(x, 10000)),
+    exclusions: pick('exclusions', x => txt(x, 10000)),
+    required_output_fields: pick('required_output_fields', x => strArr(x, 'required_output_fields')),
+  };
+  if (v.min_estimated_value && v.max_estimated_value && Number(v.min_estimated_value) > Number(v.max_estimated_value)) {
+    bad('min_estimated_value must not exceed max_estimated_value');
+  }
+  return tx(async (db) => {
+    const row = (await db.query(`UPDATE tender_settings SET instructions=$1, include_keywords=$2, exclude_keywords=$3,
+      activities=$4, regions=$5, sources=$6, min_estimated_value=$7, max_estimated_value=$8, min_days_to_deadline=$9,
+      scoring_guidance=$10, exclusions=$11, required_output_fields=$12, updated_by=$13, updated_at=now()
+      WHERE id=1 RETURNING ${S_COLS}`,
+    [v.instructions, JSON.stringify(v.include_keywords), JSON.stringify(v.exclude_keywords), JSON.stringify(v.activities),
+      JSON.stringify(v.regions), JSON.stringify(v.sources), v.min_estimated_value, v.max_estimated_value,
+      v.min_days_to_deadline, v.scoring_guidance, v.exclusions, JSON.stringify(v.required_output_fields), actor.label])).rows[0];
+    await audit(db, actor, 'tender.settings', { entityType: 'tender_settings', entityId: 1, before: cur, after: row });
+    return { ok: true, settings: row };
+  });
+}
+async function tenderSearchInstructions(actor) {
+  const { settings } = await tenderSettings(actor);
+  return { ok: true,
+    binding: 'These are the owner\'s binding instructions for searching tender opportunities. Read them BEFORE searching, obey every include/exclude rule, value range, deadline minimum and scoring guidance, and record each found opportunity with upsert_tender_opportunity (it dedupes on source+external_ref or source_url). Never invent an opportunity, a value, a deadline or a requirement: copy only what the source states, and leave unknown fields empty.',
+    settings };
+}
+
+module.exports = {
+  CATEGORIES, TENDER_STATUS, TENDER_TYPES, urgencyOf, riyadhToday,
+  listCompliance, complianceSummary, upsertCompliance, deleteCompliance,
+  listTenders, getTender, upsertTender, updateTenderStatus, deleteTender,
+  addTenderNote, deleteTenderNote, tenderSettings, saveTenderSettings, tenderSearchInstructions,
+};

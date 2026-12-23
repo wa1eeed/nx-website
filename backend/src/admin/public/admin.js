@@ -156,7 +156,7 @@
     title: 'العنوان', text: 'النص', body: 'المحتوى', items: 'العناصر', label: 'النص الظاهر', href: 'الرابط / الهدف', action: 'نوع الإجراء',
     message: 'الرسالة', goal: 'هدف التحويل', style: 'النمط', image: 'الصورة', src: 'رابط الملف', alt: 'النص البديل', width: 'العرض', height: 'الارتفاع',
     primary_cta: 'زر الإجراء الرئيسي', secondary_cta: 'زر الإجراء الثانوي', video: 'الفيديو', poster: 'صورة الغلاف', icon: 'أيقونة',
-    q: 'السؤال', a: 'الإجابة', source: 'مفتاح من قاعدة المعرفة', description: 'الوصف', summary: 'الملخص', note: 'ملاحظة', caption: 'تعليق',
+    q: 'السؤال', a: 'الإجابة', source: 'مفتاح من قاعدة المعرفة', description: 'الوصف', summary: 'الملخص', note: 'ملاحظة', note_delete: 'حذف ملاحظة', settings: 'حفظ الإعدادات', caption: 'تعليق',
     before: 'قبل', after: 'بعد', steps: 'الخطوات', columns: 'الأعمدة', rows: 'الصفوف', points: 'النقاط', price: 'السعر', features: 'المزايا',
     art_direction: 'الاتجاه الفني', color_scheme: 'نظام الألوان', accent: 'لون التمييز', typography: 'الخطوط', density: 'الكثافة', corners: 'الزوايا',
     navigation: 'التنقل', header_cta: 'زر الترويسة', sticky_mobile_cta: 'زر ثابت للجوال', animation: 'الحركة',
@@ -284,6 +284,7 @@
       ['#/landing-performance', 'أداء صفحات الهبوط', 'target', 'analytics.read'], ['#/verification-center', 'مركز التحقق والرصد الذكي', 'shield-check', 'verify.read']]],
     ['شركاء التسويق', [['#/affiliates', 'المسوقون', 'users-group', 'affiliates.read'], ['#/referrals', 'الإحالات', 'arrows-split-2', 'referrals.read'], ['#/affiliate-program', 'برنامج التسويق بالعمولة', 'award', 'affiliates.read']]],
     ['المالية', [['#/invoices', 'الفواتير والقيود', 'receipt', 'payments.read'], ['#/payments', 'المدفوعات', 'credit-card', 'payments.read'], ['#/commissions', 'العمولات', 'coins', 'commissions.read'], ['#/payouts', 'الصرف والسحب', 'cash', 'commissions.read']]],
+    ['الشركة', [['#/compliance', 'الامتثال والتشغيل', 'shield-check', 'compliance.read'], ['#/tenders', 'فرص المناقصات', 'target', 'tenders.read']]],
     ['النظام', [['#/ai', 'الذكاء الاصطناعي والربط', 'sparkles', 'content.manage'], ['#/health', 'حالة المنصة', 'server', 'content.manage'], ['#/settings', 'الإعدادات', 'settings', '*settings'], ['#/audit', 'سجل التدقيق', 'history', 'audit.read']]],
   ];
   // Every setting lives in one place: /admin → الإعدادات, grouped and searchable by its side menu.
@@ -1315,6 +1316,464 @@
       h('p', { class: 'small muted' }, 'REST بديل بنفس العدادات: /api/hub/verify · لا يرى أي وكيل مفتاح Monid ولا يتصل به مباشرة.')));
   }
 
+  // ==================== company: compliance & tenders (owner 6.170) ====================
+  // «الامتثال والتشغيل» + «فرص المناقصات», in the blog/calendar (ct-*) visual
+  // language. Starter templates only prefill the add form; nothing is seeded.
+  const CO_CATS = [['records', 'السجلات والتراخيص', 'id-badge-2'], ['subscriptions', 'الاشتراكات', 'repeat'], ['obligations', 'العقود والالتزامات', 'clipboard-list']];
+  const CO_CAT_AR = Object.fromEntries(CO_CATS.map(([k, l]) => [k, l]));
+  const CO_URG = { expired: ['منتهية', 'bad'], urgent: ['شارفت على الانتهاء', 'bad'], soon: ['تقترب', 'warn'], ok: ['سارية', 'ok'], 'no-date': ['بدون تاريخ انتهاء', 'info'], closed: ['مغلقة', 'info'] };
+  const CO_CYCLE = { '': '—', once: 'مرة واحدة', monthly: 'شهري', quarterly: 'ربع سنوي', semiannual: 'نصف سنوي', annual: 'سنوي', biennial: 'كل سنتين', other: 'أخرى' };
+  const CO_TEMPLATES = [
+    { label: 'سجل تجاري', category: 'records', item_type: 'سجل تجاري', title: 'السجل التجاري', issuer: 'وزارة التجارة', reminder_days: 45 },
+    { label: 'شهادة زكاة', category: 'records', item_type: 'شهادة زكاة', title: 'شهادة الزكاة والدخل', issuer: 'هيئة الزكاة والضريبة والجمارك', reminder_days: 45 },
+    { label: 'تأمينات اجتماعية', category: 'records', item_type: 'تأمينات اجتماعية', title: 'شهادة التأمينات الاجتماعية', issuer: 'المؤسسة العامة للتأمينات الاجتماعية', reminder_days: 30 },
+    { label: 'اشتراك غرفة', category: 'records', item_type: 'اشتراك غرفة تجارية', title: 'اشتراك الغرفة التجارية', issuer: 'الغرفة التجارية', reminder_days: 30, billing_cycle: 'annual' },
+    { label: 'حماية أجور', category: 'obligations', item_type: 'حماية أجور', title: 'شهادة حماية الأجور', issuer: 'وزارة الموارد البشرية والتنمية الاجتماعية', reminder_days: 30 },
+    { label: 'نطاق / دومين', category: 'subscriptions', item_type: 'نطاق', title: 'نطاق الموقع', reminder_days: 45, billing_cycle: 'annual', auto_renew: true },
+    { label: 'استضافة', category: 'subscriptions', item_type: 'استضافة', title: 'استضافة الخادم', reminder_days: 30, billing_cycle: 'monthly' },
+    { label: 'منصة اعتماد', category: 'obligations', item_type: 'حساب منصة حكومية', title: 'حساب منصة اعتماد', issuer: 'منصة اعتماد', reminder_days: 30 },
+  ];
+  function coDaysText(days) {
+    if (days == null) return 'بدون تاريخ';
+    if (days < 0) return `انتهت قبل ${num(Math.abs(days))} يوم`;
+    if (days === 0) return 'تنتهي اليوم';
+    if (days === 1) return 'باقي يوم واحد';
+    if (days === 2) return 'باقي يومان';
+    return `باقي ${num(days)} يوم`;
+  }
+  const coDate = (v) => (v ? RY(String(v).slice(0, 10) + 'T12:00:00+03:00', { day: 'numeric', month: 'long', year: 'numeric' }) : '—');
+  function coProgress(it) {
+    if (!it.expiry_date || it.days_remaining == null) return null;
+    let pct;
+    if (it.issue_date && it.expiry_date > it.issue_date) {
+      const total = (Date.parse(it.expiry_date) - Date.parse(it.issue_date)) / 864e5;
+      pct = Math.min(100, Math.max(0, Math.round((1 - it.days_remaining / total) * 100)));
+    } else pct = it.days_remaining < 0 ? 100 : Math.min(100, Math.max(4, Math.round((1 - it.days_remaining / 365) * 100)));
+    return h('div', { class: 'co-prog', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': `مضى ${pct}% من المدة` },
+      h('span', { class: 'co-prog-f ' + (CO_URG[it.urgency] || [])[1], style: `width:${pct}%` }));
+  }
+  function coComplianceBanner(c) {
+    if (!c) return null;
+    const alert = c.health === 'expired' || c.health === 'urgent';
+    const first = (c.urgent_items || [])[0];
+    const head = c.health === 'empty' ? 'لم تُسجَّل سجلات الشركة بعد'
+      : c.health === 'expired' ? `${num(c.expired)} من سجلاتك منتهية وتحتاج تجديداً`
+      : c.health === 'urgent' ? `${num(c.urgent)} من سجلاتك شارفت على الانتهاء`
+      : c.health === 'soon' ? 'سجلاتك سارية، وبعضها يقترب من الانتهاء' : 'كل سجلات الشركة سارية';
+    return h('section', { class: 'co-banner' + (alert ? ' is-alert' : '') + (c.health === 'empty' ? ' is-empty' : ''), 'aria-label': 'الامتثال والتشغيل' },
+      h('span', { class: 'co-banner-ic' }, icon(alert ? 'alert-triangle' : 'shield-check')),
+      h('div', { class: 'co-banner-m' },
+        h('div', { class: 'co-banner-k' }, 'الامتثال والتشغيل'),
+        h('b', { class: 'co-banner-t' }, head),
+        h('p', { class: 'co-banner-s' },
+          c.health === 'empty' ? 'أضف السجل التجاري والتراخيص والاشتراكات والعقود، وستظهر هنا تواريخ انتهائها والأيام المتبقية قبل أن تفاجئك.'
+          : [c.next_expiry ? `أقرب انتهاء: ${c.next_expiry.title} · ${coDate(c.next_expiry.expiry_date)} (${coDaysText(c.next_expiry.days_remaining)})` : 'لا تواريخ انتهاء مسجلة بعد',
+             c.expired ? ` · منتهية: ${num(c.expired)}` : '', c.urgent ? ` · شارفت: ${num(c.urgent)}` : '',
+             c.soon ? ` · تقترب خلال 90 يوماً: ${num(c.soon)}` : '', ` · إجمالي السجلات: ${num(c.total)}`].join('')),
+        alert && first ? h('p', { class: 'co-banner-alert', role: 'alert' }, icon('clock'),
+          h('span', null, h('b', null, first.title), ` — ${coDaysText(first.days_remaining)} (${coDate(first.expiry_date)})`)) : null),
+      h('div', { class: 'co-banner-a' },
+        c.next_expiry ? h('span', { class: 'co-count ' + (CO_URG[c.next_expiry.urgency] || [])[1] },
+          h('b', null, c.next_expiry.days_remaining == null ? '—' : num(Math.abs(c.next_expiry.days_remaining))),
+          h('small', null, c.next_expiry.days_remaining < 0 ? 'يوم منذ الانتهاء' : 'يوم لأقرب انتهاء')) : null,
+        h('a', { class: 'btn primary', href: '#/compliance?tab=all' }, 'فتح الامتثال والتشغيل', icon('chevron-left'))));
+  }
+  function coField(label, input, hint, req) { return fld(label, input, hint, req); }
+  function coSelect(options, value) {
+    const sel = h('select', null, options.map(([k, l]) => h('option', { value: k }, l)));
+    sel.value = value == null ? '' : String(value); return sel;
+  }
+  function complianceDialog(item, preset, onDone) {
+    const v = { ...(preset || {}), ...(item || {}) };
+    const f = {
+      category: coSelect(CO_CATS.map(([k, l]) => [k, l]), v.category || 'records'),
+      item_type: h('input', { type: 'text', value: v.item_type || '', placeholder: 'مثال: سجل تجاري، نطاق، عقد صيانة' }),
+      title: h('input', { type: 'text', required: true, value: v.title || '', placeholder: 'اسم السجل أو الاشتراك' }),
+      issuer: h('input', { type: 'text', value: v.issuer || '', placeholder: 'الجهة أو المزود' }),
+      reference_number: h('input', { type: 'text', class: 'ltr', value: v.reference_number || '', placeholder: 'رقم السجل / الترخيص / الحساب' }),
+      issue_date: h('input', { type: 'date', value: v.issue_date || '' }),
+      expiry_date: h('input', { type: 'date', value: v.expiry_date || '' }),
+      reminder_days: h('input', { type: 'number', min: 0, max: 3650, value: v.reminder_days == null ? 30 : v.reminder_days }),
+      amount: h('input', { type: 'number', min: 0, step: '0.01', class: 'ltr', value: v.amount == null ? '' : v.amount, placeholder: '0.00' }),
+      currency: h('input', { type: 'text', class: 'ltr', maxlength: 3, value: v.currency || 'SAR' }),
+      billing_cycle: coSelect(Object.entries(CO_CYCLE), v.billing_cycle || ''),
+      status: coSelect([['active', 'نشط'], ['pending', 'قيد الإصدار / التجديد'], ['archived', 'مؤرشف'], ['cancelled', 'ملغي']], v.status || 'active'),
+      responsible: h('input', { type: 'text', value: v.responsible || '', placeholder: 'من يتابع التجديد؟' }),
+      url: h('input', { type: 'url', class: 'ltr', value: v.url || '', placeholder: 'https://…' }),
+      document_url: h('input', { type: 'url', class: 'ltr', value: v.document_url || '', placeholder: 'رابط نسخة المستند' }),
+      notes: h('textarea', { rows: 3, placeholder: 'ملاحظات التجديد أو أي تفاصيل مهمة' }, v.notes || ''),
+      auto_renew: h('input', { type: 'checkbox', checked: !!v.auto_renew }),
+    };
+    dialog(item ? 'تعديل سجل' : 'إضافة سجل', [h('div', { class: 'co-form' },
+      h('div', { class: 'grid2' }, coField('التبويب', f.category, null, true), coField('النوع', f.item_type)),
+      coField('العنوان', f.title, null, true),
+      h('div', { class: 'grid2' }, coField('الجهة / المزود', f.issuer), coField('الرقم المرجعي', f.reference_number)),
+      h('div', { class: 'grid2' }, coField('تاريخ الإصدار / البدء', f.issue_date), coField('تاريخ الانتهاء / التجديد', f.expiry_date, 'به يُحسب العد التنازلي والتنبيه')),
+      h('div', { class: 'grid2' }, coField('التنبيه قبل الانتهاء (يوم)', f.reminder_days), coField('الحالة', f.status)),
+      h('div', { class: 'grid2' }, coField('المبلغ', f.amount), coField('العملة', f.currency)),
+      h('div', { class: 'grid2' }, coField('دورة الدفع', f.billing_cycle), coField('المسؤول عن المتابعة', f.responsible)),
+      coField('رابط الجهة / الخدمة', f.url), coField('رابط المستند', f.document_url),
+      h('label', { class: 'f co-check' }, f.auto_renew, h('span', null, 'تجديد تلقائي')),
+      coField('ملاحظات', f.notes))],
+    async () => {
+      const body = { category: f.category.value, item_type: f.item_type.value, title: f.title.value,
+        issuer: f.issuer.value, reference_number: f.reference_number.value,
+        issue_date: f.issue_date.value || null, expiry_date: f.expiry_date.value || null,
+        reminder_days: Number(f.reminder_days.value || 30), amount: f.amount.value || null,
+        currency: f.currency.value || 'SAR', billing_cycle: f.billing_cycle.value, status: f.status.value,
+        responsible: f.responsible.value, url: f.url.value, document_url: f.document_url.value,
+        notes: f.notes.value, auto_renew: f.auto_renew.checked };
+      const r = await api('POST', item ? `/compliance/${item.id}` : '/compliance', body);
+      toast(item ? 'حُفظ التعديل' : 'أُضيف السجل'); onDone(); return r;
+    }, item ? 'حفظ' : 'إضافة');
+  }
+  function coComplianceCard(it, canWrite, reload) {
+    const [urgLabel, tone] = CO_URG[it.urgency] || [it.urgency, 'info'];
+    const meta = [
+      it.issuer ? [icon('building'), it.issuer] : null,
+      it.reference_number ? [icon('id-badge-2'), h('bdi', { class: 'mono' }, it.reference_number)] : null,
+      it.expiry_date ? [icon('calendar-event'), `ينتهي ${coDate(it.expiry_date)}`] : null,
+      it.amount != null ? [icon('wallet'), moneyEl(it.amount, it.currency), it.billing_cycle ? ` · ${CO_CYCLE[it.billing_cycle]}` : ''] : null,
+      it.responsible ? [icon('user-check'), it.responsible] : null,
+      it.auto_renew ? [icon('repeat'), 'تجديد تلقائي'] : null,
+    ].filter(Boolean);
+    return h('article', { class: 'co-card is-' + tone },
+      h('div', { class: 'co-card-h' },
+        h('span', { class: 'co-card-ic' }, icon((CO_CATS.find(c => c[0] === it.category) || [])[2] || 'shield-check')),
+        h('div', { class: 'co-card-t' }, h('b', null, it.title),
+          h('small', null, [CO_CAT_AR[it.category], it.item_type].filter(Boolean).join(' · '))),
+        h('span', { class: 'ct-tag ' + tone }, urgLabel)),
+      h('div', { class: 'co-countdown' },
+        h('b', null, it.days_remaining == null ? '—' : num(Math.abs(it.days_remaining))),
+        h('span', null, it.days_remaining == null ? 'لا تاريخ انتهاء مسجل' : it.days_remaining < 0 ? 'يوم منذ الانتهاء' : it.days_remaining === 0 ? 'ينتهي اليوم' : 'يوم متبقٍ'),
+        h('span', { class: 'spacer' }), h('small', { class: 'muted' }, coDaysText(it.days_remaining))),
+      coProgress(it),
+      meta.length ? h('div', { class: 'co-meta' }, meta.map(m => h('span', { class: 'co-meta-i' }, m))) : null,
+      it.notes ? h('p', { class: 'co-notes' }, it.notes) : null,
+      h('div', { class: 'co-card-a' },
+        it.url ? h('a', { class: 'btn sm', href: it.url, target: '_blank', rel: 'noopener' }, icon('external-link'), 'الجهة / الخدمة') : null,
+        it.document_url ? h('a', { class: 'btn sm', href: it.document_url, target: '_blank', rel: 'noopener' }, icon('file-text'), 'المستند') : null,
+        h('span', { class: 'spacer' }),
+        canWrite ? h('button', { class: 'btn sm', type: 'button', onclick: () => complianceDialog(it, null, reload) }, icon('pencil'), 'تعديل') : null,
+        canWrite ? h('button', { class: 'btn sm danger', type: 'button', onclick: () => dialog('حذف السجل',
+          [h('p', null, `سيُحذف «${it.title}» نهائياً من سجل الامتثال.`)],
+          async () => { const r = await api('DELETE', `/compliance/${it.id}`); toast('حُذف السجل'); reload(); return r; }, 'حذف نهائي') }, icon('trash'), 'حذف') : null));
+  }
+  async function viewCompliance() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams(location.hash.split('?')[1] || '');
+    const tab = qs.get('tab') || 'records';
+    const data = await api('GET', '/compliance');
+    const s = data.summary; const canWrite = can('compliance.write');
+    const main = shell('الامتثال والتشغيل', canWrite
+      ? [h('button', { class: 'btn primary', type: 'button', onclick: () => complianceDialog(null, { category: tab === 'all' ? 'records' : tab }, () => route()) }, icon('plus'), 'إضافة سجل')] : null);
+    main.classList.add('ct-page', 'co-page');
+    main.appendChild(coComplianceBanner(s));
+    main.appendChild(h('div', { class: 'kpi-grid ct-kpi' },
+      kpi({ title: 'إجمالي السجلات', ic: 'shield-check', value: num(s.total), foot: `سجلات وتراخيص ${num(s.by_category.records)} · اشتراكات ${num(s.by_category.subscriptions)} · التزامات ${num(s.by_category.obligations)}` }),
+      kpi({ title: 'منتهية', ic: 'alert-triangle', value: num(s.expired), tone: s.expired ? 'attn' : '', foot: s.expired ? 'تحتاج تجديداً الآن' : 'لا شيء منتهٍ' }),
+      kpi({ title: 'شارفت على الانتهاء', ic: 'hourglass', value: num(s.urgent), tone: s.urgent ? 'attn' : '', foot: `وتقترب خلال 90 يوماً: ${num(s.soon)}` }),
+      kpi({ title: 'أقرب انتهاء', ic: 'calendar-event', value: s.next_expiry ? coDaysText(s.next_expiry.days_remaining) : '—', small: true,
+        foot: s.next_expiry ? `${s.next_expiry.title} · ${coDate(s.next_expiry.expiry_date)}` : 'أضف تاريخ انتهاء ليظهر هنا' })));
+    main.appendChild(ctTabs('#/compliance',
+      [...CO_CATS.map(([k, l]) => [k, l, s.by_category[k]]), ['all', 'الكل', s.total]], tab));
+    const q = h('input', { type: 'search', placeholder: 'بحث بالعنوان أو الجهة أو الرقم المرجعي', 'aria-label': 'بحث في السجلات' });
+    const urg = coSelect([['', 'كل الحالات'], ['expired', 'منتهية'], ['urgent', 'شارفت على الانتهاء'], ['soon', 'تقترب'], ['ok', 'سارية'], ['no-date', 'بدون تاريخ'], ['closed', 'مغلقة']], '');
+    urg.setAttribute('aria-label', 'تصفية حسب الحالة');
+    const sort = coSelect([['expiry', 'الأقرب انتهاءً'], ['title', 'العنوان'], ['newest', 'الأحدث إضافة']], 'expiry');
+    sort.setAttribute('aria-label', 'الترتيب');
+    const listBox = h('div');
+    const draw = () => {
+      const needle = arNorm(q.value);
+      let items = data.items.filter(it => (tab === 'all' || it.category === tab)
+        && (!urg.value || it.urgency === urg.value)
+        && (!needle || arNorm(`${it.title} ${it.issuer} ${it.reference_number} ${it.item_type}`).includes(needle)));
+      if (sort.value === 'title') items = [...items].sort((a, b) => a.title.localeCompare(b.title, 'ar'));
+      else if (sort.value === 'newest') items = [...items].sort((a, b) => b.id - a.id);
+      clear(listBox);
+      if (!items.length) {
+        listBox.appendChild(h('section', { class: 'card raw' },
+          emptyState('shield-check', data.items.length ? 'لا سجلات مطابقة' : 'ابدأ بسجلات شركتك',
+            data.items.length ? 'جرّب تغيير التبويب أو البحث أو تصفية الحالة.'
+              : 'اختر قالباً جاهزاً فيُملأ نموذج الإضافة باسمه وجهته، ثم أكمل الرقم وتاريخ الانتهاء. لا يُحفظ شيء حتى تؤكد أنت.',
+            canWrite ? h('div', { class: 'co-templates' }, CO_TEMPLATES.map(t =>
+              h('button', { class: 'nx-chip', type: 'button', onclick: () => complianceDialog(null, t, () => route()) }, icon('plus'), t.label))) : null)));
+        return;
+      }
+      listBox.appendChild(h('div', { class: 'co-grid' }, items.map(it => coComplianceCard(it, canWrite, () => route()))));
+    };
+    [q, urg, sort].forEach(el => el.addEventListener('input', draw));
+    main.appendChild(h('div', { class: 'card row ct-filter co-filter' }, q, urg, sort));
+    main.appendChild(listBox); draw();
+  }
+
+  // ---- tender opportunities ----
+  const CO_TSTATUS = { new: 'جديدة', reviewing: 'قيد المراجعة', interested: 'مهتمون', preparing: 'قيد الإعداد', submitted: 'تم التقديم', won: 'فزنا بها', lost: 'لم نفز', excluded: 'مستبعدة', expired: 'انتهى موعدها' };
+  const CO_TTYPE = { competition: 'منافسة', direct_purchase: 'شراء مباشر', other: 'أخرى' };
+  const coScoreTone = (v) => (v == null ? 'info' : v >= 70 ? 'ok' : v >= 45 ? 'warn' : 'bad');
+  function coDeadlineChip(it) {
+    if (!it.submission_deadline) return h('span', { class: 'ct-tag info' }, 'بدون موعد تقديم');
+    const tone = it.deadline_urgency === 'expired' || it.deadline_urgency === 'urgent' ? 'bad' : it.deadline_urgency === 'soon' ? 'warn' : 'ok';
+    const label = it.days_to_deadline < 0 ? `أُغلق قبل ${num(Math.abs(it.days_to_deadline))} يوم`
+      : it.days_to_deadline === 0 ? 'يُغلق اليوم' : `باقي ${num(it.days_to_deadline)} يوم للتقديم`;
+    return h('span', { class: 'ct-tag ' + tone }, icon('clock'), ' ', label);
+  }
+  const coLines = (a) => (a || []).join('\n');
+  const coSplit = (v) => v.split('\n').map(x => x.trim()).filter(Boolean);
+  function tenderDialog(item, onDone) {
+    const v = item || {};
+    const dt = (x) => h('input', { type: 'datetime-local', value: x ? ctLocal(x) : '' });
+    const f = {
+      title: h('input', { type: 'text', required: true, value: v.title || '', placeholder: 'عنوان المنافسة كما في المصدر' }),
+      entity: h('input', { type: 'text', value: v.entity || '', placeholder: 'الجهة الطارحة' }),
+      source: h('input', { type: 'text', value: v.source || '', placeholder: 'مثال: اعتماد' }),
+      external_ref: h('input', { type: 'text', class: 'ltr', value: v.external_ref || '', placeholder: 'رقم المنافسة في المصدر' }),
+      source_url: h('input', { type: 'url', class: 'ltr', value: v.source_url || '', placeholder: 'https://…' }),
+      tender_type: coSelect(Object.entries(CO_TTYPE), v.tender_type || 'competition'),
+      activity: h('input', { type: 'text', value: v.activity || '' }),
+      region: h('input', { type: 'text', value: v.region || '' }),
+      description: h('textarea', { rows: 4 }, v.description || ''),
+      scope: h('textarea', { rows: 4 }, v.scope || ''),
+      requirements: h('textarea', { rows: 4, placeholder: 'شرط في كل سطر' }, coLines(v.requirements)),
+      documents: h('textarea', { rows: 3, placeholder: 'مستند في كل سطر' }, coLines(v.documents)),
+      eligibility: h('textarea', { rows: 3 }, v.eligibility || ''),
+      published_at: dt(v.published_at), questions_deadline: dt(v.questions_deadline),
+      submission_deadline: dt(v.submission_deadline), opening_at: dt(v.opening_at),
+      document_price: h('input', { type: 'number', min: 0, step: '0.01', class: 'ltr', value: v.document_price == null ? '' : v.document_price }),
+      estimated_value: h('input', { type: 'number', min: 0, step: '0.01', class: 'ltr', value: v.estimated_value == null ? '' : v.estimated_value }),
+      currency: h('input', { type: 'text', class: 'ltr', maxlength: 3, value: v.currency || 'SAR' }),
+      fit_score: h('input', { type: 'number', min: 0, max: 100, value: v.fit_score == null ? '' : v.fit_score, placeholder: '0–100' }),
+      score_reasons: h('textarea', { rows: 3, placeholder: 'سبب في كل سطر' }, coLines(v.score_reasons)),
+      risks: h('textarea', { rows: 3, placeholder: 'خطر في كل سطر' }, coLines(v.risks)),
+      next_step: h('input', { type: 'text', value: v.next_step || '' }),
+      status: coSelect(Object.entries(CO_TSTATUS), v.status || 'new'),
+    };
+    dialog(item ? 'تعديل فرصة' : 'إضافة فرصة مناقصة', [h('div', { class: 'co-form' },
+      coField('العنوان', f.title, null, true),
+      h('div', { class: 'grid2' }, coField('الجهة الطارحة', f.entity), coField('النوع', f.tender_type)),
+      h('div', { class: 'grid2' }, coField('المصدر / المنصة', f.source), coField('رقم المنافسة', f.external_ref)),
+      coField('رابط المصدر', f.source_url),
+      h('div', { class: 'grid2' }, coField('النشاط', f.activity), coField('المنطقة', f.region)),
+      coField('الوصف', f.description), coField('نطاق العمل', f.scope),
+      coField('المتطلبات', f.requirements, 'شرط في كل سطر'), coField('المستندات المطلوبة', f.documents, 'مستند في كل سطر'),
+      coField('الأهلية', f.eligibility),
+      h('div', { class: 'grid2' }, coField('تاريخ النشر', f.published_at), coField('آخر موعد للاستفسارات', f.questions_deadline)),
+      h('div', { class: 'grid2' }, coField('آخر موعد للتقديم', f.submission_deadline), coField('فتح العروض', f.opening_at)),
+      h('div', { class: 'grid2' }, coField('قيمة وثائق المنافسة', f.document_price), coField('القيمة التقديرية', f.estimated_value, 'فقط إن ذكرها المصدر')),
+      h('div', { class: 'grid2' }, coField('العملة', f.currency), coField('درجة الملاءمة (0–100)', f.fit_score)),
+      coField('أسباب الدرجة', f.score_reasons, 'سبب في كل سطر'), coField('المخاطر', f.risks, 'خطر في كل سطر'),
+      h('div', { class: 'grid2' }, coField('الخطوة التالية', f.next_step), coField('الحالة', f.status)))],
+    async () => {
+      const body = { title: f.title.value, entity: f.entity.value, source: f.source.value,
+        external_ref: f.external_ref.value, source_url: f.source_url.value, tender_type: f.tender_type.value,
+        activity: f.activity.value, region: f.region.value, description: f.description.value, scope: f.scope.value,
+        requirements: coSplit(f.requirements.value), documents: coSplit(f.documents.value), eligibility: f.eligibility.value,
+        published_at: ctIso(f.published_at.value), questions_deadline: ctIso(f.questions_deadline.value),
+        submission_deadline: ctIso(f.submission_deadline.value), opening_at: ctIso(f.opening_at.value),
+        document_price: f.document_price.value || null, estimated_value: f.estimated_value.value || null,
+        currency: f.currency.value || 'SAR', fit_score: f.fit_score.value === '' ? null : Number(f.fit_score.value),
+        score_reasons: coSplit(f.score_reasons.value), risks: coSplit(f.risks.value),
+        next_step: f.next_step.value, status: f.status.value };
+      const r = await api('POST', item ? `/tenders/${item.id}` : '/tenders', body);
+      toast(item ? 'حُفظ التعديل' : r.deduped ? 'كانت مسجلة من قبل، فحُدّثت بدل تكرارها' : 'أُضيفت الفرصة');
+      onDone(r); return r;
+    }, item ? 'حفظ' : 'إضافة');
+  }
+  function coTenderCard(it) {
+    return h('a', { class: 'ct-post co-tender', href: `#/tenders/${it.id}` },
+      h('span', { class: 'co-score ' + coScoreTone(it.fit_score), 'aria-label': it.fit_score == null ? 'بدون درجة ملاءمة' : `درجة الملاءمة ${it.fit_score} من 100` },
+        h('b', null, it.fit_score == null ? '—' : num(it.fit_score)), h('small', null, 'ملاءمة')),
+      h('span', { class: 'ct-post-b' },
+        h('span', { class: 'nx-row' }, h('b', { class: 'co-tender-t' }, it.title),
+          h('span', { class: 'ct-tag info' }, CO_TSTATUS[it.status] || it.status), coDeadlineChip(it)),
+        h('span', { class: 'small muted' }, [it.entity, it.source, it.activity, it.region].filter(Boolean).join(' · ') || '—'),
+        it.description ? h('span', { class: 'ct-text' }, it.description) : null,
+        h('span', { class: 'nx-row co-tender-f' },
+          it.estimated_value != null ? h('span', { class: 'co-meta-i' }, icon('wallet'), 'تقديري: ', moneyEl(it.estimated_value, it.currency)) : null,
+          it.document_price != null ? h('span', { class: 'co-meta-i' }, icon('file-text'), 'الوثائق: ', moneyEl(it.document_price, it.currency)) : null,
+          it.submission_deadline ? h('span', { class: 'co-meta-i' }, icon('calendar-event'), 'التقديم حتى ', ctWhen(it.submission_deadline)) : null),
+        (it.score_reasons || []).length ? h('span', { class: 'nx-row ct-chips' },
+          it.score_reasons.slice(0, 3).map(r => h('span', { class: 'ct-tag ok' }, r))) : null,
+        it.next_step ? h('span', { class: 'small' }, h('b', null, 'الخطوة التالية: '), it.next_step) : null));
+  }
+  async function viewTenders() {
+    dirtyCheck = null;
+    const qs = new URLSearchParams(location.hash.split('?')[1] || '');
+    const tab = qs.get('tab') || '';
+    const data = await api('GET', '/tenders');
+    const canWrite = can('tenders.write');
+    const main = shell('فرص المناقصات', canWrite && tab !== 'settings'
+      ? [h('button', { class: 'btn primary', type: 'button', onclick: () => tenderDialog(null, () => route()) }, icon('plus'), 'إضافة فرصة')] : null);
+    main.classList.add('ct-page', 'co-page');
+    main.appendChild(ctTabs('#/tenders', [['', 'الفرص', data.total], ['settings', 'الإعدادات']], tab));
+    if (tab === 'settings') { await coTenderSettings(main); return; }
+    const active = data.items.filter(i => ['new', 'reviewing', 'interested', 'preparing'].includes(i.status)).length;
+    main.appendChild(h('div', { class: 'kpi-grid ct-kpi' },
+      kpi({ title: 'كل الفرص', ic: 'target', value: num(data.total), foot: `جديدة: ${num(data.counts.new || 0)}` }),
+      kpi({ title: 'قيد العمل عليها', ic: 'bolt', value: num(active), foot: `مهتمون: ${num(data.counts.interested || 0)} · إعداد: ${num(data.counts.preparing || 0)}` }),
+      kpi({ title: 'تُغلق خلال 7 أيام', ic: 'hourglass', value: num(data.closing_soon), tone: data.closing_soon ? 'attn' : '', foot: data.closing_soon ? 'راجعها قبل إغلاق التقديم' : 'لا إغلاق قريب' }),
+      kpi({ title: 'تم التقديم', ic: 'send', value: num(data.counts.submitted || 0), foot: `فزنا: ${num(data.counts.won || 0)}` })));
+    const q = h('input', { type: 'search', placeholder: 'بحث بالعنوان أو الجهة أو النشاط أو الرقم', 'aria-label': 'بحث في الفرص' });
+    const st = coSelect([['', 'كل الحالات'], ...Object.entries(CO_TSTATUS)], qs.get('status') || '');
+    st.setAttribute('aria-label', 'تصفية حسب الحالة');
+    const src = coSelect([['', 'كل المصادر'], ...data.sources.map(s => [s, s])], '');
+    src.setAttribute('aria-label', 'تصفية حسب المصدر');
+    const sort = coSelect([['score', 'الأعلى ملاءمة'], ['deadline', 'الأقرب إغلاقاً'], ['newest', 'الأحدث']], 'score');
+    sort.setAttribute('aria-label', 'الترتيب');
+    const listBox = h('div');
+    const draw = () => {
+      const needle = arNorm(q.value);
+      let items = data.items.filter(it => (!st.value || it.status === st.value)
+        && (!src.value || it.source === src.value)
+        && (!needle || arNorm(`${it.title} ${it.entity} ${it.activity} ${it.external_ref}`).includes(needle)));
+      if (sort.value === 'deadline') items = [...items].sort((a, b) => String(a.submission_deadline || '9999').localeCompare(String(b.submission_deadline || '9999')));
+      else if (sort.value === 'newest') items = [...items].sort((a, b) => b.id - a.id);
+      else items = [...items].sort((a, b) => (b.fit_score ?? -1) - (a.fit_score ?? -1));
+      clear(listBox);
+      if (!items.length) {
+        listBox.appendChild(h('section', { class: 'card raw' },
+          emptyState('target', data.items.length ? 'لا فرص مطابقة' : 'لا فرص مسجلة بعد',
+            data.items.length ? 'جرّب تغيير البحث أو التصفية.'
+              : 'اكتب تعليمات البحث في تبويب «الإعدادات» فيلتزم بها المساعد عبر MCP وهو يبحث، أو أضف فرصة يدوياً من زر «إضافة فرصة».')));
+        return;
+      }
+      listBox.appendChild(h('div', { class: 'ct-posts co-tenders' }, items.map(coTenderCard)));
+    };
+    [q, st, src, sort].forEach(el => el.addEventListener('input', draw));
+    main.appendChild(h('div', { class: 'card row ct-filter co-filter' }, q, st, src, sort));
+    main.appendChild(listBox); draw();
+  }
+  async function coTenderSettings(main) {
+    const { settings: s } = await api('GET', '/tenders/settings');
+    const canManage = can('tenders.manage');
+    const list = (a) => h('textarea', { rows: 3, placeholder: 'عنصر في كل سطر' }, coLines(a));
+    const f = {
+      instructions: h('textarea', { rows: 8, placeholder: 'مثال: ابحث في منصة اعتماد عن منافسات تطوير الأنظمة والمنصات الرقمية والربط مع الجهات الحكومية، وركّز على ما تستطيع NX تنفيذه وحدها دون شركاء…' }, s.instructions || ''),
+      include_keywords: list(s.include_keywords), exclude_keywords: list(s.exclude_keywords),
+      activities: list(s.activities), regions: list(s.regions), sources: list(s.sources),
+      min_estimated_value: h('input', { type: 'number', min: 0, step: '0.01', class: 'ltr', value: s.min_estimated_value == null ? '' : s.min_estimated_value }),
+      max_estimated_value: h('input', { type: 'number', min: 0, step: '0.01', class: 'ltr', value: s.max_estimated_value == null ? '' : s.max_estimated_value }),
+      min_days_to_deadline: h('input', { type: 'number', min: 0, max: 3650, value: s.min_days_to_deadline == null ? '' : s.min_days_to_deadline }),
+      scoring_guidance: h('textarea', { rows: 5, placeholder: 'كيف تُحسب درجة الملاءمة من 100؟ ما الذي يرفعها وما الذي يخفضها؟' }, s.scoring_guidance || ''),
+      exclusions: h('textarea', { rows: 4, placeholder: 'ما الذي يُستبعد دائماً مهما بدا مناسباً؟' }, s.exclusions || ''),
+      required_output_fields: list(s.required_output_fields),
+    };
+    if (!canManage) Object.values(f).forEach(el => { el.disabled = true; });
+    main.appendChild(h('div', { class: 'ct-help' }, icon('info-circle', 'ct-help-i'),
+      h('div', null, h('b', null, 'هذه تعليماتك الملزمة للمساعد أثناء بحثه عن الفرص. '),
+        'يقرؤها عبر MCP بأداة get_tender_search_instructions قبل أي بحث، ويلتزم بالكلمات والأنشطة والمناطق والمصادر وحدود القيمة والموعد وإرشادات الدرجة والاستبعادات، ثم يسجّل كل فرصة بأداة upsert_tender_opportunity فتظهر في تبويب «الفرص» دون تكرار.')));
+    main.appendChild(h('section', { class: 'card raw co-settings' },
+      h('div', { class: 'card-header' }, icon('settings'), h('h3', { class: 'card-title' }, 'تعليمات بحث الفرص'),
+        h('span', { class: 'spacer' }),
+        s.updated_at ? h('small', { class: 'muted' }, `آخر حفظ: ${fmtDate(s.updated_at)}${s.updated_by ? ' · ' + s.updated_by : ''}`) : null),
+      h('div', { class: 'card-body co-form' },
+        coField('تعليمات البحث (نص حر)', f.instructions, 'اكتبها كما تشرحها لموظف: أين يبحث، وعن ماذا، وما أولوياتك'),
+        h('div', { class: 'grid2' }, coField('كلمات يجب أن تظهر', f.include_keywords, 'كلمة في كل سطر'),
+          coField('كلمات تُستبعد', f.exclude_keywords, 'كلمة في كل سطر')),
+        h('div', { class: 'grid2' }, coField('الأنشطة المطلوبة', f.activities, 'نشاط في كل سطر'),
+          coField('المناطق', f.regions, 'منطقة في كل سطر')),
+        coField('المصادر / المنصات', f.sources, 'مصدر في كل سطر، مثال: اعتماد'),
+        h('div', { class: 'grid2' }, coField('أدنى قيمة تقديرية', f.min_estimated_value),
+          coField('أعلى قيمة تقديرية', f.max_estimated_value)),
+        coField('أدنى أيام متبقية للتقديم', f.min_days_to_deadline, 'لا تسجّل فرصة يُغلق تقديمها قبل هذا العدد من الأيام'),
+        coField('إرشادات درجة الملاءمة', f.scoring_guidance),
+        coField('الاستبعادات', f.exclusions),
+        coField('حقول إلزامية في كل فرصة مسجلة', f.required_output_fields, 'حقل في كل سطر'),
+        canManage ? h('div', { class: 'nx-row end' },
+          h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+            const r = await act(() => api('PUT', '/tenders/settings', {
+              instructions: f.instructions.value,
+              include_keywords: coSplit(f.include_keywords.value), exclude_keywords: coSplit(f.exclude_keywords.value),
+              activities: coSplit(f.activities.value), regions: coSplit(f.regions.value), sources: coSplit(f.sources.value),
+              min_estimated_value: f.min_estimated_value.value || null, max_estimated_value: f.max_estimated_value.value || null,
+              min_days_to_deadline: f.min_days_to_deadline.value === '' ? null : Number(f.min_days_to_deadline.value),
+              scoring_guidance: f.scoring_guidance.value, exclusions: f.exclusions.value,
+              required_output_fields: coSplit(f.required_output_fields.value) }), 'حُفظت تعليمات البحث');
+            if (r) route();
+          } }, icon('check'), 'حفظ التعليمات')) : h('p', { class: 'small muted' }, 'عرض فقط: حفظ التعليمات يحتاج صلاحية tenders.manage.'))));
+  }
+  async function viewTender(id) {
+    dirtyCheck = null;
+    const { item: it, notes } = await api('GET', `/tenders/${id}`);
+    const canWrite = can('tenders.write'); const canManage = can('tenders.manage');
+    const main = shell(it.title, [
+      h('a', { class: 'btn', href: '#/tenders' }, icon('arrow-right'), 'كل الفرص'),
+      canWrite ? h('button', { class: 'btn', type: 'button', onclick: () => tenderDialog(it, () => route()) }, icon('pencil'), 'تعديل') : null,
+      canManage ? h('button', { class: 'btn danger', type: 'button', onclick: () => dialog('حذف الفرصة',
+        [h('p', null, `ستُحذف «${it.title}» وملاحظاتها (${num(notes.length)}) نهائياً.`)],
+        async () => { const r = await api('DELETE', `/tenders/${it.id}`); toast('حُذفت الفرصة'); location.hash = '#/tenders'; return r; }, 'حذف نهائي') }, icon('trash'), 'حذف الفرصة') : null]);
+    main.classList.add('ct-page', 'co-page');
+    const statusSel = coSelect(Object.entries(CO_TSTATUS), it.status);
+    statusSel.setAttribute('aria-label', 'حالة الفرصة');
+    statusSel.disabled = !canWrite;
+    statusSel.addEventListener('change', async () => {
+      const r = await act(() => api('POST', `/tenders/${it.id}/status`, { status: statusSel.value }), 'حُدّثت الحالة');
+      if (r) route(); else statusSel.value = it.status;
+    });
+    main.appendChild(h('section', { class: 'co-hero' },
+      h('span', { class: 'co-score lg ' + coScoreTone(it.fit_score) },
+        h('b', null, it.fit_score == null ? '—' : num(it.fit_score)), h('small', null, 'درجة الملاءمة')),
+      h('div', { class: 'co-hero-m' },
+        h('div', { class: 'nx-row' }, h('span', { class: 'ct-tag info' }, CO_TTYPE[it.tender_type] || it.tender_type),
+          h('span', { class: 'ct-tag info' }, CO_TSTATUS[it.status] || it.status), coDeadlineChip(it)),
+        h('p', { class: 'co-hero-s' }, [it.entity, it.source, it.external_ref ? `رقم ${it.external_ref}` : '', it.activity, it.region].filter(Boolean).join(' · ') || '—'),
+        it.next_step ? h('p', null, h('b', null, 'الخطوة التالية: '), it.next_step) : null),
+      h('div', { class: 'co-hero-a' },
+        h('label', { class: 'f' }, h('span', null, 'الحالة'), statusSel),
+        it.source_url ? h('a', { class: 'btn primary', href: it.source_url, target: '_blank', rel: 'noopener' }, icon('external-link'), 'فتح في المصدر') : null)));
+    const section = (title, ic, body) => body ? h('section', { class: 'card raw' },
+      h('div', { class: 'card-header' }, icon(ic), h('h3', { class: 'card-title' }, title)),
+      h('div', { class: 'card-body' }, body)) : null;
+    const textOr = (v) => (v ? h('p', { class: 'pre co-text' }, v) : null);
+    const checkList = (a) => ((a || []).length
+      ? h('ul', { class: 'co-check' }, a.map(x => h('li', null, icon('circle-check'), h('span', null, x)))) : null);
+    const timeline = [['النشر', it.published_at], ['آخر موعد للاستفسارات', it.questions_deadline],
+      ['آخر موعد للتقديم', it.submission_deadline], ['فتح العروض', it.opening_at]].filter(([, v]) => v);
+    const facts = [
+      ['الجهة الطارحة', it.entity], ['المصدر / المنصة', it.source], ['رقم المنافسة', it.external_ref],
+      ['النشاط', it.activity], ['المنطقة', it.region],
+      ['قيمة وثائق المنافسة', it.document_price != null ? moneyEl(it.document_price, it.currency) : null],
+      ['القيمة التقديرية', it.estimated_value != null ? moneyEl(it.estimated_value, it.currency) : null],
+      ['أُضيفت', fmtDate(it.created_at)], ['آخر تحديث', fmtDate(it.updated_at)],
+    ].filter(([, v]) => v);
+    const mainCol = h('div', { class: 'co-col' },
+      section('الوصف', 'file-text', textOr(it.description)),
+      section('نطاق العمل', 'list-details', textOr(it.scope)),
+      section('المتطلبات', 'checks', checkList(it.requirements)),
+      section('المستندات المطلوبة', 'clipboard-list', checkList(it.documents)),
+      section('الأهلية', 'shield-check', textOr(it.eligibility)),
+      section('أسباب درجة الملاءمة', 'target', checkList(it.score_reasons)),
+      section('المخاطر', 'alert-triangle', (it.risks || []).length
+        ? h('ul', { class: 'co-check is-risk' }, it.risks.map(x => h('li', null, icon('alert-triangle'), h('span', null, x)))) : null));
+    const noteBox = h('textarea', { rows: 3, placeholder: 'اكتب ملاحظة عن هذه الفرصة…' });
+    const notesCard = h('section', { class: 'card raw' },
+      h('div', { class: 'card-header' }, icon('note'), h('h3', { class: 'card-title' }, `الملاحظات (${num(notes.length)})`)),
+      h('div', { class: 'card-body' },
+        notes.length ? h('div', { class: 'co-notes-list' }, notes.map(n => h('article', { class: 'co-note' },
+          h('p', { class: 'pre' }, n.body),
+          h('div', { class: 'nx-row' }, h('small', { class: 'muted' }, `${n.author || '—'} · ${fmtDate(n.created_at)}`),
+            h('span', { class: 'spacer' }),
+            canManage ? h('button', { class: 'btn sm danger', type: 'button', onclick: () => dialog('حذف الملاحظة',
+              [h('p', { class: 'pre' }, n.body)],
+              async () => { const r = await api('DELETE', `/tenders/${it.id}/notes/${n.id}`); toast('حُذفت الملاحظة'); route(); return r; }, 'حذف') }, icon('trash'), 'حذف') : null))))
+          : h('p', { class: 'muted' }, 'لا ملاحظات بعد.'),
+        canWrite ? h('div', { class: 'co-note-add' }, coField('ملاحظة جديدة', noteBox),
+          h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+            if (!noteBox.value.trim()) { toast('اكتب الملاحظة أولاً', true); return; }
+            const r = await act(() => api('POST', `/tenders/${it.id}/notes`, { body: noteBox.value }), 'أُضيفت الملاحظة');
+            if (r) route();
+          } }, icon('plus'), 'إضافة ملاحظة')) : null));
+    const sideCol = h('div', { class: 'co-col' },
+      timeline.length ? section('الجدول الزمني', 'calendar-event',
+        h('ol', { class: 'co-timeline' }, timeline.map(([l, v]) => h('li', null,
+          h('span', { class: 'co-tl-dot' }), h('div', null, h('b', null, l), h('small', null, ctWhen(v))))))) : null,
+      section('بيانات الفرصة', 'info-circle',
+        h('dl', { class: 'co-facts' }, facts.map(([l, v]) => h('div', null, h('dt', null, l), h('dd', null, v))))),
+      notesCard);
+    main.appendChild(h('div', { class: 'co-detail' }, mainCol, sideCol));
+  }
+
+
   const ROUTES = [
     [/^#\/?$/, viewOverview], [/^#\/account$/, viewAccount], [/^#\/pages$/, viewPages], [/^#\/pages\/(\d+)$/, viewPage], [/^#\/hub$/, viewHub], [/^#\/site$/, viewSite], [/^#\/site\/(\d+)$/, viewSitePage],
     [/^#\/media$/, viewMedia], [/^#\/content\/calendar$/, viewCalendar], [/^#\/content\/article\/([a-z0-9-]+)$/, viewArticle], [/^#\/content\/blog$/, viewContentBlog], [/^#\/content\/social$/, viewContentSocial], [/^#\/commands$/, viewCommands], [/^#\/ai$/, viewAi], [/^#\/health$/, viewHealth],
@@ -1324,7 +1783,7 @@
     [/^#\/requests$/, viewRequests], [/^#\/requests\/(\d+)$/, viewRequest], [/^#\/leads$/, viewLeads], [/^#\/leads\/(\d+)$/, viewLead], [/^#\/forms$/, viewForms], [/^#\/forms\/([a-z0-9-]+)$/, viewForm], [/^#\/notifications$/, viewNotifications],
     [/^#\/invoices$/, viewInvoices], [/^#\/invoices\/(\d+)$/, viewInvoice], [/^#\/payments$/, viewPayments], [/^#\/payments\/(\d+)$/, viewPayment], [/^#\/commissions$/, viewCommissions], [/^#\/commissions\/(\d+)$/, viewCommission],
      [/^#\/payouts$/, viewPayouts],
-    [/^#\/verification-center$/, viewSocialIntel], [/^#\/analytics$/, viewAnalytics], [/^#\/landing-performance$/, viewLandingPerformance], [/^#\/campaigns$/, viewCampaigns], [/^#\/campaigns\/(\d+)$/, viewCampaign], [/^#\/customers$/, viewCustomers], [/^#\/customers\/(\d+)$/, viewCustomer],
+    [/^#\/verification-center$/, viewSocialIntel], [/^#\/compliance$/, viewCompliance], [/^#\/tenders$/, viewTenders], [/^#\/tenders\/(\d+)$/, viewTender], [/^#\/analytics$/, viewAnalytics], [/^#\/landing-performance$/, viewLandingPerformance], [/^#\/campaigns$/, viewCampaigns], [/^#\/campaigns\/(\d+)$/, viewCampaign], [/^#\/customers$/, viewCustomers], [/^#\/customers\/(\d+)$/, viewCustomer],
      [/^#\/ai-jobs\/(\d+)$/, viewAiJob],
   ];
   // ---- scroll position (owner 6.59) ----
@@ -1467,6 +1926,7 @@
     }
     if (o.knowledge_pending) main.appendChild(h('a', { class: 'attn-bar', href: '#/settings/knowledge?status=needs_confirmation' }, icon('alert-triangle'), h('span', null, h('b', null, `${num(o.knowledge_pending)} عنصر في قاعدة المعرفة بانتظار الاعتماد. `),
       'الأرقام والشهادات والأسعار لا تظهر في أي صفحة قبل اعتمادها.'), h('span', { class: 'spacer' }), h('span', { class: 'btn sm' }, 'راجعها')));
+    if (o.compliance) main.appendChild(coComplianceBanner(o.compliance));
     const nx = can('content.read') ? await cdNext().catch(() => null) : null; if (nx) main.appendChild(cdFlows(nx, ['blog', 'blog_social', 'social']));
     // Additive (6.128): since-last-visit summary, then the Decision Inbox
     // section after the KPI grid. Existing overview order is unchanged.
@@ -6101,7 +6561,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     content_guide: 'تعليمات المحتوى', content_item: 'عنصر محتوى', content_run: 'تشغيل محتوى', content_stream: 'قسم محتوى', content: 'محتوى', withdrawal: 'طلب سحب',
     invoice: 'فاتورة', knowledge_entry: 'عنصر معرفة', email_campaign: 'حملة بريد', campaign: 'حملة', ai_job: 'مهمة ذكاء اصطناعي', db_backup: 'نسخة احتياطية',
     affiliate_contract: 'عقد مسوق', affiliate_terms: 'شروط التسويق بالعمولة', blog_key: 'مفتاح مدونة', landing_guide: 'دليل صفحات الهبوط', media_asset: 'ملف وسائط',
-    pricing_service: 'خدمة تسعير', setting: 'إعداد', site_page: 'صفحة موقع', tracking_parameter: 'معامل تتبع', webhook_endpoint: 'Webhook' };
+    pricing_service: 'خدمة تسعير', compliance_item: 'سجل امتثال', tender_opportunity: 'فرصة مناقصة', tender_settings: 'تعليمات بحث المناقصات', setting: 'إعداد', site_page: 'صفحة موقع', tracking_parameter: 'معامل تتبع', webhook_endpoint: 'Webhook' };
   const AUD_V = { login: 'تسجيل دخول', logout: 'تسجيل خروج', confirm: 'تأكيد', record: 'تسجيل', convert: 'تحويل لعميل', update: 'تعديل', create: 'إنشاء', status: 'تغيير الحالة', publish: 'نشر', email: 'رسالة للعميل',
     note: 'ملاحظة', save: 'حفظ', delete: 'حذف', approve: 'اعتماد', reverse: 'عكس', adjust: 'تعديل مبلغ', recalculate: 'إعادة احتساب', review: 'مراجعة', fail: 'فشل', archive: 'أرشفة', upsert: 'حفظ', revoke: 'إلغاء',
     secret_reveal: 'كشف مفتاح', secret_reveal_denied: 'محاولة كشف مفتاح مرفوضة', password_change: 'تغيير كلمة المرور', mfa_enable: 'تفعيل التحقق بخطوتين', mfa_disable: 'إيقاف التحقق بخطوتين', unlock: 'فك القفل',

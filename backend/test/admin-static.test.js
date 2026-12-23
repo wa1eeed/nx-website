@@ -21,7 +21,7 @@ test('admin.js has no duplicate function names in the same scope level', () => {
 test('sidebar: marketing directly above marketing partners, renamed section (owner 6.95)', () => {
   const nav = SRC.slice(SRC.indexOf('const NAV = ['), SRC.indexOf('const SETTINGS = ['));
   const groups = [...nav.matchAll(/^\s{4}\['([^']+)',/gm)].map(m => m[1]);
-  assert.deepEqual(groups, ['المحتوى', 'المبيعات', 'التسويق', 'شركاء التسويق', 'المالية', 'النظام']);
+  assert.deepEqual(groups, ['المحتوى', 'المبيعات', 'التسويق', 'شركاء التسويق', 'المالية', 'الشركة', 'النظام']);
   assert.doesNotMatch(nav, /\['الشركاء',/, 'old partners section name is gone');
   // routes unchanged
   for (const r of ['#/links', '#/campaigns', '#/analytics', '#/landing-performance', '#/affiliates', '#/referrals', '#/affiliate-program']) {
@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin.js\?v=58/); assert.match(html, /admin\.css\?v=45/);
+  assert.match(html, /admin.js\?v=59/); assert.match(html, /admin\.css\?v=46/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -607,4 +607,19 @@ test('site offers live in the landing pages section, not hub/categories (owner 6
   const section = SRC.slice(SRC.indexOf('async function siteOffersSection'), SRC.indexOf('async function viewHub()'));
   assert.doesNotMatch(section, /viewHub\(\)/, 'save/delete refresh stays in landing pages section');
   assert.match(section, /viewPages\(\)/, 'save/delete refresh returns to landing pages');
+});
+
+test('company section: compliance & tenders nav, routes, overview banner (owner 6.170)', () => {
+  assert.match(SRC, /\['الشركة', \[\['#\/compliance', 'الامتثال والتشغيل', 'shield-check', 'compliance\.read'\], \['#\/tenders', 'فرص المناقصات', 'target', 'tenders\.read'\]\]\]/);
+  assert.match(SRC, /\[\/\^#\\\/compliance\$\/, viewCompliance\]/);
+  assert.ok(SRC.includes('viewTender]'), 'tender detail route');
+  assert.ok(SRC.includes('viewTender]'), 'tender detail route');
+  assert.match(SRC, /o\.compliance\) main\.appendChild\(coComplianceBanner\(o\.compliance\)\)/, 'overview banner wired');
+  for (const t of ['السجلات والتراخيص', 'الاشتراكات', 'العقود والالتزامات', 'سجل تجاري', 'شهادة زكاة', 'منصة اعتماد']) {
+    assert.ok(SRC.includes(t), `compliance tab/template ${t}`);
+  }
+  assert.match(SRC, /get_tender_search_instructions/, 'settings tab names the MCP tool');
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  assert.match(css, /\.co-banner\.is-alert\{/, 'alert banner style');
+  assert.match(css, /\.co-page \.form-control[^}]*min-height:44px/, '44px fields');
 });
