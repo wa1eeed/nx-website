@@ -11,6 +11,43 @@ are named here.
 
 ## [Unreleased]
 
+### Company compliance & tender opportunities (owner 6.170, 2026-12-23)
+
+- New sidebar section «الشركة» with two pages, migration
+  `064_company_compliance_tenders`. «الامتثال والتشغيل» (`#/compliance`):
+  company records and government licences, subscriptions (services, domains)
+  and a third tab «العقود والالتزامات» (contracts, insurance, obligations,
+  government-platform accounts), each with expiry date, computed days
+  remaining and urgency (expired/urgent/soon/ok/no-date), reminder window,
+  amount/cycle, responsible, links and notes; search, urgency filter, sort,
+  add/edit/delete, and starter templates that only prefill the form (no seeded
+  records). The overview gains a dedicated compliance banner (health, next
+  expiry with countdown, expired/urgent counts) that turns to an alert naming
+  the most urgent record when something is expired or near expiry, fed by a
+  permission-gated `compliance` block in `GET /api/hub/overview`.
+- «فرص المناقصات» (`#/tenders`): opportunity cards in the blog/calendar
+  visual language (fit score, entity, deadline countdown, value/document
+  price, status, score reasons), search/status/source filters, score/deadline
+  sort, manual add/edit, and a details page (`#/tenders/:id`) with full
+  description/scope, requirements and documents checklists, eligibility,
+  timeline, financials, risks, status change, owner notes (add/delete) and
+  delete with confirmation. The «الإعدادات» tab stores the owner's binding
+  MCP search instructions (free text + include/exclude keywords, activities,
+  regions, sources, value range, minimum days to deadline, scoring guidance,
+  exclusions, required output fields).
+- One service (`modules/company`) behind panel, REST and nine new MCP tools
+  (`get_tender_search_instructions` — read before searching and obey —,
+  `list/get/upsert_tender_opportunity` deduped on source+reference or URL,
+  `add_tender_note`, `update_tender_status`, `delete_tender_opportunity`,
+  `list_compliance_items`, `upsert_compliance_item`). Permissions
+  `compliance.read/write`, `tenders.read/write/manage`: super_admin all,
+  ai_agent tenders read+write only (no compliance, no delete/instructions),
+  finance compliance.read. Every mutation audited in its transaction.
+  Regression: `hub-company`, company assertions in `admin-static`, banner and
+  pages in `admin-dom`; admin assets bumped (css v46, js v59). Deploy: Hub
+  only (migration 064 runs on boot); then the owner enters the real records
+  and writes the tender search instructions.
+
 ### Business Hub fast three-step request form (owner 6.169, 2026-12-23)
 
 - Owner rejected the seven-station journey form as too many steps for a landing

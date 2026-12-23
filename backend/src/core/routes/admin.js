@@ -39,6 +39,7 @@ const CTE = require('../../modules/content/engine');
 const CMD = require('../../modules/content/commands');
 const ART = require('../../modules/content/articles');
 const VF = require('../../modules/verify/service');
+const CO = require('../../modules/company/service');
 
 const COOKIE = 'nx_hub';
 const router = express.Router();
@@ -208,6 +209,7 @@ router.get('/overview', A(async (a) => {
   if (out.affiliates) Object.assign(out.affiliates, (await query(`SELECT count(*) FILTER (WHERE status='suspended')::int AS suspended FROM affiliate_profiles`)).rows[0],
     a.permissions.has('referrals.read') ? { referrals: (await query(`SELECT count(*) FILTER (WHERE status NOT IN ('successful','rejected','cancelled','reversed'))::int AS open,
       count(*) FILTER (WHERE status='successful')::int AS successful, count(*) FILTER (WHERE created_at >= now() - interval '30 days')::int AS month FROM referrals`)).rows[0] } : {});
+  if (a.permissions.has('compliance.read')) out.compliance = await CO.complianceSummary(a);
   if (a.permissions.has('audit.read')) out.recent_activity = (await query(`SELECT id, at, actor_label, channel, action, entity_type, entity_id FROM audit_logs ORDER BY id DESC LIMIT 10`)).rows;
   return out;
 }));
@@ -585,5 +587,22 @@ router.get('/verify/watchlists', A((a) => VF.watchlists(a, {}, 'GET')));
 router.post('/verify/watchlists', A((a, r) => VF.watchlists(a, r.body || {}, 'POST')));
 router.delete('/verify/watchlists/:id', A((a, r) => VF.watchlists(a, { id: r.params.id }, 'DELETE')));
 router.get('/verify/export', A((a, r) => VF.exportData(a, r.query.kind)));
+
+// Company operations (owner 6.170): compliance & renewals + tender opportunities
+router.get('/compliance', A((a, r) => CO.listCompliance(a, r.query)));
+router.get('/compliance/summary', A((a) => CO.complianceSummary(a)));
+router.post('/compliance', A((a, r) => CO.upsertCompliance(a, r.body || {})));
+router.post('/compliance/:id', A((a, r) => CO.upsertCompliance(a, { ...(r.body || {}), id: r.params.id })));
+router.delete('/compliance/:id', A((a, r) => CO.deleteCompliance(a, r.params.id)));
+router.get('/tenders', A((a, r) => CO.listTenders(a, r.query)));
+router.get('/tenders/settings', A((a) => CO.tenderSettings(a)));
+router.put('/tenders/settings', A((a, r) => CO.saveTenderSettings(a, r.body || {})));
+router.post('/tenders', A((a, r) => CO.upsertTender(a, r.body || {})));
+router.get('/tenders/:id', A((a, r) => CO.getTender(a, r.params.id)));
+router.post('/tenders/:id', A((a, r) => CO.upsertTender(a, { ...(r.body || {}), id: r.params.id })));
+router.post('/tenders/:id/status', A((a, r) => CO.updateTenderStatus(a, r.params.id, (r.body || {}).status)));
+router.delete('/tenders/:id', A((a, r) => CO.deleteTender(a, r.params.id)));
+router.post('/tenders/:id/notes', A((a, r) => CO.addTenderNote(a, r.params.id, (r.body || {}).body)));
+router.delete('/tenders/:id/notes/:noteId', A((a, r) => CO.deleteTenderNote(a, r.params.id, r.params.noteId)));
 
 module.exports = router;

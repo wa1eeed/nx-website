@@ -107,7 +107,7 @@ document.documentElement.appendChild(document.body);
 const app=new Element('div'); app.id='app'; document.body.appendChild(app);
 document.activeElement=document.body;
 
-const PERMS=['content.read','content.write','content.manage','content.approve','site.read','site.write','site.publish','landing.read','landing.write','landing.publish','hub.manage','media.write','leads.read','leads.write','customers.read','customers.write','forms.read','forms.write','tracking.read','tracking.write','campaigns.read','campaigns.write','analytics.read','affiliates.read','affiliates.manage','referrals.read','referrals.manage','payments.read','payments.record','payments.confirm','commissions.read','commissions.approve','commissions.pay','commissions.manage','audit.read','settings.manage','notifications.manage','users.manage','knowledge.read','knowledge.write','knowledge.approve','pricing.read','pricing.write','pricing.publish','integrations.manage','verify.read','verify.run','verify.people','verify.manage','verify.watch'];
+const PERMS=['content.read','content.write','content.manage','content.approve','site.read','site.write','site.publish','landing.read','landing.write','landing.publish','hub.manage','media.write','leads.read','leads.write','customers.read','customers.write','forms.read','forms.write','tracking.read','tracking.write','campaigns.read','campaigns.write','analytics.read','affiliates.read','affiliates.manage','referrals.read','referrals.manage','payments.read','payments.record','payments.confirm','commissions.read','commissions.approve','commissions.pay','commissions.manage','audit.read','settings.manage','notifications.manage','users.manage','knowledge.read','knowledge.write','knowledge.approve','pricing.read','pricing.write','pricing.publish','integrations.manage','verify.read','verify.run','verify.people','verify.manage','verify.watch','compliance.read','compliance.write','tenders.read','tenders.write','tenders.manage'];
 const calls=[];
 let spamReleased=false;
 const decided={guide:false,marketer:false,withdrawal:false,referral:false};
@@ -124,6 +124,9 @@ async function fetchMock(url,opts={}){
       commissions:{under_review:2,pending:1},commission_amounts:{payable:'700',approved:'300',under_review:'200',pending:'100',paid:'1000'}},
     affiliates:{active:9,pending:1,suspended:1,referrals:{open:4,successful:6}},
     pages:[{status:'published',n:12},{status:'draft',n:3},{status:'archived',n:1}],knowledge_pending:0,series,
+    compliance:{total:3,by_category:{records:1,subscriptions:1,obligations:1},expired:0,urgent:1,soon:0,ok:2,no_date:0,health:'urgent',
+      next_expiry:{id:1,title:'نطاق nx.sa',category:'subscriptions',expiry_date:'2027-01-12',days_remaining:20,urgency:'urgent'},
+      urgent_items:[{id:1,title:'نطاق nx.sa',category:'subscriptions',expiry_date:'2027-01-12',days_remaining:20,urgency:'urgent'}]},
     recent_leads:[{id:5,ref_code:'NX-L-5',name:'سارة العمري',company:'شركة سارة',interest:'منصة',source:'form',status:'new',created_at:'2026-12-20T08:00:00Z'}],recent_pages:[{id:9,slug:'technology-partner',internal_name:'شريكك التقني',status:'published',lang:'ar',page_type:'offer',visibility:'public',featured:true,featured_rank:1,updated_at:'2026-12-20T09:00:00Z'}],recent_activity:[
       {id:2,at:new Date(Date.now()-3600e3).toISOString(),actor_label:'Fares (w@example.com)',channel:'mcp',action:'landing_page.publish',entity_type:'landing_page',entity_id:'9'},
       {id:1,at:new Date(Date.now()-2*864e5).toISOString(),actor_label:'w@example.com',channel:'admin',action:'lead.update',entity_type:'lead',entity_id:'3'}]});
@@ -171,6 +174,12 @@ async function fetchMock(url,opts={}){
   if(path==='/verify/catalog') return ok({total:2,items:[
     {provider:'sft',endpoint:'/free/tiktok/search',display_name:'TikTok Search',platform:'tiktok',enabled:true,instructions_ar:'بحث',limits_text:'50/hour'},
     {provider:'tinyfish',endpoint:'/free/search',display_name:'Web Search',platform:'web',enabled:true,instructions_ar:'ويب',limits_text:'30/min'}]});
+  if(path==='/compliance') return ok({total:1,items:[{id:1,category:'records',item_type:'سجل تجاري',title:'السجل التجاري',issuer:'وزارة التجارة',reference_number:'CR-1',issue_date:'2026-01-01',expiry_date:'2027-01-12',reminder_days:45,amount:null,currency:'SAR',billing_cycle:'',status:'active',responsible:'',url:'',document_url:'',notes:'',auto_renew:false,days_remaining:20,urgency:'urgent'}],
+    summary:{total:1,by_category:{records:1,subscriptions:0,obligations:0},expired:0,urgent:1,soon:0,ok:0,no_date:0,health:'urgent',next_expiry:{id:1,title:'السجل التجاري',category:'records',expiry_date:'2027-01-12',days_remaining:20,urgency:'urgent'},urgent_items:[{id:1,title:'السجل التجاري',category:'records',expiry_date:'2027-01-12',days_remaining:20,urgency:'urgent'}]}});
+  if(path==='/tenders') return ok({total:1,sources:['اعتماد'],counts:{new:1},closing_soon:0,items:[{id:7,title:'تطوير منصة رقمية',entity:'جهة حكومية',source:'اعتماد',external_ref:'T-100',source_url:'https://example.com/t/100',tender_type:'competition',activity:'تقنية المعلومات',region:'الرياض',description:'وصف الفرصة',scope:'نطاق العمل',requirements:['سجل تجاري ساري'],documents:['كراسة الشروط'],eligibility:'شركات تقنية',published_at:'2026-12-20T08:00:00Z',questions_deadline:null,submission_deadline:'2027-01-05T08:00:00Z',opening_at:null,document_price:'500',estimated_value:'900000',currency:'SAR',fit_score:82,score_reasons:['يطابق نشاط NX'],risks:['موعد ضيق'],next_step:'شراء الوثائق',status:'new',days_to_deadline:13,deadline_urgency:'soon',created_at:'2026-12-20T08:00:00Z',updated_at:'2026-12-20T08:00:00Z'}]});
+  if(path==='/tenders/7') return ok({item:{id:7,title:'تطوير منصة رقمية',entity:'جهة حكومية',source:'اعتماد',external_ref:'T-100',source_url:'https://example.com/t/100',tender_type:'competition',activity:'تقنية المعلومات',region:'الرياض',description:'وصف الفرصة',scope:'نطاق العمل',requirements:['سجل تجاري ساري'],documents:['كراسة الشروط'],eligibility:'شركات تقنية',published_at:'2026-12-20T08:00:00Z',questions_deadline:null,submission_deadline:'2027-01-05T08:00:00Z',opening_at:null,document_price:'500',estimated_value:'900000',currency:'SAR',fit_score:82,score_reasons:['يطابق نشاط NX'],risks:['موعد ضيق'],next_step:'شراء الوثائق',status:'new',days_to_deadline:13,deadline_urgency:'soon',created_at:'2026-12-20T08:00:00Z',updated_at:'2026-12-20T08:00:00Z'},
+    notes:[{id:3,tender_id:7,body:'ملاحظة المالك',author:'w@example.com',created_at:'2026-12-21T08:00:00Z'}]});
+  if(path==='/tenders/settings') return ok({settings:{instructions:'ابحث في اعتماد',include_keywords:['منصة رقمية'],exclude_keywords:[],activities:[],regions:[],sources:['اعتماد'],min_estimated_value:null,max_estimated_value:null,min_days_to_deadline:7,scoring_guidance:'',exclusions:'',required_output_fields:[],updated_at:'2026-12-21T08:00:00Z',updated_by:'w@example.com'}});
   return err(404,{error:'not mocked '+path});
 }
 const listeners={};
@@ -360,5 +369,22 @@ const findText=(txt)=>document.querySelectorAll('button').find(b=>b.textContent.
   assert.ok(document.querySelector('.si-gauge'),'si confidence gauge');
   assert.ok(app.textContent.includes('سجل العمليات والتدقيق'),'si audit timeline');
   console.log('social intel visual ok');
+  // company: compliance & tenders (6.170) — overview banner + pages + detail
+  location.hash='#/'; ctx.dispatch('hashchange',{}); await tick(12);
+  assert.ok(document.querySelector('.co-banner.is-alert'),'compliance alert banner on overview');
+  assert.ok(app.textContent.includes('شارفت على الانتهاء')&&app.textContent.includes('نطاق nx.sa'),'banner names the urgent item');
+  location.hash='#/compliance'; ctx.dispatch('hashchange',{}); await tick(12);
+  assert.ok(app.textContent.includes('الامتثال والتشغيل')&&app.textContent.includes('السجلات والتراخيص')&&app.textContent.includes('العقود والالتزامات'),'compliance tabs');
+  assert.ok(document.querySelector('.co-card'),'compliance countdown card');
+  assert.ok(app.textContent.includes('السجل التجاري'),'compliance record rendered');
+  location.hash='#/tenders'; ctx.dispatch('hashchange',{}); await tick(12);
+  assert.ok(app.textContent.includes('فرص المناقصات')&&app.textContent.includes('تطوير منصة رقمية'),'tender card');
+  assert.ok(document.querySelector('.co-score'),'tender fit score');
+  location.hash='#/tenders/7'; ctx.dispatch('hashchange',{}); await tick(12);
+  assert.ok(app.textContent.includes('نطاق العمل')&&app.textContent.includes('المتطلبات')&&app.textContent.includes('الجدول الزمني'),'tender detail sections');
+  assert.ok(app.textContent.includes('ملاحظة المالك')&&app.textContent.includes('حذف الفرصة'),'tender notes + delete');
+  location.hash='#/tenders?tab=settings'; ctx.dispatch('hashchange',{}); await tick(12);
+  assert.ok(app.textContent.includes('تعليمات بحث الفرص')&&app.textContent.includes('get_tender_search_instructions'),'tender settings tab');
+  console.log('company compliance+tenders ok');
   console.log('ALL DOM SIM OK'); process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1);});

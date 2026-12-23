@@ -60,6 +60,7 @@ by step, so `/admin` becomes the control panel for the whole site. The code live
 | Landing pages and conversion | [LANDING_DESIGN_GUIDE.md](LANDING_DESIGN_GUIDE.md) (the owner's binding rules, edited in /admin), [KNOWLEDGE_BASE.md](KNOWLEDGE_BASE.md) (the approved facts about NX), [PRICING.md](PRICING.md) (prices and packages per service), [CONVERSION_ENGINE.md](CONVERSION_ENGINE.md), standards in [`backend/standards/`](../../backend/standards) |
 | Blog and social media content | [CONTENT_ENGINE.md](CONTENT_ENGINE.md) (plan, schedule, instructions, approval, executor runs, Buffer) |
 | Analytics | [ANALYTICS.md](ANALYTICS.md) (360 view, definitions, channels, filters) |
+| Company operations | [COMPANY_OPERATIONS.md](COMPANY_OPERATIONS.md) (compliance & renewals register, tender opportunities + MCP search instructions) |
 | Tracking and attribution | [TRACKING_ENGINE.md](TRACKING_ENGINE.md), [TRACKING_PARAMETER_STANDARDS.md](TRACKING_PARAMETER_STANDARDS.md), [AFFILIATE_ATTRIBUTION_RULES.md](AFFILIATE_ATTRIBUTION_RULES.md) |
 | CRM (requests, leads, customers) and notifications | [LEAD_MANAGEMENT.md](LEAD_MANAGEMENT.md), [NOTIFICATION_ENGINE.md](NOTIFICATION_ENGINE.md) |
 | Affiliate program | [AFFILIATE_PROGRAM_ARCHITECTURE.md](AFFILIATE_PROGRAM_ARCHITECTURE.md), [AFFILIATE_PORTAL.md](AFFILIATE_PORTAL.md), [AFFILIATE_COMMISSION_RULES.md](AFFILIATE_COMMISSION_RULES.md), [AFFILIATE_FINANCIAL_LEDGER.md](AFFILIATE_FINANCIAL_LEDGER.md) |
