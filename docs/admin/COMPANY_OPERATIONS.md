@@ -1,11 +1,12 @@
-# Company operations — compliance & tender opportunities (owner 6.170, polished 6.171, mobile 6.172)
+# Company operations — compliance & tender opportunities (owner 6.170, polished 6.171, mobile 6.172, executor pass 6.173)
 
 Two owner-facing modules under the new sidebar section «الشركة» (Company) in
 `/admin`, sharing one service (`backend/src/modules/company/service.js`) across
 the panel, REST (`/api/hub/compliance`, `/api/hub/tenders`) and MCP, so
 permissions, validation and audit are identical on every channel. Migration
 `064_company_compliance_tenders.sql`, polished by
-`065_company_pages_polish.sql` (owner 6.171).
+`065_company_pages_polish.sql` (owner 6.171), executor pass/read state by
+`066_tender_executor_pass.sql` (owner 6.173).
 
 ## «الامتثال والتشغيل» — compliance & renewals (`#/compliance`)
 
@@ -79,6 +80,36 @@ The company's own register: what expires, when, and how many days remain.
   sources, min/max estimated value, minimum days to deadline, scoring
   guidance, exclusions, required output fields). Saving needs
   `tenders.manage` and is audited.
+- Executor pass card («إعدادات المنفذ ومروره», owner 6.173) at the top of
+  the settings tab: enable toggle and update cadence — daily, weekly, or
+  custom every N hours (1–720) — with the last pass time, its result
+  (found/added counts and summary) and the next due time / due-now /
+  overdue state. Default is enabled + daily, due immediately until the
+  first recorded pass. The Hub cannot wake an assistant by itself: the
+  contract is that whenever an executor passes by (its scheduled pass or
+  any chat) it checks `due_now` (`get_tender_executor_status`, or
+  `settings.executor` inside `get_tender_search_instructions`); if due, it
+  searches per the binding instructions, upserts what it finds, then calls
+  `record_tender_executor_pass` (`tenders.write`) with found/added counts,
+  which stamps the pass and computes the next due time. Saving the cadence
+  needs `tenders.manage` and never consumes the default search
+  instructions (separate `executor_updated_*` columns).
+- Read/unread (owner 6.173): new opportunities are unread (`read_at` null;
+  pre-existing rows stayed unread). The sidebar shows the unread count
+  beside «فرص المناقصات» exactly like orders (`.snav-count`, fed by
+  `GET /tenders/attention`, updated in place after mark-read), and the
+  overview payload carries the same summary under `tenders`. Opening the
+  details page marks the opportunity read (explicit «تعليم كمقروءة» button
+  too), «تعليم الكل كمقروء» sits in the banner, unread cards carry an
+  accent edge, bold title and «غير مقروءة» chip, and the filter bar has a
+  read-state filter. Marking read needs `tenders.write` and is audited
+  (`tender.read` / `tender.read_all`).
+- Latest-opportunities banner (owner 6.173) on the tenders page: counts
+  added today / this week (Sunday start) / this month on Asia/Riyadh
+  calendar boundaries, the unread count, and the newest opportunity's
+  title, entity and relative time, linking to its details. The same
+  summary is in `listTenders`, `GET /tenders/summary` and the overview
+  payload.
 - Dedupe: an upsert matching an existing `source + external_ref`, or the same
   `source_url`, updates that record instead of duplicating it, and a deduped
   update never resets the owner's pipeline status unless `status` is passed
@@ -91,7 +122,9 @@ The company's own register: what expires, when, and how many days remain.
 
 | Tool | Permission | Purpose |
 |---|---|---|
-| `get_tender_search_instructions` | `tenders.read` | **Mandatory first step before searching**; returns the owner's binding instructions |
+| `get_tender_search_instructions` | `tenders.read` | **Mandatory first step before searching**; returns the owner's binding instructions plus `settings.executor` (cadence, last pass, `next_due_at`, `due_now`) |
+| `get_tender_executor_status` | `tenders.read` | Cheap executor-pass check: cadence, last pass/result, next due, `due_now`; if due, search + upsert + record the pass |
+| `record_tender_executor_pass` | `tenders.write` | Stamp a completed pass (found/added counts + summary); computes the next due time |
 | `list_tender_opportunities` | `tenders.read` | Recorded opportunities with score and days to deadline |
 | `get_tender_opportunity` | `tenders.read` | Full details incl. notes |
 | `upsert_tender_opportunity` | `tenders.write` | Create/update, deduped as above |
@@ -115,12 +148,17 @@ compact countdown row, full-row card titles (status/deadline chip wraps
 under), 44px+ touch targets and 16px dialog inputs (no focus zoom). The
 filter bar carries an explicit `flex-direction:row` — Tabler's `.card`
 column flex otherwise shrinks its fields and stretches them vertically.
+The 6.173 latest banner and executor card follow the same layer: banner
+stats become an equal 3-column grid with a full-width 44px mark-all button,
+and the executor save button stretches full width.
 
 ## Audit and tests
 
 Every mutation (compliance create/update/delete; tender create/update/
-status/note/note-delete/settings/delete) writes an `audit_logs` row in the
-same transaction (`compliance.*`, `tender.*`). Covered by
-`backend/test/hub-company.test.js` (permissions, CRUD, urgency computation,
-dedupe, notes, delete, settings, audit), the company assertions in
-`admin-static.test.js`, and the banner/pages exercise in `admin-dom.test.js`.
+status/note/note-delete/settings/delete/read/read-all/executor-settings/
+executor-pass) writes an `audit_logs` row in the same transaction
+(`compliance.*`, `tender.*`). Covered by `backend/test/hub-company.test.js`
+(permissions, CRUD, urgency computation, dedupe, notes, delete, settings,
+executor cadence/due math, summary boundaries, read state, audit), the
+company assertions in `admin-static.test.js`, and the banner/pages exercise
+in `admin-dom.test.js`.

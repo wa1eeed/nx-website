@@ -1,5 +1,5 @@
 'use strict';
-/* Company operations (owner 6.170, polished 6.171): «الامتثال والتشغيل» (records, licences,
+/* Company operations (owner 6.170, polished 6.171, executor pass 6.173): «الامتثال والتشغيل» (records, licences,
  * subscriptions, contracts/obligations with expiry countdowns) and
  * «فرص المناقصات» (tender opportunities + the owner's binding MCP search
  * instructions). One service for the panel, REST and MCP: permissions are
@@ -15,6 +15,7 @@ const CYCLES = ['', 'once', 'monthly', 'quarterly', 'semiannual', 'annual', 'bie
 const COMPLIANCE_STATUS = ['active', 'pending', 'archived', 'cancelled'];
 const TENDER_TYPES = ['competition', 'direct_purchase', 'other'];
 const TENDER_STATUS = ['new', 'reviewing', 'interested', 'preparing', 'submitted', 'won', 'lost', 'excluded', 'expired'];
+const EXECUTOR_CADENCES = ['daily', 'weekly', 'custom'];
 
 const txt = (v, max = 2000) => (v == null ? '' : String(v).trim().slice(0, max));
 const has = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k) && o[k] !== undefined;
@@ -191,11 +192,11 @@ const T_COLS = `id, title, entity, source, external_ref, source_url, dedupe_key,
   activity, region, description, scope, requirements, documents, eligibility,
   published_at, questions_deadline, submission_deadline, opening_at,
   document_price::text AS document_price, estimated_value::text AS estimated_value, currency,
-  fit_score, score_reasons, risks, next_step, status, created_by, updated_by, created_at, updated_at`;
+  fit_score, score_reasons, risks, next_step, status, read_at, created_by, updated_by, created_at, updated_at`;
 function decorateT(r) {
   const days = r.submission_deadline
     ? dayDiff(riyadhToday(), new Date(new Date(r.submission_deadline).getTime() + 3 * 3600e3).toISOString().slice(0, 10)) : null;
-  return { ...r, days_to_deadline: days, deadline_urgency: days == null ? 'no-date' : days < 0 ? 'expired' : days <= 7 ? 'urgent' : days <= 30 ? 'soon' : 'ok' };
+  return { ...r, unread: !r.read_at, days_to_deadline: days, deadline_urgency: days == null ? 'no-date' : days < 0 ? 'expired' : days <= 7 ? 'urgent' : days <= 30 ? 'soon' : 'ok' };
 }
 const dedupeKeyOf = (v) => {
   const src = txt(v.source, 200).toLowerCase(); const ref = txt(v.external_ref, 200).toLowerCase();
@@ -267,6 +268,7 @@ async function listTenders(actor, q = {}) {
   const [sources, regions, entities] = await Promise.all([facet('source'), facet('region'), facet('entity')]);
   const counts = Object.fromEntries(TENDER_STATUS.map(s => [s, items.filter(i => i.status === s).length]));
   return { ok: true, items, total: items.length, sources, regions, entities, counts,
+    summary: await tenderSummary(actor),
     closing_soon: items.filter(i => i.days_to_deadline != null && i.days_to_deadline >= 0 && i.days_to_deadline <= 7
       && !['won', 'lost', 'excluded', 'expired', 'submitted'].includes(i.status)).length };
 }
@@ -363,6 +365,149 @@ async function deleteTenderNote(actor, id, noteId) {
   });
 }
 
+
+/* ---------------- tender summary, read state, executor pass (owner 6.173) ---------------- */
+
+// Asia/Riyadh calendar boundaries for "added today / this week / this
+// month": today starts at Riyadh midnight, the week on Sunday (Saudi week),
+// the month on the 1st. Returned as UTC instants for created_at comparison.
+function summaryBoundaries(now = new Date()) {
+  const riyadh = new Date(now.getTime() + 3 * 3600e3);
+  const y = riyadh.getUTCFullYear(), m = riyadh.getUTCMonth(), d = riyadh.getUTCDate();
+  const midnight = (yy, mm, dd) => new Date(Date.UTC(yy, mm, dd) - 3 * 3600e3);
+  return {
+    today_start: midnight(y, m, d).toISOString(),
+    week_start: midnight(y, m, d - riyadh.getUTCDay()).toISOString(),
+    month_start: midnight(y, m, 1).toISOString(),
+  };
+}
+async function tenderSummary(actor, now = new Date()) {
+  requirePerm(actor, 'tenders.read');
+  const b = summaryBoundaries(now);
+  const { rows } = await pool.query(
+    `SELECT count(*)::int AS total,
+       count(*) FILTER (WHERE read_at IS NULL)::int AS unread,
+       count(*) FILTER (WHERE created_at >= $1)::int AS today,
+       count(*) FILTER (WHERE created_at >= $2)::int AS week,
+       count(*) FILTER (WHERE created_at >= $3)::int AS month
+     FROM tender_opportunities`, [b.today_start, b.week_start, b.month_start]);
+  const newest = (await pool.query(
+    `SELECT id, title, entity, source, tender_type, fit_score, status, read_at, created_at
+       FROM tender_opportunities ORDER BY created_at DESC, id DESC LIMIT 1`)).rows[0] || null;
+  return { ...rows[0], newest: newest ? { ...newest, unread: !newest.read_at } : null };
+}
+async function tenderAttention(actor) {
+  requirePerm(actor, 'tenders.read');
+  const { rows } = await pool.query(
+    'SELECT count(*)::int AS unread FROM tender_opportunities WHERE read_at IS NULL');
+  return { ok: true, unread: rows[0].unread };
+}
+async function markTenderRead(actor, id) {
+  requirePerm(actor, 'tenders.write');
+  return tx(async (db) => {
+    const existing = await getTenderRow(db, Number(id));
+    let row = existing;
+    if (!existing.read_at) {
+      row = (await db.query(
+        `UPDATE tender_opportunities SET read_at=now() WHERE id=$1 RETURNING ${T_COLS}`, [existing.id])).rows[0];
+      await audit(db, actor, 'tender.read', { entityType: 'tender_opportunity', entityId: row.id, after: { read_at: row.read_at } });
+    }
+    const unread = (await db.query(
+      'SELECT count(*)::int AS n FROM tender_opportunities WHERE read_at IS NULL')).rows[0].n;
+    return { ok: true, item: decorateT(row), unread };
+  });
+}
+async function markAllTendersRead(actor) {
+  requirePerm(actor, 'tenders.write');
+  return tx(async (db) => {
+    const { rows } = await db.query(
+      'UPDATE tender_opportunities SET read_at=now() WHERE read_at IS NULL RETURNING id');
+    if (rows.length) {
+      await audit(db, actor, 'tender.read_all',
+        { entityType: 'tender_opportunity', entityId: null, meta: { marked: rows.length } });
+    }
+    return { ok: true, marked: rows.length, unread: 0 };
+  });
+}
+
+/* The executor («المنفذ») refresh cadence the owner sets in the tenders
+ * settings tab: daily / weekly / custom every N hours. The Hub cannot wake
+ * an assistant by itself — whenever an executor passes (its own scheduled
+ * pass, any chat), it checks due_now here; if due it searches per the
+ * binding instructions, upserts what it finds, then records the pass. */
+const executorIntervalHours = (row) => (row.executor_cadence === 'weekly' ? 168
+  : row.executor_cadence === 'custom' ? Number(row.executor_interval_hours || 24) : 24);
+function executorStatusOf(row, now = new Date()) {
+  const enabled = row ? row.executor_enabled !== false : true;
+  const cadence = row && EXECUTOR_CADENCES.includes(row.executor_cadence) ? row.executor_cadence : 'daily';
+  const interval = row ? executorIntervalHours({ ...row, executor_cadence: cadence }) : 24;
+  const lastRun = row && row.executor_last_run_at ? new Date(row.executor_last_run_at) : null;
+  const nextDue = lastRun ? new Date(lastRun.getTime() + interval * 3600e3) : null;
+  const dueNow = enabled && (!nextDue || nextDue.getTime() <= now.getTime());
+  return {
+    enabled, cadence,
+    interval_hours: row ? Number(row.executor_interval_hours || 24) : 24,
+    effective_interval_hours: interval,
+    last_run_at: lastRun ? lastRun.toISOString() : null,
+    last_found: row && row.executor_last_found != null ? Number(row.executor_last_found) : null,
+    last_added: row && row.executor_last_added != null ? Number(row.executor_last_added) : null,
+    last_summary: row ? txt(row.executor_last_summary, 2000) : '',
+    last_by: row ? row.executor_last_by || null : null,
+    next_due_at: nextDue ? nextDue.toISOString() : null,
+    due_now: dueNow,
+    overdue: !!(enabled && nextDue && nextDue.getTime() < now.getTime()),
+    updated_at: row ? row.executor_updated_at || null : null,
+    updated_by: row ? row.executor_updated_by || null : null,
+  };
+}
+const EXECUTOR_COLS = `executor_enabled, executor_cadence, executor_interval_hours,
+  executor_last_run_at, executor_last_found, executor_last_added, executor_last_summary,
+  executor_last_by, executor_updated_at, executor_updated_by`;
+async function tenderExecutorStatus(actor) {
+  requirePerm(actor, 'tenders.read');
+  const { rows } = await pool.query(`SELECT ${EXECUTOR_COLS} FROM tender_settings WHERE id=1`);
+  return { ok: true, executor: executorStatusOf(rows[0]) };
+}
+async function saveTenderExecutor(actor, input = {}) {
+  requirePerm(actor, 'tenders.manage');
+  const cur = (await tenderExecutorStatus(actor)).executor;
+  const enabled = has(input, 'enabled') ? !!input.enabled : cur.enabled;
+  const cadence = has(input, 'cadence') ? oneOf(txt(input.cadence), EXECUTOR_CADENCES, 'cadence') : cur.cadence;
+  let interval = has(input, 'interval_hours')
+    ? optInt(input.interval_hours, 'interval_hours', 1, 720) : cur.interval_hours;
+  if (interval == null) interval = 24;
+  return tx(async (db) => {
+    const row = (await db.query(
+      `UPDATE tender_settings SET executor_enabled=$1, executor_cadence=$2, executor_interval_hours=$3,
+         executor_updated_by=$4, executor_updated_at=now()
+       WHERE id=1 RETURNING ${EXECUTOR_COLS}`,
+      [enabled, cadence, interval, actor.label])).rows[0];
+    const executor = executorStatusOf(row);
+    await audit(db, actor, 'tender.executor_settings',
+      { entityType: 'tender_settings', entityId: 1, before: cur, after: executor });
+    return { ok: true, executor };
+  });
+}
+async function recordTenderExecutorPass(actor, input = {}) {
+  requirePerm(actor, 'tenders.write');
+  const found = optInt(input.found_count, 'found_count', 0, 100000);
+  const added = optInt(input.added_count, 'added_count', 0, 100000);
+  if (found == null || added == null) bad('found_count and added_count are required');
+  if (added > found) bad('added_count must not exceed found_count');
+  const summary = txt(input.summary, 2000);
+  return tx(async (db) => {
+    const row = (await db.query(
+      `UPDATE tender_settings SET executor_last_run_at=now(), executor_last_found=$1,
+         executor_last_added=$2, executor_last_summary=$3, executor_last_by=$4
+       WHERE id=1 RETURNING ${EXECUTOR_COLS}`,
+      [found, added, summary, actor.label])).rows[0];
+    const executor = executorStatusOf(row);
+    await audit(db, actor, 'tender.executor_pass',
+      { entityType: 'tender_settings', entityId: 1, after: { found_count: found, added_count: added, summary } });
+    return { ok: true, executor };
+  });
+}
+
 /* ---------------- tender search instructions ---------------- */
 
 /* Owner 6.171 defaults: shown (and binding via MCP) until the owner saves
@@ -389,14 +534,22 @@ const DEFAULT_SETTINGS = {
 const settingsUntouched = (row) => !row || (!row.updated_by && !txt(row.instructions));
 const S_COLS = `instructions, include_keywords, exclude_keywords, activities, regions, sources,
   min_estimated_value::text AS min_estimated_value, max_estimated_value::text AS max_estimated_value,
-  min_days_to_deadline, scoring_guidance, exclusions, required_output_fields, updated_at, updated_by`;
+  min_days_to_deadline, scoring_guidance, exclusions, required_output_fields, updated_at, updated_by,
+  ${EXECUTOR_COLS}`;
+const presentSettings = (row, isDefault) => {
+  const { executor_enabled, executor_cadence, executor_interval_hours, executor_last_run_at,
+    executor_last_found, executor_last_added, executor_last_summary, executor_last_by,
+    executor_updated_at, executor_updated_by, ...rest } = row;
+  return { ...rest, is_default: isDefault, executor: executorStatusOf(row) };
+};
 async function tenderSettings(actor) {
   requirePerm(actor, 'tenders.read');
   const { rows } = await pool.query(`SELECT ${S_COLS} FROM tender_settings WHERE id=1`);
   if (settingsUntouched(rows[0])) {
-    return { ok: true, settings: { ...DEFAULT_SETTINGS, updated_at: null, updated_by: null, is_default: true } };
+    return { ok: true, settings: { ...DEFAULT_SETTINGS, updated_at: null, updated_by: null, is_default: true,
+      executor: executorStatusOf(rows[0]) } };
   }
-  return { ok: true, settings: { ...rows[0], is_default: false } };
+  return { ok: true, settings: presentSettings(rows[0], false) };
 }
 async function saveTenderSettings(actor, input = {}) {
   requirePerm(actor, 'tenders.manage');
@@ -428,19 +581,22 @@ async function saveTenderSettings(actor, input = {}) {
       JSON.stringify(v.regions), JSON.stringify(v.sources), v.min_estimated_value, v.max_estimated_value,
       v.min_days_to_deadline, v.scoring_guidance, v.exclusions, JSON.stringify(v.required_output_fields), actor.label])).rows[0];
     await audit(db, actor, 'tender.settings', { entityType: 'tender_settings', entityId: 1, before: cur, after: row });
-    return { ok: true, settings: row };
+    return { ok: true, settings: presentSettings(row, false) };
   });
 }
 async function tenderSearchInstructions(actor) {
   const { settings } = await tenderSettings(actor);
   return { ok: true,
-    binding: 'These are the owner\'s binding instructions for searching tender opportunities. Read them BEFORE searching, obey every include/exclude rule, value range, deadline minimum and scoring guidance, and record each found opportunity with upsert_tender_opportunity (it dedupes on source+external_ref or source_url). Never invent an opportunity, a value, a deadline or a requirement: copy only what the source states, and leave unknown fields empty.',
+    binding: 'These are the owner\'s binding instructions for searching tender opportunities. Read them BEFORE searching, obey every include/exclude rule, value range, deadline minimum and scoring guidance, and record each found opportunity with upsert_tender_opportunity (it dedupes on source+external_ref or source_url). Never invent an opportunity, a value, a deadline or a requirement: copy only what the source states, and leave unknown fields empty. Executor pass (owner 6.173): settings.executor carries the refresh cadence the owner set (daily/weekly/custom hours), the last pass and next_due_at. Whenever you pass by the Hub and executor.due_now is true, you MUST run the opportunities update in that same pass: search per these instructions, upsert every matching opportunity, then call record_tender_executor_pass with found_count (matching opportunities seen), added_count (newly recorded) and a short summary. If due_now is false and the owner did not ask for a search, do not re-search.',
     settings };
 }
 
 module.exports = {
-  CATEGORIES, DEFAULT_SETTINGS, TENDER_STATUS, TENDER_TYPES, urgencyOf, riyadhToday,
+  CATEGORIES, DEFAULT_SETTINGS, TENDER_STATUS, TENDER_TYPES, EXECUTOR_CADENCES,
+  urgencyOf, riyadhToday, summaryBoundaries, executorStatusOf,
   listCompliance, complianceSummary, upsertCompliance, deleteCompliance,
   listTenders, getTender, upsertTender, updateTenderStatus, deleteTender,
   addTenderNote, deleteTenderNote, tenderSettings, saveTenderSettings, tenderSearchInstructions,
+  tenderSummary, tenderAttention, markTenderRead, markAllTendersRead,
+  tenderExecutorStatus, saveTenderExecutor, recordTenderExecutorPass,
 };
