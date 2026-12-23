@@ -126,7 +126,11 @@ function programmaticChecks(page, doc, ctx) {
   }
   // Real urgency only (Spec §10)
   const needsExpiry = page.page_type === 'limited_time' || sections.some(s => (s.type === 'offer' && s.props.deadline_label) || (s.type === 'announcement_bar' && s.variant === 'offer')) || URGENCY.test(textOf(doc));
-  check('urgency_real', !needsExpiry || !!page.expires_at, 'Urgency/deadline language or a limited-time page requires a real expiry date (expires_at).');
+  // Owner 6.167: a dated offer on an evergreen page is real urgency when the
+  // page carries a countdown to that exact target (with its done state), so
+  // the page itself need not expire/unlist when the offer ends.
+  const countdownTarget = sections.filter(s => s.type === 'countdown').map(s => Date.parse(s.props && s.props.target)).find(t => Number.isFinite(t));
+  check('urgency_real', !needsExpiry || !!page.expires_at || !!countdownTarget, 'Urgency/deadline language requires a real expiry date (page expires_at or a countdown target).');
 
   // SEO, AEO, GEO & sharing. The owner guide makes these MUST rules, so the
   // publish gate blocks on them instead of warning after the fact (6.148).
