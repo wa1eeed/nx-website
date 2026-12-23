@@ -53,6 +53,17 @@ function shutdown(sig) {
   // Health self-check (owner 6.84): logs what the platform depends on and sends
   // deduplicated failure notices. Non-blocking; a failed check never stops boot.
   const health = require('./modules/health/service');
+  const alertSettings = require('./modules/notifications/alert-settings');
+  let lastHealthAt = Date.now();
   health.bootCheck();
-  healthTimer = setInterval(() => health.bootCheck(), 30 * 60e3); healthTimer.unref();
+  // Poll every minute; run only when the owner-configured interval elapsed
+  // (owner 6.175), so interval changes apply without a restart.
+  healthTimer = setInterval(async () => {
+    try {
+      if (alertSettings.shouldRunHealth(lastHealthAt, Date.now(), await alertSettings.getAlertSettings())) {
+        lastHealthAt = Date.now();
+        health.bootCheck();
+      }
+    } catch (e) { console.error('[health] timer', e.message); }
+  }, 60e3); healthTimer.unref();
 })();

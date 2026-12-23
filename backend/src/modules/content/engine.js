@@ -53,7 +53,7 @@ async function fire(run) {
     return tx(async (db) => {
       // The run stays claimable until its alert time, so the backup schedule in Claude can still pick it up.
       const u = (await db.query(`UPDATE content_runs SET fire_error=$2, next_fire_at=CASE WHEN $3 THEN NULL ELSE next_fire_at END WHERE id=$1 RETURNING *`, [r.id, e.message.slice(0, 400), last])).rows[0];
-      if (last) await problem(db, { run_id: Number(r.id), what: 'fire' }, `fire:${r.id}`);
+      if (last) await problem(db, { run_id: Number(r.id), what: 'fire', stream: r.stream }, `fire:${r.id}`);
       return u;
     });
   }
@@ -72,7 +72,7 @@ async function fireWaiting() {
 async function watch() {
   for (const { id } of (await query(`SELECT id FROM content_runs WHERE status = ANY($1) AND alert_at <= now()`, [S.OPEN_RUN])).rows) await tx(async (db) => {
     const r = (await db.query(`UPDATE content_runs SET status='missed', error='not finished in time', finished_at=now() WHERE id=$1 AND status = ANY($2) RETURNING *`, [id, S.OPEN_RUN])).rows[0];
-    if (!r) return; await S.releaseItems(db, id); await problem(db, { run_id: Number(id), what: 'missed' }, `run:${id}`);
+    if (!r) return; await S.releaseItems(db, id); await problem(db, { run_id: Number(id), what: 'missed', stream: r.stream }, `run:${id}`);
   });
   // An article the blog should be showing by now but is not.
   for (const it of (await query(`SELECT id FROM content_items WHERE kind='article' AND status='scheduled' AND publish_at < now() - interval '30 minutes'`)).rows) await tx((db) => problem(db, { item_id: Number(it.id), what: 'article_not_live' }, `live:${it.id}:${S.day(new Date())}`));

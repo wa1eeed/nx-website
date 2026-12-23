@@ -113,3 +113,77 @@ test('the panel has the حالة المنصة page wired in nav and routes', () 
   assert.ok(src.includes('viewHealth'));
   assert.ok(src.includes("api('GET', '/health')"));
 });
+
+test('health alert settings (owner 6.175): defaults, save, permission, timer gate', async () => {
+  const AS = require('../src/modules/notifications/alert-settings');
+  assert.deepEqual(await AS.getAlertSettings(),
+    { health_email_enabled: true, health_digest: true, health_interval_minutes: 30, health_cooldown_hours: 24 });
+  const r = await fetch(`${base}/api/hub/notification-health-settings`, { method: 'PUT',
+    headers: { cookie: adminCookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ health_interval_minutes: 60, health_cooldown_hours: 12, health_email_enabled: true, health_digest: true }) });
+  assert.equal(r.status, 200);
+  assert.equal((await AS.getAlertSettings()).health_interval_minutes, 60);
+  const denied = await fetch(`${base}/api/hub/notification-health-settings`, { method: 'PUT',
+    headers: { cookie: test.editorCookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ health_interval_minutes: 60, health_cooldown_hours: 12 }) });
+  assert.equal(denied.status, 403);
+  const bad = await fetch(`${base}/api/hub/notification-health-settings`, { method: 'PUT',
+    headers: { cookie: adminCookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ health_interval_minutes: 1, health_cooldown_hours: 12 }) });
+  assert.equal(bad.status, 400);
+  assert.equal(AS.shouldRunHealth(1, 1 + 30 * 60e3, { health_interval_minutes: 30 }), true);
+  assert.equal(AS.shouldRunHealth(1, 1 + 29 * 60e3, { health_interval_minutes: 30 }), false);
+  assert.equal(AS.shouldRunHealth(null, 0, {}), true);
+  // restore defaults for the digest test below
+  const { systemActor } = require('../src/core/actor');
+  await AS.saveAlertSettings(systemActor('test'), { ...AS.DEFAULTS });
+});
+
+test('digest: two failing checks emit in-app notices but one email carrier; cooldown expiry re-notifies', async () => {
+  const snap = { checks: [
+    { key: 'sync', label: 'المزامنة مع المدونة وBuffer', state: 'bad', detail: 'Buffer: Buffer request limit reached' },
+    { key: 'storage', label: 'تخزين الملفات R2', state: 'bad', detail: 'مفاتيح التخزين غير مضبوطة.' },
+  ] };
+  const t0 = Date.UTC(2027, 0, 1, 0, 0, 0);
+  const first = await health.checkAndNotify(snap, t0);
+  assert.deepEqual(first.notified.sort(), ['storage', 'sync']);
+  const evs = (await pool.query(
+    "SELECT payload FROM domain_events WHERE type='health.problem' AND payload->>'key' IN ('sync','storage') ORDER BY id")).rows;
+  assert.equal(evs.length, 2, 'in-app notice per check');
+  const carriers = evs.filter(e => !e.payload.email_suppressed);
+  assert.equal(carriers.length, 1, 'one digest email carrier');
+  assert.equal(carriers[0].payload.checks.length, 2, 'digest lists both checks');
+  const again = await health.checkAndNotify(snap, t0 + 3600e3);
+  assert.deepEqual(again.notified, [], 'within cooldown: suppressed');
+  const later = await health.checkAndNotify(snap, t0 + 25 * 3600e3);
+  assert.equal(later.notified.length, 2, 'after cooldown expiry: re-notified');
+});
+
+test('health email off suppresses email only; per-stream missed email cooldown (owner 6.175)', async () => {
+  const AS = require('../src/modules/notifications/alert-settings');
+  const NT = require('../src/modules/notifications/service');
+  const { systemActor } = require('../src/core/actor');
+  await AS.saveAlertSettings(systemActor('test'), { ...AS.DEFAULTS, health_email_enabled: false });
+  assert.equal(await NT.emailSuppressed({ type: 'health.problem', payload: {} }), true);
+  await AS.saveAlertSettings(systemActor('test'), { ...AS.DEFAULTS });
+
+  const ev = { type: 'content.problem', payload: { run_id: 1, what: 'missed', stream: 'blog_social' } };
+  assert.equal(await NT.emailSuppressed(ev), false, 'no prior missed email: allowed');
+  const e = (await pool.query(
+    `INSERT INTO domain_events(type, aggregate_type, aggregate_id, payload, idempotency_key)
+     VALUES ('content.problem','content','1',$1,'test:missed:1') RETURNING id`,
+    [JSON.stringify(ev.payload)])).rows[0];
+  await pool.query(
+    `INSERT INTO notification_deliveries(event_id, channel, recipient, status, sent_at)
+     VALUES ($1,'email','owner@test','sent',now())`, [e.id]);
+  assert.equal(await NT.emailSuppressed(ev), true, 'second missed run within 24h: email suppressed');
+  assert.equal(await NT.emailSuppressed({ ...ev, payload: { ...ev.payload, stream: 'blog' } }), false,
+    'cooldown is per stream');
+  const CT = require('../src/modules/content/service');
+  await CT.updateStream(systemActor('test'), 'blog_social', { settings: { missed_email_enabled: false } });
+  await pool.query("UPDATE notification_deliveries SET sent_at = now() - interval '2 days'");
+  assert.equal(await NT.emailSuppressed(ev), true, 'stream toggle off suppresses even after cooldown');
+  await CT.updateStream(systemActor('test'), 'blog_social',
+    { settings: { missed_email_enabled: true, missed_email_cooldown_hours: 1 } });
+  assert.equal(await NT.emailSuppressed(ev), false, 'cooldown expired and toggle on: allowed');
+});

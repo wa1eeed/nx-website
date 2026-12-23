@@ -386,6 +386,7 @@ router.post('/notifications/read', A((a, r) => NT.markRead(a, r.body || {})));
 router.get('/notification-rules', A((a) => NT.listRules(a)));
 router.put('/notification-rules', A((a, r) => NT.saveRule(a, r.body || {})));
 router.put('/notification-reminder-settings', A((a, r) => NT.saveReminderSettings(a, r.body || {})));
+router.put('/notification-health-settings', A((a, r) => NT.saveAlertSettings(a, r.body || {})));
 
 // affiliate program (M5)
 router.get('/affiliates', A((a, r) => AF.listAffiliates(a, r.query)));

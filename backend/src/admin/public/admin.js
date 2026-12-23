@@ -4476,6 +4476,26 @@
             fld('الحد الأقصى للتذكيرات لكل فترة', fR.max_reminders, '0 = بلا حد أقصى')),
           h('button', { class: 'btn primary', type: 'submit' }, 'حفظ إعدادات التذكير')));
       }
+      { // Health-alert controls (owner 6.175): interval, email cooldown, digest.
+        const hs = nr.health_alert_settings || { health_interval_minutes: 30, health_email_enabled: true, health_cooldown_hours: 24, health_digest: true };
+        const outH = h('div');
+        const interval = h('input', { type: 'number', min: 5, max: 1440, step: 1, value: hs.health_interval_minutes });
+        const cooldown = h('input', { type: 'number', min: 1, max: 720, step: 1, value: hs.health_cooldown_hours });
+        const emailOn = h('input', { type: 'checkbox', checked: hs.health_email_enabled !== false });
+        const digest = h('input', { type: 'checkbox', checked: hs.health_digest !== false });
+        main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault();
+          act(() => api('PUT', '/notification-health-settings', { health_interval_minutes: Number(interval.value),
+            health_cooldown_hours: Number(cooldown.value), health_email_enabled: emailOn.checked, health_digest: digest.checked }),
+            'حُفظت إعدادات تنبيه حالة المنصة', outH); } },
+          h('h2', null, 'تنبيه حالة المنصة'), outH,
+          h('p', { class: 'small muted' }, 'فحص الصحة خفيف ومحلي: نبض قاعدة البيانات وحالة الضبط المحفوظة، ولا يتصل بـBuffer أو المدونة، فكل 30 دقيقة صحي ولا يضغط شيئاً. التحكم في الإزعاج من البريد: فاصل التكرار والملخص المجمع. الإشعارات داخل اللوحة تستمر دائماً.'),
+          h('div', { class: 'grid2' },
+            fld('فاصل فحص الصحة (دقيقة)', interval, '5 إلى 1440. الافتراضي 30، ويُطبق دون إعادة تشغيل'),
+            fld('فاصل تكرار بريد المشكلة نفسها (ساعة)', cooldown, '24 = مرة باليوم كحد أقصى. جرّب 6 أو 12 أو 72')),
+          h('label', { class: 'check' }, digest, h('span', null, 'بريد مجمع واحد لكل المشاكل بدل بريد لكل مشكلة')),
+          h('label', { class: 'check' }, emailOn, h('span', null, 'إرسال بريد تنبيه حالة المنصة')),
+          h('button', { class: 'btn primary', type: 'submit' }, 'حفظ إعدادات تنبيه الصحة')));
+      }
       const card = h('div', { class: 'card' }, h('h2', null, 'قواعد الإشعارات'),
         h('p', { class: 'small muted' }, 'لكل نوع إشعار قاعدة مستقلة: التفعيل، القناة (داخل اللوحة أو بريد)، الأدوار والمستلمون، ومستوى تفاصيل البريد (مفصّل يعرض كل البيانات، ومختصر يعرض العنوان والملخص وملاحظة مكان التفاصيل فقط). صيغة البريد موحدة بقالب الشركة وبلا زر؛ آخر البريد ملاحظة تسمي القسم والصفحة.'),
 
@@ -8127,12 +8147,12 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       s.setup.length ? h('div', { class: 'ct-setup' }, h('b', null, 'أكمل هذه الخطوات أولاً:'), h('ul', null, s.setup.map(x => h('li', null, x.text)))) : null));
     main.appendChild(ctTimesNote(s, o));
     const days = CT_DAYS.map((d, i) => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: i, checked: c.days.includes(i) }), h('span', null, d))); const runs = ctTimes(c.run_times, s.key === 'blog' ? 'متى يبدأ المساعد المنفّذ الكتابة؟' : 'متى يبدأ المساعد المنفّذ التجهيز؟', o.claude.linked ? 'توقيت الرياض. يبدأ في الوقت المحدد بفارق دقيقة تقريباً.' : 'توقيت الرياض. ينفّذه المساعد المنفّذ في أول مرور بعد هذا الوقت. وقت النشر نفسه دقيق ولا يتأثر.');
-    const n = (k, min, max) => h('input', { type: 'number', min, max, value: c[k], required: true }); const alert = n('alert_after_minutes', 15, 720); const pub = s.key === 'blog' ? h('input', { type: 'time', value: c.publish_time, required: true }) : null; const gap = s.key !== 'blog' ? n('min_gap_minutes', 0, 240) : null; const hor = s.key === 'social' ? n('horizon_days', 1, 14) : null;
+    const n = (k, min, max) => h('input', { type: 'number', min, max, value: c[k], required: true }); const alert = n('alert_after_minutes', 15, 720); const missMail = h('input', { type: 'checkbox', checked: c.missed_email_enabled !== false }); const missCool = n('missed_email_cooldown_hours', 1, 720); if (c.missed_email_cooldown_hours == null) missCool.value = 24; const pub = s.key === 'blog' ? h('input', { type: 'time', value: c.publish_time, required: true }) : null; const gap = s.key !== 'blog' ? n('min_gap_minutes', 0, 240) : null; const hor = s.key === 'social' ? n('horizon_days', 1, 14) : null;
     const slots = s.key === 'social' ? o.channels.map(ch => { const v = c.slots[ch.service] || { week: [], weekend: [] }; return { k: ch.service, w: ctTimes(v.week, 'الأحد إلى الخميس'), e: ctTimes(v.weekend, 'الجمعة والسبت') }; }) : [];
-    main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); const b = { days: days.map(l => l.querySelector('input')).filter(i => i.checked).map(i => Number(i.value)), run_times: runs.value(), alert_after_minutes: Number(alert.value) }; if (pub) b.publish_time = pub.value; if (gap) b.min_gap_minutes = Number(gap.value); if (hor) b.horizon_days = Number(hor.value);
+    main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); const b = { days: days.map(l => l.querySelector('input')).filter(i => i.checked).map(i => Number(i.value)), run_times: runs.value(), alert_after_minutes: Number(alert.value), missed_email_enabled: missMail.checked, missed_email_cooldown_hours: Number(missCool.value) }; if (pub) b.publish_time = pub.value; if (gap) b.min_gap_minutes = Number(gap.value); if (hor) b.horizon_days = Number(hor.value);
       if (slots.length) b.slots = { ...c.slots, ...Object.fromEntries(slots.map(x => [x.k, { week: x.w.value(), weekend: x.e.value() }])) }; put({ settings: b }, 'حُفظت المواعيد'); } }, h('h2', null, 'المواعيد'), h('div', { class: 'f' }, h('span', null, 'الأيام'), h('div', { class: 'row ct-days' }, days)), runs.el,
       slots.length ? h('div', null, h('h3', null, 'أوقات النشر لكل قناة'), slots.map(x => h('fieldset', { class: 'ct-slot' }, h('legend', null, ctChan(x.k)), x.w.el, x.e.el))) : null,
-      h('div', { class: 'grid2' }, pub ? fld('وقت نشر المقال', pub, 'إذا اكتمل بعد هذا الوقت يُنشر مباشرة.') : null, hor ? fld('كم يوماً يجهّز مقدماً؟', hor) : null, gap ? fld('أقل فاصل بين منشورين في القناة (دقيقة)', gap) : null, fld('نبّهني إذا لم يكتمل خلال (دقيقة)', alert, 'تنبيه في اللوحة وبالبريد.')), h('button', { class: 'btn primary', type: 'submit' }, 'حفظ المواعيد')));
+      h('div', { class: 'grid2' }, pub ? fld('وقت نشر المقال', pub, 'إذا اكتمل بعد هذا الوقت يُنشر مباشرة.') : null, hor ? fld('كم يوماً يجهّز مقدماً؟', hor) : null, gap ? fld('أقل فاصل بين منشورين في القناة (دقيقة)', gap) : null, fld('نبّهني إذا لم يكتمل خلال (دقيقة)', alert, 'تنبيه في اللوحة دائماً، وبالبريد حسب الضبط التالي.'), fld('فاصل تكرار بريد الفوات (ساعة)', missCool, '24 = بريد فوات واحد باليوم لهذا القسم كحد أقصى')), h('label', { class: 'check' }, missMail, h('span', null, 'إرسال بريد عند فوات تشغيلة أو فشلها في هذا القسم')), h('button', { class: 'btn primary', type: 'submit' }, 'حفظ المواعيد')));
     if (!manage) return;
     const mode = h('select', null, h('option', { value: 'auto' }, 'ينشر تلقائياً بعد اجتياز الفحص'), h('option', { value: 'review' }, 'ينتظر اعتمادي دائماً')); mode.value = c.review; const chat = h('input', { type: 'checkbox', checked: c.chat_approval }); const fw = h('textarea', { rows: 2, value: (c.forbidden_words || []).join('\n') });
     const cats = s.key === 'blog' ? Object.entries(CT_CAT).map(([k, l]) => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: k, checked: c.review_categories.includes(k) }), h('span', null, l))) : []; const mw = s.key === 'blog' ? n('min_words', 100, 5000) : null; const ms = s.key === 'blog' ? n('min_sources', 0, 20) : null;
@@ -8447,8 +8467,13 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
               h('span', { class: 'small muted' }, r.trigger === 'manual' ? 'يدوية' : 'يومية مجدولة', ' · ', ctWhen(r.started_at), r.bytes != null ? ` · ${size(r.bytes)}` : '', r.error ? h('span', { class: 'ct-err' }, ` · ${r.error}`) : null))))) : null));
       }
     }
-    main.appendChild(h('p', { class: 'small muted' },
-      'تُفحص هذه العناصر عند بدء الخدمة وكل ثلاثين دقيقة، ويصلك إشعار واحد في اليوم عن كل مشكلة مستمرة. تنبيهات الإشعارات تُعدل من الإعدادات ثم الإشعارات.'));
+    { const a = s.alerts || {}; const st = a.settings || {};
+      main.appendChild(h('p', { class: 'small muted' },
+        `تُفحص هذه العناصر عند بدء الخدمة وكل ${num(st.health_interval_minutes || 30)} دقيقة. `,
+        st.health_email_enabled === false ? 'بريد تنبيه الصحة موقوف، والإشعارات داخل اللوحة مستمرة. '
+          : `بريد المشكلة نفسها يتكرر كل ${num(st.health_cooldown_hours || 24)} ساعة كحد أقصى${st.health_digest === false ? '' : '، والمشاكل المتزامنة تصل في بريد مجمع واحد'}. `,
+        a.last_email_at ? ['آخر بريد صحة أُرسل: ', ctWhen(a.last_email_at), '. '] : '',
+        h('a', { href: '#/settings/notifications' }, 'ضبط فاصل الفحص والبريد من الإعدادات ← الإشعارات'))); }
   }
   route();
 })();
