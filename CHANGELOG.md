@@ -11,6 +11,13 @@ are named here.
 
 ## [Unreleased]
 
+### Landing colloquial copy templates (owner 6.177, 2026-12-24)
+
+- Customer-facing Arabic is unified Saudi colloquial with no tanween: the
+  offer price screen-reader prefix is now «بدل» and the inline countdown
+  says «19 يوم» instead of the formal tanween forms. Landing page copy
+  itself was republished from the panel/MCP (Arabic v72).
+
 ### Landing measurement + speed pass (owner-agreed, 2026-12-24)
 
 - **Measurement:** a form request now records which section held the form and the
