@@ -11,6 +11,26 @@ are named here.
 
 ## [Unreleased]
 
+### Notification controls: health interval/cooldown/digest + per-stream missed email (owner 6.175, 2026-12-24)
+
+- Settings → الإشعارات gains «تنبيه حالة المنصة»: health-check interval
+  minutes (5–1440, default 30 — the check is a light local snapshot, so 30
+  minutes is healthy; the server polls every minute and runs only when the
+  configured interval elapsed, so changes apply without restart), email
+  repeat cooldown hours (1–720, default 24), digest toggle (default on: one
+  combined email listing all failing checks instead of one per check;
+  in-app notices stay per check), and health email on/off. Stored in
+  `settings.hub_health_alerts`, audited, `notifications.manage`; REST
+  `PUT /notification-health-settings`, MCP `update_health_alert_settings`,
+  current values ride `list_notification_rules` and the health snapshot
+  (with last health email time, shown on «حالة المنصة»).
+- Each content stream's schedule form gains missed/failed email controls:
+  `missed_email_enabled` (default on) and `missed_email_cooldown_hours`
+  (1–720, default 24 = at most one missed email per stream per day).
+  Suppression is email-only; the in-app notice is always recorded. Run
+  times, days and `alert_after_minutes` were already editable there.
+  Panel assets css v51 / js v63. No migration (settings key + stream JSON).
+
 ### Tender source links + executor pass request (owner 6.174, 2026-12-24)
 
 - «مصادر البحث — روابط المواقع» card in the tenders settings tab: add website

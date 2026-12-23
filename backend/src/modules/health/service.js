@@ -15,6 +15,7 @@ const crypto = require('crypto');
 const { pool, query } = require('../../db/pool');
 const { requirePerm } = require('../../core/actor');
 const { emit } = require('../../core/events');
+const AS = require('../notifications/alert-settings');
 
 const VERSION = require('../../../package.json').version;
 const MIGRATIONS_DIR = path.join(__dirname, '..', '..', 'db', 'migrations');
@@ -147,6 +148,10 @@ async function snapshot() {
       at: r.updated_at, title: r.title || null, channel: r.channel, error: r.error || 'فشل النشر.' }));
   out.errors = [...runErrors, ...itemErrors].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 8);
 
+  out.alerts = { settings: await AS.getAlertSettings(),
+    last_email_at: (await query(`SELECT max(d.sent_at) AS at FROM notification_deliveries d
+      JOIN domain_events e ON e.id=d.event_id
+      WHERE e.type='health.problem' AND d.channel='email' AND d.status='sent'`)).rows[0].at };
   out.overall = out.checks.some(c => c.state === 'bad') ? 'bad' : out.checks.some(c => ['warn', 'todo'].includes(c.state)) ? 'warn' : 'ok';
   return out;
 }
@@ -165,22 +170,35 @@ async function ensureRules() {
     ON CONFLICT (event_type, channel) DO NOTHING`);
 }
 
-const riyadhDay = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(d);
-
-/** Emit one notice per failing check, at most once per distinct failure per day.
+/** Emit one notice per failing check, at most once per distinct failure per
+ * cooldown window (owner 6.175; default 24h = the previous once-a-day).
+ * With the digest on, only the first newly-emitted notice carries the email
+ * and it lists every currently failing check; the rest are in-app only.
  * Stream run failures are excluded: content.problem already reported them. */
-async function checkAndNotify(snap) {
+async function checkAndNotify(snap, now = Date.now()) {
   const s = snap || await snapshot();
   const failing = s.checks.filter(c => c.state === 'bad' && c.key !== 'db');
   if (!failing.length) return { snapshot: s, notified: [] };
   await ensureRules();
+  const settings = await AS.getAlertSettings();
+  const bucket = AS.cooldownBucket(now, settings);
+  const items = failing.map(c => ({ ...c,
+    fingerprint: crypto.createHash('sha256').update(`${c.key}:${c.detail}`).digest('hex').slice(0, 12) }));
+  for (const c of items) c.idempotencyKey = `health.problem:${c.key}:${c.fingerprint}:${bucket}`;
+  const existing = new Set((await query(
+    'SELECT idempotency_key FROM domain_events WHERE idempotency_key = ANY($1)',
+    [items.map(c => c.idempotencyKey)])).rows.map(r => r.idempotency_key));
+  const fresh = items.filter(c => !existing.has(c.idempotencyKey));
   const notified = [];
-  for (const c of failing) {
-    const fingerprint = crypto.createHash('sha256').update(`${c.key}:${c.detail}`).digest('hex').slice(0, 12);
+  for (const [i, c] of fresh.entries()) {
+    const carriesEmail = settings.health_email_enabled && (!settings.health_digest || i === 0);
     const id = await emit({ query }, 'health.problem', {
       aggregateType: 'health', aggregateId: c.key,
-      payload: { key: c.key, label: c.label, detail: c.detail },
-      idempotencyKey: `health.problem:${c.key}:${fingerprint}:${riyadhDay()}`,
+      payload: { key: c.key, label: c.label, detail: c.detail, fingerprint: c.fingerprint,
+        email_suppressed: !carriesEmail,
+        ...(carriesEmail && settings.health_digest && failing.length > 1
+          ? { checks: failing.map(x => ({ key: x.key, label: x.label, detail: x.detail })) } : {}) },
+      idempotencyKey: c.idempotencyKey,
     });
     if (id) notified.push(c.key);
   }

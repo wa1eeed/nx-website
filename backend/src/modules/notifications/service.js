@@ -20,6 +20,7 @@ const { FORMATS } = require('../../core/schema');
 const { HttpError } = require('../../lib/http');
 const mailer = require('../../services/mailer');
 const RS = require('./reminder-settings');
+const AS = require('./alert-settings');
 const config = require('../../config');
 // readable Arabic text for notices (journey test): statuses in words, amounts as "1,150.00 ريال"
 const REF_AR = { interested_lead: 'عميل مهتم', under_review: 'قيد المراجعة', qualified: 'مؤهل', in_progress: 'قيد التنفيذ', awaiting_payment: 'بانتظار الدفع', successful: 'ناجحة', rejected: 'مرفوضة', cancelled: 'ملغاة', reversed: 'معكوسة' };
@@ -263,8 +264,15 @@ async function describe(ev) {
   if (['content.problem', 'content.review', 'command.done', 'executor.changed'].includes(ev.type)) return require('../content/notices').describe(ev.type, p);
   if (ev.type === 'backup.problem') return { title: 'فشل النسخ الاحتياطي لقاعدة البيانات', body: `${p.detail || ''} افتح صفحة حالة المنصة، بطاقة النسخ الاحتياطي، لمعرفة السبب وإصلاحه ثم اضغط «نسخ الآن».`.trim(),
     link: '/admin/#/health', extraEmails: [], badge: 'تنبيه النسخ الاحتياطي' };
-  if (ev.type === 'health.problem') return { title: `تنبيه حالة المنصة: ${p.label || 'فحص فاشل'}`, body: `${p.detail || ''} افتح صفحة حالة المنصة لمعرفة التفاصيل وطريقة الإصلاح.`.trim(),
-    link: '/admin/#/health', extraEmails: [], badge: 'تنبيه حالة المنصة' };
+  if (ev.type === 'health.problem') {
+    if (Array.isArray(p.checks) && p.checks.length > 1) return {
+      title: `تنبيه حالة المنصة: ${p.checks.length} مشاكل`,
+      body: `${p.checks.map(c => `${c.label}: ${c.detail || ''}`).join(' · ')} افتح صفحة حالة المنصة لمعرفة التفاصيل وطريقة الإصلاح.`.trim(),
+      link: '/admin/#/health', extraEmails: [], badge: 'تنبيه حالة المنصة',
+      sections: [{ title: 'المشاكل الحالية', rows: p.checks.map(c => [c.label, c.detail || '']) }] };
+    return { title: `تنبيه حالة المنصة: ${p.label || 'فحص فاشل'}`, body: `${p.detail || ''} افتح صفحة حالة المنصة لمعرفة التفاصيل وطريقة الإصلاح.`.trim(),
+      link: '/admin/#/health', extraEmails: [], badge: 'تنبيه حالة المنصة' };
+  }
   return null;
 }
 
@@ -275,6 +283,30 @@ async function recipients(rule, info) {
     if (a && !users.some(u => Number(u.id) === Number(a.id))) users.push(a);
   }
   return users;
+}
+
+/** Owner 6.175: email-only suppression. The in-app notice is always recorded;
+ * health digest/cooldown and per-stream missed-run controls silence email. */
+async function emailSuppressed(ev) {
+  const p = ev.payload || {};
+  if (ev.type === 'health.problem') {
+    if (p.email_suppressed) return true;
+    return !(await AS.getAlertSettings()).health_email_enabled;
+  }
+  if (ev.type === 'content.problem' && ['missed', 'failed'].includes(p.what) && p.stream) {
+    const S = require('../content/service');
+    if (!S.STREAMS.includes(p.stream)) return false;
+    const st = (await S.stream(p.stream)).settings;
+    if (st.missed_email_enabled === false) return true;
+    const hours = Number(st.missed_email_cooldown_hours) || 24;
+    const last = (await query(`SELECT max(d.sent_at) AS at FROM notification_deliveries d
+      JOIN domain_events e ON e.id=d.event_id
+      WHERE e.type='content.problem' AND e.payload->>'stream'=$1
+        AND e.payload->>'what' IN ('missed','failed')
+        AND d.channel='email' AND d.status='sent'`, [p.stream])).rows[0].at;
+    return !!last && Date.now() - new Date(last).getTime() < hours * 3600e3;
+  }
+  return false;
 }
 
 async function handle(ev) {
@@ -295,6 +327,7 @@ async function handle(ev) {
       continue;
     }
     // email
+    if (await emailSuppressed(ev)) continue;
     let emails = [...new Set([...users.map(u => u.email), ...rule.emails, ...info.extraEmails].map(e => String(e).toLowerCase()).filter(e => FORMATS.email(e)))];
     // An active email rule that resolves to nobody (roles emptied, no active
     // holder) must not swallow the notice silently: MAIL_ADMIN is the
@@ -342,7 +375,7 @@ async function listRules(actor) {
   const log = (await query(`SELECT d.channel, d.recipient, d.status, d.attempts, d.last_error, d.created_at, e.type FROM notification_deliveries d LEFT JOIN domain_events e ON e.id=d.event_id
     WHERE d.channel='email' ORDER BY d.id DESC LIMIT 30`)).rows;
   return { rules: rules.map(r => ({ id: Number(r.id), event_type: r.event_type, channel: r.channel, roles: r.roles, emails: r.emails, to_assigned: r.to_assigned, active: r.active, detail_level: r.detail_level || 'detailed' })),
-    event_types: EVENT_TYPES, email: mailer.status(), recent_emails: log, reminder_settings: await RS.getReminderSettings() };
+    event_types: EVENT_TYPES, email: mailer.status(), recent_emails: log, reminder_settings: await RS.getReminderSettings(), health_alert_settings: await AS.getAlertSettings() };
 }
 async function saveRule(actor, input = {}) {
   requirePerm(actor, 'notifications.manage');
@@ -365,4 +398,4 @@ async function saveRule(actor, input = {}) {
   }).then(() => listRules(actor));
 }
 
-module.exports = { handle, whereNote, listMine, markRead, listRules, saveRule, saveReminderSettings: RS.saveReminderSettings, EVENT_TYPES };
+module.exports = { handle, whereNote, listMine, markRead, listRules, saveRule, saveReminderSettings: RS.saveReminderSettings, saveAlertSettings: AS.saveAlertSettings, emailSuppressed, EVENT_TYPES };

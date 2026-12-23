@@ -35,9 +35,9 @@ const STREAMS = ['blog', 'blog_social', 'social'];
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 const SIZES = { twitter: { image: '1080x1350', video: '1080x1920' }, instagram: { image: '1080x1350', video: '1080x1920' }, tiktok: { image: '1080x1920', video: '1080x1920' } };
 const DEFAULTS = {
-  blog: { days: ALL_DAYS, run_times: ['05:37'], publish_time: '08:00', alert_after_minutes: 150, review: 'auto', review_categories: [], min_words: 700, min_sources: 2, forbidden_words: [], chat_approval: false },
-  blog_social: { days: ALL_DAYS, run_times: ['10:55', '18:55'], alert_after_minutes: 60, review: 'auto', min_gap_minutes: 30, excluded_slugs: [], sizes: SIZES, forbidden_words: [], chat_approval: false },
-  social: { days: ALL_DAYS, run_times: ['23:10'], alert_after_minutes: 180, review: 'auto', horizon_days: 3, min_gap_minutes: 30, sizes: SIZES, forbidden_words: [], chat_approval: false,
+  blog: { days: ALL_DAYS, run_times: ['05:37'], publish_time: '08:00', alert_after_minutes: 150, missed_email_enabled: true, missed_email_cooldown_hours: 24, review: 'auto', review_categories: [], min_words: 700, min_sources: 2, forbidden_words: [], chat_approval: false },
+  blog_social: { days: ALL_DAYS, run_times: ['10:55', '18:55'], alert_after_minutes: 60, missed_email_enabled: true, missed_email_cooldown_hours: 24, review: 'auto', min_gap_minutes: 30, excluded_slugs: [], sizes: SIZES, forbidden_words: [], chat_approval: false },
+  social: { days: ALL_DAYS, run_times: ['23:10'], alert_after_minutes: 180, missed_email_enabled: true, missed_email_cooldown_hours: 24, review: 'auto', horizon_days: 3, min_gap_minutes: 30, sizes: SIZES, forbidden_words: [], chat_approval: false,
     slots: { twitter: { week: ['07:45', '13:15', '21:30'], weekend: ['13:30', '17:00', '21:30'] }, instagram: { week: ['13:00', '17:00', '21:00'], weekend: ['13:00', '17:00', '21:00'] },
       tiktok: { week: ['17:00', '20:30', '22:30'], weekend: ['17:00', '20:30', '22:30'] } } },
 };
@@ -59,6 +59,8 @@ function cleanSettings(key, patch, cur) {
     else if (k === 'run_times') next.run_times = times(patch.run_times, 'run_times', 1);
     else if (k === 'publish_time') { if (!HM.test(patch.publish_time)) throw bad('publish_time must be HH:MM'); next.publish_time = patch.publish_time; }
     else if (k === 'alert_after_minutes') int(k, 15, 720);
+    else if (k === 'missed_email_cooldown_hours') int(k, 1, 720);
+    else if (k === 'missed_email_enabled') next.missed_email_enabled = patch.missed_email_enabled === true;
     else if (k === 'min_gap_minutes') int(k, 0, 240);
     else if (k === 'horizon_days') int(k, 1, 14);
     else if (k === 'min_words') int(k, 100, 5000);
@@ -781,7 +783,7 @@ async function finish(id, status, { report, error } = {}) {
     await releaseItems(db, id);
     await db.query(`DELETE FROM content_items WHERE run_id=$1 AND title='' AND slug IS NULL AND kind='article'`, [id]);
     if (status === 'done' && r.stream === 'command') await emit(db, 'command.done', { aggregateType: 'content_run', aggregateId: id, payload: { run_id: Number(id) }, idempotencyKey: `command.done:${id}` });
-    if (status === 'failed') await emit(db, 'content.problem', { aggregateType: 'content_run', aggregateId: id, payload: { run_id: Number(id), what: 'failed' }, idempotencyKey: `content.problem:run:${id}` });
+    if (status === 'failed') await emit(db, 'content.problem', { aggregateType: 'content_run', aggregateId: id, payload: { run_id: Number(id), what: 'failed', stream: r.stream }, idempotencyKey: `content.problem:run:${id}` });
     return r;
   });
 }

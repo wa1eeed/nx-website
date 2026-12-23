@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin.js\?v=62/); assert.match(html, /admin\.css\?v=50/);
+  assert.match(html, /admin.js\?v=63/); assert.match(html, /admin\.css\?v=51/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -693,4 +693,15 @@ test('tender source links + executor pass request (owner 6.174)', () => {
   assert.match(routes, /router\.put\('\/tenders\/source-links'/, 'source-links route');
   assert.match(routes, /router\.post\('\/tenders\/executor\/request'/, 'executor request route');
   assert.match(routes, /router\.post\('\/tenders\/executor\/request\/cancel'/, 'executor request cancel route');
+});
+
+test('notification controls (owner 6.175)', () => {
+  for (const t of ['تنبيه حالة المنصة', 'فاصل فحص الصحة (دقيقة)', 'فاصل تكرار بريد المشكلة نفسها (ساعة)',
+    'بريد مجمع واحد لكل المشاكل', '/notification-health-settings',
+    'فاصل تكرار بريد الفوات (ساعة)', 'إرسال بريد عند فوات تشغيلة',
+    'ضبط فاصل الفحص والبريد من الإعدادات']) {
+    assert.ok(SRC.includes(t), `notification controls ${t}`);
+  }
+  const routes = fs.readFileSync(path.join(__dirname, '../src/core/routes/admin.js'), 'utf8');
+  assert.match(routes, /router\.put\('\/notification-health-settings'/, 'health settings route');
 });

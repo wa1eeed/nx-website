@@ -246,6 +246,10 @@ tool('list_notification_rules', 'notifications.manage', 'Notification rules (eve
 tool('update_notification_rule', 'notifications.manage', 'Create or change the rule for one event + channel (in_app|email).',
   obj({ event_type: { type: 'string', enum: NT.EVENT_TYPES }, channel: { type: 'string', enum: ['in_app', 'email'] }, roles: { type: 'array', items: { type: 'string' } }, emails: { type: 'array', items: { type: 'string' } }, to_assigned: { type: 'boolean' }, active: { type: 'boolean' } }, ['event_type', 'channel']),
   (a, x) => NT.saveRule(a, x));
+tool('update_health_alert_settings', 'notifications.manage', 'Health-check interval (minutes), health email on/off, email cooldown hours and digest mode (owner 6.175). Current values come with list_notification_rules.',
+  obj({ health_interval_minutes: { type: 'integer', minimum: 5, maximum: 1440 }, health_email_enabled: { type: 'boolean' }, health_cooldown_hours: { type: 'integer', minimum: 1, maximum: 720 }, health_digest: { type: 'boolean' } },
+    ['health_interval_minutes', 'health_cooldown_hours']),
+  (a, x) => NT.saveAlertSettings(a, x));
 // ---------------- Affiliates & referrals (Spec §35–§38, §56) ----------------
 tool('list_affiliates', 'affiliates.read', 'Affiliates with status, code, referral and click counts. Filter by status or search text.',
   obj({ status: { type: 'string', enum: AF.STATUSES }, q: { type: 'string' } }), (a, x) => AF.listAffiliates(a, x));
