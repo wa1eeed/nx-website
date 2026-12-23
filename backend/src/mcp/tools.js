@@ -520,13 +520,13 @@ tool('verify_list_investigations','verify.read','Saved investigations with verdi
 tool('verify_watchlists','verify.read','List watchlists, or create/delete one with action and verify.watch permission.',obj({action:{type:'string',enum:['list','create','delete']},id:{type:'integer'},name:{type:'string'},query:{type:'string'},kind:{type:'string'},platforms:{type:'array',items:{type:'string'}},cadence:{type:'string'}}),(a,x)=>VF.watchlists(a,x,x.action==='create'?'POST':x.action==='delete'?'DELETE':'GET'));
 
 
-// ---------------- Company: compliance & tender opportunities (owner 6.170) ----------------
+// ---------------- Company: compliance & tender opportunities (owner 6.170, polished 6.171) ----------------
 tool('get_tender_search_instructions', 'tenders.read',
   'MANDATORY FIRST STEP before searching for tender opportunities: read the owner\'s binding search instructions (free-text instructions, include/exclude keywords, activities, regions, sources, estimated-value range, minimum days to deadline, scoring guidance, exclusions, required output fields) and OBEY them while searching. Do not search, score or record opportunities before reading this, and never record an opportunity that violates an exclusion.',
   obj({}), (a) => CO.tenderSearchInstructions(a));
 tool('list_tender_opportunities', 'tenders.read',
-  'List recorded tender opportunities («فرص المناقصات») with fit score, submission deadline and days remaining. Filter by status/source/search; sort by score (default), deadline or newest. Check this before adding, to avoid duplicates.',
-  obj({ status: { type: 'string', enum: CO.TENDER_STATUS }, source: { type: 'string' }, q: { type: 'string' }, sort: { type: 'string', enum: ['score', 'deadline', 'newest'] } }),
+  'List recorded tender opportunities («فرص المناقصات») with fit score, submission deadline and days remaining. Filter by status/type (competition/direct_purchase/other)/source/region/entity/min_score/deadline window/search; sort by score (default), deadline or newest. Check this before adding, to avoid duplicates.',
+  obj({ status: { type: 'string', enum: CO.TENDER_STATUS }, source: { type: 'string' }, tender_type: { type: 'string', enum: CO.TENDER_TYPES }, region: { type: 'string' }, entity: { type: 'string' }, min_score: { type: 'integer', minimum: 0, maximum: 100 }, deadline_days: { type: 'integer', description: 'Closing within N days; negative means already closed.' }, q: { type: 'string' }, sort: { type: 'string', enum: ['score', 'deadline', 'newest'] } }),
   (a, x) => CO.listTenders(a, x));
 tool('get_tender_opportunity', 'tenders.read',
   'Full details of one tender opportunity by id, including requirements, documents, timeline, score reasons, risks and the owner notes.',
@@ -558,17 +558,27 @@ tool('update_tender_status', 'tenders.write',
 tool('delete_tender_opportunity', 'tenders.manage',
   'PERMANENTLY delete a tender opportunity and its notes (tenders.manage; owner only in practice). Only on the owner explicit instruction naming the opportunity.',
   obj({ id: { type: 'integer' } }, ['id']), (a, x) => CO.deleteTender(a, x.id));
+tool('update_tender_search_instructions', 'tenders.manage',
+  'Save the owner binding tender-search instructions (tenders.manage). Partial updates merge over the current settings (or the owner defaults when nothing was saved yet). Only on the owner explicit instruction; afterwards every assistant must re-read get_tender_search_instructions before searching.',
+  obj({ instructions: { type: 'string' }, include_keywords: { type: 'array', items: { type: 'string' } },
+    exclude_keywords: { type: 'array', items: { type: 'string' } }, activities: { type: 'array', items: { type: 'string' } },
+    regions: { type: 'array', items: { type: 'string' } }, sources: { type: 'array', items: { type: 'string' } },
+    min_estimated_value: { type: 'string' }, max_estimated_value: { type: 'string' },
+    min_days_to_deadline: { type: 'integer', minimum: 0, maximum: 3650 },
+    scoring_guidance: { type: 'string' }, exclusions: { type: 'string' },
+    required_output_fields: { type: 'array', items: { type: 'string' } } }),
+  (a, x) => CO.saveTenderSettings(a, x));
 tool('list_compliance_items', 'compliance.read',
   'List company compliance records («الامتثال والتشغيل»): records/licences, subscriptions, contracts/obligations, each with expiry date, days_remaining and urgency (expired/urgent/soon/ok/no-date), plus a summary with the next expiry. Filter by category, urgency or search.',
   obj({ category: { type: 'string', enum: CO.CATEGORIES }, urgency: { type: 'string', enum: ['expired', 'urgent', 'soon', 'ok', 'no-date', 'closed'] }, q: { type: 'string' } }),
   (a, x) => CO.listCompliance(a, x));
 tool('upsert_compliance_item', 'compliance.write',
   'Create or update a compliance/renewal record (licence, subscription, contract, obligation). With an id it updates that record; with category+reference_number matching an existing record it updates it instead of duplicating. Dates are YYYY-MM-DD; amount is a decimal string. Never invent a licence number, date or amount — record only what the owner or a document states.',
-  obj({ id: { type: 'integer' }, category: { type: 'string', enum: CO.CATEGORIES }, item_type: { type: 'string' },
+  obj({ id: { type: 'integer' }, category: { type: 'string', enum: CO.CATEGORIES }, item_type: { type: 'string', description: 'Free-text type; subscriptions are NOT limited to domain/hosting — any service name fits.' },
     title: { type: 'string' }, issuer: { type: 'string' }, reference_number: { type: 'string' },
     issue_date: { type: 'string' }, expiry_date: { type: 'string' }, reminder_days: { type: 'integer', minimum: 0, maximum: 3650 },
     amount: { type: 'string' }, currency: { type: 'string' },
-    billing_cycle: { type: 'string', enum: ['', 'once', 'monthly', 'quarterly', 'semiannual', 'annual', 'biennial', 'other'] },
+    billing_cycle: { type: 'string', enum: ['', 'once', 'monthly', 'quarterly', 'semiannual', 'annual', 'biennial', 'other'] }, plan: { type: 'string', description: 'Free-text plan/package name for subscriptions.' },
     status: { type: 'string', enum: ['active', 'pending', 'archived', 'cancelled'] }, responsible: { type: 'string' },
     url: { type: 'string' }, document_url: { type: 'string' }, notes: { type: 'string' }, auto_renew: { type: 'boolean' } },
   ['category', 'title']), (a, x) => CO.upsertCompliance(a, x));

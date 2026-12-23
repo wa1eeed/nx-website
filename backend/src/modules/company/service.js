@@ -1,5 +1,5 @@
 'use strict';
-/* Company operations (owner 6.170): «الامتثال والتشغيل» (records, licences,
+/* Company operations (owner 6.170, polished 6.171): «الامتثال والتشغيل» (records, licences,
  * subscriptions, contracts/obligations with expiry countdowns) and
  * «فرص المناقصات» (tender opportunities + the owner's binding MCP search
  * instructions). One service for the panel, REST and MCP: permissions are
@@ -74,7 +74,7 @@ function urgencyOf(item, today = riyadhToday()) {
 /* ---------------- compliance ---------------- */
 const C_COLS = `id, category, item_type, title, issuer, reference_number,
   issue_date::text AS issue_date, expiry_date::text AS expiry_date, reminder_days,
-  amount::text AS amount, currency, billing_cycle, status, responsible, url,
+  amount::text AS amount, currency, billing_cycle, plan, status, responsible, url,
   document_url, notes, auto_renew, created_by, updated_by, created_at, updated_at`;
 const decorateC = (r) => ({ ...r, ...urgencyOf(r) });
 
@@ -92,6 +92,7 @@ function normalizeCompliance(input, base = {}) {
     amount: pick('amount', v => optMoney(v, 'amount'), null),
     currency: pick('currency', currency, 'SAR'),
     billing_cycle: pick('billing_cycle', v => oneOf(txt(v), CYCLES, 'billing_cycle'), ''),
+    plan: pick('plan', v => txt(v, 200), ''),
     status: pick('status', v => oneOf(txt(v), COMPLIANCE_STATUS, 'status'), 'active'),
     responsible: pick('responsible', v => txt(v, 200), ''),
     url: pick('url', v => optUrl(v, 'url'), ''),
@@ -105,7 +106,7 @@ function normalizeCompliance(input, base = {}) {
   return out;
 }
 const C_FIELDS = ['category', 'item_type', 'title', 'issuer', 'reference_number', 'issue_date', 'expiry_date',
-  'reminder_days', 'amount', 'currency', 'billing_cycle', 'status', 'responsible', 'url', 'document_url', 'notes', 'auto_renew'];
+  'reminder_days', 'amount', 'currency', 'billing_cycle', 'plan', 'status', 'responsible', 'url', 'document_url', 'notes', 'auto_renew'];
 
 async function complianceSummary(actor) {
   requirePerm(actor, 'compliance.read');
@@ -247,14 +248,25 @@ async function listTenders(actor, q = {}) {
   const args = []; let w = 'true';
   if (q.status) { args.push(oneOf(txt(q.status), TENDER_STATUS, 'status')); w += ` AND status=$${args.length}`; }
   if (q.source) { args.push(txt(q.source, 200)); w += ` AND source=$${args.length}`; }
+  if (q.tender_type) { args.push(oneOf(txt(q.tender_type), TENDER_TYPES, 'tender_type')); w += ` AND tender_type=$${args.length}`; }
+  if (q.region) { args.push(txt(q.region, 200)); w += ` AND region=$${args.length}`; }
+  if (q.entity) { args.push(txt(q.entity, 300)); w += ` AND entity=$${args.length}`; }
+  if (q.min_score != null && q.min_score !== '') { args.push(optInt(q.min_score, 'min_score', 0, 100)); w += ` AND fit_score >= $${args.length}`; }
   if (q.q) { args.push('%' + txt(q.q, 200) + '%'); w += ` AND (title ILIKE $${args.length} OR entity ILIKE $${args.length} OR activity ILIKE $${args.length} OR external_ref ILIKE $${args.length})`; }
   const order = q.sort === 'deadline' ? 'submission_deadline ASC NULLS LAST, fit_score DESC NULLS LAST'
     : q.sort === 'newest' ? 'id DESC' : 'fit_score DESC NULLS LAST, submission_deadline ASC NULLS LAST';
   const { rows } = await pool.query(`SELECT ${T_COLS} FROM tender_opportunities WHERE ${w} ORDER BY ${order} LIMIT 500`, args);
-  const items = rows.map(decorateT);
-  const sources = (await pool.query(`SELECT DISTINCT source FROM tender_opportunities WHERE source<>'' ORDER BY source`)).rows.map(r => r.source);
+  let items = rows.map(decorateT);
+  if (q.deadline_days != null && q.deadline_days !== '') {
+    const d = optInt(q.deadline_days, 'deadline_days', -3650, 3650);
+    items = d < 0 ? items.filter(i => i.days_to_deadline != null && i.days_to_deadline < 0)
+      : items.filter(i => i.days_to_deadline != null && i.days_to_deadline >= 0 && i.days_to_deadline <= d);
+  }
+  const facet = async (col) => (await pool.query(
+    `SELECT DISTINCT ${col} AS v FROM tender_opportunities WHERE ${col}<>'' ORDER BY ${col}`)).rows.map(r => r.v);
+  const [sources, regions, entities] = await Promise.all([facet('source'), facet('region'), facet('entity')]);
   const counts = Object.fromEntries(TENDER_STATUS.map(s => [s, items.filter(i => i.status === s).length]));
-  return { ok: true, items, total: items.length, sources, counts,
+  return { ok: true, items, total: items.length, sources, regions, entities, counts,
     closing_soon: items.filter(i => i.days_to_deadline != null && i.days_to_deadline >= 0 && i.days_to_deadline <= 7
       && !['won', 'lost', 'excluded', 'expired', 'submitted'].includes(i.status)).length };
 }
@@ -352,13 +364,39 @@ async function deleteTenderNote(actor, id, noteId) {
 }
 
 /* ---------------- tender search instructions ---------------- */
+
+/* Owner 6.171 defaults: shown (and binding via MCP) until the owner saves
+ * his own settings; saving never loses them silently — a partial save starts
+ * from these defaults, and owner-saved settings are never overwritten. */
+const DEFAULT_SETTINGS = {
+  instructions: [
+    'ابحث عن فرص المناقصات والشراء المباشر في المملكة العربية السعودية، واقتصر حصراً على فرص تقنية المعلومات والاتصالات: تطوير الأنظمة والمنصات الرقمية والمواقع والتطبيقات، الربط والتكامل مع الجهات والمنصات الحكومية، الحوسبة السحابية والاستضافة، الأمن السيبراني، البيانات والذكاء الاصطناعي، الدعم والتشغيل والصيانة التقنية، والتحول الرقمي.',
+    'ابحث في جميع المنصات المشهورة في السعودية: منصة اعتماد، منصة تنافُس (tanafos.sa) الخاصة بمنافسات القطاع غير الربحي، بوابات المناقصات في الجهات الحكومية والجامعات والشركات الكبرى، والغرف التجارية، وأي منصة سعودية معروفة لفرص القطاعين العام وغير الربحي والخاص.',
+    'الفرص ليست مناقصات فقط: سجّل أيضاً فرص الشراء المباشر وطلبات عروض الأسعار متى كانت ضمن تقنية المعلومات والاتصالات.',
+    'تفادَ تكرار المنافسات: قبل إضافة أي فرصة راجع الفرص المسجلة (list_tender_opportunities)، وسجّل كل فرصة برقمها في المصدر ورابطها حتى تُحدَّث بدل أن تتكرر؛ وإذا ظهرت الفرصة نفسها في أكثر من منصة فسجّلها مرة واحدة واذكر المصادر الأخرى في الوصف.',
+    'سجّل الفرصة كاملة كما يذكرها المصدر: العنوان والجهة والنوع (مناقصة/شراء مباشر/أخرى) والنشاط والمدينة أو المنطقة والمواعيد وقيمة الوثائق والقيمة التقديرية إن ذُكرت والمتطلبات والمستندات والأهلية، واحسب درجة الملاءمة مع أسبابها والمخاطر والخطوة التالية. لا تخترع قيمة أو موعداً أو شرطاً غير مذكور.',
+  ].join('\n'),
+  include_keywords: ['تقنية المعلومات', 'الاتصالات', 'تطوير أنظمة', 'منصة رقمية', 'موقع إلكتروني', 'تطبيق جوال', 'ربط وتكامل', 'تحول رقمي', 'حوسبة سحابية', 'أمن سيبراني', 'ذكاء اصطناعي', 'دعم فني وتشغيل'],
+  exclude_keywords: ['إنشاءات', 'مقاولات', 'توريد أجهزة فقط', 'أثاث', 'نظافة', 'إعاشة', 'حراسات أمنية', 'تشجير'],
+  activities: ['تقنية المعلومات', 'الاتصالات', 'تطوير البرمجيات والمنصات', 'التحول الرقمي', 'الأمن السيبراني', 'البيانات والذكاء الاصطناعي'],
+  regions: ['كل مناطق المملكة العربية السعودية'],
+  sources: ['منصة اعتماد', 'منصة تنافُس tanafos.sa (منافسات القطاع غير الربحي)', 'بوابات مناقصات الجهات الحكومية', 'الغرف التجارية السعودية', 'منصات المناقصات السعودية المعروفة للقطاعين العام والخاص'],
+  min_estimated_value: null, max_estimated_value: null, min_days_to_deadline: 5,
+  scoring_guidance: 'درجة الملاءمة من 100: تطابق النشاط مع قدرات NX في تقنية المعلومات والاتصالات أولاً، ثم قدرة NX على التنفيذ وحدها دون شركاء، وكفاية الوقت قبل إغلاق التقديم، ووضوح المتطلبات، وحجم الفرصة مقابل جهد التقديم والتنفيذ. اخفض الدرجة عند اشتراط خبرات أو شهادات أو تصنيفات لا تملكها NX، أو موعد ضيق، أو قيمة وثائق عالية مقابل فرصة ضعيفة.',
+  exclusions: 'استبعد كل ما هو خارج تقنية المعلومات والاتصالات مهما بدا مناسباً، والمقاولات والإنشاءات والتوريدات غير التقنية، والفرص المنتهية أو التي أُغلق تقديمها، والمكررة المسجلة من قبل.',
+  required_output_fields: ['title', 'entity', 'tender_type', 'source', 'external_ref', 'source_url', 'activity', 'region', 'submission_deadline', 'description', 'requirements', 'fit_score', 'score_reasons', 'next_step'],
+};
+const settingsUntouched = (row) => !row || (!row.updated_by && !txt(row.instructions));
 const S_COLS = `instructions, include_keywords, exclude_keywords, activities, regions, sources,
   min_estimated_value::text AS min_estimated_value, max_estimated_value::text AS max_estimated_value,
   min_days_to_deadline, scoring_guidance, exclusions, required_output_fields, updated_at, updated_by`;
 async function tenderSettings(actor) {
   requirePerm(actor, 'tenders.read');
   const { rows } = await pool.query(`SELECT ${S_COLS} FROM tender_settings WHERE id=1`);
-  return { ok: true, settings: rows[0] };
+  if (settingsUntouched(rows[0])) {
+    return { ok: true, settings: { ...DEFAULT_SETTINGS, updated_at: null, updated_by: null, is_default: true } };
+  }
+  return { ok: true, settings: { ...rows[0], is_default: false } };
 }
 async function saveTenderSettings(actor, input = {}) {
   requirePerm(actor, 'tenders.manage');
@@ -401,7 +439,7 @@ async function tenderSearchInstructions(actor) {
 }
 
 module.exports = {
-  CATEGORIES, TENDER_STATUS, TENDER_TYPES, urgencyOf, riyadhToday,
+  CATEGORIES, DEFAULT_SETTINGS, TENDER_STATUS, TENDER_TYPES, urgencyOf, riyadhToday,
   listCompliance, complianceSummary, upsertCompliance, deleteCompliance,
   listTenders, getTender, upsertTender, updateTenderStatus, deleteTender,
   addTenderNote, deleteTenderNote, tenderSettings, saveTenderSettings, tenderSearchInstructions,

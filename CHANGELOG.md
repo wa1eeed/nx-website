@@ -11,6 +11,31 @@ are named here.
 
 ## [Unreleased]
 
+### Company pages polish (owner 6.171, 2026-12-23)
+
+- «الامتثال والتشغيل» and «فرص المناقصات» raised to the content calendar /
+  blog / social design standard: navy hero stage with live headline, glass
+  stat tiles and big countdown, pill tabs, labelled filter bar, rich cards
+  with icon tiles and chips, urgency-grouped compliance sections, collapsible
+  explainers, and category/urgency chips on the overview banner. Panel assets
+  css v47 / js v60.
+- Subscriptions are no longer framed as domain/hosting only: free-text type
+  (datalist suggestions: domain, hosting, email, AI tools, design, accounting,
+  CRM, security, backup…), free title/provider and a new free plan/package
+  field (`plan`, migration `065_company_pages_polish`), with quick-add
+  template chips per tab. Templates still only prefill the form.
+- Tender filters: type (مناقصة/شراء مباشر/أخرى), city/region, entity,
+  source/platform, status, closing window and minimum fit score, with active
+  count + clear + result count; matching server-side filters and facets on
+  the list service and MCP tool.
+- Binding default tender-search instructions until the owner saves his own:
+  information technology & telecommunications only; Etimad, Tanafos
+  (منصة تنافُس, tanafos.sa — nonprofit tenders) and other well-known Saudi
+  platforms; direct purchase included; duplicates forbidden. New MCP tool
+  `update_tender_search_instructions` (`tenders.manage`), and `ai_agent` gains
+  `compliance.read`/`compliance.write` so the owner's assistants can add
+  company records (no compliance delete tool).
+
 ### Company compliance & tender opportunities (owner 6.170, 2026-12-23)
 
 - New sidebar section «الشركة» with two pages, migration
