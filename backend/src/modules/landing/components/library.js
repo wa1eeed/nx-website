@@ -361,8 +361,9 @@ function successPanel(st, L) {
 // optional iSales interest on one screen, (2) contact details, (3) a quick summary
 // and send. Branches/channels never get stations of their own; unknown non-consent
 // fields join station 1 and consent fields sit on the summary. Server-rendered
-// complete and submittable without JS (metro, blueprint, keywords and nav start
-// hidden); landing.js adds the metro progress and a light live blueprint.
+// complete and submittable without JS (metro, keywords and nav start hidden);
+// landing.js adds the metro progress. Owner 6.176: the live-blueprint rectangle
+// beside the form was removed — the form stands alone in one clean column.
 const JOURNEY_NEED_FIELDS = ['audience', 'branches', 'current_site', 'message', 'isales_interest'];
 const JOURNEY_CONTACT_FIELDS = ['company', 'name', 'phone', 'email'];
 function journeyStations(form, L) {
@@ -400,22 +401,17 @@ function journeyHtml(p, form, L) {
 ${st.key === 'summary' ? '<div class="lp-journey-summary" data-journey-summary hidden></div>' : ''}
 <div class="lp-station-fields">${st.fields.map(f => formField(f, L)).join('')}</div>
 </section>`).join('');
-  const bpFields = stations.filter(st => st.key !== 'summary').flatMap(st => st.fields);
-  const blueprint = `<aside class="lp-blueprint" data-journey-blueprint hidden aria-label="${esc(j.blueprint_title || (en ? 'Your live blueprint' : 'مخططك الحي'))}">
-<p class="lp-blueprint-t">${icon('target', 'lp-blueprint-ic')}${esc(j.blueprint_title || (en ? 'Your live blueprint' : 'مخططك الحي'))}<span class="lp-blueprint-pct mono" data-blueprint-pct>0%</span></p>
-<ul class="lp-blueprint-lines">${bpFields.map(f => `<li data-bp-row="${esc(f.key)}"><span class="lp-blueprint-l">${esc(f.label)}</span><span class="lp-blueprint-v" data-bp="${esc(f.key)}">${en ? 'Not yet' : 'لسا'}</span></li>`).join('')}</ul>
-<div class="lp-blueprint-bar" aria-hidden="true"><span data-blueprint-bar></span></div></aside>`;
   const nav = `<div class="lp-fnav lp-journey-nav" data-journey-nav hidden>
 <button type="button" class="btn btn-ghost lp-fback" data-journey-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>${en ? 'Back' : 'السابق'}</span></button>
 <button type="button" class="btn btn-primary lp-fnext" data-journey-next><span data-journey-next-label>${en ? 'Next' : 'التالي'}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
-  return { metro, keywords, sections, blueprint, nav };
+  return { metro, keywords, sections, nav };
 }
 def({
   type: 'lead_form', category: 'conversion', variants: ['inline', 'split', 'multi_step', 'journey'],
-  description: 'Lead capture form bound to a Form from the Dynamic Forms module (create it with create_form; reference it by form_key). Submissions are validated and stored server-side, create or update a lead and lock the affiliate referral. Variants: inline, split (copy beside the form), multi_step (fields in steps of three), journey (owner 6.168, simplified 6.169: the same form, action, core fields, validation and success in at most three fast stations — what you need (business type, goal and optional iSales interest on one screen), contact details, then a quick summary and send; metro progress, a light live blueprint, optional quick-word keywords that set existing fields, summary edit before sending, and the plain form submittable without JS).',
+  description: 'Lead capture form bound to a Form from the Dynamic Forms module (create it with create_form; reference it by form_key). Submissions are validated and stored server-side, create or update a lead and lock the affiliate referral. Variants: inline, split (copy beside the form), multi_step (fields in steps of three), journey (owner 6.168, simplified 6.169: the same form, action, core fields, validation and success in at most three fast stations — what you need (business type, goal and optional iSales interest on one screen), contact details, then a quick summary and send; metro progress, optional quick-word keywords that set existing fields, summary edit before sending, and the plain form submittable without JS).',
   schema: { type: 'object', required: ['form_key', 'heading'], properties: { heading: HEADING, text: RICH(300), form_key: T(80, 2), points: list(T(90, 2), 4, 0), privacy_note: RICH(200),
     journey: { type: 'object', description: 'Journey variant options only; never changes fields or submission.',
-      properties: { blueprint_title: T(60, 2, { description: 'Live blueprint panel title, e.g. "مخطط موقعك الحي".' }),
+      properties: { blueprint_title: T(60, 2, { description: 'Deprecated (owner 6.176): accepted for existing pages, no longer rendered.' }),
         keywords: list({ type: 'object', required: ['label', 'field', 'value'], properties: { label: T(40, 2), field: { type: 'string', pattern: '^[a-z][a-z0-9_]{0,39}$', description: 'Existing form field key the quick word fills.' }, value: T(120, 1, { description: 'Value written into that field (an option value for radio/select fields).' }) } }, 8, 0) } } } },
   render: (p, s, ctx) => {
     const form = ctx.forms && ctx.forms.get(p.form_key);
@@ -427,7 +423,7 @@ def({
     const journey = s.variant === 'journey' ? journeyHtml(p, form, L) : null;
     const jAttrs = journey ? ` data-lp-journey="1" data-j-edit="${L === 'en' ? 'Edit' : 'تعديل'}" data-j-empty="${L === 'en' ? 'Not answered' : 'بدون إجابة'}" data-j-progress="${L === 'en' ? 'Step {n} of {t}' : 'خطوة {n} من {t}'}" data-j-next="${L === 'en' ? 'Next' : 'التالي'}" data-j-review="${L === 'en' ? 'Review and send' : 'راجع وأرسل'}"` : '';
     const fieldsHtml = journey
-      ? `<div class="lp-journey-grid"><div class="lp-journey-main">${journey.metro}${journey.keywords}<div class="lp-fields lp-journey-fields">${journey.sections}</div>${journey.nav}</div>${journey.blueprint}</div>`
+      ? `<div class="lp-journey-main">${journey.metro}${journey.keywords}<div class="lp-fields lp-journey-fields">${journey.sections}</div>${journey.nav}</div>`
       : `<div class="lp-fields">${form.fields.map(f => formField(f, L)).join('')}</div>`;
     const html = `<form class="lp-form${s.variant === 'multi_step' ? ' lp-form-multi' : ''}${journey ? ' lp-form-journey' : ''}" method="post" action="/landing/_form/${esc(form.key)}" data-lp-form="${esc(form.key)}" data-lp-sound="${sound ? 1 : 0}"${jAttrs} accept-charset="utf-8">
 <input type="hidden" name="_page" value="${ctx.pageId || ''}"><input type="hidden" name="_lang" value="${L}"><input type="hidden" name="_path" value="${esc(ctx.pagePath || '')}"><input type="hidden" name="_t" value="">

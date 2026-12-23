@@ -11,6 +11,14 @@ are named here.
 
 ## [Unreleased]
 
+### Landing form: blueprint rectangle removed (owner 6.176, 2026-12-24)
+
+- The journey lead form no longer shows the «مخططك الحي» diagram rectangle
+  beside the fields; the form stands alone in one clean centered column.
+  Same fields, destination, validation and success panel; submittable
+  without JS. Existing `journey.blueprint_title` values stay accepted but
+  are no longer rendered.
+
 ### Notification controls: health interval/cooldown/digest + per-stream missed email (owner 6.175, 2026-12-24)
 
 - Settings → الإشعارات gains «تنبيه حالة المنصة»: health-check interval

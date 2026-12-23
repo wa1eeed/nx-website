@@ -564,8 +564,9 @@
       steps.forEach(function (g, n) { g.forEach(function (f) { if (f.getAttribute('data-field') === key) cur = n; }); }); show(true); } };
   }
   // Journey lead form (owner 6.168, simplified 6.169): presentation only over the same
-  // form — at most three fast stations (need, contact, summary), metro progress, a light
-  // live blueprint, quick-word keywords and a summary with edit before sending.
+  // form — at most three fast stations (need, contact, summary), metro progress,
+  // quick-word keywords and a summary with edit before sending. (Blueprint rectangle
+  // removed owner 6.176.)
   // Submission, fields and validation stay exactly the shared form's; server field
   // errors return to their station through goTo(), like multi_step.
   function setupJourney(form) {
@@ -576,7 +577,6 @@
     var metroBtns = Array.prototype.slice.call(form.querySelectorAll('[data-go-station]'));
     var prog = form.querySelector('[data-journey-prog]');
     var bar = form.querySelector('[data-journey-bar]');
-    var blueprint = form.querySelector('[data-journey-blueprint]');
     var kw = form.querySelector('[data-journey-kw]');
     var nav = form.querySelector('[data-journey-nav]');
     var back = form.querySelector('[data-journey-back]');
@@ -585,7 +585,7 @@
     var summaryBox = form.querySelector('[data-journey-summary]');
     var submit = form.querySelector('button[type=submit]');
     var cur = 0, maxReached = 0, autoTimer = null;
-    [metroWrap, blueprint, kw, nav, summaryBox].forEach(function (el) { if (el) el.hidden = false; });
+    [metroWrap, kw, nav, summaryBox].forEach(function (el) { if (el) el.hidden = false; });
     form.classList.add('is-journey');
     function fieldEls(key) { return Array.prototype.slice.call(form.querySelectorAll('[name="' + key + '"]')); }
     function displayValue(key) {
@@ -606,22 +606,6 @@
       if (v && first.type === 'tel') return '+966 ' + v.replace(/^\+?966\s*/, '');
       return v;
     }
-    function updateBlueprint() {
-      if (!blueprint) return;
-      var rows = blueprint.querySelectorAll('[data-bp-row]'), filled = 0;
-      rows.forEach(function (row) {
-        var v = displayValue(row.getAttribute('data-bp-row'));
-        var cell = row.querySelector('[data-bp]');
-        if (cell) cell.textContent = v || cell.getAttribute('data-empty') || cell.textContent;
-        row.classList.toggle('is-filled', !!v);
-        if (v) filled++;
-      });
-      var pct = rows.length ? Math.round(filled / rows.length * 100) : 0;
-      var pctEl = blueprint.querySelector('[data-blueprint-pct]'); if (pctEl) pctEl.textContent = pct + '%';
-      var bpBar = blueprint.querySelector('[data-blueprint-bar]'); if (bpBar) bpBar.style.width = pct + '%';
-    }
-    // remember each blueprint cell's empty placeholder ("لسا" / "Not yet")
-    if (blueprint) blueprint.querySelectorAll('[data-bp]').forEach(function (c) { c.setAttribute('data-empty', c.textContent); });
     function buildSummary() {
       if (!summaryBox) return;
       summaryBox.innerHTML = '';
@@ -677,7 +661,6 @@
         : (form.getAttribute('data-j-next') || nextLabel.textContent);
       if (submit) submit.style.display = last ? '' : 'none';
       if (last) buildSummary();
-      updateBlueprint();
       if (focus) { var q = stations[cur].querySelector('.lp-station-q'); if (q) q.focus({ preventScroll: true }); }
     }
     function advance() { if (validateStation(cur) && cur < stations.length - 1) show(cur + 1, true); }
@@ -695,12 +678,9 @@
         else el.value = val;
       });
       form.dispatchEvent(new Event('change'));
-      updateBlueprint();
       stations.forEach(function (st, n) { if (st.querySelector('.lp-field[data-field="' + key + '"]')) { maxReached = Math.max(maxReached, n); show(n, true); } });
     });
-    form.addEventListener('input', updateBlueprint);
     form.addEventListener('change', function (e) {
-      updateBlueprint();
       // a single-choice station answers and moves on, like the qualifier quiz
       var t = e.target;
       if (!t || t.type !== 'radio') return;

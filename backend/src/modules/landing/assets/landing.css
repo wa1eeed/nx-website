@@ -269,12 +269,10 @@ html:not([dir=rtl]) .lp-fback svg{transform:scaleX(-1)}
 .lpx-count-inline.is-done{color:var(--warn,#F59E0B);font-weight:800}
 .lpx-count.is-done .lpx-count-clock{opacity:.5}
 
-/* Journey lead form (owner 6.168): metro map, story stations, live blueprint, summary.
-   Without JS the metro/blueprint/keywords/nav stay hidden and every station is visible. */
-.lp-journey-grid{display:grid;gap:1.4rem}
-.lp-form.is-journey .lp-journey-grid{grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.lp-form.is-journey .lp-journey-grid{grid-template-columns:minmax(0,1.25fr) minmax(250px,.75fr);align-items:start}}
-.lp-journey-main{display:flex;flex-direction:column;gap:1.1rem;min-width:0}
+/* Journey lead form (owner 6.168; blueprint rectangle removed 6.176): metro map,
+   story stations, summary — the form alone in one clean column.
+   Without JS the metro/keywords/nav stay hidden and every station is visible. */
+.lp-journey-main{display:flex;flex-direction:column;gap:1.1rem;min-width:0;width:100%;max-width:720px;margin-inline:auto}
 .lp-metro-wrap{display:flex;flex-direction:column;gap:.55rem}
 .lp-journey-prog{margin:0;font-size:.85rem;font-weight:700;color:var(--lp-ink2)}
 .lp-metro{list-style:none;margin:0;padding:.2rem 0;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;position:relative}
@@ -304,27 +302,12 @@ html[lang=ar] .lp-station-k{letter-spacing:0}
 .lp-station-q{margin:0 0 1.1rem;font-size:clamp(1.35rem,3vw,1.8rem);line-height:1.4;outline:0}
 .lp-station-fields{display:flex;flex-wrap:wrap;gap:1rem}
 .lp-journey-nav{margin-top:.4rem}
-.lp-blueprint{border-radius:18px;padding:1.2rem 1.25rem;color:#E8EEF8;background:linear-gradient(160deg,#0B1A3A,#050B18);box-shadow:0 24px 50px -24px rgba(5,11,24,.65);position:relative;overflow:hidden}
-.lp-blueprint::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(125,211,252,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(125,211,252,.07) 1px,transparent 1px);background-size:26px 26px;pointer-events:none}
-.lp-blueprint>*{position:relative}
-.lp-blueprint-t{display:flex;align-items:center;gap:.5rem;margin:0 0 1rem;font-weight:800;font-size:1.02rem;color:#fff}
-.lp-blueprint-ic{width:20px;height:20px;color:#7DD3FC}
-.lp-blueprint-pct{margin-inline-start:auto;color:#7DD3FC;font-size:.9rem}
-.lp-blueprint-lines{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
-.lp-blueprint-lines li{display:flex;justify-content:space-between;gap:1rem;padding-bottom:.65rem;border-bottom:1px dashed rgba(255,255,255,.14);font-size:.9rem}
-.lp-blueprint-l{color:#93A4BF;flex:none}
-.lp-blueprint-v{color:#64748B;text-align:end;overflow-wrap:anywhere}
-.lp-blueprint-lines li.is-filled .lp-blueprint-v{color:#fff;font-weight:700}
-.lp-blueprint-lines li.is-filled .lp-blueprint-l{color:#7DD3FC}
-.lp-blueprint-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:1rem}
-.lp-blueprint-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563EB,#22D3EE);border-radius:6px;transition:width .5s cubic-bezier(.2,.7,.1,1)}
 .lp-journey-summary{margin-bottom:1.1rem}
 .lp-journey-dl{display:grid;grid-template-columns:minmax(110px,.8fr) 1.4fr;gap:.7rem 1.1rem;margin:0}
 .lp-journey-dl dt{color:var(--lp-ink2);font-weight:600;font-size:.9rem;padding-top:.15rem}
 .lp-journey-dl dd{margin:0;display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem;font-weight:600;overflow-wrap:anywhere}
 .lp-journey-dl dd .is-empty{color:var(--lp-ink2);font-weight:400}
 .lp-journey-edit{flex:none;border:0;background:none;color:var(--lp-acc);font:700 .85rem inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:.15rem 0}
-.lp-form.is-done .lp-journey-grid{display:none}
-@media(max-width:899px){.lp-form.is-journey .lp-blueprint{display:none}}
+.lp-form.is-done .lp-journey-main{display:none}
 @media(max-width:560px){.lp-journey-dl{grid-template-columns:1fr;gap:.25rem}.lp-journey-dl dd{margin-bottom:.6rem}.lp-metro li{min-width:62px}.lp-metro-t{font-size:.7rem}.lp-station{padding-top:.7rem}.lp-station-q{margin-bottom:.85rem}}
-@media(prefers-reduced-motion:reduce){.lp-journey-bar span,.lp-blueprint-bar span,.lp-metro-dot,.lp-journey-kw-b{transition:none}.lp-journey-kw-b:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.lp-journey-bar span,.lp-metro-dot,.lp-journey-kw-b{transition:none}.lp-journey-kw-b:hover{transform:none}}
