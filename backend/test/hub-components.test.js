@@ -65,6 +65,16 @@ test('countdown: needs a public source, renders the live clock and the source li
   assert.match(html, /href="https:\/\/zatca.gov.sa\/x" rel="noopener" target="_blank">الهيئة/);
 });
 
+test('quality gate: dated offer countdown satisfies urgency without expiring the page (owner 6.167)', () => {
+  const { programmaticChecks } = require('../src/modules/landing/quality');
+  const doc = { sections: [
+    { id: 'packages', type: 'offer', props: { heading: 'عرض لفترة محدودة', deadline_label: 'حتى 12 يناير 2027', cta } },
+    { id: 'offer', type: 'countdown', props: { heading: 'تبقى على انتهاء العرض', target: '2027-01-12T23:59:59+03:00', source_label: 'NX Solutions', source_url: 'https://nx.sa/landing/x/#packages', done_text: 'انتهى العرض' } },
+  ] };
+  const r = programmaticChecks({ slug: 'x', lang: 'ar' }, doc, { knowledgeAll: new Map(), contact: {}, siteUrl: 'https://nx.sa', publishedSlugs: new Set(), otherKeywords: new Map(), forms: new Map() });
+  assert.ok(!r.blocking.some(b => b.id === 'urgency_real'), JSON.stringify(r.blocking));
+});
+
 test('qualifier: questions as radio groups, outcomes hidden and ordered by threshold', () => {
   const html = R('qualifier', { heading: 'هل تشملك؟', questions: [{ q: 'سؤال أول', options: [{ label: 'نعم', points: 2 }, { label: 'لا', points: -10 }] }, { q: 'سؤال ثان', options: [{ label: 'أ', points: 1 }, { label: 'ب', points: 3 }] }],
     outcomes: [{ min: -50, title: 'لا', text: 'غالبا لا' }, { min: 4, title: 'نعم', text: 'غالبا نعم' }] });

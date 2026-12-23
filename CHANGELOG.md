@@ -11,6 +11,18 @@ are named here.
 
 ## [Unreleased]
 
+### Business Hub one-package offer countdown (owner 6.167, 2026-12-23)
+
+- Owner directed one Integrated Business Hub package at SAR 4,900 instead of
+  SAR 8,750 for 20 days (until 12 January 2027, 23:59 Asia/Riyadh), with a
+  professional days/hours/minutes/seconds countdown and iSales as an optional
+  marketing-automation add-on. The existing countdown component already
+  renders that clock and its done state; the quality gate now accepts a
+  countdown target as the real expiry for a dated offer on an evergreen page,
+  so the page need not expire/unlist when the offer ends. Regression in
+  `hub-components`. Deploy: Hub only, no migration; then publish the landing
+  pages from the panel/MCP.
+
 ### MacBook Scroll landing component (owner 6.166, 2026-12-23)
 
 - Owner directed a real MacBook Scroll effect on the published Business Hub
