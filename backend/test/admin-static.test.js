@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin.js\?v=60/); assert.match(html, /admin\.css\?v=47/);
+  assert.match(html, /admin.js\?v=60/); assert.match(html, /admin\.css\?v=48/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -622,4 +622,24 @@ test('company section: compliance & tenders nav, routes, overview banner (owner 
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   assert.match(css, /\.co-banner\.is-alert\{/, 'alert banner style');
   assert.match(css, /\.co-page \.form-control[^}]*min-height:44px/, '44px fields');
+});
+
+test('company pages mobile formatting (owner 6.172)', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  // root fix: Tabler .card is column flex; the filter bar must be a row or
+  // fields shrink to content width and flex-basis becomes a tall height
+  assert.match(css, /\.co-filterbar\{flex-direction:row\}/, 'filter bar row direction');
+  // mobile block: grid tabs (no cut-off scroll strip), paired filter fields,
+  // equal stage tiles, full-row card titles, 44px+ targets, 16px inputs
+  const m = css.slice(css.indexOf('company pages mobile (owner 6.172)'));
+  assert.match(m, /@media \(max-width:720px\)/, 'mobile breakpoint');
+  assert.match(m, /\.co-page \.tabs\{display:grid/, 'tabs grid on mobile');
+  assert.match(m, /\.co-filterbar\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, 'paired filter fields');
+  assert.match(m, /\.co-f-grow[^{]*\{grid-column:1\/-1\}/, 'search full row');
+  assert.match(m, /\.co-stage-tiles\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, 'equal stage tiles');
+  assert.match(m, /\.co-tender-t\{flex:1 1 100%\}/, 'tender title full row');
+  assert.match(m, /\.co-card-a \.btn\{[^}]*min-height:44px/, 'card actions 44px');
+  assert.match(m, /\.co-form input[^{]*\{font-size:16px\}/, 'no focus zoom');
+  assert.match(m, /\.dlg-foot \.btn\{min-height:48px\}/, 'dialog actions 48px');
+  assert.match(m, /@media \(max-width:420px\)/, 'small-phone breakpoint');
 });

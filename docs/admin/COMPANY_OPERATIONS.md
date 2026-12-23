@@ -1,4 +1,4 @@
-# Company operations — compliance & tender opportunities (owner 6.170, polished 6.171)
+# Company operations — compliance & tender opportunities (owner 6.170, polished 6.171, mobile 6.172)
 
 Two owner-facing modules under the new sidebar section «الشركة» (Company) in
 `/admin`, sharing one service (`backend/src/modules/company/service.js`) across
@@ -104,6 +104,17 @@ The company's own register: what expires, when, and how many days remain.
 
 Agents must never invent an opportunity, value, deadline, requirement,
 licence number or date: unknown fields stay empty.
+
+## Mobile formatting (owner 6.172)
+
+Both pages, the tender details/settings, the overview banner and the
+add/edit dialogs are formatted for phone widths (verified at 360px and
+390px, RTL, no horizontal overflow): grid pill tabs with nothing cut off,
+paired filter fields with a full-row search, equal hero stat tiles with a
+compact countdown row, full-row card titles (status/deadline chip wraps
+under), 44px+ touch targets and 16px dialog inputs (no focus zoom). The
+filter bar carries an explicit `flex-direction:row` — Tabler's `.card`
+column flex otherwise shrinks its fields and stretches them vertically.
 
 ## Audit and tests
 

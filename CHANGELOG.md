@@ -11,6 +11,18 @@ are named here.
 
 ## [Unreleased]
 
+### Company pages mobile formatting (owner 6.172, 2026-12-23)
+
+- Mobile layout of «الامتثال والتشغيل», «فرص المناقصات» (list, details,
+  settings), the overview compliance banner and add/edit dialogs fixed at
+  phone widths (360–390px, RTL): filter bar root fix (Tabler `.card` column
+  flex had shrunk fields and stretched them vertically), grid pill tabs with
+  nothing cut off, paired filter fields with full-row search, equal hero
+  stat tiles with a compact countdown row, full-row card titles with the
+  status/deadline chip wrapped under, 44px+ targets and 16px dialog inputs
+  (no focus zoom). Desktop design unchanged apart from the filter-bar row
+  fix. Panel assets css v48.
+
 ### Company pages polish (owner 6.171, 2026-12-23)
 
 - «الامتثال والتشغيل» and «فرص المناقصات» raised to the content calendar /
