@@ -1972,3 +1972,97 @@ a.co-tender:hover{box-shadow:0 12px 28px rgba(11,37,69,.1);transform:translateY(
 .co-next .icon{color:var(--nx-brand);flex:none}
 .co-default-note{border-color:#BFE6D0;background:#F2FBF6}
 @media (prefers-reduced-motion:reduce){.co-card,a.co-tender{transition:none}.co-card:hover,a.co-tender:hover{transform:none}.co-stage{box-shadow:none}}
+
+/* ---------- company pages mobile (owner 6.172) ---------- */
+/* Root fix, all widths: .card is a Tabler column flex, so the filter bar
+   inherited flex-direction:column — fields shrank to content width at the
+   inline end and their flex-basis became a tall height. Row is intended. */
+.co-filterbar{flex-direction:row}
+.co-page{min-width:0}
+.co-page .ct-tag{white-space:normal;text-align:start;line-height:1.5}
+.co-meta-i{min-width:0;overflow-wrap:anywhere}
+@media (max-width:720px){
+  /* hero stage: equal 2-col tiles, compact big counter row */
+  .co-stage{padding:1rem .9rem;gap:.9rem}
+  .co-stage-t{font-size:1.22rem}
+  .co-stage-s{font-size:.9rem;line-height:1.75;overflow-wrap:anywhere}
+  .co-stage-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .co-tile{padding:.55rem .65rem;min-width:0}
+  .co-tile small{white-space:normal}
+  .co-stage-big{display:flex;align-items:baseline;justify-content:center;gap:.55rem;padding:.7rem 1rem;min-width:0}
+  .co-stage-big b{font-size:2rem}
+  /* tabs: no cut-off scroll strip — equal grid pills, all visible */
+  .co-page .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));overflow:visible;border-radius:18px;width:100%}
+  .co-page .tabs a{justify-content:center;padding:.55rem .4rem;text-align:center}
+  /* quick-add templates: tidy 2-col grid */
+  .co-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .co-quick-l{grid-column:1/-1}
+  .co-quick .nx-chip,.co-templates .nx-chip{justify-content:center;white-space:normal;text-align:center;line-height:1.45}
+  .co-templates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  /* filter bar: search full row, selects paired, foot full row */
+  .co-filterbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;padding:.9rem}
+  .co-f,.co-filterbar-t .co-f{flex:none;min-width:0;width:auto}
+  .co-f-grow,.co-filterbar-t .co-f-grow{grid-column:1/-1}
+  .co-fbar-foot{grid-column:1/-1;flex-wrap:wrap}
+  .co-clear{flex:1;justify-content:center}
+  /* compliance cards */
+  .co-grid{gap:.75rem}
+  .co-card{padding:.9rem}
+  .co-card-ic{width:2.5rem;height:2.5rem}
+  .co-countdown b{font-size:1.7rem}
+  .co-card-a .btn{flex:1 1 0;justify-content:center;min-height:44px}
+  .co-group>h2{flex-wrap:wrap}
+  /* tender cards */
+  a.co-tender{padding:.85rem;gap:.7rem}
+  .co-score{width:3.5rem;height:3.5rem}
+  .co-score b{font-size:1.1rem}
+  .co-tender-t{overflow-wrap:anywhere}
+  .co-next{align-items:flex-start;overflow-wrap:anywhere}
+  /* tender detail hero + sections */
+  .co-hero{padding:.9rem;gap:.8rem}
+  .co-score.lg{width:4.3rem;height:4.3rem}
+  .co-score.lg b{font-size:1.45rem}
+  .co-hero-m{min-width:0;flex:1 1 12rem}
+  .co-hero-a{width:100%;min-width:0}
+  .co-hero-a .form-select{width:100%;min-height:44px}
+  .co-facts dt{flex:0 1 42%}
+  .co-facts dd{min-width:0}
+  .co-note .btn{min-height:44px}
+  /* settings */
+  .co-settings .card-body{padding:.95rem}
+  .co-settings .card-header{flex-wrap:wrap;row-gap:.25rem}
+  .co-settings .nx-row.end .btn{flex:1;justify-content:center;min-height:44px}
+  .ct-help{overflow-wrap:anywhere}
+  /* overview compliance banner */
+  .co-banner{padding:.95rem;gap:.8rem}
+  .co-banner-ic{width:2.7rem;height:2.7rem;border-radius:12px}
+  .co-banner-t{font-size:1.02rem;overflow-wrap:anywhere}
+  .co-banner-s{overflow-wrap:anywhere}
+  .co-banner-a{gap:.6rem}
+  .co-count{padding:.4rem .65rem}
+  .co-count b{font-size:1.3rem}
+  /* add/edit dialogs (already full-screen ≤860px): roomy fields, 44px+ */
+  .co-form .grid2{grid-template-columns:minmax(0,1fr)}
+  .co-form input,.co-form select,.co-form textarea{font-size:16px}
+  .dlg-head{padding:.85rem 1rem}
+  .dlg-body{padding:1rem}
+  .dlg-foot{padding:.75rem 1rem}
+  .dlg-foot .btn{min-height:48px}
+  .dlg-x{width:44px;height:44px}
+}
+@media (max-width:420px){
+  .co-stage-tiles{gap:.45rem}
+  .co-tile b{font-size:.98rem}
+  .co-page .tabs a{font-size:.92rem}
+  .co-filterbar{gap:.6rem;padding:.8rem}
+  .co-banner-a .btn{padding-inline:.6rem}
+}
+@media (max-width:720px){
+  /* title gets the full row; status/deadline chip wraps under it */
+  .co-card-h{flex-wrap:wrap}
+  .co-card-t{flex:1 1 10rem}
+  .co-card-h>.ct-tag{order:3}
+  a.co-tender .ct-post-b>.nx-row:first-child{flex-wrap:wrap}
+  .co-tender-t{flex:1 1 100%}
+}
+@media (max-width:720px){.co-form label.f>small{white-space:normal;overflow-wrap:anywhere;line-height:1.6}}
