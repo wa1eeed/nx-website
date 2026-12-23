@@ -70,7 +70,7 @@ function macItem(it, i, ctx) {
 }
 
 
-// Text countdown for the inline phrase (owner 6.168): "19 يوماً و4 ساعات و12 دقيقة و30 ثانية".
+// Text countdown for the inline phrase (owner 6.168): "19 يوم و4 ساعات و12 دقيقة و30 ثانية".
 // landing.js carries the same formatter so the phrase ticks with the clock cells.
 function countText(ms, lang) {
   const t = Math.max(0, Math.floor(ms / 1000));
@@ -82,7 +82,7 @@ function countText(ms, lang) {
   }
   const ar = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `${n} ${few}` : `${n} ${many}`;
   const parts = [
-    v[0] ? ar(v[0], 'يوم واحد', 'يومان', 'أيام', 'يوماً') : '',
+    v[0] ? ar(v[0], 'يوم واحد', 'يومان', 'أيام', 'يوم') : '',
     v[1] ? ar(v[1], 'ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة') : '',
     v[2] ? ar(v[2], 'دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة') : '',
     v[3] ? ar(v[3], 'ثانية واحدة', 'ثانيتان', 'ثوانٍ', 'ثانية') : '',
@@ -103,7 +103,7 @@ function register(def) {
   });
   def({
     type: 'countdown', category: 'attention', variants: ['band', 'card'],
-    description: 'Live countdown to a REAL date (a regulatory deadline, a launch, an event) with its public source. Not for invented urgency: source_url is required and the date must be true. Opt-in inline_phrase (owner 6.168) adds one sentence with the remaining time as coloured text in parentheses, e.g. "ينتهي العرض خلال (19 يوماً و4 ساعات…) بتوقيت الرياض" / "The offer ends in (19 days…) Riyadh time" — no date or clock time in the phrase; the professional days/hours/minutes/seconds clock stays, the source date line drops its date to avoid repetition, and done_text replaces the phrase when the offer ends. Without inline_phrase nothing changes (regulatory countdowns keep their date line).',
+    description: 'Live countdown to a REAL date (a regulatory deadline, a launch, an event) with its public source. Not for invented urgency: source_url is required and the date must be true. Opt-in inline_phrase (owner 6.168) adds one sentence with the remaining time as coloured text in parentheses, e.g. "ينتهي العرض خلال (19 يوم و4 ساعات…) بتوقيت الرياض" / "The offer ends in (19 days…) Riyadh time" — no date or clock time in the phrase; the professional days/hours/minutes/seconds clock stays, the source date line drops its date to avoid repetition, and done_text replaces the phrase when the offer ends. Without inline_phrase nothing changes (regulatory countdowns keep their date line).',
     schema: { type: 'object', required: ['heading', 'target', 'source_label', 'source_url'], properties: { eyebrow: T(60), heading: HEADING, text: RICH(300),
       target: T(40, 10, { format: 'date_time', description: 'ISO date or date-time of the real deadline.' }),
       source_label: T(120, 2, { description: 'Who announced the date, e.g. "هيئة الزكاة والضريبة والجمارك".' }),

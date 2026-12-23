@@ -292,7 +292,7 @@ test('offer price: structured block under its own heading, was struck through, s
   assert.match(html, /lp-offer-save mono" dir="ltr">-44%</, 'saving chip derived from the two approved prices');
   assert.match(html, /lp-offer-price-label">رسوم التأسيس — قبل الضريبة/);
   assert.match(html, /lp-offer-now mono" dir="ltr">4,900<\/span> <svg class="lp-sar"/, 'current price large with the riyal symbol');
-  assert.match(html, /<s class="lp-offer-was mono" dir="ltr"><span class="lp-sr">بدلاً من <\/span>8,750<\/s>/, 'previous price struck through with a screen-reader label');
+  assert.match(html, /<s class="lp-offer-was mono" dir="ltr"><span class="lp-sr">بدل <\/span>8,750<\/s>/, 'previous price struck through with a screen-reader label');
   assert.match(html, /lp-offer-price-note">الاستضافة اختيارية/);
   const en = REGISTRY.get('offer').render({ ...props, heading: 'One integrated package', price: { ...props.price, label: 'Setup fee — before VAT', badge: 'No monthly operating package' } }, { variant: 'band' }, { lang: 'en' });
   assert.match(en, /Setup fee — before VAT/); assert.match(en, /No monthly operating package/); assert.match(en, /instead of/);
@@ -306,14 +306,14 @@ test('offer price: structured block under its own heading, was struck through, s
 
 test('countdown inline phrase: text countdown in parentheses, clock kept, date line dropped, done state (owner 6.168)', () => {
   const { countText } = require('../src/modules/landing/components/motion');
-  assert.equal(countText((19 * 86400 + 4 * 3600 + 12 * 60 + 30) * 1000, 'ar'), '19 يوماً و4 ساعات و12 دقيقة و30 ثانية');
+  assert.equal(countText((19 * 86400 + 4 * 3600 + 12 * 60 + 30) * 1000, 'ar'), '19 يوم و4 ساعات و12 دقيقة و30 ثانية');
   assert.equal(countText((19 * 86400 + 4 * 3600 + 12 * 60 + 30) * 1000, 'en'), '19 days, 4 hours, 12 minutes and 30 seconds');
   assert.equal(countText(61000, 'ar'), 'دقيقة واحدة وثانية واحدة');
   assert.equal(countText(0, 'en'), '0 seconds');
   const target = new Date(Date.now() + (19 * 86400 + 4 * 3600 + 30) * 1000).toISOString();
   const props = { heading: 'العرض', target, source_label: 'NX Solutions', source_url: 'https://nx.sa/landing/x/#packages', inline_phrase: {}, done_text: 'انتهى العرض' };
   const html = R('countdown', props, { variant: 'band' });
-  assert.match(html, /lpx-count-inline" data-count-inline>ينتهي العرض خلال \(<span class="lpx-count-text" data-lpx-count-text data-lang="ar">19 يوماً و4 ساعات و\d+ ثانية<\/span>\) بتوقيت الرياض/, 'default Arabic phrase, coloured text countdown in parentheses, no date or clock time');
+  assert.match(html, /lpx-count-inline" data-count-inline>ينتهي العرض خلال \(<span class="lpx-count-text" data-lpx-count-text data-lang="ar">19 يوم و4 ساعات و\d+ ثانية<\/span>\) بتوقيت الرياض/, 'default Arabic phrase, coloured text countdown in parentheses, no date or clock time');
   assert.equal((html.match(/data-u=/g) || []).length, 4, 'professional days/hours/minutes/seconds clock stays');
   assert.doesNotMatch(html, /<time/, 'source date dropped to avoid repetition');
   assert.match(html, /lpx-count-src">.*href="https:\/\/nx\.sa\/landing\/x\/#packages"/s, 'source link kept');

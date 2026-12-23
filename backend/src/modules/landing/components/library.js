@@ -274,7 +274,7 @@ function offerPrice(price, lang) {
   return `<div class="lp-offer-price">
 ${badges ? `<p class="lp-offer-badges">${badges}</p>` : ''}
 ${price.label ? `<p class="lp-offer-price-label">${esc(price.label)}</p>` : ''}
-<p class="lp-offer-price-row"><span class="lp-offer-now mono" dir="ltr">${esc(price.current)}</span> ${currencyMark(price.currency || 'SAR', lang)}${price.was ? `<s class="lp-offer-was mono" dir="ltr"><span class="lp-sr">${en ? 'instead of' : 'بدلاً من'} </span>${esc(price.was)}</s>` : ''}</p>
+<p class="lp-offer-price-row"><span class="lp-offer-now mono" dir="ltr">${esc(price.current)}</span> ${currencyMark(price.currency || 'SAR', lang)}${price.was ? `<s class="lp-offer-was mono" dir="ltr"><span class="lp-sr">${en ? 'instead of' : 'بدل'} </span>${esc(price.was)}</s>` : ''}</p>
 ${price.note ? `<p class="lp-offer-price-note">${inline(price.note)}</p>` : ''}
 </div>`;
 }
