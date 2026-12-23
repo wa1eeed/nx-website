@@ -749,6 +749,8 @@
 | `delete_reason` | text | yes |  |  |
 | `idempotency_key` | text | yes |  |  |
 | `purged_at` | timestamp with time zone | yes |  |  |
+| `source_section` | text | yes |  |  |
+| `source_cta` | text | yes |  |  |
 
 ## forms
 

@@ -324,4 +324,25 @@ test('owner 6.83 landing performance: visits, requests, conversion and sources p
   assert.ok(old.items.every(i => i.visits === 0 && i.submissions === 0 && i.conversion_rate === null && i.has_data === false && i.sources.length === 0));
   assert.equal(old.totals.conversion_rate, null);
   assert.equal((await owner('GET', '/analytics/landing-performance?from=2025-13-01')).status, 400);
+
+  await pool.query(`UPDATE settings SET value = value || '{"max_submissions_per_10min":100}'::jsonb WHERE key='hub_leads'`);
+  // measurement pass (2026-12-24): section + last CTA stored on the request, and the
+  // session referrer from the browser journey fills referrer_host with no recorded visit
+  const v3 = client();
+  const sub3 = await v3.post('/landing/_form/demo', { name: 'قسم', phone: '0551000108', email: 'cta@corp.example',
+    _page: String(pageC), _path: '/landing/analytics-c/', _section: 'consult', _cta: 'sticky',
+    _ctx: { referrer: 'https://www.linkedin.com/feed/', landing: '/landing/analytics-c/' } }, { accept: 'application/json' });
+  assert.equal(sub3.status, 200, sub3.text);
+  const row3 = (await pool.query(`SELECT source_section, source_cta, referrer_host FROM form_submissions WHERE data->>'email'='cta@corp.example'`)).rows[0];
+  assert.deepEqual([row3.source_section, row3.source_cta, row3.referrer_host], ['consult', 'sticky', 'www.linkedin.com']);
+  // a hostile/free-text section or CTA value is dropped, never stored
+  const v4 = client();
+  await v4.post('/landing/_form/demo', { name: 'خبيث', phone: '0551000109', email: 'bad@corp.example',
+    _page: String(pageC), _path: '/landing/analytics-c/', _section: '<script>x</script>', _cta: 'a b c' }, { accept: 'application/json' });
+  const row4 = (await pool.query(`SELECT source_section, source_cta FROM form_submissions WHERE data->>'email'='bad@corp.example'`)).rows[0];
+  assert.deepEqual([row4.source_section, row4.source_cta], [null, null]);
+  // and both fields ride the request detail the owner reads
+  const reqs = (await owner('GET', '/requests?limit=50')).json;
+  const mine = (reqs.items || []).find(r => r.source_cta === 'sticky');
+  assert.ok(mine && mine.source_section === 'consult', 'request list carries section + CTA');
 });

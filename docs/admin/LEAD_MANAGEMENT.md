@@ -29,6 +29,17 @@ dropped). Code: `backend/src/modules/requests/`.
   `waiting` or `done` back to `in_progress`.
 - **Source:** a landing page (title and path) or the site (contact page, start-your-project wizard,
   product request), from `page_id`, `source_path` (the `_path` field) and `site_form`.
+- **Marketing source on the request (owner 6.83; section/CTA 2026-12-24):** every submission stores
+  `utm_source/medium/campaign/content/term/id` and `referrer_host` on `form_submissions` (migration
+  036), captured server-side at submit time from the page address, gaps filled from the visit, and
+  the referring host from the visit or the browser journey's session referrer (`_ctx.referrer`) when
+  no visit was recorded. Migration `068_request_section_cta` adds `source_section` (id of the section
+  that held the form, rendered into the hidden `_section` field) and `source_cta` (last `data-lp-cta`
+  clicked on the page before submitting, kept tab-only in `sessionStorage` by `landing.js` under the
+  same tracking opt-out, sent as `_cta`; the submit button never overwrites it). Both are validated
+  short slugs server-side; free text is dropped. They ride `GET /api/hub/requests` and the request
+  page's «من أين جاء» card («قسم النموذج في الصفحة» / «آخر زر ضغطه قبل النموذج»). Older requests
+  stay empty — no backfill is invented. Capture is best effort and never blocks the public form.
 - **Type:** the service or product asked for (`interest`, the form's `settings.interest`, the
   wizard's `service`), else the form name. Wizard codes (`launch`, `fintech`, `morning`, ...) are
   shown as words.

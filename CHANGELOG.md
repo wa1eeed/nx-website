@@ -11,6 +11,25 @@ are named here.
 
 ## [Unreleased]
 
+### Landing measurement + speed pass (owner-agreed, 2026-12-24)
+
+- **Measurement:** a form request now records which section held the form and the
+  last CTA clicked before submitting, next to the UTM/referrer source it already
+  stored (owner 6.83). Migration `068_request_section_cta` adds
+  `form_submissions.source_section` / `source_cta`; the section id is rendered
+  into the form's hidden `_section` field, `landing.js` keeps the last
+  `data-lp-cta` click tab-only (same tracking opt-out as the journey) and sends
+  it as `_cta`, and the server stores only validated short slugs. Both fields
+  ride the requests API and the request page's «من أين جاء» card. The referring
+  host also falls back to the browser journey's session referrer when no visit
+  was recorded. No backfill for older requests.
+- **Speed/mobile:** below-fold video posters are deferred — non-hero videos
+  render `data-poster` instead of `poster` (a poster attribute downloads
+  immediately even far below the fold; the Business Hub page carried six,
+  ~543 KB), and `landing.js` sets the poster 800px before the video reaches
+  the viewport. The hero poster stays eager. Landing heads also preconnect to
+  the R2 media origin. No visual or identity change; header untouched.
+
 ### Landing form: blueprint rectangle removed (owner 6.176, 2026-12-24)
 
 - The journey lead form no longer shows the «مخططك الحي» diagram rectangle

@@ -5448,6 +5448,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         h('dl', { class: 'rq-kv' },
           row('صفحة الدخول', s.landing || vi.landing_path),
           row('أرسل الطلب من', v.submitted_on),
+          row('قسم النموذج في الصفحة', r.source_section), row('آخر زر ضغطه قبل النموذج', r.source_cta),
           row('الموقع المُحيل', s.referrer_host || vi.referrer_host),
           row('المصدر (utm_source)', utm.utm_source), row('الوسيلة (utm_medium)', utm.utm_medium), row('الحملة (utm_campaign)', utm.utm_campaign), row('المحتوى (utm_content)', utm.utm_content), row('الكلمة (utm_term)', utm.utm_term),
           row('رابط التتبع', vi.link ? `${vi.link.name} (${vi.link.code})` : null),

@@ -178,6 +178,7 @@ function present(r, full = false) {
     follow_up_due: r.status === 'new' && followUpDue(r.created_at),
     utm: Object.fromEntries(['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id'].filter(k => r[k]).map(k => [k, r[k]])),
     referrer_host: r.referrer_host || null,
+    source_section: r.source_section || null, source_cta: r.source_cta || null,
   };
   return full ? { ...base, answers: answers(r), consent: r.consent || {} } : base;
 }
