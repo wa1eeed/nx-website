@@ -248,13 +248,24 @@ function codeResult(aff) {
  * server-side and stored on the request itself. Best effort only: any failure returns empty
  * values and never blocks or breaks the public form.
  */
+const SOURCE_SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
 async function submissionSource(input, visitId) {
-  const src = { utm_source: null, utm_medium: null, utm_campaign: null, utm_content: null, utm_term: null, utm_id: null, referrer_host: null };
+  const src = { utm_source: null, utm_medium: null, utm_campaign: null, utm_content: null, utm_term: null, utm_id: null, referrer_host: null, source_section: null, source_cta: null };
   try {
     const q = input.query || {};
     for (const k of T.UTM) src[k] = cleanText(Array.isArray(q[k]) ? q[k][0] : q[k], 200);
-    if (input.referrer) {
-      try { const h = new URL(input.referrer).hostname.toLowerCase(); if (h && h !== input.ownHost) src.referrer_host = h.slice(0, 120); } catch (_) { /* not a URL */ }
+    // Section that held the form and last CTA clicked before it (measurement pass,
+    // 2026-12-24): short validated slugs only, never free text from the browser.
+    const b = input.body || {};
+    if (SOURCE_SLUG.test(String(b._section || ''))) src.source_section = String(b._section);
+    if (SOURCE_SLUG.test(String(b._cta || ''))) src.source_cta = String(b._cta);
+    // The form endpoint passes no referrer of its own (the HTTP Referer is the landing
+    // page itself), so fall back to the session referrer the browser journey carries
+    // (_ctx.referrer, owner 6.50) when no visit recorded one. Opted-out visitors send
+    // no journey and stay empty.
+    const ref = input.referrer || (!input.optedOut && b._ctx && typeof b._ctx === 'object' ? b._ctx.referrer : null);
+    if (ref) {
+      try { const h = new URL(ref).hostname.toLowerCase(); if (h && h !== input.ownHost) src.referrer_host = h.slice(0, 120); } catch (_) { /* not a URL */ }
     }
     if (visitId && (T.UTM.some(k => !src[k]) || !src.referrer_host)) {
       const v = (await query(`SELECT ${T.UTM.join(', ')}, referrer_host FROM visits WHERE id=$1`, [visitId])).rows[0];
@@ -325,11 +336,11 @@ async function submitForm(input) {
   if (spamReason) {
     const src = await submissionSource(input, null);
     await query(`INSERT INTO form_submissions(form_id, form_version, page_id, data, consent, is_spam, spam_reason, ip_hash, ref_code, status, source_path,
-        utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id, referrer_host, idempotency_key)
-      VALUES ($1,$2,$3,$4,$5,true,$6,$7,$8,'spam',$9,$10,$11,$12,$13,$14,$15,$16,$17)
+        utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id, referrer_host, idempotency_key, source_section, source_cta)
+      VALUES ($1,$2,$3,$4,$5,true,$6,$7,$8,'spam',$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
       ON CONFLICT (form_id, idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING`,
     [form.id, form.version, pageId, data, consent, spamReason, ipH, refCode('NX-R-'), cleanText(input.path, 300),
-      src.utm_source, src.utm_medium, src.utm_campaign, src.utm_content, src.utm_term, src.utm_id, src.referrer_host, idemKey]);
+      src.utm_source, src.utm_medium, src.utm_campaign, src.utm_content, src.utm_term, src.utm_id, src.referrer_host, idemKey, src.source_section, src.source_cta]);
     return { ...done, visitorId: null };
   }
   // the conversion event also opens/continues the visit and keeps the visitor id
@@ -354,10 +365,10 @@ async function submitForm(input) {
     }
     const ctx = VC.build(input.optedOut ? {} : body._ctx, input.ua, input.acceptLanguage);   // owner 6.50
     const sub = (await db.query(`INSERT INTO form_submissions(form_id, form_version, page_id, visitor_id, visit_id, data, consent, ip_hash, ref_code, source_path, context,
-        utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id, referrer_host, idempotency_key)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) RETURNING id, ref_code`,
+        utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id, referrer_host, idempotency_key, source_section, source_cta)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21) RETURNING id, ref_code`,
     [form.id, form.version, pageId, tr.visitorId, tr.visitId, data, consent, ipH, refCode('NX-R-'), cleanText(input.path, 300), ctx,
-      src.utm_source, src.utm_medium, src.utm_campaign, src.utm_content, src.utm_term, src.utm_id, src.referrer_host, idemKey])).rows[0];
+      src.utm_source, src.utm_medium, src.utm_campaign, src.utm_content, src.utm_term, src.utm_id, src.referrer_host, idemKey, src.source_section, src.source_cta])).rows[0];
     const tc = await touches(db, tr.visitorId, tr.visitId);
     const page = pageId ? (await db.query('SELECT campaign_id FROM campaign_pages WHERE page_id=$1 ORDER BY campaign_id LIMIT 1', [pageId])).rows[0] : null;
     const attribution = tr.visitorId ? await T.activeAttribution(db, tr.visitorId) : null;

@@ -32,6 +32,38 @@
     };
   })();
 
+  // ---- last CTA before a form (measurement pass, 2026-12-24): remember the last
+  // data-lp-cta clicked on this page (tab session only, same opt-out as the journey)
+  // and hand it to lead forms as _cta, so a request records which CTA produced it.
+  // The form's own submit button never overwrites it.
+  var ctaOff = /(?:^|;\s*)nx_track=0/.test(document.cookie) || navigator.globalPrivacyControl === true;
+  function lastCta() {
+    if (ctaOff) return '';
+    try { var c = JSON.parse(sessionStorage.getItem('nx_cta') || 'null'); return c && c.path === location.pathname ? String(c.cta || '') : ''; } catch (e) { return ''; }
+  }
+  if (!ctaOff) document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('[data-lp-cta]') : null;
+    if (!a) return;
+    var cta = a.getAttribute('data-lp-cta') || '';
+    if (!cta || cta === 'form_submit') return;
+    try { sessionStorage.setItem('nx_cta', JSON.stringify({ cta: cta.slice(0, 80), path: location.pathname })); } catch (e) {}
+    document.querySelectorAll('form[data-lp-form] [name=_cta]').forEach(function (i) { i.value = cta.slice(0, 80); });
+  }, true);
+
+  // ---- deferred video posters: data-poster becomes poster only near the viewport,
+  // so below-fold videos cost nothing on load (poster attributes download eagerly).
+  var posterVids = document.querySelectorAll('video[data-poster]');
+  if (posterVids.length && 'IntersectionObserver' in window) {
+    var pio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var v = e.target; pio.unobserve(v);
+        if (!v.poster) v.poster = v.getAttribute('data-poster') || '';
+      });
+    }, { rootMargin: '800px 0px' });
+    posterVids.forEach(function (v) { pio.observe(v); });
+  } else posterVids.forEach(function (v) { v.poster = v.getAttribute('data-poster') || ''; });
+
   var sticky = document.querySelector('.lp-sticky');
   if (sticky) {
     var hero = document.querySelector('.lp-s-hero');
@@ -757,6 +789,7 @@
       var upd = function () { c.textContent = ta.value.length + (max ? ' / ' + max : ''); }; ta.addEventListener('input', upd); upd();
     });
     var p = form.querySelector('[name=_path]'); if (p) p.value = location.pathname + location.search;
+    var ci = form.querySelector('[name=_cta]'); if (ci && !ci.value) ci.value = lastCta();
     form.addEventListener('submit', function (ev) {
       var t = form.querySelector('[name=_t]'); if (t) t.value = String(Date.now() - started);
       if (!window.fetch || !window.FormData) return;            // plain POST fallback
@@ -767,6 +800,7 @@
         if (data[k] === undefined) data[k] = v; else if (Array.isArray(data[k])) data[k].push(v); else data[k] = [data[k], v];
       });
       try { data._ctx = window.NXJourney(); } catch (e) {}
+      if (!data._cta) data._cta = lastCta();
       form.querySelectorAll('.lp-field').forEach(function (f) { f.classList.remove('is-bad'); var e = f.querySelector('.lp-err'); if (e) e.textContent = ''; });
       busy(true); msg.className = 'lp-form-msg'; msg.textContent = '';
       fetch(form.getAttribute('action'), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(data) })

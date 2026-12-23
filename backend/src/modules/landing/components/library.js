@@ -152,7 +152,7 @@ def({
     const en = ctx.lang === 'en';
     if (!p.preview) return `<div class="wrap">${head(p)}<div class="lp-demo">${video(p.video)}</div>${p.cta ? buttons([p.cta], ctx) : ''}</div>`;
     const v = p.video;
-    return `<div class="wrap">${head(p)}<div class="lp-demo lpx-vprev" data-lpx-vprev><video class="lp-video" muted playsinline preload="none"${v.poster ? ` poster="${esc(v.poster)}"` : ''} title="${esc(v.title)}"><source src="${esc(v.src)}" type="${/\.webm(\?|$)/i.test(v.src) ? 'video/webm' : 'video/mp4'}"></video>
+    return `<div class="wrap">${head(p)}<div class="lp-demo lpx-vprev" data-lpx-vprev><video class="lp-video" muted playsinline preload="none"${v.poster ? ` data-poster="${esc(v.poster)}"` : ''} title="${esc(v.title)}"><source src="${esc(v.src)}" type="${/\.webm(\?|$)/i.test(v.src) ? 'video/webm' : 'video/mp4'}"></video>
 <button type="button" class="lpx-vprev-snd" data-lpx-sound><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><span>${en ? 'Play with sound' : 'شغّل بالصوت'}</span></button></div>${p.cta ? buttons([p.cta], ctx) : ''}</div>`;
   },
 });
@@ -426,7 +426,7 @@ def({
       ? `<div class="lp-journey-main">${journey.metro}${journey.keywords}<div class="lp-fields lp-journey-fields">${journey.sections}</div>${journey.nav}</div>`
       : `<div class="lp-fields">${form.fields.map(f => formField(f, L)).join('')}</div>`;
     const html = `<form class="lp-form${s.variant === 'multi_step' ? ' lp-form-multi' : ''}${journey ? ' lp-form-journey' : ''}" method="post" action="/landing/_form/${esc(form.key)}" data-lp-form="${esc(form.key)}" data-lp-sound="${sound ? 1 : 0}"${jAttrs} accept-charset="utf-8">
-<input type="hidden" name="_page" value="${ctx.pageId || ''}"><input type="hidden" name="_lang" value="${L}"><input type="hidden" name="_path" value="${esc(ctx.pagePath || '')}"><input type="hidden" name="_t" value="">
+<input type="hidden" name="_page" value="${ctx.pageId || ''}"><input type="hidden" name="_lang" value="${L}"><input type="hidden" name="_path" value="${esc(ctx.pagePath || '')}"><input type="hidden" name="_t" value=""><input type="hidden" name="_section" value="${esc(s.id || '')}"><input type="hidden" name="_cta" value="">
 <div class="lp-hp" aria-hidden="true"><label>Website<input type="text" name="_hp" tabindex="-1" autocomplete="off"></label></div>
 ${fieldsHtml}
 <p class="lp-form-msg" role="status" aria-live="polite"></p>

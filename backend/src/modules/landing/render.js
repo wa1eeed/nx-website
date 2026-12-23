@@ -6,6 +6,7 @@ const { REGISTRY } = require('./components/library');
 const { esc, inline, icon } = require('./html');
 const { ctaHref } = require('./components/shared');
 const siteShell = require('../../core/site-shell');
+const MU = require('../../core/media-url');
 const M = require('./components/motion');
 
 // Asset version is a content hash of the landing CSS/JS, computed at boot: any change to
@@ -71,6 +72,7 @@ ${og.image ? `<meta property="og:image" content="${esc(og.image)}">\n<meta prope
 ${og.image ? `<meta name="twitter:image" content="${esc(og.image)}">${og.imageAlt ? `\n<meta name="twitter:image:alt" content="${esc(og.imageAlt)}">` : ''}` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="${esc(MU.publicUrl())}">
 ${chromeHead || `<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/nx.css">`}
 <link rel="stylesheet" href="/landing/_a/landing.css?v=${ASSET_V}">${extraCss}

@@ -150,6 +150,7 @@ test('hero film: red YouTube-like play mark on frame right, expand-with-sound ho
   assert.match(html, /lpx-herovid-badge/);
   assert.match(html, /data-lpx-herovid-close[^>]*hidden/);
   assert.match(html, /muted loop playsinline[^>]*data-lpx-autoplay/, 'muted preview preserved');
+  assert.match(html, / poster="https:\/\/pub-[^"]+\/film\.jpg"/, 'hero poster stays eager (above the fold)');
   const fs = require('fs'); const css = fs.readFileSync(__dirname + '/../src/modules/landing/assets/page.css', 'utf8');
   assert.doesNotMatch(css, /\.lpx-orb\{/);
   assert.match(css, /\.lpx-herovid-play\{[^}]*right:18px/);
@@ -192,6 +193,8 @@ test('stories: circles carry the video, poster, CTA and prefill; the thumb falls
 test('demo video preview: muted inline player that loads nothing until seen, with a sound button', () => {
   const html = REGISTRY.get('demo_video').render({ heading: 'فيديو', video: { src: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/v.mp4', title: 'v', poster: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/p.jpg' }, preview: true }, {}, { lang: 'ar' });
   assert.match(html, /data-lpx-vprev><video class="lp-video" muted playsinline preload="none"/);
+  assert.match(html, /data-poster="https:\/\/pub-[^"]+\/p\.jpg"/, 'below-fold poster deferred to data-poster (speed pass)');
+  assert.doesNotMatch(html, / poster=/, 'no eager poster attribute below the fold');
   assert.match(html, /data-lpx-sound>.*شغّل بالصوت/s);
   const plain = REGISTRY.get('demo_video').render({ video: { src: 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/v.mp4', title: 'v' } }, {}, { lang: 'ar' });
   assert.match(plain, /controls preload="none"/, 'without preview the video is unchanged');
@@ -382,4 +385,15 @@ test('lead_form journey: same form/action/fields/success, at most three fast sta
   assert.doesNotMatch(css, /\.lp-blueprint/, 'no blueprint styles remain');
   assert.match(css, /\.lp-journey-main\{[^}]*max-width:720px[^}]*margin-inline:auto/, 'form alone in one clean centered column');
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.lp-journey-bar span/, 'reduced motion respected');
+});
+
+test('speed pass: head preconnects to the media origin; lead form carries section/CTA fields', () => {
+  const { headTags } = require('../src/modules/landing/render');
+  const head = headTags({ ctx: { lang: 'ar', siteUrl: 'https://nx.sa' }, title: 't', description: 'd', canonical: 'https://nx.sa/landing/x/', robots: 'index', og: {} });
+  assert.match(head, /<link rel="preconnect" href="https:\/\/pub-[^"]+\.r2\.dev">/, 'media origin preconnect');
+  const form = { key: 'demo', status: 'active', lang: 'ar', settings: {}, fields: [{ key: 'name', type: 'text', label: 'الاسم' }] };
+  const html = REGISTRY.get('lead_form').render({ heading: 'اطلب', form_key: 'demo' }, { id: 'consult', variant: 'inline' },
+    { lang: 'ar', pageId: 5, pagePath: '/landing/x/', forms: new Map([['demo', form]]) });
+  assert.match(html, /name="_section" value="consult"/, 'form section rendered server-side');
+  assert.match(html, /name="_cta" value=""/, 'last-CTA field present for landing.js to fill');
 });

@@ -79,7 +79,11 @@ function img(image, { eager = false, cls = '' } = {}) {
 function video(v, { hero = false, lang = 'ar' } = {}) {
   if (!v) return '';
   const auto = v.autoplay || hero;
-  const el = `<video class="lp-video${auto ? ' lpx-autoplay' : ''}"${auto ? ' muted loop playsinline preload="metadata" data-lpx-autoplay' : ' controls preload="none" playsinline'}${v.poster ? ` poster="${esc(v.poster)}"` : ''} title="${esc(v.title)}"><source src="${esc(v.src)}" type="${/\.webm(\?|$)/i.test(v.src) ? 'video/webm' : 'video/mp4'}"></video>`;
+  // Non-hero posters are deferred (data-poster, set by landing.js near the viewport):
+  // a poster attribute downloads immediately even far below the fold, and pages with
+  // several videos paid for every poster up front. The hero poster stays eager.
+  const poster = v.poster ? (hero ? ` poster="${esc(v.poster)}"` : ` data-poster="${esc(v.poster)}"`) : '';
+  const el = `<video class="lp-video${auto ? ' lpx-autoplay' : ''}"${auto ? ' muted loop playsinline preload="metadata" data-lpx-autoplay' : ' controls preload="none" playsinline'}${poster} title="${esc(v.title)}"><source src="${esc(v.src)}" type="${/\.webm(\?|$)/i.test(v.src) ? 'video/webm' : 'video/mp4'}"></video>`;
   if (!hero) return el;
   // Hero film (owner 6.102, 6.104): muted looping preview with a red YouTube-like play mark on the
   // physical right of the frame; clicking expands the stage a little and plays from the start with
