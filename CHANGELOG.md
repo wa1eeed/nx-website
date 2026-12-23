@@ -11,6 +11,25 @@ are named here.
 
 ## [Unreleased]
 
+### MacBook Scroll landing component (owner 6.166, 2026-12-23)
+
+- Owner directed a real MacBook Scroll effect on the published Business Hub
+  landing page: several laptops stacked vertically, each lid opening and
+  growing with the scroll, with his real dashboard screenshots (analytics and
+  indicators, content calendar, automated blog; cropped of email,
+  notifications and the Buffer error banner) inside the screen frame, in NX
+  identity and without changing the header. New official `macbook_scroll`
+  component (1–6 laptops in one section, so a three-screen tour costs one
+  section slot instead of three `product_showcase` sections), plus the same
+  frame as a `macbook_scroll` variant of `product_showcase` and `screenshots`.
+  The idea is reimplemented in NX identity; no third-party code or assets.
+  Server-rendered open and readable without JS; `landing.js` writes only
+  `--mac-p` from the scroll position when motion is on, and reduced motion or
+  `animation: none` keeps each laptop open and static. After the Hub deploy,
+  the landing page is updated from the panel/MCP to use the component; the
+  component is not live on the page before that deploy and publish. Deploy:
+  Hub only, no migration.
+
 ### Social Intelligence Center UX fix (owner 6.165, 2026-12-22)
 
 - Owner pressed verify, saw nothing, pressed again and got three runs;

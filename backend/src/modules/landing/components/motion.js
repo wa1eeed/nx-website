@@ -49,6 +49,26 @@ function headline(p) {
   return h.replace(hl, `<span class="lpx-hl">${hl}</span>`);
 }
 
+// MacBook Scroll (owner 6.166): a laptop lid that opens and grows as the visitor
+// scrolls, with a real product screenshot inside the screen frame. The idea is
+// reimplemented in NX identity (no third-party code or assets). Server-rendered
+// open and readable without JS; landing.js only writes --mac-p (0..1) from the
+// scroll position, and CSS turns it into lid angle, scale and glare. Reduced
+// motion and animation:none pages keep the open, static laptop.
+function macFrame(image, title = '') {
+  if (!image) return '';
+  const wh = image.width && image.height ? ` width="${image.width}" height="${image.height}"` : '';
+  return `<figure class="lpx-mac" data-lpx-mac${title ? ` aria-label="${esc(title)}"` : ''}>
+<div class="lpx-mac-lid"><span class="lpx-mac-cam" aria-hidden="true"></span><div class="lpx-mac-screen"><img src="${esc(image.src)}" alt="${esc(image.alt)}"${wh} loading="lazy" decoding="async"><span class="lpx-mac-glare" aria-hidden="true"></span></div></div>
+<div class="lpx-mac-base" aria-hidden="true"><span></span></div>
+${image.caption ? `<figcaption>${esc(image.caption)}</figcaption>` : ''}</figure>`;
+}
+function macItem(it, i, ctx) {
+  return `<article class="lpx-mac-item">
+<div class="lpx-mac-copy"><p class="lpx-mac-n mono" aria-hidden="true">${String(i + 1).padStart(2, '0')}</p>${it.eyebrow ? `<p class="eyebrow">${esc(it.eyebrow)}</p>` : ''}<h3>${esc(it.title)}</h3>${it.text ? `<p>${inline(it.text)}</p>` : ''}${pointsList(it.points)}${it.cta ? buttons([it.cta], ctx) : ''}</div>
+<div class="lpx-mac-stage">${macFrame(it.image, it.title)}</div></article>`;
+}
+
 function register(def) {
   def({
     type: 'ticker', category: 'attention', variants: ['marquee', 'static'],
@@ -161,6 +181,15 @@ ${sc.toast ? `<div class="lpx-sim2-toast" data-toast>${icon('check')}<span><b>${
     },
   });
   def({
+    type: 'macbook_scroll', category: 'persuasion', variants: ['stack'],
+    description: 'MacBook Scroll tour (owner 6.166): one section holding 1 to 6 laptops stacked vertically; each lid opens and the laptop grows as the visitor scrolls, with a real product screenshot inside the screen frame. Use for a dashboard/product tour instead of three separate product_showcase sections (saves section slots). Screenshots must be real product screens; illustrative data must be labelled in the caption or text. Without JS or with reduced motion each laptop renders open and static.',
+    schema: { type: 'object', required: ['items'], properties: { ...headProps, cta: CTA,
+      items: list({ type: 'object', required: ['title', 'image'], properties: {
+        eyebrow: T(60), title: T(90, 2), text: RICH(320), image: IMAGE,
+        points: list(T(120, 2), 4, 0), cta: CTA } }, 6, 1) } },
+    render: (p, s, ctx) => `<div class="wrap">${head(p)}<div class="lpx-macs">${p.items.map((it, i) => macItem(it, i, ctx)).join('')}</div>${p.cta ? buttons([p.cta], ctx) : ''}</div>`,
+  });
+  def({
     type: 'stories', category: 'persuasion', variants: ['rings'],
     description: 'Story circles (owner 6.73): round thumbnails with an animated ring like a new story; a tap opens a full-screen 9:16 story player with progress bars, tap or swipe to move, a sound switch and a CTA that can prefill the page form. Use short vertical videos (about 20 to 30 s) that show one thing each, e.g. a sector demo. Label illustrative content as such (note).',
     schema: { type: 'object', required: ['items'], properties: { ...headProps,
@@ -176,4 +205,4 @@ ${sc.toast ? `<div class="lpx-sim2-toast" data-toast>${icon('check')}<span><b>${
   });
 }
 
-module.exports = { register, stage, headline, qrPattern, FLOW };
+module.exports = { register, stage, headline, qrPattern, FLOW, macFrame, macItem };
