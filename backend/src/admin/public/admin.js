@@ -1316,7 +1316,7 @@
       h('p', { class: 'small muted' }, 'REST بديل بنفس العدادات: /api/hub/verify · لا يرى أي وكيل مفتاح Monid ولا يتصل به مباشرة.')));
   }
 
-  // ==================== company: compliance & tenders (owner 6.170) ====================
+  // ==================== company: compliance & tenders (owner 6.170, polished 6.171) ====================
   // «الامتثال والتشغيل» + «فرص المناقصات», in the blog/calendar (ct-*) visual
   // language. Starter templates only prefill the add form; nothing is seeded.
   const CO_CATS = [['records', 'السجلات والتراخيص', 'id-badge-2'], ['subscriptions', 'الاشتراكات', 'repeat'], ['obligations', 'العقود والالتزامات', 'clipboard-list']];
@@ -1332,7 +1332,54 @@
     { label: 'نطاق / دومين', category: 'subscriptions', item_type: 'نطاق', title: 'نطاق الموقع', reminder_days: 45, billing_cycle: 'annual', auto_renew: true },
     { label: 'استضافة', category: 'subscriptions', item_type: 'استضافة', title: 'استضافة الخادم', reminder_days: 30, billing_cycle: 'monthly' },
     { label: 'منصة اعتماد', category: 'obligations', item_type: 'حساب منصة حكومية', title: 'حساب منصة اعتماد', issuer: 'منصة اعتماد', reminder_days: 30 },
+    { label: 'بريد إلكتروني', category: 'subscriptions', item_type: 'بريد إلكتروني', title: 'اشتراك البريد الإلكتروني', reminder_days: 30, billing_cycle: 'annual' },
+    { label: 'أدوات ذكاء اصطناعي', category: 'subscriptions', item_type: 'أدوات ذكاء اصطناعي', title: 'اشتراك أداة ذكاء اصطناعي', reminder_days: 14, billing_cycle: 'monthly' },
+    { label: 'تصميم', category: 'subscriptions', item_type: 'تصميم', title: 'اشتراك أداة تصميم', reminder_days: 14, billing_cycle: 'monthly' },
+    { label: 'محاسبة', category: 'subscriptions', item_type: 'محاسبة', title: 'اشتراك نظام المحاسبة', reminder_days: 30, billing_cycle: 'annual' },
+    { label: 'CRM', category: 'subscriptions', item_type: 'CRM', title: 'اشتراك نظام إدارة العملاء', reminder_days: 30, billing_cycle: 'monthly' },
+    { label: 'أمن وحماية', category: 'subscriptions', item_type: 'أمن', title: 'اشتراك الأمن والحماية', reminder_days: 30, billing_cycle: 'annual' },
+    { label: 'نسخ احتياطي', category: 'subscriptions', item_type: 'نسخ احتياطي', title: 'اشتراك النسخ الاحتياطي', reminder_days: 14, billing_cycle: 'monthly' },
+    { label: 'اشتراك آخر', category: 'subscriptions', item_type: '', title: '', reminder_days: 14, billing_cycle: 'monthly' },
   ];
+  // Subscription types are free text (owner 6.171): these are suggestions in a
+  // datalist only, never a closed list — any service name can be typed.
+  const CO_SUB_TYPES = ['نطاق / دومين', 'استضافة', 'بريد إلكتروني', 'أدوات ذكاء اصطناعي', 'تصميم', 'محاسبة', 'CRM',
+    'أمن وحماية', 'نسخ احتياطي', 'اتصالات وإنترنت', 'برامج مكتبية', 'تحليلات وتسويق', 'دعم فني', 'أخرى'];
+  const CO_TYPE_ICONS = [[/نطاق|دومين|domain/i, 'world'], [/استضافة|خادم|سحا/i, 'server'], [/بريد|mail/i, 'mail'],
+    [/ذكاء|ai/i, 'sparkles'], [/تصميم|design/i, 'palette'], [/محاسب|مال/i, 'calculator'], [/crm|عملاء/i, 'users'],
+    [/أمن|حماية/i, 'shield-lock'], [/نسخ|احتياط/i, 'database'], [/سجل|ترخيص/i, 'id-badge-2'], [/زكاة|ضريب/i, 'receipt'],
+    [/تأمين/i, 'umbrella'], [/عقد|اتفاق/i, 'file-text'], [/منصة|حساب/i, 'building']];
+  const coTypeIcon = (it) => (CO_TYPE_ICONS.find(([re]) => re.test(`${it.item_type || ''} ${it.title || ''}`)) || [])[1]
+    || (CO_CATS.find(c => c[0] === it.category) || [])[2] || 'shield-check';
+  // Hero stage in the calendar/blog publishing-room language (cd-room): navy
+  // band, live headline, glass stat tiles. Presentation only.
+  function coStage({ kicker, title, sub, big, bigLabel, bigTone, tiles, alert }) {
+    return h('section', { class: 'co-stage' + (alert ? ' is-alert' : '') },
+      h('div', { class: 'co-stage-m' },
+        h('span', { class: 'co-stage-k' }, h('i', { 'aria-hidden': 'true' }), kicker),
+        h('b', { class: 'co-stage-t' }, title),
+        sub ? h('p', { class: 'co-stage-s' }, sub) : null,
+        tiles && tiles.length ? h('div', { class: 'co-stage-tiles' }, tiles.map(([ic, v, l, tone]) =>
+          h('span', { class: 'co-tile' + (tone ? ' ' + tone : '') }, icon(ic),
+            h('span', null, h('b', null, v), h('small', null, l))))) : null),
+      big != null ? h('div', { class: 'co-stage-big ' + (bigTone || '') }, h('b', null, big), h('small', null, bigLabel)) : null);
+  }
+  const coHowCompliance = () => ctHow([
+    ['ماذا تسجّل هنا؟', [
+      'كل ما له تاريخ انتهاء أو تجديد يخص الشركة: السجلات والتراخيص الحكومية في تبويبها، وأي اشتراك خدمة في تبويب الاشتراكات — دومين أو استضافة أو بريد أو أدوات ذكاء اصطناعي أو تصميم أو محاسبة أو غيرها، باسم حر وخطة ومزود كما تكتبه أنت — والعقود والالتزامات في تبويبها.',
+      'القوالب الجاهزة تملأ نموذج الإضافة فقط، ولا يُحفظ شيء حتى تؤكد أنت الرقم والتاريخ.']],
+    ['كيف تُحسب التنبيهات؟', [
+      'العد التنازلي من تاريخ الانتهاء بتوقيت الرياض. «شارفت على الانتهاء» تعني داخل مدة التنبيه التي حددتها للسجل (أو 30 يوماً أيهما أطول)، و«تقترب» خلال 90 يوماً، والمنتهية تظهر أولاً دائماً.',
+      'بنر النظرة العامة يعرض أقرب انتهاء وينبّه باسم السجل إذا انتهى أو شارف، دون أن تحتاج فتح هذه الصفحة.']],
+    ['من يضيف أيضاً؟', [
+      'مساعدوك عبر MCP يستطيعون قراءة السجل وإضافة سجل أو تحديثه بأداتي list_compliance_items وupsert_compliance_item، فاطلب منهم إضافة سجل أو اشتراك بتاريخه وسيظهر هنا.']]]);
+  const coHowTenders = () => ctHow([
+    ['من أين تأتي الفرص؟', [
+      'يبحث مساعدك عبر MCP في المنصات السعودية ملتزماً بتعليمات تبويب «الإعدادات» — والمحصورة في تقنية المعلومات والاتصالات، شاملة الشراء المباشر لا المناقصات فقط، ومنها منصة اعتماد ومنصة تنافُس (tanafos.sa) لغير الربحي — ثم يسجّل كل فرصة هنا كاملة دون تكرار.',
+      'وتستطيع إضافة فرصة يدوياً من زر «إضافة فرصة».']],
+    ['كيف تقرأ البطاقة؟', [
+      'الدائرة درجة الملاءمة من 100، والشريحة الملونة عدّاد إغلاق التقديم، وتحت العنوان الجهة والمصدر والمدينة، وفي الأسفل القيمة التقديرية وقيمة الوثائق والخطوة التالية. فتح البطاقة يعرض التفاصيل الكاملة والملاحظات.',
+      'الفلاتر فوق القائمة تصفّي بالنوع (مناقصة/شراء مباشر/أخرى) والمدينة والجهة والمصدر والحالة وموعد الإغلاق وأدنى درجة ملاءمة، وتجتمع مع البحث والترتيب.']]]);
   function coDaysText(days) {
     if (days == null) return 'بدون تاريخ';
     if (days < 0) return `انتهت قبل ${num(Math.abs(days))} يوم`;
@@ -1370,6 +1417,13 @@
           : [c.next_expiry ? `أقرب انتهاء: ${c.next_expiry.title} · ${coDate(c.next_expiry.expiry_date)} (${coDaysText(c.next_expiry.days_remaining)})` : 'لا تواريخ انتهاء مسجلة بعد',
              c.expired ? ` · منتهية: ${num(c.expired)}` : '', c.urgent ? ` · شارفت: ${num(c.urgent)}` : '',
              c.soon ? ` · تقترب خلال 90 يوماً: ${num(c.soon)}` : '', ` · إجمالي السجلات: ${num(c.total)}`].join('')),
+        c.health !== 'empty' ? h('div', { class: 'co-banner-chips' },
+          [['id-badge-2', `سجلات وتراخيص ${num(c.by_category.records)}`], ['repeat', `اشتراكات ${num(c.by_category.subscriptions)}`],
+           ['clipboard-list', `عقود والتزامات ${num(c.by_category.obligations)}`],
+           c.expired ? ['alert-triangle', `منتهية ${num(c.expired)}`, 'bad'] : null,
+           c.urgent ? ['hourglass', `شارفت ${num(c.urgent)}`, 'bad'] : null,
+           c.soon ? ['clock', `تقترب ${num(c.soon)}`, 'warn'] : null].filter(Boolean).map(([ic, l, tone]) =>
+            h('span', { class: 'ct-tag ' + (tone || 'info') }, icon(ic), ' ', l))) : null,
         alert && first ? h('p', { class: 'co-banner-alert', role: 'alert' }, icon('clock'),
           h('span', null, h('b', null, first.title), ` — ${coDaysText(first.days_remaining)} (${coDate(first.expiry_date)})`)) : null),
       h('div', { class: 'co-banner-a' },
@@ -1387,7 +1441,8 @@
     const v = { ...(preset || {}), ...(item || {}) };
     const f = {
       category: coSelect(CO_CATS.map(([k, l]) => [k, l]), v.category || 'records'),
-      item_type: h('input', { type: 'text', value: v.item_type || '', placeholder: 'مثال: سجل تجاري، نطاق، عقد صيانة' }),
+      item_type: h('input', { type: 'text', value: v.item_type || '', list: 'co-sub-types', placeholder: 'اكتب أي نوع: دومين، بريد، أداة ذكاء اصطناعي…' }),
+      plan: h('input', { type: 'text', value: v.plan || '', placeholder: 'اسم الخطة / الباقة كما عند المزود' }),
       title: h('input', { type: 'text', required: true, value: v.title || '', placeholder: 'اسم السجل أو الاشتراك' }),
       issuer: h('input', { type: 'text', value: v.issuer || '', placeholder: 'الجهة أو المزود' }),
       reference_number: h('input', { type: 'text', class: 'ltr', value: v.reference_number || '', placeholder: 'رقم السجل / الترخيص / الحساب' }),
@@ -1405,8 +1460,10 @@
       auto_renew: h('input', { type: 'checkbox', checked: !!v.auto_renew }),
     };
     dialog(item ? 'تعديل سجل' : 'إضافة سجل', [h('div', { class: 'co-form' },
-      h('div', { class: 'grid2' }, coField('التبويب', f.category, null, true), coField('النوع', f.item_type)),
-      coField('العنوان', f.title, null, true),
+      h('datalist', { id: 'co-sub-types' }, CO_SUB_TYPES.map(t => h('option', { value: t }))),
+      h('div', { class: 'grid2' }, coField('التبويب', f.category, null, true),
+        coField('النوع', f.item_type, 'حر تماماً: الاقتراحات للمساعدة فقط، واكتب أي خدمة أو سجل')),
+      h('div', { class: 'grid2' }, coField('العنوان / اسم الاشتراك', f.title, null, true), coField('الخطة / الباقة', f.plan)),
       h('div', { class: 'grid2' }, coField('الجهة / المزود', f.issuer), coField('الرقم المرجعي', f.reference_number)),
       h('div', { class: 'grid2' }, coField('تاريخ الإصدار / البدء', f.issue_date), coField('تاريخ الانتهاء / التجديد', f.expiry_date, 'به يُحسب العد التنازلي والتنبيه')),
       h('div', { class: 'grid2' }, coField('التنبيه قبل الانتهاء (يوم)', f.reminder_days), coField('الحالة', f.status)),
@@ -1420,7 +1477,7 @@
         issuer: f.issuer.value, reference_number: f.reference_number.value,
         issue_date: f.issue_date.value || null, expiry_date: f.expiry_date.value || null,
         reminder_days: Number(f.reminder_days.value || 30), amount: f.amount.value || null,
-        currency: f.currency.value || 'SAR', billing_cycle: f.billing_cycle.value, status: f.status.value,
+        currency: f.currency.value || 'SAR', billing_cycle: f.billing_cycle.value, plan: f.plan.value, status: f.status.value,
         responsible: f.responsible.value, url: f.url.value, document_url: f.document_url.value,
         notes: f.notes.value, auto_renew: f.auto_renew.checked };
       const r = await api('POST', item ? `/compliance/${item.id}` : '/compliance', body);
@@ -1434,14 +1491,16 @@
       it.reference_number ? [icon('id-badge-2'), h('bdi', { class: 'mono' }, it.reference_number)] : null,
       it.expiry_date ? [icon('calendar-event'), `ينتهي ${coDate(it.expiry_date)}`] : null,
       it.amount != null ? [icon('wallet'), moneyEl(it.amount, it.currency), it.billing_cycle ? ` · ${CO_CYCLE[it.billing_cycle]}` : ''] : null,
+      it.plan ? [icon('tag'), it.plan] : null,
       it.responsible ? [icon('user-check'), it.responsible] : null,
       it.auto_renew ? [icon('repeat'), 'تجديد تلقائي'] : null,
     ].filter(Boolean);
     return h('article', { class: 'co-card is-' + tone },
       h('div', { class: 'co-card-h' },
-        h('span', { class: 'co-card-ic' }, icon((CO_CATS.find(c => c[0] === it.category) || [])[2] || 'shield-check')),
+        h('span', { class: 'co-card-ic is-' + tone }, icon(coTypeIcon(it))),
         h('div', { class: 'co-card-t' }, h('b', null, it.title),
-          h('small', null, [CO_CAT_AR[it.category], it.item_type].filter(Boolean).join(' · '))),
+          h('small', null, [CO_CAT_AR[it.category], it.item_type].filter(Boolean).join(' · ')),
+          it.issuer ? h('small', { class: 'co-card-issuer' }, it.issuer) : null),
         h('span', { class: 'ct-tag ' + tone }, urgLabel)),
       h('div', { class: 'co-countdown' },
         h('b', null, it.days_remaining == null ? '—' : num(Math.abs(it.days_remaining))),
@@ -1466,18 +1525,37 @@
     const data = await api('GET', '/compliance');
     const s = data.summary; const canWrite = can('compliance.write');
     const main = shell('الامتثال والتشغيل', canWrite
-      ? [h('button', { class: 'btn primary', type: 'button', onclick: () => complianceDialog(null, { category: tab === 'all' ? 'records' : tab }, () => route()) }, icon('plus'), 'إضافة سجل')] : null);
+      ? [h('button', { class: 'btn primary', type: 'button', onclick: () => complianceDialog(null, { category: tab === 'all' ? 'records' : tab }, () => route()) }, icon('plus'), tab === 'subscriptions' ? 'إضافة اشتراك' : 'إضافة سجل')] : null);
     main.classList.add('ct-page', 'co-page');
-    main.appendChild(coComplianceBanner(s));
-    main.appendChild(h('div', { class: 'kpi-grid ct-kpi' },
-      kpi({ title: 'إجمالي السجلات', ic: 'shield-check', value: num(s.total), foot: `سجلات وتراخيص ${num(s.by_category.records)} · اشتراكات ${num(s.by_category.subscriptions)} · التزامات ${num(s.by_category.obligations)}` }),
-      kpi({ title: 'منتهية', ic: 'alert-triangle', value: num(s.expired), tone: s.expired ? 'attn' : '', foot: s.expired ? 'تحتاج تجديداً الآن' : 'لا شيء منتهٍ' }),
-      kpi({ title: 'شارفت على الانتهاء', ic: 'hourglass', value: num(s.urgent), tone: s.urgent ? 'attn' : '', foot: `وتقترب خلال 90 يوماً: ${num(s.soon)}` }),
-      kpi({ title: 'أقرب انتهاء', ic: 'calendar-event', value: s.next_expiry ? coDaysText(s.next_expiry.days_remaining) : '—', small: true,
-        foot: s.next_expiry ? `${s.next_expiry.title} · ${coDate(s.next_expiry.expiry_date)}` : 'أضف تاريخ انتهاء ليظهر هنا' })));
+    const alert = s.health === 'expired' || s.health === 'urgent';
+    main.appendChild(coStage({
+      kicker: 'الامتثال والتشغيل', alert,
+      title: s.health === 'empty' ? 'سجلات شركتك واشتراكاتها في مكان واحد'
+        : s.health === 'expired' ? `${num(s.expired)} من سجلاتك منتهية وتحتاج تجديداً الآن`
+        : s.health === 'urgent' ? `${num(s.urgent)} من سجلاتك شارفت على الانتهاء`
+        : s.health === 'soon' ? 'سجلاتك سارية، وبعضها يقترب من الانتهاء' : 'كل سجلات الشركة سارية',
+      sub: s.next_expiry ? `أقرب انتهاء: ${s.next_expiry.title} · ${coDate(s.next_expiry.expiry_date)} (${coDaysText(s.next_expiry.days_remaining)})`
+        : 'أضف السجل التجاري والتراخيص وأي اشتراك خدمة باسم حر وخطة ومزود، وستظهر تواريخ الانتهاء والأيام المتبقية قبل أن تفاجئك.',
+      big: s.next_expiry ? num(Math.abs(s.next_expiry.days_remaining)) : num(s.total),
+      bigLabel: s.next_expiry ? (s.next_expiry.days_remaining < 0 ? 'يوم منذ أقرب انتهاء' : 'يوم لأقرب انتهاء') : 'سجل مسجل',
+      bigTone: alert ? 'bad' : s.health === 'soon' ? 'warn' : 'ok',
+      tiles: [['shield-check', num(s.total), 'إجمالي السجلات'],
+        ['id-badge-2', num(s.by_category.records), 'سجلات وتراخيص'],
+        ['repeat', num(s.by_category.subscriptions), 'اشتراكات'],
+        ['clipboard-list', num(s.by_category.obligations), 'عقود والتزامات'],
+        ['alert-triangle', num(s.expired + s.urgent), 'منتهية أو شارفت', (s.expired + s.urgent) ? 'bad' : ''],
+        ['hourglass', num(s.soon), 'تقترب خلال 90 يوماً', s.soon ? 'warn' : '']],
+    }));
+    main.appendChild(coHowCompliance());
     main.appendChild(ctTabs('#/compliance',
       [...CO_CATS.map(([k, l]) => [k, l, s.by_category[k]]), ['all', 'الكل', s.total]], tab));
-    const q = h('input', { type: 'search', placeholder: 'بحث بالعنوان أو الجهة أو الرقم المرجعي', 'aria-label': 'بحث في السجلات' });
+    if (canWrite) {
+      const tmpl = CO_TEMPLATES.filter(t => tab === 'all' || t.category === tab);
+      if (tmpl.length) main.appendChild(h('div', { class: 'co-quick' },
+        h('span', { class: 'co-quick-l' }, icon('bolt'), tab === 'subscriptions' ? 'إضافة اشتراك سريعة:' : 'إضافة سريعة:'),
+        tmpl.map(t => h('button', { class: 'nx-chip', type: 'button', onclick: () => complianceDialog(null, t, () => route()) }, icon('plus'), t.label))));
+    }
+    const q = h('input', { type: 'search', placeholder: 'بحث بالعنوان أو الجهة أو الرقم أو النوع أو الخطة', 'aria-label': 'بحث في السجلات' });
     const urg = coSelect([['', 'كل الحالات'], ['expired', 'منتهية'], ['urgent', 'شارفت على الانتهاء'], ['soon', 'تقترب'], ['ok', 'سارية'], ['no-date', 'بدون تاريخ'], ['closed', 'مغلقة']], '');
     urg.setAttribute('aria-label', 'تصفية حسب الحالة');
     const sort = coSelect([['expiry', 'الأقرب انتهاءً'], ['title', 'العنوان'], ['newest', 'الأحدث إضافة']], 'expiry');
@@ -1487,7 +1565,7 @@
       const needle = arNorm(q.value);
       let items = data.items.filter(it => (tab === 'all' || it.category === tab)
         && (!urg.value || it.urgency === urg.value)
-        && (!needle || arNorm(`${it.title} ${it.issuer} ${it.reference_number} ${it.item_type}`).includes(needle)));
+        && (!needle || arNorm(`${it.title} ${it.issuer} ${it.reference_number} ${it.item_type} ${it.plan || ''}`).includes(needle)));
       if (sort.value === 'title') items = [...items].sort((a, b) => a.title.localeCompare(b.title, 'ar'));
       else if (sort.value === 'newest') items = [...items].sort((a, b) => b.id - a.id);
       clear(listBox);
@@ -1495,15 +1573,31 @@
         listBox.appendChild(h('section', { class: 'card raw' },
           emptyState('shield-check', data.items.length ? 'لا سجلات مطابقة' : 'ابدأ بسجلات شركتك',
             data.items.length ? 'جرّب تغيير التبويب أو البحث أو تصفية الحالة.'
-              : 'اختر قالباً جاهزاً فيُملأ نموذج الإضافة باسمه وجهته، ثم أكمل الرقم وتاريخ الانتهاء. لا يُحفظ شيء حتى تؤكد أنت.',
+              : 'اختر قالباً جاهزاً فيُملأ نموذج الإضافة باسمه وجهته، ثم أكمل الرقم وتاريخ الانتهاء. الاشتراكات ليست محصورة بالدومين والاستضافة: أي خدمة باسم حر وخطة ومزود. لا يُحفظ شيء حتى تؤكد أنت.',
             canWrite ? h('div', { class: 'co-templates' }, CO_TEMPLATES.map(t =>
               h('button', { class: 'nx-chip', type: 'button', onclick: () => complianceDialog(null, t, () => route()) }, icon('plus'), t.label))) : null)));
         return;
       }
-      listBox.appendChild(h('div', { class: 'co-grid' }, items.map(it => coComplianceCard(it, canWrite, () => route()))));
+      if (sort.value === 'expiry' && !urg.value) {
+        // Grouped by urgency, like the social page groups by day.
+        for (const u of ['expired', 'urgent', 'soon', 'ok', 'no-date', 'closed']) {
+          const group = items.filter(it => it.urgency === u);
+          if (!group.length) continue;
+          listBox.appendChild(h('section', { class: 'ct-day co-group' },
+            h('h2', null, CO_URG[u][0], h('span', { class: 'ct-n' }, num(group.length))),
+            h('div', { class: 'co-grid' }, group.map(it => coComplianceCard(it, canWrite, () => route())))));
+        }
+      } else {
+        listBox.appendChild(h('section', { class: 'ct-day co-group' },
+          h('h2', null, 'السجلات', h('span', { class: 'ct-n' }, num(items.length))),
+          h('div', { class: 'co-grid' }, items.map(it => coComplianceCard(it, canWrite, () => route())))));
+      }
     };
     [q, urg, sort].forEach(el => el.addEventListener('input', draw));
-    main.appendChild(h('div', { class: 'card row ct-filter co-filter' }, q, urg, sort));
+    main.appendChild(h('div', { class: 'card co-filterbar' },
+      h('label', { class: 'co-f co-f-grow' }, h('span', null, icon('search'), 'بحث'), q),
+      h('label', { class: 'co-f' }, h('span', null, 'الحالة'), urg),
+      h('label', { class: 'co-f' }, h('span', null, 'الترتيب'), sort)));
     main.appendChild(listBox); draw();
   }
 
@@ -1580,21 +1674,29 @@
     }, item ? 'حفظ' : 'إضافة');
   }
   function coTenderCard(it) {
+    const pct = it.fit_score == null ? 0 : Math.max(0, Math.min(100, it.fit_score));
     return h('a', { class: 'ct-post co-tender', href: `#/tenders/${it.id}` },
-      h('span', { class: 'co-score ' + coScoreTone(it.fit_score), 'aria-label': it.fit_score == null ? 'بدون درجة ملاءمة' : `درجة الملاءمة ${it.fit_score} من 100` },
-        h('b', null, it.fit_score == null ? '—' : num(it.fit_score)), h('small', null, 'ملاءمة')),
+      h('span', { class: 'co-score ' + coScoreTone(it.fit_score),
+          style: `background:conic-gradient(currentColor ${pct}%, #EDF1F6 0)`,
+          'aria-label': it.fit_score == null ? 'بدون درجة ملاءمة' : `درجة الملاءمة ${it.fit_score} من 100` },
+        h('span', { class: 'co-score-in' }, h('b', null, it.fit_score == null ? '—' : num(it.fit_score)), h('small', null, 'ملاءمة'))),
       h('span', { class: 'ct-post-b' },
-        h('span', { class: 'nx-row' }, h('b', { class: 'co-tender-t' }, it.title),
-          h('span', { class: 'ct-tag info' }, CO_TSTATUS[it.status] || it.status), coDeadlineChip(it)),
-        h('span', { class: 'small muted' }, [it.entity, it.source, it.activity, it.region].filter(Boolean).join(' · ') || '—'),
+        h('span', { class: 'nx-row' }, h('b', { class: 'co-tender-t' }, it.title), coDeadlineChip(it)),
+        h('span', { class: 'nx-row ct-chips' },
+          h('span', { class: 'ct-tag ' + (it.tender_type === 'direct_purchase' ? 'warn' : 'info') }, icon(it.tender_type === 'direct_purchase' ? 'bolt' : 'target'), ' ', CO_TTYPE[it.tender_type] || it.tender_type),
+          h('span', { class: 'ct-tag' }, CO_TSTATUS[it.status] || it.status),
+          it.source ? h('span', { class: 'ct-tag info' }, icon('building'), ' ', it.source) : null,
+          it.region ? h('span', { class: 'ct-tag' }, icon('map-pin'), ' ', it.region) : null,
+          it.activity ? h('span', { class: 'ct-tag' }, it.activity) : null),
+        h('span', { class: 'small muted' }, [it.entity, it.external_ref ? `رقم ${it.external_ref}` : ''].filter(Boolean).join(' · ') || '—'),
         it.description ? h('span', { class: 'ct-text' }, it.description) : null,
         h('span', { class: 'nx-row co-tender-f' },
           it.estimated_value != null ? h('span', { class: 'co-meta-i' }, icon('wallet'), 'تقديري: ', moneyEl(it.estimated_value, it.currency)) : null,
           it.document_price != null ? h('span', { class: 'co-meta-i' }, icon('file-text'), 'الوثائق: ', moneyEl(it.document_price, it.currency)) : null,
           it.submission_deadline ? h('span', { class: 'co-meta-i' }, icon('calendar-event'), 'التقديم حتى ', ctWhen(it.submission_deadline)) : null),
         (it.score_reasons || []).length ? h('span', { class: 'nx-row ct-chips' },
-          it.score_reasons.slice(0, 3).map(r => h('span', { class: 'ct-tag ok' }, r))) : null,
-        it.next_step ? h('span', { class: 'small' }, h('b', null, 'الخطوة التالية: '), it.next_step) : null));
+          it.score_reasons.slice(0, 3).map(r => h('span', { class: 'ct-tag ok' }, icon('check'), ' ', r))) : null,
+        it.next_step ? h('span', { class: 'co-next' }, icon('arrow-left'), h('span', null, h('b', null, 'الخطوة التالية: '), it.next_step)) : null));
   }
   async function viewTenders() {
     dirtyCheck = null;
@@ -1605,42 +1707,82 @@
     const main = shell('فرص المناقصات', canWrite && tab !== 'settings'
       ? [h('button', { class: 'btn primary', type: 'button', onclick: () => tenderDialog(null, () => route()) }, icon('plus'), 'إضافة فرصة')] : null);
     main.classList.add('ct-page', 'co-page');
+    const active = data.items.filter(i => ['new', 'reviewing', 'interested', 'preparing'].includes(i.status));
+    const top = [...active].filter(i => i.fit_score != null).sort((a, b) => b.fit_score - a.fit_score)[0];
+    const direct = data.items.filter(i => i.tender_type === 'direct_purchase').length;
+    main.appendChild(coStage({
+      kicker: 'فرص المناقصات والشراء المباشر', alert: data.closing_soon > 0,
+      title: !data.total ? 'فرص تقنية المعلومات والاتصالات، مرصودة لك'
+        : data.closing_soon ? `${num(data.closing_soon)} فرصة تُغلق خلال 7 أيام`
+        : top ? `أقوى فرصة الآن: ${top.title}` : `${num(data.total)} فرصة مسجلة`,
+      sub: top ? `${top.entity || top.source || ''} · درجة ملاءمة ${num(top.fit_score)}${top.days_to_deadline != null ? ` · باقي ${num(top.days_to_deadline)} يوم للتقديم` : ''}${top.next_step ? ` · الخطوة التالية: ${top.next_step}` : ''}`
+        : 'يبحث مساعدك في اعتماد وتنافُس وبقية المنصات السعودية ملتزماً بتعليمات الإعدادات، ويسجّل المناقصات والشراء المباشر في تقنية المعلومات والاتصالات دون تكرار.',
+      big: num(active.length), bigLabel: 'فرصة قيد العمل', bigTone: data.closing_soon ? 'warn' : 'ok',
+      tiles: [['target', num(data.total), 'كل الفرص'],
+        ['bolt', num(data.counts.new || 0), 'جديدة'],
+        ['shopping-cart', num(direct), 'شراء مباشر'],
+        ['hourglass', num(data.closing_soon), 'تُغلق خلال 7 أيام', data.closing_soon ? 'bad' : ''],
+        ['send', num(data.counts.submitted || 0), 'تم التقديم'],
+        ['award', num(data.counts.won || 0), 'فزنا بها']],
+    }));
     main.appendChild(ctTabs('#/tenders', [['', 'الفرص', data.total], ['settings', 'الإعدادات']], tab));
     if (tab === 'settings') { await coTenderSettings(main); return; }
-    const active = data.items.filter(i => ['new', 'reviewing', 'interested', 'preparing'].includes(i.status)).length;
-    main.appendChild(h('div', { class: 'kpi-grid ct-kpi' },
-      kpi({ title: 'كل الفرص', ic: 'target', value: num(data.total), foot: `جديدة: ${num(data.counts.new || 0)}` }),
-      kpi({ title: 'قيد العمل عليها', ic: 'bolt', value: num(active), foot: `مهتمون: ${num(data.counts.interested || 0)} · إعداد: ${num(data.counts.preparing || 0)}` }),
-      kpi({ title: 'تُغلق خلال 7 أيام', ic: 'hourglass', value: num(data.closing_soon), tone: data.closing_soon ? 'attn' : '', foot: data.closing_soon ? 'راجعها قبل إغلاق التقديم' : 'لا إغلاق قريب' }),
-      kpi({ title: 'تم التقديم', ic: 'send', value: num(data.counts.submitted || 0), foot: `فزنا: ${num(data.counts.won || 0)}` })));
+    main.appendChild(coHowTenders());
+    const uniq = (k) => [...new Set(data.items.map(i => i[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
     const q = h('input', { type: 'search', placeholder: 'بحث بالعنوان أو الجهة أو النشاط أو الرقم', 'aria-label': 'بحث في الفرص' });
+    const type = coSelect([['', 'كل الأنواع'], ...Object.entries(CO_TTYPE)], qs.get('type') || '');
+    const region = coSelect([['', 'كل المدن / المناطق'], ...uniq('region').map(r => [r, r])], '');
+    const entity = coSelect([['', 'كل الجهات'], ...uniq('entity').map(r => [r, r])], '');
+    const src = coSelect([['', 'كل المصادر'], ...uniq('source').map(r => [r, r])], '');
     const st = coSelect([['', 'كل الحالات'], ...Object.entries(CO_TSTATUS)], qs.get('status') || '');
-    st.setAttribute('aria-label', 'تصفية حسب الحالة');
-    const src = coSelect([['', 'كل المصادر'], ...data.sources.map(s => [s, s])], '');
-    src.setAttribute('aria-label', 'تصفية حسب المصدر');
+    const win = coSelect([['', 'أي موعد إغلاق'], ['7', 'تُغلق خلال 7 أيام'], ['30', 'تُغلق خلال 30 يوماً'], ['90', 'تُغلق خلال 90 يوماً'], ['-1', 'أُغلقت'], ['none', 'بدون موعد']], '');
+    const score = coSelect([['', 'أي درجة ملاءمة'], ['45', '45 فأعلى'], ['70', '70 فأعلى'], ['85', '85 فأعلى']], '');
     const sort = coSelect([['score', 'الأعلى ملاءمة'], ['deadline', 'الأقرب إغلاقاً'], ['newest', 'الأحدث']], 'score');
-    sort.setAttribute('aria-label', 'الترتيب');
+    const fields = [['بحث', q, 'search'], ['نوع الفرصة', type], ['المدينة / المنطقة', region], ['الجهة', entity],
+      ['المصدر / المنصة', src], ['الحالة', st], ['موعد الإغلاق', win], ['درجة الملاءمة', score], ['الترتيب', sort]];
+    fields.forEach(([l, el]) => el.setAttribute('aria-label', l));
+    const clearBtn = h('button', { class: 'btn sm co-clear', type: 'button', hidden: true }, icon('x'), 'مسح الفلاتر');
+    const countEl = h('span', { class: 'co-fcount', 'aria-live': 'polite' });
     const listBox = h('div');
     const draw = () => {
       const needle = arNorm(q.value);
-      let items = data.items.filter(it => (!st.value || it.status === st.value)
+      let items = data.items.filter(it => (!type.value || it.tender_type === type.value)
+        && (!region.value || it.region === region.value)
+        && (!entity.value || it.entity === entity.value)
         && (!src.value || it.source === src.value)
-        && (!needle || arNorm(`${it.title} ${it.entity} ${it.activity} ${it.external_ref}`).includes(needle)));
+        && (!st.value || it.status === st.value)
+        && (!win.value || (win.value === 'none' ? it.days_to_deadline == null
+          : win.value === '-1' ? (it.days_to_deadline != null && it.days_to_deadline < 0)
+          : (it.days_to_deadline != null && it.days_to_deadline >= 0 && it.days_to_deadline <= Number(win.value))))
+        && (!score.value || (it.fit_score != null && it.fit_score >= Number(score.value)))
+        && (!needle || arNorm(`${it.title} ${it.entity} ${it.activity} ${it.external_ref} ${it.region} ${it.source}`).includes(needle)));
       if (sort.value === 'deadline') items = [...items].sort((a, b) => String(a.submission_deadline || '9999').localeCompare(String(b.submission_deadline || '9999')));
       else if (sort.value === 'newest') items = [...items].sort((a, b) => b.id - a.id);
       else items = [...items].sort((a, b) => (b.fit_score ?? -1) - (a.fit_score ?? -1));
+      const activeFilters = [q, type, region, entity, src, st, win, score].filter(el => el.value).length;
+      clearBtn.hidden = !activeFilters;
+      clearBtn.replaceChildren(icon('x'), `مسح الفلاتر (${num(activeFilters)})`);
+      countEl.textContent = items.length === data.items.length
+        ? `${num(items.length)} فرصة` : `${num(items.length)} من ${num(data.items.length)} فرصة`;
       clear(listBox);
       if (!items.length) {
         listBox.appendChild(h('section', { class: 'card raw' },
-          emptyState('target', data.items.length ? 'لا فرص مطابقة' : 'لا فرص مسجلة بعد',
-            data.items.length ? 'جرّب تغيير البحث أو التصفية.'
-              : 'اكتب تعليمات البحث في تبويب «الإعدادات» فيلتزم بها المساعد عبر MCP وهو يبحث، أو أضف فرصة يدوياً من زر «إضافة فرصة».')));
+          emptyState('target', data.items.length ? 'لا فرص مطابقة للفلاتر' : 'لا فرص مسجلة بعد',
+            data.items.length ? 'خفف الفلاتر أو امسحها كلها لعرض كل الفرص.'
+              : 'تعليمات البحث جاهزة في تبويب «الإعدادات» — تقنية معلومات واتصالات فقط، من اعتماد وتنافُس وبقية المنصات، مناقصات وشراء مباشر دون تكرار — فيلتزم بها مساعدك عبر MCP، أو أضف فرصة يدوياً.')));
         return;
       }
-      listBox.appendChild(h('div', { class: 'ct-posts co-tenders' }, items.map(coTenderCard)));
+      listBox.appendChild(h('section', { class: 'ct-day co-group' },
+        h('h2', null, sort.value === 'deadline' ? 'الأقرب إغلاقاً أولاً' : sort.value === 'newest' ? 'الأحدث أولاً' : 'الأعلى ملاءمة أولاً',
+          h('span', { class: 'ct-n' }, num(items.length))),
+        h('div', { class: 'ct-posts co-tenders' }, items.map(coTenderCard))));
     };
-    [q, st, src, sort].forEach(el => el.addEventListener('input', draw));
-    main.appendChild(h('div', { class: 'card row ct-filter co-filter' }, q, st, src, sort));
+    clearBtn.addEventListener('click', () => { [q, type, region, entity, src, st, win, score].forEach(el => { el.value = ''; }); draw(); });
+    fields.forEach(([, el]) => el.addEventListener('input', draw));
+    main.appendChild(h('div', { class: 'card co-filterbar co-filterbar-t' },
+      fields.map(([l, el, ic]) => h('label', { class: 'co-f' + (el === q ? ' co-f-grow' : '') },
+        h('span', null, ic ? icon(ic) : null, l), el)),
+      h('div', { class: 'co-fbar-foot' }, countEl, h('span', { class: 'spacer' }), clearBtn)));
     main.appendChild(listBox); draw();
   }
   async function coTenderSettings(main) {
@@ -1659,6 +1801,9 @@
       required_output_fields: list(s.required_output_fields),
     };
     if (!canManage) Object.values(f).forEach(el => { el.disabled = true; });
+    if (s.is_default) main.appendChild(h('div', { class: 'ct-help co-default-note' }, icon('sparkles', 'ct-help-i'),
+      h('div', null, h('b', null, 'هذه تعليمات افتراضية جاهزة من طلبك، ولم تحفظ بعد نسختك الخاصة. '),
+        'محصورة في تقنية المعلومات والاتصالات، وتشمل منصة اعتماد ومنصة تنافُس (tanafos.sa) لغير الربحي وبقية المنصات السعودية، والشراء المباشر مع المناقصات، مع منع التكرار. عدّل أي حقل ثم احفظ، أو اتركها كما هي فهي ملزمة لمساعدك من الآن.')));
     main.appendChild(h('div', { class: 'ct-help' }, icon('info-circle', 'ct-help-i'),
       h('div', null, h('b', null, 'هذه تعليماتك الملزمة للمساعد أثناء بحثه عن الفرص. '),
         'يقرؤها عبر MCP بأداة get_tender_search_instructions قبل أي بحث، ويلتزم بالكلمات والأنشطة والمناطق والمصادر وحدود القيمة والموعد وإرشادات الدرجة والاستبعادات، ثم يسجّل كل فرصة بأداة upsert_tender_opportunity فتظهر في تبويب «الفرص» دون تكرار.')));

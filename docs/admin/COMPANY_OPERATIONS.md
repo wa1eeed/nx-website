@@ -1,23 +1,27 @@
-# Company operations — compliance & tender opportunities (owner 6.170)
+# Company operations — compliance & tender opportunities (owner 6.170, polished 6.171)
 
 Two owner-facing modules under the new sidebar section «الشركة» (Company) in
 `/admin`, sharing one service (`backend/src/modules/company/service.js`) across
 the panel, REST (`/api/hub/compliance`, `/api/hub/tenders`) and MCP, so
 permissions, validation and audit are identical on every channel. Migration
-`064_company_compliance_tenders.sql`.
+`064_company_compliance_tenders.sql`, polished by
+`065_company_pages_polish.sql` (owner 6.171).
 
 ## «الامتثال والتشغيل» — compliance & renewals (`#/compliance`)
 
 The company's own register: what expires, when, and how many days remain.
 
 - Tabs: «السجلات والتراخيص» (records & licences, `records`), «الاشتراكات»
-  (subscriptions — services, domains, hosting, `subscriptions`), and the
+  (subscriptions — **any** service, not only domains/hosting: type is free
+  text with datalist suggestions (domain, hosting, email, AI tools, design,
+  accounting, CRM, security, backup…), plus a free title, provider and
+  plan/package name, `subscriptions`), and the
   proposed third tab «العقود والالتزامات» (contracts, insurance, recurring
   obligations, certificates and government-platform accounts, `obligations`),
   plus «الكل» (all).
 - Each record: type, title, issuer/provider, reference number, issue/start
   date, expiry/renewal date, reminder window in days, amount + currency +
-  billing cycle, status (`active`/`pending`, or manually `archived`/
+  billing cycle, plan/package, status (`active`/`pending`, or manually `archived`/
   `cancelled`), responsible person, service URL, document URL, notes and an
   auto-renew flag.
 - Countdowns are computed server-side on the Asia/Riyadh calendar day:
@@ -27,9 +31,11 @@ The company's own register: what expires, when, and how many days remain.
   count, a progress bar over the record's lifetime, and edit/delete.
 - Search, urgency filter and sort (nearest expiry, title, newest) are
   client-side over the loaded register.
-- The empty state offers starter templates (commercial registration, Zakat
-  certificate, social insurance, chamber subscription, wage protection,
-  domain, hosting, Etimad account). A template only prefills the add form —
+- Quick-add template chips sit above the list (and in the empty state):
+  commercial registration, Zakat certificate, social insurance, chamber
+  subscription, wage protection, domain, hosting, Etimad account, email, AI
+  tools, design, accounting, CRM, security, backup and a blank subscription.
+  A template only prefills the add form —
   **no record is ever seeded**; nothing is saved until the owner confirms.
 - Overview (`#/`) carries a dedicated compliance banner fed by the
   permission-gated `compliance` block of `GET /api/hub/overview`: health
@@ -37,9 +43,15 @@ The company's own register: what expires, when, and how many days remain.
   call to action. When something is expired or near expiry the banner turns
   to its alert styling and names the most urgent record.
 - Permissions: `compliance.read` / `compliance.write`. `super_admin` has
-  both; finance roles read only. **AI agents get no compliance access** —
-  licence numbers and amounts stay out of MCP agent scope unless the owner
-  grants the permission to a token whose user holds it.
+  both; finance roles read only. Since 6.171 `ai_agent` also reads and
+  writes compliance, so the owner's MCP assistants can add company records
+  and subscriptions on request (there is no compliance delete MCP tool;
+  panel delete stays a panel action).
+- Design (6.171): both pages use the content calendar / blog / social
+  composition — a navy hero stage with live headline, glass stat tiles and a
+  big countdown, pill tabs, a labelled filter bar, rich cards with icon
+  tiles/chips, urgency-grouped sections and a collapsible «كيف يعمل هذا
+  القسم؟» explainer. The overview banner carries category/urgency chips.
 
 ## «فرص المناقصات» — tender opportunities (`#/tenders`)
 
@@ -47,7 +59,13 @@ The company's own register: what expires, when, and how many days remain.
 - Opportunity cards in the blog/content-calendar visual language: fit score
   (0–100), entity, source, submission-deadline countdown chip, estimated
   value and document price, pipeline status, score-reason chips and the next
-  step. Search plus status/source filters; sort by score, deadline or newest.
+  step. Filters: search, opportunity type (مناقصة/شراء مباشر/أخرى —
+  competition/direct purchase/other), city/region, entity, source/platform,
+  pipeline status, closing window (7/30/90 days, closed, no date) and minimum
+  fit score, with an active-filter count, one-tap clear and a result count;
+  sort by score, deadline or newest. The same filters exist server-side on
+  `listTenders`/MCP (`tender_type`, `region`, `entity`, `min_score`,
+  `deadline_days`) with region/entity/source facets.
 - Details page (`#/tenders/:id`): full description and scope, requirements
   and documents checklists, eligibility, timeline (published, questions
   deadline, submission deadline, opening), financials and facts, score
@@ -80,6 +98,7 @@ The company's own register: what expires, when, and how many days remain.
 | `add_tender_note` | `tenders.write` | Note on an opportunity |
 | `update_tender_status` | `tenders.write` | Pipeline move |
 | `delete_tender_opportunity` | `tenders.manage` | Permanent delete, owner instruction only |
+| `update_tender_search_instructions` | `tenders.manage` | Save/merge the binding search instructions, owner instruction only |
 | `list_compliance_items` | `compliance.read` | Register with countdowns + summary |
 | `upsert_compliance_item` | `compliance.write` | Create/update (id, or category + reference number) |
 

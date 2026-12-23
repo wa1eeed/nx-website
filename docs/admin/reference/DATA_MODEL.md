@@ -507,6 +507,7 @@
 | `updated_by` | text | yes |  |  |
 | `created_at` | timestamp with time zone | no | `now()` |  |
 | `updated_at` | timestamp with time zone | no | `now()` |  |
+| `plan` | text | no | `''::text` |  |
 
 ## content_guide_versions
 

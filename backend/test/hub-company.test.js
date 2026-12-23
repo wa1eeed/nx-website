@@ -1,5 +1,5 @@
 'use strict';
-/* Company operations (owner 6.170): compliance & renewals + tender
+/* Company operations (owner 6.170, polished 6.171): compliance & renewals + tender
  * opportunities. Real DB, real permissions, audit in the same transaction. */
 const H = require('./helpers');
 const test = require('node:test');
@@ -14,13 +14,13 @@ test.before(async () => {
   await migrate(pool, { log: () => {} });
   CO = require('../src/modules/company/service');
   owner = actor('owner@nx.sa', ['*'], ['super_admin']);
-  agent = actor('agent', ['tenders.read', 'tenders.write'], ['ai_agent']);
+  agent = actor('agent', ['tenders.read', 'tenders.write', 'compliance.read', 'compliance.write'], ['ai_agent']);
   finance = actor('finance', ['compliance.read'], ['finance_manager']);
   nobody = actor('nobody', []);
 });
 test.after(async () => { await pool.end(); await H.dropDb(); });
 
-test('migration 064 grants: super_admin all, ai_agent tenders only, finance compliance.read', async () => {
+test('migrations 064+065 grants: super_admin all, ai_agent tenders+compliance (no manage), finance compliance.read', async () => {
   const { rows } = await pool.query(
     `SELECT role_key, permission_key FROM role_permissions
       WHERE permission_key LIKE 'compliance.%' OR permission_key LIKE 'tenders.%' ORDER BY 1, 2`);
@@ -29,7 +29,7 @@ test('migration 064 grants: super_admin all, ai_agent tenders only, finance comp
     assert.ok(has('super_admin', p), `super_admin ${p}`);
   }
   assert.ok(has('ai_agent', 'tenders.read') && has('ai_agent', 'tenders.write'));
-  assert.ok(!has('ai_agent', 'compliance.read') && !has('ai_agent', 'compliance.write') && !has('ai_agent', 'tenders.manage'));
+  assert.ok(has('ai_agent', 'compliance.read') && has('ai_agent', 'compliance.write') && !has('ai_agent', 'tenders.manage'));
   assert.ok(has('finance_manager', 'compliance.read') && !has('finance_manager', 'compliance.write'));
 });
 
@@ -81,15 +81,37 @@ test('compliance CRUD with computed urgency, summary and audit', async () => {
   assert.ok(audit.includes('compliance.create') && audit.includes('compliance.update') && audit.includes('compliance.delete'));
 });
 
-test('compliance permissions: finance reads, ai_agent and nobody are refused', async () => {
+test('compliance permissions: finance reads only, ai_agent reads+writes, nobody refused; free subscription type+plan', async () => {
   assert.ok((await CO.listCompliance(finance, {})).total >= 1);
   await assert.rejects(() => CO.upsertCompliance(finance, { category: 'records', title: 'x' }), /compliance\.write/);
-  await assert.rejects(() => CO.listCompliance(agent, {}), /compliance\.read/);
-  await assert.rejects(() => CO.upsertCompliance(agent, { category: 'records', title: 'x' }), /compliance\.write/);
+  // owner 6.171: subscriptions are not limited to domain/hosting — any free
+  // type, name, provider and plan; the owner's MCP assistant can add it.
+  const sub = await CO.upsertCompliance(agent, { category: 'subscriptions', item_type: 'أدوات ذكاء اصطناعي',
+    title: 'اشتراك مساعد برمجة', issuer: 'مزود حر الاسم', plan: 'Team — مقعدان', amount: '99.00',
+    billing_cycle: 'monthly', expiry_date: day(15), reminder_days: 14 });
+  assert.equal(sub.created, true);
+  assert.equal(sub.item.item_type, 'أدوات ذكاء اصطناعي'); assert.equal(sub.item.plan, 'Team — مقعدان');
+  const odd = await CO.upsertCompliance(owner, { category: 'subscriptions', item_type: 'نوع لم يخطر ببال أحد',
+    title: 'اشتراك غريب', plan: 'خطة مخصصة بالكامل' });
+  assert.equal(odd.item.item_type, 'نوع لم يخطر ببال أحد'); assert.equal(odd.item.plan, 'خطة مخصصة بالكامل');
   await assert.rejects(() => CO.listCompliance(nobody, {}), /compliance\.read/);
   await assert.rejects(() => CO.upsertCompliance(owner, { category: 'nope', title: 'x' }), /category/);
   await assert.rejects(() => CO.upsertCompliance(owner, { category: 'records', title: 'x', expiry_date: '2026-13-01' }), /expiry_date/);
   await assert.rejects(() => CO.upsertCompliance(owner, { category: 'records', title: 'x', url: 'ftp://x' }), /url/);
+});
+
+test('tender settings defaults (6.171): IT/telecom only, Etimad+Tanafos, direct purchase, no duplicates', async () => {
+  const { settings } = await CO.tenderSettings(agent);
+  assert.equal(settings.is_default, true);
+  assert.match(settings.instructions, /تقنية المعلومات والاتصالات/);
+  assert.match(settings.instructions, /تنافُس/);
+  assert.match(settings.instructions, /الشراء المباشر/);
+  assert.match(settings.instructions, /تكرار/);
+  assert.ok(settings.sources.some(x => x.includes('اعتماد')));
+  assert.ok(settings.sources.some(x => x.includes('تنافُس')));
+  assert.ok(settings.required_output_fields.includes('submission_deadline'));
+  const ins = await CO.tenderSearchInstructions(agent);
+  assert.equal(ins.settings.is_default, true);
 });
 
 test('tenders: dedupe, pipeline, notes, settings, delete, audit', async () => {
@@ -114,6 +136,19 @@ test('tenders: dedupe, pipeline, notes, settings, delete, audit', async () => {
   const list = await CO.listTenders(owner, {});
   assert.equal(list.total, 2); assert.equal(list.items[0].id, t1.item.id, 'highest score first');
   assert.deepEqual(list.sources, ['اعتماد']); assert.equal(list.counts.interested, 1);
+  // 6.171 filters: type / region / entity / min score / deadline window
+  const dp = await CO.upsertTender(owner, { title: 'شراء مباشر لخدمة سحابية', entity: 'جمعية أهلية', source: 'تنافُس',
+    external_ref: 'N-1', tender_type: 'direct_purchase', region: 'جدة', fit_score: 60,
+    submission_deadline: new Date(Date.now() + 3 * 864e5).toISOString() });
+  assert.equal((await CO.listTenders(owner, { tender_type: 'direct_purchase' })).total, 1);
+  assert.equal((await CO.listTenders(owner, { region: 'جدة' })).items[0].id, dp.item.id);
+  assert.equal((await CO.listTenders(owner, { entity: 'جمعية أهلية' })).total, 1);
+  assert.equal((await CO.listTenders(owner, { min_score: 70 })).total, 1);
+  assert.equal((await CO.listTenders(owner, { deadline_days: 7 })).total, 1);
+  const faceted = await CO.listTenders(owner, {});
+  assert.deepEqual(faceted.regions.sort(), ['الرياض', 'جدة'].sort());
+  assert.ok(faceted.entities.includes('جمعية أهلية'));
+  await CO.deleteTender(owner, dp.item.id);
 
   const note = await CO.addTenderNote(owner, t1.item.id, 'نتابع شراء الوثائق غداً');
   const detail = await CO.getTender(owner, t1.item.id);
@@ -134,6 +169,10 @@ test('tenders: dedupe, pipeline, notes, settings, delete, audit', async () => {
   await assert.rejects(() => CO.saveTenderSettings(owner, { min_estimated_value: '10', max_estimated_value: '5' }), /must not exceed/);
   const ins2 = await CO.tenderSearchInstructions(agent);
   assert.equal(ins2.settings.instructions, 'ابحث في اعتماد عن منصات رقمية');
+  assert.equal(ins2.settings.is_default, false);
+  const partial = await CO.saveTenderSettings(owner, { min_days_to_deadline: 9 });
+  assert.equal(partial.settings.instructions, 'ابحث في اعتماد عن منصات رقمية', 'partial save keeps owner settings');
+  assert.equal(partial.settings.min_days_to_deadline, 9);
 
   await assert.rejects(() => CO.deleteTender(agent, t2.item.id), /tenders\.manage/);
   await CO.addTenderNote(owner, t2.item.id, 'ملاحظة ستحذف مع الفرصة');
