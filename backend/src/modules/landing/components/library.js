@@ -260,11 +260,34 @@ def({
     return `<div class="wrap">${head(p)}<div class="lp-pricing lp-pricing-${svc.plans.length}">${plans}</div>${p.note ? `<p class="lp-note">${inline(p.note)}</p>` : ''}${svcNote ? `<p class="lp-note lp-pricing-terms">${esc(svcNote)}</p>` : ''}</div>`;
   },
 });
+// Structured offer price (owner 6.168): the heading stays its own line and the price is a
+// designed block under it — current price large, previous price struck through, the fee basis
+// (label, e.g. setup fee before VAT) and a badge (e.g. no monthly operating package). Prices are
+// display strings exactly as approved ("4,900"), never floats; the saving chip is derived math.
+function offerPrice(price, lang) {
+  if (!price || !price.current) return '';
+  const en = lang === 'en';
+  const num = (v) => { const n = Number(String(v || '').replace(/[^\d.]/g, '')); return Number.isFinite(n) && n > 0 ? n : null; };
+  const cur = num(price.current), was = num(price.was);
+  const save = cur && was && was > cur ? Math.round((1 - cur / was) * 100) : null;
+  const badges = `${price.badge ? `<span class="lp-offer-badge">${icon('check', 'lp-offer-badge-ic')}${esc(price.badge)}</span>` : ''}${save ? `<span class="lp-offer-save mono" dir="ltr">-${save}%</span>` : ''}`;
+  return `<div class="lp-offer-price">
+${badges ? `<p class="lp-offer-badges">${badges}</p>` : ''}
+${price.label ? `<p class="lp-offer-price-label">${esc(price.label)}</p>` : ''}
+<p class="lp-offer-price-row"><span class="lp-offer-now mono" dir="ltr">${esc(price.current)}</span> ${currencyMark(price.currency || 'SAR', lang)}${price.was ? `<s class="lp-offer-was mono" dir="ltr"><span class="lp-sr">${en ? 'instead of' : 'بدلاً من'} </span>${esc(price.was)}</s>` : ''}</p>
+${price.note ? `<p class="lp-offer-price-note">${inline(price.note)}</p>` : ''}
+</div>`;
+}
 def({
   type: 'offer', category: 'conversion', variants: ['card', 'band'],
-  description: 'A concrete offer. Urgency or deadlines only when real: the page must have an expiry date.',
-  schema: { type: 'object', required: ['heading', 'cta'], properties: { eyebrow: T(60), heading: HEADING, text: RICH(400), points: list(RICH(160), 6), cta: CTA, terms: RICH(400), deadline_label: T(80, 2, { description: 'e.g. "العرض ساري حتى 31 ديسمبر". Requires the page expires_at.' }) } },
-  render: (p, s, ctx) => `<div class="wrap"><div class="lp-offer lp-offer-${s.variant || 'card'}">${p.eyebrow ? `<p class="eyebrow">${esc(p.eyebrow)}</p>` : ''}<h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}${pointsList(p.points)}${p.deadline_label ? `<p class="lp-deadline mono">${icon('clock')} ${esc(p.deadline_label)}</p>` : ''}${buttons([p.cta], ctx)}${p.terms ? `<p class="lp-note">${inline(p.terms)}</p>` : ''}</div></div>`,
+  description: 'A concrete offer. Urgency or deadlines only when real: the page must have an expiry date. Optional structured price (owner 6.168): price {current, was, currency, label, note, badge} renders as its own designed block under the heading (current large, was struck through, saving chip derived); keep the heading free of the price. Use only owner-approved offer prices here; package pricing still belongs to the pricing component.',
+  schema: { type: 'object', required: ['heading', 'cta'], properties: { eyebrow: T(60), heading: HEADING, text: RICH(400), points: list(RICH(160), 6), cta: CTA, terms: RICH(400), deadline_label: T(80, 2, { description: 'e.g. "العرض ساري حتى 31 ديسمبر". Requires the page expires_at.' }),
+    price: { type: 'object', required: ['current'], description: 'Structured offer price, display strings as approved (e.g. current "4,900", was "8,750").',
+      properties: { current: T(20, 1, { description: 'Current price as shown, e.g. "4,900".' }), was: T(20, 1, { description: 'Previous price, shown struck through, e.g. "8,750".' }),
+        currency: T(12, 1, { description: 'Defaults to SAR (riyal symbol).' }),
+        label: T(80, 2, { description: 'Fee basis line, e.g. "رسوم التأسيس — قبل الضريبة" / "Setup fee — before VAT".' }),
+        note: RICH(200), badge: T(80, 2, { description: 'Clear feature badge, e.g. "بدون باقة تشغيل شهرية" / "No monthly operating package".' }) } } } },
+  render: (p, s, ctx) => `<div class="wrap"><div class="lp-offer lp-offer-${s.variant || 'card'}${p.price ? ' lp-offer-priced' : ''}">${p.eyebrow ? `<p class="eyebrow">${esc(p.eyebrow)}</p>` : ''}<h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}${offerPrice(p.price, ctx.lang)}${pointsList(p.points)}${p.deadline_label ? `<p class="lp-deadline mono">${icon('clock')} ${esc(p.deadline_label)}</p>` : ''}${buttons([p.cta], ctx)}${p.terms ? `<p class="lp-note">${inline(p.terms)}</p>` : ''}</div></div>`,
 });
 def({
   type: 'whatsapp_cta', category: 'conversion', variants: ['band', 'card'],
@@ -331,10 +354,71 @@ function successPanel(st, L) {
 <div class="lp-done-a"><a href="/${en ? 'en' : 'ar'}/">${en ? 'Back to home' : 'العودة للرئيسية'}</a><a href="/${en ? 'en' : 'ar'}/solutions/">${en ? 'See our solutions' : 'تصفّح حلولنا'}</a></div>
 </div>`;
 }
+// Journey lead form (owner 6.168): the agreed customer-journey assistant as a presentation
+// variant of the SAME form — same action, fields, validation and success panel. Stations are
+// ordered to sell (audience, branches, current site, goal, company, contact, summary); unknown
+// fields keep a station of their own before contact, consent fields sit on the summary station.
+// Server-rendered complete and submittable without JS (metro, blueprint, keywords and nav start
+// hidden); landing.js turns it into one story question at a time with a live blueprint.
+const JOURNEY_STATIONS = [
+  { key: 'audience', fields: ['audience'], ar: ['جمهورك', 'من تخدم؟'], en: ['Audience', 'Who do you serve?'] },
+  { key: 'branches', fields: ['branches'], ar: ['فروعك', 'كم فرعاً لديك؟'], en: ['Branches', 'How many branches do you have?'] },
+  { key: 'current_site', fields: ['current_site'], ar: ['موقعك اليوم', 'وين موقعك اليوم؟'], en: ['Today', 'Where is your site today?'] },
+  { key: 'message', fields: ['message'], ar: ['هدفك', 'وش هدفك من الموقع؟'], en: ['Your goal', 'What should the site achieve for you?'] },
+  { key: 'company', fields: ['company'], ar: ['شركتك', 'وش اسم شركتك؟'], en: ['Company', 'What is your company called?'] },
+];
+function journeyStations(form, L) {
+  const en = L === 'en';
+  const byKey = new Map(form.fields.map(f => [f.key, f]));
+  const used = new Set();
+  const stations = [];
+  for (const st of JOURNEY_STATIONS) {
+    const fields = st.fields.map(k => byKey.get(k)).filter(Boolean);
+    if (!fields.length) continue;
+    fields.forEach(f => used.add(f.key));
+    stations.push({ key: st.key, title: en ? st.en[0] : st.ar[0], question: en ? st.en[1] : st.ar[1], fields });
+  }
+  const rest = form.fields.filter(f => !used.has(f.key) && !['name', 'phone', 'email'].includes(f.key));
+  const extra = rest.filter(f => f.type !== 'consent' && f.type !== 'checkbox');
+  const consent = rest.filter(f => f.type === 'consent' || f.type === 'checkbox');
+  if (extra.length) stations.push({ key: 'details', title: en ? 'Details' : 'تفاصيل', question: en ? 'A few more details' : 'تفاصيل إضافية', fields: extra });
+  const contact = ['name', 'phone', 'email'].map(k => byKey.get(k)).filter(Boolean);
+  if (contact.length) stations.push({ key: 'contact', title: en ? 'Contact' : 'التواصل', question: en ? 'How do we reach you?' : 'كيف نتواصل معك؟', fields: contact });
+  stations.push({ key: 'summary', title: en ? 'Summary' : 'المخطط', question: en ? 'Your blueprint is ready — review and send' : 'مخططك جاهز — راجع وأرسل', fields: consent });
+  return stations;
+}
+function journeyHtml(p, form, L) {
+  const en = L === 'en';
+  const stations = journeyStations(form, L);
+  const j = p.journey || {};
+  const metro = `<div class="lp-metro-wrap" data-journey-metro hidden>
+<p class="lp-journey-prog" data-journey-prog aria-live="polite"></p>
+<ol class="lp-metro">${stations.map((st, i) => `<li><button type="button" class="lp-metro-st" data-go-station="${i}"${i === 0 ? ' aria-current="step"' : ''} disabled><span class="lp-metro-dot" aria-hidden="true"><span class="lp-metro-n mono">${i + 1}</span></span><span class="lp-metro-t">${esc(st.title)}</span></button></li>`).join('')}</ol>
+<div class="lp-journey-bar" aria-hidden="true"><span data-journey-bar></span></div></div>`;
+  const keywords = j.keywords && j.keywords.length ? `<div class="lp-journey-kw" data-journey-kw hidden><span class="lp-journey-kw-t mono">${en ? 'Quick words' : 'كلمات سريعة'}</span>${j.keywords.map(k => `<button type="button" class="lp-journey-kw-b" data-kw-field="${esc(k.field)}" data-kw-value="${esc(k.value)}">${esc(k.label)}</button>`).join('')}</div>` : '';
+  const sections = stations.map((st, i) => `<section class="lp-station${st.key === 'summary' ? ' lp-station-summary' : ''}" data-station="${esc(st.key)}" data-station-i="${i}" aria-label="${esc(st.title)}"${st.key === 'summary' && !st.fields.length ? ' data-journey-summary-only hidden' : ''}>
+<p class="lp-station-k mono" aria-hidden="true">${String(i + 1).padStart(2, '0')} · ${esc(st.title)}</p>
+<h3 class="lp-station-q" tabindex="-1">${esc(st.question)}</h3>
+${st.key === 'summary' ? '<div class="lp-journey-summary" data-journey-summary hidden></div>' : ''}
+<div class="lp-station-fields">${st.fields.map(f => formField(f, L)).join('')}</div>
+</section>`).join('');
+  const bpFields = stations.filter(st => st.key !== 'summary').flatMap(st => st.fields);
+  const blueprint = `<aside class="lp-blueprint" data-journey-blueprint hidden aria-label="${esc(j.blueprint_title || (en ? 'Your live blueprint' : 'مخططك الحي'))}">
+<p class="lp-blueprint-t">${icon('target', 'lp-blueprint-ic')}${esc(j.blueprint_title || (en ? 'Your live blueprint' : 'مخططك الحي'))}<span class="lp-blueprint-pct mono" data-blueprint-pct>0%</span></p>
+<ul class="lp-blueprint-lines">${bpFields.map(f => `<li data-bp-row="${esc(f.key)}"><span class="lp-blueprint-l">${esc(f.label)}</span><span class="lp-blueprint-v" data-bp="${esc(f.key)}">${en ? 'Not yet' : 'لسا'}</span></li>`).join('')}</ul>
+<div class="lp-blueprint-bar" aria-hidden="true"><span data-blueprint-bar></span></div></aside>`;
+  const nav = `<div class="lp-fnav lp-journey-nav" data-journey-nav hidden>
+<button type="button" class="btn btn-ghost lp-fback" data-journey-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>${en ? 'Back' : 'السابق'}</span></button>
+<button type="button" class="btn btn-primary lp-fnext" data-journey-next><span data-journey-next-label>${en ? 'Next' : 'التالي'}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
+  return { metro, keywords, sections, blueprint, nav };
+}
 def({
-  type: 'lead_form', category: 'conversion', variants: ['inline', 'split', 'multi_step'],
-  description: 'Lead capture form bound to a Form from the Dynamic Forms module (create it with create_form; reference it by form_key). Submissions are validated and stored server-side, create or update a lead and lock the affiliate referral. Variants: inline, split (copy beside the form), multi_step (fields in steps of three).',
-  schema: { type: 'object', required: ['form_key', 'heading'], properties: { heading: HEADING, text: RICH(300), form_key: T(80, 2), points: list(T(90, 2), 4, 0), privacy_note: RICH(200) } },
+  type: 'lead_form', category: 'conversion', variants: ['inline', 'split', 'multi_step', 'journey'],
+  description: 'Lead capture form bound to a Form from the Dynamic Forms module (create it with create_form; reference it by form_key). Submissions are validated and stored server-side, create or update a lead and lock the affiliate referral. Variants: inline, split (copy beside the form), multi_step (fields in steps of three), journey (owner 6.168: the same form, action, fields, validation and success as a customer-journey assistant — metro progress map, one story question per station in selling order audience/branches/current_site/message/company/contact/summary, a live blueprint that fills with the answers, optional quick-word keywords that set existing fields, and a blueprint summary with edit before sending; without JS the plain form stays submittable).',
+  schema: { type: 'object', required: ['form_key', 'heading'], properties: { heading: HEADING, text: RICH(300), form_key: T(80, 2), points: list(T(90, 2), 4, 0), privacy_note: RICH(200),
+    journey: { type: 'object', description: 'Journey variant options only; never changes fields or submission.',
+      properties: { blueprint_title: T(60, 2, { description: 'Live blueprint panel title, e.g. "مخطط موقعك الحي".' }),
+        keywords: list({ type: 'object', required: ['label', 'field', 'value'], properties: { label: T(40, 2), field: { type: 'string', pattern: '^[a-z][a-z0-9_]{0,39}$', description: 'Existing form field key the quick word fills.' }, value: T(120, 1, { description: 'Value written into that field (an option value for radio/select fields).' }) } }, 8, 0) } } } },
   render: (p, s, ctx) => {
     const form = ctx.forms && ctx.forms.get(p.form_key);
     if (!form || form.status !== 'active') return '';
@@ -342,10 +426,15 @@ def({
     const st = form.settings || {};
     const copy = `<div class="lp-form-copy"><h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}${p.points && p.points.length ? pointsList(p.points) : ''}</div>`;
     const sound = !(ctx.formStd && ctx.formStd.success_sound === false);
-    const html = `<form class="lp-form${s.variant === 'multi_step' ? ' lp-form-multi' : ''}" method="post" action="/landing/_form/${esc(form.key)}" data-lp-form="${esc(form.key)}" data-lp-sound="${sound ? 1 : 0}" accept-charset="utf-8">
+    const journey = s.variant === 'journey' ? journeyHtml(p, form, L) : null;
+    const jAttrs = journey ? ` data-lp-journey="1" data-j-edit="${L === 'en' ? 'Edit' : 'تعديل'}" data-j-empty="${L === 'en' ? 'Not answered' : 'بدون إجابة'}" data-j-progress="${L === 'en' ? 'Station {n} of {t}' : 'المحطة {n} من {t}'}" data-j-next="${L === 'en' ? 'Next' : 'التالي'}" data-j-review="${L === 'en' ? 'Review the blueprint' : 'مراجعة المخطط'}"` : '';
+    const fieldsHtml = journey
+      ? `<div class="lp-journey-grid"><div class="lp-journey-main">${journey.metro}${journey.keywords}<div class="lp-fields lp-journey-fields">${journey.sections}</div>${journey.nav}</div>${journey.blueprint}</div>`
+      : `<div class="lp-fields">${form.fields.map(f => formField(f, L)).join('')}</div>`;
+    const html = `<form class="lp-form${s.variant === 'multi_step' ? ' lp-form-multi' : ''}${journey ? ' lp-form-journey' : ''}" method="post" action="/landing/_form/${esc(form.key)}" data-lp-form="${esc(form.key)}" data-lp-sound="${sound ? 1 : 0}"${jAttrs} accept-charset="utf-8">
 <input type="hidden" name="_page" value="${ctx.pageId || ''}"><input type="hidden" name="_lang" value="${L}"><input type="hidden" name="_path" value="${esc(ctx.pagePath || '')}"><input type="hidden" name="_t" value="">
 <div class="lp-hp" aria-hidden="true"><label>Website<input type="text" name="_hp" tabindex="-1" autocomplete="off"></label></div>
-<div class="lp-fields">${form.fields.map(f => formField(f, L)).join('')}</div>
+${fieldsHtml}
 <p class="lp-form-msg" role="status" aria-live="polite"></p>
 ${successPanel(st, L)}
 <button class="btn btn-primary lp-submit" type="submit" data-lp-cta="form_submit" data-lp-goal="lead_submission" data-sending="${L === 'en' ? 'Sending…' : 'جارٍ الإرسال…'}"><span data-label>${esc(st.submit_label || (L === 'en' ? 'Send' : 'إرسال'))}</span>${icon('arrow', 'lp-submit-ic')}</button>

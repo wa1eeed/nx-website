@@ -278,3 +278,100 @@ test('macbook_scroll: stacked laptops with real screenshots inside the screen fr
   assert.match(js, /data-lpx-mac[\s\S]*--mac-p/, 'landing.js writes the scroll progress');
   assert.match(js, /macs\.length && MOTION/, 'no scroll effect when motion is off or reduced');
 });
+
+test('offer price: structured block under its own heading, was struck through, saving derived (owner 6.168)', () => {
+  const props = { heading: 'باقة متكاملة واحدة', text: 'كل ما يحتاجه موقعك', cta,
+    price: { current: '4,900', was: '8,750', currency: 'SAR', label: 'رسوم التأسيس — قبل الضريبة', badge: 'بدون باقة تشغيل شهرية', note: 'الاستضافة اختيارية' } };
+  const html = R('offer', props, { variant: 'card' });
+  assert.match(html, /<h2>باقة متكاملة واحدة<\/h2><p>كل ما يحتاجه موقعك<\/p><div class="lp-offer-price">/, 'heading stays its own line, price block follows');
+  assert.doesNotMatch(html.match(/<h2>.*?<\/h2>/)[0], /4,900/, 'no price inside the heading line');
+  assert.match(html, /lp-offer-badge">.*بدون باقة تشغيل شهرية/s);
+  assert.match(html, /lp-offer-save mono" dir="ltr">-44%</, 'saving chip derived from the two approved prices');
+  assert.match(html, /lp-offer-price-label">رسوم التأسيس — قبل الضريبة/);
+  assert.match(html, /lp-offer-now mono" dir="ltr">4,900<\/span> <svg class="lp-sar"/, 'current price large with the riyal symbol');
+  assert.match(html, /<s class="lp-offer-was mono" dir="ltr"><span class="lp-sr">بدلاً من <\/span>8,750<\/s>/, 'previous price struck through with a screen-reader label');
+  assert.match(html, /lp-offer-price-note">الاستضافة اختيارية/);
+  const en = REGISTRY.get('offer').render({ ...props, heading: 'One integrated package', price: { ...props.price, label: 'Setup fee — before VAT', badge: 'No monthly operating package' } }, { variant: 'band' }, { lang: 'en' });
+  assert.match(en, /Setup fee — before VAT/); assert.match(en, /No monthly operating package/); assert.match(en, /instead of/);
+  const plain = R('offer', { heading: 'عرض', cta }, { variant: 'card' });
+  assert.doesNotMatch(plain, /lp-offer-price/, 'no price prop: previous markup unchanged');
+  const ok = validateDoc({ sections: [{ id: 'packages', type: 'offer', variant: 'card', props }] });
+  assert.equal(ok.length, 0, ok.join('; '));
+  const bad = validateDoc({ sections: [{ id: 'packages', type: 'offer', props: { heading: 'عرض', cta, price: { was: '8,750' } } }] });
+  assert.ok(bad.some(e => /price\.current/.test(e)), bad.join('; '));
+});
+
+test('countdown inline phrase: text countdown in parentheses, clock kept, date line dropped, done state (owner 6.168)', () => {
+  const { countText } = require('../src/modules/landing/components/motion');
+  assert.equal(countText((19 * 86400 + 4 * 3600 + 12 * 60 + 30) * 1000, 'ar'), '19 يوماً و4 ساعات و12 دقيقة و30 ثانية');
+  assert.equal(countText((19 * 86400 + 4 * 3600 + 12 * 60 + 30) * 1000, 'en'), '19 days, 4 hours, 12 minutes and 30 seconds');
+  assert.equal(countText(61000, 'ar'), 'دقيقة واحدة وثانية واحدة');
+  assert.equal(countText(0, 'en'), '0 seconds');
+  const target = new Date(Date.now() + (19 * 86400 + 4 * 3600) * 1000).toISOString();
+  const props = { heading: 'العرض', target, source_label: 'NX Solutions', source_url: 'https://nx.sa/landing/x/#packages', inline_phrase: {}, done_text: 'انتهى العرض' };
+  const html = R('countdown', props, { variant: 'band' });
+  assert.match(html, /lpx-count-inline" data-count-inline>ينتهي العرض خلال \(<span class="lpx-count-text" data-lpx-count-text data-lang="ar">19 يوماً و4 ساعات<\/span>\) بتوقيت الرياض/, 'default Arabic phrase, coloured text countdown in parentheses, no date or clock time');
+  assert.equal((html.match(/data-u=/g) || []).length, 4, 'professional days/hours/minutes/seconds clock stays');
+  assert.doesNotMatch(html, /<time/, 'source date dropped to avoid repetition');
+  assert.match(html, /lpx-count-src">.*href="https:\/\/nx\.sa\/landing\/x\/#packages"/s, 'source link kept');
+  const en = REGISTRY.get('countdown').render({ ...props, inline_phrase: { before: 'The offer ends in', after: 'Riyadh time' }, done_text: 'The offer has ended' }, { variant: 'band' }, { lang: 'en' });
+  assert.match(en, /The offer ends in \(<span class="lpx-count-text" data-lpx-count-text data-lang="en">19 days and 4 hours<\/span>\) Riyadh time/);
+  const past = R('countdown', { ...props, target: '2020-01-01T00:00:00+03:00' }, { variant: 'band' });
+  assert.match(past, /lpx-count lpx-count-band is-done/);
+  assert.match(past, /lpx-count-inline is-done" data-count-inline>انتهى العرض<\/p>/, 'clear ended state replaces the phrase');
+  assert.doesNotMatch(past, /data-lpx-count-text/);
+  const legacy = R('countdown', { heading: 'آخر موعد', target: '2027-02-01T00:00:00+03:00', source_label: 'الهيئة', source_url: 'https://zatca.gov.sa/x' });
+  assert.match(legacy, /<time/, 'regulatory countdown without inline_phrase keeps its date line');
+  assert.doesNotMatch(legacy, /count-inline/);
+  const ok = validateDoc({ sections: [{ id: 'offer', type: 'countdown', variant: 'band', props }] });
+  assert.equal(ok.length, 0, ok.join('; '));
+  const fs = require('fs'); const path = require('path');
+  const js = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/landing.js'), 'utf8');
+  assert.match(js, /data-lpx-count-text[\s\S]*countText\(ms/, 'landing.js ticks the text countdown with the clock');
+  assert.match(js, /phrase\.textContent = box\.getAttribute\('data-done'\)/, 'ended state replaces the phrase client-side');
+});
+
+test('lead_form journey: same form/action/fields/success, selling station order, no-JS submittable (owner 6.168)', () => {
+  const fields = [
+    { key: 'name', label: 'الاسم', type: 'text', required: true },
+    { key: 'phone', label: 'الجوال', type: 'phone', required: true },
+    { key: 'email', label: 'البريد', type: 'email' },
+    { key: 'company', label: 'الشركة', type: 'text', required: true },
+    { key: 'audience', label: 'جمهورك', type: 'radio', required: true, options: [{ value: 'b2b', label: 'شركات' }, { value: 'b2c', label: 'أفراد' }] },
+    { key: 'branches', label: 'الفروع', type: 'select', required: true, options: [{ value: '1', label: 'فرع واحد' }, { value: 'multi', label: 'عدة فروع' }] },
+    { key: 'current_site', label: 'موقعك الحالي', type: 'radio', required: true, options: [{ value: 'none', label: 'لا يوجد' }, { value: 'old', label: 'موقع قديم' }] },
+    { key: 'message', label: 'هدفك', type: 'textarea' },
+  ];
+  const forms = new Map([['smart-website-consult-ar', { key: 'smart-website-consult-ar', status: 'active', lang: 'ar',
+    settings: { submit_label: 'أرسل طلبي', success_title: 'تم استلام طلبك', success_message: 'سنتواصل معك' }, fields }]]);
+  const props = { heading: 'احجز استشارتك', form_key: 'smart-website-consult-ar',
+    journey: { blueprint_title: 'مخطط موقعك الحي', keywords: [{ label: 'شركات', field: 'audience', value: 'b2b' }] } };
+  const html = REGISTRY.get('lead_form').render(props, { variant: 'journey' }, { lang: 'ar', forms, pageId: 7, pagePath: '/landing/x/' });
+  assert.match(html, /<form class="lp-form lp-form-journey" method="post" action="\/landing\/_form\/smart-website-consult-ar" data-lp-form="smart-website-consult-ar"/, 'same destination as every variant');
+  assert.deepEqual([...html.matchAll(/data-station="([^"]+)"/g)].map(m => m[1]),
+    ['audience', 'branches', 'current_site', 'message', 'company', 'contact', 'summary'], 'stations in selling order');
+  assert.deepEqual([...html.matchAll(/data-field="([^"]+)"/g)].map(m => m[1]),
+    ['audience', 'branches', 'current_site', 'message', 'company', 'name', 'phone', 'email'], 'same fields, station order');
+  for (const f of fields) assert.match(html, new RegExp(`name="${f.key}"`), `field ${f.key} present`);
+  assert.match(html, /name="audience" value="b2b" required/, 'required validation untouched');
+  assert.match(html, /data-journey-metro hidden/, 'metro starts hidden: plain form without JS');
+  assert.match(html, /data-journey-blueprint hidden/, 'blueprint starts hidden');
+  assert.match(html, /data-journey-kw hidden>.*data-kw-field="audience" data-kw-value="b2b"/s, 'quick-word keyword fills an existing field');
+  assert.match(html, /data-station="summary"[^>]*hidden/, 'empty summary station hidden without JS');
+  assert.match(html, /lp-done-t">تم استلام طلبك/, 'shared success panel unchanged');
+  assert.match(html, /<button class="btn btn-primary lp-submit" type="submit"/, 'real submit button present without JS');
+  assert.doesNotMatch(html, /lp-station[^>]*hidden[^>]*data-station="audience"|data-station="audience"[^>]*hidden/, 'first station visible without JS');
+  const split = REGISTRY.get('lead_form').render({ heading: 'ح', form_key: 'smart-website-consult-ar' }, { variant: 'split' }, { lang: 'ar', forms });
+  assert.deepEqual([...split.matchAll(/data-field="([^"]+)"/g)].map(m => m[1]),
+    fields.map(f => f.key), 'split variant keeps the form field order');
+  assert.doesNotMatch(split, /lp-station|data-lp-journey/, 'split variant has no journey markup');
+  const ok = validateDoc({ sections: [{ id: 'consult', type: 'lead_form', variant: 'journey', props }] });
+  assert.equal(ok.length, 0, ok.join('; '));
+  const fs = require('fs'); const path = require('path');
+  const js = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/landing.js'), 'utf8');
+  assert.match(js, /setupSteps\(form\) \|\| setupJourney\(form\)/, 'journey wired into the shared form handler (server errors goTo their station)');
+  assert.match(js, /data-edit-station/, 'summary edit returns to the station');
+  const css = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/landing.css'), 'utf8');
+  assert.match(css, /\.lp-form\.is-done \.lp-journey-grid\{display:none\}/, 'success panel replaces the journey');
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.lp-journey-bar span/, 'reduced motion respected');
+});

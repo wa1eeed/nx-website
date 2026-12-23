@@ -6,7 +6,7 @@ Version: 1.2 · Spec §08 · Live list: MCP `list_landing_components`, schemas: 
 | Attention & hook | announcement_bar (info, offer) · hero (**cinematic**, centered, split, problem, offer, video, showcase) · product_showcase (device, plain, **macbook_scroll**) · **ticker** (marquee, static) · **countdown** (band, card) |
 | Persuasion | pain_points (list, cards) · problem_solution (split, stacked) · benefits (grid, rail, numbered) · features (grid, **bento**, list, rail) · outcomes (cards, rail) · before_after (split, **toggle**) · **stories** (rings) · how_it_works (steps, timeline) · screenshots (gallery, single, **macbook_scroll**) · **macbook_scroll** (stack) · demo_video (`preview`) · use_cases (cards, list) · comparison_table · **flow** (stage) · **tabs** (pills, side) |
 | Trust (proof from approved knowledge only) | testimonials · logos (strip, **badges**) · case_studies · stats · certifications · integrations · security_compliance · objections · faq (accordion, open) |
-| Conversion | **path_picker** (cards) · **qualifier** (quiz) · cta_banner (primary, split, minimal) · pricing · offer (card, band) · whatsapp_cta (band, card) · lead_form (inline, split, multi_step — needs Dynamic Forms, M4) · page-level sticky mobile CTA and header CTA |
+| Conversion | **path_picker** (cards) · **qualifier** (quiz) · cta_banner (primary, split, minimal) · pricing · offer (card, band) · whatsapp_cta (band, card) · lead_form (inline, split, multi_step, **journey** — needs Dynamic Forms, M4) · page-level sticky mobile CTA and header CTA |
 | Content | rich_text (narrow, wide) |
 
 Rules
@@ -25,6 +25,11 @@ Rules
   a `countdown` only when a real public date exists, and `features` as `bento`.
 - `countdown` is for REAL dates only (regulation, launch, event) and always cites `source_label` +
   `source_url`. It is not a sales deadline; time-limited offers still need the page `expires_at`.
+  Opt-in `inline_phrase {before, after}` (owner 6.168) adds one sentence with the remaining time as
+  coloured text in parentheses — «ينتهي العرض خلال (19 يوماً و4 ساعات…) بتوقيت الرياض» /
+  "The offer ends in (19 days…) Riyadh time" — no date or clock time in the phrase; the
+  days/hours/minutes/seconds clock stays, the source date drops, and `done_text` replaces the
+  phrase when it ends. Empty `inline_phrase: {}` uses the page-language defaults.
 - `qualifier`: 2 to 5 questions, options carry points, outcomes are honest copy with their own CTA
   (the highest `min` reached wins). Never promise eligibility or results; say the result is a guide.
 - `visual_flow` / `flow`: text-only diagram (source -> NX core -> destination -> result). The QR is a
@@ -63,6 +68,17 @@ Rules
   - Lead forms follow the site's contact form: option chips for radio and multi-select fields, a fixed
     `+966` phone prefix, a counter on long text, a busy submit label, and the shared success card with
     buttons to the home page and our work.
+  - `offer.price` (owner 6.168): `{current, was, currency, label, note, badge}` with display strings
+    as approved (e.g. current "4,900", was "8,750", label "رسوم التأسيس — قبل الضريبة", badge
+    "بدون باقة تشغيل شهرية"). The heading stays its own line; the price is a designed block under it
+    (current large, was struck through, saving chip derived). Only owner-approved offer prices;
+    package pricing still belongs to `pricing`.
+  - `lead_form` variant `journey` (owner 6.168): the same form, action, fields, validation and
+    success as a customer-journey assistant — metro progress map, one story question per station
+    (audience, branches, current_site, message/goal, company, contact, summary), a live blueprint
+    that fills with the answers, a blueprint summary with edit before sending, and optional
+    `journey.keywords` quick words (`{label, field, value}`) that fill existing fields. Without JS
+    the plain form stays submittable; never change fields or the destination for presentation.
 - `macbook_scroll` (owner 6.166): a dashboard/product tour of 1 to 6 laptops stacked vertically in
   one section; each lid opens and the laptop grows as the visitor scrolls, with a real product
   screenshot inside the screen frame. Prefer it over several `product_showcase` sections (one
