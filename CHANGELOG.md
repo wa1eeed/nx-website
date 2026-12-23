@@ -11,6 +11,32 @@ are named here.
 
 ## [Unreleased]
 
+### Tender source links + executor pass request (owner 6.174, 2026-12-24)
+
+- «مصادر البحث — روابط المواقع» card in the tenders settings tab: add website
+  links as extra search sources (name optional/auto from host, validated
+  http/https URL, note), edit, enable/disable, delete, open. Defaults —
+  اعتماد (tenders.etimad.sa), تنافُس (tanafos.sa), فرصة (forsah.sa) — show
+  marked «افتراضي» until the owner saves an explicit list; deleting a
+  default sticks (migration `067_tender_source_links`, `source_links` NULL =
+  defaults). URLs are normalized and deduped server-side.
+- Cumulative semantics, stated in the UI and the MCP binding text: written
+  instructions + structured fields + every enabled source link are executed
+  together on each executor pass; sources only add where to look and never
+  override the written scope (IT/telecom only, direct purchase, dedupe).
+  `get_tender_search_instructions` returns only enabled links;
+  `update_tender_search_instructions` can set `source_links`;
+  `record_tender_executor_pass` accepts `sources_checked`, shown in the
+  executor card. REST: `PUT /tenders/source-links`.
+- «اطلب مرور المنفذ الآن» in the executor card (optional note,
+  `tenders.manage`, audited): records a pass request that makes the refresh
+  due immediately regardless of cadence, pending state in the card and as
+  `executor.pending_request` via MCP, cancel while pending, recording the
+  pass clears it. The platform cannot wake an assistant instantly — the
+  executor picks the request up on its next pass/conversation. REST:
+  `POST /tenders/executor/request`, `POST /tenders/executor/request/cancel`.
+  Panel assets css v50 / js v62.
+
 ### Tender executor pass, unread opportunities, latest banner (owner 6.173, 2026-12-24)
 
 - «إعدادات المنفذ ومروره» card in the tenders settings tab: enable toggle,

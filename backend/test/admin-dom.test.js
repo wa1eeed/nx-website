@@ -136,7 +136,10 @@ async function fetchMock(url,opts={}){
   if(path==='/tenders/attention') return ok({unread:2});
   if(path==='/tenders/read-all') return ok({marked:2,unread:0});
   if(path==='/tenders/7/read') return ok({item:{id:7,read_at:'2026-12-24T08:00:00Z',unread:false},unread:1});
-  if(path==='/tenders/executor') return ok({executor:{enabled:true,cadence:'daily',interval_hours:24,effective_interval_hours:24,last_run_at:null,last_found:null,last_added:null,last_summary:'',last_by:null,next_due_at:null,due_now:true,overdue:false}});
+  if(path==='/tenders/executor') return ok({executor:{enabled:true,cadence:'daily',interval_hours:24,effective_interval_hours:24,last_run_at:null,last_found:null,last_added:null,last_summary:'',last_by:null,last_sources_checked:[],next_due_at:null,due_now:true,overdue:false,pending_request:null}});
+  if(path==='/tenders/source-links') return ok({source_links:(opts.body?JSON.parse(opts.body):{}).source_links||[],source_links_is_default:false});
+  if(path==='/tenders/executor/request') return ok({executor:{enabled:true,cadence:'custom',interval_hours:6,due_now:true,pending_request:{requested_at:'2026-12-24T09:00:00Z',requested_by:'w@example.com',note:''}}});
+  if(path==='/tenders/executor/request/cancel') return ok({cancelled:true,executor:{due_now:false,pending_request:null}});
   if(path.startsWith('/notifications')) return ok({unread:0});
   if(path.startsWith('/requests/stats')) return ok({total:5,new:1,stale:0,working:2,done:1,open:3,from_landing:3,known:1,by_form:[{name:'ابدأ مشروعك',n:5}],unread_replies:0,followups_due:0,notify:{mail_configured:true,rule_active:true,recipients:['w@example.com']}});
   if(path.startsWith('/requests?')) return ok({total:spamReleased?0:1,forms:[],items:spamReleased?[]:[{id:11,ref_code:'NX-R-11',status:'spam',created_at:'2026-12-19T10:00:00Z',type:'طلب مشروع',message:'مرحبًا',customer:{name:'عميل حقيقي',company:'شركة',email:'c@example.com',phone:'0555'},source:{kind:'landing',label:'صفحة هبوط',title:'عرض'},lead:null,assigned_email:null,replies_in:0}]});
@@ -183,7 +186,7 @@ async function fetchMock(url,opts={}){
   if(path==='/tenders') return ok({total:2,summary:{total:2,unread:2,today:1,week:2,month:2,newest:{id:8,title:'شراء مباشر لخدمة سحابية',entity:'جمعية أهلية',source:'تنافُس',tender_type:'direct_purchase',fit_score:60,status:'new',read_at:null,unread:true,created_at:'2026-12-24T08:00:00Z'}},sources:['اعتماد','تنافُس'],regions:['الرياض','جدة'],entities:['جهة حكومية','جمعية أهلية'],counts:{new:2},closing_soon:1,items:[{id:8,title:'شراء مباشر لخدمة سحابية',entity:'جمعية أهلية',source:'تنافُس',external_ref:'N-1',source_url:'https://tanafos.sa/x',tender_type:'direct_purchase',activity:'تقنية المعلومات',region:'جدة',description:'فرصة غير ربحية',scope:'',requirements:[],documents:[],eligibility:'',published_at:null,questions_deadline:null,submission_deadline:'2026-12-27T08:00:00Z',opening_at:null,document_price:null,estimated_value:null,currency:'SAR',fit_score:60,score_reasons:[],risks:[],next_step:'',status:'new',read_at:null,unread:true,days_to_deadline:3,deadline_urgency:'urgent',created_at:'2026-12-24T08:00:00Z',updated_at:'2026-12-20T08:00:00Z'},{id:7,title:'تطوير منصة رقمية',entity:'جهة حكومية',source:'اعتماد',external_ref:'T-100',source_url:'https://example.com/t/100',tender_type:'competition',activity:'تقنية المعلومات',region:'الرياض',description:'وصف الفرصة',scope:'نطاق العمل',requirements:['سجل تجاري ساري'],documents:['كراسة الشروط'],eligibility:'شركات تقنية',published_at:'2026-12-20T08:00:00Z',questions_deadline:null,submission_deadline:'2027-01-05T08:00:00Z',opening_at:null,document_price:'500',estimated_value:'900000',currency:'SAR',fit_score:82,score_reasons:['يطابق نشاط NX'],risks:['موعد ضيق'],next_step:'شراء الوثائق',status:'new',read_at:null,unread:true,days_to_deadline:13,deadline_urgency:'soon',created_at:'2026-12-20T08:00:00Z',updated_at:'2026-12-20T08:00:00Z'}]});
   if(path==='/tenders/7') return ok({item:{id:7,title:'تطوير منصة رقمية',entity:'جهة حكومية',source:'اعتماد',external_ref:'T-100',source_url:'https://example.com/t/100',tender_type:'competition',activity:'تقنية المعلومات',region:'الرياض',description:'وصف الفرصة',scope:'نطاق العمل',requirements:['سجل تجاري ساري'],documents:['كراسة الشروط'],eligibility:'شركات تقنية',published_at:'2026-12-20T08:00:00Z',questions_deadline:null,submission_deadline:'2027-01-05T08:00:00Z',opening_at:null,document_price:'500',estimated_value:'900000',currency:'SAR',fit_score:82,score_reasons:['يطابق نشاط NX'],risks:['موعد ضيق'],next_step:'شراء الوثائق',status:'new',read_at:null,unread:true,days_to_deadline:13,deadline_urgency:'soon',created_at:'2026-12-20T08:00:00Z',updated_at:'2026-12-20T08:00:00Z'},
     notes:[{id:3,tender_id:7,body:'ملاحظة المالك',author:'w@example.com',created_at:'2026-12-21T08:00:00Z'}]});
-  if(path==='/tenders/settings') return ok({settings:{is_default:true,instructions:'ابحث في اعتماد وتنافُس (tanafos.sa) عن تقنية المعلومات والاتصالات والشراء المباشر دون تكرار',include_keywords:['منصة رقمية'],exclude_keywords:[],activities:[],regions:[],sources:['منصة اعتماد','منصة تنافُس tanafos.sa (منافسات القطاع غير الربحي)'],min_estimated_value:null,max_estimated_value:null,min_days_to_deadline:7,scoring_guidance:'',exclusions:'',required_output_fields:[],updated_at:'2026-12-21T08:00:00Z',updated_by:'w@example.com',executor:{enabled:true,cadence:'custom',interval_hours:6,effective_interval_hours:6,last_run_at:'2026-12-24T05:00:00Z',last_found:11,last_added:4,last_summary:'أربع فرص جديدة',last_by:'agent',next_due_at:'2026-12-24T11:00:00Z',due_now:true,overdue:true,updated_at:'2026-12-23T08:00:00Z',updated_by:'w@example.com'}}});
+  if(path==='/tenders/settings') return ok({settings:{is_default:true,instructions:'ابحث في اعتماد وتنافُس (tanafos.sa) عن تقنية المعلومات والاتصالات والشراء المباشر دون تكرار',include_keywords:['منصة رقمية'],exclude_keywords:[],activities:[],regions:[],sources:['منصة اعتماد','منصة تنافُس tanafos.sa (منافسات القطاع غير الربحي)'],min_estimated_value:null,max_estimated_value:null,min_days_to_deadline:7,scoring_guidance:'',exclusions:'',required_output_fields:[],updated_at:'2026-12-21T08:00:00Z',updated_by:'w@example.com',source_links_is_default:true,source_links:[{name:'منصة اعتماد',url:'https://tenders.etimad.sa',enabled:true,note:'منافسات الجهات الحكومية'},{name:'منصة تنافُس',url:'https://tanafos.sa',enabled:true,note:'منافسات القطاع غير الربحي'},{name:'منصة فرصة',url:'https://forsah.sa',enabled:false,note:''}],executor:{enabled:true,cadence:'custom',interval_hours:6,effective_interval_hours:6,last_run_at:'2026-12-24T05:00:00Z',last_found:11,last_added:4,last_summary:'أربع فرص جديدة',last_by:'agent',last_sources_checked:['منصة اعتماد','منصة تنافُس'],next_due_at:'2026-12-24T11:00:00Z',due_now:true,overdue:true,pending_request:null,updated_at:'2026-12-23T08:00:00Z',updated_by:'w@example.com'}}});
   return err(404,{error:'not mocked '+path});
 }
 const listeners={};
@@ -410,6 +413,35 @@ const findText=(txt)=>document.querySelectorAll('button').find(b=>b.textContent.
   assert.ok(document.querySelector('.co-executor'),'executor pass card in settings');
   for(const l of ['إعدادات المنفذ ومروره','وتيرة التحديث','يومي','أسبوعي','مخصص','كل كم ساعة؟','آخر مرور','نتيجة آخر مرور','المرور القادم','مستحق الآن','حفظ إعدادات المنفذ'])
     assert.ok(app.textContent.includes(l),'executor card '+l);
+  // 6.174: source links card (defaults, cumulative copy, toggle/add/delete)
+  // + executor pass request button and last-pass sources
+  assert.ok(document.querySelector('.co-sources'),'source links card in settings');
+  for(const l of ['مصادر البحث — روابط المواقع','منصة اعتماد','منصة فرصة','افتراضي','معطّل','إضافة مصدر',
+    'تراكمية لا بديلة','كل مصدر مفعّل','مصادر آخر مرور','اطلب مرور المنفذ الآن','لا توقظ المساعد لحظياً'])
+    assert.ok(app.textContent.includes(l),'sources/request '+l);
+  assert.ok(document.querySelectorAll('.co-src').length===3,'three source rows');
+  const tg=document.querySelector('.co-src .form-check-input');
+  tg.checked=false; tg.dispatch('change',{}); await tick(10);
+  let put=calls.filter(c=>c.method==='PUT'&&c.url.includes('/tenders/source-links')).pop();
+  assert.ok(put&&put.body.source_links[0].enabled===false,'toggle saves explicit list');
+  findText('إضافة مصدر').click(); await tick(5);
+  const dlgSrc=document.querySelector('dialog');
+  assert.ok(dlgSrc&&dlgSrc.textContent.includes('إضافة مصدر بحث'),'add source dialog');
+  const urlIn=dlgSrc.querySelectorAll('input').find(i=>i.getAttribute('type')==='url');
+  urlIn.value='https://chamber.example.sa/tenders';
+  dlgSrc.querySelector('form').dispatch('submit',{}); await tick(10);
+  put=calls.filter(c=>c.method==='PUT'&&c.url.includes('/tenders/source-links')).pop();
+  assert.ok(put&&put.body.source_links.length===4
+    &&put.body.source_links[3].url.includes('chamber.example.sa'),'add source saves new link');
+  const delBtn=document.querySelectorAll('button').find(b=>b.getAttribute('aria-label')==='حذف المصدر');
+  delBtn.click(); await tick(5);
+  const delDlg=document.querySelectorAll('dialog').pop();
+  assert.ok(delDlg&&delDlg.textContent.includes('حذف مصدر البحث'),'delete source confirm');
+  delDlg.querySelector('form').dispatch('submit',{}); await tick(10);
+  put=calls.filter(c=>c.method==='PUT'&&c.url.includes('/tenders/source-links')).pop();
+  assert.ok(put&&put.body.source_links.length===2,'delete source saves shorter explicit list');
+  findText('اطلب مرور المنفذ الآن').click(); await tick(10);
+  assert.ok(calls.some(c=>c.method==='POST'&&c.url.includes('/tenders/executor/request')),'pass request posted');
   console.log('company compliance+tenders ok');
   console.log('ALL DOM SIM OK'); process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1);});

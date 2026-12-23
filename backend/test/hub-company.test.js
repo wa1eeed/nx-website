@@ -318,3 +318,102 @@ test('executor settings + recorded pass end to end (6.173)', async () => {
   assert.equal(s.is_default, true, 'default instructions survive an executor-only save');
   assert.equal(s.executor.cadence, 'weekly');
 });
+
+test('tender source links: defaults, normalization/dedupe, delete sticks, disabled excluded (6.174)', async () => {
+  // unit: normalization + dedupe by normalized URL
+  assert.equal(CO.normalizeSourceUrl('tanafos.sa/'), 'https://tanafos.sa');
+  assert.equal(CO.normalizeSourceUrl('https://www.TANAFOS.sa:443/tenders/'), 'https://tanafos.sa/tenders');
+  assert.throws(() => CO.normalizeSourceUrl('ftp://x.sa'), /http/);
+  assert.throws(() => CO.normalizeSourceUrl('not a url'), /valid URL|website/);
+  assert.throws(() => CO.normalizeSourceUrl(''), /required/);
+  const norm = CO.normalizeSourceLinks([
+    { url: 'tanafos.sa' }, { name: 'تنافُس', url: 'https://www.tanafos.sa/' },
+    { url: 'https://example.sa/opp', enabled: false, note: 'خاص' }, 'forsah.sa']);
+  assert.equal(norm.length, 3, 'duplicate normalized URL deduped');
+  assert.equal(norm[0].name, 'tanafos.sa', 'name defaults to host');
+  assert.equal(norm[1].enabled, false); assert.equal(norm[2].url, 'https://forsah.sa');
+
+  // defaults shown while never saved (instructions were reset to defaults above)
+  let s = (await CO.tenderSettings(owner)).settings;
+  assert.equal(s.source_links_is_default, true);
+  assert.deepEqual(s.source_links.map(x => x.url),
+    ['https://tenders.etimad.sa', 'https://tanafos.sa', 'https://forsah.sa']);
+  let ins = await CO.tenderSearchInstructions(agent);
+  assert.equal(ins.settings.source_links.length, 3, 'MCP sees default sources');
+  assert.match(ins.binding, /CUMULATIVE/);
+  assert.match(ins.binding, /EVERY enabled source link/);
+  assert.match(ins.binding, /never override the written scope/);
+  assert.match(ins.binding, /sources_checked/);
+
+  // only tenders.manage saves sources
+  await assert.rejects(() => CO.saveTenderSourceLinks(agent, { source_links: [] }), /tenders\.manage/);
+  await assert.rejects(() => CO.saveTenderSourceLinks(owner, { source_links: [{ url: 'ftp://x.sa' }] }), /http/);
+
+  // owner deletes a default (Forsah) and disables Tanafos: explicit list sticks
+  const saved = await CO.saveTenderSourceLinks(owner, { source_links: [
+    { name: 'منصة اعتماد', url: 'https://tenders.etimad.sa', enabled: true },
+    { name: 'منصة تنافُس', url: 'https://tanafos.sa', enabled: false },
+    { url: 'chamber.example.sa/tenders', note: 'غرفة تجارية' }] });
+  assert.equal(saved.source_links_is_default, false);
+  assert.equal(saved.source_links[2].name, 'chamber.example.sa');
+  s = (await CO.tenderSettings(owner)).settings;
+  assert.equal(s.source_links_is_default, false);
+  assert.equal(s.source_links.length, 3);
+  assert.ok(!s.source_links.some(x => x.url.includes('forsah')), 'deleted default does not resurrect');
+  ins = await CO.tenderSearchInstructions(agent);
+  assert.deepEqual(ins.settings.source_links.map(x => x.url),
+    ['https://tenders.etimad.sa', 'https://chamber.example.sa/tenders'],
+    'disabled source excluded from MCP instructions');
+
+  // saving instructions without source_links keeps the explicit list;
+  // update via saveTenderSettings (MCP update_tender_search_instructions path)
+  await CO.saveTenderSettings(owner, { min_days_to_deadline: 3 });
+  s = (await CO.tenderSettings(owner)).settings;
+  assert.equal(s.source_links.length, 3, 'instructions save does not resurrect defaults');
+  const viaSettings = await CO.saveTenderSettings(owner, { source_links: [{ url: 'tanafos.sa' }] });
+  assert.deepEqual(viaSettings.settings.source_links.map(x => x.url), ['https://tanafos.sa']);
+  assert.equal(viaSettings.settings.source_links_is_default, false);
+  const audit = (await pool.query(
+    `SELECT action FROM audit_logs WHERE action='tender.source_links' ORDER BY id`)).rows;
+  assert.ok(audit.length >= 1, 'source links audited');
+});
+
+test('executor pass request + sources_checked round-trip (6.174)', async () => {
+  await CO.saveTenderExecutor(owner, { enabled: true, cadence: 'weekly' });
+  await CO.recordTenderExecutorPass(agent, { found_count: 5, added_count: 1, summary: 'مرور',
+    sources_checked: ['منصة اعتماد', 'https://tanafos.sa'] });
+  let ex = (await CO.tenderExecutorStatus(agent)).executor;
+  assert.deepEqual(ex.last_sources_checked, ['منصة اعتماد', 'https://tanafos.sa']);
+  assert.equal(ex.due_now, false, 'weekly cadence not due');
+  assert.equal(ex.pending_request, null);
+
+  // only tenders.manage requests/cancels
+  await assert.rejects(() => CO.requestTenderExecutorPass(agent, {}), /tenders\.manage/);
+  await assert.rejects(() => CO.cancelTenderExecutorRequest(agent), /tenders\.manage/);
+
+  ex = (await CO.requestTenderExecutorPass(owner, { note: 'ركّز على الشراء المباشر' })).executor;
+  assert.equal(ex.due_now, true, 'request makes pass due immediately regardless of cadence');
+  assert.equal(ex.pending_request.note, 'ركّز على الشراء المباشر');
+  assert.equal(ex.pending_request.requested_by, 'owner@nx.sa');
+  assert.ok(ex.pending_request.requested_at);
+  const ins = await CO.tenderSearchInstructions(agent);
+  assert.equal(ins.settings.executor.pending_request.note, 'ركّز على الشراء المباشر');
+  assert.match(ins.binding, /pending_request/);
+
+  // cancel clears it and due returns to cadence
+  const cancelled = await CO.cancelTenderExecutorRequest(owner);
+  assert.equal(cancelled.cancelled, true);
+  assert.equal(cancelled.executor.pending_request, null);
+  assert.equal(cancelled.executor.due_now, false);
+  assert.equal((await CO.cancelTenderExecutorRequest(owner)).cancelled, false, 'cancel is idempotent');
+
+  // request again; recording the pass clears it and stores sources_checked
+  await CO.requestTenderExecutorPass(owner, {});
+  ex = (await CO.recordTenderExecutorPass(agent, { found_count: 3, added_count: 0,
+    summary: 'لا جديد؛ تنافُس يحتاج تسجيل دخول', sources_checked: ['منصة اعتماد'] })).executor;
+  assert.equal(ex.pending_request, null, 'recorded pass clears the request');
+  assert.deepEqual(ex.last_sources_checked, ['منصة اعتماد']);
+  const audit = (await pool.query(
+    `SELECT action FROM audit_logs WHERE action LIKE 'tender.executor_request%' ORDER BY id`)).rows.map(r => r.action);
+  assert.deepEqual(audit, ['tender.executor_request', 'tender.executor_request_cancel', 'tender.executor_request']);
+});

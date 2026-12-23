@@ -1,5 +1,5 @@
 'use strict';
-/* Company operations (owner 6.170, polished 6.171, executor pass 6.173): «الامتثال والتشغيل» (records, licences,
+/* Company operations (owner 6.170, polished 6.171, executor pass 6.173, source links 6.174): «الامتثال والتشغيل» (records, licences,
  * subscriptions, contracts/obligations with expiry countdowns) and
  * «فرص المناقصات» (tender opportunities + the owner's binding MCP search
  * instructions). One service for the panel, REST and MCP: permissions are
@@ -443,7 +443,12 @@ function executorStatusOf(row, now = new Date()) {
   const interval = row ? executorIntervalHours({ ...row, executor_cadence: cadence }) : 24;
   const lastRun = row && row.executor_last_run_at ? new Date(row.executor_last_run_at) : null;
   const nextDue = lastRun ? new Date(lastRun.getTime() + interval * 3600e3) : null;
-  const dueNow = enabled && (!nextDue || nextDue.getTime() <= now.getTime());
+  const requestedAt = row && row.executor_requested_at ? new Date(row.executor_requested_at) : null;
+  const pendingRequest = requestedAt ? { requested_at: requestedAt.toISOString(),
+    requested_by: row.executor_requested_by || null, note: txt(row.executor_request_note, 1000) } : null;
+  // An owner pass request makes the refresh due immediately, cadence aside
+  // (even while the cadence toggle is off — the owner explicitly asked).
+  const dueNow = !!pendingRequest || (enabled && (!nextDue || nextDue.getTime() <= now.getTime()));
   return {
     enabled, cadence,
     interval_hours: row ? Number(row.executor_interval_hours || 24) : 24,
@@ -452,9 +457,11 @@ function executorStatusOf(row, now = new Date()) {
     last_found: row && row.executor_last_found != null ? Number(row.executor_last_found) : null,
     last_added: row && row.executor_last_added != null ? Number(row.executor_last_added) : null,
     last_summary: row ? txt(row.executor_last_summary, 2000) : '',
+    last_sources_checked: row && Array.isArray(row.executor_last_sources) ? row.executor_last_sources : [],
     last_by: row ? row.executor_last_by || null : null,
     next_due_at: nextDue ? nextDue.toISOString() : null,
     due_now: dueNow,
+    pending_request: pendingRequest,
     overdue: !!(enabled && nextDue && nextDue.getTime() < now.getTime()),
     updated_at: row ? row.executor_updated_at || null : null,
     updated_by: row ? row.executor_updated_by || null : null,
@@ -462,7 +469,8 @@ function executorStatusOf(row, now = new Date()) {
 }
 const EXECUTOR_COLS = `executor_enabled, executor_cadence, executor_interval_hours,
   executor_last_run_at, executor_last_found, executor_last_added, executor_last_summary,
-  executor_last_by, executor_updated_at, executor_updated_by`;
+  executor_last_by, executor_last_sources, executor_updated_at, executor_updated_by,
+  executor_requested_at, executor_requested_by, executor_request_note`;
 async function tenderExecutorStatus(actor) {
   requirePerm(actor, 'tenders.read');
   const { rows } = await pool.query(`SELECT ${EXECUTOR_COLS} FROM tender_settings WHERE id=1`);
@@ -495,20 +503,116 @@ async function recordTenderExecutorPass(actor, input = {}) {
   if (found == null || added == null) bad('found_count and added_count are required');
   if (added > found) bad('added_count must not exceed found_count');
   const summary = txt(input.summary, 2000);
+  const sourcesChecked = strArr(input.sources_checked, 'sources_checked', 100);
   return tx(async (db) => {
     const row = (await db.query(
       `UPDATE tender_settings SET executor_last_run_at=now(), executor_last_found=$1,
-         executor_last_added=$2, executor_last_summary=$3, executor_last_by=$4
+         executor_last_added=$2, executor_last_summary=$3, executor_last_by=$4, executor_last_sources=$5,
+         executor_requested_at=NULL, executor_requested_by=NULL, executor_request_note=''
        WHERE id=1 RETURNING ${EXECUTOR_COLS}`,
-      [found, added, summary, actor.label])).rows[0];
+      [found, added, summary, actor.label, JSON.stringify(sourcesChecked)])).rows[0];
     const executor = executorStatusOf(row);
     await audit(db, actor, 'tender.executor_pass',
-      { entityType: 'tender_settings', entityId: 1, after: { found_count: found, added_count: added, summary } });
+      { entityType: 'tender_settings', entityId: 1, after: { found_count: found, added_count: added, summary, sources_checked: sourcesChecked } });
     return { ok: true, executor };
   });
 }
 
 /* ---------------- tender search instructions ---------------- */
+
+/* Owner pass request («اطلب مرور المنفذ الآن»): recorded in the panel, makes
+ * the refresh due immediately; the executor picks it up on its next pass or
+ * conversation — the platform cannot wake an assistant instantly. Recording
+ * the pass clears it. */
+async function requestTenderExecutorPass(actor, input = {}) {
+  requirePerm(actor, 'tenders.manage');
+  const note = txt(input.note, 1000);
+  return tx(async (db) => {
+    const row = (await db.query(
+      `UPDATE tender_settings SET executor_requested_at=now(), executor_requested_by=$1, executor_request_note=$2
+       WHERE id=1 RETURNING ${EXECUTOR_COLS}`, [actor.label, note])).rows[0];
+    const executor = executorStatusOf(row);
+    await audit(db, actor, 'tender.executor_request',
+      { entityType: 'tender_settings', entityId: 1, after: executor.pending_request });
+    return { ok: true, executor };
+  });
+}
+async function cancelTenderExecutorRequest(actor) {
+  requirePerm(actor, 'tenders.manage');
+  return tx(async (db) => {
+    const cur = (await db.query(`SELECT ${EXECUTOR_COLS} FROM tender_settings WHERE id=1`)).rows[0];
+    const before = executorStatusOf(cur).pending_request;
+    const row = (await db.query(
+      `UPDATE tender_settings SET executor_requested_at=NULL, executor_requested_by=NULL, executor_request_note=''
+       WHERE id=1 RETURNING ${EXECUTOR_COLS}`)).rows[0];
+    const executor = executorStatusOf(row);
+    if (before) await audit(db, actor, 'tender.executor_request_cancel',
+      { entityType: 'tender_settings', entityId: 1, before });
+    return { ok: true, executor, cancelled: !!before };
+  });
+}
+
+/* Owner 6.174 source links: extra websites the owner adds as search sources.
+ * Cumulative semantics — written instructions + structured fields + EVERY
+ * enabled source link run together on each pass; a source only adds where to
+ * look, it never overrides the written scope (IT/telecom only, direct
+ * purchase included, dedupe). source_links NULL means never saved: the
+ * built-in defaults below show; once the owner saves an explicit list
+ * (add/edit/toggle/delete) it is stored as-is, so deleting a default sticks. */
+const DEFAULT_SOURCE_LINKS = [
+  { name: 'منصة اعتماد', url: 'https://tenders.etimad.sa', enabled: true, note: 'منافسات وشراء الجهات الحكومية' },
+  { name: 'منصة تنافُس', url: 'https://tanafos.sa', enabled: true, note: 'منافسات القطاع غير الربحي' },
+  { name: 'منصة فرصة', url: 'https://forsah.sa', enabled: true, note: 'فرص القطاع الخاص وغير الربحي' },
+];
+function normalizeSourceUrl(v) {
+  let s = txt(v, 2000);
+  if (!s) bad('source url is required');
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^https?:\/\//i.test(s)) bad('source url must start with http:// or https://');
+  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  let u; try { u = new URL(s); } catch (_) { bad('source url must be a valid URL'); }
+  if (!['http:', 'https:'].includes(u.protocol)) bad('source url must start with http:// or https://');
+  if (!u.hostname.includes('.')) bad('source url must be a website address');
+  u.hostname = u.hostname.toLowerCase().replace(/^www\./, '');
+  u.hash = '';
+  if ((u.protocol === 'https:' && u.port === '443') || (u.protocol === 'http:' && u.port === '80')) u.port = '';
+  let path = u.pathname.replace(/\/+$/, '');
+  return u.protocol + '//' + u.host + path + u.search;
+}
+function normalizeSourceLinks(v) {
+  if (v == null) return [];
+  if (!Array.isArray(v)) bad('source_links must be an array');
+  if (v.length > 50) bad('source_links has too many items (max 50)');
+  const seen = new Set(); const out = [];
+  for (const item of v) {
+    const it = typeof item === 'string' ? { url: item } : (item || {});
+    const url = normalizeSourceUrl(it.url);
+    const key = url.replace(/^https?:\/\//, '');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ name: txt(it.name, 200) || new URL(url).hostname, url,
+      enabled: it.enabled === undefined ? true : !!it.enabled, note: txt(it.note, 500) });
+  }
+  return out;
+}
+const presentSourceLinks = (row) => (row && Array.isArray(row.source_links)
+  ? { source_links: row.source_links, source_links_is_default: false }
+  : { source_links: DEFAULT_SOURCE_LINKS.map(x => ({ ...x })), source_links_is_default: true });
+async function saveTenderSourceLinks(actor, input = {}) {
+  requirePerm(actor, 'tenders.manage');
+  const links = normalizeSourceLinks(has(input, 'source_links') ? input.source_links : input);
+  const curRow = (await pool.query('SELECT source_links FROM tender_settings WHERE id=1')).rows[0];
+  const before = presentSourceLinks(curRow);
+  return tx(async (db) => {
+    const row = (await db.query(
+      `UPDATE tender_settings SET source_links=$1, source_links_updated_by=$2, source_links_updated_at=now()
+       WHERE id=1 RETURNING source_links, source_links_updated_at, source_links_updated_by`,
+      [JSON.stringify(links), actor.label])).rows[0];
+    await audit(db, actor, 'tender.source_links',
+      { entityType: 'tender_settings', entityId: 1, before, after: { source_links: links } });
+    return { ok: true, source_links: links, source_links_is_default: false,
+      updated_at: row.source_links_updated_at, updated_by: row.source_links_updated_by };
+  });
+}
 
 /* Owner 6.171 defaults: shown (and binding via MCP) until the owner saves
  * his own settings; saving never loses them silently — a partial save starts
@@ -535,18 +639,22 @@ const settingsUntouched = (row) => !row || (!row.updated_by && !txt(row.instruct
 const S_COLS = `instructions, include_keywords, exclude_keywords, activities, regions, sources,
   min_estimated_value::text AS min_estimated_value, max_estimated_value::text AS max_estimated_value,
   min_days_to_deadline, scoring_guidance, exclusions, required_output_fields, updated_at, updated_by,
-  ${EXECUTOR_COLS}`;
+  source_links, source_links_updated_at, source_links_updated_by, ${EXECUTOR_COLS}`;
 const presentSettings = (row, isDefault) => {
   const { executor_enabled, executor_cadence, executor_interval_hours, executor_last_run_at,
-    executor_last_found, executor_last_added, executor_last_summary, executor_last_by,
-    executor_updated_at, executor_updated_by, ...rest } = row;
-  return { ...rest, is_default: isDefault, executor: executorStatusOf(row) };
+    executor_last_found, executor_last_added, executor_last_summary, executor_last_by, executor_last_sources,
+    executor_updated_at, executor_updated_by, executor_requested_at, executor_requested_by,
+    executor_request_note, source_links, ...rest } = row;
+  return { ...rest, ...presentSourceLinks(row), is_default: isDefault, executor: executorStatusOf(row) };
 };
 async function tenderSettings(actor) {
   requirePerm(actor, 'tenders.read');
   const { rows } = await pool.query(`SELECT ${S_COLS} FROM tender_settings WHERE id=1`);
   if (settingsUntouched(rows[0])) {
-    return { ok: true, settings: { ...DEFAULT_SETTINGS, updated_at: null, updated_by: null, is_default: true,
+    return { ok: true, settings: { ...DEFAULT_SETTINGS, ...presentSourceLinks(rows[0]),
+      source_links_updated_at: rows[0] ? rows[0].source_links_updated_at || null : null,
+      source_links_updated_by: rows[0] ? rows[0].source_links_updated_by || null : null,
+      updated_at: null, updated_by: null, is_default: true,
       executor: executorStatusOf(rows[0]) } };
   }
   return { ok: true, settings: presentSettings(rows[0], false) };
@@ -568,6 +676,7 @@ async function saveTenderSettings(actor, input = {}) {
     scoring_guidance: pick('scoring_guidance', x => txt(x, 10000)),
     exclusions: pick('exclusions', x => txt(x, 10000)),
     required_output_fields: pick('required_output_fields', x => strArr(x, 'required_output_fields')),
+    source_links: has(input, 'source_links') ? normalizeSourceLinks(input.source_links) : null,
   };
   if (v.min_estimated_value && v.max_estimated_value && Number(v.min_estimated_value) > Number(v.max_estimated_value)) {
     bad('min_estimated_value must not exceed max_estimated_value');
@@ -575,28 +684,36 @@ async function saveTenderSettings(actor, input = {}) {
   return tx(async (db) => {
     const row = (await db.query(`UPDATE tender_settings SET instructions=$1, include_keywords=$2, exclude_keywords=$3,
       activities=$4, regions=$5, sources=$6, min_estimated_value=$7, max_estimated_value=$8, min_days_to_deadline=$9,
-      scoring_guidance=$10, exclusions=$11, required_output_fields=$12, updated_by=$13, updated_at=now()
+      scoring_guidance=$10, exclusions=$11, required_output_fields=$12, updated_by=$13, updated_at=now(),
+      source_links=COALESCE($14::jsonb, source_links),
+      source_links_updated_by=CASE WHEN $14::jsonb IS NULL THEN source_links_updated_by ELSE $13 END,
+      source_links_updated_at=CASE WHEN $14::jsonb IS NULL THEN source_links_updated_at ELSE now() END
       WHERE id=1 RETURNING ${S_COLS}`,
     [v.instructions, JSON.stringify(v.include_keywords), JSON.stringify(v.exclude_keywords), JSON.stringify(v.activities),
       JSON.stringify(v.regions), JSON.stringify(v.sources), v.min_estimated_value, v.max_estimated_value,
-      v.min_days_to_deadline, v.scoring_guidance, v.exclusions, JSON.stringify(v.required_output_fields), actor.label])).rows[0];
+      v.min_days_to_deadline, v.scoring_guidance, v.exclusions, JSON.stringify(v.required_output_fields), actor.label,
+      v.source_links === null ? null : JSON.stringify(v.source_links)])).rows[0];
     await audit(db, actor, 'tender.settings', { entityType: 'tender_settings', entityId: 1, before: cur, after: row });
     return { ok: true, settings: presentSettings(row, false) };
   });
 }
 async function tenderSearchInstructions(actor) {
   const { settings } = await tenderSettings(actor);
+  // MCP sees only enabled source links; disabled ones are excluded entirely.
+  settings.source_links = (settings.source_links || []).filter(x => x.enabled !== false);
   return { ok: true,
-    binding: 'These are the owner\'s binding instructions for searching tender opportunities. Read them BEFORE searching, obey every include/exclude rule, value range, deadline minimum and scoring guidance, and record each found opportunity with upsert_tender_opportunity (it dedupes on source+external_ref or source_url). Never invent an opportunity, a value, a deadline or a requirement: copy only what the source states, and leave unknown fields empty. Executor pass (owner 6.173): settings.executor carries the refresh cadence the owner set (daily/weekly/custom hours), the last pass and next_due_at. Whenever you pass by the Hub and executor.due_now is true, you MUST run the opportunities update in that same pass: search per these instructions, upsert every matching opportunity, then call record_tender_executor_pass with found_count (matching opportunities seen), added_count (newly recorded) and a short summary. If due_now is false and the owner did not ask for a search, do not re-search.',
+    binding: 'These are the owner\'s binding instructions for searching tender opportunities. Read them BEFORE searching, obey every include/exclude rule, value range, deadline minimum and scoring guidance, and record each found opportunity with upsert_tender_opportunity (it dedupes on source+external_ref or source_url). Never invent an opportunity, a value, a deadline or a requirement: copy only what the source states, and leave unknown fields empty. Executor pass (owner 6.173): settings.executor carries the refresh cadence the owner set (daily/weekly/custom hours), the last pass and next_due_at. Whenever you pass by the Hub and executor.due_now is true, you MUST run the opportunities update in that same pass: search per these instructions, upsert every matching opportunity, then call record_tender_executor_pass with found_count (matching opportunities seen), added_count (newly recorded) and a short summary. If due_now is false and the owner did not ask for a search, do not re-search. If executor.pending_request is set, the owner explicitly asked from the panel for a pass now («اطلب مرور المنفذ الآن», with an optional note): run the update in this same pass regardless of cadence, honour the note, and recording the pass clears the request. Source links (owner 6.174): settings.source_links lists the owner extra source websites — CUMULATIVE, never alternative: on every search/pass you MUST check EVERY enabled source link IN ADDITION TO the written instructions and structured fields, so no source is skipped. Sources only add where to look; they never override the written scope — the IT/telecom-only limit, direct-purchase inclusion, exclusions and dedupe bind results from every source. If a source is unreachable or login-walled, note it in the pass summary and continue with the others; pass sources_checked (the source names/URLs you actually checked) to record_tender_executor_pass.',
     settings };
 }
 
 module.exports = {
-  CATEGORIES, DEFAULT_SETTINGS, TENDER_STATUS, TENDER_TYPES, EXECUTOR_CADENCES,
+  CATEGORIES, DEFAULT_SETTINGS, DEFAULT_SOURCE_LINKS, TENDER_STATUS, TENDER_TYPES, EXECUTOR_CADENCES,
+  normalizeSourceLinks, normalizeSourceUrl,
   urgencyOf, riyadhToday, summaryBoundaries, executorStatusOf,
   listCompliance, complianceSummary, upsertCompliance, deleteCompliance,
   listTenders, getTender, upsertTender, updateTenderStatus, deleteTender,
   addTenderNote, deleteTenderNote, tenderSettings, saveTenderSettings, tenderSearchInstructions,
   tenderSummary, tenderAttention, markTenderRead, markAllTendersRead,
-  tenderExecutorStatus, saveTenderExecutor, recordTenderExecutorPass,
+  tenderExecutorStatus, saveTenderExecutor, recordTenderExecutorPass, saveTenderSourceLinks,
+  requestTenderExecutorPass, cancelTenderExecutorRequest,
 };
