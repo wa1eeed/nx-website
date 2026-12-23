@@ -140,7 +140,7 @@ Rule: no requirement is removed. A requirement that changes scope gets a note wi
 | R-08-17 | Product demonstration (video) | landing | M2 | AT-LP-COMP | Done | Owner 6.73: `stories` circles with a full-screen 9:16 story player and a form CTA (hub-components.test.js) |
 | R-08-18 | Industry use cases | landing | M2 | AT-LP-COMP | Done | |
 | R-08-19 | Comparison tables | landing | M2 | AT-LP-COMP | Done | |
-| R-08-20 | Interactive product showcase | landing | P2 | — | P2 | §28 Phase 2 "advanced interactive components" |
+| R-08-20 | Interactive product showcase | landing | P2 | AT-LP-COMP | Done | §28 Phase 2 "advanced interactive components"; owner 6.166: `macbook_scroll` stacked laptops opening with the scroll, real screenshots in the frame (hub-components.test.js) |
 | R-08-21 | ROI calculator | landing | P2 | — | P2 | §28 Phase 2 |
 | R-08-22 | Cost saving calculator | landing | P2 | — | P2 | §28 Phase 2 |
 | R-08-23 | Verified testimonials (only from knowledge base, verified flag) | landing | M2 | AT-LP-CLAIMS | Done | |

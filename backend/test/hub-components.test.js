@@ -239,3 +239,32 @@ test('landing asset version is a content hash so CSS/JS changes bust caches (own
   assert.match(css, /\.lpx-sim2\{/);
   assert.match(css, /scroll-margin-top:96px/);
 });
+
+test('macbook_scroll: stacked laptops with real screenshots inside the screen frame (owner 6.166)', () => {
+  const R2 = 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/landing/business-hub/2026/12/';
+  const props = { heading: 'جولة داخل اللوحة', items: [
+    { title: 'التحليلات والمؤشرات والعدادات', text: 'تعرف مصدر كل عميل.', image: { src: R2 + 'business-hub-analytics-indicators-67986d7a.webp', alt: 'شاشة تحليلات Business Hub', width: 1920, height: 1200 } },
+    { title: 'تقويم المحتوى', image: { src: R2 + 'business-hub-content-calendar-7c0c05fe.webp', alt: 'شاشة تقويم المحتوى', width: 1920, height: 1200 } },
+    { title: 'المدونة المؤتمتة', image: { src: R2 + 'business-hub-blog-automation-401924c1.webp', alt: 'شاشة المدونة المؤتمتة', width: 1920, height: 1200 } }] };
+  const html = R('macbook_scroll', props, { variant: 'stack' });
+  assert.equal((html.match(/data-lpx-mac/g) || []).length, 3, 'three laptops stacked in one section');
+  assert.equal((html.match(/lpx-mac-screen"><img/g) || []).length, 3, 'each screenshot inside the screen frame');
+  assert.match(html, /business-hub-analytics-indicators-67986d7a\.webp/);
+  assert.match(html, /business-hub-content-calendar-7c0c05fe\.webp/);
+  assert.match(html, /business-hub-blog-automation-401924c1\.webp/);
+  assert.doesNotMatch(html, /waleed@nx\.sa|Buffer request limit/, 'no private or error content in the tour');
+  const ok = validateDoc({ sections: [{ id: 'tour', type: 'macbook_scroll', variant: 'stack', props }] });
+  assert.equal(ok.length, 0, ok.join('; '));
+  // the same frame is reachable from the existing showcase/screenshots sections
+  const single = R('product_showcase', { heading: 'التحليلات', image: props.items[0].image }, { variant: 'macbook_scroll' });
+  assert.match(single, /lpx-mac-solo[\s\S]*data-lpx-mac/);
+  const gallery = R('screenshots', { images: props.items.map(i => ({ ...i.image, caption: i.title })) }, { variant: 'macbook_scroll' });
+  assert.equal((gallery.match(/data-lpx-mac/g) || []).length, 3);
+  const fs = require('fs'); const path = require('path');
+  const css = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/page.css'), 'utf8');
+  const js = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/landing.js'), 'utf8');
+  assert.match(css, /\.lpx-mac-lid\{[^}]*rotateX\(calc\(\(1 - var\(--mac-p\)\) \* -62deg\)\)/, 'lid angle is scroll-driven');
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\s*\.lpx-mac\{--mac-p:1 !important\}/, 'reduced motion keeps the laptop open');
+  assert.match(js, /data-lpx-mac[\s\S]*--mac-p/, 'landing.js writes the scroll progress');
+  assert.match(js, /macs\.length && MOTION/, 'no scroll effect when motion is off or reduced');
+});

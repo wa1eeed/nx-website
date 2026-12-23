@@ -84,10 +84,12 @@ def({
   },
 });
 def({
-  type: 'product_showcase', category: 'attention', variants: ['device', 'plain'],
-  description: 'Large real product visual with a short explanation and key points.',
+  type: 'product_showcase', category: 'attention', variants: ['device', 'plain', 'macbook_scroll'],
+  description: 'Large real product visual with a short explanation and key points. Variant macbook_scroll (owner 6.166): the image sits inside a laptop screen frame whose lid opens and grows as the visitor scrolls; for several screens in one section use the macbook_scroll component instead.',
   schema: { type: 'object', required: ['image'], properties: { ...headProps, image: IMAGE, points: list(T(120, 2), 6), cta: CTA } },
-  render: (p, s, ctx) => `<div class="wrap">${head(p)}<div class="lp-showcase lp-showcase-${s.variant || 'device'}">${img(p.image)}</div>${pointsList(p.points)}${p.cta ? buttons([p.cta], ctx) : ''}</div>`,
+  render: (p, s, ctx) => s.variant === 'macbook_scroll'
+    ? `<div class="wrap">${head(p)}<div class="lpx-macs"><article class="lpx-mac-item lpx-mac-solo"><div class="lpx-mac-stage">${M.macFrame(p.image, p.heading || p.image.alt)}</div>${p.points || p.cta ? `<div class="lpx-mac-copy">${pointsList(p.points)}${p.cta ? buttons([p.cta], ctx) : ''}</div>` : ''}</article></div></div>`
+    : `<div class="wrap">${head(p)}<div class="lp-showcase lp-showcase-${s.variant || 'device'}">${img(p.image)}</div>${pointsList(p.points)}${p.cta ? buttons([p.cta], ctx) : ''}</div>`,
 });
 
 // ---------- Persuasion ----------
@@ -134,10 +136,12 @@ def({
   render: (p, s) => `<div class="wrap">${head(p)}<ol class="lp-steps lp-${s.variant || 'steps'}">${p.steps.map((st, n) => `<li><span class="lp-num mono">${String(n + 1).padStart(2, '0')}</span><h3>${esc(st.title)}</h3><p>${inline(st.text)}</p></li>`).join('')}</ol></div>`,
 });
 def({
-  type: 'screenshots', category: 'persuasion', variants: ['gallery', 'single'],
-  description: 'Real product screenshots with captions.',
+  type: 'screenshots', category: 'persuasion', variants: ['gallery', 'single', 'macbook_scroll'],
+  description: 'Real product screenshots with captions. Variant macbook_scroll (owner 6.166): each screenshot inside a laptop screen frame whose lid opens and grows as the visitor scrolls, stacked vertically; the caption becomes the item title.',
   schema: { type: 'object', required: ['images'], properties: { ...headProps, images: list(IMAGE, 8) } },
-  render: (p, s) => `<div class="wrap">${head(p)}<div class="lp-shots lp-shots-${s.variant || 'gallery'}">${p.images.map(i => img({ ...i, caption: i.caption })).join('')}</div></div>`,
+  render: (p, s, ctx) => s.variant === 'macbook_scroll'
+    ? `<div class="wrap">${head(p)}<div class="lpx-macs">${p.images.map((i, n) => M.macItem({ title: i.caption || i.alt, image: { ...i, caption: undefined } }, n, ctx)).join('')}</div></div>`
+    : `<div class="wrap">${head(p)}<div class="lp-shots lp-shots-${s.variant || 'gallery'}">${p.images.map(i => img({ ...i, caption: i.caption })).join('')}</div></div>`,
 });
 def({
   type: 'demo_video', category: 'persuasion', variants: ['framed'],

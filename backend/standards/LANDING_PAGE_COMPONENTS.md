@@ -3,8 +3,8 @@ Version: 1.2 · Spec §08 · Live list: MCP `list_landing_components`, schemas: 
 
 | Category | Components (variants) |
 |---|---|
-| Attention & hook | announcement_bar (info, offer) · hero (**cinematic**, centered, split, problem, offer, video, showcase) · product_showcase (device, plain) · **ticker** (marquee, static) · **countdown** (band, card) |
-| Persuasion | pain_points (list, cards) · problem_solution (split, stacked) · benefits (grid, rail, numbered) · features (grid, **bento**, list, rail) · outcomes (cards, rail) · before_after (split, **toggle**) · **stories** (rings) · how_it_works (steps, timeline) · screenshots (gallery, single) · demo_video (`preview`) · use_cases (cards, list) · comparison_table · **flow** (stage) · **tabs** (pills, side) |
+| Attention & hook | announcement_bar (info, offer) · hero (**cinematic**, centered, split, problem, offer, video, showcase) · product_showcase (device, plain, **macbook_scroll**) · **ticker** (marquee, static) · **countdown** (band, card) |
+| Persuasion | pain_points (list, cards) · problem_solution (split, stacked) · benefits (grid, rail, numbered) · features (grid, **bento**, list, rail) · outcomes (cards, rail) · before_after (split, **toggle**) · **stories** (rings) · how_it_works (steps, timeline) · screenshots (gallery, single, **macbook_scroll**) · **macbook_scroll** (stack) · demo_video (`preview`) · use_cases (cards, list) · comparison_table · **flow** (stage) · **tabs** (pills, side) |
 | Trust (proof from approved knowledge only) | testimonials · logos (strip, **badges**) · case_studies · stats · certifications · integrations · security_compliance · objections · faq (accordion, open) |
 | Conversion | **path_picker** (cards) · **qualifier** (quiz) · cta_banner (primary, split, minimal) · pricing · offer (card, band) · whatsapp_cta (band, card) · lead_form (inline, split, multi_step — needs Dynamic Forms, M4) · page-level sticky mobile CTA and header CTA |
 | Content | rich_text (narrow, wide) |
@@ -63,4 +63,11 @@ Rules
   - Lead forms follow the site's contact form: option chips for radio and multi-select fields, a fixed
     `+966` phone prefix, a counter on long text, a busy submit label, and the shared success card with
     buttons to the home page and our work.
+- `macbook_scroll` (owner 6.166): a dashboard/product tour of 1 to 6 laptops stacked vertically in
+  one section; each lid opens and the laptop grows as the visitor scrolls, with a real product
+  screenshot inside the screen frame. Prefer it over several `product_showcase` sections (one
+  section slot for the whole tour). Screenshots must be real product screens, cropped of private
+  data and error banners; illustrative data is labelled in the caption or text. Without JS or with
+  reduced motion each laptop renders open and static. The same frame is the `macbook_scroll`
+  variant of `product_showcase` (one screen) and `screenshots` (caption becomes the item title).
 - Phase 2 (Spec §28): interactive product showcase, ROI calculator, cost-saving calculator.

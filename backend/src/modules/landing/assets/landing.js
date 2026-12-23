@@ -99,6 +99,31 @@
       hm.style.transition = 'transform .6s cubic-bezier(.2,.7,.1,1)';
     }
   }
+  // MacBook Scroll (owner 6.166): each laptop lid opens and grows with the scroll.
+  // Writes only --mac-p (0..1) per laptop; page.css owns the transform. Off entirely
+  // when motion is off or reduced: the server-rendered laptop stays open and static.
+  var macs = document.querySelectorAll('[data-lpx-mac]');
+  if (macs.length && MOTION) {
+    B.classList.add('lpx-js');
+    var macTicking = false;
+    var macUpdate = function () {
+      macTicking = false;
+      var vh = window.innerHeight || 1;
+      macs.forEach(function (mac) {
+        var item = mac.closest ? (mac.closest('.lpx-mac-item') || mac) : mac;
+        var r = item.getBoundingClientRect();
+        var start = vh * 0.82, travel = Math.max(1, r.height - vh * 0.18);
+        var p = Math.min(1, Math.max(0, (start - r.top) / travel));
+        // ease the last stretch so the lid settles instead of snapping open
+        p = p * p * (3 - 2 * p);
+        mac.style.setProperty('--mac-p', p.toFixed(4));
+      });
+    };
+    var macQueue = function () { if (!macTicking) { macTicking = true; window.requestAnimationFrame(macUpdate); } };
+    window.addEventListener('scroll', macQueue, { passive: true });
+    window.addEventListener('resize', macQueue, { passive: true });
+    macUpdate();
+  }
   // muted motion videos play only while visible
   var vids = document.querySelectorAll('video[data-lpx-autoplay]');
   if (vids.length && 'IntersectionObserver' in window && !RM) {
