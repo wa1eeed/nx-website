@@ -354,37 +354,35 @@ function successPanel(st, L) {
 <div class="lp-done-a"><a href="/${en ? 'en' : 'ar'}/">${en ? 'Back to home' : 'العودة للرئيسية'}</a><a href="/${en ? 'en' : 'ar'}/solutions/">${en ? 'See our solutions' : 'تصفّح حلولنا'}</a></div>
 </div>`;
 }
-// Journey lead form (owner 6.168): the agreed customer-journey assistant as a presentation
-// variant of the SAME form — same action, fields, validation and success panel. Stations are
-// ordered to sell (audience, branches, current site, goal, company, contact, summary); unknown
-// fields keep a station of their own before contact, consent fields sit on the summary station.
-// Server-rendered complete and submittable without JS (metro, blueprint, keywords and nav start
-// hidden); landing.js turns it into one story question at a time with a live blueprint.
-const JOURNEY_STATIONS = [
-  { key: 'audience', fields: ['audience'], ar: ['جمهورك', 'من تخدم؟'], en: ['Audience', 'Who do you serve?'] },
-  { key: 'branches', fields: ['branches'], ar: ['فروعك', 'كم فرعاً لديك؟'], en: ['Branches', 'How many branches do you have?'] },
-  { key: 'current_site', fields: ['current_site'], ar: ['موقعك اليوم', 'وين موقعك اليوم؟'], en: ['Today', 'Where is your site today?'] },
-  { key: 'message', fields: ['message'], ar: ['هدفك', 'وش هدفك من الموقع؟'], en: ['Your goal', 'What should the site achieve for you?'] },
-  { key: 'company', fields: ['company'], ar: ['شركتك', 'وش اسم شركتك؟'], en: ['Company', 'What is your company called?'] },
-];
+// Journey lead form (owner 6.168, simplified 6.169): the agreed customer-journey
+// assistant as a presentation variant of the SAME form — same action, core fields,
+// validation and success panel, but at most three fast stations so the form serves
+// conversion speed: (1) what the visitor needs, with business type, goal and the
+// optional iSales interest on one screen, (2) contact details, (3) a quick summary
+// and send. Branches/channels never get stations of their own; unknown non-consent
+// fields join station 1 and consent fields sit on the summary. Server-rendered
+// complete and submittable without JS (metro, blueprint, keywords and nav start
+// hidden); landing.js adds the metro progress and a light live blueprint.
+const JOURNEY_NEED_FIELDS = ['audience', 'branches', 'current_site', 'message', 'isales_interest'];
+const JOURNEY_CONTACT_FIELDS = ['company', 'name', 'phone', 'email'];
 function journeyStations(form, L) {
   const en = L === 'en';
   const byKey = new Map(form.fields.map(f => [f.key, f]));
-  const used = new Set();
-  const stations = [];
-  for (const st of JOURNEY_STATIONS) {
-    const fields = st.fields.map(k => byKey.get(k)).filter(Boolean);
-    if (!fields.length) continue;
-    fields.forEach(f => used.add(f.key));
-    stations.push({ key: st.key, title: en ? st.en[0] : st.ar[0], question: en ? st.en[1] : st.ar[1], fields });
+  const consent = form.fields.filter(f => f.type === 'consent');
+  const consentKeys = new Set(consent.map(f => f.key));
+  const contactKeys = new Set(JOURNEY_CONTACT_FIELDS);
+  const need = JOURNEY_NEED_FIELDS.map(k => byKey.get(k)).filter(Boolean);
+  const needKeys = new Set(need.map(f => f.key));
+  // Any other field (including an optional checkbox such as iSales interest under a
+  // different key) stays on the first screen instead of adding a station.
+  for (const f of form.fields) {
+    if (!needKeys.has(f.key) && !contactKeys.has(f.key) && !consentKeys.has(f.key)) need.push(f);
   }
-  const rest = form.fields.filter(f => !used.has(f.key) && !['name', 'phone', 'email'].includes(f.key));
-  const extra = rest.filter(f => f.type !== 'consent' && f.type !== 'checkbox');
-  const consent = rest.filter(f => f.type === 'consent' || f.type === 'checkbox');
-  if (extra.length) stations.push({ key: 'details', title: en ? 'Details' : 'تفاصيل', question: en ? 'A few more details' : 'تفاصيل إضافية', fields: extra });
-  const contact = ['name', 'phone', 'email'].map(k => byKey.get(k)).filter(Boolean);
-  if (contact.length) stations.push({ key: 'contact', title: en ? 'Contact' : 'التواصل', question: en ? 'How do we reach you?' : 'كيف نتواصل معك؟', fields: contact });
-  stations.push({ key: 'summary', title: en ? 'Summary' : 'المخطط', question: en ? 'Your blueprint is ready — review and send' : 'مخططك جاهز — راجع وأرسل', fields: consent });
+  const contact = JOURNEY_CONTACT_FIELDS.map(k => byKey.get(k)).filter(Boolean);
+  const stations = [];
+  if (need.length) stations.push({ key: 'need', title: en ? 'Your need' : 'احتياجك', question: en ? 'What do you need?' : 'وش تحتاج؟', fields: need });
+  if (contact.length) stations.push({ key: 'contact', title: en ? 'Contact' : 'التواصل', question: en ? 'Your contact details' : 'بيانات التواصل', fields: contact });
+  stations.push({ key: 'summary', title: en ? 'Send' : 'الإرسال', question: en ? 'Quick review — then send' : 'مراجعة سريعة — ثم أرسل', fields: consent });
   return stations;
 }
 function journeyHtml(p, form, L) {
@@ -414,7 +412,7 @@ ${st.key === 'summary' ? '<div class="lp-journey-summary" data-journey-summary h
 }
 def({
   type: 'lead_form', category: 'conversion', variants: ['inline', 'split', 'multi_step', 'journey'],
-  description: 'Lead capture form bound to a Form from the Dynamic Forms module (create it with create_form; reference it by form_key). Submissions are validated and stored server-side, create or update a lead and lock the affiliate referral. Variants: inline, split (copy beside the form), multi_step (fields in steps of three), journey (owner 6.168: the same form, action, fields, validation and success as a customer-journey assistant — metro progress map, one story question per station in selling order audience/branches/current_site/message/company/contact/summary, a live blueprint that fills with the answers, optional quick-word keywords that set existing fields, and a blueprint summary with edit before sending; without JS the plain form stays submittable).',
+  description: 'Lead capture form bound to a Form from the Dynamic Forms module (create it with create_form; reference it by form_key). Submissions are validated and stored server-side, create or update a lead and lock the affiliate referral. Variants: inline, split (copy beside the form), multi_step (fields in steps of three), journey (owner 6.168, simplified 6.169: the same form, action, core fields, validation and success in at most three fast stations — what you need (business type, goal and optional iSales interest on one screen), contact details, then a quick summary and send; metro progress, a light live blueprint, optional quick-word keywords that set existing fields, summary edit before sending, and the plain form submittable without JS).',
   schema: { type: 'object', required: ['form_key', 'heading'], properties: { heading: HEADING, text: RICH(300), form_key: T(80, 2), points: list(T(90, 2), 4, 0), privacy_note: RICH(200),
     journey: { type: 'object', description: 'Journey variant options only; never changes fields or submission.',
       properties: { blueprint_title: T(60, 2, { description: 'Live blueprint panel title, e.g. "مخطط موقعك الحي".' }),
@@ -427,7 +425,7 @@ def({
     const copy = `<div class="lp-form-copy"><h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}${p.points && p.points.length ? pointsList(p.points) : ''}</div>`;
     const sound = !(ctx.formStd && ctx.formStd.success_sound === false);
     const journey = s.variant === 'journey' ? journeyHtml(p, form, L) : null;
-    const jAttrs = journey ? ` data-lp-journey="1" data-j-edit="${L === 'en' ? 'Edit' : 'تعديل'}" data-j-empty="${L === 'en' ? 'Not answered' : 'بدون إجابة'}" data-j-progress="${L === 'en' ? 'Station {n} of {t}' : 'المحطة {n} من {t}'}" data-j-next="${L === 'en' ? 'Next' : 'التالي'}" data-j-review="${L === 'en' ? 'Review the blueprint' : 'مراجعة المخطط'}"` : '';
+    const jAttrs = journey ? ` data-lp-journey="1" data-j-edit="${L === 'en' ? 'Edit' : 'تعديل'}" data-j-empty="${L === 'en' ? 'Not answered' : 'بدون إجابة'}" data-j-progress="${L === 'en' ? 'Step {n} of {t}' : 'خطوة {n} من {t}'}" data-j-next="${L === 'en' ? 'Next' : 'التالي'}" data-j-review="${L === 'en' ? 'Review and send' : 'راجع وأرسل'}"` : '';
     const fieldsHtml = journey
       ? `<div class="lp-journey-grid"><div class="lp-journey-main">${journey.metro}${journey.keywords}<div class="lp-fields lp-journey-fields">${journey.sections}</div>${journey.nav}</div>${journey.blueprint}</div>`
       : `<div class="lp-fields">${form.fields.map(f => formField(f, L)).join('')}</div>`;

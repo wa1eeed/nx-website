@@ -11,6 +11,23 @@ are named here.
 
 ## [Unreleased]
 
+### Business Hub fast three-step request form (owner 6.169, 2026-12-23)
+
+- Owner rejected the seven-station journey form as too many steps for a landing
+  page and for request speed. The `lead_form` `journey` variant now renders at
+  most three fast stations over the same form, action, core fields, validation
+  and success panel: (1) «وش تحتاج؟» — business type, goal and the optional
+  iSales interest on one screen (branches/channels and any other non-consent
+  field join this screen, never a station of their own), (2) contact details
+  (company, name, mobile, email), (3) a quick summary with edit and the send
+  button. Simple «خطوة {n} من {t}» progress; the light live blueprint stays on
+  desktop and is hidden on mobile so it never obstructs sending; without JS the
+  plain form stays complete and submittable. Header, identity, package card,
+  countdown and MacBook Scroll untouched. Regression in `hub-components`
+  (including a timing buffer for the inline-countdown assertion). Deploy: Hub
+  only, no migration; then update the form definitions and publish the Arabic
+  and English landing pages from the panel/MCP.
+
 ### Business Hub offer price, inline countdown phrase, journey lead form (owner 6.168, 2026-12-23)
 
 - Owner directed three presentation upgrades for the live Business Hub offer

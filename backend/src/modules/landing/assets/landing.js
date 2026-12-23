@@ -563,10 +563,11 @@
     return { reset: function () { cur = 0; show(false); }, goTo: function (key) {
       steps.forEach(function (g, n) { g.forEach(function (f) { if (f.getAttribute('data-field') === key) cur = n; }); }); show(true); } };
   }
-  // Journey lead form (owner 6.168): presentation only over the same form — metro progress,
-  // one story question per station, a live blueprint, quick-word keywords and a summary with
-  // edit before sending. Submission, fields and validation stay exactly the shared form's;
-  // server field errors return to their station through goTo(), like multi_step.
+  // Journey lead form (owner 6.168, simplified 6.169): presentation only over the same
+  // form — at most three fast stations (need, contact, summary), metro progress, a light
+  // live blueprint, quick-word keywords and a summary with edit before sending.
+  // Submission, fields and validation stay exactly the shared form's; server field
+  // errors return to their station through goTo(), like multi_step.
   function setupJourney(form) {
     if (!form.hasAttribute('data-lp-journey')) return null;
     var stations = Array.prototype.slice.call(form.querySelectorAll('.lp-station'));

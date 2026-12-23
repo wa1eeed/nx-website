@@ -73,12 +73,14 @@ Rules
     "بدون باقة تشغيل شهرية"). The heading stays its own line; the price is a designed block under it
     (current large, was struck through, saving chip derived). Only owner-approved offer prices;
     package pricing still belongs to `pricing`.
-  - `lead_form` variant `journey` (owner 6.168): the same form, action, fields, validation and
-    success as a customer-journey assistant — metro progress map, one story question per station
-    (audience, branches, current_site, message/goal, company, contact, summary), a live blueprint
-    that fills with the answers, a blueprint summary with edit before sending, and optional
-    `journey.keywords` quick words (`{label, field, value}`) that fill existing fields. Without JS
-    the plain form stays submittable; never change fields or the destination for presentation.
+  - `lead_form` variant `journey` (owner 6.168, simplified 6.169): the same form, action, core
+    fields, validation and success as a fast customer-journey assistant in at most three stations —
+    what you need (business type, goal and optional iSales interest on one screen; branches/channels
+    never get stations of their own), contact details, then a quick summary and send. Metro progress,
+    a light live blueprint (hidden on mobile so it never obstructs sending), a summary with edit
+    before sending, and optional `journey.keywords` quick words (`{label, field, value}`) that fill
+    existing fields. Without JS the plain form stays submittable; never add qualification steps or
+    change the destination for presentation.
 - `macbook_scroll` (owner 6.166): a dashboard/product tour of 1 to 6 laptops stacked vertically in
   one section; each lid opens and the laptop grows as the visitor scrolls, with a real product
   screenshot inside the screen frame. Prefer it over several `product_showcase` sections (one

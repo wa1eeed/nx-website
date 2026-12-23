@@ -325,5 +325,6 @@ html[lang=ar] .lp-station-k{letter-spacing:0}
 .lp-journey-dl dd .is-empty{color:var(--lp-ink2);font-weight:400}
 .lp-journey-edit{flex:none;border:0;background:none;color:var(--lp-acc);font:700 .85rem inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:.15rem 0}
 .lp-form.is-done .lp-journey-grid{display:none}
-@media(max-width:560px){.lp-journey-dl{grid-template-columns:1fr;gap:.25rem}.lp-journey-dl dd{margin-bottom:.6rem}.lp-metro li{min-width:62px}.lp-metro-t{font-size:.7rem}}
+@media(max-width:899px){.lp-form.is-journey .lp-blueprint{display:none}}
+@media(max-width:560px){.lp-journey-dl{grid-template-columns:1fr;gap:.25rem}.lp-journey-dl dd{margin-bottom:.6rem}.lp-metro li{min-width:62px}.lp-metro-t{font-size:.7rem}.lp-station{padding-top:.7rem}.lp-station-q{margin-bottom:.85rem}}
 @media(prefers-reduced-motion:reduce){.lp-journey-bar span,.lp-blueprint-bar span,.lp-metro-dot,.lp-journey-kw-b{transition:none}.lp-journey-kw-b:hover{transform:none}}
