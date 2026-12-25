@@ -64,9 +64,32 @@ async function blogArticles(lang) {
   return items;
 }
 
+/* Arabic search normalization: strip common proclitics (بالنفاذ/للنفاذ/
+ * ونفاذ -> نفاذ) and drop interrogative/filler words so «كيف» in a blog
+ * title can never outrank the core term the customer actually asked about.
+ * Applied to both query terms and indexed text, so matching is symmetric. */
+const STOPWORDS = new Set(['كيف', 'ماذا', 'هل', 'متى', 'اين', 'لماذا', 'من', 'في', 'على', 'الى', 'عن', 'مع', 'او',
+  'ثم', 'عندي', 'ابغي', 'ابغى', 'اريد', 'نريد', 'نبغي', 'نبغى', 'يمكن', 'يقدر', 'هذا', 'هذه', 'ذلك', 'تلك',
+  'هو', 'هي', 'ما', 'لا', 'ان', 'أن', 'يا', 'لو', 'اذا', 'عند', 'لدى', 'بين', 'غير', 'كل', 'اي', 'أي',
+  'the', 'a', 'an', 'how', 'what', 'can', 'i', 'we', 'to', 'for', 'of', 'in', 'on', 'and', 'or', 'is', 'do']);
+function stem(word) {
+  let w = word;
+  for (let i = 0; i < 3; i++) {
+    const m = /^(وال|بال|فال|كال|لل|ال)/.exec(w) || (/^[وبلفك]/.test(w) && w.length > 4 ? [w[0]] : null);
+    if (!m || w.length - m[0].length < 3) break;
+    w = w.slice(m[0].length);
+  }
+  return w;
+}
+const tokensOf = (text) => norm(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(stem);
+const termsOf = (text) => [...new Set(tokensOf(text).filter(t => t.length > 2 && !STOPWORDS.has(t)))];
 function score(item, terms) {
-  const hay = norm(`${item.name || ''} ${item.summary || ''} ${item.category || ''}`);
-  return terms.reduce((n, t) => n + (t.length > 2 && hay.includes(t) ? 1 : 0), 0);
+  const fields = [[item.name, 6], [item.category, 3], [item.summary, 2]];
+  return terms.reduce((total, t) => total + fields.reduce((n, [text, weight]) => {
+    const toks = tokensOf(text);
+    if (toks.includes(t)) return n + weight;
+    return n + (toks.some(x => x.length > 3 && (x.includes(t) || t.includes(x))) ? Math.ceil(weight / 2) : 0);
+  }, 0), 0);
 }
 
 
@@ -191,8 +214,11 @@ const TOOLS = [
     description: 'Search published public NX site pages (services, solutions, sectors, offers, contact, legal). Returns titles, summaries and links.',
     inputSchema: { type: 'object', properties: { lang: langProp, q: { type: 'string' } }, required: ['q'], additionalProperties: false },
     handler: async (a, ctx) => {
-      const lang = langOf(a); const terms = norm(a.q).split(/\s+/).filter(Boolean);
-      const pages = CATALOG.filter(c => c.path.startsWith(`/${lang}/`)).map(c => ({ name: c.name, summary: null, url: siteUrl() + c.path, kind: c.section }));
+      const lang = langOf(a); const terms = termsOf(a.q);
+      const pages = await Promise.all(CATALOG.filter(c => c.path.startsWith(`/${lang}/`)).map(async (c) => {
+        const meta = await siteOffers.pageMeta(c.path).catch(() => ({}));
+        return { name: c.name, summary: meta.description || null, url: siteUrl() + c.path, image: meta.og_image || null, kind: c.section };
+      }));
       const offers = await allOffers(lang);
       const results = [...pages, ...offers].map(x => ({ ...x, _s: score(x, terms) })).filter(x => x._s > 0)
         .sort((x, y) => y._s - x._s).slice(0, 10).map(({ _s, ...x }) => x);
@@ -202,14 +228,16 @@ const TOOLS = [
     description: 'The customer asks about a technical need; search NX sectors, offers, services and blog articles and return a recommendation with its sources. Use before starting a request when the customer is unsure what fits.',
     inputSchema: { type: 'object', properties: { lang: langProp, question: { type: 'string' } }, required: ['question'], additionalProperties: false },
     handler: async (a, ctx) => {
-      const lang = langOf(a); const terms = norm(a.question).split(/\s+/).filter(Boolean);
+      const lang = langOf(a); const terms = termsOf(a.question);
       const [services, sectors, offers, articles] = await Promise.all([
         catalogItems('services', lang), catalogItems('sectors', lang), allOffers(lang), blogArticles(lang)]);
       const pool = [...offers.map(x => ({ ...x, source: 'offer' })), ...sectors.map(x => ({ ...x, source: 'sector' })),
         ...services.map(x => ({ ...x, source: 'service' })), ...articles.map(x => ({ ...x, source: 'article' }))];
-      const ranked = pool.map(x => ({ ...x, _s: score(x, terms) })).filter(x => x._s > 0).sort((x, y) => y._s - x._s);
+      const seen = new Set();
+      const ranked = pool.map(x => ({ ...x, _s: score(x, terms) })).filter(x => x._s > 0).sort((x, y) => y._s - x._s)
+        .filter(x => !seen.has(x.url) && seen.add(x.url));
       const top = ranked.slice(0, 5).map(({ _s, ...x }) => x);
-      const cfg = await withPopular(ctx); const reasonFor = (x) => { const hay = norm(`${x.name || ''} ${x.summary || ''}`); const hit = terms.filter(t => t.length > 2 && hay.includes(t));
+      const cfg = await withPopular(ctx); const reasonFor = (x) => { const hay = tokensOf(`${x.name || ''} ${x.summary || ''}`); const hit = terms.filter(t => hay.includes(t));
         return hit.length ? `${TXT[lang].why} ${hit.slice(0, 3).join('، ')}` : null; };
       return {
         recommendation: top.length

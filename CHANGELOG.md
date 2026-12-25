@@ -11,6 +11,7 @@ are named here.
 
 ## [Unreleased]
 
+- Public MCP Arabic search matching: proclitic stripping (بالنفاذ/للنفاذ/ونفاذ match نفاذ), interrogative/filler stopwords so «كيف» never outranks the core term, title-weighted scoring, and regression tests for the Nafath phrasings.
 - Migrations already on main, now named here for docs-sync:
   `064_company_compliance_tenders`, `065_company_pages_polish`,
   `066_tender_executor_pass`, `067_tender_source_links`,

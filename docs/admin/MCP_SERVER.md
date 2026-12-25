@@ -259,6 +259,14 @@ The host platform (Muse / ChatGPT / Claude) owns the card frame, fonts and
 buttons; NX owns the data, words, order and images. The NX logo is never
 redrawn; only existing public images are referenced.
 
+Search matching (`search_site`, `ask_and_recommend`) normalizes Arabic on
+both sides: common proclitics are stripped (بالنفاذ / للنفاذ / ونفاذ all
+match نفاذ), interrogative and filler words (كيف، ماذا، هل، عندي، أبغى…)
+are stopworded so they can never rank a blog title above the core term,
+and scoring weights an exact stemmed-token hit in the title above category
+above summary. Regression tests cover بالنفاذ / للنفاذ / ربط نفاذ phrasings
+against a «كيف…» blog article that must not lead.
+
 Connector settings (admin tab «الذكاء الاصطناعي والربط ← مساعدك التقني»,
 `settings.manage`, `GET/PUT /api/hub/settings/public-mcp`, audited): stored
 in `settings.public_mcp` and applied live (5-second cache) — connector

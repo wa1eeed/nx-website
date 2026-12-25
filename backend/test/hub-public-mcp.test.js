@@ -29,6 +29,8 @@ test.before(async () => {
     res.end(`<?xml version="1.0"?><rss version="2.0"><channel>
       <item><title>نظام حجوزات للعيادات يقلل الغياب</title><link>https://blog.nx.sa/ar/blog/clinic-booking/</link>
       <description>كيف يقلل نظام الحجوزات الذكي غياب مرضى العيادات بالتذكير والدفع المسبق</description></item>
+      <item><title>اشتر الآن وادفع لاحقاً: كيف يرفع مبيعات متجرك؟</title><link>https://blog.nx.sa/ar/blog/bnpl/</link>
+      <description>كيف يؤثر اشتر الآن وادفع لاحقاً على مبيعات متجرك وسلته ومرتجعاته</description></item>
     </channel></rss>`);
   });
   await new Promise(r => blogServer.listen(0, r));
@@ -76,6 +78,19 @@ test('ask_and_recommend cites offers and blog articles', async () => {
   assert.ok(r.data.sources.length >= 1);
   assert.ok(r.data.sources.some(s => s.source === 'offer' || s.source === 'article'));
   assert.ok(r.data.sources.every(s => s.url), 'every source carries its link');
+});
+
+test('arabic matching: proclitics and interrogatives never bury the core term', async () => {
+  for (const question of ['كيف نربط بالنفاذ؟', 'كيف أربط للنفاذ؟', 'ربط نفاذ', 'ونفاذ كيف يرتبط؟']) {
+    const r = await call('ask_and_recommend', { lang: 'ar', question });
+    assert.ok(r.data.sources.length >= 1, question);
+    assert.notEqual(r.data.sources[0].source, 'article', `blog must not lead for: ${question}`);
+    assert.match(`${r.data.sources[0].name} ${r.data.sources[0].summary || ''}`, /نفاذ/, `top hit is about Nafath: ${question}`);
+    assert.ok(!r.data.sources.some(s => /اشتر الآن/.test(s.name)), `«كيف» article must not rank: ${question}`);
+  }
+  const found = await call('search_site', { lang: 'ar', q: 'كيف نربط بالنفاذ؟' });
+  assert.ok(found.data.results.length >= 1);
+  assert.match(`${found.data.results[0].name} ${found.data.results[0].summary || ''}`, /نفاذ/);
 });
 
 test('request flow: consent gate, create unverified mcp request, track, duplicate session', async () => {
