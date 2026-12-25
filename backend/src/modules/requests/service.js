@@ -125,6 +125,10 @@ const SELECT = `SELECT s.*, f.key AS form_key, f.name AS form_name, f.lang AS fo
 /** Where the customer was when they sent it: a landing page, a site page, or a site wizard. */
 function sourceOf(r) {
   const d = r.data || {};
+  // Public MCP request (owner 6.170): no OTP in v1, so it is labelled
+  // unverified wherever the source shows.
+  if (r.channel === 'mcp' || r.form_key === 'mcp-request') return { kind: 'mcp', path: null,
+    title: `مساعدك التقني من NX${d.platform ? ` (${d.platform})` : ''} — غير موثّق`, label: 'وكيل ذكاء اصطناعي' };
   if (r.page_id) return { kind: 'landing', path: `/landing/${r.page_slug}/`, title: r.page_title || r.page_slug, label: 'صفحة هبوط' };
   const path = r.source_path || null;
   const sf = d.site_form ? SITE_FORM_AR[d.site_form] || d.site_form : null;
@@ -165,6 +169,7 @@ function present(r, full = false) {
   const base = {
     id: Number(r.id), ref_code: r.ref_code, status: r.status, created_at: r.created_at, updated_at: r.updated_at,
     form: { key: r.form_key, name: r.form_name, lang: r.form_lang }, type: typeOf(r), source: sourceOf(r),
+    channel: r.channel || 'form', contact_verified: r.contact_verified !== false,
     customer: { name: d.name || r.lead_name || null, company: d.company || r.lead_company || null, email: d.email || r.lead_email || null, phone: d.phone || r.lead_phone || null },
     message: clean(d.message, full ? 4000 : 220),
     lead: r.lead_id ? { id: Number(r.lead_id), ref_code: r.lead_ref, status: r.lead_status, deleted: !!r.lead_deleted_at } : null,

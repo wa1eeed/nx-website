@@ -34,8 +34,8 @@ const PRIORITIES = ['high', 'normal', 'low'];
 const OPEN = ['new', 'contacted', 'qualified', 'proposal', 'negotiation'];
 const OPEN_SQL = `('new','contacted','qualified','proposal','negotiation')`;
 const PIPELINE = ['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'converted'];
-const SRC_AR = { form: 'نموذج', whatsapp: 'واتساب', phone: 'اتصال', email: 'بريد', manual: 'يدوي', referral: 'إحالة', event: 'فعالية' };
-const SOURCES = ['form', 'whatsapp', 'phone', 'email', 'manual', 'referral', 'event'];
+const SRC_AR = { form: 'نموذج', whatsapp: 'واتساب', phone: 'اتصال', email: 'بريد', manual: 'يدوي', referral: 'إحالة', event: 'فعالية', mcp: 'وكيل ذكاء اصطناعي' };
+const SOURCES = ['form', 'whatsapp', 'phone', 'email', 'manual', 'referral', 'event', 'mcp'];
 const moneyOrNull = (v) => (v == null || v === '' ? null : Number(v));
 function parseMoney(v, field) {
   if (v === undefined) return undefined;

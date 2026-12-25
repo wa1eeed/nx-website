@@ -11,6 +11,36 @@ are named here.
 
 ## [Unreleased]
 
+- Migrations already on main, now named here for docs-sync:
+  `064_company_compliance_tenders`, `065_company_pages_polish`,
+  `066_tender_executor_pass`, `067_tender_source_links`,
+  `068_request_section_cta`.
+
+- Public MCP rich cards: selling headline, sector badge, three published highlights/chips, explicitly illustrative mini simulation, why-it-fits reason, progress steps on success; «most requested» badge only from aggregate real request counts.
+
+### Public MCP: Your Tech Assistant by NX (owner 6.170, 2026-12-25)
+
+- New customer-facing MCP server at `/mcp/public`, physically separate from
+  the admin MCP with a closed list of 10 tools: browse services, sectors
+  and published offers, compare, search the public site, ask and get a
+  recommendation with sources from sectors/offers/blog, then a smart
+  request form (budget and size optional) submitted only after summary and
+  explicit consent, and tracking by reference + token.
+- Requests reuse the site request path (stored request, deduplicated lead
+  with source `mcp`, `request.received` event) and appear in the same
+  inbox. No OTP in v1: rate limits, session idempotency and spam checks,
+  stored unverified and labelled as such in admin. Migration
+  `069_public_mcp`. Kill switch `PUBLIC_MCP_ENABLED=false`.
+- Presentation polish: rich structured cards with next-step actions,
+  confirmation/success/status cards, short display text, and server
+  instructions that keep agent prose to one line without repeating cards.
+  Prices appear only when published text states them.
+- Admin connector settings tab («مساعدك التقني») with live-applied
+  on/off, bilingual name/description, enabled tools, rate/spam limits,
+  announced response time, price/referral visibility, and basic stats.
+- Deploy: Hub + site (migration 069 runs on hub boot; connector icon assets
+  ship with the site); no blog deploy.
+
 ### AI-crawler content correction (owner 6.168, 2026-12-25)
 
 - Content-only correction for AI crawlers, design and layout untouched:

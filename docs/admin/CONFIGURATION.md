@@ -52,6 +52,9 @@ The server refuses to start in production when a secret is left at its developme
 | `PORT` | `4000` | HTTP port inside the container. |
 | `PUBLIC_ORIGIN` | `https://nx.sa` | Origin allowed by CORS and the origin guard. |
 | `SITE_URL` | `https://nx.sa` | Base for canonical URLs, sitemaps, emails and links. |
+| `PUBLIC_MCP_ENABLED` | enabled | Kill switch for the public MCP (`/mcp/public`, owner 6.170): set `false` to refuse every public tool call. |
+| `BLOG_URL` | `https://blog.nx.sa` | Public blog base; the public MCP reads its RSS for article recommendations. |
+| `PUBLIC_MCP_BLOG_RSS_URL` | derived from `BLOG_URL` | Full RSS URL override for the public MCP blog search (tests). |
 | `COOKIE_DOMAIN` | unset | Leave unset: cookies are host-only on nx.sa. |
 | `TRUST_PROXY` | `1` | Number of proxy hops in front of the app. Traefik is one hop; visitor IPs from the site nginx arrive in `X-NX-Client-IP` instead (see `HUB_PROXY_SECRET`). |
 | `MEDIA_HOSTS` | `media.nx.sa,nx.sa,www.nx.sa` | Hosts accepted for media URLs in pages and the media library. |

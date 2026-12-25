@@ -193,3 +193,86 @@ server accepts the value sent as a JSON string and parses it before validation
 rejected, the parsed value is still type-checked, and services validate it as usual. To see a new
 argument in the tool list itself, remove and re-add the connector in Claude.
 
+
+## Public MCP: Your Tech Assistant by NX (owner 6.170)
+
+A second, physically separate MCP server for customers, at
+`POST https://nx.sa/mcp/public` (health: `GET /mcp/public/health`). It is
+mounted before the admin MCP so the public path can never reach an admin
+token route, and it shares no tool list or permission with the admin server.
+
+Positioning (owner, 2026-12-25): the customer adds the tool as their own
+tech assistant at the lowest cost, without hiring a tech team. NX is a
+technology partner running an integrated ecosystem (customer portal,
+internal operations, Saudi government/payment integration, AI agents), not
+a cheap programming service. The server `instructions` carry this wording.
+
+Closed tool list (10 tools, nothing else):
+
+| Tool | Kind | Returns |
+|---|---|---|
+| `list_services` | read | The five NX services from the site catalog |
+| `list_sectors` | read | Sectors served, from the site catalog |
+| `list_offers` | read | Published landing offers + hub site offers only |
+| `get_offer` | read | One published offer by slug/path |
+| `compare_offers` | read | Two or three offers from published fields |
+| `search_site` | read | Published public pages and offers |
+| `ask_and_recommend` | read | Recommendation with sources from sectors, offers, services and the public blog RSS |
+| `start_request` | write | Smart-form session (1 hour) and adaptive questions; budget and size optional |
+| `submit_request` | write | Creates the request after summary + explicit consent |
+| `track_request` | write | Own request status by reference + tracking token |
+
+Request creation reuses the site request path exactly: `form_submissions`
+first with an `NX-R-` reference, then `leads.intake` (deduplicated person,
+source `mcp`), then the `request.received` event, so the request appears in
+the same admin inbox with source "AI agent" and UTM `mcp/agent/<platform>`.
+No OTP in v1 (owner decision): spam is bounded by per-IP rate limits,
+session idempotency and content checks, and the row is stored with
+`channel='mcp'`, `contact_verified=false`, labelled unverified (غير موثّق)
+in admin. The tracking token is returned once and stored hashed; a wrong
+reference/token pair answers uniformly. Kill switch:
+`PUBLIC_MCP_ENABLED=false`. Connector icon (owner-approved v2, original NX
+logo composited in white on a chat-bubble/orbit mark with «مساعدك التقني» in
+Tajawal): `assets/images/connector/nx-tech-assistant-connector-icon-v2.png`
+at 1600×1600 plus 1024/512/256/128 exports for directory submissions
+(Muse / ChatGPT / Claude listing forms); the stable public URL after deploy
+is `https://nx.sa/assets/images/connector/nx-tech-assistant-connector-icon-v2.png`
+(and `-1024`/`-512`/`-256`/`-128` siblings). `initialize` returns these as
+`serverInfo.icons` with `websiteUrl`, the presentation brand block carries
+the icon, and the admin «مساعدك التقني» tab shows and edits the icon path.
+
+Presentation (owner 6.170 polish): every tool returns rich
+`structuredContent` with a `presentation` block — brand name/tagline,
+headline, rich cards (selling headline and three highlights/chips derived only
+from the published name/summary, sector badge, an explicitly illustrative
+mini simulation with sector-appropriate status rows, why-it-fits reason,
+existing public card image, source link, published price label only when the
+published text states one) and next-step actions (request, compare, ask,
+track) — plus one short `display_text`. Server instructions tell the agent
+to present cards through the host template, keep prose to one line and
+never repeat card content and never present the illustrative simulation as real data. A «most requested» badge appears only from aggregate real MCP request counts (minimum three, no customer data), otherwise it is absent. `submit_request` without consent returns a
+confirmation card (labelled rows, recipient, send/edit actions); success
+returns a success card (reference, status, progress steps, announced response time, track
+action); `track_request` returns a status card with progress steps. Tools
+carry Arabic titles and MCP annotations (read-only/destructive hints).
+The host platform (Muse / ChatGPT / Claude) owns the card frame, fonts and
+buttons; NX owns the data, words, order and images. The NX logo is never
+redrawn; only existing public images are referenced.
+
+Connector settings (admin tab «الذكاء الاصطناعي والربط ← مساعدك التقني»,
+`settings.manage`, `GET/PUT /api/hub/settings/public-mcp`, audited): stored
+in `settings.public_mcp` and applied live (5-second cache) — connector
+on/off, tool name and description in Arabic and English (served in
+`initialize` and card branding), enabled tools from the closed list
+(disabled tools vanish from `tools/list` and refuse calls), read/write
+rate limits, max requests per IP per 10 minutes, spam link threshold,
+announced response time on the success card, show/hide published prices,
+show/hide the marketer referral question. The tab also shows basic
+non-sensitive stats (MCP request totals, 7/30 days, spam blocked, last
+request time, form sessions) with no customer data. The env kill switch
+still overrides the tab. Code: `backend/src/mcp/public-server.js`,
+`backend/src/mcp/public-tools.js`, `backend/src/modules/public-requests/`,
+migration `069_public_mcp`. Tests: `backend/test/hub-public-mcp.test.js`
+(isolation, published-only reads, recommendation sources, consent gate,
+unverified creation, tracking, admin label) on a throwaway database with a
+stubbed blog RSS; no live CRM or notifications are touched.

@@ -40,6 +40,7 @@ const CMD = require('../../modules/content/commands');
 const ART = require('../../modules/content/articles');
 const VF = require('../../modules/verify/service');
 const CO = require('../../modules/company/service');
+const PM = require('../../modules/public-requests/settings');
 
 const COOKIE = 'nx_hub';
 const router = express.Router();
@@ -257,6 +258,19 @@ router.post('/users/:id/reset-2fa', A((a, r) => users.resetUserMfa(a, r.params.i
 router.post('/users/:id/unlock', A((a, r) => users.unlockUser(a, r.params.id)));
 
 // security policy (Spec §52): two-factor requirement, idle timeout, lockout
+// public MCP connector settings (owner 6.170): «مساعدك التقني من NX»
+router.get('/settings/public-mcp', A(async (a) => { requirePerm(a, 'settings.manage');
+  return { settings: await PM.getSettings(), defaults: PM.DEFAULTS, tools: PM.ALL_TOOLS, stats: await PM.stats() }; }));
+router.put('/settings/public-mcp', A(async (a, r) => {
+  requirePerm(a, 'settings.manage');
+  const out = await tx(async (db) => {
+    const before = await PM.getSettings();
+    const after = await PM.saveSettings(db, { ...before, ...(r.body || {}) });
+    await audit(db, a, 'settings.public_mcp', { entityType: 'setting', entityId: 'public_mcp', before, after });
+    return after;
+  });
+  return { settings: out, stats: await PM.stats() };
+}));
 router.get('/settings/security', A(async (a) => { requirePerm(a, 'settings.manage'); return { policy: await SEC.policy(), defaults: SEC.DEFAULT_POLICY, limits: SEC.LIMITS }; }));
 router.put('/settings/security', A(async (a, r) => {
   requirePerm(a, 'settings.manage');

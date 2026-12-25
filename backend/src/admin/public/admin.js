@@ -8373,11 +8373,79 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     cmdPoll = setInterval(() => { if (!list.isConnected) { clearInterval(cmdPoll); return; } if (!document.hidden && d.items.some(x => open.includes(x.status))) load().catch(() => {}); }, 20000);
   }
 
+
+  /* Public MCP connector settings (owner 6.170): «مساعدك التقني من NX» —
+   * the customer-facing connector, separate from assistant connections. */
+  async function aiPublicMcp(main) {
+    const d = await api('GET', '/settings/public-mcp');
+    const cfg = d.settings; const st = d.stats;
+    const TOOL_AR = { list_services: 'استعراض الخدمات', list_sectors: 'استعراض القطاعات', list_offers: 'استعراض العروض',
+      get_offer: 'تفاصيل عرض', compare_offers: 'مقارنة العروض', search_site: 'بحث الموقع العام',
+      ask_and_recommend: 'اسأل واقترح من القطاعات والعروض والمدونة', start_request: 'بدء نموذج الطلب',
+      submit_request: 'إرسال الطلب بعد موافقة العميل', track_request: 'متابعة الطلب برقمه ورمزه' };
+    const inp = (v, dir) => h('input', { value: v || '', ...(dir ? { dir } : {}) });
+    const area = (v, dir) => { const t = h('textarea', { rows: 3, ...(dir ? { dir } : {}) }); t.value = v || ''; return t; };
+    const numInp = (v, min, max) => h('input', { type: 'number', value: v, min, max });
+    const check = (label, on) => { const c = h('input', { type: 'checkbox', checked: !!on });
+      return { el: h('label', { class: 'check' }, c, h('span', null, label)), c }; };
+    const enabled = check('الموصّل مفعّل ويستقبل العملاء', cfg.enabled);
+    const showPrices = check('إظهار الأسعار المعلنة في البطاقات', cfg.show_prices);
+    const showReferral = check('سؤال كود إحالة المسوّق في نموذج الطلب', cfg.show_referral);
+    const nameAr = inp(cfg.name_ar), nameEn = inp(cfg.name_en, 'ltr');
+    const descAr = area(cfg.description_ar), descEn = area(cfg.description_en, 'ltr');
+    const respAr = inp(cfg.response_time_ar), respEn = inp(cfg.response_time_en, 'ltr');
+    const iconPath = inp(cfg.icon_path, 'ltr');
+    const readLimit = numInp(cfg.read_limit_per_min, 10, 1000), writeLimit = numInp(cfg.write_limit_per_min, 1, 200);
+    const maxReq = numInp(cfg.max_requests_10min, 1, 20), spamLinks = numInp(cfg.spam_link_threshold, 1, 10);
+    const toolChecks = d.tools.map(t => ({ t, ...check(TOOL_AR[t] || t, cfg.tools_enabled.includes(t)) }));
+    const stat = (label, v) => h('div', { class: 'ct-row' }, h('div', { class: 'ct-row-m' }, h('b', null, label)), h('b', null, v));
+    main.appendChild(h('section', { class: 'card ct-switch' + (cfg.enabled ? ' on' : '') },
+      h('div', { class: 'nx-row' }, h('img', { src: cfg.icon_path, alt: cfg.name_ar, width: 56, height: 56, style: 'border-radius:14px' }), h('h2', null, cfg.name_ar), h('span', { class: 'spacer' }),
+        h('span', { class: 'ct-tag ' + (cfg.enabled ? 'ok' : 'bad') }, cfg.enabled ? 'يعمل' : 'متوقف')),
+      h('p', { class: 'small muted' }, 'الموصّل العام اللي يضيفه العميل في Muse أو ChatGPT أو Claude كمساعده التقني. يستعرض الخدمات والقطاعات والعروض والمدونة، ويقترح، ويستقبل طلبًا يظهر في «الطلبات» بمصدر وكيل ذكاء اصطناعي وعلامة غير موثّق. لا يصل لأي بيانات لوحة داخلية.'),
+      h('div', { class: 'ct-list' },
+        stat('طلبات وصلت عبر الموصّل', num(st.total)),
+        stat('آخر ٧ أيام', num(st.last_7d) + ' طلب · ' + num(st.sessions_7d) + ' جلسة نموذج'),
+        stat('آخر ٣٠ يومًا', num(st.last_30d)),
+        stat('طلبات سبام محجوبة', num(st.spam)),
+        stat('آخر طلب', st.last_at ? ctWhen(st.last_at) : 'لا يوجد بعد'),
+        stat('رابط الموصّل', 'nx.sa/mcp/public'))));
+    const out = h('div');
+    main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault();
+        const body = { enabled: enabled.c.checked, show_prices: showPrices.c.checked, show_referral: showReferral.c.checked,
+          name_ar: nameAr.value, name_en: nameEn.value, description_ar: descAr.value, description_en: descEn.value,
+          response_time_ar: respAr.value, response_time_en: respEn.value, icon_path: iconPath.value,
+          read_limit_per_min: +readLimit.value, write_limit_per_min: +writeLimit.value,
+          max_requests_10min: +maxReq.value, spam_link_threshold: +spamLinks.value,
+          tools_enabled: toolChecks.filter(x => x.c.checked).map(x => x.t) };
+        if (await act(() => api('PUT', '/settings/public-mcp', body), 'حُفظت إعدادات مساعدك التقني وسرت على الموصّل', out)) route(); } },
+      h('h2', null, 'إعدادات الموصّل'), out, enabled.el,
+      h('div', { class: 'grid2' }, fld('اسم الأداة بالعربي', nameAr), fld('اسم الأداة بالإنجليزي', nameEn)),
+      fld('وصف الأداة بالعربي', descAr, 'يشرح للعميل والوكيل وش تسوي الأداة بالضبط'),
+      fld('وصف الأداة بالإنجليزي', descEn),
+      fld('أيقونة الموصّل', iconPath, 'مسار ثابت على موقعنا، يظهر في الأدلة بعد النشر: nx.sa' + (cfg.icon_path || '')),
+      h('h3', null, 'الأدوات المفعلة'),
+      h('p', { class: 'small muted' }, 'قائمة مغلقة فقط. إيقاف أداة يخفيها من الموصّل فورًا.'),
+      ...toolChecks.map(x => x.el),
+      h('h3', null, 'الحدود والسبام'),
+      h('div', { class: 'grid2' },
+        fld('حد الاستعراض بالدقيقة لكل عنوان', readLimit),
+        fld('حد الكتابة بالدقيقة لكل عنوان', writeLimit),
+        fld('أقصى طلبات من عنوان واحد كل ١٠ دقائق', maxReq),
+        fld('روابط في نص الطلب تعتبره سبام', spamLinks)),
+      h('h3', null, 'تجربة العميل'),
+      fld('وقت الرد المعلن في بطاقة التأكيد بالعربي', respAr),
+      fld('وقت الرد المعلن بالإنجليزي', respEn),
+      showPrices.el, showReferral.el,
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ الإعدادات'))));
+  }
+
   async function viewAi() {
     const p = new URLSearchParams(location.hash.split('?')[1] || ''); const tab = p.get('tab') || ''; const st = await api('GET', '/content/status'); const main = shell('الذكاء الاصطناعي والربط'); main.classList.add('ct-page');
-    main.appendChild(ctTabs('#/ai', [['', 'الحالة'], ['mcp', 'اتصالات MCP'], ['platforms', 'المدونة والسوشال ميديا'], ...(can('settings.manage') ? [['api', 'Claude API']] : [])], ['claude', 'other'].includes(tab) ? 'mcp' : tab));
+    main.appendChild(ctTabs('#/ai', [['', 'الحالة'], ['mcp', 'اتصالات MCP'], ['platforms', 'المدونة والسوشال ميديا'], ...(can('settings.manage') ? [['public-mcp', 'مساعدك التقني'], ['api', 'Claude API']] : [])], ['claude', 'other'].includes(tab) ? 'mcp' : tab));
     if (['mcp', 'claude', 'other'].includes(tab)) return aiMcp(main, st);
     if (tab === 'platforms') { main.appendChild(h('p', { class: 'small muted' }, 'هذا تبويب المدونة والسوشال ميديا: اللوحة هي التي تنشر المقالات والمنشورات، لذلك تحتاج إلى مفتاح المدونة ومفتاح Buffer، وBuffer هنا أداة النشر في قنوات السوشال لا قسم مستقل. لكل مساعد مفتاح مدونة مستقل يظهر في الجدول، ومفتاح Buffer واحد للنشر. الصق المفتاح واحفظ ثم اضغط «اختبار».')); return ctConnections(main, ['blog', 'buffer']); }
+    if (tab === 'public-mcp' && can('settings.manage')) return aiPublicMcp(main);
     if (tab === 'api' && can('settings.manage')) return aiApi(main, p.get('refresh') === '1');
     // Status: one sentence that says if anything needs the person, then every link with its own fix.
     const w = st.worker; const tag = { ok: ['يعمل', 'ok'], warn: ['يحتاج انتباهك', 'warn'], todo: ['لم يُربط بعد', 'bad'], wait: ['بانتظار أول مرور', 'info'], off: ['اختياري', ''] };

@@ -37,6 +37,9 @@ app.use(require('./modules/affiliates/public'));
 app.use(require('./modules/site/public'));      // main site pages managed in /admin (owner 6.28)
 // Local development only: the site's own /assets (nginx serves them in production).
 if (!config.isProd) app.use('/assets', express.static(require('path').join(__dirname, '..', '..', 'assets')));
+// Public MCP (owner 6.170) mounts before the admin MCP so /mcp/public never
+// reaches the admin token route; separate closed tool list, no dashboard data.
+app.use('/mcp/public', require('./mcp/public-server').router);
 app.use('/mcp', require('./mcp/server').router);
 // Tracking engine (M3): /go/:code short links and the /t/e first-party beacon.
 app.use(require('./modules/tracking/public').router);
