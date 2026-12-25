@@ -827,7 +827,7 @@ html{scroll-behavior:smooth}
 .p-home .hero{padding:150px 0 100px}
 .p-home .hero-mesh::before,.p-home .hero-mesh::after{display:none}
 .p-home .hero-grid{grid-template-columns:1.08fr .92fr;gap:56px}
-.p-home .hero h1{font-size:clamp(1.95rem,4vw,3.1rem);line-height:1.12;letter-spacing:-.02em;margin:1.4rem 0 1.4rem}
+.p-home .hero h1{font-size:clamp(1.8rem,3.4vw,2.9rem);line-height:1.12;letter-spacing:-.02em;margin:1.4rem 0 1.4rem}
 .p-home .hero p.lede{margin-bottom:2.2rem}
 .p-home .hero-actions{margin-bottom:2.4rem}
 

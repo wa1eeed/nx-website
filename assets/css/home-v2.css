@@ -65,7 +65,7 @@ body.hv2 .x-orb.b{width:320px;height:320px;background:#136B7E;bottom:-140px;inse
 @keyframes xFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(30px,24px,0)}}
 body.hv2 .x-hero-grid{position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(32px,5vw,72px);align-items:center}
 body.hv2 .x-hero .x-kicker{color:#CFE6FF;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
-body.hv2 .x-hero h1{font-size:clamp(2.4rem,5.6vw,4.4rem);line-height:1.06;letter-spacing:-.035em;font-weight:800;margin:1.2rem 0 1.3rem}
+body.hv2 .x-hero h1{font-size:clamp(1.85rem,3.6vw,3.1rem);line-height:1.06;letter-spacing:-.035em;font-weight:800;margin:1.2rem 0 1.3rem}
 html[dir="rtl"] body.hv2 .x-hero h1{letter-spacing:0;line-height:1.22}
 body.hv2 .x-hero .lede{font-size:clamp(1.02rem,1.4vw,1.18rem);line-height:1.8;color:var(--x-text-d);max-width:600px}
 body.hv2 .x-hero-cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
@@ -304,4 +304,9 @@ body.hv2 .x-sticky .x-btn{padding:.7rem 1rem;font-size:.9rem}
 /* stats band on the v2 page: lighter numbers for contrast on the deep gradient */
 body.hv2 .x-stats .band .m b{background:linear-gradient(120deg,#fff 0%,#BFE6F5 60%,#8FC9F0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 body.hv2 .x-stats .band .m span{color:rgba(234,243,255,.78);font-size:.9rem}
-html[dir="rtl"] body.hv2 .x-hero h1{font-size:clamp(2.2rem,4.6vw,3.7rem)}
+html[dir="rtl"] body.hv2 .x-hero h1{font-size:clamp(1.8rem,3.2vw,2.85rem)}
+
+/* fit-section logo inline at heading text size (owner 2026-12-25) */
+body.hv2 .x-fit-logo{height:.95em;width:auto;vertical-align:-.14em;margin-inline:.06em}
+body.hv2 .x-fit-logo-w{filter:brightness(0) invert(1)}
+body.hv2 .x-vs h3 span.x-fit-txt{display:inline;width:auto;height:auto;background:none;border-radius:0;font-size:inherit}
