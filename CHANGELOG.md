@@ -11,264 +11,49 @@ are named here.
 
 ## [Unreleased]
 
-### Landing colloquial copy templates (owner 6.177, 2026-12-24)
+### AI-crawler content correction (owner 6.168, 2026-12-25)
 
-- Customer-facing Arabic is unified Saudi colloquial with no tanween: the
-  offer price screen-reader prefix is now «بدل» and the inline countdown
-  says «19 يوم» instead of the formal tanween forms. Landing page copy
-  itself was republished from the panel/MCP (Arabic v72).
+- Content-only correction for AI crawlers, design and layout untouched:
+  home ar/en title, hero, "What is NX Solutions", fit / not-fit section
+  (existing comparison pattern) and FAQ questions on AI agents and who
+  nx.sa suits; positioning blocks (for / problem / difference / typical
+  scope) on the five service pages inside the existing summary block.
+- Service names unified with the homepage everywhere visible: NX Build
+  (/services/launch/), NX Upgrade (/services/grow/), NX Automate
+  (/services/automation360/); old NX Launch / NX Grow / NX 360 remain
+  only as alternateName synonyms in llms.txt and JSON-LD. URLs unchanged.
+  Migration `064_service_names` renames the seeded products.
+- `llms.txt` replaced (services first, empty Case studies section
+  removed, AI agents and fit stated); `llms-full.txt` and
+  `/.well-known/llms.txt` added.
+- JSON-LD on home ar/en: Organization (unified @id, Arabic and English
+  alternateName), WebSite, FAQPage, Service ×5. `sameAs` stays empty:
+  no documented official NX social links on the site, none invented.
+- Every "60 to 90 days" launch claim removed per the standing rule.
+  Deploy: Site + Hub (migration 064; reload and republish home and the
+  five service pages ar/en from the prepared documents); no blog.
 
-### Landing measurement + speed pass (owner-agreed, 2026-12-24)
+### Social Intelligence results pagination (owner 6.167, 2026-12-22)
 
-- **Measurement:** a form request now records which section held the form and the
-  last CTA clicked before submitting, next to the UTM/referrer source it already
-  stored (owner 6.83). Migration `068_request_section_cta` adds
-  `form_submissions.source_section` / `source_cta`; the section id is rendered
-  into the form's hidden `_section` field, `landing.js` keeps the last
-  `data-lp-cta` click tab-only (same tracking opt-out as the journey) and sends
-  it as `_cta`, and the server stores only validated short slugs. Both fields
-  ride the requests API and the request page's «من أين جاء» card. The referring
-  host also falls back to the browser journey's session referrer when no visit
-  was recorded. No backfill for older requests.
-- **Speed/mobile:** below-fold video posters are deferred — non-hero videos
-  render `data-poster` instead of `poster` (a poster attribute downloads
-  immediately even far below the fold; the Business Hub page carried six,
-  ~543 KB), and `landing.js` sets the poster 800px before the video reaches
-  the viewport. The hero poster stays eager. Landing heads also preconnect to
-  the R2 media origin. No visual or identity change; header untouched.
+- Owner asked whether results keep stacking down the page: "load more"
+  accumulated evidence cards endlessly. Evidence (6/page), investigations
+  (3/page), audit runs (10/page) and in-card thumbnails (4/page) now use
+  true pagination — each page replaces the previous one with
+  previous/next and a page count. Admin assets bumped (admin.js v60).
+  Deploy: Hub only, no migration.
 
-### Landing form: blueprint rectangle removed (owner 6.176, 2026-12-24)
+### Social Intelligence media proxy (owner 6.166, 2026-12-22)
 
-- The journey lead form no longer shows the «مخططك الحي» diagram rectangle
-  beside the fields; the form stands alone in one clean centered column.
-  Same fields, destination, validation and success panel; submittable
-  without JS. Existing `journey.blueprint_title` values stay accepted but
-  are no longer rendered.
-
-### Notification controls: health interval/cooldown/digest + per-stream missed email (owner 6.175, 2026-12-24)
-
-- Settings → الإشعارات gains «تنبيه حالة المنصة»: health-check interval
-  minutes (5–1440, default 30 — the check is a light local snapshot, so 30
-  minutes is healthy; the server polls every minute and runs only when the
-  configured interval elapsed, so changes apply without restart), email
-  repeat cooldown hours (1–720, default 24), digest toggle (default on: one
-  combined email listing all failing checks instead of one per check;
-  in-app notices stay per check), and health email on/off. Stored in
-  `settings.hub_health_alerts`, audited, `notifications.manage`; REST
-  `PUT /notification-health-settings`, MCP `update_health_alert_settings`,
-  current values ride `list_notification_rules` and the health snapshot
-  (with last health email time, shown on «حالة المنصة»).
-- Each content stream's schedule form gains missed/failed email controls:
-  `missed_email_enabled` (default on) and `missed_email_cooldown_hours`
-  (1–720, default 24 = at most one missed email per stream per day).
-  Suppression is email-only; the in-app notice is always recorded. Run
-  times, days and `alert_after_minutes` were already editable there.
-  Panel assets css v51 / js v63. No migration (settings key + stream JSON).
-
-### Tender source links + executor pass request (owner 6.174, 2026-12-24)
-
-- «مصادر البحث — روابط المواقع» card in the tenders settings tab: add website
-  links as extra search sources (name optional/auto from host, validated
-  http/https URL, note), edit, enable/disable, delete, open. Defaults —
-  اعتماد (tenders.etimad.sa), تنافُس (tanafos.sa), فرصة (forsah.sa) — show
-  marked «افتراضي» until the owner saves an explicit list; deleting a
-  default sticks (migration `067_tender_source_links`, `source_links` NULL =
-  defaults). URLs are normalized and deduped server-side.
-- Cumulative semantics, stated in the UI and the MCP binding text: written
-  instructions + structured fields + every enabled source link are executed
-  together on each executor pass; sources only add where to look and never
-  override the written scope (IT/telecom only, direct purchase, dedupe).
-  `get_tender_search_instructions` returns only enabled links;
-  `update_tender_search_instructions` can set `source_links`;
-  `record_tender_executor_pass` accepts `sources_checked`, shown in the
-  executor card. REST: `PUT /tenders/source-links`.
-- «اطلب مرور المنفذ الآن» in the executor card (optional note,
-  `tenders.manage`, audited): records a pass request that makes the refresh
-  due immediately regardless of cadence, pending state in the card and as
-  `executor.pending_request` via MCP, cancel while pending, recording the
-  pass clears it. The platform cannot wake an assistant instantly — the
-  executor picks the request up on its next pass/conversation. REST:
-  `POST /tenders/executor/request`, `POST /tenders/executor/request/cancel`.
-  Panel assets css v50 / js v62.
-
-### Tender executor pass, unread opportunities, latest banner (owner 6.173, 2026-12-24)
-
-- «إعدادات المنفذ ومروره» card in the tenders settings tab: enable toggle,
-  update cadence daily / weekly / custom every N hours (1–720), last pass
-  time and result (found/added + summary), next due time and due-now/overdue
-  state. Default: enabled, daily, due immediately until the first recorded
-  pass. Migration `066_tender_executor_pass`.
-- Executor contract via MCP: `get_tender_search_instructions` now also
-  returns `settings.executor` (cadence, last pass, `next_due_at`, `due_now`)
-  with the binding rule that whenever an executor passes and the refresh is
-  due it searches, upserts, then calls the new `record_tender_executor_pass`
-  (`tenders.write`); new `get_tender_executor_status` (`tenders.read`) is the
-  cheap pass check. REST: `GET/PUT /tenders/executor`,
-  `POST /tenders/executor/pass`.
-- Read/unread opportunities (`read_at`; existing rows stay unread): unread
-  count badge beside «فرص المناقصات» in the sidebar, exactly like orders
-  (`snav-count`, `GET /tenders/attention`, updated in place after mark-read);
-  overview payload carries the tender summary. Opening the details marks an
-  opportunity read (explicit button too), «تعليم الكل كمقروء» in the banner,
-  unread cards get an accent edge, bold title and «غير مقروءة» chip, plus a
-  read-state filter. REST: `POST /tenders/:id/read`, `POST /tenders/read-all`,
-  `GET /tenders/summary`.
-- Distinctive latest-opportunities banner on the tenders page: counts added
-  today / this week / this month (Asia/Riyadh boundaries), unread count, and
-  the newest opportunity title + entity + relative time, mobile-safe at
-  360px. Panel assets css v49 / js v61.
-
-### Company pages mobile formatting (owner 6.172, 2026-12-23)
-
-- Mobile layout of «الامتثال والتشغيل», «فرص المناقصات» (list, details,
-  settings), the overview compliance banner and add/edit dialogs fixed at
-  phone widths (360–390px, RTL): filter bar root fix (Tabler `.card` column
-  flex had shrunk fields and stretched them vertically), grid pill tabs with
-  nothing cut off, paired filter fields with full-row search, equal hero
-  stat tiles with a compact countdown row, full-row card titles with the
-  status/deadline chip wrapped under, 44px+ targets and 16px dialog inputs
-  (no focus zoom). Desktop design unchanged apart from the filter-bar row
-  fix. Panel assets css v48.
-
-### Company pages polish (owner 6.171, 2026-12-23)
-
-- «الامتثال والتشغيل» and «فرص المناقصات» raised to the content calendar /
-  blog / social design standard: navy hero stage with live headline, glass
-  stat tiles and big countdown, pill tabs, labelled filter bar, rich cards
-  with icon tiles and chips, urgency-grouped compliance sections, collapsible
-  explainers, and category/urgency chips on the overview banner. Panel assets
-  css v47 / js v60.
-- Subscriptions are no longer framed as domain/hosting only: free-text type
-  (datalist suggestions: domain, hosting, email, AI tools, design, accounting,
-  CRM, security, backup…), free title/provider and a new free plan/package
-  field (`plan`, migration `065_company_pages_polish`), with quick-add
-  template chips per tab. Templates still only prefill the form.
-- Tender filters: type (مناقصة/شراء مباشر/أخرى), city/region, entity,
-  source/platform, status, closing window and minimum fit score, with active
-  count + clear + result count; matching server-side filters and facets on
-  the list service and MCP tool.
-- Binding default tender-search instructions until the owner saves his own:
-  information technology & telecommunications only; Etimad, Tanafos
-  (منصة تنافُس, tanafos.sa — nonprofit tenders) and other well-known Saudi
-  platforms; direct purchase included; duplicates forbidden. New MCP tool
-  `update_tender_search_instructions` (`tenders.manage`), and `ai_agent` gains
-  `compliance.read`/`compliance.write` so the owner's assistants can add
-  company records (no compliance delete tool).
-
-### Company compliance & tender opportunities (owner 6.170, 2026-12-23)
-
-- New sidebar section «الشركة» with two pages, migration
-  `064_company_compliance_tenders`. «الامتثال والتشغيل» (`#/compliance`):
-  company records and government licences, subscriptions (services, domains)
-  and a third tab «العقود والالتزامات» (contracts, insurance, obligations,
-  government-platform accounts), each with expiry date, computed days
-  remaining and urgency (expired/urgent/soon/ok/no-date), reminder window,
-  amount/cycle, responsible, links and notes; search, urgency filter, sort,
-  add/edit/delete, and starter templates that only prefill the form (no seeded
-  records). The overview gains a dedicated compliance banner (health, next
-  expiry with countdown, expired/urgent counts) that turns to an alert naming
-  the most urgent record when something is expired or near expiry, fed by a
-  permission-gated `compliance` block in `GET /api/hub/overview`.
-- «فرص المناقصات» (`#/tenders`): opportunity cards in the blog/calendar
-  visual language (fit score, entity, deadline countdown, value/document
-  price, status, score reasons), search/status/source filters, score/deadline
-  sort, manual add/edit, and a details page (`#/tenders/:id`) with full
-  description/scope, requirements and documents checklists, eligibility,
-  timeline, financials, risks, status change, owner notes (add/delete) and
-  delete with confirmation. The «الإعدادات» tab stores the owner's binding
-  MCP search instructions (free text + include/exclude keywords, activities,
-  regions, sources, value range, minimum days to deadline, scoring guidance,
-  exclusions, required output fields).
-- One service (`modules/company`) behind panel, REST and nine new MCP tools
-  (`get_tender_search_instructions` — read before searching and obey —,
-  `list/get/upsert_tender_opportunity` deduped on source+reference or URL,
-  `add_tender_note`, `update_tender_status`, `delete_tender_opportunity`,
-  `list_compliance_items`, `upsert_compliance_item`). Permissions
-  `compliance.read/write`, `tenders.read/write/manage`: super_admin all,
-  ai_agent tenders read+write only (no compliance, no delete/instructions),
-  finance compliance.read. Every mutation audited in its transaction.
-  Regression: `hub-company`, company assertions in `admin-static`, banner and
-  pages in `admin-dom`; admin assets bumped (css v46, js v59). Deploy: Hub
-  only (migration 064 runs on boot); then the owner enters the real records
-  and writes the tender search instructions.
-
-### Business Hub fast three-step request form (owner 6.169, 2026-12-23)
-
-- Owner rejected the seven-station journey form as too many steps for a landing
-  page and for request speed. The `lead_form` `journey` variant now renders at
-  most three fast stations over the same form, action, core fields, validation
-  and success panel: (1) «وش تحتاج؟» — business type, goal and the optional
-  iSales interest on one screen (branches/channels and any other non-consent
-  field join this screen, never a station of their own), (2) contact details
-  (company, name, mobile, email), (3) a quick summary with edit and the send
-  button. Simple «خطوة {n} من {t}» progress; the light live blueprint stays on
-  desktop and is hidden on mobile so it never obstructs sending; without JS the
-  plain form stays complete and submittable. Header, identity, package card,
-  countdown and MacBook Scroll untouched. Regression in `hub-components`
-  (including a timing buffer for the inline-countdown assertion). Deploy: Hub
-  only, no migration; then update the form definitions and publish the Arabic
-  and English landing pages from the panel/MCP.
-
-### Business Hub offer price, inline countdown phrase, journey lead form (owner 6.168, 2026-12-23)
-
-- Owner directed three presentation upgrades for the live Business Hub offer
-  pages (Arabic v51, English v19), code first, then owner Deploy from Coolify,
-  then landing publish from the panel/MCP. (1) `offer` gains an optional
-  structured `price {current, was, currency, label, note, badge}`: the heading
-  stays its own line and the price renders as a designed block under it —
-  current price large with the riyal symbol, previous price struck through, a
-  derived saving chip, the fee-basis label (setup fee before VAT) and a badge
-  (no monthly operating package); display strings as approved, no price prop
-  means the previous markup unchanged. (2) `countdown` gains opt-in
-  `inline_phrase {before, after}`: one sentence with the remaining time as
-  coloured text in parentheses («ينتهي العرض خلال (19 يوماً و4 ساعات…) بتوقيت
-  الرياض» / "The offer ends in (19 days…) Riyadh time", no date or clock time
-  in the phrase), ticking with the professional days/hours/minutes/seconds
-  clock, the source date dropped to avoid repetition, and a clear ended state
-  (`done_text` replaces the phrase, clock rests at zero). Regulatory
-  countdowns without `inline_phrase` are unchanged. (3) `lead_form` gains the
-  `journey` variant: the same form, action (`/landing/_form/<key>`), fields,
-  validation and success panel as a customer-journey assistant — metro
-  progress map, one story question per station in selling order (audience,
-  branches, current_site, message/goal, company, contact, summary), a live
-  blueprint that fills with the answers, optional quick-word keywords that set
-  existing fields, per-station validation, server errors returning to their
-  station, and a blueprint summary with edit before sending. Without JS the
-  plain form stays complete and submittable. RTL/LTR, mobile and reduced
-  motion throughout; NX identity and fonts unchanged; MacBook Scroll and the
-  header untouched. Regression in `hub-components`. Deploy: Hub only, no
-  migration; then publish the landing pages from the panel/MCP.
-
-### Business Hub one-package offer countdown (owner 6.167, 2026-12-23)
-
-- Owner directed one Integrated Business Hub package at SAR 4,900 instead of
-  SAR 8,750 for 20 days (until 12 January 2027, 23:59 Asia/Riyadh), with a
-  professional days/hours/minutes/seconds countdown and iSales as an optional
-  marketing-automation add-on. The existing countdown component already
-  renders that clock and its done state; the quality gate now accepts a
-  countdown target as the real expiry for a dated offer on an evergreen page,
-  so the page need not expire/unlist when the offer ends. Regression in
-  `hub-components`. Deploy: Hub only, no migration; then publish the landing
-  pages from the panel/MCP.
-
-### MacBook Scroll landing component (owner 6.166, 2026-12-23)
-
-- Owner directed a real MacBook Scroll effect on the published Business Hub
-  landing page: several laptops stacked vertically, each lid opening and
-  growing with the scroll, with his real dashboard screenshots (analytics and
-  indicators, content calendar, automated blog; cropped of email,
-  notifications and the Buffer error banner) inside the screen frame, in NX
-  identity and without changing the header. New official `macbook_scroll`
-  component (1–6 laptops in one section, so a three-screen tour costs one
-  section slot instead of three `product_showcase` sections), plus the same
-  frame as a `macbook_scroll` variant of `product_showcase` and `screenshots`.
-  The idea is reimplemented in NX identity; no third-party code or assets.
-  Server-rendered open and readable without JS; `landing.js` writes only
-  `--mac-p` from the scroll position when motion is on, and reduced motion or
-  `animation: none` keeps each laptop open and static. After the Hub deploy,
-  the landing page is updated from the panel/MCP to use the component; the
-  component is not live on the page before that deploy and publish. Deploy:
-  Hub only, no migration.
+- Owner screenshots showed white placeholder covers: media URLs were
+  extracted, but the admin CSP allows only self/R2 img/media sources, so
+  provider CDNs (TikTok/YouTube/Reddit) were blocked. Covers, avatars,
+  posters and clips now load through authenticated
+  `/api/hub/verify/media` (verify.read, https public hosts only,
+  SSRF-checked on every redirect, image/video types only, size capped,
+  range forwarded for clips). Extraction also decodes `&amp;` entities,
+  handles protocol-relative URLs, Reddit preview source images and
+  `fallback_url` clips. Admin assets bumped (admin.js v59).
+  Deploy: Hub only, no migration.
 
 ### Social Intelligence Center UX fix (owner 6.165, 2026-12-22)
 

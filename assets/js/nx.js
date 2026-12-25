@@ -555,13 +555,13 @@
       spk.insertAdjacentElement('afterend', feed);
       const ev = feed.querySelector('.ev'), am = feed.querySelector('.amt');
       const events = ar ? [
-        ['تحويل جديد • NX Grow', '+﷼3,600'],
-        ['عميل عبر كود KHALID10 • NX Launch', '+﷼1,800'],
+        ['تحويل جديد • NX Upgrade', '+﷼3,600'],
+        ['عميل عبر كود KHALID10 • NX Build', '+﷼1,800'],
         ['تحويل جديد • التقنية المالية', '+﷼5,200'],
         ['نقرة جديدة على رابطك', '•']
       ] : [
-        ['New conversion • NX Grow', '+SAR 3,600'],
-        ['Client via KHALID10 • NX Launch', '+SAR 1,800'],
+        ['New conversion • NX Upgrade', '+SAR 3,600'],
+        ['Client via KHALID10 • NX Build', '+SAR 1,800'],
         ['New conversion • FinTech', '+SAR 5,200'],
         ['New click on your link', '•']
       ];

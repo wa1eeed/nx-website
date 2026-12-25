@@ -21,9 +21,9 @@ CREATE TABLE IF NOT EXISTS products (
 );
 
 INSERT INTO products(slug, name_ar, name_en, kind, path, sort) VALUES
-  ('services/launch',        'NX Launch',  'NX Launch',  'service', '/services/launch/',        1),
-  ('services/grow',          'NX Grow',    'NX Grow',    'service', '/services/grow/',          2),
-  ('services/automation360', 'NX 360',     'NX 360',     'service', '/services/automation360/', 3),
+  ('services/launch',        'NX Build',  'NX Build',  'service', '/services/launch/',        1),
+  ('services/grow',          'NX Upgrade',    'NX Upgrade',    'service', '/services/grow/',          2),
+  ('services/automation360', 'NX Automate',     'NX Automate',     'service', '/services/automation360/', 3),
   ('services/connect',       'NX Connect', 'NX Connect', 'service', '/services/connect/',       4),
   ('services/scale',         'NX Scale',   'NX Scale',   'service', '/services/scale/',         5),
   ('solutions/commerce',     'بنية التجارة والمدفوعات', 'Commerce & Payments Infrastructure', 'solution', '/solutions/commerce/', 10),

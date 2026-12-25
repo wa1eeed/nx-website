@@ -1,128 +1,248 @@
 {
  "head": {
-  "title": "شركة تطوير منصات وأنظمة رقمية في السعودية | NX Solutions",
+  "title": "بناء المنصات الرقمية وأتمتة العمليات بالذكاء الاصطناعي في السعودية | NX Solutions",
   "jsonld": [
    {
-    "url": "https://nx.sa/ar/",
-    "logo": "https://nx.sa/assets/images/logo.png",
-    "name": "NX Solutions",
+    "@context": "https://schema.org",
     "@type": "Organization",
-    "email": "hello@nx.sa",
+    "@id": "https://nx.sa/#organization",
+    "name": "NX Solutions",
+    "alternateName": [
+     "شركة NX سوليوشنز",
+     "NX Solutions LLC"
+    ],
+    "url": "https://nx.sa/",
+    "logo": "https://nx.sa/assets/images/logo.png",
     "image": "https://nx.sa/assets/images/og-cover.png",
-    "sameAs": [],
+    "email": "hello@nx.sa",
+    "telephone": "+966570009449",
     "address": {
      "@type": "PostalAddress",
-     "addressCountry": "SA",
-     "addressLocality": "Riyadh"
+     "addressLocality": "Riyadh",
+     "addressCountry": "SA"
     },
-    "@context": "https://schema.org",
-    "telephone": "+966570009449",
     "areaServed": {
-     "name": "Saudi Arabia",
-     "@type": "Country"
+     "@type": "Country",
+     "name": "Saudi Arabia"
     },
-    "description": "شركة تقنية سعودية، شريك المنشآت والشركات الناشئة في بناء منصاتها الرقمية وتطويرها وتجهيزها للامتثال التنظيمي.",
+    "description": "شركة تقنية سعودية في الرياض تبني المنصات والأنظمة الرقمية المتوافقة مع الأنظمة السعودية للشركات والمنشآت ورواد الأعمال، وتوظّف الذكاء الاصطناعي والأتمتة الذكية في العمليات، وتجهّز الأنظمة للتوسع والاندماج والمراجعة التقنية.",
+    "knowsAbout": [
+     "Digital platform development",
+     "Enterprise systems",
+     "AI workflow automation",
+     "AI agents for business operations",
+     "ZATCA Fatoora",
+     "Nafath",
+     "SAMA open banking through authorized providers",
+     "NCA cybersecurity controls",
+     "PDPL",
+     "Technical due diligence and scale readiness"
+    ],
     "contactPoint": {
      "@type": "ContactPoint",
      "telephone": "+966570009449",
+     "email": "hello@nx.sa",
      "contactType": "sales",
      "availableLanguage": [
       "Arabic",
       "English"
      ]
     },
-    "alternateName": "شركة NX سوليوشنز"
+    "sameAs": []
    },
    {
-    "url": "https://nx.sa/ar/",
-    "name": "NX Solutions",
+    "@context": "https://schema.org",
     "@type": "WebSite",
-    "@context": "https://schema.org",
+    "@id": "https://nx.sa/#website",
+    "url": "https://nx.sa/",
+    "name": "NX Solutions",
+    "inLanguage": [
+     "ar",
+     "en"
+    ],
     "publisher": {
-     "name": "NX Solutions",
-     "@type": "Organization"
-    },
-    "inLanguage": "ar"
+     "@id": "https://nx.sa/#organization"
+    }
    },
    {
-    "@type": "FAQPage",
     "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": "https://nx.sa/ar/#faq",
     "inLanguage": "ar",
     "mainEntity": [
      {
+      "@type": "Question",
       "name": "كيف أبدأ مع NX Solutions؟",
-      "@type": "Question",
       "acceptedAnswer": {
-       "text": "أرسل لنا وضع نشاطك عبر النموذج أسفل الصفحة، ونرد عادةً خلال يوم عمل واحد لنحدد موعد استشارة مجانية. في الاستشارة نحدد المرحلة المناسبة لك والنطاق والجدول قبل أي التزام.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "أرسل لنا وضع نشاطك عبر النموذج أسفل الصفحة، ونرد عادةً خلال يوم عمل واحد لنحدد موعد استشارة مجانية. في الاستشارة نحدد المرحلة المناسبة لك والنطاق والجدول قبل أي التزام."
       }
      },
      {
+      "@type": "Question",
+      "name": "كيف توظّف NX Solutions الذكاء الاصطناعي ووكلاء AI في المشاريع؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "نوظّف الذكاء الاصطناعي بشكل عملي يخدم تشغيل العميل: في أتمتة المهام المتكررة داخل الأنظمة مثل الفوترة والموافقات وفرز الطلبات والتقارير، وتهيئة المنصات للعمل عبر واجهات APIs حديثة، مع صلاحيات واضحة ومراجعة بشرية وسجلات تدقيق للامتثال والأمن."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "لمن تناسب nx.sa؟",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "للشركات والمنشآت السعودية بمختلف أحجامها، وكذلك رواد الأعمال، ممن يريدون امتلاك منصة أو نظام تشغيل مخصص، أو أتمتة العمل المتكرر لفرقهم بالذكاء الاصطناعي، أو الربط مع زاتكا ونفاذ ومتطلبات الجهات التنظيمية، أو التجهيز للتوسع والاندماج أو جولات الاستثمار. لا تناسب من يبحث عن موقع تعريفي رخيص فقط، أو تقرير استشاري بلا تنفيذ، أو ترخيص مالي."
+      }
+     },
+     {
+      "@type": "Question",
       "name": "كم تكلفة المشروع؟",
-      "@type": "Question",
       "acceptedAnswer": {
-       "text": "تختلف حسب حجم المشروع. في الاستشارة المجانية نحدد المتطلبات، ثم نقدّم لك عرض سعر ثابتاً مقسماً على مراحل، دون تكاليف مفاجئة.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "تختلف حسب حجم المشروع. في الاستشارة المجانية نحدد المتطلبات، ثم نقدّم لك عرض سعر ثابتاً مقسماً على مراحل، دون تكاليف مفاجئة."
       }
      },
      {
+      "@type": "Question",
       "name": "كم يستغرق حتى الإطلاق؟",
-      "@type": "Question",
       "acceptedAnswer": {
-       "text": "النسخة الأولى من المنصة تُطلق عادةً خلال 60 إلى 90 يوماً، والمشاريع الأكبر تُنفّذ على مراحل واضحة. تحصل على جدول زمني بمعالم قبل أن نبدأ.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "المنصات الأولية تُطلق نسختها الأولى خلال أيام، والمشاريع الكبيرة تُنفّذ على مراحل واضحة ويُحدَّد جدولها بعد معرفة حجم المشروع. تحصل على جدول زمني بمعالم قبل أن نبدأ."
       }
      },
      {
+      "@type": "Question",
       "name": "لمن ملكية الكود والملكية الفكرية؟",
-      "@type": "Question",
       "acceptedAnswer": {
-       "text": "يعتمد على نوع الخدمة. في المشاريع التي نبنيها لك، الكود والوثائق والبنية التحتية ملكك بالكامل. أما الحلول الجاهزة المتاحة باشتراك، فنتولّى نحن تشغيلها وتحديثها، وتبدأ بها دون تكلفة البناء من الصفر.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "يعتمد على نوع الخدمة. في المشاريع التي نبنيها لك، الكود والوثائق والبنية التحتية ملكك بالكامل. أما الحلول الجاهزة المتاحة باشتراك، فنتولّى نحن تشغيلها وتحديثها، وتبدأ بها دون تكلفة البناء من الصفر."
       }
      },
      {
+      "@type": "Question",
       "name": "هل تتولّون الامتثال للجهات التنظيمية السعودية؟",
-      "@type": "Question",
       "acceptedAnswer": {
-       "text": "نعم. نراعي متطلبات ساما، وهيئة الزكاة والضريبة والجمارك، ونفاذ، والهيئة الوطنية للأمن السيبراني، ونظام حماية البيانات الشخصية من بداية المشروع.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "نعم. نراعي متطلبات ساما، وهيئة الزكاة والضريبة والجمارك، ونفاذ، والهيئة الوطنية للأمن السيبراني، ونظام حماية البيانات الشخصية من بداية المشروع."
       }
      },
      {
+      "@type": "Question",
       "name": "ماذا بعد الإطلاق؟",
-      "@type": "Question",
       "acceptedAnswer": {
-       "text": "في المشاريع التي نبنيها لك، الخيار لك: نستمر معك في الدعم والمتابعة والتطوير بعقد واضح، أو نسلّم النظام موثقاً بالكامل لفريقك.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "في المشاريع التي نبنيها لك، الخيار لك: نستمر معك في الدعم والمتابعة والتطوير بعقد واضح، أو نسلّم النظام موثقاً بالكامل لفريقك."
       }
      },
      {
-      "name": "هل تعملون مع فريقنا وكودنا الحالي؟",
       "@type": "Question",
+      "name": "هل تعملون مع فريقنا وكودنا الحالي؟",
       "acceptedAnswer": {
-       "text": "نعم. نعمل مع فريقك على نظامك الحالي، فنراجعه ونطوّره ونربطه بالأنظمة الأخرى.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "نعم. نعمل مع فريقك على نظامك الحالي، فنراجعه ونطوّره ونربطه بالأنظمة الأخرى."
       }
      }
     ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Build — تطوير المنصات والأنظمة",
+    "url": "https://nx.sa/ar/services/launch/",
+    "serviceType": "Platform development",
+    "provider": {
+     "@id": "https://nx.sa/#organization"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "description": "بناء منصة أو نظام تشغيل مخصص من الصفر بالعربية والإنجليزية، جاهز للتكامل مع الذكاء الاصطناعي والأنظمة السعودية، مع ملكية العميل للكود والبيانات.",
+    "alternateName": "NX Launch",
+    "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/sectors/2026/12/sectors-offer-ar-1200x630-86f547b1.jpg"
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Upgrade — تحديث الأنظمة القائمة",
+    "url": "https://nx.sa/ar/services/grow/",
+    "serviceType": "System modernization",
+    "provider": {
+     "@id": "https://nx.sa/#organization"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "description": "تطوير الأنظمة القائمة وهي تعمل بدون توقف: أداء، وواجهات APIs، واختبارات، وتراجع فوري، وأمن، وتوثيق يسلم لفريق العميل.",
+    "alternateName": "NX Grow",
+    "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/sectors/2026/12/sectors-offer-ar-1200x630-86f547b1.jpg"
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Automate — أتمتة العمليات بالذكاء الاصطناعي",
+    "url": "https://nx.sa/ar/services/automation360/",
+    "serviceType": "AI and process automation",
+    "provider": {
+     "@id": "https://nx.sa/#organization"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "description": "تحويل المهام اليدوية المتكررة لفرق العمل إلى مسارات آلية مدعومة بوكلاء الذكاء الاصطناعي بحوكمة بشرية، وربط المحاسبة والأنظمة وزاتكا ونفاذ.",
+    "alternateName": "NX 360",
+    "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/sectors/2026/12/sectors-offer-ar-1200x630-86f547b1.jpg"
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Connect — الربط الحكومي والامتثال",
+    "url": "https://nx.sa/ar/services/connect/",
+    "serviceType": "Government integration",
+    "provider": {
+     "@id": "https://nx.sa/#organization"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "description": "ربط أنظمة الشركات والمنصات بفاتورة زاتكا ونفاذ ومتطلبات ساما وضوابط الأمن السيبراني وإيجار ونفيس حتى الاعتماد.",
+    "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/sectors/2026/12/sectors-offer-ar-1200x630-86f547b1.jpg"
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Scale — الجاهزية للتوسع والاستثمار والاندماج",
+    "url": "https://nx.sa/ar/services/scale/",
+    "serviceType": "Scale and due diligence readiness",
+    "provider": {
+     "@id": "https://nx.sa/#organization"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "description": "تجهيز أنظمة الشركات والمنصات للتوسع والاندماج والمراجعة التقنية للمستثمرين: تدقيق، وسجلات، وأمن، وحوكمة، واختبارات حمل، ووثائق غرفة البيانات.",
+    "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/sectors/2026/12/sectors-offer-ar-1200x630-86f547b1.jpg"
    }
   ],
-  "keywords": "شركة تطوير منصات في السعودية, شركة برمجة في الرياض, تطوير أنظمة الشركات, ربط زاتكا فاتورة, تكامل ساما ونفاذ, أتمتة العمليات, التحول الرقمي للمنشآت",
-  "og_image": "https://nx.sa/assets/images/og-cover.png",
-  "og_title": "NX Solutions | التقنية التي تنمو بها أعمالك",
-  "description": "NX Solutions شركة تقنية سعودية تبني المنصات الرقمية وتطوّرها وتجهّزها للامتثال مع زاتكا ونفاذ وساما، في عشرة قطاعات من الفكرة حتى التوسّع. احجز استشارة مجانية.",
-  "twitter_title": "NX Solutions | التقنية التي تنمو بها أعمالك",
-  "og_description": "نحوّل أفكارك وعملياتك إلى منصات رقمية متكاملة ومتوافقة مع الجهات التنظيمية، تتوسّع معك بثقة.",
-  "twitter_description": "نحوّل أفكارك وعملياتك إلى منصات رقمية متكاملة ومتوافقة مع الجهات التنظيمية، تتوسّع معك بثقة. احجز استشارة مجانية."
+  "keywords": "بناء منصات رقمية في السعودية, أتمتة العمليات بالذكاء الاصطناعي, وكلاء ذكاء اصطناعي, شركة تطوير منصات في الرياض, ربط زاتكا ونفاذ, تحديث الأنظمة القائمة, الجاهزية للمراجعة التقنية",
+  "og_image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/sectors/2026/12/sectors-offer-ar-1200x630-86f547b1.jpg",
+  "og_title": "بناء المنصات الرقمية وأتمتة العمليات بالذكاء الاصطناعي في السعودية | NX Solutions",
+  "description": "NX Solutions من الرياض: شريك تقني للشركات والمنشآت ورواد الأعمال في بناء المنصات الرقمية، وتحديث الأنظمة القائمة، وأتمتة العمليات بالذكاء الاصطناعي، والربط مع زاتكا ونفاذ ومتطلبات ساما، مع ملكية كاملة للكود والبيانات.",
+  "twitter_title": "بناء المنصات الرقمية وأتمتة العمليات بالذكاء الاصطناعي في السعودية | NX Solutions",
+  "og_description": "NX Solutions من الرياض: شريك تقني للشركات والمنشآت ورواد الأعمال في بناء المنصات الرقمية، وتحديث الأنظمة القائمة، وأتمتة العمليات بالذكاء الاصطناعي، والربط مع زاتكا ونفاذ ومتطلبات ساما، مع ملكية كاملة للكود والبيانات.",
+  "twitter_description": "NX Solutions من الرياض: شريك تقني للشركات والمنشآت ورواد الأعمال في بناء المنصات الرقمية، وتحديث الأنظمة القائمة، وأتمتة العمليات بالذكاء الاصطناعي، والربط مع زاتكا ونفاذ ومتطلبات ساما، مع ملكية كاملة للكود والبيانات."
  },
  "body_class": "p-home hv2",
  "nav_active": null,
  "blocks": [
   {
    "id": "hero",
-   "html": "<header class=\"x-hero\">\n  <span class=\"x-orb a\"></span><span class=\"x-orb b\"></span>\n  <div class=\"wrap x-hero-grid\">\n    <div class=\"rv in\">\n      <span class=\"x-kicker\"><i></i>شريكك التقني في السعودية</span>\n      <h1>التقنية التي<br><span class=\"x-grad\">تنمو بها أعمالك.</span></h1>\n      <p class=\"lede\">نحوّل أفكارك وعملياتك إلى منصات رقمية متكاملة ومتوافقة مع الجهات التنظيمية، تتوسّع معك بثقة.</p>\n      <div class=\"x-hero-cta\">\n        <a href=\"#contact\" class=\"x-btn x-btn-primary\">احجز استشارة مجانية <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>\n        \n      </div>\n      <ul class=\"x-proof\"><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>خبرة في عشرة قطاعات</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>متوافقة مع الأنظمة السعودية من البداية</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul>\n    </div>\n    <div class=\"x-stage\">\n      <span class=\"x-chip c1\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>زاتكا<small>الربط مع منصة فاتورة</small></span></span>\n      <span class=\"x-chip c2\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>نفاذ<small>التحقق من الهوية</small></span></span>\n      <span class=\"x-chip c3\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>ساما<small>متطلبات البنك المركزي</small></span></span>\n      <div class=\"nxv\">\n        <div class=\"nxv-card\">\n          <div class=\"nxv-head\">\n            <span class=\"nxv-ttl\">منصات بنيناها</span>\n            <span class=\"nxv-meta\">اختر قطاعاً</span>\n          </div>\n          <div class=\"nxv-chips\" role=\"tablist\" aria-label=\"القطاعات\"><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-0\" aria-controls=\"sp-0\" aria-selected=\"true\" tabindex=\"0\">تأمين</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-1\" aria-controls=\"sp-1\" aria-selected=\"false\" tabindex=\"-1\">صحة</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-2\" aria-controls=\"sp-2\" aria-selected=\"false\" tabindex=\"-1\">لوجستيات</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-3\" aria-controls=\"sp-3\" aria-selected=\"false\" tabindex=\"-1\">أساطيل</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-4\" aria-controls=\"sp-4\" aria-selected=\"false\" tabindex=\"-1\">عقار</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-5\" aria-controls=\"sp-5\" aria-selected=\"false\" tabindex=\"-1\">مشتريات</button></div>\n          <div class=\"nxv-panels\"><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-0\" aria-labelledby=\"sx-0\"><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/></svg></span><span class=\"nxv-nm\"><b>IBP</b><em>وساطة تأمين</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>ملفات العملاء والتحقق الحكومي</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>إصدار الوثائق وتجديدها والمطالبات</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>العمولات والمالية في نظام واحد</span></li></ul><a class=\"nxv-go\" href=\"/ar/sectors/insurtech/\">شاهد المنصة<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-1\" aria-labelledby=\"sx-1\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M20.8 8.6a5 5 0 00-8.8-2.9A5 5 0 003.2 8.6c0 5 8.8 10.4 8.8 10.4s8.8-5.4 8.8-10.4z\"/></svg></span><span class=\"nxv-nm\"><b>NX Health</b><em>مستشفيات وعيادات</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>الموعد والملف الطبي</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>طب اتصالي وصيدلية ومختبر</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>فواتير وتطبيق للمريض</span></li></ul><a class=\"nxv-go\" href=\"/ar/sectors/healthtech/\">شاهد المنصة<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-2\" aria-labelledby=\"sx-2\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 7h11v9H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"1.6\"/><circle cx=\"17\" cy=\"18\" r=\"1.6\"/></svg></span><span class=\"nxv-nm\"><b>نقلة</b><em>سوق شحن</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>الشركة تنشر شحنتها</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>ناقلون موثّقون بأساطيلهم وسائقيهم</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>تتبّع مباشر ودفع محجوز حتى التسليم</span></li></ul><a class=\"nxv-go\" href=\"/ar/solutions/delivery/\">شاهد المنصة<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-3\" aria-labelledby=\"sx-3\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.6\"/></svg></span><span class=\"nxv-nm\"><b>NX Logistic</b><em>إدارة أصول</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>سجل الأصول وحالة جاهزيتها</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>تتبّع GPS وسياجات جغرافية</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>صيانة وعقود تشغيل وتأجير</span></li></ul><a class=\"nxv-go\" href=\"/ar/sectors/logistics/\">شاهد المنصة<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-4\" aria-labelledby=\"sx-4\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 10l9-6 9 6v10H3z\"/><path d=\"M9 20v-6h6v6\"/></svg></span><span class=\"nxv-nm\"><b>وساطة عقارية</b><em>مزايدة وإيجار</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>مزايدة مباشرة دون تعارض في العروض</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>إعلانات مربوطة بـ REGA وإيجار</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>خرائط عقارية لحظية</span></li></ul><a class=\"nxv-go\" href=\"/ar/sectors/proptech/\">شاهد المنصة<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-5\" aria-labelledby=\"sx-5\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M7 3h7l4 4v14H7z\"/><path d=\"M9 12h7M9 16h5\"/></svg></span><span class=\"nxv-nm\"><b>نطاق</b><em>سوق خدمات</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>الشركة تنشر طلبها</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>مزوّدون معتمدون يتقدّمون</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>متابعة الطلب حتى التسليم</span></li></ul><a class=\"nxv-go\" href=\"/ar/solutions/commerce/services/\">شاهد المنصة<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></div>\n        </div>\n      </div>\n    </div>\n  </div>\n</header>",
-   "label": "نصمّم، ونبني، ونربط الأنظمة التي تقوم عليها الشركات."
+   "html": "<header class=\"x-hero\">\n  <span class=\"x-orb a\"></span><span class=\"x-orb b\"></span>\n  <div class=\"wrap x-hero-grid\">\n    <div class=\"rv in\">\n      <span class=\"x-kicker\"><i></i>شريكك التقني في السعودية</span>\n      <h1>نبني منصاتك وأنظمتك المتوافقة مع السعودية،<br><span class=\"x-grad\">ونؤتمت تشغيلها بالذكاء الاصطناعي.</span></h1>\n      <p class=\"lede\">NX Solutions من الرياض: شريك تقني للشركات والمنشآت ورواد الأعمال في بناء المنصات الرقمية، وتحديث الأنظمة القائمة، وأتمتة العمليات المتكررة بالذكاء الاصطناعي، والربط المباشر مع زاتكا ونفاذ ومتطلبات ساما والأمن السيبراني وحماية البيانات — مع ملكية كاملة لك للكود والبيانات.</p>\n      <div class=\"x-hero-cta\">\n        <a href=\"#contact\" class=\"x-btn x-btn-primary\">احجز استشارة مجانية <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>\n        \n      </div>\n      <ul class=\"x-proof\"><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>خبرة في عشرة قطاعات</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>متوافقة مع الأنظمة السعودية من البداية</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>نرد عادةً خلال يوم عمل</li></ul>\n    </div>\n    <div class=\"x-stage\">\n      <span class=\"x-chip c1\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>زاتكا<small>الربط مع منصة فاتورة</small></span></span>\n      <span class=\"x-chip c2\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>نفاذ<small>التحقق من الهوية</small></span></span>\n      <span class=\"x-chip c3\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>ساما<small>متطلبات البنك المركزي</small></span></span>\n      <div class=\"nxv\">\n        <div class=\"nxv-card\">\n          <div class=\"nxv-head\">\n            <span class=\"nxv-ttl\">منصات بنيناها</span>\n            <span class=\"nxv-meta\">اختر قطاعاً</span>\n          </div>\n          <div class=\"nxv-chips\" role=\"tablist\" aria-label=\"القطاعات\"><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-0\" aria-controls=\"sp-0\" aria-selected=\"true\" tabindex=\"0\">تأمين</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-1\" aria-controls=\"sp-1\" aria-selected=\"false\" tabindex=\"-1\">صحة</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-2\" aria-controls=\"sp-2\" aria-selected=\"false\" tabindex=\"-1\">لوجستيات</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-3\" aria-controls=\"sp-3\" aria-selected=\"false\" tabindex=\"-1\">أساطيل</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-4\" aria-controls=\"sp-4\" aria-selected=\"false\" tabindex=\"-1\">عقار</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-5\" aria-controls=\"sp-5\" aria-selected=\"false\" tabindex=\"-1\">مشتريات</button></div>\n          <div class=\"nxv-panels\"><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-0\" aria-labelledby=\"sx-0\"><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/></svg></span><span class=\"nxv-nm\"><b>IBP</b><em>وساطة تأمين</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>ملفات العملاء والتحقق الحكومي</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>إصدار الوثائق وتجديدها والمطالبات</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>العمولات والمالية في نظام واحد</span></li></ul><a class=\"nxv-go\" href=\"/ar/sectors/insurtech/\">شاهد المنصة<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-1\" aria-labelledby=\"sx-1\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M20.8 8.6a5 5 0 00-8.8-2.9A5 5 0 003.2 8.6c0 5 8.8 10.4 8.8 10.4s8.8-5.4 8.8-10.4z\"/></svg></span><span class=\"nxv-nm\"><b>NX Health</b><em>مستشفيات وعيادات</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>الموعد والملف الطبي</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>طب اتصالي وصيدلية ومختبر</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>فواتير وتطبيق للمريض</span></li></ul><a class=\"nxv-go\" href=\"/ar/sectors/healthtech/\">شاهد المنصة<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-2\" aria-labelledby=\"sx-2\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 7h11v9H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"1.6\"/><circle cx=\"17\" cy=\"18\" r=\"1.6\"/></svg></span><span class=\"nxv-nm\"><b>نقلة</b><em>سوق شحن</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>الشركة تنشر شحنتها</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>ناقلون موثّقون بأساطيلهم وسائقيهم</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>تتبّع مباشر ودفع محجوز حتى التسليم</span></li></ul><a class=\"nxv-go\" href=\"/ar/solutions/delivery/\">شاهد المنصة<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-3\" aria-labelledby=\"sx-3\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.6\"/></svg></span><span class=\"nxv-nm\"><b>NX Logistic</b><em>إدارة أصول</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>سجل الأصول وحالة جاهزيتها</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>تتبّع GPS وسياجات جغرافية</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>صيانة وعقود تشغيل وتأجير</span></li></ul><a class=\"nxv-go\" href=\"/ar/sectors/logistics/\">شاهد المنصة<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-4\" aria-labelledby=\"sx-4\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 10l9-6 9 6v10H3z\"/><path d=\"M9 20v-6h6v6\"/></svg></span><span class=\"nxv-nm\"><b>وساطة عقارية</b><em>مزايدة وإيجار</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>مزايدة مباشرة دون تعارض في العروض</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>إعلانات مربوطة بـ REGA وإيجار</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>خرائط عقارية لحظية</span></li></ul><a class=\"nxv-go\" href=\"/ar/sectors/proptech/\">شاهد المنصة<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-5\" aria-labelledby=\"sx-5\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M7 3h7l4 4v14H7z\"/><path d=\"M9 12h7M9 16h5\"/></svg></span><span class=\"nxv-nm\"><b>نطاق</b><em>سوق خدمات</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>الشركة تنشر طلبها</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>مزوّدون معتمدون يتقدّمون</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>متابعة الطلب حتى التسليم</span></li></ul><a class=\"nxv-go\" href=\"/ar/solutions/commerce/services/\">شاهد المنصة<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></div>\n        </div>\n      </div>\n    </div>\n  </div>\n</header>",
+   "label": "نبني منصاتك وأنظمتك المتوافقة مع السعودية، ونؤتمت تشغيلها بالذكاء الاصطناعي."
   },
   {
    "id": "trust",
@@ -131,8 +251,13 @@
   },
   {
    "id": "about",
-   "html": "<section class=\"x-sec\" id=\"about\">\n  <div class=\"wrap x-about\">\n    <div class=\"rv\">\n      <span class=\"x-kicker\">من نحن</span>\n      <div class=\"x-head\"><h2>ما هي NX Solutions؟</h2>\n      <p class=\"answer\">NX Solutions شركة تقنية سعودية، شريك المنشآت والشركات الناشئة في بناء منصاتها الرقمية وتطويرها وتجهيزها للامتثال التنظيمي، لتنمو أعمالها بثقة.</p>\n      <p class=\"more\">نرافقك في كل مرحلة: من بناء منصتك أو تطوير أنظمتك القائمة، إلى أتمتة عملياتها وتجهيزها للاستثمار والتوسّع. وإذا كان نشاطك يخضع لمتطلبات تنظيمية، نجهّز منصتك بكل ما يحقق امتثالها: الربط مع الجهات التشريعية والأنظمة الحكومية للتحقق من البيانات، والنفاذ الوطني الموحّد، والمصرفية المفتوحة عبر مزوّدين مصرّح لهم من البنك المركزي السعودي، وخدمات التحقق من هوية عملائك والمنشآت التي تتعامل معها (KYC وKYB) وفحص مكافحة غسل الأموال (AML)، تعمل كلها داخل منصتك. وتمتد خبرتنا إلى عشرة قطاعات، منها التقنية المالية والتأمين والصحة والعقار واللوجستيات والتجارة الإلكترونية.</p></div>\n    </div>\n    <div class=\"x-facts rv-stagger\"><div class=\"x-fact\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l9 5-9 5-9-5 9-5z\"/><path d=\"M3 13l9 5 9-5\"/></svg></span><span><b>خمس خدمات</b><span>من الفكرة حتى التوسع</span></span></div><div class=\"x-fact\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"3\" width=\"8\" height=\"8\" rx=\"1.6\"/><rect x=\"13\" y=\"3\" width=\"8\" height=\"8\" rx=\"1.6\"/><rect x=\"3\" y=\"13\" width=\"8\" height=\"8\" rx=\"1.6\"/><rect x=\"13\" y=\"13\" width=\"8\" height=\"8\" rx=\"1.6\"/></svg></span><span><b>عشرة قطاعات</b><span>نعرف أنظمة كل قطاع ومتطلباته</span></span></div><div class=\"x-fact\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span><b>امتثال من اليوم الأول</b><span>ربط وتحقق مدمجان داخل منصتك</span></span></div></div>\n  </div>\n</section>",
+   "html": "<section class=\"x-sec\" id=\"about\">\n  <div class=\"wrap x-about\">\n    <div class=\"rv\">\n      <span class=\"x-kicker\">من نحن</span>\n      <div class=\"x-head\"><h2>ما هي NX Solutions؟</h2>\n      <p class=\"answer\">NX Solutions شركة تقنية سعودية في الرياض متخصصة في بناء المنصات والأنظمة الرقمية للشركات والمنشآت القائمة والناشئة في المملكة. نبني المنصة من الصفر، أو نطوّر أنظمتك القائمة وهي تعمل، ونربطها بالجهات التنظيمية التي يتطلبها نشاطك: فاتورة زاتكا، ونفاذ، والمصرفية المفتوحة عبر مزوّدين مصرّح لهم، وضوابط الهيئة الوطنية للأمن السيبراني، ونظام حماية البيانات الشخصية.</p>\n      <p class=\"more\">نوظّف الذكاء الاصطناعي بشكل عملي يخدم فريقك وأعمالك: نؤتمت المهام التشغيلية المتكررة داخل أنظمتك، ونبني بنية حديثة قابلة للتكامل مع واجهات البرمجة ووكلاء الذكاء الاصطناعي، مع حوكمة واضحة ومراجعة بشرية للقرارات التي تمس الامتثال والأمن.</p><p class=\"more\">نرافق منشأتك من الفكرة أو تحديث النظام القائم، إلى أتمتة التشغيل اليومي، وحتى الجاهزية التقنية للتوسع أو الاندماج أو جولات الاستثمار.</p></div>\n    </div>\n    <div class=\"x-facts rv-stagger\"><div class=\"x-fact\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l9 5-9 5-9-5 9-5z\"/><path d=\"M3 13l9 5 9-5\"/></svg></span><span><b>خمس خدمات</b><span>من الفكرة حتى التوسع</span></span></div><div class=\"x-fact\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"3\" width=\"8\" height=\"8\" rx=\"1.6\"/><rect x=\"13\" y=\"3\" width=\"8\" height=\"8\" rx=\"1.6\"/><rect x=\"3\" y=\"13\" width=\"8\" height=\"8\" rx=\"1.6\"/><rect x=\"13\" y=\"13\" width=\"8\" height=\"8\" rx=\"1.6\"/></svg></span><span><b>عشرة قطاعات</b><span>نعرف أنظمة كل قطاع ومتطلباته</span></span></div><div class=\"x-fact\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span><b>امتثال من اليوم الأول</b><span>ربط وتحقق مدمجان داخل منصتك</span></span></div></div>\n  </div>\n</section>",
    "label": "ما هي NX Solutions؟"
+  },
+  {
+   "id": "fit",
+   "label": "تناسبك nx.sa إذا، ولا تناسبك إذا",
+   "html": "<section class=\"x-sec tight\" id=\"fit\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">لمن نعمل</span><h2>تناسبك nx.sa إذا، ولا تناسبك إذا</h2></div>\n    <div class=\"x-vs rv\">\n      <div class=\"col good\"><h3><span>✓</span>تناسبك nx.sa إذا:</h3><ul><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>أنت شركة قائمة أو منشأة أو رائد أعمال في السعودية تريد منصة أو نظاماً مخصصاً تملكه بالكامل، لا أداة مستأجرة محدودة.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>نشاطك يتطلب ربطاً فعلياً مع زاتكا أو نفاذ أو متطلبات تنظيمية محلية من اليوم الأول.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>لدى فريقك وموظفيك مهام متكررة في الفوترة والموافقات والتقارير وتريد أتمتتها بالذكاء الاصطناعي داخل أنظمتك.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>لديك نظام قائم يحتاج تحديثاً ورفع أداء وتجهيزاً للتكاملات الحديثة دون إيقاف العمل.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>تستعد لتوسع كبير أو اندماج أو استحواذ أو جولة استثمار، وتحتاج أن تصمد البنية التقنية أمام المراجعة.</li></ul></div>\n      <div class=\"col bad\"><h3><span>✕</span>لا تناسبك nx.sa إذا:</h3><ul><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>تبحث عن أرخص موقع تعريفي أو قالب جاهز بلا تشغيل ولا تكامل ولا امتثال.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>تريد شركة استشارات تكتب تقريراً نظرياً دون تنفيذ البناء أو الربط التقني.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>تحتاج ترخيصاً مالياً أو مصرفياً باسمك من جهة تنظيمية؛ نحن نبني التقنية ونربطها عبر مزوّدين مصرّح لهم، ولسنا جهة ترخيص.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>تريد منصة تداول أو نشاطاً لا تسمح به الأنظمة التي نعمل وفقها.</li></ul></div>\n    </div>\n  </div>\n</section>"
   },
   {
    "id": "film",
@@ -171,7 +296,7 @@
   },
   {
    "id": "faq",
-   "html": "<section class=\"x-sec tight\" id=\"faq\">\n  <div class=\"wrap x-faq-grid\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">قبل أن تبدأ</span><h2>أسئلة شائعة</h2><p>إجابات مختصرة لأكثر ما يسألنا عنه العملاء. لم تجد سؤالك؟ اكتبه في النموذج وسنرد عليك.</p><a class=\"x-btn x-btn-light\" href=\"#contact\">احجز استشارة مجانية <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"faq rv\">\n      <div class=\"q\"><div class=\"q-head\"><b>كيف أبدأ مع NX Solutions؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>أرسل لنا وضع نشاطك عبر النموذج أسفل الصفحة، ونرد عادةً خلال يوم عمل واحد لنحدد موعد استشارة مجانية. في الاستشارة نحدد المرحلة المناسبة لك والنطاق والجدول قبل أي التزام.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>كم تكلفة المشروع؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>تختلف حسب حجم المشروع. في الاستشارة المجانية نحدد المتطلبات، ثم نقدّم لك عرض سعر ثابتاً مقسماً على مراحل، دون تكاليف مفاجئة.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>كم يستغرق حتى الإطلاق؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>النسخة الأولى من المنصة تُطلق عادةً خلال 60 إلى 90 يوماً، والمشاريع الأكبر تُنفّذ على مراحل واضحة. تحصل على جدول زمني بمعالم قبل أن نبدأ.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>لمن ملكية الكود والملكية الفكرية؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>يعتمد على نوع الخدمة. في المشاريع التي نبنيها لك، الكود والوثائق والبنية التحتية ملكك بالكامل. أما الحلول الجاهزة المتاحة باشتراك، فنتولّى نحن تشغيلها وتحديثها، وتبدأ بها دون تكلفة البناء من الصفر.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>هل تتولّون الامتثال للجهات التنظيمية السعودية؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>نعم. نراعي متطلبات ساما، وهيئة الزكاة والضريبة والجمارك، ونفاذ، والهيئة الوطنية للأمن السيبراني، ونظام حماية البيانات الشخصية من بداية المشروع.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>ماذا بعد الإطلاق؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>في المشاريع التي نبنيها لك، الخيار لك: نستمر معك في الدعم والمتابعة والتطوير بعقد واضح، أو نسلّم النظام موثقاً بالكامل لفريقك.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>هل تعملون مع فريقنا وكودنا الحالي؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>نعم. نعمل مع فريقك على نظامك الحالي، فنراجعه ونطوّره ونربطه بالأنظمة الأخرى.</p></div></div>\n    </div>\n  </div>\n</section>",
+   "html": "<section class=\"x-sec tight\" id=\"faq\">\n  <div class=\"wrap x-faq-grid\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">قبل أن تبدأ</span><h2>أسئلة شائعة</h2><p>إجابات مختصرة لأكثر ما يسألنا عنه العملاء. لم تجد سؤالك؟ اكتبه في النموذج وسنرد عليك.</p><a class=\"x-btn x-btn-light\" href=\"#contact\">احجز استشارة مجانية <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"faq rv\">\n      <div class=\"q\"><div class=\"q-head\"><b>كيف أبدأ مع NX Solutions؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>أرسل لنا وضع نشاطك عبر النموذج أسفل الصفحة، ونرد عادةً خلال يوم عمل واحد لنحدد موعد استشارة مجانية. في الاستشارة نحدد المرحلة المناسبة لك والنطاق والجدول قبل أي التزام.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>كيف توظّف NX Solutions الذكاء الاصطناعي ووكلاء AI في المشاريع؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>نوظّف الذكاء الاصطناعي بشكل عملي يخدم تشغيل العميل: في أتمتة المهام المتكررة داخل الأنظمة مثل الفوترة والموافقات وفرز الطلبات والتقارير، وتهيئة المنصات للعمل عبر واجهات APIs حديثة، مع صلاحيات واضحة ومراجعة بشرية وسجلات تدقيق للامتثال والأمن.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>لمن تناسب nx.sa؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>للشركات والمنشآت السعودية بمختلف أحجامها، وكذلك رواد الأعمال، ممن يريدون امتلاك منصة أو نظام تشغيل مخصص، أو أتمتة العمل المتكرر لفرقهم بالذكاء الاصطناعي، أو الربط مع زاتكا ونفاذ ومتطلبات الجهات التنظيمية، أو التجهيز للتوسع والاندماج أو جولات الاستثمار. لا تناسب من يبحث عن موقع تعريفي رخيص فقط، أو تقرير استشاري بلا تنفيذ، أو ترخيص مالي.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>كم تكلفة المشروع؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>تختلف حسب حجم المشروع. في الاستشارة المجانية نحدد المتطلبات، ثم نقدّم لك عرض سعر ثابتاً مقسماً على مراحل، دون تكاليف مفاجئة.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>كم يستغرق حتى الإطلاق؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>المنصات الأولية تُطلق نسختها الأولى خلال أيام، والمشاريع الكبيرة تُنفّذ على مراحل واضحة ويُحدَّد جدولها بعد معرفة حجم المشروع. تحصل على جدول زمني بمعالم قبل أن نبدأ.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>لمن ملكية الكود والملكية الفكرية؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>يعتمد على نوع الخدمة. في المشاريع التي نبنيها لك، الكود والوثائق والبنية التحتية ملكك بالكامل. أما الحلول الجاهزة المتاحة باشتراك، فنتولّى نحن تشغيلها وتحديثها، وتبدأ بها دون تكلفة البناء من الصفر.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>هل تتولّون الامتثال للجهات التنظيمية السعودية؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>نعم. نراعي متطلبات ساما، وهيئة الزكاة والضريبة والجمارك، ونفاذ، والهيئة الوطنية للأمن السيبراني، ونظام حماية البيانات الشخصية من بداية المشروع.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>ماذا بعد الإطلاق؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>في المشاريع التي نبنيها لك، الخيار لك: نستمر معك في الدعم والمتابعة والتطوير بعقد واضح، أو نسلّم النظام موثقاً بالكامل لفريقك.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>هل تعملون مع فريقنا وكودنا الحالي؟</b><span class=\"pm\"></span></div><div class=\"a\"><p>نعم. نعمل مع فريقك على نظامك الحالي، فنراجعه ونطوّره ونربطه بالأنظمة الأخرى.</p></div></div>\n    </div>\n  </div>\n</section>",
    "label": "أسئلة تهمّك"
   },
   {

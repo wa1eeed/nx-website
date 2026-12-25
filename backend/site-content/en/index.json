@@ -1,128 +1,248 @@
 {
  "head": {
-  "title": "Software Development Company in Saudi Arabia | NX Solutions",
+  "title": "Digital Platform Development & AI Process Automation in Saudi Arabia | NX Solutions",
   "jsonld": [
    {
-    "url": "https://nx.sa/en/",
-    "logo": "https://nx.sa/assets/images/logo.png",
-    "name": "NX Solutions",
+    "@context": "https://schema.org",
     "@type": "Organization",
-    "email": "hello@nx.sa",
+    "@id": "https://nx.sa/#organization",
+    "name": "NX Solutions",
+    "alternateName": [
+     "شركة NX سوليوشنز",
+     "NX Solutions LLC"
+    ],
+    "url": "https://nx.sa/",
+    "logo": "https://nx.sa/assets/images/logo.png",
     "image": "https://nx.sa/assets/images/og-cover.png",
-    "sameAs": [],
+    "email": "hello@nx.sa",
+    "telephone": "+966570009449",
     "address": {
      "@type": "PostalAddress",
-     "addressCountry": "SA",
-     "addressLocality": "Riyadh"
+     "addressLocality": "Riyadh",
+     "addressCountry": "SA"
     },
-    "@context": "https://schema.org",
-    "telephone": "+966570009449",
     "areaServed": {
-     "name": "Saudi Arabia",
-     "@type": "Country"
+     "@type": "Country",
+     "name": "Saudi Arabia"
     },
-    "description": "A Saudi technology company that partners with enterprises and startups to build, evolve and make their digital platforms compliance-ready.",
+    "description": "A Saudi technology company in Riyadh that builds digital platforms and systems compliant with Saudi regulations for companies, organizations and founders, applies AI and smart automation in operations, and prepares systems for scale, M&A and technical due diligence.",
+    "knowsAbout": [
+     "Digital platform development",
+     "Enterprise systems",
+     "AI workflow automation",
+     "AI agents for business operations",
+     "ZATCA Fatoora",
+     "Nafath",
+     "SAMA open banking through authorized providers",
+     "NCA cybersecurity controls",
+     "PDPL",
+     "Technical due diligence and scale readiness"
+    ],
     "contactPoint": {
      "@type": "ContactPoint",
      "telephone": "+966570009449",
+     "email": "hello@nx.sa",
      "contactType": "sales",
      "availableLanguage": [
       "Arabic",
       "English"
      ]
     },
-    "alternateName": "NX Solutions LLC"
+    "sameAs": []
    },
    {
-    "url": "https://nx.sa/en/",
-    "name": "NX Solutions",
+    "@context": "https://schema.org",
     "@type": "WebSite",
-    "@context": "https://schema.org",
+    "@id": "https://nx.sa/#website",
+    "url": "https://nx.sa/",
+    "name": "NX Solutions",
+    "inLanguage": [
+     "ar",
+     "en"
+    ],
     "publisher": {
-     "name": "NX Solutions",
-     "@type": "Organization"
-    },
-    "inLanguage": "en"
+     "@id": "https://nx.sa/#organization"
+    }
    },
    {
-    "@type": "FAQPage",
     "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": "https://nx.sa/en/#faq",
     "inLanguage": "en",
     "mainEntity": [
      {
+      "@type": "Question",
       "name": "How do I get started with NX Solutions?",
-      "@type": "Question",
       "acceptedAnswer": {
-       "text": "Tell us where your business is through the form at the bottom of this page. We usually reply within one business day to book a free consultation, where we agree the right stage, scope and timeline before any commitment.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "Tell us where your business is through the form at the bottom of this page. We usually reply within one business day to book a free consultation, where we agree the right stage, scope and timeline before any commitment."
       }
      },
      {
+      "@type": "Question",
+      "name": "How does NX Solutions use AI and AI agents in projects?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "We use AI practically in client operations: automating repetitive work inside systems such as invoicing, approvals, request triage and reporting, and making platforms ready to work through modern APIs, with clear permissions, human review and audit logs for compliance and security."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Who is nx.sa right for?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Saudi companies and organizations of different sizes, and founders, who want to own a custom platform or operating system, automate their teams' repetitive work with AI, integrate with ZATCA, Nafath and regulatory requirements, or prepare for expansion, M&A or an investment round. It is not for buyers who only want a low-cost brochure website, a report-only consultancy, or a financial license."
+      }
+     },
+     {
+      "@type": "Question",
       "name": "How much does a project cost?",
-      "@type": "Question",
       "acceptedAnswer": {
-       "text": "It depends on the size of the project. In the free consultation we define the requirements, then give you a fixed quote split into milestones, with no surprise costs.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "It depends on the size of the project. In the free consultation we define the requirements, then give you a fixed quote split into milestones, with no surprise costs."
       }
      },
      {
+      "@type": "Question",
       "name": "How long until it's live?",
-      "@type": "Question",
       "acceptedAnswer": {
-       "text": "A first version usually launches within 60 to 90 days, and larger projects run in clear phases. You get a timeline with milestones before we start.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "Initial platforms launch their first version within days; larger projects run in clear phases, with the schedule set once the project size is known. You get a timeline with milestones before we start."
       }
      },
      {
+      "@type": "Question",
       "name": "Who owns the code and IP?",
-      "@type": "Question",
       "acceptedAnswer": {
-       "text": "It depends on the service. On projects we build for you, the code, documentation and infrastructure are fully yours. Our ready-made solutions are offered by subscription: we run and update them for you, and you start without the cost of building from scratch.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "It depends on the service. On projects we build for you, the code, documentation and infrastructure are fully yours. Our ready-made solutions are offered by subscription: we run and update them for you, and you start without the cost of building from scratch."
       }
      },
      {
+      "@type": "Question",
       "name": "Do you handle Saudi regulatory compliance?",
-      "@type": "Question",
       "acceptedAnswer": {
-       "text": "Yes. We cover the requirements of SAMA, ZATCA, Nafath, the NCA and the Personal Data Protection Law from the start of the project.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "Yes. We cover the requirements of SAMA, ZATCA, Nafath, the NCA and the Personal Data Protection Law from the start of the project."
       }
      },
      {
+      "@type": "Question",
       "name": "What happens after launch?",
-      "@type": "Question",
       "acceptedAnswer": {
-       "text": "On projects we build for you, it's your choice: we stay on for support, monitoring and development under a clear contract, or we hand the fully documented system to your team.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "On projects we build for you, it's your choice: we stay on for support, monitoring and development under a clear contract, or we hand the fully documented system to your team."
       }
      },
      {
-      "name": "Can you work with our existing team and code?",
       "@type": "Question",
+      "name": "Can you work with our existing team and code?",
       "acceptedAnswer": {
-       "text": "Yes. We work with your team on your current system, reviewing it, improving it and connecting it to your other systems.",
-       "@type": "Answer"
+       "@type": "Answer",
+       "text": "Yes. We work with your team on your current system, reviewing it, improving it and connecting it to your other systems."
       }
      }
     ]
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Build — Platform Development",
+    "url": "https://nx.sa/en/services/launch/",
+    "serviceType": "Platform development",
+    "provider": {
+     "@id": "https://nx.sa/#organization"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "description": "Building a custom platform or operating system from scratch in Arabic and English, ready to integrate with AI and Saudi systems, with full client ownership of code and data.",
+    "alternateName": "NX Launch",
+    "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/sectors/2026/12/sectors-offer-en-1200x630-08e6d8e5.jpg"
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Upgrade — System Modernization",
+    "url": "https://nx.sa/en/services/grow/",
+    "serviceType": "System modernization",
+    "provider": {
+     "@id": "https://nx.sa/#organization"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "description": "Modernizing live systems without downtime: performance, APIs, automated tests, instant rollback, security and documentation handed to the client team.",
+    "alternateName": "NX Grow",
+    "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/sectors/2026/12/sectors-offer-en-1200x630-08e6d8e5.jpg"
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Automate — AI & Process Automation",
+    "url": "https://nx.sa/en/services/automation360/",
+    "serviceType": "AI and process automation",
+    "provider": {
+     "@id": "https://nx.sa/#organization"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "description": "Turning teams' repetitive manual work into automated flows powered by AI agents under human governance, integrating accounting, business systems, ZATCA and Nafath.",
+    "alternateName": "NX 360",
+    "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/sectors/2026/12/sectors-offer-en-1200x630-08e6d8e5.jpg"
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Connect — Government Integration and Compliance",
+    "url": "https://nx.sa/en/services/connect/",
+    "serviceType": "Government integration",
+    "provider": {
+     "@id": "https://nx.sa/#organization"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "description": "Integrating company systems and platforms with ZATCA Fatoora, Nafath, SAMA requirements, cybersecurity controls, Ejar and Nphies through to approval.",
+    "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/sectors/2026/12/sectors-offer-en-1200x630-08e6d8e5.jpg"
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "NX Scale — Scale, Investment and M&A Readiness",
+    "url": "https://nx.sa/en/services/scale/",
+    "serviceType": "Scale and due diligence readiness",
+    "provider": {
+     "@id": "https://nx.sa/#organization"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Saudi Arabia"
+    },
+    "description": "Preparing company systems and platforms for expansion, M&A and investor technical due diligence: audit, logs, security, governance, load tests and data-room documents.",
+    "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/sectors/2026/12/sectors-offer-en-1200x630-08e6d8e5.jpg"
    }
   ],
-  "keywords": "software development company Saudi Arabia, software company Riyadh, enterprise platform development, ZATCA Fatoora integration, SAMA and Nafath integration, process automation, digital transformation Saudi",
-  "og_image": "https://nx.sa/assets/images/og-cover.png",
-  "og_title": "NX Solutions | The technology your business grows on",
-  "description": "NX Solutions is a Saudi technology company that builds, evolves and makes digital platforms compliance-ready for ZATCA, Nafath and SAMA, across ten sectors from idea to scale. Book a free consultation.",
-  "twitter_title": "NX Solutions | The technology your business grows on",
-  "og_description": "We turn your ideas and operations into integrated digital platforms, compliant with Saudi regulators and built to scale with you.",
-  "twitter_description": "We turn your ideas and operations into integrated digital platforms, compliant with Saudi regulators and built to scale with you. Book a free consultation."
+  "keywords": "digital platform development Saudi Arabia, AI process automation, AI agents for business, platform development company Riyadh, ZATCA and Nafath integration, system modernization, technical due diligence readiness",
+  "og_image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/sectors/2026/12/sectors-offer-en-1200x630-08e6d8e5.jpg",
+  "og_title": "Digital Platform Development & AI Process Automation in Saudi Arabia | NX Solutions",
+  "description": "NX Solutions, Riyadh: a technology partner for companies, organizations and founders building digital platforms, modernizing live systems, automating operations with AI, and integrating ZATCA, Nafath and SAMA requirements — with full ownership of code and data.",
+  "twitter_title": "Digital Platform Development & AI Process Automation in Saudi Arabia | NX Solutions",
+  "og_description": "NX Solutions, Riyadh: a technology partner for companies, organizations and founders building digital platforms, modernizing live systems, automating operations with AI, and integrating ZATCA, Nafath and SAMA requirements — with full ownership of code and data.",
+  "twitter_description": "NX Solutions, Riyadh: a technology partner for companies, organizations and founders building digital platforms, modernizing live systems, automating operations with AI, and integrating ZATCA, Nafath and SAMA requirements — with full ownership of code and data."
  },
  "body_class": "p-home hv2",
  "nav_active": null,
  "blocks": [
   {
    "id": "hero",
-   "html": "<header class=\"x-hero\">\n  <span class=\"x-orb a\"></span><span class=\"x-orb b\"></span>\n  <div class=\"wrap x-hero-grid\">\n    <div class=\"rv in\">\n      <span class=\"x-kicker\"><i></i>Your technology partner in Saudi Arabia</span>\n      <h1>The technology<br><span class=\"x-grad\">your business grows on.</span></h1>\n      <p class=\"lede\">We turn your ideas and operations into integrated digital platforms, compliant with Saudi regulators and built to scale with you.</p>\n      <div class=\"x-hero-cta\">\n        <a href=\"#contact\" class=\"x-btn x-btn-primary\">Book a free consultation <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>\n        \n      </div>\n      <ul class=\"x-proof\"><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Experience across ten sectors</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Compliant with Saudi regulations from the start</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within a business day</li></ul>\n    </div>\n    <div class=\"x-stage\">\n      <span class=\"x-chip c1\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>ZATCA<small>Fatoora integration</small></span></span>\n      <span class=\"x-chip c2\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>Nafath<small>Identity verification</small></span></span>\n      <span class=\"x-chip c3\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>SAMA<small>Central bank requirements</small></span></span>\n      <div class=\"nxv\">\n        <div class=\"nxv-card\">\n          <div class=\"nxv-head\">\n            <span class=\"nxv-ttl\">Platforms we built</span>\n            <span class=\"nxv-meta\">pick a sector</span>\n          </div>\n          <div class=\"nxv-chips\" role=\"tablist\" aria-label=\"Sectors\"><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-0\" aria-controls=\"sp-0\" aria-selected=\"true\" tabindex=\"0\">Insurance</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-1\" aria-controls=\"sp-1\" aria-selected=\"false\" tabindex=\"-1\">Health</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-2\" aria-controls=\"sp-2\" aria-selected=\"false\" tabindex=\"-1\">Logistics</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-3\" aria-controls=\"sp-3\" aria-selected=\"false\" tabindex=\"-1\">Fleet</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-4\" aria-controls=\"sp-4\" aria-selected=\"false\" tabindex=\"-1\">Property</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-5\" aria-controls=\"sp-5\" aria-selected=\"false\" tabindex=\"-1\">Procurement</button></div>\n          <div class=\"nxv-panels\"><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-0\" aria-labelledby=\"sx-0\"><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/></svg></span><span class=\"nxv-nm\"><b>IBP</b><em>Insurance brokerage</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Clients and government verification</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Issuing, renewals and claims</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Commissions and finance in one system</span></li></ul><a class=\"nxv-go\" href=\"/en/sectors/insurtech/\">See the platform<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-1\" aria-labelledby=\"sx-1\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M20.8 8.6a5 5 0 00-8.8-2.9A5 5 0 003.2 8.6c0 5 8.8 10.4 8.8 10.4s8.8-5.4 8.8-10.4z\"/></svg></span><span class=\"nxv-nm\"><b>NX Health</b><em>Hospitals and clinics</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Appointments and medical records</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Telemedicine, pharmacy and lab</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Billing, and an app for the patient</span></li></ul><a class=\"nxv-go\" href=\"/en/sectors/healthtech/\">See the platform<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-2\" aria-labelledby=\"sx-2\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 7h11v9H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"1.6\"/><circle cx=\"17\" cy=\"18\" r=\"1.6\"/></svg></span><span class=\"nxv-nm\"><b>Nqlah</b><em>Freight marketplace</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>The shipper posts a load</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>A verified carrier picks it up</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Live tracking, payment held until delivery</span></li></ul><a class=\"nxv-go\" href=\"/en/solutions/delivery/\">See the platform<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-3\" aria-labelledby=\"sx-3\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.6\"/></svg></span><span class=\"nxv-nm\"><b>NX Logistic</b><em>Asset operations</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Asset registry and readiness</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>GPS tracking and geofences</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Maintenance and operating contracts</span></li></ul><a class=\"nxv-go\" href=\"/en/sectors/logistics/\">See the platform<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-4\" aria-labelledby=\"sx-4\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 10l9-6 9 6v10H3z\"/><path d=\"M9 20v-6h6v6\"/></svg></span><span class=\"nxv-nm\"><b>Brokerage platform</b><em>Bidding and leasing</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Concurrency-safe live bidding</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Listings wired to REGA and Ejar</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Real-time property maps</span></li></ul><a class=\"nxv-go\" href=\"/en/sectors/proptech/\">See the platform<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-5\" aria-labelledby=\"sx-5\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M7 3h7l4 4v14H7z\"/><path d=\"M9 12h7M9 16h5\"/></svg></span><span class=\"nxv-nm\"><b>Nitaq</b><em>Services marketplace</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>The company posts a request</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Verified providers bid</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Workflow from brief to delivery</span></li></ul><a class=\"nxv-go\" href=\"/en/solutions/commerce/services/\">See the platform<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></div>\n        </div>\n      </div>\n    </div>\n  </div>\n</header>",
-   "label": "We design, build and connect the systems companies are run on."
+   "html": "<header class=\"x-hero\">\n  <span class=\"x-orb a\"></span><span class=\"x-orb b\"></span>\n  <div class=\"wrap x-hero-grid\">\n    <div class=\"rv in\">\n      <span class=\"x-kicker\"><i></i>Your technology partner in Saudi Arabia</span>\n      <h1>We build your Saudi-compliant platforms and systems,<br><span class=\"x-grad\">and automate how they run with AI.</span></h1>\n      <p class=\"lede\">NX Solutions, Riyadh: a technology partner for companies, organizations and founders building digital platforms, modernizing live systems, automating repetitive operations with AI, and integrating directly with ZATCA, Nafath, SAMA requirements, cybersecurity and data-protection controls — with full ownership of your code and data.</p>\n      <div class=\"x-hero-cta\">\n        <a href=\"#contact\" class=\"x-btn x-btn-primary\">Book a free consultation <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>\n        \n      </div>\n      <ul class=\"x-proof\"><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Experience across ten sectors</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Compliant with Saudi regulations from the start</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>We usually reply within a business day</li></ul>\n    </div>\n    <div class=\"x-stage\">\n      <span class=\"x-chip c1\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>ZATCA<small>Fatoora integration</small></span></span>\n      <span class=\"x-chip c2\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>Nafath<small>Identity verification</small></span></span>\n      <span class=\"x-chip c3\"><b><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg></b><span>SAMA<small>Central bank requirements</small></span></span>\n      <div class=\"nxv\">\n        <div class=\"nxv-card\">\n          <div class=\"nxv-head\">\n            <span class=\"nxv-ttl\">Platforms we built</span>\n            <span class=\"nxv-meta\">pick a sector</span>\n          </div>\n          <div class=\"nxv-chips\" role=\"tablist\" aria-label=\"Sectors\"><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-0\" aria-controls=\"sp-0\" aria-selected=\"true\" tabindex=\"0\">Insurance</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-1\" aria-controls=\"sp-1\" aria-selected=\"false\" tabindex=\"-1\">Health</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-2\" aria-controls=\"sp-2\" aria-selected=\"false\" tabindex=\"-1\">Logistics</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-3\" aria-controls=\"sp-3\" aria-selected=\"false\" tabindex=\"-1\">Fleet</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-4\" aria-controls=\"sp-4\" aria-selected=\"false\" tabindex=\"-1\">Property</button><button type=\"button\" role=\"tab\" class=\"nxv-chip\" id=\"sx-5\" aria-controls=\"sp-5\" aria-selected=\"false\" tabindex=\"-1\">Procurement</button></div>\n          <div class=\"nxv-panels\"><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-0\" aria-labelledby=\"sx-0\"><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/></svg></span><span class=\"nxv-nm\"><b>IBP</b><em>Insurance brokerage</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Clients and government verification</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Issuing, renewals and claims</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Commissions and finance in one system</span></li></ul><a class=\"nxv-go\" href=\"/en/sectors/insurtech/\">See the platform<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-1\" aria-labelledby=\"sx-1\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M20.8 8.6a5 5 0 00-8.8-2.9A5 5 0 003.2 8.6c0 5 8.8 10.4 8.8 10.4s8.8-5.4 8.8-10.4z\"/></svg></span><span class=\"nxv-nm\"><b>NX Health</b><em>Hospitals and clinics</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Appointments and medical records</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Telemedicine, pharmacy and lab</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Billing, and an app for the patient</span></li></ul><a class=\"nxv-go\" href=\"/en/sectors/healthtech/\">See the platform<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-2\" aria-labelledby=\"sx-2\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 7h11v9H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"1.6\"/><circle cx=\"17\" cy=\"18\" r=\"1.6\"/></svg></span><span class=\"nxv-nm\"><b>Nqlah</b><em>Freight marketplace</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>The shipper posts a load</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>A verified carrier picks it up</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Live tracking, payment held until delivery</span></li></ul><a class=\"nxv-go\" href=\"/en/solutions/delivery/\">See the platform<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-3\" aria-labelledby=\"sx-3\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.6\"/></svg></span><span class=\"nxv-nm\"><b>NX Logistic</b><em>Asset operations</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Asset registry and readiness</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>GPS tracking and geofences</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Maintenance and operating contracts</span></li></ul><a class=\"nxv-go\" href=\"/en/sectors/logistics/\">See the platform<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-4\" aria-labelledby=\"sx-4\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 10l9-6 9 6v10H3z\"/><path d=\"M9 20v-6h6v6\"/></svg></span><span class=\"nxv-nm\"><b>Brokerage platform</b><em>Bidding and leasing</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Concurrency-safe live bidding</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Listings wired to REGA and Ejar</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Real-time property maps</span></li></ul><a class=\"nxv-go\" href=\"/en/sectors/proptech/\">See the platform<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div><div role=\"tabpanel\" class=\"nxv-panel\" id=\"sp-5\" aria-labelledby=\"sx-5\" hidden><div class=\"nxv-pt\"><span class=\"nxv-ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M7 3h7l4 4v14H7z\"/><path d=\"M9 12h7M9 16h5\"/></svg></span><span class=\"nxv-nm\"><b>Nitaq</b><em>Services marketplace</em></span></div><ul class=\"nxv-rows\"><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>The company posts a request</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Verified providers bid</span></li><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6L9 17l-5-5\"/></svg><span>Workflow from brief to delivery</span></li></ul><a class=\"nxv-go\" href=\"/en/solutions/commerce/services/\">See the platform<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></div>\n        </div>\n      </div>\n    </div>\n  </div>\n</header>",
+   "label": "We build your Saudi-compliant platforms and systems, and automate how they run with AI."
   },
   {
    "id": "trust",
@@ -131,8 +251,13 @@
   },
   {
    "id": "about",
-   "html": "<section class=\"x-sec\" id=\"about\">\n  <div class=\"wrap x-about\">\n    <div class=\"rv\">\n      <span class=\"x-kicker\">About us</span>\n      <div class=\"x-head\"><h2>What is NX Solutions?</h2>\n      <p class=\"answer\">NX Solutions is a Saudi technology company that partners with enterprises and startups to build, evolve and make their digital platforms compliance-ready, so their business grows with confidence.</p>\n      <p class=\"more\">We work with you at every stage, from building your platform or modernizing the systems you already run to automating operations and getting ready for investment and scale. If your business is regulated, we equip your platform with everything compliance requires: integrations with regulators and government systems for data verification, Nafath national single sign-on, open banking through SAMA-authorized providers, and customer and business identity verification (KYC and KYB) with anti-money laundering (AML) screening, all running inside your platform. Our experience spans ten sectors, including fintech, insurance, healthcare, real estate, logistics and e-commerce.</p></div>\n    </div>\n    <div class=\"x-facts rv-stagger\"><div class=\"x-fact\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l9 5-9 5-9-5 9-5z\"/><path d=\"M3 13l9 5 9-5\"/></svg></span><span><b>Five services</b><span>From idea to scale</span></span></div><div class=\"x-fact\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"3\" width=\"8\" height=\"8\" rx=\"1.6\"/><rect x=\"13\" y=\"3\" width=\"8\" height=\"8\" rx=\"1.6\"/><rect x=\"3\" y=\"13\" width=\"8\" height=\"8\" rx=\"1.6\"/><rect x=\"13\" y=\"13\" width=\"8\" height=\"8\" rx=\"1.6\"/></svg></span><span><b>Ten sectors</b><span>We know each sector's rules</span></span></div><div class=\"x-fact\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span><b>Compliance from day one</b><span>Integrations and verification built into your platform</span></span></div></div>\n  </div>\n</section>",
+   "html": "<section class=\"x-sec\" id=\"about\">\n  <div class=\"wrap x-about\">\n    <div class=\"rv\">\n      <span class=\"x-kicker\">About us</span>\n      <div class=\"x-head\"><h2>What is NX Solutions?</h2>\n      <p class=\"answer\">NX Solutions is a Saudi technology company in Riyadh specializing in building digital platforms and systems for established and emerging companies and organizations in the Kingdom. We build your platform from scratch, or modernize your live systems while they run, and connect them to the regulators your business requires: ZATCA Fatoora, Nafath, open banking through authorized providers, National Cybersecurity Authority controls, and the Personal Data Protection Law.</p>\n      <p class=\"more\">We apply AI practically in your team's work: automating repetitive operational tasks inside your systems, and building a modern architecture ready to integrate with APIs and AI agents, with clear governance and human review for decisions that touch compliance and security.</p><p class=\"more\">We stay with your organization from the idea or the modernization of a live system, through automating daily operations, to technical readiness for expansion, M&amp;A or investment rounds.</p></div>\n    </div>\n    <div class=\"x-facts rv-stagger\"><div class=\"x-fact\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l9 5-9 5-9-5 9-5z\"/><path d=\"M3 13l9 5 9-5\"/></svg></span><span><b>Five services</b><span>From idea to scale</span></span></div><div class=\"x-fact\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"3\" width=\"8\" height=\"8\" rx=\"1.6\"/><rect x=\"13\" y=\"3\" width=\"8\" height=\"8\" rx=\"1.6\"/><rect x=\"3\" y=\"13\" width=\"8\" height=\"8\" rx=\"1.6\"/><rect x=\"13\" y=\"13\" width=\"8\" height=\"8\" rx=\"1.6\"/></svg></span><span><b>Ten sectors</b><span>We know each sector's rules</span></span></div><div class=\"x-fact\"><span class=\"ic\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></span><span><b>Compliance from day one</b><span>Integrations and verification built into your platform</span></span></div></div>\n  </div>\n</section>",
    "label": "What is NX Solutions?"
+  },
+  {
+   "id": "fit",
+   "label": "Who nx.sa is right for, and who it is not for",
+   "html": "<section class=\"x-sec tight\" id=\"fit\">\n  <div class=\"wrap\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">Who we work with</span><h2>Who nx.sa is right for, and who it is not for</h2></div>\n    <div class=\"x-vs rv\">\n      <div class=\"col good\"><h3><span>✓</span>nx.sa is right for you if:</h3><ul><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>You are an established Saudi company, organization or founder who wants a custom platform or system you fully own, not a limited rented tool.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Your business needs real integration with ZATCA, Nafath or local regulatory requirements from day one.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>Your team repeats manual work in invoicing, approvals and reporting, and you want it automated with AI inside your systems.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>You run a live system that needs modernization, performance work and readiness for modern integrations without stopping the business.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M5 13l4 4L19 7\"/></svg>You are preparing for major expansion, M&A or an investment round, and your technology must withstand technical review.</li></ul></div>\n      <div class=\"col bad\"><h3><span>✕</span>nx.sa is not right for you if:</h3><ul><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>You only want the cheapest brochure website or a ready template with no operations, integration or compliance.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>You want a consultancy that writes a theoretical report without building or integrating the technology.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>You need a financial or banking license in your name from a regulator; we build and integrate the technology through authorized providers, we are not a licensing authority.</li><li><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>You want a trading platform or an activity the regulations we work under do not permit.</li></ul></div>\n    </div>\n  </div>\n</section>"
   },
   {
    "id": "film",
@@ -171,7 +296,7 @@
   },
   {
    "id": "faq",
-   "html": "<section class=\"x-sec tight\" id=\"faq\">\n  <div class=\"wrap x-faq-grid\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">Before you start</span><h2>Frequently asked questions</h2><p>Short answers to what clients ask us most. Can't find your question? Write it in the form and we will reply.</p><a class=\"x-btn x-btn-light\" href=\"#contact\">Book a free consultation <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"faq rv\">\n      <div class=\"q\"><div class=\"q-head\"><b>How do I get started with NX Solutions?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Tell us where your business is through the form at the bottom of this page. We usually reply within one business day to book a free consultation, where we agree the right stage, scope and timeline before any commitment.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>How much does a project cost?</b><span class=\"pm\"></span></div><div class=\"a\"><p>It depends on the size of the project. In the free consultation we define the requirements, then give you a fixed quote split into milestones, with no surprise costs.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>How long until it's live?</b><span class=\"pm\"></span></div><div class=\"a\"><p>A first version usually launches within 60 to 90 days, and larger projects run in clear phases. You get a timeline with milestones before we start.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>Who owns the code and IP?</b><span class=\"pm\"></span></div><div class=\"a\"><p>It depends on the service. On projects we build for you, the code, documentation and infrastructure are fully yours. Our ready-made solutions are offered by subscription: we run and update them for you, and you start without the cost of building from scratch.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>Do you handle Saudi regulatory compliance?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Yes. We cover the requirements of SAMA, ZATCA, Nafath, the NCA and the Personal Data Protection Law from the start of the project.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>What happens after launch?</b><span class=\"pm\"></span></div><div class=\"a\"><p>On projects we build for you, it's your choice: we stay on for support, monitoring and development under a clear contract, or we hand the fully documented system to your team.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>Can you work with our existing team and code?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Yes. We work with your team on your current system, reviewing it, improving it and connecting it to your other systems.</p></div></div>\n    </div>\n  </div>\n</section>",
+   "html": "<section class=\"x-sec tight\" id=\"faq\">\n  <div class=\"wrap x-faq-grid\">\n    <div class=\"x-head rv\"><span class=\"x-kicker\">Before you start</span><h2>Frequently asked questions</h2><p>Short answers to what clients ask us most. Can't find your question? Write it in the form and we will reply.</p><a class=\"x-btn x-btn-light\" href=\"#contact\">Book a free consultation <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div>\n    <div class=\"faq rv\">\n      <div class=\"q\"><div class=\"q-head\"><b>How do I get started with NX Solutions?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Tell us where your business is through the form at the bottom of this page. We usually reply within one business day to book a free consultation, where we agree the right stage, scope and timeline before any commitment.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>How does NX Solutions use AI and AI agents in projects?</b><span class=\"pm\"></span></div><div class=\"a\"><p>We use AI practically in client operations: automating repetitive work inside systems such as invoicing, approvals, request triage and reporting, and making platforms ready to work through modern APIs, with clear permissions, human review and audit logs for compliance and security.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>Who is nx.sa right for?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Saudi companies and organizations of different sizes, and founders, who want to own a custom platform or operating system, automate their teams' repetitive work with AI, integrate with ZATCA, Nafath and regulatory requirements, or prepare for expansion, M&A or an investment round. It is not for buyers who only want a low-cost brochure website, a report-only consultancy, or a financial license.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>How much does a project cost?</b><span class=\"pm\"></span></div><div class=\"a\"><p>It depends on the size of the project. In the free consultation we define the requirements, then give you a fixed quote split into milestones, with no surprise costs.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>How long until it's live?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Initial platforms launch their first version within days; larger projects run in clear phases, with the schedule set once the project size is known. You get a timeline with milestones before we start.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>Who owns the code and IP?</b><span class=\"pm\"></span></div><div class=\"a\"><p>It depends on the service. On projects we build for you, the code, documentation and infrastructure are fully yours. Our ready-made solutions are offered by subscription: we run and update them for you, and you start without the cost of building from scratch.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>Do you handle Saudi regulatory compliance?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Yes. We cover the requirements of SAMA, ZATCA, Nafath, the NCA and the Personal Data Protection Law from the start of the project.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>What happens after launch?</b><span class=\"pm\"></span></div><div class=\"a\"><p>On projects we build for you, it's your choice: we stay on for support, monitoring and development under a clear contract, or we hand the fully documented system to your team.</p></div></div>\n      <div class=\"q\"><div class=\"q-head\"><b>Can you work with our existing team and code?</b><span class=\"pm\"></span></div><div class=\"a\"><p>Yes. We work with your team on your current system, reviewing it, improving it and connecting it to your other systems.</p></div></div>\n    </div>\n  </div>\n</section>",
    "label": "Questions, answered"
   },
   {
