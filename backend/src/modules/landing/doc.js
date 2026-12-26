@@ -97,7 +97,9 @@ const DOC = {
     design: DESIGN, strategy: STRATEGY, seo: SEO, social: SOCIAL, card: CARD,
     conversion: { type: 'object', properties: { primary_goal: { type: 'string', enum: GOALS }, secondary_goal: { type: 'string', enum: GOALS } } },
     affiliate: { type: 'object', properties: {
-      enabled: { type: 'boolean' }, terms: T(800), marketing_notes: T(800), audience: { ...T(300), description: 'Who the offer is for, shown to affiliates on the offer card (defaults to strategy.icp).' },
+      enabled: { type: 'boolean' },
+      hide_banner: { type: 'boolean', description: 'Hide the partner-program band the template appends after the lead form (owner 6.177). Absent/false keeps it; affiliate enablement, the offers library and attribution are unaffected. Applies on save for a published page, like the other affiliate fields.' },
+      terms: T(800), marketing_notes: T(800), audience: { ...T(300), description: 'Who the offer is for, shown to affiliates on the offer card (defaults to strategy.icp).' },
       share_kit: { type: 'object', description: 'Ready-made posts for affiliates. {link} is replaced by the partner\'s own tracked link (added at the end when missing). Same honesty rules as the page.',
         properties: { whatsapp: T(700, 10), x: T(270, 10), linkedin: T(1300, 10), instagram: T(1300, 10), email_subject: T(120, 4), email_body: T(1500, 10) } },
       assets: { type: 'array', maxItems: 6, description: 'Downloadable creatives for affiliates (covers, stories, short videos) on the R2 media bucket (public URL from get_media_info).',

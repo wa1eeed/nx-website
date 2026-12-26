@@ -106,12 +106,36 @@
     var vh = window.innerHeight;
     var rio = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); rio.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px 18% 0px', threshold: 0.01 });
+    // Anchor jumps land instantly: reveal the target at once, never faded on arrival.
+    var revealNow = function (root) {
+      if (!root) return;
+      var els = root.classList && root.classList.contains('lpx-rv') ? [root] : [];
+      if (root.querySelectorAll) els = els.concat(Array.prototype.slice.call(root.querySelectorAll('.lpx-rv')));
+      els.forEach(function (el) { el.classList.add('lpx-instant', 'is-in'); rio.unobserve(el); });
+    };
+    var revealHash = function () {
+      if (!location.hash || location.hash.length < 2) return;
+      var t = null;
+      try { t = document.querySelector(location.hash); } catch (e) { /* not a selector */ }
+      revealNow(t);
+    };
+    document.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+      if (!a) return;
+      var id = a.getAttribute('href');
+      if (!id || id.length < 2) return;
+      var t = null;
+      try { t = document.querySelector(id); } catch (e) { /* not a selector */ }
+      revealNow(t);
+    }, true);
+    window.addEventListener('hashchange', revealHash);
     document.querySelectorAll(sel).forEach(function (el) {
       if (el.getBoundingClientRect().top < vh) return;            // above the fold: never hidden
       var sib = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
       el.style.setProperty('--i', Math.min(sib, 6)); el.classList.add('lpx-rv'); rio.observe(el);
     });
+    revealHash();
     // cursor spotlight on cards
     document.addEventListener('pointermove', function (ev) {
       var c = ev.target && ev.target.closest ? ev.target.closest('.lp-item') : null;

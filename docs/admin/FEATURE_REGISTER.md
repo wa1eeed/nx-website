@@ -85,6 +85,8 @@ Arabic appears only as an exact quotation of dashboard text, with an English glo
 
 | 56 | Bold media library (own magenta/violet section in the route-scoped stage: dark hero, gallery hover lift, thumbnail zoom/overlay, styled orphan rows) and redesigned overview latest-leads/latest-pages cards as rich linked rows under dark gradient headers with icon tile and count chip; rest of content section unchanged; overview payload adds only already-permitted fields; whole marketer portal bold stage (per-section accents, offers/detail, links, referrals, wallet, account/contract, auth; language switch and print contract preserved) | 6.131 | Media library, overview, marketer portal | `admin/public/admin.js`, `admin.css`, `index.html` (v43/v38), `core/routes/admin.js`, `test/admin-static.test.js`, `test/admin-dom.test.js` | — |
 
+| 57 | Landing component polish: lighter readable hero flow stage, wrapping live-event pill, larger hero price line, per-page `affiliate.hide_banner` toggle for the template partner band after the lead form (admin conversion tab + MCP, applies on save, affiliate offer/attribution unaffected), straight uncropped dashboard-tour screenshots, balanced priced-offer card, 112px anchor offset with instant reveal on jump, eyebrow contrast ≥4.5:1 | 6.177 | Landing pages (public), landing editor conversion tab | `modules/landing/{doc,render}.js`, `modules/landing/assets/{page.css,landing.js}`, `admin/public/admin.js`, `mcp/tools.js`, `test/hub-components.test.js` | — |
+
 ## Executor protocol (summary)
 
 Full detail: [CONTENT_ENGINE.md](CONTENT_ENGINE.md) and
@@ -140,6 +142,9 @@ Full detail: [LEAD_MANAGEMENT.md](LEAD_MANAGEMENT.md).
   carry a missing-pair badge with a create-pair-draft action.
 - Blog article submission in one language only is rejected, naming the missing
   language.
+- The template partner-program band after the lead form can be hidden per page
+  with `affiliate.hide_banner` (owner 6.177) without disabling the affiliate
+  offer; absent/false keeps the band.
 
 ## Operations (summary)
 

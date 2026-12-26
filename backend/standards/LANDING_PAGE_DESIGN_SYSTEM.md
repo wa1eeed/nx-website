@@ -10,7 +10,8 @@ and not the site stylesheet.
   electric gradient #2563EB -> #0EA5E9 -> #7C3AED for highlights and primary buttons; success #10B981.
 - **Signature moves:** cinematic hero (aurora light, masked grid, gradient-highlighted phrase, glass
   visual with 3D tilt), moving ticker, bento features with a dark lead card, dark lead-form stage with a
-  white elevated form, gradient-bordered partner band, floating glass header that turns solid.
+  white elevated form, gradient-bordered partner band (hideable per page with
+  `affiliate.hide_banner`, owner 6.177), floating glass header that turns solid.
 - **Motion (every page):** staggered reveal for below-the-fold blocks, cursor spotlight on cards,
   animated beams and pulses in the flow stage, timeline fill, countdown tick, tab indicator, quiz
   transitions, autoplay motion video while visible. `design.animation = none` and

@@ -174,7 +174,7 @@ function stickyCta(design, ctx) {
 // links to the program (or straight to the campaign in the partner's marketing library).
 function partnerBand(doc, ctx) {
   const a = doc.affiliate || {};
-  if (a.enabled === false || ctx.preview === 'affiliate') return '';
+  if (a.enabled === false || a.hide_banner === true || ctx.preview === 'affiliate') return '';
   const t = I18N[ctx.lang];
   const L = ctx.lang === 'en' ? 'en/' : '';
   const H = t.partnerH; const T = t.partnerT; const linkLabel = t.partnerLink;

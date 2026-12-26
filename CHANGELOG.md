@@ -11,6 +11,26 @@ are named here.
 
 ## [Unreleased]
 
+### Landing component polish (owner 6.177, 2026-12-26)
+
+- Hero flow stage is lighter and more readable (brighter glass panel and nodes,
+  larger captions/chips), the live-event pill wraps instead of truncating its
+  text, and the hero price/trust line is larger with stronger contrast.
+- New per-page `affiliate.hide_banner` toggle (admin «التحويل والملخص» tab and
+  MCP `update_landing_page`): hides the partner-program band the template
+  appends after the lead form without disabling the affiliate offer, the
+  marketer library entry, or attribution. Absent/false keeps today's band;
+  on a published page it applies on save like the other affiliate fields.
+  No database migration (document JSON).
+- Dashboard-tour screenshots render straight at their natural ratio, never
+  tilted or cropped; the priced-offer card shares its width between copy and
+  price instead of leaving an empty half.
+- Anchor jumps clear the fixed header (112px scroll offset) and reveal their
+  target instantly instead of faded; scroll-reveal is gentler and
+  pre-reveals, and the hero visual no longer starts near-invisible.
+- Eyebrow/tag colour now meets 4.5:1 on light canvas; card body text is
+  slightly larger. Regression tests in `hub-components.test.js`.
+
 - Public MCP Arabic search matching: proclitic stripping (بالنفاذ/للنفاذ/ونفاذ match نفاذ), interrogative/filler stopwords so «كيف» never outranks the core term, title-weighted scoring, and regression tests for the Nafath phrasings.
 - Migrations already on main, now named here for docs-sync:
   `064_company_compliance_tenders`, `065_company_pages_polish`,

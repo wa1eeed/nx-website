@@ -250,7 +250,8 @@ test('landing asset version is a content hash so CSS/JS changes bust caches (own
   const fs = require('fs'); const path = require('path');
   const css = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/page.css'), 'utf8');
   assert.match(css, /\.lpx-sim2\{/);
-  assert.match(css, /scroll-margin-top:96px/);
+  assert.match(css, /scroll-margin-top:112px/);
+  assert.match(css, /scroll-padding-top:112px/);
 });
 
 test('macbook_scroll: stacked laptops with real screenshots inside the screen frame (owner 6.166)', () => {
@@ -276,7 +277,9 @@ test('macbook_scroll: stacked laptops with real screenshots inside the screen fr
   const fs = require('fs'); const path = require('path');
   const css = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/page.css'), 'utf8');
   const js = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/landing.js'), 'utf8');
-  assert.match(css, /\.lpx-mac-lid\{[^}]*rotateX\(calc\(\(1 - var\(--mac-p\)\) \* -62deg\)\)/, 'lid angle is scroll-driven');
+  assert.doesNotMatch(css, /\.lpx-mac-lid\{[^}]*rotateX/, 'screenshots stay straight, never tilted (owner 6.177)');
+  assert.match(css, /\.lpx-mac-screen img\{display:block;width:100%;height:auto\}/, 'screenshot keeps its natural ratio, uncropped');
+  assert.doesNotMatch(css, /\.lpx-mac-screen\{[^}]*aspect-ratio/, 'no forced crop box on the screenshot');
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\s*\.lpx-mac\{--mac-p:1 !important\}/, 'reduced motion keeps the laptop open');
   assert.match(js, /data-lpx-mac[\s\S]*--mac-p/, 'landing.js writes the scroll progress');
   assert.match(js, /macs\.length && MOTION/, 'no scroll effect when motion is off or reduced');
@@ -396,4 +399,57 @@ test('speed pass: head preconnects to the media origin; lead form carries sectio
     { lang: 'ar', pageId: 5, pagePath: '/landing/x/', forms: new Map([['demo', form]]) });
   assert.match(html, /name="_section" value="consult"/, 'form section rendered server-side');
   assert.match(html, /name="_cta" value=""/, 'last-CTA field present for landing.js to fill');
+});
+
+
+test('landing component polish: partner band toggle, readable hero stage, balanced offer (owner 6.177)', () => {
+  // Per-page partner band toggle: absent/false keeps the band, true hides only the band.
+  assert.match(partnerBand({ affiliate: { enabled: true } }, { lang: 'ar' }), /lpx-partner/);
+  assert.match(partnerBand({ affiliate: { enabled: true, hide_banner: false } }, { lang: 'ar' }), /lpx-partner/);
+  assert.equal(partnerBand({ affiliate: { enabled: true, hide_banner: true } }, { lang: 'ar' }), '');
+  assert.equal(validateDoc({ sections: [], affiliate: { enabled: true, hide_banner: true } }).length, 0);
+  assert.ok(validateDoc({ sections: [], affiliate: { hide_banner: 'yes' } }).some(e => /hide_banner/.test(e)));
+  const fs = require('fs'); const path = require('path');
+  const css = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/page.css'), 'utf8');
+  const js = fs.readFileSync(path.join(__dirname, '../src/modules/landing/assets/landing.js'), 'utf8');
+  // Hero stage: lighter panel, readable labels/chips, wrapping notification pill.
+  assert.match(css, /\.lpx-stage\{[^}]*linear-gradient\(160deg,#10244A,#0A1630/);
+  assert.match(css, /\.lpx-core\{[^}]*linear-gradient\(160deg,#1D4ED8,#6D28D9\)/);
+  assert.match(css, /\.lpx-result\{[^}]*linear-gradient\(120deg,#065F46,#0B5563\)/);
+  assert.match(css, /\.lpx \.lpx-agent-ev\{[^}]*color:#E2E8F0/, 'pill text outranks .lp p on light heroes');
+  assert.match(css, /\.lpx \.lpx-node-t\{[^}]*color:#fff/);
+  assert.match(css, /\.lpx-node\{[^}]*rgba\(23,42,76,\.88\)/);
+  assert.match(css, /\.lpx \.lpx-node-c\{[^}]*font-size:\.9rem[^}]*color:#C3D4EE/);
+  assert.match(css, /html\[lang=ar\] \.lpx-chips li\{font-family:var\(--fb\);font-size:\.86rem\}/);
+  assert.match(css, /\.lpx-agent-ev\{[^}]*flex-wrap:wrap/);
+  assert.doesNotMatch(css, /\.lpx-agent-ev\{[^}]*white-space:nowrap/);
+  assert.match(css, /\.lpx-agent-tx\{flex:1 1 100%;order:3;min-width:0/);
+  assert.doesNotMatch(css, /\.lpx-agent-tx\{[^}]*text-overflow:ellipsis/);
+  // Hero price/trust line and eyebrow contrast tokens.
+  assert.match(css, /\.lp-hero-cinematic \.lp-trust-note\{color:#DCE6F5;font-size:1\.02rem;font-weight:600/);
+  assert.match(css, /\.lpx \.eyebrow\{[^}]*color:var\(--lp-acc-eyebrow,#1D4ED8\)/);
+  const lum = (hex) => { const c = [0, 2, 4].map(i => parseInt(hex.slice(1 + i, 3 + i), 16) / 255)
+    .map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  assert.ok(ratio('#1D4ED8', '#E4ECFA') >= 4.5, 'eyebrow on canvas tint');
+  assert.ok(ratio('#DCE6F5', '#050B18') >= 4.5, 'hero price line on stage');
+  assert.ok(ratio('#C3D4EE', '#172A4C') >= 4.5, 'stage caption on node');
+  assert.ok(ratio('#FFFFFF', '#1D4ED8') >= 4.5, 'core title on blue');
+  assert.ok(ratio('#FFFFFF', '#6D28D9') >= 4.5, 'core title on violet');
+  assert.ok(ratio('#DBEAFE', '#1D4ED8') >= 4.5, 'core caption on blue');
+  assert.ok(ratio('#ECFDF5', '#065F46') >= 4.5, 'result title on green');
+  assert.ok(ratio('#C9F7DF', '#0B5563') >= 4.5, 'result caption on teal');
+  assert.ok(ratio('#E2E8F0', '#12263A') >= 4.5, 'pill text on pill');
+  assert.ok(ratio('#1E3A5F', '#F7F9FC') >= 4.5, 'split hero price line on canvas');
+  assert.ok(ratio('#E3EBF8', '#142646') >= 4.5, 'stage chips on node');
+  assert.ok(ratio('#4A5568', '#FFFFFF') >= 4.5, 'card body on white');
+  // Reveal: gentler, pre-reveals, anchor targets appear instantly; hero never near-invisible.
+  assert.match(css, /\.lpx-rv\.lpx-instant\{transition:none\}/);
+  assert.match(js, /rootMargin: '0px 0px 18% 0px'/);
+  assert.match(js, /lpx-instant', 'is-in'/);
+  assert.match(css, /@keyframes lpxIn\{from\{opacity:\.45/);
+  // Priced offer shares the card width between copy and price.
+  assert.match(css, /\.lp-offer-priced\{display:grid;grid-template-columns:minmax\(0,1\.05fr\) minmax\(0,\.95fr\)/);
+  assert.match(css, /\.lp-offer-priced>\.lp-offer-price\{grid-column:2/);
 });
