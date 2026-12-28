@@ -169,7 +169,41 @@ The blog card in «المدونة والسوشال ميديا» (Blog and social
 - `content_streams`: on/off and settings. `content_guides`, `content_guide_versions`: instructions, append-only.
 - `content_items`: the plan and the calendar. Articles: planned, in_progress, changes, review, scheduled, published.
   Posts: planned (social topics only), review, approved, sending, scheduled, published, failed. `origin = import` came from the blog or Buffer.
-- The blog is read back every 5 minutes and Buffer every 15, so a change made there shows here.
+- The blog is read back every 5 minutes. Buffer is read back at the owner's sync times
+  (default 08:00, 14:00, 19:30, 23:40 Asia/Riyadh), so a change made there shows here at the
+  next sync, or at once with a manual sync.
+
+## Buffer sync settings and the API quota guard (owner 6.178)
+
+Buffer's free plan has two separate limits: 10 queued posts per channel, and 3,000 API calls
+per rolling 30 days shared by every key and integration on the account. Reading Buffer back
+every 15 minutes with two calls each needed 5,760 calls a month and exhausted the quota, so
+the Buffer card («الذكاء الاصطناعي والربط» → «المدونة والسوشال ميديا», and the social settings
+tab) carries sync settings, stored in `content_connections.buffer.sync`:
+
+- **Automatic sync on/off** (default on) and **daily sync times** in Asia/Riyadh (default
+  08:00, 14:00, 19:30, 23:40 — after the morning, midday, evening and night post clusters;
+  1–12 times, deduplicated and sorted). Each sync is one combined query for every status
+  (scheduled, sending, error, sent) due from 14 days ago onward; a due-date start in the past
+  includes future scheduled posts, so the queue is still read whole. The card shows the
+  estimate: times × 30 calls a month (120 by default). After a restart or a long pause at
+  most one catch-up sync runs — the latest passed slot only, never a burst.
+- **Monthly API budget for automatic sync** (default 2,400 of Buffer's 3,000). Every Buffer
+  network call the Hub makes — GraphQL and file uploads alike — is counted in per-day
+  (Riyadh) buckets in the `buffer_api_usage` settings key, pruned to the rolling 30 days.
+  When the Hub's counted calls reach the budget, automatic sync pauses and the card says why;
+  publishing and manual sync continue. The counter is the Hub's own calls only; other
+  integrations on the same Buffer account share Buffer's 3,000 but are not counted here.
+- **Pause after a limit answer** (default 12 hours, 1–72). A 429 (or a limit error) from any
+  Buffer call opens a circuit breaker: no Buffer network call at all until the pause ends —
+  delivery holds approved posts without failing them, and a post whose time passed during
+  the pause still goes out when it ends. The owner's explicit manual sync or connection test
+  may probe once through the pause; a successful probe closes the breaker, another limit
+  answer restarts the pause. An essential sync (a send whose answer was lost, a share-now
+  confirmation) runs even over the monthly budget but waits out a pause.
+- The card shows the Hub's counted calls for the last 30 days, the last successful sync, and
+  the paused-until time and reason while paused. Posts already scheduled inside Buffer
+  publish from Buffer itself during a pause; only the Hub's calls to Buffer stop.
 
 ## Switching over from the older Claude tasks
 

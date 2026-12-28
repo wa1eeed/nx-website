@@ -445,28 +445,123 @@ async function verifyBlogKey(callerToken, presented) {
   return { ok: true, id: Number(rows[0].id), name: rows[0].name, client_type: rows[0].client_type };
 }
 
+// ---------------- Buffer sync settings, API budget and circuit breaker (owner 6.178) ----------------
+// Buffer's free plan allows 10 queued posts per channel but only 3,000 API calls per rolling
+// 30 days, shared by every key and integration on the account. Reading Buffer back every
+// 15 minutes (two calls each) alone needed 5,760 calls a month and exhausted the quota, so
+// automatic sync now runs at owner-chosen Riyadh times (four a day by default, one combined
+// query each), every call the Hub makes is counted in per-day buckets, automatic sync pauses
+// at an owner-set monthly budget, and a 429 opens a circuit breaker: no Buffer network call
+// at all until the pause ends, except one explicit manual sync/test probe by the owner.
+const BUFFER_SYNC_DEFAULTS = { enabled: true, times: ['08:00', '14:00', '19:30', '23:40'], monthly_budget: 2400, pause_hours: 12 };
+/** Saved sync settings with defaults filled in; tolerant, for reading. */
+function bufferSyncSettings(buffer = {}) {
+  const s = (buffer && buffer.sync) || {};
+  const times = [...new Set((Array.isArray(s.times) ? s.times : []).map(x => String(x).trim()).filter(x => HM.test(x)))].sort().slice(0, 12);
+  const budget = Number(s.monthly_budget); const pause = Number(s.pause_hours);
+  return { enabled: s.enabled !== false, times: times.length ? times : [...BUFFER_SYNC_DEFAULTS.times],
+    monthly_budget: Number.isInteger(budget) && budget >= 100 && budget <= 100000 ? budget : BUFFER_SYNC_DEFAULTS.monthly_budget,
+    pause_hours: Number.isInteger(pause) && pause >= 1 && pause <= 72 ? pause : BUFFER_SYNC_DEFAULTS.pause_hours };
+}
+/** Strict partial update of the sync settings, for saving. */
+function validBufferSync(v, cur) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw bad('buffer.sync must be an object');
+  const out = { ...cur };
+  if (v.enabled !== undefined) { if (typeof v.enabled !== 'boolean') throw bad('buffer.sync.enabled must be true or false'); out.enabled = v.enabled; }
+  if (v.times !== undefined) {
+    if (!Array.isArray(v.times)) throw bad('buffer.sync.times: an array of HH:MM times (Riyadh)');
+    const a = [...new Set(v.times.map(x => String(x).trim()))].sort();
+    if (a.length < 1 || a.length > 12 || a.some(x => !HM.test(x))) throw bad('buffer.sync.times: 1 to 12 times as HH:MM (Riyadh)');
+    out.times = a;
+  }
+  if (v.monthly_budget !== undefined) { const n = Number(v.monthly_budget); if (!Number.isInteger(n) || n < 100 || n > 100000) throw bad('buffer.sync.monthly_budget must be 100 to 100000'); out.monthly_budget = n; }
+  if (v.pause_hours !== undefined) { const n = Number(v.pause_hours); if (!Number.isInteger(n) || n < 1 || n > 72) throw bad('buffer.sync.pause_hours must be 1 to 72'); out.pause_hours = n; }
+  return out;
+}
+// Runtime state (call counter, pause, last sync/slot) lives in its own settings key so counting
+// a call can never clobber the connections document a save is writing, and vice versa.
+const BUFFER_USAGE_KEY = 'buffer_api_usage';
+const riyadhDay = (d = new Date()) => new Date(new Date(d).getTime() + 3 * 3600e3).toISOString().slice(0, 10);
+async function bufferUsage() {
+  const u = await getSetting({ query }, BUFFER_USAGE_KEY);
+  const days = (u && u.days) || {}; const from = riyadhDay(new Date(Date.now() - 29 * 864e5)); const today = riyadhDay();
+  const calls = Object.entries(days).filter(([d]) => d >= from && d <= today).reduce((n, [, v]) => n + (Number(v) || 0), 0);
+  const until = u.paused_until ? new Date(u.paused_until) : null;
+  return { days, calls_30d: calls, paused: !!(until && until > new Date()), paused_until: until && until > new Date() ? u.paused_until : null,
+    pause_reason: until && until > new Date() ? (u.pause_reason || 'limit') : null, last_pause: u.last_pause || null,
+    last_sync_at: u.last_sync_at || null, last_slot: u.last_slot || null };
+}
+const patchUsage = (patch) => query(`INSERT INTO settings(key, value) VALUES ($1, $2::jsonb)
+  ON CONFLICT (key) DO UPDATE SET value = settings.value || $2::jsonb`, [BUFFER_USAGE_KEY, JSON.stringify(patch)]);
+/** Count one Buffer network attempt in today's (Riyadh) bucket; buckets older than the
+ *  rolling 30-day window are pruned in the same breath, atomically. */
+async function countBufferCall() {
+  const day = riyadhDay(); const from = riyadhDay(new Date(Date.now() - 29 * 864e5));
+  await query(`INSERT INTO settings(key, value) VALUES ($1, jsonb_build_object('days', jsonb_build_object($2::text, 1)))
+    ON CONFLICT (key) DO UPDATE SET value = jsonb_set(settings.value, '{days}',
+      coalesce(settings.value->'days', '{}'::jsonb) || jsonb_build_object($2::text, coalesce((settings.value->'days'->>$2)::int, 0) + 1))`,
+    [BUFFER_USAGE_KEY, day]);
+  await query(`UPDATE settings SET value = jsonb_set(value, '{days}',
+      coalesce((SELECT jsonb_object_agg(k, v) FROM jsonb_each(value->'days') AS e(k, v) WHERE k >= $2), '{}'::jsonb))
+    WHERE key = $1 AND EXISTS (SELECT 1 FROM jsonb_object_keys(coalesce(value->'days', '{}'::jsonb)) AS k WHERE k < $2)`,
+    [BUFFER_USAGE_KEY, from]);
+}
+async function setBufferPause(reason = 'limit') {
+  const { pause_hours } = bufferSyncSettings((await raw()).buffer);
+  const from = new Date(); const until = new Date(from.getTime() + pause_hours * 3600e3);
+  const last = { from: from.toISOString(), until: until.toISOString(), reason };
+  await patchUsage({ paused_from: last.from, paused_until: last.until, pause_reason: reason, last_pause: last });
+  return until;
+}
+const clearBufferPause = () => patchUsage({ paused_until: null, pause_reason: null });
+const markBufferSync = (slot) => patchUsage({ last_sync_at: new Date().toISOString(), ...(slot ? { last_slot: slot } : {}) });
+const markBufferSlot = (slot) => patchUsage({ last_slot: slot });
+function pausedError(until) {
+  const e = new Error(`Buffer موقّف مؤقتًا حتى ${until} بسبب حد الطلبات الشهري؛ لا تُرسل طلبات جديدة قبلها إلا بمزامنة أو اختبار يدوي منك`);
+  e.bufferPaused = true; e.retry = true; e.pausedUntil = until; return e;
+}
+function limitError() {
+  const e = new Error('Buffer request limit reached'); e.retry = true; e.limit = true; return e;
+}
+/** Circuit-breaker gate before any Buffer network call. `probe` is the owner's explicit
+ *  manual sync/test, allowed once through the pause. Returns the usage state. */
+async function bufferGate(probe) {
+  const usage = await bufferUsage();
+  if (usage.paused && !probe) throw pausedError(usage.paused_until);
+  return usage;
+}
+const LIMIT_TEXT = /rate.?limit|usage limit|too many requests|request limit/i;
+
 // ---------------- Buffer: GraphQL and the upload service ----------------
 async function bufferKey() { const k = open((await raw()).buffer.api_key); if (!k) { const e = new Error('the Buffer key is not set'); e.config = true; throw e; } return k; }
-async function gql(q, variables, key) {
-  const r = await http(at('https://api.buffer.com', 'buffer'), { method: 'POST', headers: { authorization: `Bearer ${key || await bufferKey()}`, 'content-type': 'application/json' }, body: JSON.stringify({ query: q, variables }) });
+async function gql(q, variables, key, { probe = false } = {}) {
+  const usage = await bufferGate(probe);
+  const bearer = key || await bufferKey();
+  await countBufferCall();
+  const r = await http(at('https://api.buffer.com', 'buffer'), { method: 'POST', headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' }, body: JSON.stringify({ query: q, variables }) });
+  if (r.status === 429) { await setBufferPause(); throw limitError(); }
   if (r.status === 401 || r.status === 403) throw new Error('Buffer refused the key');
-  if (r.status === 429) { const e = new Error('Buffer request limit reached'); e.retry = true; throw e; }
   if (r.status >= 500) { const e = new Error(`Buffer answered ${r.status}`); e.ambiguous = true; throw e; }
-  if (!r.json || (r.json.errors && r.json.errors.length)) throw new Error(`Buffer: ${(r.json && r.json.errors[0].message) || `answered ${r.status}`}`.slice(0, 400));
+  if (!r.json || (r.json.errors && r.json.errors.length)) {
+    const message = (r.json && r.json.errors[0].message) || `answered ${r.status}`;
+    if (LIMIT_TEXT.test(message)) { await setBufferPause(); throw limitError(); }
+    throw new Error(`Buffer: ${message}`.slice(0, 400));
+  }
+  if (usage.paused_until || usage.last_pause && new Date(usage.last_pause.until) > new Date()) await clearBufferPause().catch(() => {});
   return r.json.data;
 }
-async function bufferAccount(key) {
-  const orgs = (await gql('query{account{organizations{id name}}}', {}, key)).account.organizations || [];
+async function bufferAccount(key, opts) {
+  const orgs = (await gql('query{account{organizations{id name}}}', {}, key, opts)).account.organizations || [];
   const out = [];
   for (const o of orgs) {
-    const ch = (await gql('query($o:OrganizationId!){channels(input:{organizationId:$o}){id name displayName service isDisconnected}}', { o: o.id }, key)).channels || [];
+    const ch = (await gql('query($o:OrganizationId!){channels(input:{organizationId:$o}){id name displayName service isDisconnected}}', { o: o.id }, key, opts)).channels || [];
     out.push({ id: o.id, name: o.name, channels: ch.map(c => ({ id: c.id, name: c.displayName || c.name, service: c.service, disconnected: !!c.isDisconnected })) });
   }
   return out;
 }
 const enabledChannels = async () => ((await raw()).buffer.channels || []).filter(c => c.enabled && !c.disconnected);
 
-async function listPosts({ status, since }) {
+async function listPosts({ status, since, probe = false }) {
   const b = (await raw()).buffer; const out = []; let after = null;
   const ids = (b.channels || []).filter(c => c.enabled).map(c => c.id);
   if (!ids.length) return out;
@@ -477,7 +572,7 @@ async function listPosts({ status, since }) {
     let d;
     try {
       d = await gql(`query($first:Int,$after:String,$input:PostsInput!){posts(first:$first,after:$after,input:$input){edges{node{${fields}}}pageInfo{hasNextPage endCursor}}}`,
-        { first: 100, after, input: { organizationId: b.organization_id, filter: { status, channelIds: ids, ...(since ? { dueAt: { start: since.toISOString() } } : {}) } } });
+        { first: 100, after, input: { organizationId: b.organization_id, filter: { status, channelIds: ids, ...(since ? { dueAt: { start: since.toISOString() } } : {}) } } }, null, { probe });
     } catch (e) {
       if (!fields.includes('assets') || !/asset|field|Cannot query/i.test(e.message)) throw e;
       fields = fields.replace(/ assets\{[^}]*\}/, ''); i--; continue;
@@ -489,40 +584,51 @@ async function listPosts({ status, since }) {
   return out;
 }
 // Copy a public file to Buffer. → { id, status: ready | processing | failed }
-async function uploadByUrl(url, name) {
-  const b = (await raw()).buffer;
-  const r = await http(at('https://uploads.buffer.com/uploads/url', 'buffer-upload'), { method: 'POST', headers: { authorization: `Bearer ${await bufferKey()}`, 'content-type': 'application/json', prefer: 'wait=30' },
+async function uploadByUrl(url, name, { probe = false } = {}) {
+  const usage = await bufferGate(probe);
+  const b = (await raw()).buffer; const bearer = await bufferKey();
+  await countBufferCall();
+  const r = await http(at('https://uploads.buffer.com/uploads/url', 'buffer-upload'), { method: 'POST', headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json', prefer: 'wait=30' },
     body: JSON.stringify({ url, metadata: { name, organizationId: b.organization_id } }) }, { timeout: 45000 });
-  if ((r.status === 200 || r.status === 202) && r.json && r.json.id) return { id: r.json.id, status: r.json.status || 'ready' };
-  const e = new Error(`Buffer could not take the file ${name} (${r.status})`); e.retry = r.status === 429 || r.status >= 500; throw e;
+  if (r.status === 429) { await setBufferPause(); throw limitError(); }
+  if ((r.status === 200 || r.status === 202) && r.json && r.json.id) {
+    if (usage.paused_until) await clearBufferPause().catch(() => {});
+    return { id: r.json.id, status: r.json.status || 'ready' };
+  }
+  const e = new Error(`Buffer could not take the file ${name} (${r.status})`); e.retry = r.status >= 500; throw e;
 }
-async function assetStatus(ids) {
+async function assetStatus(ids, opts) {
   const b = (await raw()).buffer;
-  const d = await gql('query($i:AssetsInput!){assets(input:$i){edges{node{id status}}}}', { i: { organizationId: b.organization_id, ids } });
+  const d = await gql('query($i:AssetsInput!){assets(input:$i){edges{node{id status}}}}', { i: { organizationId: b.organization_id, ids } }, null, opts);
   return new Map(d.assets.edges.map(e => [e.node.id, e.node.status]));
 }
 const RESULT = '__typename ... on PostActionSuccess{post{id status dueAt}} ... on MutationError{message}';
-async function mutate(name, type, input) {
-  const d = (await gql(`mutation($input:${type}!){${name}(input:$input){${RESULT}}}`, { input }))[name];
+async function mutate(name, type, input, opts) {
+  const d = (await gql(`mutation($input:${type}!){${name}(input:$input){${RESULT}}}`, { input }, null, opts))[name];
   if (!d.post) throw new Error(`Buffer: ${d.message || 'the post was refused'}`);
   return d.post;
 }
-const createPost = (input) => mutate('createPost', 'CreatePostInput', input);
-const editPost = (input) => mutate('editPost', 'EditPostInput', input);
-async function deletePost(id) {
-  const d = (await gql('mutation($input:DeletePostInput!){deletePost(input:$input){__typename ... on DeletePostSuccess{id} ... on MutationError{message}}}', { input: { id } })).deletePost;
+const createPost = (input, opts) => mutate('createPost', 'CreatePostInput', input, opts);
+const editPost = (input, opts) => mutate('editPost', 'EditPostInput', input, opts);
+async function deletePost(id, opts) {
+  const d = (await gql('mutation($input:DeletePostInput!){deletePost(input:$input){__typename ... on DeletePostSuccess{id} ... on MutationError{message}}}', { input: { id } }, null, opts)).deletePost;
   if (!d.id) throw new Error(`Buffer: ${d.message || 'the post was not deleted'}`);
 }
 
 // ---------------- settings ----------------
-function present(c) {
+function present(c, usage) {
+  const sync = bufferSyncSettings(c.buffer);
   return { worker: { token_id: workerTokenId(c), poll_times: pollTimes(c), standby_times: standbyTimes(c) },
     claude: { url: c.claude.url || '', token: describe(c.claude.token), linked: linked(c), poll_times: pollTimes(c) }, blog: { token: describe(c.blog.token), checked_at: c.blog.checked_at || null },
     buffer: { api_key: describe(c.buffer.api_key), organization_id: c.buffer.organization_id || null, organization: c.buffer.organization || null, organizations: c.buffer.organizations || [],
-      channels: c.buffer.channels || [], queue_limit: c.buffer.queue_limit || 10, checked_at: c.buffer.checked_at || null } };
+      channels: c.buffer.channels || [], queue_limit: c.buffer.queue_limit || 10, checked_at: c.buffer.checked_at || null,
+      sync: { ...sync, estimated_monthly_calls: sync.times.length * 30,
+        calls_30d: usage ? usage.calls_30d : null, budget_reached: usage ? usage.calls_30d >= sync.monthly_budget : false,
+        last_sync_at: usage ? usage.last_sync_at : null, paused: usage ? usage.paused : false,
+        paused_until: usage ? usage.paused_until : null, pause_reason: usage ? usage.pause_reason : null } } };
 }
 async function get(actor) { requirePerm(actor, 'content.manage'); const c = await raw();
-  return { ...present(c), instant_starts: (await instantStarts(actor)).items, pass_registry: await passRegistry(c) }; }
+  return { ...present(c, await bufferUsage()), instant_starts: (await instantStarts(actor)).items, pass_registry: await passRegistry(c) }; }
 
 async function save(actor, b = {}) {
   requirePerm(actor, 'content.manage');
@@ -560,7 +666,9 @@ async function save(actor, b = {}) {
       let key = null;
       if (b.buffer.api_key) { key = String(b.buffer.api_key).trim(); if (key.length < 16 || /\s/.test(key)) throw bad('the Buffer key looks incomplete'); next.buffer.api_key = seal(key); changed.push('buffer.api_key'); }
       if (key || b.buffer.refresh || b.buffer.organization_id) {
-        let orgs; try { orgs = await bufferAccount(key || open(next.buffer.api_key)); } catch (e) { throw bad(e.message); }
+        // Saving a key / refreshing channels is the owner's explicit manual action: one probe
+        // is allowed through a limit pause (owner 6.178).
+        let orgs; try { orgs = await bufferAccount(key || open(next.buffer.api_key), { probe: true }); } catch (e) { throw bad(e.message); }
         const want = b.buffer.organization_id || next.buffer.organization_id; const org = orgs.find(o => o.id === want) || orgs[0];
         if (!org) throw bad('this Buffer account has no organization');
         const was = new Map((next.buffer.channels || []).map(c => [c.id, c]));
@@ -575,9 +683,10 @@ async function save(actor, b = {}) {
         changed.push('buffer.channels');
       }
       if (b.buffer.queue_limit !== undefined) { const n = Number(b.buffer.queue_limit); if (!Number.isInteger(n) || n < 1 || n > 2000) throw bad('queue_limit must be 1 to 2000'); next.buffer.queue_limit = n; changed.push('buffer.queue_limit'); }
+      if (b.buffer.sync !== undefined) { next.buffer.sync = validBufferSync(b.buffer.sync, bufferSyncSettings(next.buffer)); changed.push('buffer.sync'); }
     }
   }
-  if (!changed.length) return present(cur);
+  if (!changed.length) return present(cur, await bufferUsage());
   const previousId = workerTokenId(cur); const currentId = workerTokenId(next);
   await tx(async (db) => {
     await putSetting(db, 'content_connections', next);
@@ -591,7 +700,7 @@ async function save(actor, b = {}) {
     if (previousId !== currentId && currentId)
       await db.query(`UPDATE api_tokens SET pending_order='start', order_issued_at=now(), order_acknowledged_at=NULL WHERE id=$1`, [currentId]);
   });
-  if (previousId === currentId) return present(next);
+  if (previousId === currentId) return present(next, await bufferUsage());
   // Executor switch (owner 6.89): the previous assistant drops to cheap
   // standby checks on its own at its next pass; the new executor starts now
   // when it has an instant-start link, otherwise it resumes by itself at its
@@ -641,15 +750,16 @@ async function save(actor, b = {}) {
     await emit(db, 'executor.changed', { aggregateType: 'settings', aggregateId: 'content_connections',
       payload: { executor_change: change }, idempotencyKey: `executor.changed:${previousId || 0}:${currentId || 0}:${Date.now()}` });
   });
-  return { ...present(next), executor_change: change };
+  return { ...present(next, await bufferUsage()), executor_change: change };
 }
 async function test(actor, what) {
   requirePerm(actor, 'content.manage');
   try {
     if (what === 'blog') { const s = await blog('blog_status'); return { ok: true, live: s.lastBuild && s.lastBuild.live, scheduled: s.lastBuild && s.lastBuild.scheduled }; }
-    if (what === 'buffer') { const o = await bufferAccount(await bufferKey()); return { ok: true, organizations: o.length, channels: o.reduce((n, x) => n + x.channels.length, 0) }; }
+    if (what === 'buffer') { const o = await bufferAccount(await bufferKey(), { probe: true }); return { ok: true, organizations: o.length, channels: o.reduce((n, x) => n + x.channels.length, 0) }; }
   } catch (e) { return { ok: false, error: e.message }; }
   throw bad('what must be blog or buffer');
 }
 
-module.exports = { POLL_TIMES, STANDBY_TIMES, PASS_METHODS, linked, pollTimes, standbyTimes, validTimes, workerTokenId, workerInfo, eligibleExecutors, resolveExecutor, passRegistry, registerPass, touchCheckin, touchClaim, takeOrder, ORDER_AR, raw, get, save, test, fireClaude, fireExecutor, validateInstantUrl, instantStarts, saveInstantStart, removeInstantStart, testInstantStart, blog, blogReady, BLOG_CLIENT_TYPES, blogKeys, createBlogKey, testBlogKey, updateBlogKey, revealBlogKey, revokeBlogKey, verifyBlogKey, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS };
+module.exports = { POLL_TIMES, STANDBY_TIMES, PASS_METHODS, linked, pollTimes, standbyTimes, validTimes, workerTokenId, workerInfo, eligibleExecutors, resolveExecutor, passRegistry, registerPass, touchCheckin, touchClaim, takeOrder, ORDER_AR, raw, get, save, test, fireClaude, fireExecutor, validateInstantUrl, instantStarts, saveInstantStart, removeInstantStart, testInstantStart, blog, blogReady, BLOG_CLIENT_TYPES, blogKeys, createBlogKey, testBlogKey, updateBlogKey, revealBlogKey, revokeBlogKey, verifyBlogKey, enabledChannels, listPosts, uploadByUrl, assetStatus, createPost, editPost, deletePost, CHANNELS,
+  BUFFER_SYNC_DEFAULTS, bufferSyncSettings, validBufferSync, bufferUsage, bufferGate, markBufferSync, markBufferSlot, riyadhDay };

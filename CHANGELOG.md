@@ -11,6 +11,26 @@ are named here.
 
 ## [Unreleased]
 
+### Buffer sync settings and API quota guard (owner 6.178, 2026-12-28)
+
+- Root cause of the exhausted Buffer quota: the Hub read Buffer back every 15 minutes with
+  two API calls each — 5,760 calls per 30 days against the free plan's 3,000 API calls per
+  rolling 30 days for the whole account (the 10-queued-per-channel limit is separate).
+- Automatic Buffer sync now runs at owner-chosen Asia/Riyadh times in the Buffer card
+  (default 08:00, 14:00, 19:30, 23:40; on/off toggle, 1–12 times), one combined query per
+  sync for every status due from 14 days ago onward, with the monthly estimate shown in the
+  card (120 calls by default) and at most one catch-up sync after a restart or pause.
+- Every Buffer network call the Hub makes (GraphQL and uploads) is counted in per-day
+  buckets (`buffer_api_usage` settings key, pruned to 30 days). Automatic sync pauses at an
+  owner-set monthly budget (default 2,400) with the reason shown in the card; publishing and
+  manual sync continue.
+- A 429/limit answer from Buffer opens a circuit breaker (default 12 hours, editable 1–72):
+  no Buffer call at all until it ends, approved posts wait without failing, and a post held
+  by the pause still goes out afterwards. A manual sync/test by the owner probes once
+  through the pause. Essential syncs (lost send answer, share-now confirmation) run over
+  budget but wait out a pause.
+- No database migration (settings JSON). Regression tests in `hub-content.test.js`.
+
 ### Landing component polish (owner 6.177, 2026-12-26)
 
 - Hero flow stage is lighter and more readable (brighter glass panel and nodes,

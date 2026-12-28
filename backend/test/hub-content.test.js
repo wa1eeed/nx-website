@@ -8,7 +8,7 @@ const zlib = require('node:zlib');
 
 const R2 = 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev';
 let pool, server, base, out, aiToken, admin, S, E, C;
-const W = { fires: [], fireStatus: 200, blog: new Map(), buffer: new Map(), uploads: 0, lose: false, calls: [] };
+const W = { fires: [], fireStatus: 200, blog: new Map(), buffer: new Map(), uploads: 0, lose: false, calls: [], bufferCalls: 0, bufferLimit: false };
 let n = 0; const oid = () => (++n).toString(16).padStart(24, '0');
 
 function png(w, h) { const b = Buffer.alloc(33); b.writeUInt32BE(0x89504E47, 0); b.writeUInt32BE(0x0D0A1A0A, 4); b.writeUInt32BE(13, 8); b.write('IHDR', 12, 'latin1'); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); return b; }
@@ -24,7 +24,7 @@ function outside(req, res) {
     if (req.url.startsWith('/instant/')) { W.fires.push({ instant: req.url, text: JSON.parse(b).text, auth: req.headers.authorization }); return J(200, { session_url: 'https://provider.example/s1' }); }
     if (req.url.startsWith('/claude/')) { W.fires.push({ text: JSON.parse(b).text, auth: req.headers.authorization }); return W.fireStatus === 200 ? J(200, { claude_code_session_url: 'https://claude.ai/code/session_1' }) : J(W.fireStatus, { error: { message: 'no' } }); }
     if (req.url.startsWith('/media/')) { const m = /(\d+)x(\d+)\.(png|mp4)/.exec(req.url); if (!m) { res.writeHead(404); return res.end(); } res.writeHead(206); return res.end((m[3] === 'png' ? png : mp4)(+m[1], +m[2])); }
-    if (req.url === '/buffer-upload') { W.uploads++; return J(200, { id: `asset${W.uploads}`, status: 'ready' }); }
+    if (req.url === '/buffer-upload') { W.bufferCalls++; if (W.bufferLimit) return J(429, {}); W.uploads++; return J(200, { id: `asset${W.uploads}`, status: 'ready' }); }
     if (req.url.startsWith('/blog/')) {
       if (req.url !== '/blog/blog-secret-key-1') return J(403, {});
       const { name, arguments: a } = JSON.parse(b).params; W.calls.push(name); const ok = (o) => J(200, { result: { content: [{ type: 'text', text: JSON.stringify(o) }] } });
@@ -42,6 +42,7 @@ function outside(req, res) {
       if (name === 'unpublish_post') { p.status = 'draft'; p.live = false; return ok({ ok: true }); }
     }
     if (req.url === '/buffer') {
+      W.bufferCalls++; if (W.bufferLimit) return J(429, {});
       if (req.headers.authorization !== 'Bearer buffer-key-123456789') return J(401, {});
       const { query: q, variables: v } = JSON.parse(b); const D = (data) => J(200, { data });
       if (q.includes('account{')) return D({ account: { organizations: [{ id: 'org1', name: 'NX' }] } });
@@ -533,4 +534,95 @@ test('social plan: planned topics are added, edited, shown in the calendar, hand
   ok(await ui('POST', `/items/${undated}/cancel`));
   assert.deepEqual(ok(await ui('GET', '/items?stream=social&kind=post&status=planned')).items.map(x => x.id), [far]);
   ok(await ui('POST', `/items/${far}/cancel`));
+});
+
+test('buffer sync settings: defaults, validation, and the daily schedule (owner 6.178)', async () => {
+  const c = ok(await ui('GET', '/connections'));
+  assert.deepEqual(c.buffer.sync.times, ['08:00', '14:00', '19:30', '23:40'], 'four syncs a day by default, not 96');
+  assert.equal(c.buffer.sync.enabled, true); assert.equal(c.buffer.sync.monthly_budget, 2400);
+  assert.equal(c.buffer.sync.pause_hours, 12); assert.equal(c.buffer.sync.estimated_monthly_calls, 120);
+  assert.ok(c.buffer.sync.calls_30d > 0, 'calls the Hub already made are counted');
+  for (const sync of [{ times: ['25:00'] }, { times: [] }, { times: Array.from({ length: 13 }, (_, i) => `${String(i).padStart(2, '0')}:00`) },
+    { monthly_budget: 50 }, { monthly_budget: 100001 }, { pause_hours: 0 }, { pause_hours: 73 }, { enabled: 'yes' }])
+    assert.equal((await ui('PUT', '/connections', { buffer: { sync } })).status, 400, JSON.stringify(sync));
+  const saved = ok(await ui('PUT', '/connections', { buffer: { sync: { times: ['19:30', '08:00', '08:00'] } } }));
+  assert.deepEqual(saved.buffer.sync.times, ['08:00', '19:30'], 'deduplicated and sorted');
+  assert.equal(saved.buffer.sync.estimated_monthly_calls, 60);
+  ok(await ui('PUT', '/connections', { buffer: { sync: { enabled: true, times: ['08:00', '14:00', '19:30', '23:40'], monthly_budget: 2400, pause_hours: 12 } } }));
+  const times = C.BUFFER_SYNC_DEFAULTS.times;
+  assert.equal(E.syncSlotDue(times, null, S.at('2026-12-28', '09:00')), '2026-12-28T08:00');
+  assert.equal(E.syncSlotDue(times, '2026-12-28T08:00', S.at('2026-12-28', '09:00')), null, 'a done slot never repeats');
+  assert.equal(E.syncSlotDue(times, '2026-12-28T19:30', S.at('2026-12-28', '23:41')), '2026-12-28T23:40');
+  assert.equal(E.syncSlotDue(times, '2026-12-28T23:40', S.at('2026-12-29', '07:00')), null);
+  assert.equal(E.syncSlotDue(times, '2026-12-20T08:00', S.at('2026-12-28', '15:00')), '2026-12-28T14:00', 'one catch-up only after days away, no burst');
+});
+
+test('buffer sync: one combined call, counted, old buckets pruned (owner 6.178)', async () => {
+  await pool.query(`DELETE FROM settings WHERE key='buffer_api_usage'`);
+  W.bufferCalls = 0; await E.sync(true);
+  assert.equal(W.bufferCalls, 1, 'one combined listPosts call per sync, not open+sent');
+  let usage = await C.bufferUsage(); assert.equal(usage.calls_30d, 1); assert.ok(usage.last_sync_at);
+  const today = C.riyadhDay();
+  await pool.query(`UPDATE settings SET value = value || $1::jsonb WHERE key='buffer_api_usage'`,
+    [JSON.stringify({ days: { '2020-01-01': 50, [today]: 1 } })]);
+  W.bufferCalls = 0; await E.sync(true); assert.equal(W.bufferCalls, 1);
+  usage = await C.bufferUsage(); assert.equal(usage.calls_30d, 2, 'the 2020 bucket never counts');
+  assert.ok(!('2020-01-01' in usage.days), 'old buckets are pruned');
+  const c = ok(await ui('GET', '/connections')); assert.equal(c.buffer.sync.calls_30d, 2); assert.ok(c.buffer.sync.last_sync_at);
+});
+
+test('buffer budget guard pauses automatic sync, never publishing (owner 6.178)', async () => {
+  ok(await ui('PUT', '/connections', { buffer: { sync: { monthly_budget: 100 } } }));
+  const today = C.riyadhDay();
+  await pool.query(`INSERT INTO settings(key, value) VALUES ('buffer_api_usage', $1::jsonb)
+    ON CONFLICT (key) DO UPDATE SET value = $1::jsonb`,
+    [JSON.stringify({ days: { [today]: 150 }, last_slot: null, paused_until: null })]);
+  E.state.essentialSyncAt = 0; // no essential sync pending from earlier tests
+  W.bufferCalls = 0; await E.sync(false, S.at(today, '23:41'));
+  assert.equal(W.bufferCalls, 0, 'over budget: automatic sync makes no Buffer call');
+  assert.match(E.state.bufferNote, /حدك الشهري/);
+  const id = (await q1(`INSERT INTO content_items(stream, kind, status, title, publish_at, channel, text, created_by)
+    VALUES ('social','post','approved','x',now() + interval '2 days','twitter','منشور فوق حد المزامنة','t') RETURNING id`)).id;
+  await E.deliver();
+  assert.equal((await q1('SELECT status FROM content_items WHERE id=$1', [id])).status, 'scheduled', 'publishing still goes out over the sync budget');
+  assert.ok(W.bufferCalls >= 1);
+  ok(await ui('POST', `/items/${id}/cancel`));
+  ok(await ui('PUT', '/connections', { buffer: { sync: { monthly_budget: 2400 } } }));
+  await pool.query(`DELETE FROM settings WHERE key='buffer_api_usage'`);
+});
+
+test('buffer 429 opens the circuit breaker; manual probe closes it (owner 6.178)', async () => {
+  await pool.query(`DELETE FROM settings WHERE key='buffer_api_usage'`);
+  W.bufferLimit = true; W.bufferCalls = 0;
+  await E.sync(true);
+  assert.equal(W.bufferCalls, 1, 'the manual sync probed once and met the limit');
+  let usage = await C.bufferUsage(); assert.equal(usage.paused, true); assert.ok(usage.paused_until);
+  const hours = (new Date(usage.paused_until) - Date.now()) / 3600e3;
+  assert.ok(hours > 11 && hours <= 12, `paused about 12 hours, got ${hours}`);
+  const c = ok(await ui('GET', '/connections')); assert.equal(c.buffer.sync.paused, true); assert.ok(c.buffer.sync.paused_until);
+  W.bufferCalls = 0; await E.sync(false, new Date(Date.now() + 3600e3));
+  assert.equal(W.bufferCalls, 0, 'automatic sync makes no call while paused');
+  const id = (await q1(`INSERT INTO content_items(stream, kind, status, title, publish_at, channel, text, created_by)
+    VALUES ('social','post','approved','x',now() + interval '2 days','twitter','منشور ينتظر فك الإيقاف','t') RETURNING id`)).id;
+  await E.deliver();
+  assert.equal(W.bufferCalls, 0, 'deliver makes no call while paused');
+  assert.equal((await q1('SELECT status FROM content_items WHERE id=$1', [id])).status, 'approved', 'held, not failed');
+  W.bufferLimit = false;
+  assert.equal(ok(await ui('POST', '/connections/buffer/test')).ok, true, 'the owner test probes through the pause');
+  usage = await C.bufferUsage(); assert.equal(usage.paused, false, 'a successful probe closes the breaker');
+  await E.deliver();
+  assert.equal((await q1('SELECT status FROM content_items WHERE id=$1', [id])).status, 'scheduled');
+  ok(await ui('POST', `/items/${id}/cancel`));
+  // A 429 during delivery itself: pause opens, the post stays approved, retries stop.
+  const id2 = (await q1(`INSERT INTO content_items(stream, kind, status, title, publish_at, channel, text, created_by)
+    VALUES ('social','post','approved','x',now() + interval '2 days','twitter','منشور يصطدم بالحد','t') RETURNING id`)).id;
+  W.bufferLimit = true; W.bufferCalls = 0; await E.deliver();
+  assert.equal(W.bufferCalls, 1); assert.equal((await C.bufferUsage()).paused, true);
+  assert.equal((await q1('SELECT status FROM content_items WHERE id=$1', [id2])).status, 'approved');
+  W.bufferCalls = 0; await E.deliver(); assert.equal(W.bufferCalls, 0, 'no minute-by-minute retry burning the quota');
+  W.bufferLimit = false; await E.sync(true);
+  assert.equal((await C.bufferUsage()).paused, false);
+  await E.deliver();
+  assert.equal((await q1('SELECT status FROM content_items WHERE id=$1', [id2])).status, 'scheduled');
+  ok(await ui('POST', `/items/${id2}/cancel`));
 });

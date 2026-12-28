@@ -19,7 +19,7 @@ const { tagText } = require('../tracking/utm');
 
 const CATCH_UP = 30 * 60e3;       // a restart may start a run up to 30 minutes late
 const RETRY = [60, 180, 600];     // seconds between start attempts
-const state = { syncedAt: null, syncError: null, nextSync: 0, nextBlog: 0 };
+const state = { syncedAt: null, syncError: null, nextBlog: 0, essentialSyncAt: 0, bufferNote: null };
 const problem = (db, payload, key) => emit(db, 'content.problem', { aggregateType: 'content', aggregateId: payload.run_id || payload.item_id || null, payload, idempotencyKey: `content.problem:${key}` });
 const actor = systemActor('content-engine');
 
@@ -105,6 +105,10 @@ const failItem = (it, message) => tx(async (db) => { const r = (await db.query(`
 
 async function deliver() {
   const conf = (await C.raw()).buffer; if (!conf.api_key) return;
+  // Circuit breaker (owner 6.178): while Buffer is limit-paused, make no Buffer call at all;
+  // approved posts simply wait, none is failed for the pause.
+  const usage = await C.bufferUsage();
+  if (usage.paused) { state.bufferNote = `مزامنة ونشر Buffer موقّفان حتى ${usage.paused_until} بسبب حد الطلبات`; return; }
   const channels = await C.enabledChannels();
   const list = (await query(`SELECT * FROM content_items WHERE kind='post' AND status='approved' AND publish_at < now() + interval '30 days' ORDER BY publish_at LIMIT 100`)).rows;
   if (!list.length) return;
@@ -117,20 +121,24 @@ async function deliver() {
     // Stream switched off: hold its posts. They go out when it is switched on again and their time has not passed.
     // A post a person asked for on the Commands page goes out either way.
     if (!it.data.command && !(await S.stream(it.stream)).enabled) continue;
-    if (left < -3600e3) { await failItem(it, 'فات موعد المنشور بأكثر من ساعة ولم يُرسل'); continue; }
+    // A post whose time passed during a limit pause is held by the pause, not late by neglect:
+    // it still goes out when the pause ends instead of failing (owner 6.178).
+    const heldByPause = usage.last_pause && it.publish_at <= new Date(usage.last_pause.until)
+      && Date.now() - new Date(usage.last_pause.until) < 24 * 3600e3;
+    if (left < -3600e3 && !heldByPause) { await failItem(it, 'فات موعد المنشور بأكثر من ساعة ولم يُرسل'); continue; }
     const room = (queued[it.channel] || 0) < (conf.queue_limit || 10); const now = left <= 60e3;
     if (!room && left > 20 * 60e3) continue; // wait for room; files are prepared in the last 20 minutes
-    try { if (!(await ensureAssets(it))) continue; } catch (e) { if (e.config) return; if (left < 0 || !(e.retry || e.ambiguous)) await failItem(it, e.message); continue; }
+    try { if (!(await ensureAssets(it))) continue; } catch (e) { if (e.config || e.limit || e.bufferPaused) return; if (left < 0 || !(e.retry || e.ambiguous)) await failItem(it, e.message); continue; }
     if (!room && !now) continue;
     if (!(await query(`UPDATE content_items SET status='sending', sending_at=now() WHERE id=$1 AND status='approved' RETURNING id`, [it.id])).rows[0]) continue;
     sent++;
     try {
       const p = await C.createPost(postInput(it, ch.id, now));
       await query(`UPDATE content_items SET status='scheduled', buffer_id=$2, error=NULL, updated_at=now() WHERE id=$1`, [it.id, p.id]); queued[it.channel] = (queued[it.channel] || 0) + 1;
-      if (now) state.nextSync = Math.min(state.nextSync, Date.now() + 120e3);
+      if (now) state.essentialSyncAt = state.essentialSyncAt ? Math.min(state.essentialSyncAt, Date.now() + 120e3) : Date.now() + 120e3;
     } catch (e) {
-      if (e.ambiguous) { state.nextSync = 0; continue; }          // sync decides
-      if (e.retry && left > -1800e3) { await query(`UPDATE content_items SET status='approved', sending_at=NULL WHERE id=$1 AND status='sending'`, [it.id]); return; }
+      if (e.ambiguous) { state.essentialSyncAt = Date.now(); continue; }          // essential sync decides, even over budget
+      if (e.limit || e.bufferPaused || (e.retry && left > -1800e3)) { await query(`UPDATE content_items SET status='approved', sending_at=NULL WHERE id=$1 AND status='sending'`, [it.id]); return; }
       await failItem(it, e.message);
     }
   }
@@ -138,13 +146,16 @@ async function deliver() {
 
 // ---------------- read back ----------------
 const key = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 180);
-async function syncBuffer() {
+async function syncBuffer(probe = false) {
   const conf = (await C.raw()).buffer; const byId = new Map((conf.channels || []).map(c => [c.id, c.service]));
-  if (!conf.api_key || !(conf.channels || []).some(c => c.enabled)) return;
+  if (!conf.api_key || !(conf.channels || []).some(c => c.enabled)) return false;
   const startedAt = new Date();
-  const open = await C.listPosts({ status: ['scheduled', 'sending', 'error'] }); const done = await C.listPosts({ status: ['sent'], since: new Date(Date.now() - 14 * 864e5) });
+  // One combined query per sync (owner 6.178): every status, due from 14 days ago onward.
+  // A dueAt start in the past includes future scheduled posts, so the queue is still read whole;
+  // only error/sending posts due more than 14 days ago fall out of the window.
+  const posts = await C.listPosts({ status: ['scheduled', 'sending', 'error', 'sent'], since: new Date(Date.now() - 14 * 864e5), probe });
   const seen = new Set();
-  for (const p of [...open, ...done]) {
+  for (const p of posts) {
     seen.add(p.id); const service = byId.get(p.channelId); if (!service) continue;
     const status = p.status === 'sent' ? 'published' : p.status === 'error' ? 'failed' : 'scheduled'; const when = p.status === 'sent' ? (p.sentAt || p.dueAt) : p.dueAt;
     let it = (await query('SELECT * FROM content_items WHERE buffer_id=$1', [p.id])).rows[0];
@@ -167,6 +178,8 @@ async function syncBuffer() {
     if (!seen.has(it.buffer_id)) await query(`UPDATE content_items SET status='cancelled', error='حُذف من Buffer', updated_at=now() WHERE id=$1 AND status='scheduled'`, [it.id]);
   }
   for (const it of (await query(`SELECT * FROM content_items WHERE status='sending' AND buffer_id IS NULL AND sending_at < $1::timestamptz - interval '3 minutes'`, [startedAt])).rows) await failItem(it, 'لم يؤكد Buffer استلام المنشور ولم نجده هناك. تأكد من الحساب ثم أعد الإرسال.');
+  await C.markBufferSync();
+  return true;
 }
 const articleIn = (t) => { const m = /nx\.sa\/ar\/blog\/([a-z0-9-]+)/.exec(String(t || '')); return m ? m[1] : null; };
 /** Buffer asset → Hub media entry ({type,url,alt,thumbnail}), the shape submit stores and the UI renders. */
@@ -185,17 +198,51 @@ async function syncBlog() {
   }
 }
 
-async function sync(force) {
-  const now = Date.now(); let err = null;
-  if (force || now >= state.nextBlog) { state.nextBlog = now + 5 * 60e3; if (await C.blogReady()) try { await syncBlog(); } catch (e) { err = `المدونة: ${e.message}`; } }
-  if (force || now >= state.nextSync) { state.nextSync = now + 15 * 60e3; try { await syncBuffer(); } catch (e) { err = `Buffer: ${e.message}`; } }
-  else if (!err) return;
-  state.syncError = err; if (!err) state.syncedAt = new Date().toISOString();
+/** The latest configured Riyadh sync slot at or before `now`, as 'YYYY-MM-DDTHH:MM'. */
+function latestSyncSlot(times, now = new Date()) {
+  for (let i = 0; i < 2; i++) { const d = S.addDays(S.day(now), -i);
+    for (const t of [...times].sort().reverse()) if (S.at(d, t) <= now) return `${d}T${t}`; }
+  return null;
+}
+/** The slot an automatic sync is due for, or null. At most one catch-up after a restart or a
+ *  long pause: only the latest passed slot is ever due, never a burst of missed ones. */
+function syncSlotDue(times, lastSlot, now = new Date()) {
+  const slot = latestSyncSlot(times, now);
+  return slot && slot > (lastSlot || '') ? slot : null;
+}
+
+async function sync(force, now = new Date()) {
+  const t = now.getTime(); let err = null; let attempted = false; let bufferOk = false;
+  if (force || t >= state.nextBlog) { state.nextBlog = t + 5 * 60e3; if (await C.blogReady()) { attempted = true; try { await syncBlog(); } catch (e) { err = `المدونة: ${e.message}`; } } }
+  // Buffer (owner 6.178): manual sync probes once through a limit pause; an essential sync
+  // (a send whose answer was lost, or a share-now confirmation) runs even over the monthly
+  // budget but waits out a pause; automatic sync runs only at the configured Riyadh times,
+  // pauses at the budget, and never retries every minute.
+  const runBuffer = async (probe) => { attempted = true; try { bufferOk = await syncBuffer(probe); if (bufferOk) state.bufferNote = null; return true; }
+    catch (e) { err = `Buffer: ${e.message}`; return e; } };
+  if (force) await runBuffer(true);
+  else if (state.essentialSyncAt && state.essentialSyncAt <= t) {
+    const usage = await C.bufferUsage();
+    if (usage.paused) state.bufferNote = `مزامنة Buffer موقّفة حتى ${usage.paused_until} بسبب حد الطلبات`;
+    else { const r = await runBuffer(false); if (r === true || !(r.limit || r.bufferPaused)) state.essentialSyncAt = 0; }
+  } else {
+    const conf = (await C.raw()).buffer; const settings = C.bufferSyncSettings(conf);
+    if (settings.enabled && conf.api_key && (conf.channels || []).some(c => c.enabled)) {
+      const usage = await C.bufferUsage(); const slot = syncSlotDue(settings.times, usage.last_slot, now);
+      if (slot && usage.paused) state.bufferNote = `مزامنة Buffer موقّفة حتى ${usage.paused_until} بسبب حد الطلبات`;
+      else if (slot && usage.calls_30d >= settings.monthly_budget)
+        state.bufferNote = `المزامنة التلقائية موقّفة: طلبات اللوحة إلى Buffer آخر 30 يوم (${usage.calls_30d}) وصلت حدك الشهري (${settings.monthly_budget}). النشر مستمر، والمزامنة اليدوية تعمل.`;
+      else if (slot) { await C.markBufferSlot(slot); await runBuffer(false); }
+    }
+  }
+  if (!attempted) return;
+  if (err) state.syncError = err;
+  else if (bufferOk) { state.syncError = null; state.syncedAt = new Date().toISOString(); }
 }
 async function syncNow(a) {
   require('../../core/actor').requirePerm(a, 'content.write');
   await sync(true); await audit({ query }, a, 'content.sync', { entityType: 'content', after: { error: state.syncError } });
-  return { ok: !state.syncError, error: state.syncError, synced_at: state.syncedAt };
+  return { ok: !state.syncError, error: state.syncError, synced_at: state.syncedAt, buffer_note: state.bufferNote };
 }
 
 let busy = false;
@@ -203,4 +250,4 @@ async function tick() {
   if (busy) return; busy = true;
   try { for (const step of [schedule, fireWaiting, watch, deliver, sync]) try { await step(); } catch (e) { console.error(`[content] ${step.name}:`, e.message); } } finally { busy = false; }
 }
-module.exports = { tick, schedule, fire, fireWaiting, watch, deliver, sync, syncNow, syncBlog, syncBuffer, postInput, state, actor };
+module.exports = { tick, schedule, fire, fireWaiting, watch, deliver, sync, syncNow, syncBlog, syncBuffer, postInput, state, actor, latestSyncSlot, syncSlotDue };
