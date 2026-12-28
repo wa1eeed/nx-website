@@ -8188,18 +8188,21 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     if (which.includes('buffer')) { const k = secretInput(c.buffer.api_key, 'content.buffer.api_key', ''); const lim = h('input', { type: 'number', min: 1, max: 2000, value: c.buffer.queue_limit }); const boxes = c.buffer.channels.map(x => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: x.id, checked: x.enabled }), h('span', null, ctChan(x.service), ' ', h('bdi', null, x.name), x.disconnected ? h('span', { class: 'ct-err' }, ' (مفصول في Buffer)') : null)));
       // Sync settings (owner 6.178): Buffer's free plan caps API calls at 3,000 per rolling
       // 30 days for the whole account, separate from the 10-queued-per-channel limit.
-      const sy = c.buffer.sync || { enabled: true, times: ['08:00', '14:00', '19:30', '23:40'], monthly_budget: 2400, pause_hours: 12, estimated_monthly_calls: 120, calls_30d: 0 };
+      const sy = c.buffer.sync || { enabled: true, times: ['08:00', '14:00', '19:30', '23:40'], monthly_budget: 2400, pause_hours: 12, publish_probe_hours: 1, estimated_monthly_calls: 120, calls_30d: 0 };
       const syncOn = h('input', { type: 'checkbox', checked: sy.enabled !== false });
       const estimate = h('b', null, num((sy.times || []).length * 30));
       const syncTimes = ctTimes(sy.times || [], 'أوقات المزامنة التلقائية (توقيت الرياض)', null, (list) => { estimate.textContent = num(list.length * 30); });
       const budget = h('input', { type: 'number', min: 100, max: 100000, value: sy.monthly_budget, required: true });
       const pauseH = h('input', { type: 'number', min: 1, max: 72, value: sy.pause_hours, required: true });
+      const probeH = h('input', { type: 'number', min: 0, max: 12, value: sy.publish_probe_hours == null ? 1 : sy.publish_probe_hours, required: true });
       const syncStatus = [
         h('p', { class: 'small' }, ['طلبات اللوحة إلى Buffer آخر 30 يوم: ', h('b', null, num(sy.calls_30d || 0)), ` من حدك الشهري للمزامنة التلقائية (${num(sy.monthly_budget)}). هذا عدّ اللوحة وحدها؛ حد Buffer نفسه 3,000 طلب لكل الحساب وكل ربطاته.`]),
         sy.last_sync_at ? h('p', { class: 'small' }, ['آخر مزامنة ناجحة: ', h('bdi', null, fmtDate(sy.last_sync_at))]) : h('p', { class: 'small' }, 'لم تتم مزامنة ناجحة بعد.'),
-        sy.paused ? h('p', { class: 'small ct-err' }, ['موقّفة الآن: Buffer رد بحد الطلبات، فلا طلبات جديدة حتى ', h('bdi', null, fmtDate(sy.paused_until)), '. المنشورات المجدولة داخل Buffer تخرج في مواعيدها، والجاهزة في اللوحة تنتظر. زر «اختبار» أو مزامنة يدوية يجرب مرة واحدة قبلها.']) : null,
+        sy.paused ? h('p', { class: 'small ct-err' }, ['المزامنة موقّفة الآن: Buffer رد بحد الطلبات، فلا مزامنة تلقائية حتى ', h('bdi', null, fmtDate(sy.paused_until)), '. المنشورات المجدولة داخل Buffer تخرج في مواعيدها، والجاهزة في اللوحة تنتظر.',
+          sy.next_publish_probe_at ? [' تجربة النشر القادمة في ', h('bdi', null, fmtDate(sy.next_publish_probe_at)), ' إن كان منشور معتمد منتظرًا؛ إن نجحت عاد النشر طبيعيًا، وإن رد Buffer بالحد تجدد الإيقاف.'] : ' لا تجربة نشر أثناء هذا الإيقاف.',
+          ' زر «اختبار» أو مزامنة يدوية يجرب مرة واحدة قبلها.']) : null,
         !sy.paused && sy.budget_reached ? h('p', { class: 'small ct-err' }, 'المزامنة التلقائية موقّفة لأن طلبات اللوحة وصلت حدك الشهري. النشر مستمر، والمزامنة اليدوية تعمل، وتعود التلقائية كلما تحررت طلبات قديمة من نافذة 30 يوم.') : null];
-      main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); const b = { queue_limit: Number(lim.value), sync: { enabled: syncOn.checked, times: syncTimes.value(), monthly_budget: Number(budget.value), pause_hours: Number(pauseH.value) } }; if (k.value) b.api_key = k.value; else if (boxes.length) b.enabled = boxes.map(l => l.querySelector('input')).filter(i => i.checked).map(i => i.value); put({ buffer: b }, 'حُفظ ربط Buffer'); } }, h('div', { class: 'nx-row' }, h('h2', null, 'Buffer'), h('span', { class: 'spacer' }), state(c.buffer.api_key.set && boxes.length)), h('p', { class: 'small muted' }, 'أنشئ مفتاح API من إعدادات حسابك في Buffer والصقه هنا. منه تنشر اللوحة وتعرض المجدول.'), fld('مفتاح Buffer', k, 'يُحفظ مشفّراً'),
+      main.appendChild(h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); const b = { queue_limit: Number(lim.value), sync: { enabled: syncOn.checked, times: syncTimes.value(), monthly_budget: Number(budget.value), pause_hours: Number(pauseH.value), publish_probe_hours: Number(probeH.value) } }; if (k.value) b.api_key = k.value; else if (boxes.length) b.enabled = boxes.map(l => l.querySelector('input')).filter(i => i.checked).map(i => i.value); put({ buffer: b }, 'حُفظ ربط Buffer'); } }, h('div', { class: 'nx-row' }, h('h2', null, 'Buffer'), h('span', { class: 'spacer' }), state(c.buffer.api_key.set && boxes.length)), h('p', { class: 'small muted' }, 'أنشئ مفتاح API من إعدادات حسابك في Buffer والصقه هنا. منه تنشر اللوحة وتعرض المجدول.'), fld('مفتاح Buffer', k, 'يُحفظ مشفّراً'),
         boxes.length ? h('div', { class: 'f' }, h('span', null, `القنوات المفعّلة${c.buffer.organization ? ` (${c.buffer.organization})` : ''}`), h('div', { class: 'ct-chs' }, boxes)) : null, fld('حد المنشورات المجدولة لكل قناة في باقتك', lim, 'الباقي ينتظر في طابور اللوحة ويُرسل تلقائياً عند توفر مكان أو عند موعده.'),
         h('h3', null, 'مزامنة Buffer وحماية حد الطلبات'),
         h('p', { class: 'small' }, 'المزامنة تقرأ من Buffer ما نُشر وما تغيّر هناك. كل مزامنة طلب واحد، فالأوقات الأربعة الافتراضية تكلف نحو 120 طلبًا بالشهر بدل آلاف. أوقاتها بعد موجات النشر: صباحًا وظهرًا ومساءً وآخر الليل.'),
@@ -8208,7 +8211,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         h('p', { class: 'small' }, ['تقدير طلبات المزامنة بالشهر بهذه الأوقات: ', estimate, ' طلبًا (عدد الأوقات × 30، طلب واحد لكل مزامنة).']),
         h('div', { class: 'grid2' },
           fld('حد طلبات اللوحة الشهري للمزامنة التلقائية', budget, 'عند بلوغه تقف المزامنة التلقائية وحدها، والنشر والمزامنة اليدوية يستمران. الافتراضي 2,400 من حد Buffer البالغ 3,000.'),
-          fld('مدة الإيقاف بعد رد Buffer بحد الطلبات (ساعة)', pauseH, 'خلالها لا ترسل اللوحة أي طلب إلى Buffer، حتى لا تحرق ما يتحرر. الافتراضي 12 ساعة.')),
+          fld('مدة إيقاف المزامنة بعد رد Buffer بحد الطلبات (ساعة)', pauseH, 'خلالها لا مزامنة تلقائية، حتى لا تحرق اللوحة ما يتحرر من الحد. الافتراضي 12 ساعة.'),
+          fld('تجربة النشر أثناء الإيقاف كل (ساعة)', probeH, 'أثناء الإيقاف تجرّب اللوحة نشر منشور معتمد واحد منتظر كل هذه المدة، ولا تجرّب إلا إن كان منشور منتظرًا فعلًا. إن نجحت التجربة عاد النشر طبيعيًا، وإن رد Buffer بالحد تجدد الإيقاف. صفر يعني إيقافًا كاملًا بلا تجربة. الافتراضي ساعة.')),
         syncStatus,
         h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'), c.buffer.api_key.set ? [test('buffer'), ctBtn('refresh', 'تحديث القنوات', () => put({ buffer: { refresh: true } }, 'حُدّثت القنوات'))] : null))); }
     if (which.includes('blog')) {

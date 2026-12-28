@@ -8,7 +8,7 @@ const zlib = require('node:zlib');
 
 const R2 = 'https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev';
 let pool, server, base, out, aiToken, admin, S, E, C;
-const W = { fires: [], fireStatus: 200, blog: new Map(), buffer: new Map(), uploads: 0, lose: false, calls: [], bufferCalls: 0, bufferLimit: false };
+const W = { fires: [], fireStatus: 200, blog: new Map(), buffer: new Map(), uploads: 0, lose: false, calls: [], bufferCalls: 0, bufferLimit: false, uploadStatus: 200 };
 let n = 0; const oid = () => (++n).toString(16).padStart(24, '0');
 
 function png(w, h) { const b = Buffer.alloc(33); b.writeUInt32BE(0x89504E47, 0); b.writeUInt32BE(0x0D0A1A0A, 4); b.writeUInt32BE(13, 8); b.write('IHDR', 12, 'latin1'); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); return b; }
@@ -24,7 +24,7 @@ function outside(req, res) {
     if (req.url.startsWith('/instant/')) { W.fires.push({ instant: req.url, text: JSON.parse(b).text, auth: req.headers.authorization }); return J(200, { session_url: 'https://provider.example/s1' }); }
     if (req.url.startsWith('/claude/')) { W.fires.push({ text: JSON.parse(b).text, auth: req.headers.authorization }); return W.fireStatus === 200 ? J(200, { claude_code_session_url: 'https://claude.ai/code/session_1' }) : J(W.fireStatus, { error: { message: 'no' } }); }
     if (req.url.startsWith('/media/')) { const m = /(\d+)x(\d+)\.(png|mp4)/.exec(req.url); if (!m) { res.writeHead(404); return res.end(); } res.writeHead(206); return res.end((m[3] === 'png' ? png : mp4)(+m[1], +m[2])); }
-    if (req.url === '/buffer-upload') { W.bufferCalls++; if (W.bufferLimit) return J(429, {}); W.uploads++; return J(200, { id: `asset${W.uploads}`, status: 'ready' }); }
+    if (req.url === '/buffer-upload') { W.bufferCalls++; if (W.bufferLimit) return J(429, {}); if (W.uploadStatus !== 200) return J(W.uploadStatus, {}); W.uploads++; return J(200, { id: `asset${W.uploads}`, status: 'ready' }); }
     if (req.url.startsWith('/blog/')) {
       if (req.url !== '/blog/blog-secret-key-1') return J(403, {});
       const { name, arguments: a } = JSON.parse(b).params; W.calls.push(name); const ok = (o) => J(200, { result: { content: [{ type: 'text', text: JSON.stringify(o) }] } });
@@ -625,4 +625,157 @@ test('buffer 429 opens the circuit breaker; manual probe closes it (owner 6.178)
   await E.deliver();
   assert.equal((await q1('SELECT status FROM content_items WHERE id=$1', [id2])).status, 'scheduled');
   ok(await ui('POST', `/items/${id2}/cancel`));
+});
+
+test('buffer publish probe setting: default 1, validation 0-12, present (owner 6.179)', async () => {
+  const c = ok(await ui('GET', '/connections'));
+  assert.equal(c.buffer.sync.publish_probe_hours, 1, 'one publish probe an hour by default');
+  assert.equal(c.buffer.sync.next_publish_probe_at, null, 'no probe time while not paused');
+  for (const publish_probe_hours of [-1, 13, 1.5, 'x', null, true])
+    assert.equal((await ui('PUT', '/connections', { buffer: { sync: { publish_probe_hours } } })).status, 400, JSON.stringify(publish_probe_hours));
+  assert.equal(ok(await ui('PUT', '/connections', { buffer: { sync: { publish_probe_hours: 0 } } })).buffer.sync.publish_probe_hours, 0, 'zero is off, not the default');
+  assert.equal(ok(await ui('PUT', '/connections', { buffer: { sync: { publish_probe_hours: 12 } } })).buffer.sync.publish_probe_hours, 12);
+  ok(await ui('PUT', '/connections', { buffer: { sync: { publish_probe_hours: 1 } } }));
+});
+
+// Publish-probe helpers: the pause state is written straight into the usage settings key
+// (isolated test DB) and Buffer is the local stand-in above — never a live call.
+const probePause = async (fromAgoMin, untilInH = 11) => {
+  const from = new Date(Date.now() - fromAgoMin * 60e3); const until = new Date(Date.now() + untilInH * 3600e3);
+  await pool.query(`INSERT INTO settings(key, value) VALUES ('buffer_api_usage', $1::jsonb)
+    ON CONFLICT (key) DO UPDATE SET value = $1::jsonb`,
+    [JSON.stringify({ days: {}, paused_from: from.toISOString(), paused_until: until.toISOString(), pause_reason: 'limit',
+      last_pause: { from: from.toISOString(), until: until.toISOString(), reason: 'limit' },
+      last_publish_probe_at: null, publish_probe_failed_ids: [], last_slot: null, last_sync_at: null })]);
+  return { from, until };
+};
+const ageProbe = async (agoMin = 61) => { // the last attempt (and the pause it renewed) was agoMin ago
+  const at = new Date(Date.now() - agoMin * 60e3).toISOString();
+  await pool.query(`UPDATE settings SET value = value || $1::jsonb WHERE key='buffer_api_usage'`,
+    [JSON.stringify({ paused_from: at, last_publish_probe_at: at })]);
+};
+const waitingPost = async (text, days = 2, media = []) => (await q1(
+  `INSERT INTO content_items(stream, kind, status, title, publish_at, channel, text, media, created_by)
+   VALUES ('social','post','approved','x',now() + make_interval(days => $2),'twitter',$1,$3,'t') RETURNING id`,
+  [text, days, JSON.stringify(media)])).id;
+const postStatus = async (id) => (await q1('SELECT status FROM content_items WHERE id=$1', [id])).status;
+
+test('buffer publish probe: first probe one interval after the pause, success clears it, calls counted (owner 6.179)', async () => {
+  await pool.query(`UPDATE content_items SET status='cancelled' WHERE kind='post' AND status='approved'`);
+  ok(await ui('PUT', '/connections', { buffer: { sync: { publish_probe_hours: 1 } } }));
+  W.bufferLimit = false; E.state.essentialSyncAt = 0;
+  await probePause(30); // pause started half an hour ago: no probe yet, never immediately
+  const id = await waitingPost('منشور تجربة النشر');
+  W.bufferCalls = 0; await E.deliver();
+  assert.equal(W.bufferCalls, 0, 'no probe before the first interval has passed');
+  assert.equal(await postStatus(id), 'approved');
+  W.bufferCalls = 0; await E.sync(false, S.at(C.riyadhDay(), '23:41'));
+  assert.equal(W.bufferCalls, 0, 'automatic sync stays paused for the whole pause');
+  const { from } = await probePause(61); // one interval has now passed
+  const c = ok(await ui('GET', '/connections'));
+  assert.equal(c.buffer.sync.paused, true); assert.ok(c.buffer.sync.paused_until);
+  assert.equal(c.buffer.sync.next_publish_probe_at, new Date(from.getTime() + 3600e3).toISOString(), 'card shows the next probe time');
+  W.bufferCalls = 0; await E.deliver();
+  assert.equal(W.bufferCalls, 1, 'exactly one probe call (the post itself, no extra sync)');
+  assert.equal(await postStatus(id), 'scheduled');
+  const usage = await C.bufferUsage();
+  assert.equal(usage.paused, false, 'a successful probe clears the pause');
+  assert.equal(usage.calls_30d, 1, 'the probe call is counted');
+  ok(await ui('POST', `/items/${id}/cancel`));
+  // No waiting post: zero probe calls, and the probe stays due for when one waits.
+  await probePause(120);
+  W.bufferCalls = 0; await E.deliver();
+  assert.equal(W.bufferCalls, 0, 'no waiting post means zero probe calls');
+  assert.equal((await C.bufferUsage()).last_publish_probe_at, null, 'no attempt is recorded without a post');
+  const id2 = await waitingPost('منشور وصل بعد موعد التجربة');
+  W.bufferCalls = 0; await E.deliver();
+  assert.equal(W.bufferCalls, 1, 'the due probe runs once a post is waiting');
+  assert.equal(await postStatus(id2), 'scheduled');
+  assert.equal((await C.bufferUsage()).paused, false);
+  ok(await ui('POST', `/items/${id2}/cancel`));
+});
+
+test('buffer publish probe: repeated 429 re-pauses and spaces probes; sync stays paused (owner 6.179)', async () => {
+  const id1 = await waitingPost('منشور تجربة أول', 2);
+  const id2 = await waitingPost('منشور تجربة ثانٍ', 3);
+  await probePause(120);
+  W.bufferLimit = true; E.state.essentialSyncAt = 0;
+  W.bufferCalls = 0; await E.deliver();
+  assert.equal(W.bufferCalls, 1, 'one post attempted per interval, not both');
+  assert.equal(await postStatus(id1), 'approved'); assert.equal(await postStatus(id2), 'approved');
+  let usage = await C.bufferUsage();
+  assert.equal(usage.paused, true, 'another 429 renews the pause');
+  const hours = (new Date(usage.paused_until) - Date.now()) / 3600e3;
+  assert.ok(hours > 11 && hours <= 12, `sync pause renewed about 12 hours, got ${hours}`);
+  assert.ok(usage.last_publish_probe_at, 'the attempt is recorded');
+  assert.equal(usage.calls_30d, 1, 'the failed probe call is counted');
+  W.bufferCalls = 0; await E.deliver();
+  assert.equal(W.bufferCalls, 0, 'no second probe inside the same interval');
+  await E.sync(false, S.at(C.riyadhDay(), '23:41'));
+  assert.equal(W.bufferCalls, 0, 'automatic sync makes no call while probes run');
+  await ageProbe(); // another interval passes
+  W.bufferCalls = 0; await E.deliver();
+  assert.equal(W.bufferCalls, 1, 'the next probe runs after another interval');
+  assert.equal((await C.bufferUsage()).calls_30d, 2, 'each probe call is counted');
+  assert.equal((await C.bufferUsage()).paused, true);
+  W.bufferLimit = false; await ageProbe();
+  W.bufferCalls = 0; await E.deliver();
+  assert.equal(await postStatus(id1), 'scheduled');
+  assert.equal((await C.bufferUsage()).paused, false, 'success clears the pause');
+  assert.equal(await postStatus(id2), 'scheduled', 'normal delivery resumes in the same pass');
+  ok(await ui('POST', `/items/${id1}/cancel`)); ok(await ui('POST', `/items/${id2}/cancel`));
+});
+
+test('buffer publish probe: zero means a full pause with no probe (owner 6.179)', async () => {
+  ok(await ui('PUT', '/connections', { buffer: { sync: { publish_probe_hours: 0 } } }));
+  await probePause(180);
+  const id = await waitingPost('منشور الإيقاف الكامل');
+  const c = ok(await ui('GET', '/connections'));
+  assert.equal(c.buffer.sync.paused, true);
+  assert.equal(c.buffer.sync.next_publish_probe_at, null, 'no probe time when probes are off');
+  W.bufferCalls = 0; await E.deliver();
+  assert.equal(W.bufferCalls, 0, 'probe off: no Buffer call at all, as before');
+  assert.equal(await postStatus(id), 'approved', 'held, not failed');
+  ok(await ui('PUT', '/connections', { buffer: { sync: { publish_probe_hours: 1 } } }));
+  await pool.query(`DELETE FROM settings WHERE key='buffer_api_usage'`);
+  await E.deliver();
+  assert.equal(await postStatus(id), 'scheduled');
+  ok(await ui('POST', `/items/${id}/cancel`));
+});
+
+test('buffer publish probe: a non-limit failure is not probe-retried every interval (owner 6.179)', async () => {
+  const media = [{ type: 'image', url: 'https://example.com/probe.png' }];
+  // Retryable non-limit failure (upload 500, post still in the future): the post stays
+  // approved but is skipped by later probes, so another waiting post gets the probe.
+  const bad = await waitingPost('منشور ملفه يتعثر', 2, media);
+  const goodPost = await waitingPost('منشور سليم منتظر', 3);
+  await probePause(120);
+  W.uploadStatus = 500; W.bufferCalls = 0; await E.deliver();
+  assert.equal(W.bufferCalls, 1, 'one probe attempt');
+  assert.equal(await postStatus(bad), 'approved', 'existing handling keeps it for normal delivery');
+  assert.equal(await postStatus(goodPost), 'approved', 'no second post probed in the same interval');
+  assert.equal((await C.bufferUsage()).paused, true, 'a non-limit failure does not clear the pause');
+  W.uploadStatus = 200; await ageProbe();
+  W.bufferCalls = 0; await E.deliver();
+  assert.equal(await postStatus(goodPost), 'scheduled', 'the next probe goes to the other waiting post');
+  assert.equal(await postStatus(bad), 'approved', 'the failed post was not probe-retried');
+  assert.equal((await C.bufferUsage()).paused, false);
+  await E.deliver();
+  assert.equal(await postStatus(bad), 'scheduled', 'normal delivery handles it once the pause clears');
+  ok(await ui('POST', `/items/${bad}/cancel`)); ok(await ui('POST', `/items/${goodPost}/cancel`));
+  // Non-retryable non-limit failure (upload 400): existing handling fails the post, and it
+  // never consumes another probe.
+  const dead = await waitingPost('منشور ملفه مرفوض', 2, media);
+  const next = await waitingPost('منشور بعد الفشل', 3);
+  await probePause(120);
+  W.uploadStatus = 400; W.bufferCalls = 0; await E.deliver();
+  assert.equal(W.bufferCalls, 1);
+  assert.equal(await postStatus(dead), 'failed', 'existing fail handling applies to a probe');
+  assert.equal(await postStatus(next), 'approved');
+  W.uploadStatus = 200; await ageProbe();
+  await E.deliver();
+  assert.equal(await postStatus(next), 'scheduled', 'the next interval probes the waiting post');
+  assert.equal(await postStatus(dead), 'failed');
+  ok(await ui('POST', `/items/${next}/cancel`));
+  await pool.query(`DELETE FROM settings WHERE key='buffer_api_usage'`);
 });

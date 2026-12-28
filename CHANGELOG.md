@@ -11,6 +11,25 @@ are named here.
 
 ## [Unreleased]
 
+### Buffer publish probe during the limit pause (owner 6.179, 2026-12-28)
+
+- Refinement of the 6.178 circuit breaker: automatic sync still stays paused for the whole
+  pause after a Buffer 429/limit answer, but delivery may now probe publishing with at most
+  one waiting approved post per probe interval («تجربة النشر أثناء الإيقاف كل» in the Buffer
+  card, `buffer.sync.publish_probe_hours`, default 1 hour, 0–12; 0 is a full pause as
+  before), so publishing resumes as soon as Buffer accepts calls again instead of waiting
+  out the full pause.
+- The first probe runs one interval after the pause started, never immediately, and only
+  when an approved post is waiting and otherwise deliverable; with no waiting post there
+  are zero probe calls. The probe uses the normal delivery path (upload + create as
+  needed) and its calls are counted. Success clears the pause and normal delivery resumes;
+  another 429 renews the sync pause and spaces the next probe by another interval. A
+  non-limit probe failure follows the existing fail handling and that post is not
+  probe-retried every interval. A probe never triggers an extra sync.
+- The Buffer card shows the sync paused-until time and the next publish-probe time while
+  paused. Admin asset `admin.js?v=65`. No database migration (settings JSON; probe state in
+  the existing `buffer_api_usage` key). Regression tests in `hub-content.test.js`.
+
 ### Buffer sync settings and API quota guard (owner 6.178, 2026-12-28)
 
 - Root cause of the exhausted Buffer quota: the Hub read Buffer back every 15 minutes with

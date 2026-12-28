@@ -81,11 +81,11 @@ async function watch() {
 // ---------------- deliver posts ----------------
 const ext = (m) => (/\.(png|jpe?g|mp4)$/i.exec(new URL(m.url).pathname) || [m.type === 'video' ? '.mp4' : '.png'])[0];
 /** Buffer keeps its own copy of every file. → true when all are ready. */
-async function ensureAssets(it) {
+async function ensureAssets(it, opts) {
   const files = [...it.media, ...(it.data.thread || []).flatMap(t => t.media || [])]; const have = { ...(it.data.assets || {}) };
-  for (const m of files) if (!have[m.url]) have[m.url] = await C.uploadByUrl(m.url, `nx-${it.id}-${files.indexOf(m) + 1}${ext(m)}`);
+  for (const m of files) if (!have[m.url]) have[m.url] = await C.uploadByUrl(m.url, `nx-${it.id}-${files.indexOf(m) + 1}${ext(m)}`, opts);
   const wait = Object.values(have).filter(a => a.status === 'processing').map(a => a.id);
-  if (wait.length) { const st = await C.assetStatus(wait); for (const a of Object.values(have)) if (st.has(a.id)) a.status = st.get(a.id); }
+  if (wait.length) { const st = await C.assetStatus(wait, opts); for (const a of Object.values(have)) if (st.has(a.id)) a.status = st.get(a.id); }
   if (Object.values(have).some(a => a.status === 'failed')) throw new Error('Buffer could not read one of the files');
   it.data = { ...it.data, assets: have }; await query(`UPDATE content_items SET data = data || $2 WHERE id=$1`, [it.id, { assets: have }]);
   return Object.values(have).every(a => a.status === 'ready');
@@ -105,10 +105,21 @@ const failItem = (it, message) => tx(async (db) => { const r = (await db.query(`
 
 async function deliver() {
   const conf = (await C.raw()).buffer; if (!conf.api_key) return;
-  // Circuit breaker (owner 6.178): while Buffer is limit-paused, make no Buffer call at all;
-  // approved posts simply wait, none is failed for the pause.
+  // Circuit breaker (owner 6.178): while Buffer is limit-paused, automatic sync stays paused
+  // for the whole pause and approved posts simply wait, none is failed for the pause. The one
+  // exception (owner 6.179) is the publish probe: at most one waiting approved post is
+  // attempted per probe interval — the first one interval after the pause started — through
+  // the normal delivery path below, so publishing resumes as soon as Buffer accepts calls
+  // again. No waiting deliverable post means zero probe calls.
   const usage = await C.bufferUsage();
-  if (usage.paused) { state.bufferNote = `مزامنة ونشر Buffer موقّفان حتى ${usage.paused_until} بسبب حد الطلبات`; return; }
+  let probing = false;
+  if (usage.paused) {
+    const nextProbe = C.nextPublishProbeAt(C.bufferSyncSettings(conf), usage);
+    state.bufferNote = `مزامنة Buffer موقّفة حتى ${usage.paused_until} بسبب حد الطلبات`
+      + (nextProbe ? `، وتجربة نشر منشور معتمد منتظر في ${nextProbe}` : '، والنشر موقّف معها');
+    if (!nextProbe || Date.now() < new Date(nextProbe).getTime()) return;
+    probing = true;
+  }
   const channels = await C.enabledChannels();
   const list = (await query(`SELECT * FROM content_items WHERE kind='post' AND status='approved' AND publish_at < now() + interval '30 days' ORDER BY publish_at LIMIT 100`)).rows;
   if (!list.length) return;
@@ -117,7 +128,11 @@ async function deliver() {
   for (const it of list) {
     if (sent >= 6) break; // spread work over the minutes
     const ch = channels.find(c => c.service === it.channel); const left = it.publish_at - Date.now();
-    if (!ch) { if (left < 0) await failItem(it, 'القناة غير مفعّلة في Buffer'); continue; }
+    // While probing, selection has no side effects: a post that is not deliverable now
+    // (channel off, stream off, expired, no queue room, or already failed a probe for a
+    // non-limit reason) is skipped, never failed, and the next waiting post is considered.
+    if (probing && usage.publish_probe_failed_ids.includes(Number(it.id))) continue;
+    if (!ch) { if (left < 0 && !probing) await failItem(it, 'القناة غير مفعّلة في Buffer'); continue; }
     // Stream switched off: hold its posts. They go out when it is switched on again and their time has not passed.
     // A post a person asked for on the Commands page goes out either way.
     if (!it.data.command && !(await S.stream(it.stream)).enabled) continue;
@@ -125,21 +140,44 @@ async function deliver() {
     // it still goes out when the pause ends instead of failing (owner 6.178).
     const heldByPause = usage.last_pause && it.publish_at <= new Date(usage.last_pause.until)
       && Date.now() - new Date(usage.last_pause.until) < 24 * 3600e3;
-    if (left < -3600e3 && !heldByPause) { await failItem(it, 'فات موعد المنشور بأكثر من ساعة ولم يُرسل'); continue; }
+    if (left < -3600e3 && !heldByPause) { if (!probing) await failItem(it, 'فات موعد المنشور بأكثر من ساعة ولم يُرسل'); continue; }
     const room = (queued[it.channel] || 0) < (conf.queue_limit || 10); const now = left <= 60e3;
     if (!room && left > 20 * 60e3) continue; // wait for room; files are prepared in the last 20 minutes
-    try { if (!(await ensureAssets(it))) continue; } catch (e) { if (e.config || e.limit || e.bufferPaused) return; if (left < 0 || !(e.retry || e.ambiguous)) await failItem(it, e.message); continue; }
+    if (probing && !room && !now) continue; // a probe never spends calls preparing a post it cannot send
+    // The probe attempt is recorded before its first Buffer call: one attempt per interval,
+    // and only once a waiting deliverable post exists.
+    if (probing) await C.markPublishProbe();
+    try {
+      if (!(await ensureAssets(it, probing ? { probe: true } : undefined))) { if (probing) return; continue; }
+    } catch (e) {
+      if (e.config || e.limit || e.bufferPaused) return;
+      if (left < 0 || !(e.retry || e.ambiguous)) await failItem(it, e.message);
+      else if (probing) await C.markPublishProbeFailed(it.id);
+      if (probing) return;
+      continue;
+    }
     if (!room && !now) continue;
-    if (!(await query(`UPDATE content_items SET status='sending', sending_at=now() WHERE id=$1 AND status='approved' RETURNING id`, [it.id])).rows[0]) continue;
+    if (!(await query(`UPDATE content_items SET status='sending', sending_at=now() WHERE id=$1 AND status='approved' RETURNING id`, [it.id])).rows[0]) {
+      if (probing) return; // the attempt is spent; never probe a second post in this interval
+      continue;
+    }
     sent++;
     try {
-      const p = await C.createPost(postInput(it, ch.id, now));
+      const p = await C.createPost(postInput(it, ch.id, now), probing ? { probe: true } : undefined);
       await query(`UPDATE content_items SET status='scheduled', buffer_id=$2, error=NULL, updated_at=now() WHERE id=$1`, [it.id, p.id]); queued[it.channel] = (queued[it.channel] || 0) + 1;
       if (now) state.essentialSyncAt = state.essentialSyncAt ? Math.min(state.essentialSyncAt, Date.now() + 120e3) : Date.now() + 120e3;
+      // A successful probe cleared the pause (any successful Buffer call does): normal
+      // delivery resumes for the remaining waiting posts in this same pass.
+      if (probing) { probing = false; state.bufferNote = null; }
     } catch (e) {
-      if (e.ambiguous) { state.essentialSyncAt = Date.now(); continue; }          // essential sync decides, even over budget
-      if (e.limit || e.bufferPaused || (e.retry && left > -1800e3)) { await query(`UPDATE content_items SET status='approved', sending_at=NULL WHERE id=$1 AND status='sending'`, [it.id]); return; }
+      if (e.ambiguous) { state.essentialSyncAt = Date.now(); if (probing) return; continue; }          // essential sync decides, even over budget
+      if (e.limit || e.bufferPaused || (e.retry && left > -1800e3)) {
+        await query(`UPDATE content_items SET status='approved', sending_at=NULL WHERE id=$1 AND status='sending'`, [it.id]);
+        if (probing && !e.limit && !e.bufferPaused) await C.markPublishProbeFailed(it.id);
+        return;
+      }
       await failItem(it, e.message);
+      if (probing) return;
     }
   }
 }

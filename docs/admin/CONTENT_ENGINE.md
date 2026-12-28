@@ -195,15 +195,29 @@ tab) carries sync settings, stored in `content_connections.buffer.sync`:
   publishing and manual sync continue. The counter is the Hub's own calls only; other
   integrations on the same Buffer account share Buffer's 3,000 but are not counted here.
 - **Pause after a limit answer** (default 12 hours, 1–72). A 429 (or a limit error) from any
-  Buffer call opens a circuit breaker: no Buffer network call at all until the pause ends —
+  Buffer call opens a circuit breaker: automatic sync stays paused for the whole pause —
   delivery holds approved posts without failing them, and a post whose time passed during
   the pause still goes out when it ends. The owner's explicit manual sync or connection test
   may probe once through the pause; a successful probe closes the breaker, another limit
   answer restarts the pause. An essential sync (a send whose answer was lost, a share-now
   confirmation) runs even over the monthly budget but waits out a pause.
+- **Publish probe during the pause** («تجربة النشر أثناء الإيقاف كل», default every 1 hour,
+  0–12; 0 is off — a full pause as before; owner 6.179). While the pause is active, delivery
+  may attempt at most one waiting approved post per probe interval through the normal
+  delivery path (file upload and post creation as needed, counted like any other call); the
+  first probe runs one interval after the pause started, never immediately, and only when a
+  post is actually waiting and otherwise deliverable (channel enabled, stream on, not
+  expired, queue room or due now) — with no waiting post there are zero probe calls. A
+  successful probe clears the pause and normal delivery resumes at once; another 429 renews
+  the sync pause and the next probe waits another interval. A probe that fails for a
+  non-limit reason follows the existing fail handling and that post is not probe-retried
+  every interval. A probe never triggers an extra sync; the essential-sync rules for an
+  ambiguous send are unchanged. Probe state (last attempt, non-limit failures) lives in the
+  same `buffer_api_usage` settings key; no migration.
 - The card shows the Hub's counted calls for the last 30 days, the last successful sync, and
-  the paused-until time and reason while paused. Posts already scheduled inside Buffer
-  publish from Buffer itself during a pause; only the Hub's calls to Buffer stop.
+  while paused the sync paused-until time and the next publish-probe time when probes are
+  enabled. Posts already scheduled inside Buffer publish from Buffer itself during a pause;
+  only the Hub's calls to Buffer stop.
 
 ## Switching over from the older Claude tasks
 
