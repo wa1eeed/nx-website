@@ -189,3 +189,23 @@ test('content problem email is detailed with where-note and no button; summary r
     to_assigned: rule.to_assigned, active: true, detail_level: 'detailed' });
   assert.equal(NT.whereNote('lead.stale', '/admin/#/leads/1'), 'يمكنك الاطلاع على التفاصيل عبر قسم المبيعات، صفحة إدارة العملاء المحتملين.');
 });
+
+test('permanent mail rejection does not burn outbox retries; transient still retries (owner 6.180)', async () => {
+  const lead = await LD.createLead(sales, { source: 'manual', name: 'تجربة رفض دائم', email: 'perm@pipe.example', company: 'PermCo' });
+  const okSend = mailer.send;
+  try {
+    let calls = 0;
+    mailer.send = async () => { calls++; return { ok: false, status: 403, code: 'domain_not_verified', domain: 'server.nx.sa', error: 'Resend returned 403: The server.nx.sa domain is not verified' }; };
+    const e1 = ev('lead.stale', { lead_id: lead.id, kind: 'idle', idle_days: 9 });
+    await NT.handle(e1); // must not throw: no outbox retry for a permanent config error
+    const d = (await pool.query(`SELECT status, attempts, last_error FROM notification_deliveries WHERE event_id=$1 AND channel='email'`, [e1.id])).rows;
+    assert.ok(d.length >= 1 && d.every(x => x.status === 'failed' && x.attempts === 1), 'one attempt each');
+    assert.ok(d.every(x => x.last_error.startsWith('permanent:') && /domain is not verified/.test(x.last_error)), 'real reason recorded');
+    const callsAfterFirst = calls;
+    await NT.handle(e1); // a replay for another handler must not resend the permanent failure
+    assert.equal(calls, callsAfterFirst, 'permanent failure is not resent on replay');
+
+    mailer.send = async () => ({ ok: false, status: 500, error: 'Resend returned 500: boom' });
+    await assert.rejects(NT.handle(ev('lead.stale', { lead_id: lead.id, kind: 'idle', idle_days: 10 })), /failed/, 'transient failure still throws for outbox retry');
+  } finally { mailer.send = okSend; }
+});

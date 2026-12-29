@@ -15,6 +15,8 @@ async function owner(method, path, body) {
   return { status: r.status, json: await r.json().catch(() => null) };
 }
 const RE_KEY = 're_' + 'K'.repeat(30); const R2_SECRET = 'r2secret' + 'z'.repeat(32);
+const ENV_KEY = 're_' + 'E'.repeat(30);
+let resendMode = 'ok'; // ok | domain403 | network — stubbed Resend, never live
 
 test.before(async () => {
   s3 = http.createServer((req, res) => {
@@ -27,7 +29,15 @@ test.before(async () => {
   }).listen(0);
   process.env.R2_ENDPOINT = `http://127.0.0.1:${s3.address().port}`;
   globalThis.fetch = async (url, opts) => {
-    if (String(url).startsWith('https://api.resend.com/')) { resendCalls.push({ auth: opts.headers.Authorization || opts.headers.authorization, body: JSON.parse(opts.body) }); return new Response('{"id":"em_1"}', { status: 200 }); }
+    if (String(url).startsWith('https://api.resend.com/')) {
+      const auth = opts.headers.Authorization || opts.headers.authorization;
+      resendCalls.push({ auth, body: JSON.parse(opts.body) });
+      if (resendMode === 'network') throw new Error('socket hang up');
+      if (resendMode === 'domain403' && auth === `Bearer ${RE_KEY}`) {
+        return new Response(JSON.stringify({ name: 'validation_error', message: 'The server.nx.sa domain is not verified. Please, add and verify your domain on https://resend.com/domains' }), { status: 403 });
+      }
+      return new Response('{"id":"em_1"}', { status: 200 });
+    }
     return realFetch(url, opts);
   };
   await H.createDb();
@@ -66,6 +76,46 @@ test('email settings: Resend key validated, sealed, never returned; the mailer u
   assert.deepEqual([].concat(call.body.to), ['owner@nx.test']);
   const a = (await pool.query(`SELECT after FROM audit_logs WHERE action='settings.mail' ORDER BY id DESC LIMIT 1`)).rows[0];
   assert.ok(a && !JSON.stringify(a.after).includes(RE_KEY), 'audit has no secret');
+});
+
+test('domain not verified on the settings key (owner 6.180): one retry with the server key, real reason kept', async () => {
+  const config = require('../src/config'); const mailer = require('../src/services/mailer');
+  resendMode = 'domain403'; config.resendApiKey = ENV_KEY; mailer.invalidate();
+  try {
+    let before = resendCalls.length;
+    let r = await owner('POST', '/settings/mail/test');
+    assert.equal(r.json.ok, true, JSON.stringify(r.json));
+    assert.equal(r.json.fallback, 'env', 'sent through the server key');
+    assert.deepEqual(resendCalls.slice(before).map(c => c.auth), [`Bearer ${RE_KEY}`, `Bearer ${ENV_KEY}`], 'settings key first, one env retry');
+    const s = await owner('GET', '/settings/mail');
+    assert.equal(s.json.status.lastError.code, 'domain_not_verified', 'warning stays visible in settings');
+    assert.equal(s.json.status.lastError.fallback, 'env');
+    assert.match(s.json.status.lastError.reason, /server\.nx\.sa domain is not verified/);
+
+    // no server key to fall back to: the failure carries the real reason in Arabic
+    config.resendApiKey = ''; mailer.invalidate();
+    before = resendCalls.length;
+    r = await owner('POST', '/settings/mail/test');
+    assert.equal(r.json.ok, false);
+    assert.match(r.json.error, /غير موثّق/, 'plain Arabic reason');
+    assert.match(r.json.error, /server\.nx\.sa domain is not verified/, 'Resend reason preserved');
+    assert.equal(resendCalls.length - before, 1, 'no retry without a different env key');
+
+    // a network failure leaves acceptance unknown: never retried, even with an env key
+    config.resendApiKey = ENV_KEY; resendMode = 'network'; mailer.invalidate();
+    before = resendCalls.length;
+    r = await owner('POST', '/settings/mail/test');
+    assert.equal(r.json.ok, false);
+    assert.match(r.json.error, /تعذّر الوصول إلى Resend/);
+    assert.equal(resendCalls.length - before, 1, 'network failure is not retried');
+
+    // permanent vs transient classification for callers that retry
+    assert.equal(mailer.isPermanent({ ok: false, status: 403 }), true);
+    assert.equal(mailer.isPermanent({ ok: false, status: 401 }), true);
+    assert.equal(mailer.isPermanent({ ok: false, status: 429 }), false);
+    assert.equal(mailer.isPermanent({ ok: false, status: 500 }), false);
+    assert.equal(mailer.isPermanent({ ok: false, code: 'network' }), false);
+  } finally { resendMode = 'ok'; config.resendApiKey = ''; mailer.invalidate(); }
 });
 
 test('storage settings + upload: R2 keys sealed, uploads signed and registered in the library', async () => {

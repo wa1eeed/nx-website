@@ -47,6 +47,7 @@ async function sendTest(actor) {
   mailer.invalidate();
   const r = await mailer.send({ to: to.email, subject: 'NX Business Hub: test email', text: 'Email delivery from the NX control panel works.',
     html: '<p dir="rtl">وصلت رسالة الاختبار من لوحة تحكم NX. البريد يعمل.</p><p>Email delivery from the NX control panel works.</p>' });
-  return { ok: !!r.ok, to: to.email, error: r.ok ? null : (r.skipped ? 'no API key' : (mailer.status().lastError || {}).reason || 'failed') };
+  return { ok: !!r.ok, to: to.email, fallback: r.fallback || null,
+    error: r.ok ? null : `${mailer.describeError(r)}${r.error ? ` (${r.error})` : ''}` };
 }
 module.exports = { get, save, sendTest };

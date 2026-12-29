@@ -337,6 +337,9 @@ async function handle(ev) {
       const d = (await query(`INSERT INTO notification_deliveries(event_id, rule_id, channel, recipient) VALUES ($1,$2,'email',$3)
         ON CONFLICT (event_id, rule_id, recipient) DO UPDATE SET attempts=notification_deliveries.attempts RETURNING *`, [ev.id, rule.id, to])).rows[0];
       if (d.status === 'sent' || d.status === 'skipped') continue;
+      // A permanent rejection (unverified domain, invalid key) was already
+      // recorded; retrying the event for another recipient must not resend it.
+      if (d.status === 'failed' && String(d.last_error || '').startsWith('permanent:')) continue;
       const summary = rule.detail_level === 'summary';
       const mail = { ar: true, title: info.mailTitle || info.title, intro: info.body, rows: summary ? [] : (info.rows || []), quote: summary ? null : (info.quote || null),
         note: whereNote(ev.type, info.link),
@@ -345,9 +348,13 @@ async function handle(ev) {
         time: new Date(ev.occurred_at || Date.now()).toLocaleString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short' }) };
       const r = await mailer.send({ to, subject: info.subject || info.title, text: mailer.textOf(mail), html: mailer.noticeLayout(mail) });
       const status = r.ok ? 'sent' : r.skipped ? 'skipped' : 'failed';
+      const permanent = mailer.isPermanent(r);
       await query(`UPDATE notification_deliveries SET status=$2, attempts=attempts+1, last_error=$3, sent_at=CASE WHEN $2='sent' THEN now() END WHERE id=$1`,
-        [d.id, status, r.ok ? null : String(r.error || r.status || (r.skipped ? 'mail not configured' : 'failed')).slice(0, 300)]);
-      if (status === 'failed') failed = new Error(`email to ${to} failed`);
+        [d.id, status, r.ok ? null : `${permanent ? 'permanent: ' : ''}${String(r.error || r.status || (r.skipped ? 'mail not configured' : 'failed'))}`.slice(0, 300)]);
+      // Only transient failures retry through the outbox; a permanent config
+      // rejection (403 domain not verified, invalid key) once burned all 8
+      // attempts per notice without any chance of succeeding (owner 6.180).
+      if (status === 'failed' && !permanent) failed = new Error(`email to ${to} failed: ${r.error || r.status || 'unknown'}`);
     }
   }
   if (failed) throw failed;   // outbox retries; delivered recipients are skipped next time
@@ -371,6 +378,7 @@ async function markRead(actor, { ids, all } = {}) {
 // ---------- rules (admin) ----------
 async function listRules(actor) {
   requirePerm(actor, 'notifications.manage');
+  await mailer.effective().catch(() => null);
   const rules = (await query(`SELECT * FROM notification_rules ORDER BY event_type, channel`)).rows;
   const log = (await query(`SELECT d.channel, d.recipient, d.status, d.attempts, d.last_error, d.created_at, e.type FROM notification_deliveries d LEFT JOIN domain_events e ON e.id=d.event_id
     WHERE d.channel='email' ORDER BY d.id DESC LIMIT 30`)).rows;

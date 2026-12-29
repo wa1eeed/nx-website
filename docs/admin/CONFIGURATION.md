@@ -59,7 +59,7 @@ The server refuses to start in production when a secret is left at its developme
 | `TRUST_PROXY` | `1` | Number of proxy hops in front of the app. Traefik is one hop; visitor IPs from the site nginx arrive in `X-NX-Client-IP` instead (see `HUB_PROXY_SECRET`). |
 | `MEDIA_HOSTS` | `media.nx.sa,nx.sa,www.nx.sa` | Hosts accepted for media URLs in pages and the media library. |
 | `STANDARDS_DIR` | `backend/standards` | Folder of the 15 permanent standards served over MCP. |
-| `RESEND_API_KEY` | none | Fallback for the Resend key. Prefer الإعدادات → البريد الإلكتروني. |
+| `RESEND_API_KEY` | none | Fallback for the Resend key. Prefer الإعدادات → البريد الإلكتروني. Also the one-time retry key when the settings key is rejected because the sender domain is not verified in its Resend account (owner 6.180); the settings page then shows both remedies. |
 | `MONID_API_KEY` | none | Fallback Monid key for the Social Intelligence Center. Prefer the sealed key entered by the owner in the center page; never exposed to browsers, MCP or logs. |
 | `MONID_API_BASE` | `https://api.monid.ai` | Monid API origin override (tests). |
 | `RESEND_INBOUND_SECRET` | none | Fallback for the Resend Inbound webhook signing secret (`whsec_…`) that verifies customer replies at `/api/hub/webhooks/resend`. Prefer الإعدادات → البريد الإلكتروني. |

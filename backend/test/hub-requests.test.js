@@ -318,3 +318,15 @@ test('follow-up reminder: a request still new after one business day is reminded
   await RQ.remindStale(new Date('2026-12-21T09:00:00+03:00')); // other new requests may remind; this one must not
   assert.equal((await staleEvents()).length, 2, 'no extra reminder events');
 });
+
+test('a rejected customer email (owner 6.180) fails in Arabic and stores the real Resend reason', async () => {
+  const r = (await pool.query(`SELECT id FROM form_submissions WHERE deleted_at IS NULL ORDER BY id LIMIT 1`)).rows[0];
+  const okSend = mailer.send;
+  try {
+    mailer.send = async () => ({ ok: false, status: 403, code: 'domain_not_verified', domain: 'server.nx.sa', error: 'Resend returned 403: The server.nx.sa domain is not verified' });
+    await assert.rejects(RQ.sendEmail(admin(), r.id, { body: 'رسالة لن تصل بسبب النطاق' }), /غير موثّق.*محفوظة كفاشلة/);
+    const m = (await pool.query(`SELECT status, error FROM request_messages WHERE submission_id=$1 AND body_text='رسالة لن تصل بسبب النطاق'`, [r.id])).rows[0];
+    assert.equal(m.status, 'failed');
+    assert.match(m.error, /server\.nx\.sa domain is not verified/, 'stored error is the real reason, not a bare 403');
+  } finally { mailer.send = okSend; }
+});

@@ -126,14 +126,34 @@
       details.length ? h('ul', { class: 'issues' }, details.slice(0, 20).map(d => h('li', null, String(d)))) : null);
   }
   // Run an action; show its error in `slot` (or a toast) and return its result.
-  async function act(fn, okMsg, slot) {
+  async function act(fn, okMsg, slot, opts) {
     if (slot) clear(slot);
     try { const r = await fn(); if (okMsg) toast(okMsg); return r; } catch (e) {
       if (e.status === 401) return null;
-      if (slot) { slot.appendChild(errBox(e)); if (e.code === 'money_attached' || e.code === 'on_hold') toast(errText(e), true); }
+      if (slot) { slot.appendChild(errBox(e)); if ((opts && opts.toastError) || e.code === 'money_attached' || e.code === 'on_hold') toast(errText(e), true); }
       else toast(errText(e), true);
       return null;
     }
+  }
+  // Sending mail (owner 6.180): the actual button is disabled with a visible
+  // busy label, the error lands in a slot beside the compose form AND as a
+  // toast, and the draft is left untouched on failure. The old handler set
+  // `disabled` on the click target — often the icon inside the button — so
+  // the button looked dead while the error rendered at the top of the page.
+  async function busySend(btn, fn, okMsg, slot) {
+    if (!btn) return act(fn, okMsg, slot, { toastError: true }); // never swallow a send
+    if (btn.disabled) return null;
+    const original = [...btn.childNodes];
+    btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+    btn.replaceChildren(h('span', { class: 'si-spinner', 'aria-hidden': 'true' }), 'جارٍ الإرسال…');
+    try { return await act(fn, okMsg, slot, { toastError: true }); }
+    finally { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.replaceChildren(...original); }
+  }
+  // Stored mail errors carry Resend's real reason; show the plain Arabic
+  // meaning first when it is the known domain-not-verified rejection.
+  function mailErrAr(text) {
+    const m = /The ([a-z0-9.-]+\.[a-z]{2,}) domain is not verified/i.exec(String(text || ''));
+    return m ? `لم تُرسل: نطاق المرسل (${m[1]}) غير موثّق في حساب Resend صاحب المفتاح المستخدم. الحل في الإعدادات ← البريد الإلكتروني.` : text;
   }
   const T = {
     status: { draft: 'مسودة', scheduled: 'مجدولة', published: 'منشورة', archived: 'مؤرشفة', expired: 'منتهية',
@@ -3860,16 +3880,26 @@
     const from = h('input', { type: 'text', class: 'ltr', value: s.from, placeholder: s.effective_from });
     const reply = h('input', { type: 'email', class: 'ltr', value: s.reply_to, placeholder: 'hello@nx.sa' });
     const st = s.status;
+    // Domain not verified (owner 6.180): name the blocker and both remedies in
+    // plain Arabic here, where the key lives — not only as Resend's raw line.
+    const domErr = st.lastError && /The ([a-z0-9.-]+\.[a-z]{2,}) domain is not verified/i.exec(st.lastError.reason || '');
+    const testBtn = h('button', { class: 'btn', type: 'button', onclick: async () => {
+      const r = await busySend(testBtn, () => api('POST', '/settings/mail/test'), null, out);
+      if (r) toast(r.ok ? `أُرسلت رسالة اختبار إلى ${r.to}${r.fallback ? ' (بمفتاح الخادم، لأن مفتاح الإعدادات مرفوض)' : ''}` : `فشل الإرسال: ${r.error}`, !r.ok);
+    } }, icon('send'), 'إرسال رسالة اختبار');
     main.appendChild(h('div', { class: 'card' }, h('div', { class: 'nx-row' }, h('h2', null, 'حالة الإرسال'), h('span', { class: 'spacer' }), badge(st.configured ? 'active' : 'suspended')),
       h('p', { class: 'small text-secondary' }, st.configured ? `مفعّل ${st.source === 'env' ? '(من متغيرات الخادم)' : '(من هذه الصفحة)'} · أُرسل ${st.sent} · فشل ${st.failed}` : 'غير مفعّل: الإشعارات داخل اللوحة تعمل، ورسائل البريد (تنبيهات العملاء المحتملين، استعادة كلمة المرور للمسوقين) لا تُرسل.'),
-      st.lastError ? h('div', { class: 'msg err small' }, st.lastError.reason) : null));
+      domErr ? h('div', { class: 'msg err' }, h('strong', null, `نطاق المرسل (${domErr[1]}) غير موثّق في حساب Resend صاحب المفتاح المستخدم، فكل إرسال منه يُرفض.`),
+        h('div', { class: 'small' }, `الحل الأول: في حساب Resend نفسه صاحب المفتاح المحفوظ هنا، أضف النطاق ${domErr[1]} وانسخ سجلات DNS كما يعرضها Resend بالضبط إلى Cloudflare — سجل DKIM على resend._domainkey.${domErr[1]}، وسجلا SPF وMX على send.${domErr[1]} — ثم انتظر ظهور «Verified».`),
+        h('div', { class: 'small' }, s.env_fallback ? 'الحل الثاني: احذف المفتاح المحفوظ هنا بزر «حذف المفتاح» أسفل هذه الصفحة، فيرجع الإرسال إلى مفتاح الخادم إن كان النطاق موثّقاً في حسابه. وحتى يُصلح أحد الحلين، أي إرسال يرفضه مفتاح الإعدادات لهذا السبب يُعاد تلقائياً مرة واحدة بمفتاح الخادم.' : 'الحل الثاني: الصق هنا مفتاحاً من حساب Resend الذي النطاق موثّق فيه.'),
+        h('div', { class: 'small muted ltr' }, st.lastError.reason)) :
+      st.lastError ? h('div', { class: 'msg err small' }, mailErrAr(st.lastError.reason)) : null));
     main.appendChild(h('form', { class: 'card', onsubmit: async (e) => { e.preventDefault(); if (await act(() => api('PUT', '/settings/mail', { api_key: key.value, from: from.value, reply_to: reply.value }), 'حُفظت', out)) route(); } },
       h('h2', null, 'مزوّد البريد: Resend'), out,
       h('ol', { class: 'steps small' }, h('li', null, 'أنشئ حساباً في Resend وأضف النطاق nx.sa وفعّل سجلات DNS التي يطلبها (SPF وDKIM).'), h('li', null, 'أنشئ مفتاح API بصلاحية الإرسال فقط والصقه هنا.'), h('li', null, 'احفظ، ثم اضغط «إرسال رسالة اختبار» لتصل إلى بريدك.')),
       fld('مفتاح Resend API', key, 'يُحفظ مشفّراً ولا يُعرض كاملاً'),
       h('div', { class: 'nx-grid2' }, fld('المرسل', from, 'مثال: NX Solutions <no-reply@nx.sa> (من نطاق موثّق في Resend)'), fld('الرد إلى (اختياري)', reply)),
-      h('div', { class: 'nx-row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'),
-        h('button', { class: 'btn', type: 'button', onclick: async () => { const r = await act(() => api('POST', '/settings/mail/test'), null, out); if (r) toast(r.ok ? `أُرسلت رسالة اختبار إلى ${r.to}` : `فشل الإرسال: ${r.error}`, !r.ok); } }, icon('send'), 'إرسال رسالة اختبار'),
+      h('div', { class: 'nx-row' }, h('button', { class: 'btn primary', type: 'submit' }, 'حفظ'), testBtn,
         s.api_key.set ? h('button', { class: 'btn danger', type: 'button', onclick: async () => { if (confirm('حذف مفتاح Resend؟') && await act(() => api('PUT', '/settings/mail', { clear_key: true }), 'حُذف', out)) route(); } }, 'حذف المفتاح') : null)));
     await settingsEmailCustomers(main, s);
   }
@@ -5568,7 +5598,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         h('div', { class: 'rq-tile' }, h('span', { class: 'rq-tile-ic' }, icon('mail-opened')), h('div', null, h('small', null, 'مرات الفتح'), h('b', null, num(d.opens || 0)), h('em', null, d.opened_at ? 'أول فتح ' + tm(d.opened_at) : 'لم تُفتح بعد'))),
         h('div', { class: 'rq-tile' }, h('span', { class: 'rq-tile-ic' }, icon('hand-click')), h('div', null, h('small', null, 'روابط ضغطها'), h('b', null, num((d.clicks || []).length)), h('em', null, d.clicked_at ? 'أول ضغطة ' + tm(d.clicked_at) : '—'))),
         h('div', { class: 'rq-tile' }, h('span', { class: 'rq-tile-ic' }, icon('alert-triangle')), h('div', null, h('small', null, 'مشاكل'), h('b', null, d.suppressed_at ? 'محظورة لدى Resend' : d.bounced ? 'ارتداد' : d.complained_at ? 'شكوى' : d.failed ? 'فشل' : d.delayed_at ? 'تأخير' + (d.delivered_at ? ' ثم وصلت' : '') : d.scheduled_at && !d.sent_at ? 'مجدولة' : 'لا يوجد'),
-          h('em', null, (d.bounced && d.bounced.message) || (d.failed && d.failed.reason) || m.error || '')))),
+          h('em', null, (d.bounced && d.bounced.message) || (d.failed && d.failed.reason) || mailErrAr(m.error) || '')))),
       (d.clicks || []).length ? h('div', { class: 'em-links' }, h('small', null, 'الروابط التي ضغطها'), d.clicks.map(c => h('div', { class: 'em-link' }, icon('external-link'), h('a', { class: 'ltr', href: c.link, target: '_blank', rel: 'noopener' }, c.link), h('span', { class: 'small muted' }, tm(c.at))))) : null));
     const EV = { 'email.sent': ['أُرسلت من Resend', 'send'], 'email.delivered': ['وصلت إلى بريد العميل', 'checks'], 'email.opened': ['فتح الرسالة', 'mail-opened'], 'email.clicked': ['ضغط رابطاً', 'hand-click'],
       'email.bounced': ['ارتدّت', 'mail-x'], 'email.complained': ['علّمها كمزعجة', 'alert-triangle'], 'email.delivery_delayed': ['تأخر التسليم', 'clock'], 'email.failed': ['فشل الإرسال', 'mail-x'], 'email.suppressed': ['محظور لدى Resend', 'circle-x'], 'email.scheduled': ['جُدولت', 'calendar'] };
@@ -5654,7 +5684,8 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       const sync = () => { subj.value = dSubj.value; body.value = dBody.value; refresh(); paintDraft(); };
       dSubj.addEventListener('input', sync); dBody.addEventListener('input', sync); paintDraft();
       const who = v.kind === 'single' ? 'عميل واحد محدد' : v.kind === 'segment' ? 'فئة من العملاء' : 'كل العملاء';
-      const dlg = dialog('مراجعة المسودة قبل الإرسال', [
+      const dOut = h('div');
+      const dlg = dialog('مراجعة المسودة قبل الإرسال', [dOut,
         h('div', { class: 'nx-draft-meta' }, icon('users'),
           h('span', null, h('b', null, `${num(v.count)} مستلم`), ` · ${who} · ${lang.value === 'ar' ? 'العربية' : 'English'}`),
           v.kind !== 'single' ? h('span', { class: 'small muted' }, 'لا يمكن التراجع بعد الإرسال، ومن ألغوا الاشتراك مستبعدون تلقائياً.') : null),
@@ -5666,10 +5697,13 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
           h('div', { class: 'nx-draft-prev' }, h('h3', null, icon('eye'), ' معاينة كما تصل للعميل'), dFrame)),
       ], async () => {
         if (!dSubj.value.trim() || !dBody.value.trim()) { toast('اكتب العنوان ونص الرسالة', true); return null; }
-        sendBtn.disabled = true;
         const payload = { kind: v.kind, lead_id: v.lead_id, subject: dSubj.value, body: dBody.value, lang: lang.value, statuses: v.statuses, source: v.source, converted: v.converted, from: v.from, to: v.to,
           cta: ctaU.value ? { url: ctaU.value, label: ctaL.value } : undefined };
-        const r = await act(() => api('POST', '/emails', payload), v.kind === 'single' ? 'أُرسلت الرسالة' : 'بدأ الإرسال', out);
+        // Error beside the draft inside this dialog (not the page slot behind
+        // it), busy state on «إرسال الآن», draft preserved on failure.
+        const okBtn = dlg.querySelector('.dlg-foot button[type="submit"]');
+        sendBtn.disabled = true;
+        const r = await busySend(okBtn, () => api('POST', '/emails', payload), v.kind === 'single' ? 'أُرسلت الرسالة' : 'بدأ الإرسال', dOut);
         if (r) location.hash = r.single ? `#/emails/e${r.single}` : `#/emails/campaigns/${r.id}`; else sendBtn.disabled = false;
         return r;
       }, 'إرسال الآن');
@@ -5757,18 +5791,19 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
       h('div', { class: 'rq-bub-h' }, h('b', null, m.direction === 'in' ? (c.name || m.from) : (m.by || 'NX')), h('span', { class: 'muted small' }, fmtDate(m.at)),
         m.status === 'failed' ? h('span', { class: 'badge failed' }, 'لم تُرسل') : null),
       m.subject ? h('div', { class: 'small muted' }, m.subject) : null,
-      h('div', { class: 'pre' }, m.body || ''), m.error ? h('div', { class: 'small text-danger' }, m.error) : null,
+      h('div', { class: 'pre' }, m.body || ''), m.error ? h('div', { class: 'small text-danger' }, mailErrAr(m.error)) : null,
       m.direction === 'out' ? deliveryChips(m) : null));
     if (can('leads.write')) {
       if (r.can_email) {
         const subj = h('input', { type: 'text', placeholder: 'الموضوع (اختياري)', value: '' });
         const body = h('textarea', { rows: 5, placeholder: `اكتب ردك على ${c.name || 'العميل'}...` });
-        conv.appendChild(h('div', { class: 'rq-compose' }, h('div', { class: 'small muted' }, 'إلى: ', h('span', { class: 'mono' }, c.email), ' · رقم الطلب يضاف للموضوع تلقائياً'), subj, body,
-          h('div', { class: 'row' }, h('span', { class: 'spacer' }), h('button', { class: 'btn primary', type: 'button', onclick: async (e) => {
-            if (!body.value.trim()) { toast('اكتب نص الرسالة', true); return; }
-            e.target.disabled = true;
-            if (await act(() => api('POST', `/requests/${id}/email`, { subject: subj.value || undefined, body: body.value }), 'أُرسلت الرسالة', out)) reload(); else e.target.disabled = false;
-          } }, icon('send'), 'إرسال للعميل'))));
+        const sendOut = h('div');
+        const sendBtn = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+          if (!body.value.trim()) { toast('اكتب نص الرسالة', true); body.focus(); return; }
+          if (await busySend(sendBtn, () => api('POST', `/requests/${id}/email`, { subject: subj.value || undefined, body: body.value }), 'أُرسلت الرسالة', sendOut)) reload();
+        } }, icon('send'), 'إرسال للعميل');
+        conv.appendChild(h('div', { class: 'rq-compose' }, h('div', { class: 'small muted' }, 'إلى: ', h('span', { class: 'mono' }, c.email), ' · رقم الطلب يضاف للموضوع تلقائياً'), subj, body, sendOut,
+          h('div', { class: 'row' }, h('span', { class: 'spacer' }), sendBtn)));
       } else conv.appendChild(h('div', { class: 'msg info small' }, c.email ? 'لإرسال الرسائل أضف مفتاح Resend في الإعدادات ← البريد.' : 'العميل لم يترك بريداً إلكترونياً. تواصل معه بالجوال أو واتساب.'));
     }
     left.appendChild(conv);

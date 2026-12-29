@@ -140,6 +140,13 @@ async function deliver(id) {
   const res = await mailer.send({ to: o.to_addr, subject: o.subject, text, html, from: m.customer_from || undefined, replyTo: m.inbound_address || undefined, headers });
   await query(`UPDATE outbound_emails SET status=$2, provider_id=$3, error=$4, sent_at=now() WHERE id=$1`,
     [id, res.ok ? 'sent' : 'failed', res.id || null, res.ok ? null : String(res.error || res.status || (res.skipped ? 'email is not configured' : 'failed')).slice(0, 300)]);
+  // A permanent rejection (unverified domain, invalid key) will fail every
+  // remaining recipient the same way; fail the queued rest at once with the
+  // same reason instead of calling Resend once per recipient (owner 6.180).
+  if (bulk && mailer.isPermanent(res)) {
+    await query(`UPDATE outbound_emails SET status='failed', error=$2, sent_at=now() WHERE campaign_id=$1 AND status='queued'`,
+      [o.campaign_id, String(res.error || res.status).slice(0, 300)]);
+  }
   // A personal email to one lead is documented contact (owner 6.130); bulk
   // campaign mail is marketing and never moves a lead out of "new".
   if (res.ok && !bulk && o.lead_id) await require('../leads/service').markContacted({ query }, o.lead_id, o.sent_by || 'system',
@@ -147,7 +154,7 @@ async function deliver(id) {
   // Events that beat the provider-id store are replayed now (owner 6.126).
   if (res.ok && res.id) await require('../requests/service').reconcileEmailEvents(res.id).catch(() => {});
   await finish(o.campaign_id);
-  if (!res.ok && !bulk) fail(502, res.skipped ? 'email is not configured: add the Resend key in /admin → الإعدادات → البريد' : 'Resend did not accept the message; it is saved as failed', 'mail_failed');
+  if (!res.ok && !bulk) fail(502, `${mailer.describeError(res)} الرسالة محفوظة كفاشلة في المراسلات، ومسودتك باقية كما هي.`, 'mail_failed');
 }
 async function finish(campaignId) {
   if (!campaignId) return;

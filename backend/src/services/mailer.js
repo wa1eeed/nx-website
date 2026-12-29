@@ -25,7 +25,8 @@ async function effective() {
   let m = {};
   try { const { getSetting } = require('../core/settings'); const { query } = require('../db/pool'); m = (await getSetting({ query }, 'mail')) || {}; } catch (_) { m = {}; }
   const key = m.api_key ? require('../core/secrets').open(m.api_key) : null;
-  eff = { at: Date.now(), v: { apiKey: key || config.resendApiKey, from: m.from || config.mailFrom, replyTo: m.reply_to || config.mailReplyTo,
+  eff = { at: Date.now(), v: { apiKey: key || config.resendApiKey, settingsKey: key, envKey: config.resendApiKey || null,
+    from: m.from || config.mailFrom, replyTo: m.reply_to || config.mailReplyTo,
     source: key ? 'settings' : (config.resendApiKey ? 'env' : null) } };
   return eff.v;
 }
@@ -33,7 +34,11 @@ async function effective() {
 async function getReceived(id) {
   const cfg = await effective();
   if (!cfg.apiKey || !/^[A-Za-z0-9-]{8,80}$/.test(String(id))) return null;
-  const res = await fetch(`https://api.resend.com/emails/receiving/${id}`, { headers: { Authorization: `Bearer ${cfg.apiKey}` }, signal: AbortSignal.timeout(15000) });
+  const get = (apiKey) => fetch(`https://api.resend.com/emails/receiving/${id}`, { headers: { Authorization: `Bearer ${apiKey}` }, signal: AbortSignal.timeout(15000) });
+  let res = await get(cfg.apiKey);
+  // The receiving domain may belong to the server key's account while a
+  // different settings key is saved; a read is safe to retry with it.
+  if (!res.ok && cfg.settingsKey && cfg.envKey && cfg.envKey !== cfg.settingsKey) res = await get(cfg.envKey);
   return res.ok ? res.json() : null;
 }
 function invalidate() { eff = { at: 0, v: null }; }
@@ -55,6 +60,34 @@ function status() {
 // The legacy brand "NX Partners" (old MAIL_FROM on the server) is shown as "NX Solutions": every
 // email from the Hub carries the company name (owner 6.50). An explicit other name is kept.
 const brandFrom = (f) => { const v = String(f || ''); return /^\s*"?NX\s*Partners?"?\s*</i.test(v) ? v.replace(/^\s*"?NX\s*Partners?"?\s*</i, 'NX Solutions <') : /^[^<>\s]+@[^<>\s]+$/.test(v.trim()) ? `NX Solutions <${v.trim()}>` : v; };
+// Resend answers a rejection with JSON {name, message}; the message is the real
+// reason ("The server.nx.sa domain is not verified") and must reach the admin
+// and the stored message row — a bare "403" once hid a broken settings key
+// behind a button that looked dead (owner 6.180).
+function parseResendError(status, body) {
+  let message = '';
+  try { const j = JSON.parse(body); message = String(j.message || j.name || ''); } catch (_) { message = String(body || '').trim(); }
+  const reason = `Resend returned ${status}: ${(message || 'no detail').slice(0, 300)}`;
+  const domain = /The ([a-z0-9.-]+\.[a-z]{2,}) domain is not verified/i.exec(message);
+  const code = status === 403 && domain ? 'domain_not_verified'
+    : /api key is invalid|invalid api key|restricted/i.test(message) ? 'invalid_key' : null;
+  return { reason, code, domain: domain ? domain[1] : null };
+}
+/** A rejection retrying cannot fix (bad key, unverified domain, invalid
+ *  address): HTTP 4xx except timeout/conflict/rate-limit. Network failures
+ *  and 5xx are transient and may be retried by callers. */
+function isPermanent(res) {
+  return !!(res && !res.ok && !res.skipped && res.status >= 400 && res.status < 500 && ![408, 409, 429].includes(res.status));
+}
+/** Plain Arabic for a failed send result, naming the real reason when known. */
+function describeError(res) {
+  if (!res || res.ok) return null;
+  if (res.skipped) return 'إرسال البريد غير مضبوط: أضف مفتاح Resend في الإعدادات ← البريد الإلكتروني.';
+  if (res.code === 'domain_not_verified') return `لم تُرسل الرسالة: نطاق المرسل (${res.domain || 'نطاق الإرسال'}) غير موثّق في حساب Resend صاحب المفتاح المستخدم. وثّق النطاق في ذلك الحساب، أو احذف المفتاح المحفوظ في الإعدادات ← البريد الإلكتروني للرجوع إلى مفتاح الخادم.`;
+  if (res.code === 'invalid_key') return 'لم تُرسل الرسالة: مفتاح Resend المستخدم غير صالح أو مقيّد. راجع المفتاح في الإعدادات ← البريد الإلكتروني.';
+  if (res.code === 'network') return 'لم تُرسل الرسالة: تعذّر الوصول إلى Resend. تحقق من الاتصال ثم أعد المحاولة.';
+  return `لم تُرسل الرسالة: رفضها Resend${res.error ? ` (${res.error})` : ''}.`;
+}
 async function send({ to, subject, html, text, from, replyTo, headers }) {
   const cfg = await effective();
   if (!cfg.apiKey) {
@@ -62,39 +95,62 @@ async function send({ to, subject, html, text, from, replyTo, headers }) {
     state.failed++; state.lastError = { at: new Date().toISOString(), reason: 'RESEND_API_KEY is not set' };
     return { ok: false, skipped: true };
   }
-  try {
-    const res = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${cfg.apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: brandFrom(from || cfg.from),
-        to: [to],
-        subject,
-        html,
-        text,
-        ...((replyTo || cfg.replyTo) ? { reply_to: replyTo || cfg.replyTo } : {}),
-        ...(headers ? { headers } : {}),
-      }),
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) {
-      const body = await res.text().catch(() => '');
-      console.error('[mail] Resend rejected the message:', res.status, body.slice(0, 400));
-      state.failed++;
-      state.lastError = { at: new Date().toISOString(), reason: `Resend returned ${res.status}: ${body.slice(0, 300)}` };
-      return { ok: false, status: res.status };
+  const payload = JSON.stringify({
+    from: brandFrom(from || cfg.from),
+    to: [to],
+    subject,
+    html,
+    text,
+    ...((replyTo || cfg.replyTo) ? { reply_to: replyTo || cfg.replyTo } : {}),
+    ...(headers ? { headers } : {}),
+  });
+  // One attempt. An HTTP rejection means Resend did not accept the message, so
+  // a retry cannot duplicate it; a network failure leaves acceptance unknown
+  // and is never retried.
+  const attempt = async (apiKey) => {
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: payload,
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        const parsed = parseResendError(res.status, body);
+        console.error('[mail] Resend rejected the message:', res.status, body.slice(0, 400));
+        return { ok: false, status: res.status, error: parsed.reason, code: parsed.code, domain: parsed.domain };
+      }
+      const out = await res.json().catch(() => ({}));
+      return { ok: true, id: out && out.id ? String(out.id) : null };
+    } catch (e) {
+      console.error('[mail] Could not reach Resend:', e.message);
+      return { ok: false, error: 'Could not reach Resend: ' + e.message, code: 'network' };
     }
-    state.sent++; state.lastOk = new Date().toISOString(); state.lastError = null;
-    const out = await res.json().catch(() => ({}));
-    return { ok: true, id: out && out.id ? String(out.id) : null };
-  } catch (e) {
-    console.error('[mail] Could not reach Resend:', e.message);
-    state.failed++; state.lastError = { at: new Date().toISOString(), reason: 'Could not reach Resend: ' + e.message };
-    return { ok: false, error: e.message };
+  };
+  let res = await attempt(cfg.apiKey);
+  // A settings key saved from a Resend account where the sender domain is not
+  // verified overrides the working server key and breaks every send (owner
+  // 6.180). That exact rejection is safe to retry once with the server key.
+  if (!res.ok && res.code === 'domain_not_verified' && cfg.settingsKey && cfg.envKey && cfg.envKey !== cfg.settingsKey) {
+    console.warn('[mail] Settings key rejected (domain not verified); retrying once with the server RESEND_API_KEY:', res.error);
+    const retry = await attempt(cfg.envKey);
+    if (retry.ok) {
+      state.sent++; state.lastOk = new Date().toISOString();
+      // Keep the warning visible in Settings → البريد until the key/domain is
+      // fixed, even though this message went out through the fallback.
+      state.lastError = { at: new Date().toISOString(), reason: res.error, code: res.code, domain: res.domain, fallback: 'env' };
+      return { ...retry, fallback: 'env', warning: res.error };
+    }
+    res = retry;
   }
+  if (res.ok) {
+    state.sent++; state.lastOk = new Date().toISOString(); state.lastError = null;
+    return res;
+  }
+  state.failed++;
+  state.lastError = { at: new Date().toISOString(), reason: res.error, code: res.code || null, domain: res.domain || null };
+  return res;
 }
 
 const esc = (s) => String(s == null ? '' : s)
@@ -457,4 +513,4 @@ function commissionMail({ lang, partner, clientName, service, amount, portalUrl 
   };
 }
 
-module.exports = { brandFrom, noticeLayout, customerLayout, infoLayout, textOf, send, getReceived, status, effective, invalidate, passwordResetMail, newLeadMail, leadDecisionMail, commissionMail };
+module.exports = { brandFrom, noticeLayout, customerLayout, infoLayout, textOf, send, describeError, parseResendError, isPermanent, getReceived, status, effective, invalidate, passwordResetMail, newLeadMail, leadDecisionMail, commissionMail };

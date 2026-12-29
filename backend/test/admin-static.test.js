@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin.js\?v=65/); assert.match(html, /admin\.css\?v=51/);
+  assert.match(html, /admin.js\?v=66/); assert.match(html, /admin\.css\?v=51/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -704,4 +704,16 @@ test('notification controls (owner 6.175)', () => {
   }
   const routes = fs.readFileSync(path.join(__dirname, '../src/core/routes/admin.js'), 'utf8');
   assert.match(routes, /router\.put\('\/notification-health-settings'/, 'health settings route');
+});
+
+test('mail sending UX (owner 6.180): busy button, inline error beside compose, draft kept, domain remedy in settings', () => {
+  for (const m of ['async function busySend(btn, fn, okMsg, slot)', 'جارٍ الإرسال…', 'aria-busy',
+    'toastError: true', 'function mailErrAr(text)',
+    "busySend(sendBtn, () => api('POST', `/requests/${id}/email`", 'const sendOut = h(\'div\')',
+    "busySend(okBtn, () => api('POST', '/emails', payload)", 'const dOut = h(\'div\')',
+    "busySend(testBtn, () => api('POST', '/settings/mail/test')",
+    'غير موثّق في حساب Resend صاحب المفتاح المستخدم', 'send.${domErr[1]}', 'حذف المفتاح'])
+    assert.ok(SRC.includes(m), `mail UX marker ${m}`);
+  // the dead-button bug: disabling the click target (often the icon) is gone from the request compose
+  assert.doesNotMatch(SRC, /e\.target\.disabled = true;\s*\n\s*if \(await act\(\(\) => api\('POST', `\/requests/, 'request compose no longer disables the click target');
 });

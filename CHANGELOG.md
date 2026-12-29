@@ -11,6 +11,39 @@ are named here.
 
 ## [Unreleased]
 
+### Mail sending failures made visible and resilient (owner 6.180, 2026-12-29)
+
+- Root cause of «إرسال للعميل» looking dead: Resend rejected every send with
+  `403 The server.nx.sa domain is not verified` because the key saved in
+  Settings → البريد belongs to a Resend account where the sender domain is not
+  verified, and it overrides the server key. The button disabled its click
+  target (often the icon), showed no busy state, and the error rendered in a
+  slot at the top of the page, far from the compose form; the stored message
+  error was a bare `403`.
+- The mailer now parses Resend's error body and returns/stores the real reason
+  (`request_messages.error`, `outbound_emails.error`, notification delivery
+  `last_error`), classified as `domain_not_verified` / `invalid_key` /
+  `network`. Send failures answer in plain Arabic naming the reason. When the
+  settings key is rejected for an unverified domain and a different server
+  `RESEND_API_KEY` exists, the send is retried once with the server key (a 403
+  means Resend did not accept it, so no duplicate); network failures are never
+  retried. The settings warning stays visible after a fallback send. Inbound
+  reply fetch likewise falls back to the server key.
+- Every compose surface (request page, email center single/campaign including
+  the lead-page «مراسلة بالبريد» path, settings test email) disables the actual
+  button with a «جارٍ الإرسال…» busy state, shows the error beside the form
+  and as a toast, and keeps the draft on failure. Settings → البريد explains
+  the unverified-domain blocker in Arabic with both remedies (verify the
+  domain in the account owning the saved key, adding the `send.<domain>` SPF
+  TXT + MX records Resend shows; or delete the saved key to return to the
+  server key).
+- Permanent rejections (HTTP 4xx except 408/409/429) no longer burn the
+  notification outbox's 8 attempts, and a bulk campaign fails its queued rest
+  at once with the same reason instead of calling Resend per recipient.
+  Transient failures keep retrying. Admin asset `admin.js?v=66`. No migration.
+  Regression tests in `hub-mail-storage`, `hub-requests`, `hub-email`,
+  `hub-admin-notifications` and `admin-static` (stubbed Resend, isolated DB).
+
 ### Buffer publish probe during the limit pause (owner 6.179, 2026-12-28)
 
 - Refinement of the 6.178 circuit breaker: automatic sync still stays paused for the whole

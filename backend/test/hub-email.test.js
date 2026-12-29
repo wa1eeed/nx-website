@@ -165,3 +165,25 @@ test('first delivered/opened/clicked land once on the lead timeline; recent even
   assert.ok(unmatched, 'unmatched event present'); assert.equal(unmatched.lead, null); assert.equal(unmatched.message, null);
   assert.match(unmatched.source_label, /غير مرتبطة/); assert.notEqual(unmatched.source_label, 'إشعار للفريق');
 });
+
+test('permanent rejection (owner 6.180): single send fails in Arabic with the real reason stored; a campaign stops at once', async () => {
+  await pool.query(`UPDATE hub_leads SET email_opt_out_at=NULL WHERE id IN (1,2)`);
+  await pool.query(`DELETE FROM email_optouts`);
+  const okSend = mailer.send;
+  try {
+    let calls = 0;
+    mailer.send = async (m) => { if (m.subject === 'حملة مرفوضة') calls++; return { ok: false, status: 403, code: 'domain_not_verified', domain: 'server.nx.sa', error: 'Resend returned 403: The server.nx.sa domain is not verified' }; };
+    await assert.rejects(EM.compose(admin(), { kind: 'single', lead_id: 1, subject: 'لن تصل', body: 'نص' }), /غير موثّق/, 'plain Arabic failure at the point of sending');
+    const single = (await pool.query(`SELECT status, error FROM outbound_emails WHERE subject='لن تصل'`)).rows[0];
+    assert.equal(single.status, 'failed');
+    assert.match(single.error, /server\.nx\.sa domain is not verified/, 'stored error is the real reason, not a bare 403');
+
+    calls = 0;
+    const camp = await EM.compose(admin(), { kind: 'all', subject: 'حملة مرفوضة', body: 'نص' });
+    await drain();
+    const rows = (await pool.query(`SELECT status, error FROM outbound_emails WHERE campaign_id=$1`, [camp.id])).rows;
+    assert.ok(rows.length >= 2 && rows.every(r => r.status === 'failed' && /domain is not verified/.test(r.error)), 'whole campaign failed with the reason');
+    assert.equal(calls, 1, 'one Resend call, not one per recipient');
+    assert.equal((await EM.campaign(admin(), camp.id)).status, 'failed');
+  } finally { mailer.send = okSend; }
+});

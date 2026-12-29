@@ -343,6 +343,7 @@ async function get(actor, ref) {
       AND (($3::text IS NOT NULL AND lower(s.data->>'email')=lower($3)) OR ($4::text IS NOT NULL AND s.data->>'phone'=$4))
     ORDER BY s.created_at DESC LIMIT 20`, [r.id, r.lead_id, (r.data || {}).email || r.lead_email || null, (r.data || {}).phone || r.lead_phone || null])).rows;
   const touch = (await query(`SELECT first_touch, last_touch, entered_code, entered_code_result FROM hub_leads WHERE id=$1`, [r.lead_id])).rows[0] || {};
+  await mailer.effective().catch(() => null); // a settings-only key must count before the cache warms
   const mail = mailer.status();
   const visit = await visitOf(r);
   return { ...present(r, true), visit,
@@ -615,9 +616,9 @@ async function sendEmail(actor, ref, x = {}) {
       await db.query(`INSERT INTO request_events(submission_id, actor_label, kind, data) VALUES ($1,$2,'status',$3)`, [r.id, 'system', { from: r.status, to: 'replied' }]);
     }
     if (res.ok) await syncLeadContacted(db, r.lead_id, r.ref_code, 'replied', actor.label);
-    await audit(db, actor, 'request.email', { entityType: 'request', entityId: r.id, after: { subject, ok: !!res.ok } });
+    await audit(db, actor, 'request.email', { entityType: 'request', entityId: r.id, after: { subject, ok: !!res.ok, ...(res.fallback ? { fallback: res.fallback } : {}) } });
   });
-  if (!res.ok) fail(502, res.skipped ? 'email is not configured: add the Resend key in /admin → الإعدادات → البريد' : 'Resend did not accept the message; it is saved as failed in the conversation', 'mail_failed');
+  if (!res.ok) fail(502, `${mailer.describeError(res)} الرسالة محفوظة كفاشلة في المراسلات، ومسودتك باقية كما هي.`, 'mail_failed');
   if (res.id) await reconcileEmailEvents(res.id).catch(() => {});
   return get(actor, ref);
 }
