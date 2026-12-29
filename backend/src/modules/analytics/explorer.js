@@ -16,6 +16,7 @@ const { query } = require('../../db/pool');
 const { requirePerm, can } = require('../../core/actor');
 const { HttpError } = require('../../lib/http');
 const { CATALOG } = require('../site/catalog');
+const { visitorJourney } = require('./journey');
 
 const TZ = 'Asia/Riyadh';
 const fail = (s, m) => { throw new HttpError(s, m, s === 404 ? 'not_found' : 'bad_request'); };
@@ -102,15 +103,15 @@ async function kpis(fl, from, to) {
         FROM tracking_events e WHERE e.visit_id IN (SELECT id FROM sv) AND NOT e.is_bot GROUP BY 1)
       SELECT count(*)::int AS visits, count(DISTINCT sv.visitor_id)::int AS visitors,
         count(DISTINCT sv.visitor_id) FILTER (WHERE vi.first_seen_at >= ${D0})::int AS new_visitors,
-        COALESCE(sum(GREATEST(ev.pv, 1)), 0)::int AS page_views,
+        COALESCE(sum(CASE WHEN COALESCE(ev.pv,0) > 0 THEN ev.pv ELSE 1 END), 0)::int AS page_views,
         count(*) FILTER (WHERE COALESCE(ev.pv, 0) <= 1 AND COALESCE(ev.act, 0) = 0)::int AS bounces,
-        COALESCE(round(avg(EXTRACT(EPOCH FROM sv.last_activity_at - sv.started_at))), 0)::int AS avg_duration,
+        round(avg(EXTRACT(EPOCH FROM sv.last_activity_at - sv.started_at)) FILTER (WHERE sv.last_activity_at > sv.started_at))::int AS avg_duration,
         COALESCE(sum(ev.cta), 0)::int AS cta_clicks, COALESCE(sum(ev.wa), 0)::int AS whatsapp_clicks,
         COALESCE(sum(ev.fs), 0)::int AS form_starts, COALESCE(sum(ev.fsub), 0)::int AS form_submits
       FROM sv LEFT JOIN ev ON ev.visit_id = sv.id LEFT JOIN visitors vi ON vi.id = sv.visitor_id`, a),
     query(`SELECT count(*)::int AS leads, count(*) FILTER (WHERE l.status IN ('qualified','converted'))::int AS qualified,
         count(*) FILTER (WHERE l.status = 'converted')::int AS customers, count(*) FILTER (WHERE l.source = 'form')::int AS form_leads,
-        count(*) FILTER (WHERE l.source = 'whatsapp')::int AS whatsapp_leads, count(*) FILTER (WHERE l.affiliate_profile_id IS NOT NULL)::int AS affiliate_leads ${LEADS(fl)}`, a),
+        count(*) FILTER (WHERE l.source = 'whatsapp')::int AS whatsapp_leads, count(*) FILTER (WHERE l.affiliate_profile_id IS NOT NULL)::int AS affiliate_leads, count(*) FILTER (WHERE l.visit_id IS NOT NULL)::int AS leads_with_visit ${LEADS(fl)}`, a),
     query(`SELECT count(*)::int AS payments, COALESCE(sum(pr.amount - (SELECT COALESCE(sum(x.amount),0) FROM refund_records x WHERE x.payment_id = pr.id)), 0) AS collected
       FROM payment_records pr LEFT JOIN opportunities o ON o.id = pr.opportunity_id LEFT JOIN hub_leads l ON l.id = COALESCE(pr.lead_id, o.lead_id)
       WHERE pr.currency = 'SAR' AND pr.status IN ('confirmed','partially_refunded','refunded','reversed') AND pr.paid_at BETWEEN $1::date AND $2::date
@@ -121,7 +122,7 @@ async function kpis(fl, from, to) {
     page_views: x.page_views, pages_per_visit: x.visits ? Math.round((x.page_views / x.visits) * 10) / 10 : null,
     bounces: x.bounces, bounce_rate: pct(x.bounces, x.visits), avg_duration_seconds: x.avg_duration,
     cta_clicks: x.cta_clicks, whatsapp_clicks: x.whatsapp_clicks, form_starts: x.form_starts, form_submits: x.form_submits,
-    ...l, visitor_to_lead: pct(l.leads, x.visitors), lead_to_customer: pct(l.customers, l.leads),
+    ...l, visitor_to_lead: pct(l.leads_with_visit, x.visitors), lead_to_customer: pct(l.customers, l.leads),
     payments: pay.rows[0].payments, collected: String(pay.rows[0].collected), currency: 'SAR' };
 }
 
@@ -152,8 +153,11 @@ async function overview(actor, f = {}) {
     compare ? kpis(fl, r.prev.from, r.prev.to) : null,
     query(`WITH d AS (SELECT generate_series($1::date, $2::date, interval '1 day')::date AS k),
       vv AS (SELECT ${DAY('v.started_at')} AS k, count(*)::int AS visits, count(DISTINCT v.visitor_id)::int AS visitors ${V} GROUP BY 1),
-      pv AS (SELECT ${DAY('e.at')} AS k, count(*)::int AS n FROM tracking_events e JOIN visits v ON v.id = e.visit_id
-        WHERE e.type = 'page_view' AND NOT e.is_bot AND v.id IN (SELECT v.id ${V}) GROUP BY 1),
+      pv AS (SELECT k, sum(n)::int AS n FROM (
+        SELECT ${DAY('e.at')} AS k, count(*)::int AS n FROM tracking_events e JOIN visits v ON v.id = e.visit_id
+        WHERE e.type = 'page_view' AND NOT e.is_bot AND v.id IN (SELECT v.id ${V}) GROUP BY 1
+        UNION ALL SELECT ${DAY('v.started_at')}, count(*)::int FROM visits v
+        WHERE v.id IN (SELECT v.id ${V}) AND NOT EXISTS (SELECT 1 FROM tracking_events e2 WHERE e2.visit_id = v.id AND e2.type = 'page_view') GROUP BY 1) u GROUP BY k),
       ll AS (SELECT ${DAY('l.created_at')} AS k, count(*)::int AS leads ${LEADS(fl)} GROUP BY 1)
       SELECT d.k::text AS day, COALESCE(vv.visits,0) AS visits, COALESCE(vv.visitors,0) AS visitors, COALESCE(pv.n,0) AS page_views, COALESCE(ll.leads,0) AS leads
       FROM d LEFT JOIN vv ON vv.k = d.k LEFT JOIN pv ON pv.k = d.k LEFT JOIN ll ON ll.k = d.k ORDER BY d.k`, a),
@@ -161,14 +165,14 @@ async function overview(actor, f = {}) {
       vv AS (SELECT ${DAY('v.started_at')} AS k, count(*)::int AS visits ${V} GROUP BY 1)
       SELECT d.k::text AS day, COALESCE(vv.visits,0) AS visits FROM d LEFT JOIN vv ON vv.k = d.k ORDER BY d.k`, [r.prev.from, r.prev.to, ...fl.args]) : null,
     query(`SELECT ${CHANNEL} AS key, count(*)::int AS visits, count(DISTINCT v.visitor_id)::int AS visitors,
-        count(DISTINCT l.id)::int AS leads ${V.replace('FROM visits v', `FROM visits v LEFT JOIN hub_leads l ON l.visit_id = v.id AND l.status <> 'spam' AND l.duplicate_of IS NULL AND l.deleted_at IS NULL AND l.merged_into_id IS NULL`)} GROUP BY 1 ORDER BY 2 DESC`, a),
+        count(DISTINCT l.id)::int AS leads ${V.replace('FROM visits v', `FROM visits v LEFT JOIN hub_leads l ON l.visit_id = v.id AND l.status <> 'spam' AND l.duplicate_of IS NULL AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.created_at >= ${D0} AND l.created_at < ${D1}`)} GROUP BY 1 ORDER BY 2 DESC`, a),
     // every page viewed (site, landing, affiliate, blog) with views, visitors, entries and the leads of visits that saw it
-    query(`WITH sv AS (SELECT v.id, v.visitor_id, ${NORM('v.landing_path')} AS entry ${V}),
+    query(`WITH sv AS (SELECT v.id, v.visitor_id, v.started_at, ${NORM('v.landing_path')} AS entry ${V}),
       pv AS (SELECT ${NORM('e.path')} AS path, e.visit_id, e.at, e.data->>'title' AS title FROM tracking_events e
         WHERE e.type = 'page_view' AND NOT e.is_bot AND e.visit_id IN (SELECT id FROM sv)
-        UNION ALL SELECT sv.entry, sv.id, NULL, NULL FROM sv WHERE sv.entry IS NOT NULL
-          AND NOT EXISTS (SELECT 1 FROM tracking_events e WHERE e.visit_id = sv.id AND e.type = 'page_view')),
-      lv AS (SELECT DISTINCT l.visit_id, l.id FROM hub_leads l WHERE l.status <> 'spam' AND l.duplicate_of IS NULL AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.visit_id IN (SELECT id FROM sv))
+        UNION ALL SELECT sv.entry, sv.id, sv.started_at, NULL FROM sv WHERE sv.entry IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM tracking_events e WHERE e.visit_id = sv.id AND e.type = 'page_view' AND ${NORM('e.path')} = sv.entry)),
+      lv AS (SELECT DISTINCT l.visit_id, l.id FROM hub_leads l WHERE l.status <> 'spam' AND l.duplicate_of IS NULL AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.created_at >= ${D0} AND l.created_at < ${D1} AND l.visit_id IN (SELECT id FROM sv))
       SELECT pv.path, ${KIND('pv.path')} AS kind, count(*)::int AS views, count(DISTINCT pv.visit_id)::int AS visits,
         count(DISTINCT sv.visitor_id)::int AS visitors, (SELECT count(*)::int FROM sv s2 WHERE s2.entry = pv.path) AS entries,
         count(DISTINCT lv.id)::int AS leads, (array_agg(pv.title ORDER BY pv.at DESC) FILTER (WHERE pv.title IS NOT NULL))[1] AS title, max(pv.at) AS last_at
@@ -180,15 +184,15 @@ async function overview(actor, f = {}) {
         count(*) FILTER (WHERE e.type IN ('cta_click','form_start','whatsapp_click','form_submit','outbound_click'))::int AS act
         FROM tracking_events e WHERE e.visit_id IN (SELECT id FROM sv) GROUP BY 1)
       SELECT sv.entry AS path, ${KIND('sv.entry')} AS kind, count(*)::int AS visits,
-        count(*) FILTER (WHERE COALESCE(ev.pv,0) <= 1 AND COALESCE(ev.act,0) = 0)::int AS bounces, round(avg(sv.dur))::int AS avg_duration,
-        (SELECT count(*)::int FROM hub_leads l WHERE l.status <> 'spam' AND l.duplicate_of IS NULL AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.visit_id = ANY(array_agg(sv.id))) AS leads
+        count(*) FILTER (WHERE COALESCE(ev.pv,0) <= 1 AND COALESCE(ev.act,0) = 0)::int AS bounces, round(avg(sv.dur) FILTER (WHERE sv.dur > 0))::int AS avg_duration,
+        (SELECT count(*)::int FROM hub_leads l WHERE l.status <> 'spam' AND l.duplicate_of IS NULL AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.created_at >= ${D0} AND l.created_at < ${D1} AND l.visit_id = ANY(array_agg(sv.id))) AS leads
       FROM sv LEFT JOIN ev ON ev.visit_id = sv.id WHERE sv.entry IS NOT NULL GROUP BY sv.entry ORDER BY visits DESC LIMIT 100`, a),
     // full UTM breakdown: source / medium / campaign / content / term (the client builds the drill-down tree)
     query(`SELECT ${SOURCE} AS source, COALESCE(NULLIF(lower(v.utm_medium),''), '(none)') AS medium, COALESCE(NULLIF(v.utm_campaign,''), '(none)') AS campaign,
         COALESCE(NULLIF(v.utm_content,''), '(none)') AS content, COALESCE(NULLIF(v.utm_term,''), '(none)') AS term,
         count(*)::int AS visits, count(DISTINCT v.visitor_id)::int AS visitors,
-        (SELECT count(*)::int FROM hub_leads l WHERE l.status <> 'spam' AND l.duplicate_of IS NULL AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.visit_id = ANY(array_agg(v.id))) AS leads,
-        (SELECT count(*)::int FROM tracking_events e WHERE e.type = 'page_view' AND e.visit_id = ANY(array_agg(v.id))) AS page_views,
+        (SELECT count(*)::int FROM hub_leads l WHERE l.status <> 'spam' AND l.duplicate_of IS NULL AND l.deleted_at IS NULL AND l.merged_into_id IS NULL AND l.created_at >= ${D0} AND l.created_at < ${D1} AND l.visit_id = ANY(array_agg(v.id))) AS leads,
+        ((SELECT count(*)::int FROM tracking_events e WHERE e.type = 'page_view' AND e.visit_id = ANY(array_agg(v.id))) + (SELECT count(*)::int FROM visits v2 WHERE v2.id = ANY(array_agg(v.id)) AND NOT EXISTS (SELECT 1 FROM tracking_events e2 WHERE e2.visit_id = v2.id AND e2.type = 'page_view'))) AS page_views,
         mode() WITHIN GROUP (ORDER BY ${NORM('v.landing_path')}) AS top_entry, max(v.started_at) AS last_at
       ${V} GROUP BY 1,2,3,4,5 ORDER BY visits DESC LIMIT 300`, a),
     query(`SELECT lower(v.referrer_host) AS host, count(*)::int AS visits, count(DISTINCT v.visitor_id)::int AS visitors ${V} AND NULLIF(v.referrer_host,'') IS NOT NULL GROUP BY 1 ORDER BY 2 DESC LIMIT 50`, a),
@@ -211,11 +215,13 @@ async function overview(actor, f = {}) {
     sources: sources.rows,
     referrers: referrers.rows, devices: devices.rows, browsers: browsers.rows, os: os.rows, countries: countries.rows, cities: cities.rows, languages: langs.rows,
     heatmap: heat.rows,
+    truncated: { pages: pages.rows.length >= 200, entry_pages: entries.rows.length >= 100, sources: sources.rows.length >= 300, referrers: referrers.rows.length >= 50 },
     recent: (await visits(actor, { ...f, limit: 12 })).items,
     notes: [
-      'Days are Riyadh days. Bots are excluded. A visit is a session; a bounce is a visit with one page and no click or form start.',
-      'Site pages record every page view from 2026-12-15 (owner 6.58). Before that, only visits that carried campaign parameters or a marketer code were recorded.',
-      'With a traffic filter, leads and money only count when the lead\'s own visit matches the filter.',
+      'الأيام بتوقيت الرياض، والبوتات مستبعدة. الزيارة جلسة واحدة، والارتداد زيارة بصفحة واحدة وبلا نقرة أو بدء نموذج.',
+      'صفحات الموقع تسجّل كل مشاهدة منذ 15 ديسمبر 2026؛ قبلها كانت تُسجّل فقط الزيارات التي تحمل معاملات حملة أو كود مسوّق، فأرقام ما قبلها ناقصة بطبيعتها.',
+      'عند تفعيل فلتر زيارات، العملاء المحتملون والمبالغ يُحسبون فقط إذا طابقت زيارة العميل نفسه الفلتر.',
+      'متوسط مدة الجلسة يُحسب من الجلسات المقاسة فقط (أكثر من لحظة واحدة)؛ الجلسة بلحظة واحدة لا تدخل المتوسط.',
     ],
   };
 }
@@ -255,30 +261,14 @@ async function visits(actor, f = {}) {
   return { range: { from: r.from, to: r.to, timezone: TZ }, filters: fl.active, items, next_before: items.length === limit ? items[items.length - 1].id : null };
 }
 
-// One visitor's whole journey: every visit (any date) with its events, and the leads it produced.
-async function journey(actor, visitorId) {
+// One visitor's whole journey — shared read model (modules/analytics/
+// journey.js, same as NX Orbit): grouped sessions, summary card data and
+// Riyadh-day counters. Duration is null when unmeasured, never zero.
+async function journey(actor, visitorId, f = {}) {
   requirePerm(actor, 'analytics.read');
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(visitorId))) fail(400, 'invalid visitor id');
-  const vi = (await query('SELECT id, first_seen_at, last_seen_at, first_source, last_source FROM visitors WHERE id=$1', [visitorId])).rows[0];
-  if (!vi) fail(404, 'visitor not found');
-  const label = await labeller();
-  const vs = (await query(`SELECT v.id, v.started_at, v.last_activity_at, EXTRACT(EPOCH FROM v.last_activity_at - v.started_at)::int AS duration, ${NORM('v.landing_path')} AS entry,
-      v.referrer_host, v.utm_source, v.utm_medium, v.utm_campaign, v.utm_content, v.utm_term, ${SOURCE} AS source, ${CHANNEL} AS channel,
-      ${DEVICE} AS device, ${BROWSER} AS browser, ${OS} AS os, v.country, v.city, v.is_bot
-    FROM visits v WHERE v.visitor_id = $1 ORDER BY v.started_at DESC LIMIT 100`, [visitorId])).rows;
-  const ev = vs.length ? (await query(`SELECT e.visit_id, e.at, e.type, ${NORM('e.path')} AS path, e.data FROM tracking_events e WHERE e.visit_id = ANY($1::bigint[]) ORDER BY e.at LIMIT 2000`,
-    [vs.map(v => v.id)])).rows : [];
-  const byVisit = new Map();
-  for (const e of ev) { const k = Number(e.visit_id); if (!byVisit.has(k)) byVisit.set(k, []);
-    byVisit.get(k).push({ at: e.at, type: e.type, path: e.path, label: e.type === 'page_view' ? label(e.path, e.data && e.data.title) : null,
-      detail: e.type === 'cta_click' ? (e.data.cta || e.data.goal || null) : e.type === 'scroll_depth' ? `${e.data.depth}%` : e.type === 'form_start' ? e.data.form || null : null }); }
-  const leads = can(actor, 'leads.read')
-    ? (await query(`SELECT id, status, source, created_at, visit_id FROM hub_leads WHERE visitor_id = $1 AND status <> 'spam' ORDER BY id`, [visitorId])).rows : [];
-  return { visitor: { id: vi.id, first_seen_at: vi.first_seen_at, last_seen_at: vi.last_seen_at, first_source: vi.first_source, last_source: vi.last_source, visits: vs.length },
-    visits: vs.map(v => ({ id: Number(v.id), started_at: v.started_at, duration_seconds: v.duration, entry: v.entry, entry_label: label(v.entry), source: v.source, channel: v.channel,
-      referrer_host: v.referrer_host, utm: { source: v.utm_source, medium: v.utm_medium, campaign: v.utm_campaign, content: v.utm_content, term: v.utm_term },
-      device: v.device, browser: v.browser, os: v.os, country: v.country, city: v.city, bot: v.is_bot, events: byVisit.get(Number(v.id)) || [] })),
-    leads };
+  return visitorJourney({ tenantId: null, tenantScoped: false, visitorId,
+    label: await labeller(), showLeads: can(actor, 'leads.read'),
+    limit: f.limit, offset: f.offset });
 }
 
 module.exports = { overview, visits, journey, CHANNELS };

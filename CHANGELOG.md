@@ -11,6 +11,21 @@ are named here.
 
 ## [Unreleased]
 
+- Visitor journey + analytics tabs (owner-approved 2026-12-29): shared
+  journey read model (`modules/analytics/journey.js`, same as Orbit) groups
+  legacy duplicate visit rows into sessions with collapsed repeat pages,
+  null duration when unmeasured, Riyadh-day counters (total/today/7/30/90)
+  and a summary card in the journey dialog. Analytics fixes identical to
+  Orbit: unified page-view definition (KPI = daily series = sources),
+  measured-only average duration, visitor-to-lead only for leads with a
+  visit, period-bounded lead attribution in channels/pages/entries/sources,
+  engagement total includes form submits, collected trend, real share
+  denominators with `<1%`, duplicate donuts removed, truncation flags
+  (200/100/300), UTM tree collapses empty levels with per-level filter,
+  referrers no longer mis-drill, Arabic CSV, API-served Arabic notes.
+  Admin assets bumped to admin.js v67 / admin.css v52 (rebased onto current
+  main so no newer Hub fixes regress). Test: `visitor-journey` isolated.
+
 ### Mail sending failures made visible and resilient (owner 6.180, 2026-12-29)
 
 - Root cause of «إرسال للعميل» looking dead: Resend rejected every send with
