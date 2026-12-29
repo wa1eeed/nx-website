@@ -744,6 +744,10 @@ a.drill:hover{color:var(--nx-brand);border-bottom-color:var(--nx-hi)}
 .an-visits{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
 .an-visit{display:grid;grid-template-columns:7.5rem minmax(0,1fr) auto;gap:.9rem;align-items:start;padding:.85rem 1rem;border:1px solid var(--nx-line);border-radius:14px;background:#fff}
 .an-visit:hover{border-color:#C9D7E8;box-shadow:0 4px 14px rgba(11,37,69,.06)}
+/* highlighted visitor-journey button on every visit card (owner 6.182) */
+.an-v-btn{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding-inline:.85rem;border:1px solid var(--nx-brand);background:#E8EEF6;color:var(--nx-brand);font-weight:800;white-space:nowrap}
+.an-v-btn:hover{background:var(--nx-brand);color:#fff}
+.an-v-btn .icon{width:1rem;height:1rem}
 .an-v-time{display:flex;flex-direction:column}.an-v-time b{font-size:.9rem}.an-v-time small{font-size:.74rem;color:var(--nx-muted)}
 .an-v-src{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;margin-bottom:.45rem}
 .an-v-s{font-weight:800}
@@ -776,6 +780,11 @@ a.drill:hover{color:var(--nx-brand);border-bottom-color:var(--nx-hi)}
 .an-tree-kids{display:grid;gap:.45rem;padding:0 .85rem .7rem;padding-inline-start:1.6rem}
 .an-tree-leaf{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;padding:.55rem .75rem;border:1px dashed #D3DCE7;border-radius:10px;background:#fff}
 .an-tree-x{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;width:100%}
+/* first referral vs analytics-only last source before purchase (owner 6.181) */
+.an-attr-note{line-height:1.9;max-width:72rem}
+.an-attr-cell{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .5rem;min-width:0}
+.an-attr-cell small{color:var(--nx-muted);overflow-wrap:anywhere}
+.an-attr td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 /* visitor journey dialog */
 dialog.wide{max-width:900px}
 .an-j-summary{display:grid;grid-template-columns:minmax(190px,1fr) 2fr;gap:.8rem;margin-bottom:1rem}

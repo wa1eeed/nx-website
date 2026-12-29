@@ -442,7 +442,11 @@ async function setPolicy(actor, { window_days, model = 'first_valid_touch', note
   const w = parseInt(window_days, 10);
   if (!Number.isInteger(w) || w < 1 || w > 365) fail(400, 'window_days must be 1..365', 'bad_request');
   if (!['first_valid_touch', 'last_touch'].includes(model)) fail(400, 'model must be first_valid_touch or last_touch', 'bad_request');
-  if (model !== 'first_valid_touch') fail(400, 'only first_valid_touch is enforced in Phase 1 (Spec §42 default); other models are prepared for later', 'not_supported');
+  // Owner decision 2026-12-30 (6.181): last_touch is an analytics-only
+  // reading (آخر مصدر قبل الشراء in التحليلات → المصادر والحملات). It is
+  // never a commission model: attribution and commission stay on the first
+  // valid touch and its window, so selecting it here changes nothing.
+  if (model !== 'first_valid_touch') fail(400, 'last_touch is analytics-only (last source before purchase in Analytics → Sources & campaigns); commission attribution stays first_valid_touch and is not changed by this setting', 'not_supported');
   return tx(async (db) => {
     await db.query('LOCK TABLE attribution_policies IN EXCLUSIVE MODE');
     const cur = (await db.query('SELECT * FROM attribution_policies WHERE is_current')).rows[0];

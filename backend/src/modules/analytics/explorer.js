@@ -148,7 +148,7 @@ async function overview(actor, f = {}) {
   const V = VISITS(fl);
   const label = await labeller();
   const compare = f.compare !== 'none';
-  const [cur, prev, series, prevSeries, channels, pages, entries, sources, referrers, devices, browsers, os, countries, cities, langs, heat] = await Promise.all([
+  const [cur, prev, series, prevSeries, channels, pages, entries, sources, referrers, devices, browsers, os, countries, cities, langs, heat, purchaseAttribution] = await Promise.all([
     kpis(fl, r.from, r.to),
     compare ? kpis(fl, r.prev.from, r.prev.to) : null,
     query(`WITH d AS (SELECT generate_series($1::date, $2::date, interval '1 day')::date AS k),
@@ -203,6 +203,54 @@ async function overview(actor, f = {}) {
     query(`SELECT v.country, v.city AS key, count(*)::int AS visits ${V} AND v.city IS NOT NULL GROUP BY 1,2 ORDER BY 3 DESC LIMIT 30`, a),
     query(`SELECT CASE WHEN v.landing_path ~ '^/ar(/|$)' THEN 'ar' WHEN v.landing_path ~ '^/en(/|$)' THEN 'en' ELSE 'other' END AS key, count(*)::int AS visits ${V} GROUP BY 1 ORDER BY 2 DESC`, a),
     query(`SELECT EXTRACT(ISODOW FROM v.started_at AT TIME ZONE '${TZ}')::int AS dow, EXTRACT(HOUR FROM v.started_at AT TIME ZONE '${TZ}')::int AS hour, count(*)::int AS visits ${V} GROUP BY 1,2`, a),
+    // Owner decision 2026-12-30 (6.181): commission attribution stays first
+    // valid touch (90 days) exactly as before. Beside it, an analytics-only
+    // last-touch reading per confirmed purchase in the period: the latest
+    // recorded non-bot visit of the same visitor on or before the payment
+    // date (paid_at is a date, so no intra-day order is claimed). Read-only
+    // over recorded rows; nothing here feeds commission or attribution.
+    query(`WITH pays AS (
+        SELECT pr.currency,
+          pr.amount - (SELECT COALESCE(sum(x.amount),0) FROM refund_records x WHERE x.payment_id = pr.id) AS collected,
+          r.id AS referral_id, ap.display_name AS first_affiliate_name, aa.code_used AS first_code,
+          lower(COALESCE(NULLIF(fv.utm_source,''), NULLIF(l.first_touch->>'utm_source',''),
+            NULLIF(fv.referrer_host,''), NULLIF(l.first_touch->>'referrer_host',''),
+            CASE WHEN fv.id IS NOT NULL OR l.first_touch IS NOT NULL THEN 'direct' ELSE '(unknown)' END)) AS first_source,
+          COALESCE(NULLIF(lower(fv.utm_medium),''), NULLIF(lower(l.first_touch->>'utm_medium'),''), '(none)') AS first_medium,
+          COALESCE(NULLIF(fv.utm_campaign,''), NULLIF(l.first_touch->>'utm_campaign',''), '(none)') AS first_campaign,
+          lower(COALESCE(NULLIF(lv.utm_source,''), NULLIF(lv.referrer_host,''),
+            CASE WHEN lv.id IS NOT NULL THEN 'direct' ELSE '(unknown)' END)) AS last_source,
+          COALESCE(NULLIF(lower(lv.utm_medium),''), '(none)') AS last_medium,
+          COALESCE(NULLIF(lv.utm_campaign,''), '(none)') AS last_campaign,
+          lv.id IS NOT NULL AS has_last_visit
+        FROM payment_records pr
+        LEFT JOIN opportunities o ON o.id = pr.opportunity_id
+        LEFT JOIN hub_leads l ON l.id = COALESCE(pr.lead_id, o.lead_id)
+        LEFT JOIN referrals r ON r.id = COALESCE(pr.referral_id,
+          (SELECT rr.id FROM referrals rr WHERE rr.lead_id = l.id))
+        LEFT JOIN affiliate_profiles ap ON ap.id = r.profile_id
+        LEFT JOIN affiliate_attributions aa ON aa.id = r.attribution_id
+        LEFT JOIN visits fv ON fv.id = aa.visit_id
+        LEFT JOIN LATERAL (
+          SELECT v.id, v.utm_source, v.utm_medium, v.utm_campaign, v.referrer_host
+          FROM visits v
+          WHERE v.visitor_id = l.visitor_id AND NOT v.is_bot
+            AND v.started_at < ((pr.paid_at + 1)::timestamp AT TIME ZONE '${TZ}')
+          ORDER BY v.started_at DESC, v.id DESC LIMIT 1) lv ON true
+        WHERE pr.status IN ('confirmed','partially_refunded','refunded','reversed')
+          AND pr.paid_at BETWEEN $1::date AND $2::date
+          ${fl.any ? `AND EXISTS (SELECT 1 FROM visits v WHERE v.id = l.visit_id${fl.where})` : ''})
+      SELECT currency, first_affiliate_name, first_code, first_source, first_medium, first_campaign,
+        last_source, last_medium, last_campaign,
+        count(*)::int AS purchases, COALESCE(sum(collected),0) AS collected,
+        count(*) FILTER (WHERE referral_id IS NOT NULL)::int AS with_referral,
+        count(*) FILTER (WHERE has_last_visit)::int AS with_last_visit,
+        count(*) FILTER (WHERE has_last_visit AND first_source <> '(unknown)'
+          AND (first_source, first_campaign) IS DISTINCT FROM (last_source, last_campaign))::int AS source_changed
+      FROM pays
+      GROUP BY currency, first_affiliate_name, first_code, first_source, first_medium, first_campaign,
+        last_source, last_medium, last_campaign
+      ORDER BY purchases DESC, collected DESC LIMIT 50`, a),
   ]);
   const ps = prevSeries ? prevSeries.rows : [];
   return {
@@ -213,6 +261,17 @@ async function overview(actor, f = {}) {
     pages: pages.rows.map(p => ({ ...p, label: label(p.path, p.title) })),
     entry_pages: entries.rows.map(p => ({ ...p, label: label(p.path), bounce_rate: pct(p.bounces, p.visits) })),
     sources: sources.rows,
+    // Analytics-only last-touch reading beside the first-referral basis
+    // (owner 6.181). `first_*` is the locked first valid touch the
+    // commission already follows; `last_*` never changes it.
+    purchase_attribution: {
+      rows: purchaseAttribution.rows.map(x => ({ ...x, collected: String(x.collected) })),
+      totals: purchaseAttribution.rows.reduce((t, x) => ({
+        purchases: t.purchases + x.purchases, with_referral: t.with_referral + x.with_referral,
+        with_last_visit: t.with_last_visit + x.with_last_visit, source_changed: t.source_changed + x.source_changed,
+      }), { purchases: 0, with_referral: 0, with_last_visit: 0, source_changed: 0 }),
+      truncated: purchaseAttribution.rows.length >= 50,
+    },
     referrers: referrers.rows, devices: devices.rows, browsers: browsers.rows, os: os.rows, countries: countries.rows, cities: cities.rows, languages: langs.rows,
     heatmap: heat.rows,
     truncated: { pages: pages.rows.length >= 200, entry_pages: entries.rows.length >= 100, sources: sources.rows.length >= 300, referrers: referrers.rows.length >= 50 },
@@ -222,6 +281,7 @@ async function overview(actor, f = {}) {
       'صفحات الموقع تسجّل كل مشاهدة منذ 15 ديسمبر 2026؛ قبلها كانت تُسجّل فقط الزيارات التي تحمل معاملات حملة أو كود مسوّق، فأرقام ما قبلها ناقصة بطبيعتها.',
       'عند تفعيل فلتر زيارات، العملاء المحتملون والمبالغ يُحسبون فقط إذا طابقت زيارة العميل نفسه الفلتر.',
       'متوسط مدة الجلسة يُحسب من الجلسات المقاسة فقط (أكثر من لحظة واحدة)؛ الجلسة بلحظة واحدة لا تدخل المتوسط.',
+      'العمولة لأول إحالة صحيحة خلال 90 يومًا كما هي. «آخر مصدر قبل الشراء» قراءة تحليلية فقط: آخر زيارة مسجلة للزائر نفسه في يوم الشراء أو قبله (تاريخ الشراء مسجل باليوم فقط)، ولا تغيّر العمولة ولا إسنادها.',
     ],
   };
 }

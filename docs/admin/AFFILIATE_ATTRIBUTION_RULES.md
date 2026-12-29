@@ -15,3 +15,4 @@
    - A WhatsApp click is not a lead. Staff link the chat with its `NX-WA-…` reference.
 7. **Success** comes only from a confirmed payment. Won or lost opportunities never change it.
 8. **Evidence:** `attribution_touchpoints` keeps every touch with its outcome (`attributed`, `repeat`, `kept_existing`, `invalid`, `bot`, `suspicious`, `opted_out`, `self`). The visitor trail is available for disputes.
+9. **Last touch is analytics only (owner 6.181, 2026-12-30).** «آخر مصدر قبل الشراء» (last source before purchase) is a read-only reading in التحليلات → المصادر والحملات: beside the locked first referral it shows the latest recorded visit of the same visitor on or before the payment date. It never changes attribution, the 90-day window, or who earns the commission, and `setPolicy` refuses `model: 'last_touch'` as a commission model with that explanation. See [ANALYTICS.md](ANALYTICS.md).

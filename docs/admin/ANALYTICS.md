@@ -58,11 +58,50 @@ which record the same visit fields — one report, no duplication.
   it as a filter; active filters show as removable chips. The URL hash holds period, filters and tab, so a view can be bookmarked.
 - **KPI cards** (headline number, trend against the previous period, breakdown): visits, page views, engagement, leads, customers and collected money (Saudi riyal symbol).
 - **Tabs:** نظرة شاملة (daily trend with previous period, channels, top pages, top sources, latest visits, devices, countries) ·
+  every visit card — overview «آخر الزيارات», the live visits tab and its load-more — carries a highlighted
+  «رحلة الزائر» button (owner 6.182, same shape/place as Orbit) opening the same visitor journey dialog
+  whenever the visit has a visitor id ·
   الصفحات (every page viewed with full path, type, views, visitors, entries, leads; search; entry pages with bounce and duration; CSV) ·
-  المصادر والحملات (channels table, referrers, UTM tree source → medium → campaign → content with term and entry page; CSV) ·
+  المصادر والحملات (channels table, referrers, first-referral vs last-source-before-purchase card, UTM tree source → medium → campaign → content with term and entry page; CSV) ·
   الزيارات لحظة بلحظة (feed of visits with source, UTM, marketer code, tracking link, ordered page trail, duration, device, location, new/returning, actions and leads; load more; visitor journey dialog) ·
   الجمهور والأجهزة (devices, new vs returning, language, browsers, OS, countries, cities, day × hour heatmap in Riyadh time) ·
   القمع والتحويل (the existing funnel and breakdowns by landing page, source, device, marketer, campaign, day).
+
+## First referral and last source before purchase (owner 6.181, 2026-12-30)
+
+Commission attribution is unchanged: **first valid touch, 90-day window** (see
+[AFFILIATE_ATTRIBUTION_RULES.md](AFFILIATE_ATTRIBUTION_RULES.md)). Beside it, the
+المصادر والحملات tab shows an **analytics-only last-touch reading**,
+«أول إحالة وآخر مصدر قبل الشراء», so the owner can see what brought a buyer back
+without touching who earns the commission:
+
+- One row per group of confirmed purchases in the period (same collectable
+  payment statuses as the collected KPI; collected = amount minus refunds,
+  grouped by currency, top 50 groups).
+- **First referral (commission basis):** the locked referral's marketer and
+  code, with the source/medium/campaign of the attribution visit (falling back
+  to the lead's recorded `first_touch`). Purchases with no referral read
+  «بدون مسوق».
+- **Last source before purchase (analysis only):** the latest recorded non-bot
+  visit of the same visitor (`hub_leads.visitor_id`) starting on or before the
+  payment date, Riyadh days. `payment_records.paid_at` is a date with no time,
+  so no order inside that day is claimed; the card says so in plain Arabic.
+  A purchase whose visitor has no recorded visit reads «غير مسجل»
+  (`(unknown)` in the API) — never estimated.
+- Counts: purchases, collected, purchases with a first referral, purchases
+  with a recorded pre-purchase visit, and how many returned from a different
+  source or campaign than the first referral. CSV export included.
+- With a traffic filter active, a purchase counts only when the lead's own
+  visit matches the filter, like the collected KPI.
+- `tracking.setPolicy` refuses `model: 'last_touch'` as a commission model
+  with an analytics-only message and changes no policy version.
+
+API: `GET /analytics/overview` returns `purchase_attribution: { rows, totals,
+truncated }` (rows carry `first_affiliate_name`, `first_code`,
+`first_source/medium/campaign`, `last_source/medium/campaign`, `purchases`,
+`collected`, `currency`, `with_referral`, `with_last_visit`,
+`source_changed`); MCP `get_site_analytics` returns the same payload.
+Tests: `backend/test/last-touch-analytics.test.js`.
 
 ## Landing page performance (owner 6.83)
 
@@ -86,7 +125,7 @@ carries no page id.
 
 | Route (`/api/hub`, `analytics.read`) | MCP tool | Returns |
 |---|---|---|
-| `GET /analytics/overview` | `get_site_analytics` | KPIs + previous, series, channels, pages, entry pages, UTM rows, referrers, devices, browsers, OS, countries, cities, languages, heatmap, latest visits |
+| `GET /analytics/overview` | `get_site_analytics` | KPIs + previous, series, channels, pages, entry pages, UTM rows, `purchase_attribution` (first referral beside analytics-only last source before purchase, owner 6.181), referrers, devices, browsers, OS, countries, cities, languages, heatmap, latest visits |
 | `GET /analytics/visits` (`limit`, `before`) | `list_recent_visits` | visit feed with trail; page with `next_before` |
 | `GET /analytics/visitors/:id` | `get_visitor_journey` | every visit and event of one pseudonymous visitor; its leads only with `leads.read` |
 | `GET /analytics/landing-performance` (`from`, `to`) | none | per published landing page: visits, page views, submissions, conversion rate, top sources, totals (owner 6.83) |

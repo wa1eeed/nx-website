@@ -256,7 +256,7 @@ test('owner 6.58 analytics 360: every site page view keeps its path; UTM drill-d
   assert.equal(o.status, 200, JSON.stringify(o.json));
   const page = o.json.pages.find(x => x.path === '/ar/services/launch/');
   assert.ok(page, 'the visited service page is listed with its full path');
-  assert.equal(page.kind, 'site'); assert.match(page.label, /NX Launch/); assert.equal(page.entries, 1);
+  assert.equal(page.kind, 'site'); assert.match(page.label, /NX Build/); assert.equal(page.entries, 1); // catalog name wins over the reported title
   const src = o.json.sources.find(x => x.source === 'isales');
   assert.deepEqual([src.medium, src.campaign, src.content, src.visits, src.top_entry], ['email', 'muqawil', 'first', 1, '/ar/services/launch/']);
   assert.ok(o.json.channels.find(c => c.key === 'email'), 'utm_medium=email is the email channel');
