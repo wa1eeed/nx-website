@@ -230,10 +230,10 @@
  "scripts": [
   "/assets/js/nx-form.js?v=122",
   "/assets/js/nx-analytics.js?v=120",
-  "/assets/js/service-agent-ready.js?v=3"
+  "/assets/js/service-agent-ready.js?v=4"
  ],
  "styles": [
   "/assets/css/home-v2.css?v=3",
-  "/assets/css/service-agent-ready.css?v=4"
+  "/assets/css/service-agent-ready.css?v=5"
  ]
 }

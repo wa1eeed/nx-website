@@ -11,6 +11,14 @@ are named here.
 
 ## [Unreleased]
 
+- NX Agent-Ready live form padding fix (owner 2026-12-31): the page-scoped
+  reset `body.arx :is(section,.arx-bar,.stick) *` outranked `body.arx form`,
+  zeroing the assessment form card padding live (labels flush/clipped,
+  submit at card edge). Form rules raised to `body.arx section form`
+  (40px card padding, 20px inline on mobile), submit is a pill inside the
+  card both languages, asset v5. Home about stat corrected to six services
+  ar/en (was five beside six cards).
+
 - NX Agent-Ready publish batch prepared locally (owner 2026-12-31, not yet
   pushed/deployed/published): catalog entries ar/en, static HTML mirrors
   with dedicated 1200x630 share images on R2 (registered in the media
