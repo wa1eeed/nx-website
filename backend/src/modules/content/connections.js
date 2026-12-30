@@ -350,7 +350,22 @@ async function testBlogKey(actor, id) {
   if (!rows[0]) throw new HttpError(404, 'blog key not found', 'not_found');
   const item = presentBlogKey(rows[0]);
   const status = rows[0].revoked_at ? 'revoked' : item.active ? 'active' : 'expired';
-  return { ok: item.active, status, ...item };
+  if (!item.active) return { ok: false, status, ...item };
+  // Real test (owner 6.184): actually call the blog MCP with this key.
+  // The old test only checked the row was active, so it reported success
+  // while the assistant could not connect at all (Cloudflare 1010).
+  const token = open(rows[0].sealed_value);
+  if (!token) return { ok: false, status: 'no_sealed_value', ...item };
+  try {
+    const r = await http('https://blog.nx.sa/mcp', { method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', accept: 'application/json', 'user-agent': 'NX-Hub/1.0' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'blog_status', arguments: {} } }) }, { timeout: 20000 });
+    if (r.status === 403) return { ok: false, status: 'blog_refused_key', http_status: 403, ...item };
+    if (r.status !== 200 || !r.json || !r.json.result) return { ok: false, status: 'blog_error', http_status: r.status, ...item };
+    return { ok: true, status: 'connected', ...item };
+  } catch (e) {
+    return { ok: false, status: 'unreachable', error: e.message, ...item };
+  }
 }
 async function updateBlogKey(actor, id, { name, expires_days, token, value } = {}) {
   blogKeyPerson(actor);
