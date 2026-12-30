@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+- NX Agent-Ready service page, draft batch (owner 2026-12-31): prepared ar/en
+  documents `backend/site-content/{ar,en}/services/agent-ready.json` with own
+  layer `service-agent-ready.css` / `service-agent-ready.js` (body `p-svc hv2 arx`).
+  Hero simulation is a general services/products example end to end (customer
+  agent, KYA/KYC/KYB verification gateway, mandate limits, owner approval,
+  audit receipt); story chapters problem -> cost -> self-diagnosis -> solution
+  -> trust -> bounded mandates -> result; readiness check; three scopes with
+  no displayed prices (priced after knowing the scope of work, the size of
+  the establishment and the development required); scope-measuring request
+  form wired through `window.NXLead`. Draft/preview only: no catalog entry,
+  static HTML, sitemap or llms listing yet, so the public paths stay 404
+  until the separate publish batch is approved and deployed.
+
 - Blog connector moved to the connectors tab (owner 6.183, 2026-12-30): the
   blog keys card left the blog/social tab, is now named «موصل المدونة» and
   sits in the MCP connections tab under the platform connections, with an

@@ -86,6 +86,18 @@ Importing keeps the page identical; developing it is the next step, done on the 
    `services/grow` v3: `service-grow.css` (body `p-svc hv2 mo`, prefix `mo-`), builder `services-v3/grow.py`.
    `services/scale` v3: `service-scale.css` (body `p-svc hv2 vr`, prefix `vr-`), builder `services-v3/scale.py`.
    All five services are on their own v3 layers; `service-v2` is no longer used by any service page.
+   `services/agent-ready` (NX Agent-Ready, owner 2026-12-31): sixth service, own layer
+   `service-agent-ready.css` + `service-agent-ready.js` (body `p-svc hv2 arx`, prefix `arx-`);
+   prepared documents `backend/site-content/{ar,en}/services/agent-ready.json` ship first as
+   draft/preview only (public paths stay 404 until the publish batch: catalog, static HTML,
+   sitemap, llms, shell footers, home services block). Hero carries the general animated
+   example (services/products toggle): customer agent -> NX verification gateway -> business
+   -> owner approval -> audit receipt, with KYA/KYC/KYB checkpoints. No displayed prices:
+   scopes are priced after knowing the scope of work, the size of the establishment and the
+   development required; the request form measures that scope and submits through
+   `window.NXLead` (nx-form.js plumbing, no generic onboarding form host). Claim boundary:
+   NX prepares/connects the KYA layer and KYC/KYB routes via official channels or licensed
+   providers per sector; never a licensed-provider or direct-government-connection claim.
    Brand rule (owner 6.44): a page's own design may vary, but its colours stay within the NX palette
    (navy `#0A1A2F`/`#144272`, blues `#205295`/`#2C74B3`/`#3E8BD6`, cyan `#5BC8E8`, teal `#136B7E`;
    red only for errors). Hero titles: max ~3rem, Arabic line-height 1.3, no negative letter-spacing.
