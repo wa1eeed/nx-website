@@ -40,3 +40,19 @@ test('podcast player renders at the top of the article in both languages', () =>
   assert.match(css, /\.bx-podcast\{/);
   assert.match(css, /@media\(max-width:640px\)\{\.bx-podcast/);
 });
+
+test('podcast strip reads as playable audio: big play button, waveform, motion', () => {
+  const templates = read('blog/src/templates.js');
+  assert.match(templates, /bx-podcast-play/);
+  assert.match(templates, /bx-wave/);
+  assert.match(templates, /bx-podcast-ring/);
+  const css = read('blog/assets/blog.css');
+  assert.match(css, /\.bx-podcast-play\{[^}]*width:76px;height:76px;border-radius:50%/);
+  assert.match(css, /@keyframes bx-podcast-pulse/);
+  assert.match(css, /@keyframes bx-wave-dance/);
+  assert.match(css, /\.bx-podcast-player\.on \.bx-wave span\{animation:bx-wave-dance/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  const js = read('blog/assets/blog.js');
+  assert.match(js, /querySelectorAll\('\.bx-wave span'\)/);
+  assert.match(js, /classList\.toggle\('played'/);
+});

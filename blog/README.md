@@ -47,9 +47,13 @@ body, or find/replace edits) · `publish_post` (now or scheduled) ·
 **Podcast episodes:** upload an MP3 with `upload_media_base64`
 (`contentType: audio/mpeg`, up to 12 MB), then set the article fields
 `podcastUrl` (the returned URL), `podcastTitle` and `podcastSeconds` with
-`create_post`/`update_post`. The episode appears in a prominent player at
-the top of the article, before the cover and body, in both languages; it
-takes the player slot over the generated article audio when both exist.
+`create_post`/`update_post`. The episode appears as an unmistakable audio strip at the top of the
+article, before the cover and body, in both languages: a big round brass
+play button with a soft pulsing ring, visible waveform bars that dance
+while playing and fill with progress, the episode duration, and a seek
+bar shown from the start, so it never reads as a picture. Motion respects
+`prefers-reduced-motion`. It takes the player slot over the generated
+article audio when both exist.
 
 The editorial guide the assistant follows is `src/guide.md`. Edit it to change
 the voice, structure or rules; it is served by `get_blog_guide`.

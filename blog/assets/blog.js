@@ -108,6 +108,7 @@
   var cur = $('.bx-audio-time', box);
   var dur = $('.bx-audio-dur', box);
   var rateBtn = $('.bx-audio-rate', box);
+  var waveBars = box.querySelectorAll('.bx-wave span');
   var mListen = $('.bx-mbar-listen');
   var PLAY = icon.innerHTML;
   var PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -131,7 +132,14 @@
   audio.addEventListener('pause', ui);
   audio.addEventListener('ended', function () { audio.currentTime = 0; ui(); });
   audio.addEventListener('loadedmetadata', function () { if (isFinite(audio.duration)) { seek.max = Math.floor(audio.duration); dur.textContent = fmt(audio.duration); } });
-  audio.addEventListener('timeupdate', function () { if (!seek.dragging) seek.value = Math.floor(audio.currentTime); cur.textContent = fmt(audio.currentTime); });
+  audio.addEventListener('timeupdate', function () {
+    if (!seek.dragging) seek.value = Math.floor(audio.currentTime);
+    cur.textContent = fmt(audio.currentTime);
+    if (waveBars.length && isFinite(audio.duration) && audio.duration > 0) {
+      var played = Math.round((audio.currentTime / audio.duration) * waveBars.length);
+      waveBars.forEach(function (b, i) { b.classList.toggle('played', i < played); });
+    }
+  });
   seek.addEventListener('input', function () { seek.dragging = true; cur.textContent = fmt(seek.value); });
   seek.addEventListener('change', function () { audio.currentTime = Number(seek.value); seek.dragging = false; });
   rateBtn.addEventListener('click', function () { ri = (ri + 1) % rates.length; audio.playbackRate = rates[ri]; rateBtn.textContent = rates[ri] + '×'; });

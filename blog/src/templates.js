@@ -399,27 +399,34 @@ function audioPlayer(t, d) {
 </div>`;
 }
 
-// Manually uploaded podcast episode: a prominent card at the top of the
-// article, before the cover and body. Reuses the bx-audio player wiring.
+// Manually uploaded podcast episode: an unmistakable audio strip at the
+// top of the article, before the cover and body. Big round play button,
+// visible waveform bars that dance while playing, duration and progress
+// shown from the start, so nobody mistakes it for a picture. Reuses the
+// bx-audio player wiring in blog.js.
+const WAVE = [38,55,72,48,86,64,95,58,76,44,68,90,52,80,62,100,70,46,84,56,74,42,66,92,50,78,60,88,54,72,40,64,82,48,58,36];
 function podcastPlayer(t, d) {
   const secs = Math.max(0, Math.round(Number(d.podcastSeconds) || 0));
   const dur = secs ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : '0:00';
   const title = d.podcastTitle || d.title;
+  const bars = WAVE.map((h, i) => `<span style="--h:${h}%;--d:${(i % 9) * 90}ms"></span>`).join('');
   return `<section class="bx-podcast" aria-label="${esc(t.podcast)}">
-  <div class="bx-podcast-head"><span class="bx-podcast-kicker">${esc(t.podcast)}</span><b>${esc(title)}</b></div>
   <div class="bx-audio bx-podcast-player" data-l-play="${esc(t.podcastListen)}" data-l-pause="${esc(t.pause)}">
-    <button type="button" class="bx-audio-btn" aria-label="${esc(t.podcastListen)}"><span class="bx-audio-i">${IC.play}</span><span class="bx-audio-t">${esc(t.podcastListen)}</span></button>
-    <div class="bx-audio-bar" hidden>
-      <span class="bx-audio-time mono">0:00</span>
-      <input type="range" class="bx-audio-seek" min="0" max="${secs || 100}" value="0" step="1" aria-label="${esc(t.podcastListen)}">
-      <span class="bx-audio-dur mono">${dur}</span>
-      <button type="button" class="bx-audio-rate mono" aria-label="${esc(t.speed)}" title="${esc(t.speed)}">1×</button>
+    <button type="button" class="bx-audio-btn bx-podcast-play" aria-label="${esc(t.podcastListen)}"><span class="bx-podcast-ring" aria-hidden="true"></span><span class="bx-audio-i">${IC.play}</span></button>
+    <div class="bx-podcast-main">
+      <div class="bx-podcast-head"><span class="bx-podcast-kicker"><span class="bx-podcast-dot" aria-hidden="true"></span>${esc(t.podcast)} · ${dur}</span><b>${esc(title)}</b></div>
+      <div class="bx-wave" aria-hidden="true">${bars}</div>
+      <div class="bx-audio-bar bx-podcast-bar">
+        <span class="bx-audio-time mono">0:00</span>
+        <input type="range" class="bx-audio-seek" min="0" max="${secs || 100}" value="0" step="1" aria-label="${esc(t.podcastListen)}">
+        <span class="bx-audio-dur mono">${dur}</span>
+        <button type="button" class="bx-audio-rate mono" aria-label="${esc(t.speed)}" title="${esc(t.speed)}">1×</button>
+      </div>
     </div>
     <audio preload="metadata" src="${esc(d.podcastUrl)}"></audio>
   </div>
 </section>`;
 }
-
 export function postPage({ lang, shell, post, rendered, translation, related, assetsV, preview }) {
   const t = T[lang];
   const d = post.data;

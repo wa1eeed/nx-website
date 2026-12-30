@@ -158,18 +158,34 @@ html.bx-searching .bx-more-wrap{display:none}
 .bx-post-hero .bx-meta{margin-top:1.3rem;display:block}
 .bx-post-hero a.eyebrow:hover{color:var(--brand)}
 .bx-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin-top:1.3rem}
-.bx-podcast{margin-top:1.6rem;max-width:760px;background:linear-gradient(120deg,#0A1A2F 0%,#144272 60%,#205295 100%);border-radius:var(--r-lg);padding:22px 26px;color:#fff;box-shadow:var(--shadow-l)}
-.bx-podcast-head{display:flex;flex-direction:column;gap:.25rem;margin-bottom:14px}
-.bx-podcast-kicker{font-family:var(--mono);font-size:.7rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65)}
-.bx-podcast-head b{font-size:1.08rem;line-height:1.5;color:#fff}
-.bx-podcast .bx-audio-btn{background:#fff;color:var(--brand)}
-.bx-podcast .bx-audio-btn:hover{background:rgba(255,255,255,.88)}
-.bx-podcast .bx-audio-i{background:rgba(10,26,47,.1)}
-.bx-podcast .bx-audio.on .bx-audio-btn{background:var(--hi);color:#fff}
-.bx-podcast .bx-audio-bar{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
-.bx-podcast .bx-audio-time,.bx-podcast .bx-audio-dur{color:rgba(255,255,255,.8)}
+/* podcast strip: must read as playable audio at a glance, never a picture */
+.bx-podcast{margin-top:1.6rem;max-width:760px;background:linear-gradient(120deg,#0A1A2F 0%,#144272 60%,#205295 100%);border:1px solid rgba(201,164,92,.45);border-radius:var(--r-lg);padding:20px 24px;color:#fff;box-shadow:var(--shadow-l)}
+.bx-podcast-player{display:flex;align-items:center;gap:20px;flex-wrap:nowrap}
+.bx-podcast-play{position:relative;flex:none;width:76px;height:76px;border-radius:50%;padding:0;display:grid;place-items:center;background:linear-gradient(145deg,#E3C078,#C9A45C);color:#0A1A2F;box-shadow:0 10px 26px -8px rgba(201,164,92,.75);cursor:pointer;transition:transform .2s}
+html[dir="rtl"] .bx-podcast-play{padding:0}
+.bx-podcast-play:hover{transform:scale(1.06);background:linear-gradient(145deg,#EFD08C,#D4AF66)}
+.bx-podcast-play .bx-audio-i{width:auto;height:auto;background:none}
+.bx-podcast-play .bx-audio-i svg{width:30px;height:30px}
+.bx-podcast-ring{position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(201,164,92,.75);animation:bx-podcast-pulse 2.2s ease-out infinite;pointer-events:none}
+@keyframes bx-podcast-pulse{0%{transform:scale(.92);opacity:.9}70%{transform:scale(1.14);opacity:0}100%{transform:scale(1.14);opacity:0}}
+.bx-podcast-player.on .bx-podcast-ring{animation-duration:1.4s}
+.bx-podcast-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.bx-podcast-head{display:flex;flex-direction:column;gap:.2rem}
+.bx-podcast-kicker{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#E3C078}
+.bx-podcast-dot{width:8px;height:8px;border-radius:50%;background:#E3C078;animation:bx-podcast-blink 1.8s ease-in-out infinite}
+@keyframes bx-podcast-blink{0%,100%{opacity:1}50%{opacity:.25}}
+.bx-podcast-head b{font-size:1.05rem;line-height:1.5;color:#fff}
+.bx-wave{display:flex;align-items:center;gap:3px;height:44px;direction:ltr}
+.bx-wave span{flex:1;min-width:2px;height:var(--h);border-radius:3px;background:rgba(255,255,255,.34);transform-origin:center;transition:background .3s}
+.bx-wave span.played{background:#E3C078}
+.bx-podcast-player.on .bx-wave span{animation:bx-wave-dance 1s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes bx-wave-dance{from{transform:scaleY(.55)}to{transform:scaleY(1.12)}}
+.bx-podcast .bx-podcast-bar{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);max-width:none;min-width:0;width:100%}
+.bx-podcast .bx-audio-time,.bx-podcast .bx-audio-dur{color:rgba(255,255,255,.85)}
+.bx-podcast .bx-audio-seek{accent-color:#C9A45C}
 .bx-podcast .bx-audio-rate{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
-@media(max-width:640px){.bx-podcast{padding:18px}.bx-podcast .bx-audio-bar{max-width:none}}
+@media(max-width:640px){.bx-podcast{padding:16px}.bx-podcast-player{gap:14px}.bx-podcast-play{width:60px;height:60px}.bx-podcast-play .bx-audio-i svg{width:24px;height:24px}.bx-wave{height:34px;gap:2px}.bx-podcast-head b{font-size:.95rem}}
+@media(prefers-reduced-motion:reduce){.bx-podcast-ring,.bx-podcast-dot,.bx-podcast-player.on .bx-wave span{animation:none}}
 .bx-audio{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
 .bx-audio-btn{display:inline-flex;align-items:center;gap:.6rem;background:var(--brand);color:#fff;border:0;border-radius:100px;padding:.5rem 1.1rem .5rem .55rem;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;transition:.2s}
 html[dir="rtl"] .bx-audio-btn{padding:.5rem .55rem .5rem 1.1rem}
