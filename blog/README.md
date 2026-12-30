@@ -41,8 +41,15 @@ media   ──▶ media.nx.sa/blog/...                         (R2, never this s
 body, or find/replace edits) · `publish_post` (now or scheduled) ·
 `unpublish_post` · `delete_post` · `render_image` (HTML → PNG/JPEG on R2) ·
 `get_media_upload_url` (one-time R2 upload link) · `import_media_from_url` ·
-`upload_media_base64` (small files) · `list_media` · `list_versions` ·
+`upload_media_base64` (small files; MP3 podcast audio up to 12 MB) · `list_media` · `list_versions` ·
 `get_version` · `restore_version` · `preview_post` (shows unsaved text) · `blog_status`.
+
+**Podcast episodes:** upload an MP3 with `upload_media_base64`
+(`contentType: audio/mpeg`, up to 12 MB), then set the article fields
+`podcastUrl` (the returned URL), `podcastTitle` and `podcastSeconds` with
+`create_post`/`update_post`. The episode appears in a prominent player at
+the top of the article, before the cover and body, in both languages; it
+takes the player slot over the generated article audio when both exist.
 
 The editorial guide the assistant follows is `src/guide.md`. Edit it to change
 the voice, structure or rules; it is served by `get_blog_guide`.
