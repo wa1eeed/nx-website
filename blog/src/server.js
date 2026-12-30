@@ -186,7 +186,20 @@ const server = http.createServer(async (req, res) => {
     const { pathname } = url;
     const host = String(req.headers.host || '').split(':')[0].toLowerCase();
 
-    if (pathname === '/healthz') return json(res, 200, { ok: true, lastBuild: lastBuild.at });
+    if (pathname === '/healthz') {
+      // Diagnostic (owner 6.184): does the Hub accept this app's env token
+      // for assistant-key verification? Dummy presented key, status only.
+      let hubVerify = 'unknown';
+      try {
+        const r = await fetch(`${config.siteUrl}/api/hub/content/blog-key/verify`, {
+          method: 'POST', redirect: 'error', signal: AbortSignal.timeout(6000),
+          headers: { authorization: `Bearer ${config.mcpToken}`, 'content-type': 'application/json' },
+          body: JSON.stringify({ token: 'nxb_diagnosticdummykey0000' }),
+        });
+        hubVerify = r.status;
+      } catch (e) { hubVerify = String(e && e.message || e).slice(0, 120); }
+      return json(res, 200, { ok: true, lastBuild: lastBuild.at, hubVerify });
+    }
     // Coolify's health check calls http://localhost:<port>/ from inside the container.
     if (pathname === '/' && host !== config.appHost && !req.headers[config.proxyHeader] && !config.dev) {
       return send(res, 200, 'NX Blog OK', { 'content-type': 'text/plain' });
