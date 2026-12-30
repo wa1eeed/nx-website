@@ -11,6 +11,15 @@ are named here.
 
 ## [Unreleased]
 
+- Blog connector moved to the connectors tab (owner 6.183, 2026-12-30): the
+  blog keys card left the blog/social tab, is now named «موصل المدونة» and
+  sits in the MCP connections tab under the platform connections, with an
+  explicit note that platform keys and blog keys do not work in each
+  other's place. The old tab is now social media only (Buffer), and the
+  status row links to the connectors tab. Same fix applied to the Orbit
+  admin/client panels and the waleed.in admin, which are copies of this
+  panel. Admin assets admin.js v70.
+
 - Blog assistant key editing on phones (owner 6.182, 2026-12-30): expanded
   edit rows inside card tables no longer squeeze their explanation, secret
   field, name and expiry into side-by-side columns with vertical Arabic text.

@@ -244,7 +244,7 @@ test('admin UX layer (owner 6.127): palette, stacked toasts, sortable tables, do
   const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
   // asset version bump per repo pattern
-  assert.match(html, /admin.js\?v=69/); assert.match(html, /admin\.css\?v=54/);
+  assert.match(html, /admin.js\?v=70/); assert.match(html, /admin\.css\?v=54/);
   // command palette: Ctrl/Cmd+K, permission-filtered pages/settings/actions, RTL-aware keys
   for (const m of ['function openPalette()', 'function paletteItems()', 'nx-cmdk-backdrop', 'tb-cmdk',
     "e.ctrlKey || e.metaKey", "'ArrowDown'", "'ArrowUp'", 'aria-activedescendant', 'طلبات مزعجة للمراجعة والتحرير',
@@ -730,7 +730,7 @@ test('login card (owner 6.181): centred card, no side banner, visible auth error
   assert.match(js, /البريد الإلكتروني أو كلمة المرور غير صحيحة/);
   assert.match(js, /جارٍ تسجيل الدخول/);
   assert.match(js, /إظهار كلمة المرور/);
-  assert.match(html, /admin\.js\?v=69/);
+  assert.match(html, /admin\.js\?v=70/);
   assert.match(html, /admin\.css\?v=54/);
 });
 
@@ -741,4 +741,14 @@ test('blog key edit row on phones (owner 6.182): full-width fields stack, no squ
   assert.match(css, /table\.cards td\[colspan\]\{display:block;text-align:start\}/);
   assert.match(css, /table\.cards td\[colspan\]>\*\{width:100%;min-width:0\}/);
   assert.match(css, /table\.cards td\[colspan\] \.grid2\{grid-template-columns:minmax\(0,1fr\)\}/);
+});
+
+test('blog connector in connectors tab (owner 6.183): named, separated from platform keys', () => {
+  const js = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.js'), 'utf8');
+  assert.match(js, /h\('h2', null, 'موصل المدونة'\)/);
+  assert.match(js, /\['platforms', 'السوشال ميديا'\]/);
+  assert.match(js, /return ctConnections\(main, \['buffer'\]\);/);
+  assert.match(js, /if \(can\('content\.manage'\)\) await ctConnections\(main, \['blog'\]\);/);
+  assert.ok(js.includes('مفتاح المنصة لا يعمل في المدونة، ومفتاح المدونة لا يعمل في المنصة'));
+  assert.ok(!js.includes("ctConnections(main, ['blog', 'buffer'])"), 'blog card no longer in social tab');
 });
