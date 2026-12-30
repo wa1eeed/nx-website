@@ -40,6 +40,8 @@ const GRACE_HOURS = 24; // a fresh upload may not be placed in a document yet
 const AUTO_DELETE_DAYS = 30; // orphaned this long -> scheduled deletion (owner 6.100)
 const NOTICE_DAYS = 7;
 const STATIC_SHARE_IMAGES = [
+  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/agent-ready/2026/12/agent-ready-offer-ar-1200x630-d2c24997.jpg', '/ar/services/agent-ready/'],
+  ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/agent-ready/2026/12/agent-ready-offer-en-1200x630-423d335d.jpg', '/en/services/agent-ready/'],
   ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/commerce/2026/12/commerce-offer-ar-v2-1200x630-77d48033.jpg', '/ar/solutions/commerce/'],
   ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/commerce/2026/12/commerce-offer-en-v2-1200x630-6103489d.jpg', '/en/solutions/commerce/'],
   ['https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/fintech/2026/12/fintech-offer-ar-v2-1200x630-ab302113.jpg', '/ar/sectors/fintech/'],

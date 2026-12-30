@@ -28,7 +28,7 @@ function imageDims(file) {
 }
 
 test('site offer pages: complete meta, OG 1200x630, schema and FAQ', () => {
-  assert.equal(PAGES.length, 58);
+  assert.equal(PAGES.length, 60);
   for (const p of PAGES) {
     const html = fs.readFileSync(path.join(ROOT, p.path, 'index.html'), 'utf8');
     const lang = p.path.slice(1, 3);

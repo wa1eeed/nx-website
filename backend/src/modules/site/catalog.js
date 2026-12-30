@@ -5,11 +5,13 @@
 const CATALOG = [
   {"path": "/ar/", "section": "home", "name": "الصفحة الرئيسية"},
   {"path": "/en/", "section": "home", "name": "Home page"},
+  {"path": "/ar/services/agent-ready/", "section": "services", "name": "NX Agent-Ready، تهيئة منشأتك لاستقبال وكلاء العملاء"},
   {"path": "/ar/services/automation360/", "section": "services", "name": "NX Automate، أتمتة العمليات الجوهرية والتكاملات الذكية"},
   {"path": "/ar/services/connect/", "section": "services", "name": "NX Connect، ربط الأنظمة الحكومية والتنظيمية"},
   {"path": "/ar/services/grow/", "section": "services", "name": "NX Upgrade، تطوير وتحسين منصتك القائمة"},
   {"path": "/ar/services/launch/", "section": "services", "name": "NX Build، بناء وتأسيس منصتك الرقمية"},
   {"path": "/ar/services/scale/", "section": "services", "name": "NX Scale، محرك العناية الواجبة للمستثمرين"},
+  {"path": "/en/services/agent-ready/", "section": "services", "name": "NX Agent-Ready, Customer-Agent Readiness and Verification"},
   {"path": "/en/services/automation360/", "section": "services", "name": "NX Automate, Core Operations Automation & Smart Integrations"},
   {"path": "/en/services/connect/", "section": "services", "name": "NX Connect, Saudi Regulatory Integration"},
   {"path": "/en/services/grow/", "section": "services", "name": "NX Upgrade, Tech-Debt Liquidation & Refactoring"},

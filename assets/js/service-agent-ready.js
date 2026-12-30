@@ -104,7 +104,7 @@ const endIo=new IntersectionObserver(es=>es.forEach(e=>{
   if(e.isIntersecting) endZones.add(e.target); else endZones.delete(e.target);
   updStick();
 }));
-[$('#request'),$('#related'),document.querySelector('footer')].forEach(el=>{ if(el) endIo.observe(el); });
+[$('#request'),$('#related'),$('#quizResult'),document.querySelector('footer')].forEach(el=>{ if(el) endIo.observe(el); });
 /* registration tabs */
 $$('.tabs button').forEach(b=>b.addEventListener('click',()=>{
   $$('.tabs button').forEach(x=>x.setAttribute('aria-selected', x===b));

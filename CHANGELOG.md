@@ -11,6 +11,14 @@ are named here.
 
 ## [Unreleased]
 
+- NX Agent-Ready publish batch prepared locally (owner 2026-12-31, not yet
+  pushed/deployed/published): catalog entries ar/en, static HTML mirrors
+  with dedicated 1200x630 share images on R2 (registered in the media
+  lifecycle), sitemap and llms/llms-full listings, shell footer links,
+  home services block becomes six services with a fifth path tab, and
+  cross-link snippets plus related cards on Automate, Connect, Build and
+  Upgrade (Scale: related card only), ar/en, in prepared documents and
+  static mirrors. Site-SEO page count 58 -> 60.
 - NX Agent-Ready service page, draft batch (owner 2026-12-31): prepared ar/en
   documents `backend/site-content/{ar,en}/services/agent-ready.json` with own
   layer `service-agent-ready.css` / `service-agent-ready.js` (body `p-svc hv2 arx`).
