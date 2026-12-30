@@ -153,7 +153,7 @@
   {
    "id": "agent-ready-cross",
    "label": "NX Agent-Ready",
-   "html": "<section class=\"au-s\" id=\"agent-ready\" style=\"padding-top:0\"><div class=\"au-w\"><span class=\"au-k\">NX Agent-Ready</span><h2>Automated inside? Open your door to your customers’ agents</h2><p>NX Automate puts agents inside your operations. NX Agent-Ready receives your customers’ agents from outside, verifies them and their owners, and executes within limits and recorded approval. Together, a complete agent system.</p><p><a href=\"/en/services/agent-ready/\">More about NX Agent-Ready</a></p></div></section>"
+   "html": "<section class=\"au-s\" id=\"agent-ready\" style=\"padding-top:0\"><div class=\"au-w\"><span class=\"au-k\">NX Agent-Ready</span><h2>Automated inside? Open your door to your customers’ agents</h2><p>Your next customer may not visit your site in person. They may send an AI agent to search, compare and order for them. NX Automate puts agents inside your operations; NX Agent-Ready receives your customers’ agents from outside and prepares your business and services to deal with them safely. Together, a complete agent system.</p><div class=\"au-arx\" data-inview><div class=\"au-arx-path\" data-seq=\".au-arx-st\" data-gap=\"650\" aria-hidden=\"true\"><span class=\"au-arx-pkt\"></span><span class=\"au-arx-st\"><i aria-hidden=\"true\">✓</i>Customer agent</span><span class=\"au-arx-st\"><i aria-hidden=\"true\">✓</i>Verification gateway</span><span class=\"au-arx-st\"><i aria-hidden=\"true\">✓</i>Your business</span></div><ul class=\"au-arx-list\" data-seq=\"li\" data-gap=\"220\"><li>We prepare your services and products in a form agents can read: clear descriptions, prices, terms, live availability and an official request path.</li><li>We verify the agent and its owner through KYA, KYC and KYB, with permissions, limits and recorded approval before any commitment.</li><li>The order or booking completes and connects to your systems, with an audit trail showing who asked and what the account owner approved.</li></ul></div><p><a href=\"/en/services/agent-ready/\">More about NX Agent-Ready</a></p></div></section>"
   },
   {
    "id": "related",
@@ -173,6 +173,6 @@
  ],
  "styles": [
   "/assets/css/home-v2.css?v=3",
-  "/assets/css/service-automation.css?v=3"
+  "/assets/css/service-automation.css?v=4"
  ]
 }

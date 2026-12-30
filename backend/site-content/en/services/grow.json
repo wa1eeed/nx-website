@@ -153,7 +153,7 @@
   {
    "id": "agent-ready-cross",
    "label": "NX Agent-Ready",
-   "html": "<section class=\"mo-s\" id=\"agent-ready\" style=\"padding-top:0\"><div class=\"mo-w\"><span class=\"mo-k\">NX Agent-Ready</span><h2>Add the customer-agent channel on your existing system</h2><p>No rebuild: we prepare your current services or products to receive your customers’ agents, with verification, bounded mandates and recorded approval, on top of the system you run today.</p><p><a href=\"/en/services/agent-ready/\">More about NX Agent-Ready</a></p></div></section>"
+   "html": "<section class=\"mo-s\" id=\"agent-ready\" style=\"padding-top:0\"><div class=\"mo-w\"><span class=\"mo-k\">NX Agent-Ready</span><h2>Add the customer-agent channel on your existing system</h2><p>Your current system works, but your next customer may send an agent instead of visiting you in person. With no rebuild, we prepare your business and your current services or products to receive your customers’ agents on top of the system you run today.</p><div class=\"mo-arx\" data-inview><div class=\"mo-arx-path\" data-seq=\".mo-arx-st\" data-gap=\"650\" aria-hidden=\"true\"><span class=\"mo-arx-pkt\"></span><span class=\"mo-arx-st\"><i aria-hidden=\"true\">✓</i>Customer agent</span><span class=\"mo-arx-st\"><i aria-hidden=\"true\">✓</i>Verification gateway</span><span class=\"mo-arx-st\"><i aria-hidden=\"true\">✓</i>Your business</span></div><ul class=\"mo-arx-list\" data-seq=\"li\" data-gap=\"220\"><li>We organise your service or product data, prices and terms in a form an agent can read and trust.</li><li>We add a reception gateway that verifies the agent and its owner through KYA, KYC and KYB, with permissions, limits and recorded approval.</li><li>Agent requests connect to your current system with a clear audit trail, without stopping your work or replacing your systems.</li></ul></div><p><a href=\"/en/services/agent-ready/\">More about NX Agent-Ready</a></p></div></section>"
   },
   {
    "id": "related",
@@ -173,6 +173,6 @@
  ],
  "styles": [
   "/assets/css/home-v2.css?v=3",
-  "/assets/css/service-grow.css?v=3"
+  "/assets/css/service-grow.css?v=4"
  ]
 }

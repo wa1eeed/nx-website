@@ -11,6 +11,14 @@ are named here.
 
 ## [Unreleased]
 
+- NX Agent-Ready form padding, second fix (owner 2026-12-31): the first
+  specificity fix still lost live — the page reset
+  `body.arx :is(section,.arx-bar,.stick) *` is (0,2,1) because `:is()` takes
+  its most specific argument, outranking `body.arx section form` (0,1,3),
+  so card padding stayed zero. Form now carries `.arx-form` and its rules
+  are `body.arx section form.arx-form` (0,2,3); asset v6. Regression test
+  in page-chrome-isolation.test.js pins selector, markup and asset version.
+
 - NX Agent-Ready live form padding fix (owner 2026-12-31): the page-scoped
   reset `body.arx :is(section,.arx-bar,.stick) *` outranked `body.arx form`,
   zeroing the assessment form card padding live (labels flush/clipped,

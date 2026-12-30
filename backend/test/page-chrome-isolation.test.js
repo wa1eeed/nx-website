@@ -103,3 +103,30 @@ test('page stylesheets never leak into unified menu/header/footer chrome', () =>
   }
   assert.deepEqual(violations, [], violations.join('\n'));
 });
+
+/* Incident 2026-12-31 (round 2): the Agent-Ready form padding fix raised
+ * the selector to body.arx section form (0,1,3) believing it outranked the
+ * page reset body.arx :is(section,.arx-bar,.stick) * — but :is() takes its
+ * most specific argument (a class), so the reset is (0,2,1) and class
+ * column beats type column: padding stayed zero live. The form carries
+ * .arx-form so its rule is (0,2,3). Guard both the selector and markup. */
+test('agent-ready form padding rule outranks the page reset', () => {
+  const root = path.join(__dirname, '..', '..');
+  const css = fs.readFileSync(path.join(CSS_DIR, 'service-agent-ready.css'), 'utf8');
+  assert.match(css, /body\.arx section form\.arx-form\{[^}]*padding:40px/,
+    'desktop form padding rule must use form.arx-form (0,2,3) > reset (0,2,1)');
+  assert.match(css, /body\.arx section form\.arx-form\{grid-template-columns:1fr;padding:26px 20px\}/,
+    'mobile form padding rule must use form.arx-form');
+  assert.doesNotMatch(css, /body\.arx section form\{/,
+    'plain body.arx section form (0,1,3) loses to the reset — do not reintroduce');
+  for (const rel of [
+    'backend/site-content/ar/services/agent-ready.json',
+    'backend/site-content/en/services/agent-ready.json',
+    'ar/services/agent-ready/index.html',
+    'en/services/agent-ready/index.html',
+  ]) {
+    const doc = fs.readFileSync(path.join(root, rel), 'utf8');
+    assert.ok(doc.includes('reveal arx-form'), `${rel}: form must carry .arx-form`);
+    assert.ok(doc.includes('service-agent-ready.css?v=6'), `${rel}: CSS asset v6`);
+  }
+});

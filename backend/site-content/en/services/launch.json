@@ -161,7 +161,7 @@
   {
    "id": "agent-ready-cross",
    "label": "NX Agent-Ready",
-   "html": "<section class=\"lc-s\" id=\"agent-ready\" style=\"padding-top:0\"><div class=\"lc-w\"><span class=\"lc-k\">NX Agent-Ready</span><h2>Your new platform, agent-ready from launch day</h2><p>Building customer-agent readiness in from the start costs less than retrofitting it: a machine-readable catalogue, an official request path, and KYA/KYC/KYB verification designed in from day one.</p><p><a href=\"/en/services/agent-ready/\">More about NX Agent-Ready</a></p></div></section>"
+   "html": "<section class=\"lc-s\" id=\"agent-ready\" style=\"padding-top:0\"><div class=\"lc-w\"><span class=\"lc-k\">NX Agent-Ready</span><h2>Your new platform, agent-ready from launch day</h2><p>Your customers have started delegating AI agents to search, compare and order for them. Building your platform ready to receive them from the start is cheaper and easier than retrofitting after launch, and we design it in from day one.</p><div class=\"lc-arx\" data-inview><div class=\"lc-arx-path\" data-seq=\".lc-arx-st\" data-gap=\"650\" aria-hidden=\"true\"><span class=\"lc-arx-pkt\"></span><span class=\"lc-arx-st\"><i aria-hidden=\"true\">✓</i>Customer agent</span><span class=\"lc-arx-st\"><i aria-hidden=\"true\">✓</i>Verification gateway</span><span class=\"lc-arx-st\"><i aria-hidden=\"true\">✓</i>Your business</span></div><ul class=\"lc-arx-list\" data-seq=\"li\" data-gap=\"220\"><li>A machine-readable catalogue of services or products, with prices, terms and availability an agent can understand and compare.</li><li>An official path for requests, booking and payment through documented interfaces, instead of the agent hitting a robot test or a closed form.</li><li>KYA, KYC and KYB verification, bounded permissions, recorded approval and an audit trail designed in from the foundation.</li></ul></div><p><a href=\"/en/services/agent-ready/\">More about NX Agent-Ready</a></p></div></section>"
   },
   {
    "id": "related",
@@ -181,6 +181,6 @@
  ],
  "styles": [
   "/assets/css/home-v2.css?v=3",
-  "/assets/css/service-launch.css?v=3"
+  "/assets/css/service-launch.css?v=4"
  ]
 }

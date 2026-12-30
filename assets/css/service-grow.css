@@ -8,7 +8,7 @@
    Scoped to body.mo. Prefix mo-.
    ================================================================= */
 @property --v{syntax:'<integer>';inherits:true;initial-value:0}
-body.mo{--mo-g:#12161D;--mo-g2:#1B212B;--mo-g3:#262E3A;--mo-am:#3F9FDA;--mo-te:#2184AB;--mo-te2:#66C0E2;--mo-ok:#34ABD3;--mo-rd:#F87171;--mo-bg:#F4F5F7;--mo-ink:#111827;--mo-ink2:#5B6472;--mo-ln:#E2E5EA;--mo-mut:#93A0B2;background:var(--mo-bg)}
+body.mo{--mo-g:#12161D;--mo-g2:#1B212B;--mo-g3:#262E3A;--mo-am:#3F9FDA;--mo-te:#2184AB;--mo-te2:#66C0E2;--mo-ok:#34ABD3;--mo-rd:#F87171;--mo-bg:#F4F5F7;--mo-ink:#111827;--mo-ink2:#4A5260;--mo-ln:#E2E5EA;--mo-mut:#93A0B2;background:var(--mo-bg)}
 body.mo .mo-w{max-width:1220px;margin:0 auto;padding:0 24px}
 body.mo .mo-s{padding:110px 0;position:relative}
 body.mo .mo-pa{background:#fff;border-block:1px solid var(--mo-ln)}
@@ -343,3 +343,21 @@ body.mo .mo-hero h1{font-size:clamp(1.9rem,3.6vw,3rem);line-height:1.3;letter-sp
 html[lang="en"] body.mo .mo-hero h1{line-height:1.18;letter-spacing:-.015em}
 html[dir="rtl"] body.mo h1,html[dir="rtl"] body.mo h2{letter-spacing:0}
 html[dir="rtl"] body.mo h2{line-height:1.4}
+
+/* NX Agent-Ready cross block: mini agent path + checklist, page-scoped */
+body.mo .mo-arx{margin:22px 0 6px;padding:20px 22px;border:1px solid var(--mo-ln);border-radius:16px;background:#fff;transition:transform .25s ease,border-color .25s ease}
+body.mo .mo-arx:hover{transform:translateY(-3px);border-color:var(--mo-te)}
+body.mo .mo-arx-path{position:relative;display:flex;justify-content:space-between;gap:12px;padding:6px 2px 18px}
+body.mo .mo-arx-path::before{content:"";position:absolute;top:17px;inset-inline:8%;border-top:2px dashed var(--mo-ln)}
+body.mo .mo-arx-pkt{position:absolute;top:12px;inset-inline-start:8%;width:12px;height:12px;border-radius:50%;background:var(--mo-te);opacity:0;z-index:1}
+body.mo .mo-arx.in .mo-arx-pkt{animation:moArxPkt 2.4s ease forwards}
+@keyframes moArxPkt{0%{opacity:0;inset-inline-start:8%}12%{opacity:1}88%{opacity:1}100%{opacity:0;inset-inline-start:calc(92% - 12px)}}
+body.mo .mo-arx-st{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;font-size:.86rem;font-weight:600;opacity:.55;transition:opacity .4s ease}
+body.mo .mo-arx-st i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--mo-ln);color:transparent;font-style:normal;font-size:.75rem;transition:.4s ease}
+body.mo .mo-arx-st.on{opacity:1}
+body.mo .mo-arx-st.on i{background:var(--mo-te);border-color:var(--mo-te);color:#fff}
+body.mo .mo-arx-list{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}
+body.mo .mo-arx-list li{position:relative;padding-inline-start:28px;line-height:1.75;opacity:.45;transform:translateY(6px);transition:opacity .45s ease,transform .45s ease}
+body.mo .mo-arx-list li::before{content:"✓";position:absolute;inset-inline-start:0;top:1px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--mo-te);color:#fff;font-size:.68rem;font-weight:700}
+body.mo .mo-arx-list li.on{opacity:1;transform:none}
+@media (max-width:640px){body.mo .mo-arx{padding:16px}body.mo .mo-arx-st{font-size:.78rem}}

@@ -8,7 +8,7 @@
    as a countdown to the round. Behaviour: /assets/js/nx-sim.js.
    Scoped to body.vr. Prefix vr-.
    ================================================================= */
-body.vr{--vr-n:#0E1530;--vr-n2:#18224A;--vr-n3:#26315C;--vr-iv:#EEF4F7;--vr-iv2:#DDE8EF;--vr-au:#6AA4C8;--vr-au2:#B4D5E9;--vr-em:#1F7E9D;--vr-em2:#71C8E4;--vr-co:#D9573F;--vr-ink:#141A33;--vr-ink2:#5C6178;--vr-ln:#CFDCE4;--vr-mut:#9AA3C0;background:var(--vr-iv)}
+body.vr{--vr-n:#0E1530;--vr-n2:#18224A;--vr-n3:#26315C;--vr-iv:#EEF4F7;--vr-iv2:#DDE8EF;--vr-au:#6AA4C8;--vr-au2:#B4D5E9;--vr-em:#1F7E9D;--vr-em2:#71C8E4;--vr-co:#D9573F;--vr-ink:#141A33;--vr-ink2:#4B5066;--vr-ln:#CFDCE4;--vr-mut:#9AA3C0;background:var(--vr-iv)}
 body.vr .vr-w{max-width:1220px;margin:0 auto;padding:0 24px}
 body.vr .vr-s{padding:110px 0;position:relative}
 body.vr .vr-pa{background:#fff;border-block:1px solid var(--vr-ln)}

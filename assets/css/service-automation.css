@@ -6,7 +6,7 @@
    the process as a pipeline. Behaviour: /assets/js/nx-sim.js.
    Scoped to body.au. Prefix au-.
    ================================================================= */
-body.au{--au-v:#2A75D7;--au-v2:#6FA1E3;--au-l:#40A0DB;--au-l2:#A8D3EE;--au-bg:#F4F8FA;--au-cv:#EAF0F3;--au-ink:#1A1E24;--au-ink2:#5E656E;--au-ln:#D6DFE4;--au-dk:#14191F;background:var(--au-bg)}
+body.au{--au-v:#2A75D7;--au-v2:#6FA1E3;--au-l:#40A0DB;--au-l2:#A8D3EE;--au-bg:#F4F8FA;--au-cv:#EAF0F3;--au-ink:#1A1E24;--au-ink2:#4C535B;--au-ln:#D6DFE4;--au-dk:#14191F;background:var(--au-bg)}
 body.au .au-w{max-width:1220px;margin:0 auto;padding:0 24px}
 body.au .au-s{padding:110px 0;position:relative}
 body.au .au-k{display:inline-flex;align-items:center;gap:.6rem;font-size:.8rem;font-weight:700;color:var(--au-v)}
@@ -219,3 +219,21 @@ body.au .au-hero h1{font-size:clamp(1.9rem,3.6vw,3rem);line-height:1.3;letter-sp
 html[lang="en"] body.au .au-hero h1{line-height:1.18;letter-spacing:-.015em}
 html[dir="rtl"] body.au h1,html[dir="rtl"] body.au h2{letter-spacing:0}
 html[dir="rtl"] body.au h2{line-height:1.4}
+
+/* NX Agent-Ready cross block: mini agent path + checklist, page-scoped */
+body.au .au-arx{margin:22px 0 6px;padding:20px 22px;border:1px solid var(--au-ln);border-radius:16px;background:#fff;transition:transform .25s ease,border-color .25s ease}
+body.au .au-arx:hover{transform:translateY(-3px);border-color:var(--au-v)}
+body.au .au-arx-path{position:relative;display:flex;justify-content:space-between;gap:12px;padding:6px 2px 18px}
+body.au .au-arx-path::before{content:"";position:absolute;top:17px;inset-inline:8%;border-top:2px dashed var(--au-ln)}
+body.au .au-arx-pkt{position:absolute;top:12px;inset-inline-start:8%;width:12px;height:12px;border-radius:50%;background:var(--au-v);opacity:0;z-index:1}
+body.au .au-arx.in .au-arx-pkt{animation:auArxPkt 2.4s ease forwards}
+@keyframes auArxPkt{0%{opacity:0;inset-inline-start:8%}12%{opacity:1}88%{opacity:1}100%{opacity:0;inset-inline-start:calc(92% - 12px)}}
+body.au .au-arx-st{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;font-size:.86rem;font-weight:600;opacity:.55;transition:opacity .4s ease}
+body.au .au-arx-st i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--au-ln);color:transparent;font-style:normal;font-size:.75rem;transition:.4s ease}
+body.au .au-arx-st.on{opacity:1}
+body.au .au-arx-st.on i{background:var(--au-v);border-color:var(--au-v);color:#fff}
+body.au .au-arx-list{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}
+body.au .au-arx-list li{position:relative;padding-inline-start:28px;line-height:1.75;opacity:.45;transform:translateY(6px);transition:opacity .45s ease,transform .45s ease}
+body.au .au-arx-list li::before{content:"✓";position:absolute;inset-inline-start:0;top:1px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--au-v);color:#fff;font-size:.68rem;font-weight:700}
+body.au .au-arx-list li.on{opacity:1;transform:none}
+@media (max-width:640px){body.au .au-arx{padding:16px}body.au .au-arx-st{font-size:.78rem}}

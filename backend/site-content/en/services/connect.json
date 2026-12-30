@@ -152,7 +152,7 @@
   {
    "id": "agent-ready-cross",
    "label": "NX Agent-Ready",
-   "html": "<section class=\"gc-s\" id=\"agent-ready\" style=\"padding-top:0\"><div class=\"gc-w\"><span class=\"gc-k\">NX Agent-Ready</span><h2>Compliance does not stop at government systems</h2><p>It includes whoever orders from you through an agent. NX Agent-Ready adds the KYA verification layer with KYC/KYB routes via official channels or licensed providers, bounded mandates and an audit trail for every request.</p><p><a href=\"/en/services/agent-ready/\">More about NX Agent-Ready</a></p></div></section>"
+   "html": "<section class=\"gc-s\" id=\"agent-ready\" style=\"padding-top:0\"><div class=\"gc-w\"><span class=\"gc-k\">NX Agent-Ready</span><h2>Compliance does not stop at government systems</h2><p>It also covers whoever orders from you through an AI agent. When a request arrives from an agent, you need to know who it is, who sent it, and the limits of its mandate before you execute or share data. That is the role of NX Agent-Ready beside your government and regulatory integrations.</p><div class=\"gc-arx\" data-inview><div class=\"gc-arx-path\" data-seq=\".gc-arx-st\" data-gap=\"650\" aria-hidden=\"true\"><span class=\"gc-arx-pkt\"></span><span class=\"gc-arx-st\"><i aria-hidden=\"true\">✓</i>Customer agent</span><span class=\"gc-arx-st\"><i aria-hidden=\"true\">✓</i>Verification gateway</span><span class=\"gc-arx-st\"><i aria-hidden=\"true\">✓</i>Your business</span></div><ul class=\"gc-arx-list\" data-seq=\"li\" data-gap=\"220\"><li>A KYA verification layer for agent identity, with KYC routes for individuals and KYB for businesses via official channels or licensed providers, per your sector.</li><li>Delegated registration with clear permissions and limits, account-owner approval above the limit, and instant revocation.</li><li>An audit trail for every request documenting identity, mandate, approval and outcome, ready for review in any dispute.</li></ul></div><p><a href=\"/en/services/agent-ready/\">More about NX Agent-Ready</a></p></div></section>"
   },
   {
    "id": "related",
@@ -172,6 +172,6 @@
  ],
  "styles": [
   "/assets/css/home-v2.css?v=3",
-  "/assets/css/service-connect.css?v=5"
+  "/assets/css/service-connect.css?v=6"
  ]
 }
