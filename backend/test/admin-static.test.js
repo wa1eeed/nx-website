@@ -717,3 +717,19 @@ test('mail sending UX (owner 6.180): busy button, inline error beside compose, d
   // the dead-button bug: disabling the click target (often the icon) is gone from the request compose
   assert.doesNotMatch(SRC, /e\.target\.disabled = true;\s*\n\s*if \(await act\(\(\) => api\('POST', `\/requests/, 'request compose no longer disables the click target');
 });
+
+test('login card (owner 6.181): centred card, no side banner, visible auth errors, busy guard', () => {
+  const js = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '../src/admin/public/admin.css'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '../src/admin/public/index.html'), 'utf8');
+  assert.ok(!js.includes('login-side') && !css.includes('.login-side'), 'side banner removed');
+  assert.match(js, /loginShell/);
+  assert.match(js, /login-card/);
+  assert.match(css, /\.login-card\{[^}]*max-width:420px/);
+  assert.match(css, /\.login input\{[^}]*min-height:50px;font-size:16px/);
+  assert.match(js, /البريد الإلكتروني أو كلمة المرور غير صحيحة/);
+  assert.match(js, /جارٍ تسجيل الدخول/);
+  assert.match(js, /إظهار كلمة المرور/);
+  assert.match(html, /admin\.js\?v=68/);
+  assert.match(html, /admin\.css\?v=53/);
+});

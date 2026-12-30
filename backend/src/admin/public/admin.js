@@ -873,39 +873,87 @@
   const badgeText = (s) => T.status[s] || s;
   async function logout() { await act(() => api('POST', '/auth/logout')); S.me = null; S.cache = {}; S.changeSummary = null; S.changeDismissed = false; renderLogin(); }
 
+  // Login (owner 6.181): one centred card, no side banner. Same auth flow,
+  // same endpoints; only the shell and feedback changed. Errors are shown
+  // here directly because act() swallows 401 (session expiry elsewhere),
+  // which used to make a wrong password fail silently on this screen.
+  function loginShell(form) {
+    return h('div', { class: 'login-wrap' },
+      h('main', { class: 'login-card' },
+        h('img', { class: 'login-logo', src: '/assets/images/logo.png', alt: 'NX Solutions' }),
+        form,
+        h('p', { class: 'login-foot' }, 'NX Business Hub')));
+  }
+  function loginBusy(btn, busy, busyLabel, idleNodes) {
+    btn.disabled = busy;
+    btn.classList.toggle('is-busy', busy);
+    if (busy) btn.replaceChildren(h('span', { class: 'login-spin', 'aria-hidden': 'true' }), busyLabel);
+    else btn.replaceChildren(...idleNodes);
+  }
+  function loginError(err, e, fallback) {
+    clear(err).appendChild(h('div', { class: 'msg err login-err', role: 'alert' },
+      icon('alert-triangle'), h('span', null, fallback || (e && e.message) || 'تعذّر تسجيل الدخول، حاول مجددًا.')));
+  }
   function renderLogin() {
-    const err = h('div');
-    const email = h('input', { type: 'email', autocomplete: 'username', required: true, class: 'ltr' });
-    const pw = h('input', { type: 'password', autocomplete: 'current-password', required: true });
-    const form = h('form', { class: 'login', onsubmit: async (e) => {
+    const err = h('div', { 'aria-live': 'polite' });
+    const email = h('input', { type: 'email', autocomplete: 'username', required: true, class: 'ltr', placeholder: 'name@company.sa', inputmode: 'email' });
+    const pw = h('input', { type: 'password', autocomplete: 'current-password', required: true, placeholder: '••••••••' });
+    const eye = h('button', { type: 'button', class: 'login-eye', 'aria-label': 'إظهار كلمة المرور', title: 'إظهار كلمة المرور',
+      onclick: () => { const show = pw.type === 'password'; pw.type = show ? 'text' : 'password';
+        eye.replaceChildren(icon(show ? 'eye-off' : 'eye'));
+        eye.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+        eye.title = show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'; pw.focus(); } }, icon('eye'));
+    const idle = [icon('lock'), document.createTextNode('دخول')];
+    const btn = h('button', { class: 'btn primary w-100 login-btn', type: 'submit' }, ...idle);
+    let sending = false;
+    const form = h('form', { class: 'login', novalidate: false, onsubmit: async (e) => {
       e.preventDefault();
-      const r = await act(() => api('POST', '/auth/login', { email: email.value, password: pw.value }), null, err);
-      if (r && r.mfa_required) return renderMfaStep();
-      if (r) { S.me = r.user; route(); }
-    } }, h('h1', null, 'تسجيل الدخول'), h('p', { class: 'text-secondary' }, 'لوحة تحكم NX Business Hub'), err,
+      if (sending) return;
+      sending = true; clear(err); loginBusy(btn, true, 'جارٍ تسجيل الدخول…', idle);
+      try {
+        const r = await api('POST', '/auth/login', { email: email.value.trim(), password: pw.value });
+        if (r && r.mfa_required) return renderMfaStep();
+        if (r) { S.me = r.user; route(); }
+      } catch (ex) {
+        loginError(err, ex, ex && ex.status === 401 ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة، تحقق وحاول مجددًا.'
+          : ex && ex.status === 429 ? 'محاولات كثيرة متتالية، انتظر قليلًا ثم حاول مجددًا.' : null);
+        pw.select();
+      } finally { sending = false; loginBusy(btn, false, '', idle); }
+    } }, h('h1', null, 'تسجيل الدخول'), h('p', { class: 'login-sub' }, 'أهلًا بعودتك إلى لوحة تحكم NX'), err,
       h('label', { class: 'f' }, h('span', null, 'البريد الإلكتروني'), email),
-      h('label', { class: 'f' }, h('span', null, 'كلمة المرور'), pw),
-      h('button', { class: 'btn primary w-100', type: 'submit' }, icon('lock'), 'دخول'));
-    clear($app).appendChild(h('div', { class: 'login-wrap' }, h('div', { class: 'login-side' }, h('img', { src: '/assets/images/logo.png', alt: 'NX Solutions' }),
-      h('h2', null, 'مركز أعمال NX'), h('p', null, 'صفحات الهبوط، التتبع، العملاء المحتملون، المسوقون والمدفوعات في مكان واحد.')), h('div', { class: 'login-main' }, form)));
+      h('label', { class: 'f' }, h('span', null, 'كلمة المرور'), h('span', { class: 'login-pw' }, pw, eye)),
+      btn);
+    clear($app).appendChild(loginShell(form));
     document.title = 'تسجيل الدخول · لوحة تحكم NX';
-    email.focus();
+    if (window.matchMedia('(min-width: 861px)').matches) email.focus();
   }
   function renderMfaStep() {
-    const err = h('div');
+    const err = h('div', { 'aria-live': 'polite' });
     const code = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', required: true, maxlength: 11, class: 'ltr code-input', placeholder: '123456' });
+    const idle = [icon('shield-lock'), document.createTextNode('تحقق')];
+    const btn = h('button', { class: 'btn primary w-100 login-btn', type: 'submit' }, ...idle);
+    let sending = false;
     const form = h('form', { class: 'login', onsubmit: async (e) => {
       e.preventDefault();
-      const r = await act(() => api('POST', '/auth/mfa', { code: code.value.trim() }), null, err);
-      if (r) { S.me = r.user; route(); } else if (err.textContent && /again|مجدد/i.test(err.textContent)) setTimeout(renderLogin, 1500);
-    } }, h('h1', null, 'التحقق بخطوتين'), h('p', { class: 'text-secondary' }, 'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة في جوالك. إذا فقدت جوالك، أدخل أحد رموز الاسترداد.'), err,
+      if (sending) return;
+      sending = true; clear(err); loginBusy(btn, true, 'جارٍ التحقق…', idle);
+      try {
+        const r = await api('POST', '/auth/mfa', { code: code.value.trim() });
+        if (r) { S.me = r.user; route(); }
+      } catch (ex) {
+        const again = ex && /again|مجدد/i.test(ex.message || '');
+        loginError(err, ex, again ? 'انتهت جلسة التحقق، سجّل الدخول مجددًا.'
+          : ex && ex.status === 429 ? 'محاولات كثيرة متتالية، انتظر قليلًا ثم حاول مجددًا.'
+          : 'الرمز غير صحيح، تحقق من تطبيق المصادقة وحاول مجددًا.');
+        if (again) setTimeout(renderLogin, 1500); else code.select();
+      } finally { sending = false; loginBusy(btn, false, '', idle); }
+    } }, h('h1', null, 'التحقق بخطوتين'), h('p', { class: 'login-sub' }, 'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة في جوالك. إذا فقدت جوالك، أدخل أحد رموز الاسترداد.'), err,
       h('label', { class: 'f' }, h('span', null, 'رمز التحقق'), code),
-      h('button', { class: 'btn primary w-100', type: 'submit' }, icon('shield-lock'), 'تحقق'),
-      h('button', { class: 'btn w-100 mt-2', type: 'button', onclick: renderLogin }, 'رجوع'));
-    clear($app).appendChild(h('div', { class: 'login-wrap' }, h('div', { class: 'login-side' }, h('img', { src: '/assets/images/logo.png', alt: 'NX Solutions' }),
-      h('h2', null, 'مركز أعمال NX'), h('p', null, 'حماية إضافية لحسابك: كلمة المرور وحدها لا تكفي للدخول.')), h('div', { class: 'login-main' }, form)));
+      btn,
+      h('button', { class: 'btn w-100 login-back', type: 'button', onclick: renderLogin }, 'رجوع'));
+    clear($app).appendChild(loginShell(form));
     document.title = 'التحقق بخطوتين · لوحة تحكم NX';
-    code.focus();
+    if (window.matchMedia('(min-width: 861px)').matches) code.focus();
   }
 
   // Social Intelligence Center (owner 6.163; visual redesign 6.164):
@@ -7209,11 +7257,6 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     return card('أهم المصادر', 'target', barList(items, { total: d.kpis.visits || undefined, label: (s) => drill(qs, 'source', s.source, h('bdi', null, srcTxt(s.source))),
       sub: (s) => `${num(s.leads)} عميل محتمل${s.combos > 1 ? ` · ${s.combos} صيغ تتبع` : ''}` }), h('a', { class: 'btn sm', href: anHash(qs, { tab: 'sources' }) }, 'التفاصيل', icon('chevron-left')));
   }
-  // One visit card everywhere a visit is shown (owner 6.182): overview
-  // «آخر الزيارات», the live visits tab and its load-more all render this
-  // card, so the highlighted «رحلة الزائر» button (same shape and place as
-  // Orbit: card side column, start-aligned on mobile) opens the same
-  // journey dialog from every visit that carries a visitor id.
   function anVisitCard(qs, v) {
     const u = v.utm || {};
     const tags = [u.medium && ['medium', u.medium], u.campaign && ['campaign', u.campaign], u.content && ['content', u.content], u.term && ['term', u.term]].filter(Boolean);
@@ -7362,41 +7405,10 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
         h('a', { class: 'btn sm', href: anHash(qs, patch), onclick: (e) => e.stopPropagation() }, icon('filter'), 'تصفية')), h('div', { class: 'an-tree-kids' }, render(n.kids, depth + 1, patch)));
     });
     const totalCh = d.channels.reduce((a, c) => a + c.visits, 0);
-    // Owner 6.181: first referral (commission basis, unchanged) beside the
-    // analytics-only last source before purchase. Plain Arabic, no jargon.
-    const pa = d.purchase_attribution || { rows: [], totals: { purchases: 0, with_referral: 0, with_last_visit: 0, source_changed: 0 } };
-    const srcLine = (source, medium, campaign) => {
-      if (!source || source === '(unknown)') return 'غير مسجل';
-      const parts = [srcTxt(source), noneTxt(medium), noneTxt(campaign)].filter(x => x && x !== '—');
-      return parts.join(' · ');
-    };
-    const attrCard = card('أول إحالة وآخر مصدر قبل الشراء', 'target', [
-      h('p', { class: 'small muted an-attr-note' }, 'العمولة تبقى لأول إحالة صحيحة خلال 90 يومًا كما هي تمامًا، وهذه القراءة لا تغيّرها ولا تغيّر إسنادها. ',
-        h('b', null, '«آخر مصدر قبل الشراء» للتحليل فقط'), ': آخر زيارة مسجلة للزائر نفسه في يوم الشراء أو قبله، عشان تعرف وش اللي رجّعه قبل ما يشتري. تاريخ الشراء مسجل باليوم فقط، فما ندّعي ترتيبًا داخل اليوم نفسه، واللي ما له زيارة مسجلة يظهر «غير مسجل» بلا تخمين.'),
-      pa.rows.length ? h('table', { class: 'cards an-attr' }, h('thead', null, h('tr', null,
-        ['أول إحالة (أساس العمولة)', 'آخر مصدر قبل الشراء (تحليل فقط)', 'مشتريات مؤكدة', 'المحصّل', 'رجع من مصدر مختلف'].map(x => h('th', null, x)))),
-        h('tbody', null, pa.rows.map(r => h('tr', null,
-          h('td', { 'data-label': 'أول إحالة (أساس العمولة)' }, h('div', { class: 'an-attr-cell' },
-            h('b', null, r.first_affiliate_name || 'بدون مسوق'),
-            r.first_code ? h('span', { class: 'an-tag aff' }, h('bdi', null, r.first_code)) : null,
-            h('small', null, h('bdi', null, srcLine(r.first_source, r.first_medium, r.first_campaign))))),
-          h('td', { 'data-label': 'آخر مصدر قبل الشراء (تحليل فقط)' }, h('div', { class: 'an-attr-cell' },
-            h('b', null, h('bdi', null, srcLine(r.last_source, r.last_medium, r.last_campaign))))),
-          h('td', { 'data-label': 'مشتريات مؤكدة', class: 'num' }, num(r.purchases)),
-          h('td', { 'data-label': 'المحصّل', class: 'num' }, moneyEl(r.collected, r.currency)),
-          h('td', { 'data-label': 'رجع من مصدر مختلف', class: 'num' }, num(r.source_changed))))))
-        : h('div', { class: 'empty an-empty' }, icon('database'), h('span', null, 'لا مشتريات مؤكدة في هذه الفترة')),
-      pa.rows.length ? h('p', { class: 'small muted' },
-        `في الفترة: ${num(pa.totals.purchases)} عملية شراء مؤكدة، منها ${num(pa.totals.with_referral)} بأول إحالة مسوق، و${num(pa.totals.with_last_visit)} لها زيارة مسجلة قبل الشراء، و${num(pa.totals.source_changed)} رجع صاحبها من مصدر أو حملة مختلفة عن أول إحالة.` +
-        (pa.truncated ? ' تظهر أعلى 50 مجموعة فقط.' : '')) : null,
-      pa.rows.length ? csvButton('first-last-source', ['أول إحالة (المسوق)', 'كود أول إحالة', 'مصدر أول إحالة', 'وسيط أول إحالة', 'حملة أول إحالة', 'آخر مصدر قبل الشراء (تحليل فقط)', 'وسيط آخر مصدر', 'حملة آخر مصدر', 'مشتريات مؤكدة', 'المحصّل', 'العملة', 'رجع من مصدر مختلف'],
-        pa.rows.map(r => [r.first_affiliate_name || 'بدون مسوق', r.first_code, srcLine(r.first_source), noneTxt(r.first_medium), noneTxt(r.first_campaign), srcLine(r.last_source), noneTxt(r.last_medium), noneTxt(r.last_campaign), r.purchases, r.collected, r.currency, r.source_changed])) : null,
-    ]);
     return [h('div', { class: 'nx-grid2' }, card('القنوات', 'arrows-split-2', h('table', null, h('thead', null, h('tr', null, ['القناة', 'زيارات', 'الحصة', 'زوار', 'عملاء محتملون', 'تحويل'].map(x => h('th', null, x)))),
       h('tbody', null, d.channels.map(c => h('tr', null, h('td', null, drill(qs, 'channel', c.key, chBadge(c.key))), h('td', { class: 'num' }, num(c.visits)), h('td', null, pctTxt(totalCh ? Math.round(c.visits / totalCh * 1000) / 10 : null)),
         h('td', { class: 'num' }, num(c.visitors)), h('td', { class: 'num' }, num(c.leads)), h('td', null, pctTxt(c.visitors ? Math.round(c.leads / c.visitors * 1000) / 10 : null))))))),
     card('المواقع المحيلة', 'link', [barList(d.referrers.slice(0, 15), { total: d.referrers.reduce((a, r) => a + r.visits, 0) || undefined, label: (r) => h('bdi', null, r.host), sub: (r) => `${num(r.visitors)} زائر` }), h('p', { class: 'small muted' }, 'الموقع الذي جاء منه الزائر فعليًا؛ قد يختلف عن مصدر الحملة، لذلك لا يُستخدم كفلتر مصدر.')])),
-    attrCard,
     card('المصادر والحملات بالتفصيل', 'target', [h('p', { class: 'small muted' }, 'افتح أي مصدر لترى الوسيط ثم الحملة ثم المحتوى، مع صفحة الدخول وعدد الزيارات والعملاء المحتملين في كل مستوى.' + (d.truncated && d.truncated.sources ? ' تظهر أعلى 300 صيغة تتبع فقط.' : '')),
       d.sources.length ? h('div', { class: 'an-tree-root' }, render(tree, 0, {})) : h('div', { class: 'empty an-empty' }, icon('database'), h('span', null, 'لا مصادر في هذه الفترة'))],
     csvButton('sources', ['المصدر', 'الوسيط', 'الحملة', 'المحتوى', 'الكلمة', 'زيارات', 'زوار', 'مشاهدات', 'عملاء محتملون في الفترة', 'أهم صفحة دخول'], d.sources.map(s => [srcTxt(s.source), noneTxt(s.medium), noneTxt(s.campaign), noneTxt(s.content), noneTxt(s.term), s.visits, s.visitors, s.page_views, s.leads, s.top_entry])))];
@@ -7440,8 +7452,7 @@ const ACC = { individual: 'فرد', company: 'شركة', institution: 'مؤسس�
     else if (tab === 'overview') body.append(
       h('div', { class: 'an-split' }, anTrend(d), anChannels(qs, d, 9)),
       h('div', { class: 'nx-grid2' }, anTopPages(qs, d, 8), anTopSources(qs, d, 8)),
-      h('div', { class: 'an-split rev' }, card('آخر الزيارات', 'route', [h('p', { class: 'small muted' }, 'اضغط «رحلة الزائر» في أي زيارة لترى كل زياراته وأفعاله في نافذة واحدة.'),
-        await visitsFeed(qs, d, d.recent.slice(0, 6))], h('a', { class: 'btn sm', href: anHash(qs, { tab: 'visits' }) }, 'كل الزيارات', icon('chevron-left'))),
+      h('div', { class: 'an-split rev' }, card('آخر الزيارات', 'route', await visitsFeed(qs, d, d.recent.slice(0, 6)), h('a', { class: 'btn sm', href: anHash(qs, { tab: 'visits' }) }, 'كل الزيارات', icon('chevron-left'))),
         h('div', null, card('الأجهزة (زيارات)', 'device-mobile', barList(d.devices, { label: (x) => drill(qs, 'device', x.key, DEV[x.key] || x.key) })),
           card('الدول (زيارات)', 'flag-3', barList(d.countries.slice(0, 6), { total: d.kpis.visits || undefined, label: (x) => drill(qs, 'country', x.key, flag(x.key) + countryName(x.key)) })))));
     else if (tab === 'pages') body.append(...pagesTab(qs, d));

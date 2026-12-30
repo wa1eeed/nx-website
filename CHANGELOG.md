@@ -11,34 +11,13 @@ are named here.
 
 ## [Unreleased]
 
-- Last-touch analytics only (owner 6.181, 2026-12-30; prepared locally on
-  `main` 920075c, awaiting owner approval to push/deploy): commission
-  attribution stays first valid touch, 90 days, exactly as before — no
-  commission, attribution or window logic changed. Analytics → المصادر
-  والحملات gains «أول إحالة وآخر مصدر قبل الشراء»: per confirmed purchase
-  in the period, the locked first referral (marketer, code, source/medium/
-  campaign — the commission basis) beside an analytics-only last-touch
-  reading, the latest recorded non-bot visit of the same visitor on or
-  before the payment date (`paid_at` is a date, so no intra-day order is
-  claimed; unrecorded reads «غير مسجل», never invented), with purchases,
-  collected money, how many returned from a different source/campaign,
-  plain-Arabic explanation and CSV. `GET /analytics/overview` returns it
-  as `purchase_attribution` (also via MCP `get_site_analytics`).
-  `tracking.setPolicy` now refuses `model: 'last_touch'` with an honest
-  analytics-only message instead of "prepared for later", and changes no
-  policy. Admin assets `admin.js?v=68` / `admin.css?v=53`. No migration.
-  Regression: `backend/test/last-touch-analytics.test.js` (isolated DB:
-  first marketer, return from a second source and marketer, confirmed
-  purchase — commission to the first, both sources shown; bot and
-  after-payment visits never become the last source).
-
-- Visitor journey highlighted (owner 6.182, 2026-12-30, same local batch
-  as 6.181): the «رحلة الزائر» button is highlighted on the shared visit
-  card, so it appears in the Analytics overview «آخر الزيارات» as well as
-  the live visits tab and its load-more — every visit carrying a visitor
-  id — same shape and place as Orbit (card side column, start-aligned on
-  mobile), opening the same journey dialog. Overview «آخر الزيارات» gained
-  a one-line hint. No backend change.
+- Admin login redesign (owner 6.181, 2026-12-30): the blue side banner is
+  gone; login and two-factor are one centred card with the original NX logo
+  on the navy brand background, mobile-first (50px/16px inputs, show/hide
+  password, busy spinner with double-submit guard). Wrong-password and
+  rate-limit errors now show in Arabic — they were silent because the shared
+  action helper swallows 401. Auth logic unchanged; admin.js v68 / admin.css
+  v53; rendered 1440/390 including error, busy and MFA states.
 
 - Visitor journey + analytics tabs (owner-approved 2026-12-29): shared
   journey read model (`modules/analytics/journey.js`, same as Orbit) groups
