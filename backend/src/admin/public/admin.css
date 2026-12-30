@@ -304,7 +304,10 @@ dialog .nx-grid2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin
   table.cards td{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;border:0!important;padding:.32rem 0!important;text-align:end;word-break:break-word}
   table.cards td::before{content:attr(data-label);font-weight:700;font-size:.76rem;color:var(--nx-muted);text-align:start;flex:0 0 38%}
   table.cards td:not([data-label])::before,table.cards td[data-label=""]::before{display:none}
-  table.cards td[colspan]{justify-content:center}
+  table.cards td[colspan]{display:block;text-align:start}
+  table.cards td[colspan]>*{width:100%;min-width:0}
+  table.cards td[colspan] .grid2{grid-template-columns:minmax(0,1fr)}
+  table.cards td[colspan] .sec-row{flex-wrap:wrap}
   table.plain{display:block;overflow-x:auto}
   table.plain td{white-space:normal;min-width:8rem}
   dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}

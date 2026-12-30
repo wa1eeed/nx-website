@@ -455,7 +455,7 @@
       t.classList.add('cards');
       const tb = t.querySelector('tbody');
       if (tb && !tb.children.length && !t.dataset.empty) { t.dataset.empty = '1'; tb.appendChild(h('tr', { class: 'empty-row' }, h('td', { colspan: heads.length }, h('div', { class: 'empty' }, icon('database'), h('span', null, 'لا توجد بيانات بعد'))))); }
-      t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (heads[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i]); }));
+      t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (heads[i] && !td.hasAttribute('colspan') && !td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i]); }));
     });
   }
   let labelTimer;

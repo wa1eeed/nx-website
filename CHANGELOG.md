@@ -11,6 +11,13 @@ are named here.
 
 ## [Unreleased]
 
+- Blog assistant key editing on phones (owner 6.182, 2026-12-30): expanded
+  edit rows inside card tables no longer squeeze their explanation, secret
+  field, name and expiry into side-by-side columns with vertical Arabic text.
+  A full-width edit cell now stacks its fields at phone width, and it no
+  longer inherits the first column label. Admin assets admin.js v69 /
+  admin.css v54.
+
 - Admin login redesign (owner 6.181, 2026-12-30): the blue side banner is
   gone; login and two-factor are one centred card with the original NX logo
   on the navy brand background, mobile-first (50px/16px inputs, show/hide
