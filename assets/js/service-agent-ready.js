@@ -95,11 +95,16 @@ addEventListener('scroll',()=>{
   secs.forEach(s=>{ if(s.getBoundingClientRect().top<170) cur=s.id; });
   links.forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+cur));
 },{passive:true});
-/* sticky cta after hero, hidden at request form */
-const stick=$('#stick'); let pastHero=false, atForm=false;
-const updStick=()=>stick.classList.toggle('show', pastHero && !atForm);
+/* sticky cta after hero, hidden from the request form onward
+   (related services + site footer included, so it never sits on the footer) */
+const stick=$('#stick'); let pastHero=false; const endZones=new Set();
+const updStick=()=>stick.classList.toggle('show', pastHero && endZones.size===0);
 new IntersectionObserver(e=>{pastHero=!e[0].isIntersecting;updStick();}).observe($('#top'));
-new IntersectionObserver(e=>{atForm=e[0].isIntersecting;updStick();}).observe($('#request'));
+const endIo=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting) endZones.add(e.target); else endZones.delete(e.target);
+  updStick();
+}));
+[$('#request'),$('#related'),document.querySelector('footer')].forEach(el=>{ if(el) endIo.observe(el); });
 /* registration tabs */
 $$('.tabs button').forEach(b=>b.addEventListener('click',()=>{
   $$('.tabs button').forEach(x=>x.setAttribute('aria-selected', x===b));

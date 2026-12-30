@@ -67,7 +67,17 @@ Importing keeps the page identical; developing it is the next step, done on the 
    dashes, internal links to offers (`/landing`) and the affiliate program. Never new numbers or
    claims that are not approved knowledge.
 2. **Redesign**: a page stylesheet in `assets/css/<page>-v2.css` scoped to a body class
-   (`hv2` for the home page) and, when needed, a behaviour file in `assets/js/`. The draft sets
+   (`hv2` for the home page) and, when needed, a behaviour file in `assets/js/`.
+   **Chrome isolation (owner rule, 2026-12-31): a new page must never affect the unified
+   site chrome — the main menu (mobile drawer included), header and footer stay exactly as
+   they are site-wide.** Page CSS is scoped to the page content only: no universal-selector
+   margin/padding reset at page root (`body.<page> *` zeroes chrome container padding), no
+   unscoped rules on chrome classes (`.bar`, `.burger`, `.nav-drawer`, `.logo`, `.lang`,
+   footer `sft-*` — a page-content ancestor must scope them), no redefinition of `nx.css`
+   custom properties (`--ink`, `--line`, `--brand`, ...) on `body`/`html`/`:root` (page
+   variables carry a page prefix, e.g. `--lx-*`, or live on content elements), and fixed
+   page elements (sticky CTA) hide while the mobile menu is open (`body.drawer-open`).
+   Enforced by `backend/test/page-chrome-isolation.test.js`. The draft sets
    `styles`, `scripts` and `body_class`; blocks use the new classes. Reused blocks (work carousel,
    FAQ, form, `.nxv` card) keep their `nx.js` behaviour. The static page and `nx.css` stay as they
    are until the owner approves publishing.

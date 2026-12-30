@@ -24,6 +24,20 @@ are named here.
   static HTML, sitemap or llms listing yet, so the public paths stay 404
   until the separate publish batch is approved and deployed.
 
+- NX Agent-Ready draft preview header/footer and preview fix (owner feedback
+  2026-12-31): page layer CSS no longer leaks into the site chrome (the
+  universal reset and generic `.bar`/`.logo`/`.lang` rules were overriding
+  the fixed site nav, its wrap padding and the footer); chapter bar sits
+  below the fixed nav in flow and is hidden on mobile instead of leaving
+  an empty bar, hero clears the nav on mobile, anchors clear both bars;
+  sticky CTA hides from the request form onward (related + footer
+  included), is unclickable while hidden, and respects safe-area insets.
+  Audit receipt settled state is visible by default (its clip-path had
+  zeroed the IntersectionObserver ratio so it never revealed); readiness
+  result text darkened (it inherited the dark-section result colour);
+  scope-one pricing line aligned to the approved wording ar/en. Assets
+  bumped to `service-agent-ready.css/js?v=2`.
+
 - Blog connector moved to the connectors tab (owner 6.183, 2026-12-30): the
   blog keys card left the blog/social tab, is now named «موصل المدونة» and
   sits in the MCP connections tab under the platform connections, with an
