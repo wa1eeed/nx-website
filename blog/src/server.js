@@ -88,7 +88,8 @@ async function mcp(req, res, token) {
   // field shows the URL, assistants paste it whole into Bearer/path slots.
   presented = presented.trim().replace(/^https:\/\/blog\.nx\.sa\/mcp\//, '').replace(/\/$/, '');
   if (!config.mcpToken || (!safeEqual(presented, config.mcpToken) && !(await assistantKey(presented)))) {
-    return json(res, 403, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Forbidden' } });
+    console.error('[blog-key] rejected presented prefix', presented.slice(0, 6), 'len', presented.length);
+    return json(res, 403, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Forbidden', presentedPrefix: presented.slice(0, 6), presentedLength: presented.length } });
   }
   if (req.method === 'GET') return json(res, 200, { ok: true, transport: 'streamable-http', mode: 'stateless' });
   if (req.method === 'DELETE') return send(res, 204, '');
