@@ -12,7 +12,7 @@ import { build, lastBuild, previewPath, previewUnsaved } from './build.js';
 import { postUrl } from './templates.js';
 import { ensureOg } from './og.js';
 import { queueAudio, status as ttsStatus } from './tts.js';
-import { presignUpload, importFromUrl, uploadBase64, listMedia, MAX_BASE64 } from './media.js';
+import { presignUpload, importFromUrl, uploadBase64, listMedia, MAX_BASE64, MAX_AUDIO_BASE64 } from './media.js';
 import { renderImage, BRAND } from './render.js';
 import { submit as indexNow } from './indexnow.js';
 
@@ -75,6 +75,9 @@ const POST_FIELDS = {
   faq: FAQ,
   cta: CTA,
   author: { type: 'string', description: 'Optional byline. Defaults to the NX Solutions team.' },
+  podcastUrl: { type: 'string', description: 'Optional manually uploaded podcast episode (MP3 URL, usually from upload_media_base64). Shown in a prominent player at the top of the article, before the body.' },
+  podcastTitle: { type: 'string', description: 'Optional podcast episode title shown in the top player. Defaults to the article title.' },
+  podcastSeconds: { type: 'number', description: 'Optional podcast duration in seconds, shown in the top player before playback.' },
 };
 
 const urls = (slug, lang, data) => ({
@@ -203,7 +206,7 @@ export const tools = [
       if (readPost(a.slug, a.lang)) throw new Error(`An ${a.lang} article with slug "${a.slug}" already exists. Use update_post to change it.`);
       const data = {
         title: a.title, description: a.description, summary: a.summary, takeaways: a.takeaways, category: a.category, tags: a.tags, cover: a.cover,
-        coverAlt: a.coverAlt, status: 'draft', author: a.author, faq: a.faq, cta: a.cta,
+        coverAlt: a.coverAlt, status: 'draft', author: a.author, podcastUrl: a.podcastUrl, podcastTitle: a.podcastTitle, podcastSeconds: a.podcastSeconds, faq: a.faq, cta: a.cta,
       };
       const res = await save(a.slug, a.lang, data, a.body);
       return { ok: true, ...summary(readPost(a.slug, a.lang)), warnings: [...warnings(data), ...bodyWarnings(a.body)], ...res };
@@ -341,7 +344,7 @@ export const tools = [
   },
   {
     name: 'get_media_upload_url',
-    description: 'For a file you already have in your own workspace (image, MP4 video, PDF): returns a one-time upload link to R2, valid 15 minutes, plus the ready curl command and the final public URL. Any size up to 5 GB.',
+    description: 'For a file you already have in your own workspace (image, MP4 video, PDF, MP3 podcast): returns a one-time upload link to R2, valid 15 minutes, plus the ready curl command and the final public URL. Any size up to 5 GB.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -354,7 +357,7 @@ export const tools = [
   },
   {
     name: 'import_media_from_url',
-    description: 'Copies a public image, video or PDF from a URL into R2 and returns its media.nx.sa URL (up to 100 MB).',
+    description: 'Copies a public image, video, PDF or MP3 podcast from a URL into R2 and returns its media.nx.sa URL (up to 100 MB).',
     inputSchema: {
       type: 'object',
       properties: { url: { type: 'string' }, filename: { type: 'string', description: 'Optional name with extension.' } },
@@ -364,7 +367,7 @@ export const tools = [
   },
   {
     name: 'upload_media_base64',
-    description: `Uploads a small file sent as base64 (max ${MAX_BASE64 / 1024 / 1024} MB). Prefer render_image or get_media_upload_url; base64 is slow and costly for large files.`,
+    description: `Uploads a small file sent as base64 (max ${MAX_BASE64 / 1024 / 1024} MB, or ${MAX_AUDIO_BASE64 / 1024 / 1024} MB for MP3 podcast audio with contentType audio/mpeg). Prefer render_image or get_media_upload_url for other large files.`,
     inputSchema: {
       type: 'object',
       properties: { data: { type: 'string' }, filename: { type: 'string' }, contentType: { type: 'string' } },
