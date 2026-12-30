@@ -70,14 +70,14 @@ async function assistantKey(token) {
       headers: { authorization: `Bearer ${config.mcpToken}`, 'content-type': 'application/json' },
       body: JSON.stringify({ token }),
     });
-    if (!r.ok) return null;
+    if (!r.ok) { console.error('[blog-key] hub verify HTTP', r.status); return null; }
     const b = await r.json();
-    if (!b || b.ok !== true) return null;
+    if (!b || b.ok !== true) { console.error('[blog-key] hub verify not ok'); return null; }
     const entry = { until: Date.now() + 60_000, name: b.name || '', clientType: b.client_type || 'custom' };
     if (keyCache.size > 200) keyCache.clear();
     keyCache.set(hash, entry);
     return entry;
-  } catch { return null; }
+  } catch (e) { console.error('[blog-key] hub verify error', e && e.message); return null; }
 }
 
 async function mcp(req, res, token) {
