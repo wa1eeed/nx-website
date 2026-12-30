@@ -84,6 +84,9 @@ async function mcp(req, res, token) {
   // 403 without WWW-Authenticate so clients do not start an OAuth flow.
   let presented = '';
   try { presented = decodeURIComponent(token || ''); } catch { presented = ''; }
+  // Accept the full connector URL pasted as the key (owner 6.184): the panel
+  // field shows the URL, assistants paste it whole into Bearer/path slots.
+  presented = presented.trim().replace(/^https:\/\/blog\.nx\.sa\/mcp\//, '').replace(/\/$/, '');
   if (!config.mcpToken || (!safeEqual(presented, config.mcpToken) && !(await assistantKey(presented)))) {
     return json(res, 403, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Forbidden' } });
   }
