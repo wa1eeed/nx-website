@@ -23,6 +23,7 @@ export const T = {
     shareNative: 'مشاركة', top: 'للأعلى', shareCard: 'شارك',
     allH: 'جميع المقالات', more: 'عرض المزيد', results: 'نتائج البحث', count: (n) => (n === 1 ? 'مقال واحد' : n === 2 ? 'مقالان' : n <= 10 ? `${n} مقالات` : `${n} مقالاً`),
     listenMin: (m) => `استمع للمقال · ${m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتان' : m <= 10 ? `${m} دقائق` : `${m} دقيقة`}`, speed: 'سرعة التشغيل', audioNote: 'نسخة صوتية من المقال',
+    podcast: 'بودكاست المقال', podcastListen: 'استمع للحلقة', podcastNote: 'حلقة بودكاست عن هذا المقال',
     about: 'عن NX Solutions',
     aboutText: 'NX Solutions شركة تقنية سعودية، شريك المنشآت والشركات الناشئة في بناء منصاتها الرقمية وتطويرها وتجهيزها للامتثال التنظيمي، لتنمو أعمالها بثقة.',
     aboutLink: 'تعرّف على حلولنا',
@@ -49,6 +50,7 @@ export const T = {
     shareNative: 'Share', top: 'Top', shareCard: 'Share',
     allH: 'All articles', more: 'Show more', results: 'Search results', count: (n) => (n === 1 ? '1 article' : `${n} articles`),
     listenMin: (m) => `Listen · ${m} min`, speed: 'Playback speed', audioNote: 'Audio version of this article',
+    podcast: 'Article podcast', podcastListen: 'Listen to the episode', podcastNote: 'Podcast episode about this article',
     about: 'About NX Solutions',
     aboutText: 'NX Solutions is a Saudi technology company that partners with enterprises and startups to build, evolve and make their digital platforms compliance-ready, so their business grows with confidence.',
     aboutLink: 'Explore our solutions',
@@ -397,6 +399,27 @@ function audioPlayer(t, d) {
 </div>`;
 }
 
+// Manually uploaded podcast episode: a prominent card at the top of the
+// article, before the cover and body. Reuses the bx-audio player wiring.
+function podcastPlayer(t, d) {
+  const secs = Math.max(0, Math.round(Number(d.podcastSeconds) || 0));
+  const dur = secs ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : '0:00';
+  const title = d.podcastTitle || d.title;
+  return `<section class="bx-podcast" aria-label="${esc(t.podcast)}">
+  <div class="bx-podcast-head"><span class="bx-podcast-kicker">${esc(t.podcast)}</span><b>${esc(title)}</b></div>
+  <div class="bx-audio bx-podcast-player" data-l-play="${esc(t.podcastListen)}" data-l-pause="${esc(t.pause)}">
+    <button type="button" class="bx-audio-btn" aria-label="${esc(t.podcastListen)}"><span class="bx-audio-i">${IC.play}</span><span class="bx-audio-t">${esc(t.podcastListen)}</span></button>
+    <div class="bx-audio-bar" hidden>
+      <span class="bx-audio-time mono">0:00</span>
+      <input type="range" class="bx-audio-seek" min="0" max="${secs || 100}" value="0" step="1" aria-label="${esc(t.podcastListen)}">
+      <span class="bx-audio-dur mono">${dur}</span>
+      <button type="button" class="bx-audio-rate mono" aria-label="${esc(t.speed)}" title="${esc(t.speed)}">1×</button>
+    </div>
+    <audio preload="metadata" src="${esc(d.podcastUrl)}"></audio>
+  </div>
+</section>`;
+}
+
 export function postPage({ lang, shell, post, rendered, translation, related, assetsV, preview }) {
   const t = T[lang];
   const d = post.data;
@@ -416,7 +439,10 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
     publisher: ORG,
     mainEntityOfPage: abs(url), wordCount: rendered.words,
     articleSection: catLabel(lang, d.category), keywords: (d.tags || []).join(', ') || undefined,
-    audio: d.audio ? {
+    audio: d.podcastUrl ? {
+      '@type': 'AudioObject', contentUrl: d.podcastUrl, encodingFormat: 'audio/mpeg', name: d.podcastTitle || d.title,
+      description: t.podcastNote, inLanguage: lang, duration: d.podcastSeconds ? `PT${Math.floor(d.podcastSeconds / 60)}M${Math.round(d.podcastSeconds % 60)}S` : undefined,
+    } : d.audio ? {
       '@type': 'AudioObject', contentUrl: d.audio, encodingFormat: 'audio/mpeg', name: d.title,
       description: t.audioNote, inLanguage: lang, duration: d.audioSeconds ? `PT${Math.floor(d.audioSeconds / 60)}M${d.audioSeconds % 60}S` : undefined,
     } : undefined,
@@ -490,8 +516,9 @@ export function postPage({ lang, shell, post, rendered, translation, related, as
     <h1 class="rv in">${esc(d.title)}</h1>
     <p class="rv in">${esc(d.description)}</p>
     <div class="bx-meta mono rv in">${meta([esc(d.author || t.author), d.date ? `<time datetime="${esc(d.date)}">${esc(fmtDate(lang, d.date))}</time>` : '', esc(t.minRead(rendered.minutes)), d.date && updated ? updated : ''])}</div>
+    ${d.podcastUrl ? podcastPlayer(t, d) : ''}
     <div class="bx-actions rv in">
-      ${d.audio ? audioPlayer(t, d) : ''}
+      ${!d.podcastUrl && d.audio ? audioPlayer(t, d) : ''}
       <div class="bx-share-row">${shareLinks(lang, url, d)}</div>
     </div>
   </div>
@@ -535,7 +562,7 @@ ${relatedHtml}
   <a class="bx-s bx-s-wa" href="${waHref(sm)}" target="_blank" rel="noopener" aria-label="WhatsApp">${IC.wa}<span>WhatsApp</span></a>
   ${nativeBtn(t, sm, t.shareNative)}
   <button type="button" class="bx-s bx-copy bx-mbar-copy" data-url="${esc(taggedShare(url, 'copy'))}" data-copied="${esc(t.copied)}" aria-label="${esc(t.copy)}">${IC.copy}<span>${esc(t.copy)}</span></button>
-  ${d.audio ? `<button type="button" class="bx-s bx-mbar-listen" aria-label="${esc(t.listen)}">${IC.play}<span>${esc(t.listen)}</span></button>` : ''}
+  ${(d.podcastUrl || d.audio) ? `<button type="button" class="bx-s bx-mbar-listen" aria-label="${esc(t.listen)}">${IC.play}<span>${esc(t.listen)}</span></button>` : ''}
   <button type="button" class="bx-s bx-top" aria-label="${esc(t.top)}">${IC.up}<span>${esc(t.top)}</span></button>
 </nav>
 ` + bodyClose({ lang, shell, assetsV, preview });
