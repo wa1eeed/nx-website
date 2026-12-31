@@ -59,6 +59,7 @@ without its documentation update is not complete and must not be presented as do
 | An owner instruction or decision | [`docs/admin/OWNER_DECISIONS.md`](docs/admin/OWNER_DECISIONS.md) |
 | A feature added or changed in the 2026-12-18/19 programme | [`docs/admin/FEATURE_REGISTER.md`](docs/admin/FEATURE_REGISTER.md) |
 | Deployment or recovery | [`docs/admin/OPERATIONS_RUNBOOK.md`](docs/admin/OPERATIONS_RUNBOOK.md) |
+| Any page added or edited (site, landing, blog) | Documentation + llms files (`llms.txt`, `llms-full.txt`, `.well-known/llms.txt`, landing/blog llms indexes) + SEO/AEO/GEO surfaces (title/meta, canonical, hreflang, OG, schema, FAQ, internal links, sitemap, robots) — owner rule 2026-12-31, always, whole project |
 
 `backend/test/docs-sync.test.js` fails the build when the generated references, the
 environment variable list or the changelog fall behind the code.

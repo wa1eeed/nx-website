@@ -47,6 +47,14 @@ CHANGELOG, `npm run docs` for routes/MCP tools/schema, CONFIGURATION for env var
 SECURITY_AND_PERMISSIONS for security controls, OWNER_DECISIONS for every new owner instruction.
 `backend/test/docs-sync.test.js` must pass.
 
+- **Docs + llms + SEO/AEO/GEO rule (owner, 2026-12-31):** every page addition or edit
+  ships in the same batch with documentation updated, llms files updated and mutually
+  consistent (`llms.txt`, `llms-full.txt`, `.well-known/llms.txt`, landing/blog llms
+  indexes), and SEO/AEO/GEO surfaces checked (title/meta, canonical, hreflang, OG, schema
+  matching visible content, FAQ, internal links, sitemap integrity, robots). Observed
+  always, across the whole project; a batch that leaves docs/llms/SEO stale is not done.
+  Detail: `backend/standards/SEO_AEO_GEO_STANDARDS.md`.
+
 ## Security baseline (owner instruction, 2026-12-12)
 
 Keep the controls in [`docs/admin/SECURITY_AND_PERMISSIONS.md`](docs/admin/SECURITY_AND_PERMISSIONS.md)
