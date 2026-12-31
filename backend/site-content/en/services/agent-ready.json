@@ -1,12 +1,12 @@
 {
  "head": {
-  "title": "NX Agent-Ready | Make your business ready to serve your customers' AI agents",
+  "title": "NX Agent-Ready | Preparing your services and products for customer agents",
   "description": "We prepare your business and its services or products to receive your customers' AI agents: clear discovery, KYA, KYC and KYB verification, bounded mandates, completed orders, and a full audit trail.",
   "keywords": "AI agents, customer agents, Know Your Agent, KYA, KYC, KYB, agent verification, agent mandate, agent-ready business, agent gateway, MCP",
-  "og_title": "NX Agent-Ready | Make your business ready to serve your customers' AI agents",
+  "og_title": "NX Agent-Ready | Preparing your services and products for customer agents",
   "og_description": "We prepare your business and its services or products to receive your customers' AI agents: clear discovery, KYA, KYC and KYB verification, bounded mandates, completed orders, and a full audit trail.",
   "og_image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/agent-ready/2026/12/agent-ready-offer-en-1200x630-423d335d.jpg",
-  "twitter_title": "NX Agent-Ready | Make your business ready to serve your customers' AI agents",
+  "twitter_title": "NX Agent-Ready | Preparing your services and products for customer agents",
   "twitter_description": "We prepare your business and its services or products to receive your customers' AI agents: clear discovery, KYA, KYC and KYB verification, bounded mandates, completed orders, and a full audit trail.",
   "jsonld": [
    {
@@ -21,7 +21,7 @@
      "@type": "Country",
      "name": "Saudi Arabia"
     },
-    "serviceType": "Customer-agent readiness and verification",
+    "serviceType": "Preparing your services and products for customer agents and verification",
     "url": "https://nx.sa/en/services/agent-ready/",
     "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/site/agent-ready/2026/12/agent-ready-offer-en-1200x630-423d335d.jpg",
     "inLanguage": "en"
