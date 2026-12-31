@@ -19,3 +19,16 @@ Do not: stuff keywords, create near-duplicate pages for keyword variants, mark u
 visible, or claim that any tactic guarantees appearance in AI answers. Crawler policy for search and
 retrieval bots is set separately from AI training bots in robots.txt; review the official crawler
 documentation before changing it.
+
+## Standing rule: docs + llms + SEO/AEO/GEO in every batch (owner, 2026-12-31)
+
+Every page addition or edit ships, in the same batch, with: (1) documentation updated
+(`docs/admin/SITE_PAGES.md`, `docs/admin/OWNER_DECISIONS.md`, `CHANGELOG.md` as applicable);
+(2) llms files updated and mutually consistent (`llms.txt`, `llms-full.txt`,
+`.well-known/llms.txt` mirror, plus the landing/blog llms indexes when those pages change) —
+current names, no stale prices or claims, no missing live pages; (3) SEO/AEO/GEO surfaces
+checked: title/meta, canonical, hreflang, OG, schema matching visible content, FAQ, internal
+links, sitemap (every entry has a loc, real lastmod), robots crawler policy. The
+site-seo guard test enforces llms sync and sitemap integrity; extend it when a new surface
+appears. Arabic copy follows the minimal-tanween rule (tanween only where it prevents
+ambiguity or in very common words).

@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+- llms/SEO sync + documentation rule (owner 2026-12-31): `llms.txt`, `llms-full.txt` and
+  `.well-known/llms.txt` now all carry the sixth service under its current name
+  («تهيئة خدماتك ومنتجاتك لوكلاء العملاء» / NX Agent-Ready) in the summary, audience,
+  positioning and FAQ, with broad services-page-or-catalogue wording and light tanween;
+  sitemap empty `<url>` entries removed and home/services `lastmod` refreshed. Standing
+  rule: every page addition or edit updates documentation, llms files and SEO/AEO/GEO
+  surfaces in the same batch (guard test in site-seo.test.js).
+- NX Agent-Ready renamed and landing published (owner 2026-12-31): Arabic display name
+  «تهيئة خدماتك ومنتجاتك لوكلاء العملاء» everywhere (service page, homepage, footers,
+  related cards, landing pair, llms); landing ar/en live with the "why allow agents"
+  section; empty-dark-box bento sections replaced with filled grids/simulations on the
+  Agent-Ready, smart-business-website and zatca-fatoora-integration landings.
+
 - NX Agent-Ready form padding, second fix (owner 2026-12-31): the first
   specificity fix still lost live — the page reset
   `body.arx :is(section,.arx-bar,.stick) *` is (0,2,1) because `:is()` takes

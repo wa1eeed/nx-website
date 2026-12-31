@@ -96,11 +96,16 @@ Importing keeps the page identical; developing it is the next step, done on the 
    `services/grow` v3: `service-grow.css` (body `p-svc hv2 mo`, prefix `mo-`), builder `services-v3/grow.py`.
    `services/scale` v3: `service-scale.css` (body `p-svc hv2 vr`, prefix `vr-`), builder `services-v3/scale.py`.
    All five services are on their own v3 layers; `service-v2` is no longer used by any service page.
-   `services/agent-ready` (NX Agent-Ready, owner 2026-12-31): sixth service, own layer
-   `service-agent-ready.css` + `service-agent-ready.js` (body `p-svc hv2 arx`, prefix `arx-`);
-   prepared documents `backend/site-content/{ar,en}/services/agent-ready.json` ship first as
-   draft/preview only (public paths stay 404 until the publish batch: catalog, static HTML,
-   sitemap, llms, shell footers, home services block). Hero carries the general animated
+   `services/agent-ready` (NX Agent-Ready — Arabic display name «تهيئة خدماتك ومنتجاتك لوكلاء
+   العملاء», EN "Preparing your services and products for customer agents", owner 2026-12-31):
+   sixth service, LIVE ar/en, own layer `service-agent-ready.css` + `service-agent-ready.js`
+   (body `p-svc hv2 arx`, prefix `arx-`), documents
+   `backend/site-content/{ar,en}/services/agent-ready.json`; listed on the homepage (six
+   services), shell footers, related/cross-link blocks on the other five services, sitemap and
+   llms files. Campaign landing pair `/landing/agent-ready/` + `/landing/agent-ready-en/` is
+   also LIVE (conversion page; service page carries the detail). Discoverability wording stays
+   broad — services/products in a machine-readable format from the services page or catalogue,
+   whichever the client has; never catalogue-confined. Hero carries the general animated
    example (services/products toggle): customer agent -> NX verification gateway -> business
    -> owner approval -> audit receipt, with KYA/KYC/KYB checkpoints. No displayed prices:
    scopes are priced after knowing the scope of work, the size of the establishment and the

@@ -20,3 +20,9 @@ Forbidden
 - Fake scarcity or urgency. Countdown/deadline language needs a real `expires_at`.
 - Clichés and AI-sounding filler ("in today's fast-paced world", "unlock the power", "seamless",
   "في عالم اليوم المتسارع", "حلول مبتكرة ومتكاملة" without specifics). No em/en dashes.
+
+## Arabic tanween (owner, 2026-12-31)
+
+Minimal tanween always: simplified formal Arabic, tanween only where it prevents ambiguity
+or in very common words (غالبًا، أيضًا، فورًا). Never heavy tanween clusters; drop shadda
+where reading is clear. Applies to pages, articles, posts and drafts.

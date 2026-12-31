@@ -94,3 +94,21 @@ test('site offer pages are in sitemap.xml and llms.txt', () => {
     assert.ok(llms.includes(`https://nx.sa${p.path}`), `${p.path} in llms.txt`);
   }
 });
+
+test('llms files stay in sync with current services and sitemap has no empty entries', () => {
+  const llms = fs.readFileSync(path.join(ROOT, 'llms.txt'), 'utf8');
+  const full = fs.readFileSync(path.join(ROOT, 'llms-full.txt'), 'utf8');
+  const wellKnown = fs.readFileSync(path.join(ROOT, '.well-known/llms.txt'), 'utf8');
+  assert.equal(wellKnown, llms, '.well-known/llms.txt mirrors llms.txt');
+  for (const t of [llms, full]) {
+    assert.ok(t.includes('تهيئة خدماتك ومنتجاتك لوكلاء العملاء'), 'agent-ready Arabic name in llms');
+    assert.ok(t.includes('https://nx.sa/ar/services/agent-ready/'), 'agent-ready ar url in llms');
+    assert.ok(t.includes('https://nx.sa/en/services/agent-ready/'), 'agent-ready en url in llms');
+    assert.ok(!t.includes('machine-readable catalogue'), 'no catalogue-confined wording');
+    assert.ok(!t.includes('كتالوج مقروء'), 'no catalogue-confined Arabic wording');
+    assert.ok(!t.includes('استقبال وكلاء العملاء —'), 'no old service name');
+  }
+  assert.ok(full.includes('NX Agent-Ready (تهيئة خدماتك ومنتجاتك لوكلاء العملاء) —'), 'full positioning covers agent-ready');
+  const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  assert.equal((sitemap.match(/<url>/g) || []).length, (sitemap.match(/<loc>/g) || []).length, 'every sitemap entry has a loc');
+});

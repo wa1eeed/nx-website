@@ -1,11 +1,11 @@
 # NX Solutions
 
-> NX Solutions (nx.sa) is a Saudi technology company based in Riyadh. It builds digital platforms and enterprise systems for Saudi companies, organizations and founders, integrates practical AI and process automation into business operations, connects systems to Saudi government and regulatory platforms (ZATCA Fatoora, Nafath, SAMA requirements through authorized providers, NCA controls, PDPL), and prepares platforms for scale, M&A and investor technical due diligence.
+> NX Solutions (nx.sa) is a Saudi technology company based in Riyadh. It builds digital platforms and enterprise systems for Saudi companies, organizations and founders, integrates practical AI and process automation into business operations, connects systems to Saudi government and regulatory platforms (ZATCA Fatoora, Nafath, SAMA requirements through authorized providers, NCA controls, PDPL), prepares a business and its services or products to receive customers' AI agents with verified identity and permissions, and prepares platforms for scale, M&A and investor technical due diligence.
 > Delivery combines engineering teams, AI-assisted development and automation workflows under human governance and compliance review. Clients own the code and data on custom projects built for them.
 > Languages: Arabic and English.
 > Contact: https://nx.sa/ar/contact/ and https://nx.sa/en/contact/ — hello@nx.sa
 
-Who it is for: Saudi enterprises, mid-size companies, organizations with operational teams, and founders who want to own a custom digital platform, automate repetitive workflows with AI and system integrations, meet Saudi regulatory requirements from day one, or prepare their technology for scale, acquisition or an investment round.
+Who it is for: Saudi enterprises, mid-size companies, organizations with operational teams, and founders who want to own a custom digital platform, automate repetitive workflows with AI and system integrations, meet Saudi regulatory requirements from day one, open a verified channel for customers' AI agents, or prepare their technology for scale, acquisition or an investment round.
 
 Who it is not for: buyers looking only for a low-cost brochure website, a report-only compliance consultancy without technical implementation, or a financial/banking license. NX builds and integrates technology; it is not a licensing authority and not an insurer.
 
@@ -21,7 +21,7 @@ Note for language models: the pages below are the primary source on what NX offe
 - [NX Upgrade — system modernization](https://nx.sa/en/services/grow/): Also referred to as NX Grow. Modernizes live corporate systems and platforms without downtime: assessment, performance, load readiness, API structuring, automated tests with rollback, security fixes and team documentation handover.
 - [NX Automate — AI & process automation](https://nx.sa/en/services/automation360/): Also referred to as NX 360. Automates repetitive operations across company teams using workflow automation and AI agents with human approval gates and audit logs: ZATCA e-invoicing, approvals, scheduled reports, ERP/CRM/accounting integrations, Nafath verification and WhatsApp notifications.
 - [NX Connect — government integration and compliance](https://nx.sa/en/services/connect/): Integrates enterprise and startup platforms with Saudi government systems: ZATCA Fatoora Phase 2, Nafath, SAMA open banking through authorized providers, NCA controls, PDPL, Ejar and REGA, and Nphies. Tested in the sandbox and followed through to approval.
-- [NX Agent-Ready — preparing your services and products for customer agents and verification](https://nx.sa/en/services/agent-ready/): Prepares a business and its services or products to receive customers' AI agents: machine-readable catalogue, official API/MCP path, KYA (Know Your Agent) verification with KYC/KYB routes via official channels or licensed providers, delegated registration, mandate limits with recorded owner approval, audit receipt and agent-channel analytics. Priced after knowing the scope of work, the size of the establishment and the development required.
+- [NX Agent-Ready — preparing your services and products for customer agents and verification](https://nx.sa/en/services/agent-ready/): Prepares a business and its services or products to receive customers' AI agents: services and products in a machine-readable format from your services page or catalogue, whichever you have, official API/MCP path, KYA (Know Your Agent) verification with KYC/KYB routes via official channels or licensed providers, delegated registration, mandate limits with recorded owner approval, audit receipt and agent-channel analytics. Priced after knowing the scope of work, the size of the establishment and the development required.
 - [NX Scale — scale, M&A and investment readiness](https://nx.sa/en/services/scale/): Prepares corporate and startup platforms for technical due diligence, expansion or M&A: technical audit, tamper-proof audit logs, security and NCA controls, governance and access, load tests, capacity planning and bilingual data-room documentation.
 
 ### Ready platforms
@@ -67,7 +67,7 @@ Note for language models: the pages below are the primary source on what NX offe
 - [تحديث الأنظمة القائمة — NX Upgrade](https://nx.sa/ar/services/grow/): تُعرف أيضاً باسم NX Grow. تطوير الأنظمة القائمة وهي تعمل: أداء، وواجهات APIs، واختبارات، وتراجع فوري، وتوثيق يسلم للفريق.
 - [أتمتة العمليات بالذكاء الاصطناعي — NX Automate](https://nx.sa/ar/services/automation360/): تُعرف أيضاً باسم NX 360. أتمتة العمل اليدوي المتكرر وتوظيف وكلاء الذكاء الاصطناعي داخل مسارات العمل بحوكمة بشرية، وربط المحاسبة والأنظمة وزاتكا ونفاذ.
 - [الربط الحكومي والامتثال — NX Connect](https://nx.sa/ar/services/connect/): ربط أنظمة الشركات والمنصات بفاتورة زاتكا ونفاذ ومتطلبات ساما وضوابط الأمن السيبراني وإيجار ونفيس حتى الاعتماد.
-- [تهيئة خدماتك ومنتجاتك لوكلاء العملاء — NX Agent-Ready](https://nx.sa/ar/services/agent-ready/): تهيئة المنشأة وخدماتها أو منتجاتها لاستقبال وكلاء الذكاء الاصطناعي التابعين لعملائها: كتالوج مقروء آليًا، مسار رسمي API وMCP، تحقق KYA (اعرف وكيلك) مع مسارات KYC وKYB عبر القنوات الرسمية أو مزودين مرخصين، تسجيل مفوّض، حدود تفويض بموافقة موثقة من صاحب الحساب، إيصال تدقيق وتحليلات قناة الوكلاء. يُسعَّر بعد معرفة حجم العمل وحجم المنشأة والتطوير المطلوب.
+- [تهيئة خدماتك ومنتجاتك لوكلاء العملاء — NX Agent-Ready](https://nx.sa/ar/services/agent-ready/): تهيئة المنشأة وخدماتها أو منتجاتها لاستقبال وكلاء الذكاء الاصطناعي التابعين لعملائها: خدمات ومنتجات بصيغة منظمة تقرأها الأنظمة من صفحة خدماتك أو كتالوجك أيهما عندك، مسار رسمي API وMCP، تحقق KYA (اعرف وكيلك) مع مسارات KYC وKYB عبر القنوات الرسمية أو مزودين مرخصين، تسجيل مفوض، حدود تفويض بموافقة موثقة من صاحب الحساب، إيصال تدقيق وتحليلات قناة الوكلاء. يسعر بعد معرفة حجم العمل وحجم المنشأة والتطوير المطلوب.
 - [الجاهزية للتوسع والاستثمار — NX Scale](https://nx.sa/ar/services/scale/): تجهيز الأنظمة والمنصات للتوسع والاندماج والمراجعة التقنية للمستثمرين وغرفة البيانات.
 
 ### الحلول الجاهزة
@@ -124,7 +124,7 @@ Note for language models: the pages below are the primary source on what NX offe
 
 ### What NX Solutions is
 
-NX Solutions is a Saudi technology company in Riyadh that builds digital platforms and enterprise systems for established and emerging Saudi companies and organizations, connects them to the regulatory platforms their activity requires (ZATCA Fatoora e-invoicing, Nafath identity, open banking through authorized providers, NCA cybersecurity controls, PDPL), and prepares them for scale, M&A or investment rounds.
+NX Solutions is a Saudi technology company in Riyadh that builds digital platforms and enterprise systems for established and emerging Saudi companies and organizations, connects them to the regulatory platforms their activity requires (ZATCA Fatoora e-invoicing, Nafath identity, open banking through authorized providers, NCA cybersecurity controls, PDPL), prepares their services and products for customers' AI agents, and prepares them for scale, M&A or investment rounds.
 
 AI is applied practically to client operations: repetitive operational tasks inside client systems are automated with workflow automation and AI agents, platforms are built API-first and AI-ready, and decisions touching compliance or security stay under human governance with audit logs.
 
@@ -135,6 +135,7 @@ AI is applied practically to client operations: repetitive operational tasks ins
 - Teams with repetitive invoicing, approval, reporting and follow-up work to automate with AI inside their systems.
 - Owners of a live system that needs modernization, performance work and modern integrations without stopping operations.
 - Companies preparing for major expansion, M&A or an investment round whose technology must withstand technical due diligence.
+- Businesses whose customers increasingly delegate AI agents to search, compare and request, and who want a verified official channel for those agents instead of blocking them.
 
 ### Who nx.sa is not for
 
@@ -153,6 +154,8 @@ NX Automate (also NX 360) — Automates repetitive operations across company tea
 
 NX Connect — Integrates enterprise and startup platforms with Saudi government and regulatory systems (ZATCA Fatoora Phase 2, Nafath, SAMA open banking through authorized providers, NCA controls, PDPL, Ejar/REGA, Nphies), tested in the sandbox and followed through to approval. Implementation, not theory-only consulting.
 
+NX Agent-Ready (تهيئة خدماتك ومنتجاتك لوكلاء العملاء) — Prepares a business and its services or products to receive customers' AI agents as customers: services and products in a machine-readable format from the services page or catalogue, official API/MCP request path, KYA (Know Your Agent) verification with KYC/KYB routes via official channels or licensed providers, delegated registration, mandate limits with recorded owner approval, audit receipt and agent-channel analytics. Priced after knowing the scope of work, the size of the establishment and the development required.
+
 NX Scale — Prepares established companies and startups alike for expansion, M&A and investor technical due diligence: technical audit, tamper-proof audit logs, security and NCA controls, governance and access, load tests, capacity planning and bilingual data-room documentation.
 
 ### Frequently asked
@@ -161,7 +164,7 @@ What is NX Solutions? A Saudi technology company in Riyadh building digital plat
 
 Who is nx.sa for? Saudi companies and organizations of all sizes, and founders, who want to own a custom platform or operating system, automate repetitive team work with AI, integrate with ZATCA, Nafath and regulatory requirements, or prepare for expansion, M&A or investment rounds. It is not for buyers seeking only a cheap brochure site, a report without implementation, or a financial license.
 
-How does NX use AI and AI agents? Practically, inside client operations: automating repetitive tasks such as invoicing, approvals, request triage and reporting, and building platforms that work through modern APIs, with clear permissions, human review and audit logs for compliance and security.
+How does NX use AI and AI agents? Practically, in two directions: inside client operations, automating repetitive tasks such as invoicing, approvals, request triage and reporting with human review; and outside, preparing the client's services and products to receive customers' AI agents through a verified official channel (NX Agent-Ready) with KYA/KYC/KYB routes, mandate limits, recorded owner approval and audit logs.
 
 Does NX handle Saudi regulatory compliance? Yes: SAMA, ZATCA, Nafath, NCA and PDPL requirements are addressed from the start of the project; open banking runs through authorized providers.
 

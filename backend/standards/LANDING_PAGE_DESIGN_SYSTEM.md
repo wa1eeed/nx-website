@@ -41,3 +41,10 @@ and not the site stylesheet.
 - **Avoid:** generic AI illustrations, rows of identical cards, generic stock photos, motion that hides
   content or loops distractingly near text, fake screenshots presented as real products. Gradients and
   glass are allowed only as the system above defines them.
+
+## Standing rule: no empty dark bento box (owner, 2026-12-31)
+
+Never use a features/bento pattern that renders a large mostly-empty dark box with the
+title at the bottom, on any landing page. The visual area must be filled with real content:
+a simulation with rows/fields/checkpoints, or filled equal cards. (Owner: «المربع الغامق
+فارغ بشكل ممل... اي landing page ما ياخذ هالنوعية من التصميم في هذا القسم تحديدا».)
