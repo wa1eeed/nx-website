@@ -1337,16 +1337,12 @@ html.lpx-sv-open{overflow:hidden}
 @media(max-width:640px){.obx-float-1{inset-inline-start:0}.obx-float{font-size:.82rem;padding:8px 12px}.obx-doors{grid-template-columns:1fr}.obx-kpis{grid-template-columns:1fr}.obx-line li{font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){.obx-float,.obx-req,.obx-doors>div,.obx-bars span,.obx-live i,.obx-line i,.obx-flow i{animation:none}}
 
-/* Orbit realistic screens revamp (owner 2027-01-01): panel rail, avatars,
-   status pills, timelines, charts — simulations that look like the panel. */
-.obx-body{display:grid;grid-template-columns:52px 1fr;min-height:0}
-.obx-rail{display:flex;flex-direction:column;gap:4px;padding:14px 8px;border-inline-end:1px solid var(--line);background:linear-gradient(180deg,#FAF5FF,#F3EAFB)}
-.obx-hero .obx-rail{background:rgba(255,255,255,.05);border-inline-end-color:rgba(201,232,216,.22)}
-.obx-rail span{display:grid;justify-items:center;gap:2px;padding:8px 2px;border-radius:12px;color:#6D28D9;font-size:.58rem;font-weight:700;line-height:1.2;text-align:center}
-.obx-rail span i{font-style:normal}
-.obx-rail span.is-on{background:#7C3AED;color:#fff;box-shadow:0 8px 18px -8px rgba(124,58,237,.8)}
-.obx-hero .obx-rail span{color:#E3D2F2}.obx-hero .obx-rail span.is-on{background:#B8E356;color:#2B1035}
-.obx-rail .lp-ic{width:18px;height:18px}
+/* Orbit realistic screens revamp (owner 2027-01-01): avatars, status pills,
+   timelines, charts. No side rail/menu (owner correction same day): a rail
+   implies this is the platform's actual shape; the feature screen fills the
+   full frame width instead. */
+.obx-body{display:block;min-height:0}
+.obx-screen{width:100%}
 .obx-sample{display:flex;align-items:center;gap:8px}.obx-sample .lp-ic{width:14px;height:14px}
 .obx-av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#7C3AED,#C084FC)}
 .obx-av-1{background:linear-gradient(135deg,#0EA5E9,#2563EB)}.obx-av-2{background:linear-gradient(135deg,#F59E0B,#EF4444)}
@@ -1427,7 +1423,6 @@ html.lpx-sv-open{overflow:hidden}
   }
 }
 @media(max-width:640px){
-  .obx-body{grid-template-columns:40px 1fr}.obx-rail{padding:10px 4px}.obx-rail span i{display:none}
   .obx-screen{padding:14px;gap:12px}.obx-kpis{grid-template-columns:repeat(3,1fr);gap:8px}
   .obx-kpi{padding:10px}.obx-kpi b{font-size:1.05rem}.obx-delta{display:inline-block;margin:4px 0 0}
   .obx-editor{grid-template-columns:1fr 88px}.obx-site-hero{font-size:1.2rem}

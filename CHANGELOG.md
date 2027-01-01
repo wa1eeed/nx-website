@@ -11,9 +11,17 @@ are named here.
 
 ## [Unreleased]
 
+- Orbit simulations: side rail removed (owner 2027-01-01): the owner said
+  the control rail in the illustrative examples implies that is the
+  platform's actual shape. Rail and its nav labels removed from the hero
+  and all eight Orbit feature screens (ar/en); screen content now fills the
+  full frame width. iSales and Automated Personal Website simulations
+  checked — neither had a side rail. Guard assertion in `orbit-landing`;
+  tests 12/12 across the three white-label pages.
+
 - Orbit realistic examples + short white-label forms (owner 2027-01-01):
-  Orbit feature simulations rebuilt to look like the real panel (control
-  rail, named sample business, avatars, status pills, activity timeline,
+  Orbit feature simulations rebuilt as realistic feature screens (named
+  sample business, avatars, status pills, activity timeline,
   animated chart/funnel/visibility ring, week calendar, Google review card
   with complaint themes, requests inbox, SERP/AI citation, tracked links;
   native CSS scroll-driven entry, reduced-motion safe). `lead_form` gained

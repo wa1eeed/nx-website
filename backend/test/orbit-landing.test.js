@@ -39,6 +39,7 @@ for (const lang of ['ar', 'en']) {
       pageId: 0, pagePath: '/landing/orbit-white-label/' };
     const html = renderPage(page, doc, ctx);
     assert.ok(html.includes('obx-hero') && html.includes('obx-line'));
+    assert.ok(!html.includes('obx-rail'), 'no side rail/menu in simulations (owner 2027-01-01)');
     assert.ok(html.includes(`data-lp-form="${lang === 'ar' ? 'site-request' : 'site-request-en'}"`));
     assert.strictEqual((html.match(/<h1/g) || []).length, 1);
     assert.ok(html.includes('noindex'));

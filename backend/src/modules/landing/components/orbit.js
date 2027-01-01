@@ -8,8 +8,10 @@
  * NOT an ERP and copy must never imply accounting/inventory/HR. Deep plum
  * with lilac and one lime accent, orbit rings around the control screen.
  * Every screen is a labelled simulation with sample data: a named sample
- * business, avatars, status pills, timelines, charts and notifications that
- * look like the real panel. */
+ * business, avatars, status pills, timelines, charts and notifications.
+ * No side rail/menu in any simulation (owner 2027-01-01): a rail implies
+ * this is the platform's actual shape; examples illustrate the feature only,
+ * and the screen content fills the full frame width. */
 const S = require('./shared');
 const { T, RICH, HEADING, list, esc, inline, icon, pointsList } = S;
 
@@ -17,7 +19,6 @@ const L = {
   ar: { live: 'مباشر', sample: 'محاكاة توضيحية ببيانات تجريبية',
     steps: ['موقع', 'محتوى', 'تواصل', 'سمعة', 'عميل'],
     biz: 'مجموعة الأفق للخدمات', sector: 'منشأة تجريبية · خدمات أعمال', domain: 'ofuq.example.sa',
-    nav: ['نظرة عامة', 'الموقع', 'المحتوى', 'التواصل', 'السمعة', 'الطلبات'],
     today: 'اليوم', visits: 'زيارات الموقع', reqCount: 'طلبات واردة', rating: 'تقييم قوقل',
     chartT: 'الانتشار آخر 30 يومًا', activity: 'آخر النشاط',
     acts: [['star', 'تقييم جديد 5 نجوم على قوقل', 'قبل 12 دقيقة'], ['chat', 'منشور مجدول بانتظار اعتمادك', 'اليوم 20:30'], ['target', 'طلب حجز جديد من الموقع', 'قبل ساعة']],
@@ -51,7 +52,6 @@ const L = {
   en: { live: 'Live', sample: 'Illustrative simulation, sample data',
     steps: ['Site', 'Content', 'Social', 'Reputation', 'Customer'],
     biz: 'Ofuq Services Group', sector: 'Sample business · business services', domain: 'ofuq.example.sa',
-    nav: ['Overview', 'Website', 'Content', 'Social', 'Reputation', 'Requests'],
     today: 'Today', visits: 'Site visits', reqCount: 'Incoming requests', rating: 'Google rating',
     chartT: 'Growth, last 30 days', activity: 'Latest activity',
     acts: [['star', 'New 5-star Google review', '12 min ago'], ['chat', 'Scheduled post awaiting your approval', 'Today 20:30'], ['target', 'New booking request from the site', '1 hour ago']],
@@ -84,12 +84,9 @@ const L = {
     source: 'Every customer source known from the first click' },
 };
 const t = (ctx) => L[ctx.lang === 'en' ? 'en' : 'ar'];
-const NAV_IC = ['chart', 'globe', 'doc', 'chat', 'star', 'bell'];
-const rail = (ctx, active) => `<nav class="obx-rail" aria-hidden="true">${t(ctx).nav.map((n, i) =>
-  `<span class="${i === active ? 'is-on' : ''}">${icon(NAV_IC[i])}<i>${esc(n)}</i></span>`).join('')}</nav>`;
-const frame = (ctx, title, inner, cls = '', active = 0) => `<figure class="obx-frame ${cls}">
+const frame = (ctx, title, inner, cls = '') => `<figure class="obx-frame ${cls}">
 <div class="obx-bar"><span></span><span></span><span></span><b>${esc(title)}</b><em class="obx-live"><i></i>${t(ctx).live}</em></div>
-<div class="obx-body">${rail(ctx, active)}<div class="obx-screen">${inner}</div></div>
+<div class="obx-body"><div class="obx-screen">${inner}</div></div>
 <figcaption class="obx-sample">${icon('shield')}${t(ctx).sample}</figcaption></figure>`;
 const avatar = (name, tone) => `<span class="obx-av obx-av-${tone}" aria-hidden="true">${esc(name.trim().slice(0, 1))}</span>`;
 const spark = (cls = '') => `<svg class="obx-spark ${cls}" viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true">
@@ -107,7 +104,7 @@ function heroScreen(ctx) {
 <div class="obx-kpis">${kpi(x.visits, '18,420', '+24%', 18420)}${kpi(x.reqCount, '86', '+12%', 86)}${kpi(x.rating, '4.8', '214')}</div>
 <div class="obx-chart"><div class="obx-chart-h"><b>${esc(x.chartT)}</b><small>${esc(x.today)}</small></div>${spark()}</div>
 <div class="obx-acts"><b class="obx-acts-t">${esc(x.activity)}</b>${x.acts.map(([ic, tx, when], i) =>
-    `<div class="obx-act" style="--d:${i * 0.18}s"><span class="obx-act-ic">${icon(ic)}</span><p>${esc(tx)}</p><small>${esc(when)}</small></div>`).join('')}</div>`, 'obx-hero-frame', 0);
+    `<div class="obx-act" style="--d:${i * 0.18}s"><span class="obx-act-ic">${icon(ic)}</span><p>${esc(tx)}</p><small>${esc(when)}</small></div>`).join('')}</div>`, 'obx-hero-frame');
   const cards = [[x.postOk, 'check'], [x.review, 'star'], [x.order, 'target']]
     .map(([label, ic], i) => `<div class="obx-float obx-float-${i}" aria-hidden="true">${icon(ic)}<span>${esc(label)}</span></div>`).join('');
   const line = `<ol class="obx-line" aria-label="${esc(x.steps.join(' → '))}">${x.steps.map((s, i) => `<li style="--d:${i * 0.35}s"><i></i><span>${esc(s)}</span></li>`).join('')}</ol>`;
@@ -122,7 +119,7 @@ const screens = {
 <span class="obx-site-links" aria-hidden="true"><i></i><i></i><i></i></span><span class="obx-site-cta">${esc(x.book)}</span></div>
 <p class="obx-site-hero">${esc(x.siteHero)}</p><p class="obx-site-sub">${esc(x.siteSub)}</p>
 <div class="obx-doors">${x.doors.map(([k, v], i) => `<div style="--d:${i * 0.18}s"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>
-<p class="obx-note">${icon('globe')}${esc(x.seoOk)}<span class="obx-dom mono">${esc(x.domain)}</span></p></div>`, '', 1);
+<p class="obx-note">${icon('globe')}${esc(x.seoOk)}<span class="obx-dom mono">${esc(x.domain)}</span></p></div>`, '');
   },
   content(ctx) {
     const x = t(ctx);
@@ -131,7 +128,7 @@ const screens = {
 <p class="obx-meta">${esc(x.artMeta)} · ${esc(x.words)}</p>
 <div class="obx-lines" aria-hidden="true"><i style="--w:96%"></i><i style="--w:88%"></i><i style="--w:92%"></i><i style="--w:64%"></i></div></div>
 <div class="obx-ring" role="img" aria-label="${esc(x.seoScore)} 92%"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" class="obx-ring-bg"/><circle cx="42" cy="42" r="36" class="obx-ring-fg"/></svg><b class="mono">92%</b><small>${esc(x.seoScore)}</small></div></div>
-<ol class="obx-flow">${[x.draft, x.reviewS, x.published].map((s, i) => `<li style="--d:${i * 0.4}s"><i></i><span>${esc(s)}</span></li>`).join('')}</ol>`, '', 2);
+<ol class="obx-flow">${[x.draft, x.reviewS, x.published].map((s, i) => `<li style="--d:${i * 0.4}s"><i></i><span>${esc(s)}</span></li>`).join('')}</ol>`, '');
   },
   social(ctx) {
     const x = t(ctx);
@@ -142,7 +139,7 @@ const screens = {
 <p class="obx-post">${esc(x.postText)}</p>
 <div class="obx-post-img" aria-hidden="true"><span class="obx-orbit" ><i></i></span></div></div>
 <div class="obx-gate"><span class="obx-btn is-on">${icon('check')}${esc(x.approve)}</span>
-<span class="obx-btn">${esc(x.edit)}</span><small class="mono">${esc(x.scheduled)}</small></div>`, '', 3);
+<span class="obx-btn">${esc(x.edit)}</span><small class="mono">${esc(x.scheduled)}</small></div>`, '');
   },
   reputation(ctx) {
     const x = t(ctx);
@@ -152,14 +149,14 @@ const screens = {
 <div class="obx-review">${avatar(x.repName, 1)}<div><b>${esc(x.repName)}</b><small>${esc(x.stars)}</small><p>${esc(x.repText)}</p></div></div>
 <p class="obx-a">${esc(x.repReply)}</p>
 <div class="obx-themes">${x.themes.map(([k, v], i) => `<div style="--d:${i * 0.15}s"><small>${esc(k)}</small><span class="obx-meter"><i style="--w:${v}%"></i></span><b class="mono">${v}%</b></div>`).join('')}</div>
-<p class="obx-note">${icon('shield')}${esc(x.noAuto)}</p>`, '', 4);
+<p class="obx-note">${icon('shield')}${esc(x.noAuto)}</p>`, '');
   },
   requests(ctx) {
     const x = t(ctx);
     return frame(ctx, x.reqT, `<div class="obx-inbox">${x.reqs.map(([tag, msg, st, when], i) =>
       `<div class="obx-req" style="--d:${i * 0.2}s">${avatar(tag, i)}<div class="obx-req-t"><b>${esc(tag)}</b><p>${esc(msg)}</p></div>
 <span class="obx-pill obx-pill-${i}">${esc(st)}</span><small>${esc(when)}</small></div>`).join('')}</div>
-<p class="obx-note">${icon('check')}${esc(x.classified)}</p>`, '', 5);
+<p class="obx-note">${icon('check')}${esc(x.classified)}</p>`, '');
   },
   analytics(ctx) {
     const x = t(ctx);
@@ -172,7 +169,7 @@ const screens = {
     return frame(ctx, x.seoT, `<div class="obx-serp"><small class="mono">${esc(x.domain)}</small>
 <b>${esc(x.biz)} — ${esc(x.siteHero)}</b><p>${esc(x.siteSub)}</p></div>
 ${x.seoRows.map(([who, what], i) => `<div class="obx-req" style="--d:${i * 0.2}s"><span class="obx-tag">${esc(who)}</span><p>${esc(what)}</p>${icon('check')}</div>`).join('')}
-<p class="obx-note">${icon('globe')}${esc(x.machine)}<span class="obx-tag mono">llms.txt</span></p>`, '', 1);
+<p class="obx-note">${icon('globe')}${esc(x.machine)}<span class="obx-tag mono">llms.txt</span></p>`, '');
   },
   tracking(ctx) {
     const x = t(ctx);
@@ -188,7 +185,7 @@ function register(def) {
   def({
     type: 'orbit_journey', category: 'persuasion',
     variants: Object.keys(screens),
-    description: 'Orbit White Label section: copy beside a realistic simulation of that feature screen (control-panel rail, sample business, avatars, status pills, timelines, charts, notifications): built-in business website on the client domain, content and blog editor with visibility score, automated social publishing behind an approval gate with a week calendar, Google reputation with reviews, reply drafts and complaint themes, requests/bookings/products inbox in one panel, growth analytics with chart and funnel, search and AI answer visibility with llms, tracked links with clicks and leads. Orbit is a website and growth control system for businesses, not an ERP. Sample data, labelled illustrative.',
+    description: 'Orbit White Label section: copy beside a realistic simulation of that feature screen (no side rail or menu — feature illustration only, not the platform shape; sample business, avatars, status pills, timelines, charts, notifications): built-in business website on the client domain, content and blog editor with visibility score, automated social publishing behind an approval gate with a week calendar, Google reputation with reviews, reply drafts and complaint themes, requests/bookings/products inbox in one panel, growth analytics with chart and funnel, search and AI answer visibility with llms, tracked links with clicks and leads. Orbit is a website and growth control system for businesses, not an ERP. Sample data, labelled illustrative.',
     schema: { type: 'object', required: ['heading'], properties: {
       eyebrow: T(60), heading: HEADING, intro: RICH(400), points: list(RICH(180), 6, 0) } },
     render: (p, s, ctx) => `<div class="wrap obx-sec obx-sec-${s.variant}">

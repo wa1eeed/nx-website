@@ -137,6 +137,10 @@ folder: publishing still goes through the Hub quality gate.
   white-label documents set `visible_fields: [name, phone, email, message]`
   on `lead_form`, so only four fields render (the shared `site-request`
   definition keeps its internal wizard/CRM fields for the site). Orbit
-  simulations were rebuilt as realistic panel screens (rail, sample
-  business, avatars, pills, timelines, charts) after the owner called the
-  first examples plain.
+  simulations were rebuilt as realistic feature screens (sample business,
+  avatars, pills, timelines, charts) after the owner called the first
+  examples plain. Owner correction same day: no side rail/menu in any
+  simulation — a rail implies this is the platform's actual shape; the
+  examples illustrate the feature only and the screen fills the full frame
+  width. iSales and Automated Personal Website simulations were checked:
+  neither had a side rail, so only Orbit changed.
