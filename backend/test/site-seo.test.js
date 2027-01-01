@@ -107,6 +107,8 @@ test('llms files stay in sync with current services and sitemap has no empty ent
     assert.ok(!t.includes('machine-readable catalogue'), 'no catalogue-confined wording');
     assert.ok(!t.includes('كتالوج مقروء'), 'no catalogue-confined Arabic wording');
     assert.ok(!t.includes('استقبال وكلاء العملاء —'), 'no old service name');
+    assert.ok(!t.includes('/landing/agent-ready'), 'agent-ready landing merged into service page (6.180)');
+    assert.ok(t.includes('فحص الجاهزية') && t.includes('readiness assessment'), 'agent-ready scopes named in llms');
   }
   assert.ok(full.includes('NX Agent-Ready (تهيئة خدماتك ومنتجاتك لوكلاء العملاء) —'), 'full positioning covers agent-ready');
   const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');

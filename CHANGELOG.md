@@ -11,6 +11,27 @@ are named here.
 
 ## [Unreleased]
 
+- Agent-Ready landing merged into the service page (owner 2027-01-01):
+  the landing page and the service page carried the same name, promise
+  and KYA content and competed for one query. The service page stays;
+  it gains the landing page's clearer package outcomes and richer
+  sector examples (ar/en, static HTML and prepared documents). The
+  landing page is archived with a 301 to the service page, and its
+  offers-hub / marketer-portal card becomes a site-page offer card
+  pointing at the service page at the same commission, so marketer
+  links and attribution survive. `save_site_offer` joins the site-offer
+  MCP tools. llms names the three scopes and sector examples.
+
+- Offers cleanup, first approved batch (owner 2027-01-01): the ZATCA
+  Fatoora landing page is deleted radically with a 301 to NX Connect and
+  its homepage offer card removed; blockchain, insurtech, proptech,
+  healthtech and on-demand sector cards leave the offers hub and
+  marketer portal while their site pages stay live, commission rules
+  archived and attribution history kept. Site-offer listing/removal is
+  now exposed to MCP (`list_site_offers`, `remove_site_offer`) through
+  the same service and audit as admin. llms regenerates from live
+  offers, so removed cards leave it in the same batch.
+
 - Orbit offer card renamed and recoloured (owner 2027-01-01): the owner
   rejected the offer-card name, card image and plum/lime colours as very
   poor and unprofessional. Service name is now «منصة Orbit لموقع منشأتك
