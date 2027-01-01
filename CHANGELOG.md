@@ -11,6 +11,26 @@ are named here.
 
 ## [Unreleased]
 
+- Orbit White Label landing (owner 2027-01-01, third white-label product,
+  same treatment as iSales and the Automated Personal Website): service
+  name / offer-card title «نظام التحكم الشامل بالموقع والانتشار» /
+  "Website & Growth Control System". Positioning corrected by the owner:
+  Orbit is a comprehensive control system with the website built in, for
+  companies and commercial activities — automating the website and social
+  channels, growing reach and customer acquisition, and visibility in
+  search engines and AI answer engines. It is NOT an ERP and no copy implies
+  accounting/inventory/HR. Fourth colour direction: deep-plum hero, lilac
+  text, one lime accent, orbit rings; unified header/menu/footer untouched.
+  Eight `orbit_journey` sections (built-in site, content/blog, social
+  approval gate, Google reputation, requests/bookings/products, analytics,
+  search/AI visibility with llms, tracked links), labelled simulations, no
+  prices, request-pricing form. Share/card images 1200x630 ar/en in the
+  same plum spirit, media-registered. Summary (llms source), SEO/social/
+  card and alt text in the same batch. The Automated Personal Website page
+  was checked live in both languages: zero Orbit mentions; its positioning
+  was sharpened to a smart automated site for entrepreneurs and
+  professionals in summary/strategy/audience and republished in the same
+  batch, keeping the two products unmixed. Test: `orbit-landing` 4/4.
 - Automated Personal Website landing (owner approved publishing 2027-01-01,
   second white-label product, same treatment as iSales): service name /
   offer-card title «الموقع الشخصي المؤتمت» / "Automated Personal Website",

@@ -1,0 +1,306 @@
+{
+  "summary": "Website & Growth Control System by NX for companies and commercial activities: a comprehensive control system with the website built in, automating the site and social channels, managing content, Google reputation, requests and bookings, and growing reach and customer acquisition across search engines and AI answer engines. Not an ERP. Priced by business size and activity.",
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero",
+      "variant": "orbit",
+      "purpose": "attention",
+      "props": {
+        "eyebrow": "Website & Growth Control System",
+        "headline": "Your business site, social and growth, in one control panel",
+        "highlight": "one control panel",
+        "subheadline": "A comprehensive control system with the website built in, made for companies and commercial activities: it automates your site and social channels, manages your content, Google reputation and customer requests, and grows your reach and customer acquisition across search engines and AI answer engines.",
+        "value_points": [
+          "Built-in website in your business identity, on your own domain",
+          "Content and social publishing automated behind your approval",
+          "Stronger visibility in Google search and AI answers"
+        ],
+        "primary_cta": {
+          "label": "Request your system price",
+          "action": "form",
+          "href": "request-price",
+          "goal": "request_quote"
+        },
+        "secondary_cta": {
+          "label": "See how it works",
+          "action": "anchor",
+          "href": "site",
+          "goal": "learn_more"
+        },
+        "trust_note": "First operating year included, on your own domain in your business identity from day one."
+      }
+    },
+    {
+      "id": "site",
+      "type": "orbit_journey",
+      "variant": "site",
+      "purpose": "interest",
+      "props": {
+        "eyebrow": "Foundation · Built-in site",
+        "heading": "A website built into the system, in your identity",
+        "intro": "No separate site to wrestle with: your business website is part of the control system itself, with service, product, booking and request pages updated from one panel and reflected instantly on your own domain.",
+        "points": [
+          "On your own domain in your visual identity",
+          "Services, products and bookings for your activity",
+          "One update applies across the whole site"
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "type": "orbit_journey",
+      "variant": "content",
+      "purpose": "desire",
+      "props": {
+        "eyebrow": "Content · Blog",
+        "heading": "Content and a blog that build your presence",
+        "intro": "A topic plan and carefully prepared drafts pass your approval, then publish on your site in Arabic and English, prepared for search engines and answer engines so customers find you while searching.",
+        "points": [
+          "Nothing publishes in your name before approval",
+          "Arabic and English version of every article",
+          "Titles and summaries serving Google and AI answers"
+        ]
+      }
+    },
+    {
+      "id": "social",
+      "type": "orbit_journey",
+      "variant": "social",
+      "purpose": "value_demonstration",
+      "props": {
+        "eyebrow": "Growth · Social",
+        "heading": "Automated social publishing, approval in your hand",
+        "intro": "Regular posts for your social channels are prepared and scheduled, and every post stops at your approval gate: approve, edit or reject, so your business stays present daily without a marketing team.",
+        "points": [
+          "Regular scheduling without your time",
+          "One consistent voice across your channels",
+          "Nothing goes out without your approval"
+        ]
+      }
+    },
+    {
+      "id": "reputation",
+      "type": "orbit_journey",
+      "variant": "reputation",
+      "purpose": "trust_building",
+      "props": {
+        "eyebrow": "Reputation · Google",
+        "heading": "Google reputation managed from your panel",
+        "intro": "Connect your Google business profile once and reviews arrive in your panel with a reply draft ready for approval, complaint analysis showing what to fix, and Google posts and profile from one place.",
+        "points": [
+          "Google reviews reach you as they land",
+          "A reply draft for every review, approval yours",
+          "Complaint analysis turns criticism into fixes"
+        ]
+      }
+    },
+    {
+      "id": "requests",
+      "type": "orbit_journey",
+      "variant": "requests",
+      "purpose": "decision",
+      "props": {
+        "eyebrow": "Customers · Requests",
+        "heading": "Requests, bookings and products for your activity",
+        "intro": "A service request, a booking or a purchase: everything from your site gathers in one control panel classified by source, so you answer the serious ones and follow through to customers.",
+        "points": [
+          "Requests, bookings and products in one place",
+          "Every request source known from its tracked link",
+          "Instant alerts for important requests"
+        ]
+      }
+    },
+    {
+      "id": "analytics",
+      "type": "orbit_journey",
+      "variant": "analytics",
+      "purpose": "value_demonstration",
+      "props": {
+        "eyebrow": "Measure · Analytics",
+        "heading": "Growth analytics showing every step effect",
+        "intro": "Your site visits, content reads and incoming requests in one panel, showing which content and which platform actually bring customers, so you double what works and stop what does not.",
+        "points": [
+          "Site, content and request numbers together",
+          "Platforms compared by customers they bring",
+          "Growth decisions from measurement, not guesses"
+        ]
+      }
+    },
+    {
+      "id": "seo",
+      "type": "orbit_journey",
+      "variant": "seo",
+      "purpose": "value_demonstration",
+      "props": {
+        "eyebrow": "Visibility · Search & AI",
+        "heading": "Spread across search engines and AI answer engines",
+        "intro": "Your pages and content are technically and editorially prepared for traditional search and AI answers, with llms files making your services readable to agents, so customers find you whether they search Google or ask their AI assistant.",
+        "points": [
+          "SEO, AEO and GEO preparation on every page",
+          "llms files describing your services to models",
+          "Content answering your customer before competitors"
+        ]
+      }
+    },
+    {
+      "id": "tracking",
+      "type": "orbit_journey",
+      "variant": "tracking",
+      "purpose": "decision",
+      "props": {
+        "eyebrow": "Tracking · Links",
+        "heading": "Tracked links knowing every customer source",
+        "intro": "Every post and share carries a tracked link, so you know which platform and content brought each request, and build growth on what proves it brings customers.",
+        "points": [
+          "A tracked link for every post and share",
+          "Every customer source known precisely",
+          "Growth measured by results, not impressions"
+        ]
+      }
+    },
+    {
+      "id": "faq",
+      "type": "faq",
+      "variant": "accordion",
+      "purpose": "objection_handling",
+      "props": {
+        "heading": "Questions asked before requesting a price",
+        "items": [
+          {
+            "q": "What is the Website & Growth Control System?",
+            "a": "A comprehensive control system with the website built in, made for companies and commercial activities: it automates the site and social channels, manages content, Google reputation, requests and bookings, and prepares your business to spread across search engines and AI answer engines, all in one control panel."
+          },
+          {
+            "q": "Is this an ERP for company resources?",
+            "a": "No. This is a website, growth and customer-acquisition control system, not accounting, inventory or HR software. Its focus is your site, digital presence and customer requests."
+          },
+          {
+            "q": "Will anything publish in my business name without my knowledge?",
+            "a": "No. Content, posts and Google review replies stop at your approval gate. You approve, edit or reject, and nothing goes out before your approval."
+          },
+          {
+            "q": "How much does the system cost?",
+            "a": "We do not show one fixed price because the work differs with business size, activity and modules required. Request a price from the form and we will reply with pricing that fits you, with the first operating year included."
+          },
+          {
+            "q": "Is the site on my own domain?",
+            "a": "Yes, your business site runs on your own domain in its visual identity from day one, with operation and hosting included in the package."
+          }
+        ]
+      }
+    },
+    {
+      "id": "request-price",
+      "type": "lead_form",
+      "variant": "split",
+      "purpose": "conversion",
+      "props": {
+        "heading": "Request your control system price",
+        "text": "Tell us about your business activity and current presence, and we will reply with setup and operating pricing that fits. No fixed price, because the work differs from one business to another.",
+        "form_key": "site-request-en",
+        "points": [
+          "First operating year included",
+          "On your own domain in your identity from day one"
+        ],
+        "privacy_note": "By sending the form you agree to the [privacy policy](/en/privacy/)"
+      }
+    }
+  ],
+  "design": {
+    "art_direction": "product_led",
+    "color_scheme": "dark",
+    "accent": "brand",
+    "typography": "standard",
+    "density": "comfortable",
+    "corners": "soft",
+    "navigation": "minimal",
+    "header_cta": {
+      "label": "Request pricing",
+      "href": "#request-price"
+    },
+    "sticky_mobile_cta": {
+      "label": "Request your price",
+      "action": "form",
+      "href": "request-price"
+    },
+    "animation": "subtle"
+  },
+  "strategy": {
+    "objective": "Qualified price requests for the Website & Growth Control System from companies and commercial activities",
+    "icp": "Companies and businesses wanting a digital presence that works without a marketing team",
+    "pain_points": [
+      "Site, social and reputation scattered across tools",
+      "Customers search and do not find the business"
+    ],
+    "desired_outcomes": [
+      "A presence working daily and growing customer requests"
+    ],
+    "awareness_level": "solution_aware",
+    "funnel_stage": "BOFU",
+    "buying_motivation": "Growth and customer acquisition without a marketing team",
+    "objections": [
+      "Price not displayed",
+      "Publishing in the business name without knowledge"
+    ],
+    "search_intent": "website growth control system white label",
+    "traffic_source": "affiliate",
+    "usp": "Built-in site, social, reputation, requests and search growth in one approval-gated panel, not an ERP",
+    "value_proposition": "Your business site, social and growth in one control panel",
+    "offer_strategy": "No displayed prices, price-request form",
+    "primary_conversion_goal": "request_quote",
+    "secondary_conversion_goal": "learn_more",
+    "copy_framework": "storytelling",
+    "art_direction_notes": "Deep plum, lilac and lime; orbit rings around a control screen, each section its own motion"
+  },
+  "seo": {
+    "title": "Website & Growth Control System | Site and social in one panel",
+    "description": "Control system with the website built in for companies: site and social automation, content, Google reputation, requests, Google and AI visibility.",
+    "primary_keyword": "Website & Growth Control System",
+    "secondary_keywords": [
+      "automate company website and social media",
+      "Google reputation management for businesses"
+    ],
+    "semantic_keywords": [
+      "search engine visibility",
+      "AI answer visibility",
+      "business website control panel"
+    ],
+    "long_tail_keywords": [
+      "control system for company website social channels and growth"
+    ],
+    "search_intent": "commercial",
+    "related_queries": [
+      "How do I automate my company website and social channels from one panel?"
+    ],
+    "internal_links": [
+      "/landing/en/",
+      "/en/services/automation360/"
+    ],
+    "unique_value": "Built-in site, social, reputation, requests and search growth in one approval-gated control panel",
+    "schema_type": "SoftwareApplication",
+    "breadcrumb_label": "Website & Growth Control System"
+  },
+  "social": {
+    "og_title": "Website & Growth Control System | by NX Solutions",
+    "og_description": "Your business site, social and growth in one control panel. Request a price.",
+    "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/landing/2027/01/orbit-share-en-34a9c25f.jpg",
+    "image_alt": "Website & Growth Control System by NX Solutions",
+    "x_card": "summary_large_image"
+  },
+  "card": {
+    "summary": "Comprehensive control system with the website built in for companies and commercial activities: site and social automation, content, Google reputation, requests, and search and AI visibility. Request a price.",
+    "cover": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/landing/2027/01/orbit-share-en-34a9c25f.jpg",
+    "cover_alt": "Website & Growth Control System",
+    "campaign_type_label": "White Label"
+  },
+  "conversion": {
+    "primary_goal": "request_quote",
+    "secondary_goal": "learn_more"
+  },
+  "affiliate": {
+    "enabled": true,
+    "audience": "Companies and commercial activities wanting a website and growth that work for them",
+    "marketing_notes": "No displayed prices, sold by price request. Commission 15% for the first five clients, then 20%."
+  }
+}

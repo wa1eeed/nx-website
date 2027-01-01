@@ -227,8 +227,8 @@
   "animation": "subtle"
  },
  "strategy": {
-  "objective": "Qualified price requests for the Automated Personal Website from entrepreneurs, consultants and executives",
-  "icp": "Entrepreneurs, consultants and executives who want presence and opportunities without a content team",
+  "objective": "Qualified price requests for the Automated Personal Website from entrepreneurs, professionals, consultants and executives",
+  "icp": "Entrepreneurs, professionals, consultants and executives who want presence and opportunities without a content team",
   "pain_points": [
    "Personal presence needs time they do not have",
    "Opportunities get lost across messages and platforms"
@@ -300,7 +300,7 @@
  },
  "affiliate": {
   "enabled": true,
-  "audience": "Entrepreneurs, consultants and executives who want a personal presence that works for them",
+  "audience": "Entrepreneurs, professionals, consultants and executives who want a personal presence that works for them",
   "marketing_notes": "No displayed prices, sold by price request. Commission 15% for the first five clients, then 20%."
  }
 }

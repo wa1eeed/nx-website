@@ -1257,3 +1257,82 @@ html.lpx-sv-open{overflow:hidden}
 .psx-link b{font-size:1.4rem;color:#fff}
 @media(max-width:640px){.psx-float-1{inset-inline-start:0}.psx-float{font-size:.82rem;padding:8px 12px}.psx-doors{grid-template-columns:1fr}.psx-kpis{grid-template-columns:1fr}.psx-line li{font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){.psx-float,.psx-req,.psx-doors>div,.psx-bars span,.psx-live i,.psx-line i,.psx-flow i{animation:none}}
+/* ---------- Orbit White Label (owner 2027-01-01) ---------- */
+/* Fourth colour direction: deep plum, lilac text (contrast >10:1 on the
+   hero), one lime accent, orbit rings — distinct from iSales ivory/coral,
+   personal emerald/gold and NX navy. Orbit: website + growth control, not ERP. */
+.lpx .lp-s-hero:has(.lp-hero-orbit){background:#2B1035;color:#F7F0FC;--lp-ink:#F7F0FC;--lp-ink2:#E3D2F2;--lp-acc:#B8E356;--lp-line:rgba(201,232,216,.28);overflow:hidden;isolation:isolate}
+.lpx .lp-s-hero:has(.lp-hero-orbit)::before{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(40% 44% at 12% 10%,rgba(233,196,106,.20),transparent 70%),radial-gradient(38% 42% at 88% 86%,rgba(52,211,153,.22),transparent 70%),radial-gradient(30% 34% at 80% 6%,rgba(167,243,208,.14),transparent 70%);filter:blur(10px)}
+.lpx .lp-hero-orbit .eyebrow{color:#2B1035;background:#B8E356;border-color:#B8E356}
+.lpx .lp-hero-orbit .lp-sub{color:#E3D2F2;max-width:640px}
+.lpx .lp-hero-orbit h1{color:#F7F0FC}
+.lpx .lp-hero-orbit .lp-trust-note{color:#E3D2F2}
+@media(min-width:980px){.lpx .lp-hero-orbit:has(.lp-hero-media){grid-template-columns:1.02fr .98fr;text-align:start}}
+.obx-hero{position:relative;padding:12px 4px 8px}
+.obx-frame{margin:0;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-l);overflow:hidden;text-align:start}
+.obx-hero .obx-frame{background:#3D1850;color:#F7F0FC;border-color:rgba(201,232,216,.35)}
+.obx-hero-frame{transform:perspective(1200px) rotateY(4deg) rotateX(2deg)}
+[dir=rtl] .obx-hero-frame{transform:perspective(1200px) rotateY(-4deg) rotateX(2deg)}
+.obx-bar{display:flex;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--canvas)}
+.obx-hero .obx-bar{background:#471E5E;border-bottom-color:rgba(201,232,216,.25);color:#F7F0FC}
+.obx-bar>span{width:10px;height:10px;border-radius:50%;background:#CBD5E1}
+.obx-bar b{margin-inline-start:8px;font-size:.92rem}
+.obx-live{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:.78rem;font-weight:600;color:#7C3AED}
+.obx-hero .obx-live{color:#B8E356}
+.obx-live i{width:8px;height:8px;border-radius:50%;background:#B8E356;animation:isx-pulse 2s infinite}
+.obx-screen{padding:20px;display:grid;gap:16px}
+.obx-sample{padding:10px 16px;font-size:.78rem;color:var(--ink-2);border-top:1px dashed var(--line);background:var(--canvas)}
+.obx-hero .obx-sample{background:#341445;color:#E3D2F2;border-top-color:rgba(201,232,216,.3)}
+.obx-id{display:flex;align-items:center;gap:14px}
+.obx-orbit{position:relative;width:56px;height:56px;flex:none;border-radius:50%;border:2px solid #B8E356;background:radial-gradient(circle at 50% 50%,#C084FC 0 10px,transparent 11px)}
+.obx-orbit i{position:absolute;inset:-8px;border:1.5px dashed rgba(184,227,86,.75);border-radius:50%;transform:rotate(-18deg) scaleY(.55);animation:isx-pulse 3s infinite}
+.obx-id b{display:block;font-size:1.25rem}
+.obx-id small{color:var(--ink-2)}
+.obx-hero .obx-id small{color:#E3D2F2}
+.obx-dom{margin-inline-start:auto;background:#2B1035;color:#B8E356;border-radius:999px;padding:8px 16px;font-size:.88rem}
+.obx-caps{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.obx-caps li{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.86rem;font-weight:600}
+.obx-hero .obx-caps li{border-color:rgba(201,232,216,.4);color:#F7F0FC}
+.obx-doors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.obx-doors>div{background:var(--canvas);border:1px solid var(--line);border-radius:14px;padding:14px;animation:isx-in .6s var(--ease) both;animation-delay:var(--d,0s)}
+.obx-hero .obx-doors>div{background:rgba(255,255,255,.07);border-color:rgba(201,232,216,.25)}
+.obx-doors small{display:block;color:var(--ink-2);font-size:.8rem;margin-bottom:4px}
+.obx-hero .obx-doors small{color:#E3D2F2}
+.obx-float{position:absolute;display:flex;align-items:center;gap:8px;background:#fff;color:#2B1035;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:600;font-size:.9rem;box-shadow:var(--shadow-m);animation:isx-in .7s var(--ease) both}
+.obx-float .lp-ic{width:18px;height:18px;color:#7C3AED}
+.obx-float-0{top:-6px;inset-inline-end:6%;animation-delay:.5s}
+.obx-float-1{top:42%;inset-inline-start:-8px;animation-delay:1s}
+.obx-float-2{bottom:64px;inset-inline-end:-4px;animation-delay:1.5s}
+.obx-line{display:flex;justify-content:space-between;list-style:none;margin:26px 0 0;padding:0;position:relative;color:#F7F0FC}
+.obx-line::before{content:"";position:absolute;top:7px;inset-inline:4%;height:2px;background:rgba(201,232,216,.35)}
+.obx-line li{position:relative;display:grid;justify-items:center;gap:8px;font-size:.82rem;font-weight:600}
+.obx-line i{width:14px;height:14px;border-radius:50%;background:#2B1035;border:3px solid #B8E356;animation:isx-pulse 2.4s infinite;animation-delay:var(--d)}
+.obx-sec{display:grid;gap:clamp(2rem,5vw,4rem);align-items:center}
+@media(min-width:980px){.obx-sec{grid-template-columns:1fr 1fr}.obx-sec:nth-of-type(even) .obx-vis{order:-1}}
+.obx-copy h2{margin-top:.6rem}
+.obx-art{font-size:1.15rem;font-weight:700;line-height:1.8;margin:0;min-height:3.6em}
+.obx-flow{display:flex;justify-content:space-between;list-style:none;margin:0;padding:0;position:relative}
+.obx-flow::before{content:"";position:absolute;top:7px;inset-inline:6%;height:2px;background:var(--line)}
+.obx-flow li{position:relative;display:grid;justify-items:center;gap:8px;font-weight:600;font-size:.88rem}
+.obx-flow i{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #7C3AED;animation:isx-pulse 2.4s infinite;animation-delay:var(--d)}
+.obx-post{font-size:1.08rem;line-height:1.9;margin:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--canvas)}
+.obx-gate{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.obx-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:10px 20px;font-weight:700}
+.obx-btn.is-on{background:#7C3AED;color:#fff;border-color:#7C3AED}
+.obx-gate small{margin-inline-start:auto;color:var(--ink-2)}
+.obx-q{margin:0;padding:14px 16px;border-radius:14px;background:var(--canvas);border:1px solid var(--line);font-weight:600}
+.obx-a{margin:0;padding:14px 16px;border-radius:14px;background:#F3EAFB;border:1px solid #D8B4FE;line-height:1.9;min-height:3.8em}
+.obx-note{display:flex;align-items:center;gap:10px;margin:0;padding:14px;border-radius:14px;background:var(--canvas);border:1px solid var(--line)}
+.obx-req{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px;animation:isx-in .6s var(--ease) both;animation-delay:var(--d)}
+.obx-req p{margin:0}
+.obx-tag{flex:none;font-size:.78rem;font-weight:700;color:#5B21B6;background:#F3EAFB;border:1px solid #D8B4FE;padding:5px 10px;border-radius:999px}
+.obx-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.obx-kpi{background:var(--canvas);border:1px solid var(--line);border-radius:14px;padding:14px}
+.obx-kpi small{display:block;color:var(--ink-2);font-size:.8rem;margin-bottom:4px}
+.obx-kpi b{font-size:1.35rem;color:#5B21B6}
+.obx-bars{display:flex;align-items:flex-end;gap:10px;height:110px}
+.obx-bars span{flex:1;height:var(--h);border-radius:8px 8px 0 0;background:linear-gradient(180deg,#C084FC,#7C3AED);transform-origin:bottom;animation:isx-rise .8s var(--ease) both;animation-delay:var(--d)}
+.obx-link{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#2B1035;color:#B8E356;border-radius:14px;padding:16px 18px}
+.obx-link b{font-size:1.4rem;color:#fff}
+@media(max-width:640px){.obx-float-1{inset-inline-start:0}.obx-float{font-size:.82rem;padding:8px 12px}.obx-doors{grid-template-columns:1fr}.obx-kpis{grid-template-columns:1fr}.obx-line li{font-size:.72rem}}
+@media(prefers-reduced-motion:reduce){.obx-float,.obx-req,.obx-doors>div,.obx-bars span,.obx-live i,.obx-line i,.obx-flow i{animation:none}}
