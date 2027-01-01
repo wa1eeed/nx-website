@@ -181,6 +181,89 @@ ${x.seoRows.map(([who, what], i) => `<div class="obx-req" style="--d:${i * 0.2}s
   },
 };
 
+/* All 23 Orbit modules (registry in nx-orbit saas/service.js MODULES),
+ * grouped by the value they sell, not listed as bare names (owner
+ * 2027-01-01: the landing page must sell; every feature shows what the
+ * business gains). Honest activation limits stay in the note. */
+const MODULE_GROUPS = {
+  ar: [
+    ['بيع واستقبال عملاء', [
+      ['wrench','الخدمات','صفحات خدمات تبيع عنك وتستقبل الطلب مباشرة'],
+      ['gift','المنتجات الرقمية','بع ملفات ودورات وقوالب بتسليم فوري'],
+      ['truck','المنتجات الملموسة','منتجاتك معروضة بطلب واضح حتى باب العميل'],
+      ['clock','الاشتراكات','دخل متكرر يجدد نفسه دون مطاردة'],
+      ['calendar','الحجوزات','مواعيد تمتلئ وحدها وتذكير يقلل الغياب'],
+      ['doc','النماذج','كل طلب يصلك مصنفًا جاهزًا للمتابعة'],
+      ['users','العملاء والعملاء المحتملون','لا عميل يضيع بين الرسائل والملفات'],
+      ['wallet','المالية والفواتير','فواتير ومدفوعات مرتبطة بكل طلب، بوابة دفع بمفاتيح منشأتك'],
+    ]],
+    ['محتوى وانتشار واستحواذ', [
+      ['doc','المدونة','مقالات تجيب عميلك من بحث قوقل وإجابات الذكاء'],
+      ['calendar','تقويم المحتوى','خطة نشر شهر كامل تراها وتتحكم فيها'],
+      ['chat','السوشال ميديا','حضور يومي مؤتمت باعتمادك قبل النشر'],
+      ['star','سمعة قوقل','تقييمات تتحول إلى ثقة وردود جاهزة لاعتمادك'],
+      ['layers','مكتبة الصور والمقاطع','أصول منشأتك جاهزة لكل منشور وصفحة'],
+      ['target','الحملات التسويقية','حملات تعرف مصدر كل عميل جلبته'],
+      ['users','شركاء التسويق','مسوقون يبيعون عنك بعمولة على نتيجة مؤكدة'],
+      ['link','روابط التتبع','اعرف أي قناة تستحق ميزانيتك فعلًا'],
+    ]],
+    ['ذكاء وتحكم وقياس', [
+      ['chart','التحليلات والإحصاءات','قراراتك على أرقام انتشارك لا على انطباع'],
+      ['bolt','ربط مساعد الذكاء','مساعدك الذكي يشتغل على منصتك بأدوات آمنة'],
+      ['cog','تصميم الصفحة بالذكاء','واجهة تتجدد بذوق نشاطك دون مصمم كل مرة'],
+      ['shield','مركز التحقق والرصد','تحقق من حساب أو ادعاء قبل أن تبني عليه'],
+      ['chat','المراسلات','ردود عملائك ومتابعتها من مكان واحد'],
+      ['layers','التكاملات والبكسلات','قياس إعلاناتك وربط أدواتك الحالية'],
+      ['bolt','الأوامر','مهام متكررة تنفذ بضغطة بدل خطوات يدوية'],
+    ]],
+  ],
+  en: [
+    ['Sell and receive customers', [
+      ['wrench','Services','Service pages that sell for you and take the request directly'],
+      ['gift','Digital products','Sell files, courses and templates with instant delivery'],
+      ['truck','Physical products','Your products presented with a clear path to the customer door'],
+      ['clock','Subscriptions','Recurring revenue that renews itself, no chasing'],
+      ['calendar','Bookings','Appointments that fill themselves, reminders that cut no-shows'],
+      ['doc','Forms','Every request arrives classified and ready to follow up'],
+      ['users','Customers & leads','No customer lost between messages and files'],
+      ['wallet','Finance & invoices','Invoices and payments tied to every order, gateway on your own keys'],
+    ]],
+    ['Content, reach and acquisition', [
+      ['doc','Blog','Articles that bring customers from Google search and AI answers'],
+      ['calendar','Content calendar','A full month of publishing you can see and control'],
+      ['chat','Social media','Daily automated presence, approved by you before publishing'],
+      ['star','Google Business reputation','Reviews turned into trust, reply drafts ready for your approval'],
+      ['layers','Media library','Your photos and clips ready for every post and page'],
+      ['target','Marketing campaigns','Campaigns where you know the source of every customer'],
+      ['users','Affiliate marketing','Marketers selling for you, commission on confirmed results'],
+      ['link','Tracking links','Know which channel truly deserves your budget'],
+    ]],
+    ['Intelligence, control and measurement', [
+      ['chart','Analytics & statistics','Decisions on your growth numbers, not impressions'],
+      ['bolt','AI connection (MCP)','Your AI assistant works on your platform through safe tools'],
+      ['cog','AI page design','A storefront that refreshes in your brand taste, no designer each time'],
+      ['shield','Verification center','Verify an account or claim before you build on it'],
+      ['chat','Email center','Customer replies and follow-up from one place'],
+      ['layers','Integrations & pixels','Measure your ads and connect the tools you already use'],
+      ['bolt','Commands','Repetitive tasks done in one press instead of manual steps'],
+    ]],
+  ],
+};
+const MODULE_NOTE = {
+  ar: 'الوحدات تفعّل حسب باقتك وحجم منشأتك، ولا تدفع عن وحدة لا تستخدمها. ربط سمعة قوقل المباشر يكتمل بعد اعتماد قوقل لواجهة ملف النشاط، وحتى يكتمل تعمل الاستيرادات اليدوية وروابط التقييم ومسودات الرد. بوابات الدفع تربط بمفاتيح منشأتك، ومركز التحقق يعمل ضمن حدود الحصص المتاحة.',
+  en: 'Modules activate by your plan and business size; you do not pay for a module you do not use. The live Google reputation connection completes after Google approves the Business Profile API; until then manual import, review links and reply drafts work. Payment gateways connect with your own keys, and the verification center runs within available quotas.',
+};
+function modulesSection(p, ctx) {
+  const lang = ctx.lang === 'en' ? 'en' : 'ar';
+  const groups = MODULE_GROUPS[lang].map(([title, items]) => `<div class="obx-mod-group">
+<h3>${esc(title)}</h3><div class="obx-mod-grid">${items.map(([ic, name, gain], i) =>
+    `<article class="obx-mod" style="--d:${(i % 4) * 0.08}s">${icon(ic)}<div><b>${esc(name)}</b><p>${esc(gain)}</p></div></article>`).join('')}</div></div>`).join('');
+  return `<div class="wrap obx-modules">
+${p.eyebrow ? `<p class="eyebrow">${esc(p.eyebrow)}</p>` : ''}<h2>${esc(p.heading)}</h2>
+${p.intro ? `<p class="lp-intro">${inline(p.intro)}</p>` : ''}${groups}
+<p class="obx-note">${icon('shield')}${esc(MODULE_NOTE[lang])}</p></div>`;
+}
+
 function register(def) {
   def({
     type: 'orbit_journey', category: 'persuasion',
@@ -193,6 +276,12 @@ function register(def) {
 ${p.intro ? `<p class="lp-intro">${inline(p.intro)}</p>` : ''}${pointsList(p.points)}</div>
 <div class="obx-vis" data-isx-reveal>${screens[s.variant](ctx)}</div></div>`,
   });
+  def({
+    type: 'orbit_modules', category: 'persuasion', variants: ['grid'],
+    description: 'All 23 Orbit modules grouped by selling value (sell/receive, content/reach/acquisition, intelligence/control/measurement), each with icon, module name and the gain for the business, plus honest activation limits. Orbit is a website and growth control system, not an ERP; no side rail.',
+    schema: { type: 'object', required: ['heading'], properties: { eyebrow: T(60), heading: HEADING, intro: RICH(400) } },
+    render: (p, s, ctx) => modulesSection(p, ctx),
+  });
 }
 
-module.exports = { register, heroScreen };
+module.exports = { register, heroScreen, MODULE_GROUPS };

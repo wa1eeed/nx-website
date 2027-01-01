@@ -144,3 +144,15 @@ folder: publishing still goes through the Hub quality gate.
   examples illustrate the feature only and the screen fills the full frame
   width. iSales and Automated Personal Website simulations were checked:
   neither had a side rail, so only Orbit changed.
+
+- All-features selling grid (owner 2027-01-01): owner asked «هل هذي كل
+  مميزات orbit؟!» — the eight journey sections did not cover the full
+  23-module Orbit registry. New `orbit_modules` section «كل اللي تحتاجه
+  جاهز» after the journey sections shows all 23 modules grouped by selling
+  value (sell & receive customers; content, reach and acquisition;
+  intelligence, control and measurement), each with icon and the gain for
+  the business, plus honest activation limits (plan gating, Google
+  Business Profile API approval pending for live reputation connection,
+  payment gateway on the business's own keys, verification quotas). FAQ
+  and answer-first summary name all 23, so llms/SEO/AEO/GEO update in the
+  same publish batch. Guard: exactly 23 module cards in `orbit-landing`.

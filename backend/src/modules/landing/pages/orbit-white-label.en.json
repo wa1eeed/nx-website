@@ -1,5 +1,5 @@
 {
-  "summary": "Website & Growth Control System by NX for companies and commercial activities: a comprehensive control system with the website built in, automating the site and social channels, managing content, Google reputation, requests and bookings, and growing reach and customer acquisition across search engines and AI answer engines. Not an ERP. Priced by business size and activity.",
+  "summary": "Website & Growth Control System from NX for companies: the website is built in, automating site and social, managing content, Google reputation and requests, growing reach and acquisition in Google search and AI answers. All 23 modules shown, grouped sell, content and reach, intelligence and control, activated by plan. Not an ERP system. Priced by business size.",
   "sections": [
     {
       "id": "hero",
@@ -160,6 +160,17 @@
       }
     },
     {
+      "id": "modules",
+      "type": "orbit_modules",
+      "variant": "grid",
+      "purpose": "value_demonstration",
+      "props": {
+        "eyebrow": "Every feature · 23 modules",
+        "heading": "Everything you need, ready — and every module earns your business something",
+        "intro": "The sections above showed the big ones with their examples; these are all of Orbit’s modules. Activate what fits your activity today and add the rest as you grow, without changing your system or your site."
+      }
+    },
+    {
       "id": "faq",
       "type": "faq",
       "variant": "accordion",
@@ -170,6 +181,10 @@
           {
             "q": "What is the Website & Growth Control System?",
             "a": "A comprehensive control system with the website built in, made for companies and commercial activities: it automates the site and social channels, manages content, Google reputation, requests and bookings, and prepares your business to spread across search engines and AI answer engines, all in one control panel."
+          },
+          {
+            "q": "Is this all of Orbit’s features?",
+            "a": "Yes. Shown here are all twenty-three Orbit modules, grouped as sell and receive customers, content, reach and acquisition, and intelligence, control and measurement. They activate by your plan and business size, so you do not pay for a module you do not use."
           },
           {
             "q": "Is this an ERP for company resources?",

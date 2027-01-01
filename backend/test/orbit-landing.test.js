@@ -17,7 +17,7 @@ for (const lang of ['ar', 'en']) {
     assert.ok(!doc.sections.some(s => s.type === 'pricing'), 'no pricing section');
     const text = JSON.stringify(doc.sections);
     assert.ok(!/\b(299|599|999|149|399|799|1499)\b/.test(text), 'no displayed price figures');
-    assert.ok(/llms/.test(text), 'llms named'); assert.ok(!/ERP/.test(JSON.stringify(doc.seo)+doc.summary.replace('ليس نظام ERP','').replace('Not an ERP','')), 'no ERP positioning');
+    assert.ok(/llms/.test(text), 'llms named'); assert.ok(!/ERP/.test(JSON.stringify(doc.seo)+doc.summary.replace('ليس نظام ERP','').replace('Not an ERP system','')), 'no ERP positioning');
     assert.ok(doc.summary && doc.seo.title && doc.seo.description && doc.seo.primary_keyword);
     const all = JSON.stringify(doc);
     assert.ok(!all.includes('خلف الستار') && !all.includes('behind the scenes'), 'no behind-the-scenes phrasing');
@@ -28,6 +28,7 @@ for (const lang of ['ar', 'en']) {
       : doc.sections[0].props.headline === 'Your business site, social and growth, in one control panel'
         && doc.seo.breadcrumb_label === 'Website & Growth Control System');
     assert.ok(doc.sections.some(s => s.type === 'faq' && s.props.items.length >= 3));
+    assert.ok(doc.sections.some(s => s.type === 'orbit_modules'), 'all-modules selling grid present');
     assert.deepStrictEqual(doc.sections.find(s => s.type === 'lead_form').props.visible_fields, ['name', 'phone', 'email', 'message'], 'short form: name, phone, email, optional details');
     assert.ok(doc.sections.some(s => s.type === 'lead_form' && s.props.form_key === (lang === 'ar' ? 'site-request' : 'site-request-en')));
   });
@@ -40,6 +41,7 @@ for (const lang of ['ar', 'en']) {
     const html = renderPage(page, doc, ctx);
     assert.ok(html.includes('obx-hero') && html.includes('obx-line'));
     assert.ok(!html.includes('obx-rail'), 'no side rail/menu in simulations (owner 2027-01-01)');
+    assert.strictEqual((html.match(/class="obx-mod"/g) || []).length, 23, 'all 23 Orbit modules rendered with selling gains');
     assert.ok(html.includes(`data-lp-form="${lang === 'ar' ? 'site-request' : 'site-request-en'}"`));
     assert.strictEqual((html.match(/<h1/g) || []).length, 1);
     assert.ok(html.includes('noindex'));

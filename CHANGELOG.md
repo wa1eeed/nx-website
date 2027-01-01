@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+- Orbit landing shows all 23 modules and sells each one (owner 2027-01-01):
+  owner asked whether the page showed every Orbit feature; audit against
+  the 23-module registry found content calendar, affiliate, AI connection,
+  AI page design, verification center, media library, customers/leads,
+  finance/invoices, campaigns, email center, forms, integrations/pixels,
+  commands and explicit subscriptions missing. New `orbit_modules` section
+  «كل اللي تحتاجه جاهز» (ar/en) after the eight journey sections: all 23
+  modules grouped by selling value with icon and business gain, honest
+  activation limits (plan gating, Google Business Profile API approval,
+  own payment keys, verification quotas), FAQ «هل هذه كل مميزات Orbit؟»,
+  summary/llms naming all 23 in the same batch. Guard: exactly 23 module
+  cards rendered; white-label suites 12/12.
+
 - Orbit simulations: side rail removed (owner 2027-01-01): the owner said
   the control rail in the illustrative examples implies that is the
   platform's actual shape. Rail and its nav labels removed from the hero
