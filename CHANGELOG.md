@@ -11,6 +11,18 @@ are named here.
 
 ## [Unreleased]
 
+- Booking sector page rewritten as a custom build (owner 2027-01-01):
+  «منصة حجوزات تبنى بعلامتك» / "A Booking Platform Built Under Your
+  Brand" for whoever wants a platform built from scratch with their
+  own integrations and booking rules, explicitly not a ready system;
+  the ready offer stays the Smart Booking System landing page, linked
+  from the answer block. Distinct deep forest-teal/amber/cream
+  identity (sector-booking.css v4), hero phone simulation labelled as
+  a booking journey under the client brand, unified header/menu/footer
+  untouched, short form. Its offer card leaves the offers hub and
+  marketer portal (commission archived, attribution kept). llms names
+  the custom-build intent in both languages.
+
 - Agent-Ready landing merged into the service page (owner 2027-01-01):
   the landing page and the service page carried the same name, promise
   and KYA content and competed for one query. The service page stays;

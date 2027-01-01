@@ -1,12 +1,12 @@
 /* =================================================================
    Booking & reservations sector page (owner 2026-12-13, 6.43). Its own
-   design: a warm appointment book (cream paper, plum ink, coral, mint),
+   design: a custom-build identity (deep forest teal, amber, cream), distinct from the ready smart-booking landing,
    soft rounded cards. A phone that books, pays and reminds; tickets per
    business; a staff timetable that refuses a double booking; a model
    picker; six capability sims; a ZATCA receipt next to the FAQ.
    Behaviour: /assets/js/nx-sim.js. Scoped to body.rz. Prefix rz- (nx.css owns bk-).
    ================================================================= */
-body.rz{--rz-p:#1E2C3F;--rz-p2:#32465F;--rz-c:#EE6A4E;--rz-c2:#8EC6E9;--rz-m:#2287A9;--rz-l:#E6EDF6;--rz-pp:#EEF6FB;--rz-pp2:#DFECF4;--rz-ink:#1A2430;--rz-ink2:#626A75;--rz-line:#CBDCE7;background:var(--rz-pp)}
+body.rz{--rz-p:#0C3B3C;--rz-p2:#14524F;--rz-c:#8F5200;--rz-c2:#E8A33D;--rz-m:#14524F;--rz-l:#F3E7D3;--rz-pp:#FBF6EC;--rz-pp2:#F3E7D3;--rz-ink:#17201C;--rz-ink2:#4C5A52;--rz-line:#DCC9A8;background:var(--rz-pp)}
 body.rz .rz-w{max-width:1220px;margin:0 auto;padding:0 24px}
 body.rz .rz-s{padding:110px 0;position:relative}
 body.rz .rz-k{display:inline-flex;align-items:center;gap:.6rem;padding:.4rem .9rem;border-radius:99px;background:#fff;border:1px solid var(--rz-line);font-size:.8rem;font-weight:700;color:var(--rz-c)}
@@ -19,7 +19,7 @@ body.rz .rz-btn{display:inline-flex;align-items:center;gap:.55rem;padding:1rem 1
 body.rz .rz-btn.p{background:var(--rz-p);color:#fff}
 body.rz .rz-btn.p:hover{background:var(--rz-p2);transform:translateY(-2px)}
 body.rz .rz-btn.c{background:var(--rz-c);color:#fff}
-body.rz .rz-btn.c:hover{background:#DB573C}
+body.rz .rz-btn.c:hover{background:#9A5800}
 body.rz .rz-btn.o{border:1.5px solid var(--rz-p);color:var(--rz-p)}
 body.rz .rz-btn svg{width:18px;height:18px}
 body.rz svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -27,13 +27,13 @@ html[dir="rtl"] body.rz svg.ar{transform:scaleX(-1)}
 body.rz .rz-demo{font-size:.72rem;color:var(--rz-ink2);opacity:.7}
 
 /* hero */
-body.rz .rz-hero{padding:130px 0 90px;background:radial-gradient(800px 500px at 85% 10%,rgba(238,106,78,.14),transparent 60%),radial-gradient(700px 500px at 0% 100%,rgba(230,237,246,.9),transparent 60%),var(--rz-pp)}
+body.rz .rz-hero{padding:130px 0 90px;background:radial-gradient(800px 500px at 85% 10%,rgba(232,163,61,.18),transparent 60%),radial-gradient(700px 500px at 0% 100%,rgba(230,237,246,.9),transparent 60%),var(--rz-pp)}
 body.rz .rz-ht{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
 body.rz .rz-crumb{font-size:.82rem;color:var(--rz-ink2);margin-bottom:18px}
 body.rz .rz-crumb a{color:inherit;text-decoration:none}
 body.rz .rz-hero h1{font-size:clamp(2.3rem,5vw,4.1rem);line-height:1.12;margin:1.1rem 0;color:var(--rz-ink);font-weight:800;letter-spacing:-.02em}
 body.rz .rz-hero h1 em{font-style:normal;color:var(--rz-c);position:relative}
-body.rz .rz-hero h1 em::after{content:"";position:absolute;inset-inline:0;bottom:.06em;height:.14em;border-radius:9px;background:rgba(238,106,78,.25)}
+body.rz .rz-hero h1 em::after{content:"";position:absolute;inset-inline:0;bottom:.06em;height:.14em;border-radius:9px;background:rgba(232,163,61,.35)}
 body.rz .rz-hero .lead{font-size:1.1rem;line-height:1.9;color:var(--rz-ink2);max-width:600px}
 body.rz .rz-cta{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0}
 body.rz .rz-tk{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
