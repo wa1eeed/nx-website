@@ -30,17 +30,17 @@ for (const lang of ['ar', 'en']) {
       : doc.sections[0].props.headline === 'A platform under your brand, on your own domain'
         && doc.seo.breadcrumb_label === 'Automated Sales & Marketing System');
     assert.ok(doc.sections.some(s => s.type === 'faq' && s.props.items.length >= 3));
-    assert.ok(doc.sections.some(s => s.type === 'lead_form' && s.props.form_key === 'site-request'));
+    assert.ok(doc.sections.some(s => s.type === 'lead_form' && s.props.form_key === (lang === 'ar' ? 'site-request' : 'site-request-en')));
   });
   test(`isales ${lang}: renders preview with journey screen and form`, () => {
     const page = { id: 0, lang, slug: 'isales-white-label', internal_name: 'iSales', indexable: false, updated_at: Date.now() };
     const ctx = { lang, siteUrl: 'https://nx.sa', preview: true, knowledge: new Map(), pricing: new Map(),
-      forms: new Map([['site-request', { key: 'site-request', status: 'active', lang, settings: {},
+      forms: new Map([[lang === 'ar' ? 'site-request' : 'site-request-en', { key: lang === 'ar' ? 'site-request' : 'site-request-en', status: 'active', lang, settings: {},
         fields: [{ key: 'name', type: 'text', label: 'Name', required: true }] }]]),
       pageId: 0, pagePath: '/landing/isales-white-label/' };
     const html = renderPage(page, doc, ctx);
     assert.ok(html.includes('isx-hero') && html.includes('isx-journey'));
-    assert.ok(html.includes('data-lp-form="site-request"'));
+    assert.ok(html.includes(`data-lp-form="${lang === 'ar' ? 'site-request' : 'site-request-en'}"`));
     assert.strictEqual((html.match(/<h1/g) || []).length, 1);
     assert.ok(html.includes('noindex'));
   });

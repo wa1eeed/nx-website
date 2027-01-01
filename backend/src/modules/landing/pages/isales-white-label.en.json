@@ -199,7 +199,7 @@
    "props": {
     "heading": "Request iSales pricing for your business",
     "text": "Tell us your size and activity and we will reply with setup and operation pricing that fits. No single price, because the work differs by business.",
-    "form_key": "site-request",
+    "form_key": "site-request-en",
     "points": [
      "First year of operation included",
      "Your brand and your own domain from day one"
