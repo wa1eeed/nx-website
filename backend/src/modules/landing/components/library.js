@@ -12,6 +12,7 @@ const C = [];
 const def = (o) => C.push(o);
 const M = require('./motion');
 const A = require('./auction');
+const ISX = require('./isales');
 
 // ---------- Attention & hook ----------
 def({
@@ -43,7 +44,7 @@ const bookingBoard = (p, ctx) => {
 </figure>`;
 };
 def({
-  type: 'hero', category: 'attention', variants: ['cinematic', 'centered', 'split', 'problem', 'offer', 'video', 'showcase', 'calendar', 'auction'],
+  type: 'hero', category: 'attention', variants: ['cinematic', 'centered', 'split', 'problem', 'offer', 'video', 'showcase', 'calendar', 'auction', 'isales'],
   description: 'Opening section. Holds the page\'s only H1 (headline), the supporting subheadline, the unique value proposition and the primary CTA above the fold. Variants: centered (message-led), split (text + visual: an image, or visual_steps when there is no real image), problem (opens on the pain), offer (offer-led, needs offer props), video (video hero), showcase (large product visual under the text), cinematic (dark animated stage), calendar (light booking-calendar board: animated availability slots fill and confirm beside the text; for booking/scheduling offers, distinct from cinematic), auction (live plate auction board cloned from the plate-market page: Saudi plate on a stage, pulsing live pill, animated bid/toast/clock with extension; owner 6.150). A split or showcase hero with no visual falls back to the centered layout.',
   schema: { type: 'object', required: ['headline', 'subheadline', 'primary_cta'], properties: {
     eyebrow: T(60), headline: T(110, 8), highlight: T(60, 2, { description: 'Exact phrase from the headline to emphasise with the accent gradient.' }), subheadline: RICH(320),
@@ -64,6 +65,7 @@ def({
     if (!media && v === 'cinematic' && ctx.heroMedia) media = ctx.heroMedia;
     if (v === 'calendar') media = bookingBoard(p, ctx);
     if (v === 'auction') media = A.auctionBoard(p, ctx);
+    if (v === 'isales') media = ISX.heroScreen(ctx);
     if (!media && (v === 'cinematic' || v === 'split') && p.visual_flow) media = M.stage(p.visual_flow, { compact: true, lang: ctx.lang });
     // No real image: a split hero can show its journey as a typographic visual (no invented screenshots).
     if (!media && v === 'split' && p.visual_steps && p.visual_steps.length) media = heroJourney(p.visual_title, p.visual_steps);
@@ -84,12 +86,10 @@ def({
   },
 });
 def({
-  type: 'product_showcase', category: 'attention', variants: ['device', 'plain', 'macbook_scroll'],
-  description: 'Large real product visual with a short explanation and key points. Variant macbook_scroll (owner 6.166): the image sits inside a laptop screen frame whose lid opens and grows as the visitor scrolls; for several screens in one section use the macbook_scroll component instead.',
+  type: 'product_showcase', category: 'attention', variants: ['device', 'plain'],
+  description: 'Large real product visual with a short explanation and key points.',
   schema: { type: 'object', required: ['image'], properties: { ...headProps, image: IMAGE, points: list(T(120, 2), 6), cta: CTA } },
-  render: (p, s, ctx) => s.variant === 'macbook_scroll'
-    ? `<div class="wrap">${head(p)}<div class="lpx-macs"><article class="lpx-mac-item lpx-mac-solo"><div class="lpx-mac-stage">${M.macFrame(p.image, p.heading || p.image.alt)}</div>${p.points || p.cta ? `<div class="lpx-mac-copy">${pointsList(p.points)}${p.cta ? buttons([p.cta], ctx) : ''}</div>` : ''}</article></div></div>`
-    : `<div class="wrap">${head(p)}<div class="lp-showcase lp-showcase-${s.variant || 'device'}">${img(p.image)}</div>${pointsList(p.points)}${p.cta ? buttons([p.cta], ctx) : ''}</div>`,
+  render: (p, s, ctx) => `<div class="wrap">${head(p)}<div class="lp-showcase lp-showcase-${s.variant || 'device'}">${img(p.image)}</div>${pointsList(p.points)}${p.cta ? buttons([p.cta], ctx) : ''}</div>`,
 });
 
 // ---------- Persuasion ----------
@@ -136,12 +136,10 @@ def({
   render: (p, s) => `<div class="wrap">${head(p)}<ol class="lp-steps lp-${s.variant || 'steps'}">${p.steps.map((st, n) => `<li><span class="lp-num mono">${String(n + 1).padStart(2, '0')}</span><h3>${esc(st.title)}</h3><p>${inline(st.text)}</p></li>`).join('')}</ol></div>`,
 });
 def({
-  type: 'screenshots', category: 'persuasion', variants: ['gallery', 'single', 'macbook_scroll'],
-  description: 'Real product screenshots with captions. Variant macbook_scroll (owner 6.166): each screenshot inside a laptop screen frame whose lid opens and grows as the visitor scrolls, stacked vertically; the caption becomes the item title.',
+  type: 'screenshots', category: 'persuasion', variants: ['gallery', 'single'],
+  description: 'Real product screenshots with captions.',
   schema: { type: 'object', required: ['images'], properties: { ...headProps, images: list(IMAGE, 8) } },
-  render: (p, s, ctx) => s.variant === 'macbook_scroll'
-    ? `<div class="wrap">${head(p)}<div class="lpx-macs">${p.images.map((i, n) => M.macItem({ title: i.caption || i.alt, image: { ...i, caption: undefined } }, n, ctx)).join('')}</div></div>`
-    : `<div class="wrap">${head(p)}<div class="lp-shots lp-shots-${s.variant || 'gallery'}">${p.images.map(i => img({ ...i, caption: i.caption })).join('')}</div></div>`,
+  render: (p, s) => `<div class="wrap">${head(p)}<div class="lp-shots lp-shots-${s.variant || 'gallery'}">${p.images.map(i => img({ ...i, caption: i.caption })).join('')}</div></div>`,
 });
 def({
   type: 'demo_video', category: 'persuasion', variants: ['framed'],
@@ -152,7 +150,7 @@ def({
     const en = ctx.lang === 'en';
     if (!p.preview) return `<div class="wrap">${head(p)}<div class="lp-demo">${video(p.video)}</div>${p.cta ? buttons([p.cta], ctx) : ''}</div>`;
     const v = p.video;
-    return `<div class="wrap">${head(p)}<div class="lp-demo lpx-vprev" data-lpx-vprev><video class="lp-video" muted playsinline preload="none"${v.poster ? ` data-poster="${esc(v.poster)}"` : ''} title="${esc(v.title)}"><source src="${esc(v.src)}" type="${/\.webm(\?|$)/i.test(v.src) ? 'video/webm' : 'video/mp4'}"></video>
+    return `<div class="wrap">${head(p)}<div class="lp-demo lpx-vprev" data-lpx-vprev><video class="lp-video" muted playsinline preload="none"${v.poster ? ` poster="${esc(v.poster)}"` : ''} title="${esc(v.title)}"><source src="${esc(v.src)}" type="${/\.webm(\?|$)/i.test(v.src) ? 'video/webm' : 'video/mp4'}"></video>
 <button type="button" class="lpx-vprev-snd" data-lpx-sound><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><span>${en ? 'Play with sound' : 'شغّل بالصوت'}</span></button></div>${p.cta ? buttons([p.cta], ctx) : ''}</div>`;
   },
 });
@@ -260,34 +258,11 @@ def({
     return `<div class="wrap">${head(p)}<div class="lp-pricing lp-pricing-${svc.plans.length}">${plans}</div>${p.note ? `<p class="lp-note">${inline(p.note)}</p>` : ''}${svcNote ? `<p class="lp-note lp-pricing-terms">${esc(svcNote)}</p>` : ''}</div>`;
   },
 });
-// Structured offer price (owner 6.168): the heading stays its own line and the price is a
-// designed block under it — current price large, previous price struck through, the fee basis
-// (label, e.g. setup fee before VAT) and a badge (e.g. no monthly operating package). Prices are
-// display strings exactly as approved ("4,900"), never floats; the saving chip is derived math.
-function offerPrice(price, lang) {
-  if (!price || !price.current) return '';
-  const en = lang === 'en';
-  const num = (v) => { const n = Number(String(v || '').replace(/[^\d.]/g, '')); return Number.isFinite(n) && n > 0 ? n : null; };
-  const cur = num(price.current), was = num(price.was);
-  const save = cur && was && was > cur ? Math.round((1 - cur / was) * 100) : null;
-  const badges = `${price.badge ? `<span class="lp-offer-badge">${icon('check', 'lp-offer-badge-ic')}${esc(price.badge)}</span>` : ''}${save ? `<span class="lp-offer-save mono" dir="ltr">-${save}%</span>` : ''}`;
-  return `<div class="lp-offer-price">
-${badges ? `<p class="lp-offer-badges">${badges}</p>` : ''}
-${price.label ? `<p class="lp-offer-price-label">${esc(price.label)}</p>` : ''}
-<p class="lp-offer-price-row"><span class="lp-offer-now mono" dir="ltr">${esc(price.current)}</span> ${currencyMark(price.currency || 'SAR', lang)}${price.was ? `<s class="lp-offer-was mono" dir="ltr"><span class="lp-sr">${en ? 'instead of' : 'بدل'} </span>${esc(price.was)}</s>` : ''}</p>
-${price.note ? `<p class="lp-offer-price-note">${inline(price.note)}</p>` : ''}
-</div>`;
-}
 def({
   type: 'offer', category: 'conversion', variants: ['card', 'band'],
-  description: 'A concrete offer. Urgency or deadlines only when real: the page must have an expiry date. Optional structured price (owner 6.168): price {current, was, currency, label, note, badge} renders as its own designed block under the heading (current large, was struck through, saving chip derived); keep the heading free of the price. Use only owner-approved offer prices here; package pricing still belongs to the pricing component.',
-  schema: { type: 'object', required: ['heading', 'cta'], properties: { eyebrow: T(60), heading: HEADING, text: RICH(400), points: list(RICH(160), 6), cta: CTA, terms: RICH(400), deadline_label: T(80, 2, { description: 'e.g. "العرض ساري حتى 31 ديسمبر". Requires the page expires_at.' }),
-    price: { type: 'object', required: ['current'], description: 'Structured offer price, display strings as approved (e.g. current "4,900", was "8,750").',
-      properties: { current: T(20, 1, { description: 'Current price as shown, e.g. "4,900".' }), was: T(20, 1, { description: 'Previous price, shown struck through, e.g. "8,750".' }),
-        currency: T(12, 1, { description: 'Defaults to SAR (riyal symbol).' }),
-        label: T(80, 2, { description: 'Fee basis line, e.g. "رسوم التأسيس — قبل الضريبة" / "Setup fee — before VAT".' }),
-        note: RICH(200), badge: T(80, 2, { description: 'Clear feature badge, e.g. "بدون باقة تشغيل شهرية" / "No monthly operating package".' }) } } } },
-  render: (p, s, ctx) => `<div class="wrap"><div class="lp-offer lp-offer-${s.variant || 'card'}${p.price ? ' lp-offer-priced' : ''}">${p.eyebrow ? `<p class="eyebrow">${esc(p.eyebrow)}</p>` : ''}<h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}${offerPrice(p.price, ctx.lang)}${pointsList(p.points)}${p.deadline_label ? `<p class="lp-deadline mono">${icon('clock')} ${esc(p.deadline_label)}</p>` : ''}${buttons([p.cta], ctx)}${p.terms ? `<p class="lp-note">${inline(p.terms)}</p>` : ''}</div></div>`,
+  description: 'A concrete offer. Urgency or deadlines only when real: the page must have an expiry date.',
+  schema: { type: 'object', required: ['heading', 'cta'], properties: { eyebrow: T(60), heading: HEADING, text: RICH(400), points: list(RICH(160), 6), cta: CTA, terms: RICH(400), deadline_label: T(80, 2, { description: 'e.g. "العرض ساري حتى 31 ديسمبر". Requires the page expires_at.' }) } },
+  render: (p, s, ctx) => `<div class="wrap"><div class="lp-offer lp-offer-${s.variant || 'card'}">${p.eyebrow ? `<p class="eyebrow">${esc(p.eyebrow)}</p>` : ''}<h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}${pointsList(p.points)}${p.deadline_label ? `<p class="lp-deadline mono">${icon('clock')} ${esc(p.deadline_label)}</p>` : ''}${buttons([p.cta], ctx)}${p.terms ? `<p class="lp-note">${inline(p.terms)}</p>` : ''}</div></div>`,
 });
 def({
   type: 'whatsapp_cta', category: 'conversion', variants: ['band', 'card'],
@@ -354,65 +329,10 @@ function successPanel(st, L) {
 <div class="lp-done-a"><a href="/${en ? 'en' : 'ar'}/">${en ? 'Back to home' : 'العودة للرئيسية'}</a><a href="/${en ? 'en' : 'ar'}/solutions/">${en ? 'See our solutions' : 'تصفّح حلولنا'}</a></div>
 </div>`;
 }
-// Journey lead form (owner 6.168, simplified 6.169): the agreed customer-journey
-// assistant as a presentation variant of the SAME form — same action, core fields,
-// validation and success panel, but at most three fast stations so the form serves
-// conversion speed: (1) what the visitor needs, with business type, goal and the
-// optional iSales interest on one screen, (2) contact details, (3) a quick summary
-// and send. Branches/channels never get stations of their own; unknown non-consent
-// fields join station 1 and consent fields sit on the summary. Server-rendered
-// complete and submittable without JS (metro, keywords and nav start hidden);
-// landing.js adds the metro progress. Owner 6.176: the live-blueprint rectangle
-// beside the form was removed — the form stands alone in one clean column.
-const JOURNEY_NEED_FIELDS = ['audience', 'branches', 'current_site', 'message', 'isales_interest'];
-const JOURNEY_CONTACT_FIELDS = ['company', 'name', 'phone', 'email'];
-function journeyStations(form, L) {
-  const en = L === 'en';
-  const byKey = new Map(form.fields.map(f => [f.key, f]));
-  const consent = form.fields.filter(f => f.type === 'consent');
-  const consentKeys = new Set(consent.map(f => f.key));
-  const contactKeys = new Set(JOURNEY_CONTACT_FIELDS);
-  const need = JOURNEY_NEED_FIELDS.map(k => byKey.get(k)).filter(Boolean);
-  const needKeys = new Set(need.map(f => f.key));
-  // Any other field (including an optional checkbox such as iSales interest under a
-  // different key) stays on the first screen instead of adding a station.
-  for (const f of form.fields) {
-    if (!needKeys.has(f.key) && !contactKeys.has(f.key) && !consentKeys.has(f.key)) need.push(f);
-  }
-  const contact = JOURNEY_CONTACT_FIELDS.map(k => byKey.get(k)).filter(Boolean);
-  const stations = [];
-  if (need.length) stations.push({ key: 'need', title: en ? 'Your need' : 'احتياجك', question: en ? 'What do you need?' : 'وش تحتاج؟', fields: need });
-  if (contact.length) stations.push({ key: 'contact', title: en ? 'Contact' : 'التواصل', question: en ? 'Your contact details' : 'بيانات التواصل', fields: contact });
-  stations.push({ key: 'summary', title: en ? 'Send' : 'الإرسال', question: en ? 'Quick review — then send' : 'مراجعة سريعة — ثم أرسل', fields: consent });
-  return stations;
-}
-function journeyHtml(p, form, L) {
-  const en = L === 'en';
-  const stations = journeyStations(form, L);
-  const j = p.journey || {};
-  const metro = `<div class="lp-metro-wrap" data-journey-metro hidden>
-<p class="lp-journey-prog" data-journey-prog aria-live="polite"></p>
-<ol class="lp-metro">${stations.map((st, i) => `<li><button type="button" class="lp-metro-st" data-go-station="${i}"${i === 0 ? ' aria-current="step"' : ''} disabled><span class="lp-metro-dot" aria-hidden="true"><span class="lp-metro-n mono">${i + 1}</span></span><span class="lp-metro-t">${esc(st.title)}</span></button></li>`).join('')}</ol>
-<div class="lp-journey-bar" aria-hidden="true"><span data-journey-bar></span></div></div>`;
-  const keywords = j.keywords && j.keywords.length ? `<div class="lp-journey-kw" data-journey-kw hidden><span class="lp-journey-kw-t mono">${en ? 'Quick words' : 'كلمات سريعة'}</span>${j.keywords.map(k => `<button type="button" class="lp-journey-kw-b" data-kw-field="${esc(k.field)}" data-kw-value="${esc(k.value)}">${esc(k.label)}</button>`).join('')}</div>` : '';
-  const sections = stations.map((st, i) => `<section class="lp-station${st.key === 'summary' ? ' lp-station-summary' : ''}" data-station="${esc(st.key)}" data-station-i="${i}" aria-label="${esc(st.title)}"${st.key === 'summary' && !st.fields.length ? ' data-journey-summary-only hidden' : ''}>
-<p class="lp-station-k mono" aria-hidden="true">${String(i + 1).padStart(2, '0')} · ${esc(st.title)}</p>
-<h3 class="lp-station-q" tabindex="-1">${esc(st.question)}</h3>
-${st.key === 'summary' ? '<div class="lp-journey-summary" data-journey-summary hidden></div>' : ''}
-<div class="lp-station-fields">${st.fields.map(f => formField(f, L)).join('')}</div>
-</section>`).join('');
-  const nav = `<div class="lp-fnav lp-journey-nav" data-journey-nav hidden>
-<button type="button" class="btn btn-ghost lp-fback" data-journey-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>${en ? 'Back' : 'السابق'}</span></button>
-<button type="button" class="btn btn-primary lp-fnext" data-journey-next><span data-journey-next-label>${en ? 'Next' : 'التالي'}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
-  return { metro, keywords, sections, nav };
-}
 def({
-  type: 'lead_form', category: 'conversion', variants: ['inline', 'split', 'multi_step', 'journey'],
-  description: 'Lead capture form bound to a Form from the Dynamic Forms module (create it with create_form; reference it by form_key). Submissions are validated and stored server-side, create or update a lead and lock the affiliate referral. Variants: inline, split (copy beside the form), multi_step (fields in steps of three), journey (owner 6.168, simplified 6.169: the same form, action, core fields, validation and success in at most three fast stations — what you need (business type, goal and optional iSales interest on one screen), contact details, then a quick summary and send; metro progress, optional quick-word keywords that set existing fields, summary edit before sending, and the plain form submittable without JS).',
-  schema: { type: 'object', required: ['form_key', 'heading'], properties: { heading: HEADING, text: RICH(300), form_key: T(80, 2), points: list(T(90, 2), 4, 0), privacy_note: RICH(200),
-    journey: { type: 'object', description: 'Journey variant options only; never changes fields or submission.',
-      properties: { blueprint_title: T(60, 2, { description: 'Deprecated (owner 6.176): accepted for existing pages, no longer rendered.' }),
-        keywords: list({ type: 'object', required: ['label', 'field', 'value'], properties: { label: T(40, 2), field: { type: 'string', pattern: '^[a-z][a-z0-9_]{0,39}$', description: 'Existing form field key the quick word fills.' }, value: T(120, 1, { description: 'Value written into that field (an option value for radio/select fields).' }) } }, 8, 0) } } } },
+  type: 'lead_form', category: 'conversion', variants: ['inline', 'split', 'multi_step'],
+  description: 'Lead capture form bound to a Form from the Dynamic Forms module (create it with create_form; reference it by form_key). Submissions are validated and stored server-side, create or update a lead and lock the affiliate referral. Variants: inline, split (copy beside the form), multi_step (fields in steps of three).',
+  schema: { type: 'object', required: ['form_key', 'heading'], properties: { heading: HEADING, text: RICH(300), form_key: T(80, 2), points: list(T(90, 2), 4, 0), privacy_note: RICH(200) } },
   render: (p, s, ctx) => {
     const form = ctx.forms && ctx.forms.get(p.form_key);
     if (!form || form.status !== 'active') return '';
@@ -420,15 +340,10 @@ def({
     const st = form.settings || {};
     const copy = `<div class="lp-form-copy"><h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}${p.points && p.points.length ? pointsList(p.points) : ''}</div>`;
     const sound = !(ctx.formStd && ctx.formStd.success_sound === false);
-    const journey = s.variant === 'journey' ? journeyHtml(p, form, L) : null;
-    const jAttrs = journey ? ` data-lp-journey="1" data-j-edit="${L === 'en' ? 'Edit' : 'تعديل'}" data-j-empty="${L === 'en' ? 'Not answered' : 'بدون إجابة'}" data-j-progress="${L === 'en' ? 'Step {n} of {t}' : 'خطوة {n} من {t}'}" data-j-next="${L === 'en' ? 'Next' : 'التالي'}" data-j-review="${L === 'en' ? 'Review and send' : 'راجع وأرسل'}"` : '';
-    const fieldsHtml = journey
-      ? `<div class="lp-journey-main">${journey.metro}${journey.keywords}<div class="lp-fields lp-journey-fields">${journey.sections}</div>${journey.nav}</div>`
-      : `<div class="lp-fields">${form.fields.map(f => formField(f, L)).join('')}</div>`;
-    const html = `<form class="lp-form${s.variant === 'multi_step' ? ' lp-form-multi' : ''}${journey ? ' lp-form-journey' : ''}" method="post" action="/landing/_form/${esc(form.key)}" data-lp-form="${esc(form.key)}" data-lp-sound="${sound ? 1 : 0}"${jAttrs} accept-charset="utf-8">
-<input type="hidden" name="_page" value="${ctx.pageId || ''}"><input type="hidden" name="_lang" value="${L}"><input type="hidden" name="_path" value="${esc(ctx.pagePath || '')}"><input type="hidden" name="_t" value=""><input type="hidden" name="_section" value="${esc(s.id || '')}"><input type="hidden" name="_cta" value="">
+    const html = `<form class="lp-form${s.variant === 'multi_step' ? ' lp-form-multi' : ''}" method="post" action="/landing/_form/${esc(form.key)}" data-lp-form="${esc(form.key)}" data-lp-sound="${sound ? 1 : 0}" accept-charset="utf-8">
+<input type="hidden" name="_page" value="${ctx.pageId || ''}"><input type="hidden" name="_lang" value="${L}"><input type="hidden" name="_path" value="${esc(ctx.pagePath || '')}"><input type="hidden" name="_t" value="">
 <div class="lp-hp" aria-hidden="true"><label>Website<input type="text" name="_hp" tabindex="-1" autocomplete="off"></label></div>
-${fieldsHtml}
+<div class="lp-fields">${form.fields.map(f => formField(f, L)).join('')}</div>
 <p class="lp-form-msg" role="status" aria-live="polite"></p>
 ${successPanel(st, L)}
 <button class="btn btn-primary lp-submit" type="submit" data-lp-cta="form_submit" data-lp-goal="lead_submission" data-sending="${L === 'en' ? 'Sending…' : 'جارٍ الإرسال…'}"><span data-label>${esc(st.submit_label || (L === 'en' ? 'Send' : 'إرسال'))}</span>${icon('arrow', 'lp-submit-ic')}</button>
@@ -446,6 +361,7 @@ def({
 
 M.register(def);
 A.register(def);
+ISX.register(def);
 
 const REGISTRY = new Map(C.map(c => [c.type, c]));
 module.exports = { REGISTRY, COMPONENTS: C };

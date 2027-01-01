@@ -32,38 +32,6 @@
     };
   })();
 
-  // ---- last CTA before a form (measurement pass, 2026-12-24): remember the last
-  // data-lp-cta clicked on this page (tab session only, same opt-out as the journey)
-  // and hand it to lead forms as _cta, so a request records which CTA produced it.
-  // The form's own submit button never overwrites it.
-  var ctaOff = /(?:^|;\s*)nx_track=0/.test(document.cookie) || navigator.globalPrivacyControl === true;
-  function lastCta() {
-    if (ctaOff) return '';
-    try { var c = JSON.parse(sessionStorage.getItem('nx_cta') || 'null'); return c && c.path === location.pathname ? String(c.cta || '') : ''; } catch (e) { return ''; }
-  }
-  if (!ctaOff) document.addEventListener('click', function (ev) {
-    var a = ev.target && ev.target.closest ? ev.target.closest('[data-lp-cta]') : null;
-    if (!a) return;
-    var cta = a.getAttribute('data-lp-cta') || '';
-    if (!cta || cta === 'form_submit') return;
-    try { sessionStorage.setItem('nx_cta', JSON.stringify({ cta: cta.slice(0, 80), path: location.pathname })); } catch (e) {}
-    document.querySelectorAll('form[data-lp-form] [name=_cta]').forEach(function (i) { i.value = cta.slice(0, 80); });
-  }, true);
-
-  // ---- deferred video posters: data-poster becomes poster only near the viewport,
-  // so below-fold videos cost nothing on load (poster attributes download eagerly).
-  var posterVids = document.querySelectorAll('video[data-poster]');
-  if (posterVids.length && 'IntersectionObserver' in window) {
-    var pio = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var v = e.target; pio.unobserve(v);
-        if (!v.poster) v.poster = v.getAttribute('data-poster') || '';
-      });
-    }, { rootMargin: '800px 0px' });
-    posterVids.forEach(function (v) { pio.observe(v); });
-  } else posterVids.forEach(function (v) { v.poster = v.getAttribute('data-poster') || ''; });
-
   var sticky = document.querySelector('.lp-sticky');
   if (sticky) {
     var hero = document.querySelector('.lp-s-hero');
@@ -106,36 +74,12 @@
     var vh = window.innerHeight;
     var rio = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); rio.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px 18% 0px', threshold: 0.01 });
-    // Anchor jumps land instantly: reveal the target at once, never faded on arrival.
-    var revealNow = function (root) {
-      if (!root) return;
-      var els = root.classList && root.classList.contains('lpx-rv') ? [root] : [];
-      if (root.querySelectorAll) els = els.concat(Array.prototype.slice.call(root.querySelectorAll('.lpx-rv')));
-      els.forEach(function (el) { el.classList.add('lpx-instant', 'is-in'); rio.unobserve(el); });
-    };
-    var revealHash = function () {
-      if (!location.hash || location.hash.length < 2) return;
-      var t = null;
-      try { t = document.querySelector(location.hash); } catch (e) { /* not a selector */ }
-      revealNow(t);
-    };
-    document.addEventListener('click', function (ev) {
-      var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
-      if (!a) return;
-      var id = a.getAttribute('href');
-      if (!id || id.length < 2) return;
-      var t = null;
-      try { t = document.querySelector(id); } catch (e) { /* not a selector */ }
-      revealNow(t);
-    }, true);
-    window.addEventListener('hashchange', revealHash);
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
     document.querySelectorAll(sel).forEach(function (el) {
       if (el.getBoundingClientRect().top < vh) return;            // above the fold: never hidden
       var sib = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
       el.style.setProperty('--i', Math.min(sib, 6)); el.classList.add('lpx-rv'); rio.observe(el);
     });
-    revealHash();
     // cursor spotlight on cards
     document.addEventListener('pointermove', function (ev) {
       var c = ev.target && ev.target.closest ? ev.target.closest('.lp-item') : null;
@@ -155,31 +99,6 @@
       hm.style.transition = 'transform .6s cubic-bezier(.2,.7,.1,1)';
     }
   }
-  // MacBook Scroll (owner 6.166): each laptop lid opens and grows with the scroll.
-  // Writes only --mac-p (0..1) per laptop; page.css owns the transform. Off entirely
-  // when motion is off or reduced: the server-rendered laptop stays open and static.
-  var macs = document.querySelectorAll('[data-lpx-mac]');
-  if (macs.length && MOTION) {
-    B.classList.add('lpx-js');
-    var macTicking = false;
-    var macUpdate = function () {
-      macTicking = false;
-      var vh = window.innerHeight || 1;
-      macs.forEach(function (mac) {
-        var item = mac.closest ? (mac.closest('.lpx-mac-item') || mac) : mac;
-        var r = item.getBoundingClientRect();
-        var start = vh * 0.82, travel = Math.max(1, r.height - vh * 0.18);
-        var p = Math.min(1, Math.max(0, (start - r.top) / travel));
-        // ease the last stretch so the lid settles instead of snapping open
-        p = p * p * (3 - 2 * p);
-        mac.style.setProperty('--mac-p', p.toFixed(4));
-      });
-    };
-    var macQueue = function () { if (!macTicking) { macTicking = true; window.requestAnimationFrame(macUpdate); } };
-    window.addEventListener('scroll', macQueue, { passive: true });
-    window.addEventListener('resize', macQueue, { passive: true });
-    macUpdate();
-  }
   // muted motion videos play only while visible
   var vids = document.querySelectorAll('video[data-lpx-autoplay]');
   if (vids.length && 'IntersectionObserver' in window && !RM) {
@@ -187,40 +106,13 @@
     vids.forEach(function (v) { v.muted = true; vio.observe(v); });
   } else vids.forEach(function (v) { v.setAttribute('controls', ''); });
   // live countdown to a real, sourced date
-  // Text form for the opt-in inline phrase (owner 6.168); same formatter as components/motion.js.
-  function countText(ms, lang) {
-    var t = Math.max(0, Math.floor(ms / 1000));
-    var v = [Math.floor(t / 86400), Math.floor(t / 3600) % 24, Math.floor(t / 60) % 60, t % 60];
-    if (lang === 'en') {
-      var u = ['day', 'hour', 'minute', 'second'], parts = [];
-      v.forEach(function (n, i) { if (n) parts.push(n + ' ' + u[i] + (n === 1 ? '' : 's')); });
-      return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : (parts[0] || '0 seconds');
-    }
-    var ar = function (n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? n + ' ' + few : n + ' ' + many; };
-    var ps = [
-      v[0] ? ar(v[0], 'يوم واحد', 'يومان', 'أيام', 'يوم') : '',
-      v[1] ? ar(v[1], 'ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة') : '',
-      v[2] ? ar(v[2], 'دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة') : '',
-      v[3] ? ar(v[3], 'ثانية واحدة', 'ثانيتان', 'ثوانٍ', 'ثانية') : ''
-    ].filter(Boolean);
-    return ps.length ? ps.join(' و') : '0 ثانية';
-  }
   document.querySelectorAll('[data-lpx-count]').forEach(function (box) {
     var t = Date.parse(box.getAttribute('data-lpx-count')); var cells = box.querySelectorAll('[data-u]');
-    var phrase = box.querySelector('[data-count-inline]'), txt = box.querySelector('[data-lpx-count-text]');
     function upd() {
       var ms = Math.max(0, t - Date.now());
       var v = [Math.floor(ms / 864e5), Math.floor(ms / 36e5) % 24, Math.floor(ms / 6e4) % 60, Math.floor(ms / 1e3) % 60];
       cells.forEach(function (c, i) { var n = (v[i] < 10 ? '0' : '') + v[i]; if (c.textContent !== n) { c.textContent = n; if (MOTION) { c.classList.remove('is-tick'); void c.offsetWidth; c.classList.add('is-tick'); } } });
-      if (txt && ms) txt.textContent = countText(ms, txt.getAttribute('data-lang') || 'ar');
-      if (!ms) {
-        box.classList.add('is-done');
-        if (phrase) { // the phrase itself becomes the clear ended state; the clock rests at zero
-          phrase.classList.add('is-done');
-          phrase.textContent = box.getAttribute('data-done') || ((txt && txt.getAttribute('data-lang') === 'en') ? 'The offer has ended' : 'انتهى العرض');
-        } else if (box.getAttribute('data-done')) { var cl = box.querySelector('.lpx-count-clock'); if (cl) cl.textContent = box.getAttribute('data-done'); }
-        clearInterval(iv);
-      }
+      if (!ms && box.getAttribute('data-done')) { var cl = box.querySelector('.lpx-count-clock'); if (cl) cl.textContent = box.getAttribute('data-done'); clearInterval(iv); }
     }
     var iv = setInterval(upd, 1000); upd();
   });
@@ -619,157 +511,6 @@
     return { reset: function () { cur = 0; show(false); }, goTo: function (key) {
       steps.forEach(function (g, n) { g.forEach(function (f) { if (f.getAttribute('data-field') === key) cur = n; }); }); show(true); } };
   }
-  // Journey lead form (owner 6.168, simplified 6.169): presentation only over the same
-  // form — at most three fast stations (need, contact, summary), metro progress,
-  // quick-word keywords and a summary with edit before sending. (Blueprint rectangle
-  // removed owner 6.176.)
-  // Submission, fields and validation stay exactly the shared form's; server field
-  // errors return to their station through goTo(), like multi_step.
-  function setupJourney(form) {
-    if (!form.hasAttribute('data-lp-journey')) return null;
-    var stations = Array.prototype.slice.call(form.querySelectorAll('.lp-station'));
-    if (stations.length < 2) return null;
-    var metroWrap = form.querySelector('[data-journey-metro]');
-    var metroBtns = Array.prototype.slice.call(form.querySelectorAll('[data-go-station]'));
-    var prog = form.querySelector('[data-journey-prog]');
-    var bar = form.querySelector('[data-journey-bar]');
-    var kw = form.querySelector('[data-journey-kw]');
-    var nav = form.querySelector('[data-journey-nav]');
-    var back = form.querySelector('[data-journey-back]');
-    var next = form.querySelector('[data-journey-next]');
-    var nextLabel = form.querySelector('[data-journey-next-label]');
-    var summaryBox = form.querySelector('[data-journey-summary]');
-    var submit = form.querySelector('button[type=submit]');
-    var cur = 0, maxReached = 0, autoTimer = null;
-    [metroWrap, kw, nav, summaryBox].forEach(function (el) { if (el) el.hidden = false; });
-    form.classList.add('is-journey');
-    function fieldEls(key) { return Array.prototype.slice.call(form.querySelectorAll('[name="' + key + '"]')); }
-    function displayValue(key) {
-      var els = fieldEls(key); if (!els.length) return '';
-      var first = els[0];
-      if (first.type === 'radio' || first.type === 'checkbox') {
-        var vals = [];
-        els.forEach(function (el) {
-          if (!el.checked) return;
-          var lab = el.closest ? el.closest('label') : null;
-          var t = lab && lab.querySelector('.lp-chip-t') ? lab.querySelector('.lp-chip-t').textContent : (lab ? lab.textContent : el.value);
-          vals.push(String(t).replace(/\s+/g, ' ').trim());
-        });
-        return vals.join('، ');
-      }
-      if (first.tagName === 'SELECT') { var op = first.options[first.selectedIndex]; return first.value && op ? op.textContent.trim() : ''; }
-      var v = String(first.value || '').trim();
-      if (v && first.type === 'tel') return '+966 ' + v.replace(/^\+?966\s*/, '');
-      return v;
-    }
-    function buildSummary() {
-      if (!summaryBox) return;
-      summaryBox.innerHTML = '';
-      var dl = document.createElement('dl'); dl.className = 'lp-journey-dl';
-      stations.forEach(function (st, i) {
-        if (st.getAttribute('data-station') === 'summary') return;
-        st.querySelectorAll('.lp-field').forEach(function (f) {
-          var key = f.getAttribute('data-field');
-          var lab = f.querySelector('label, legend');
-          var dt = document.createElement('dt'); dt.textContent = lab ? lab.textContent.replace(/\*/g, '').replace(/\s+/g, ' ').trim() : key;
-          var dd = document.createElement('dd');
-          var v = displayValue(key);
-          var span = document.createElement('span'); span.textContent = v || form.getAttribute('data-j-empty') || '';
-          if (!v) span.className = 'is-empty';
-          var edit = document.createElement('button'); edit.type = 'button'; edit.className = 'lp-journey-edit';
-          edit.textContent = form.getAttribute('data-j-edit') || 'Edit';
-          edit.setAttribute('data-edit-station', i);
-          edit.setAttribute('aria-label', (form.getAttribute('data-j-edit') || 'Edit') + ': ' + dt.textContent);
-          dd.appendChild(span); dd.appendChild(edit);
-          dl.appendChild(dt); dl.appendChild(dd);
-        });
-      });
-      summaryBox.appendChild(dl);
-    }
-    function validateStation(i) {
-      var ok = true;
-      stations[i].querySelectorAll('input,select,textarea').forEach(function (inp) {
-        if (ok && !inp.disabled && !inp.checkValidity()) { inp.reportValidity(); ok = false; }
-      });
-      return ok;
-    }
-    function show(i, focus) {
-      cur = Math.max(0, Math.min(stations.length - 1, i));
-      maxReached = Math.max(maxReached, cur);
-      stations.forEach(function (st, n) {
-        st.hidden = n !== cur;
-        st.classList.toggle('lp-step-in', n === cur);
-      });
-      metroBtns.forEach(function (b, n) {
-        b.disabled = n > maxReached;
-        b.classList.toggle('is-on', n === cur);
-        b.classList.toggle('is-done', n < cur || (n <= maxReached && n !== cur));
-        if (n === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-      });
-      if (prog) prog.textContent = (form.getAttribute('data-j-progress') || '{n} / {t}')
-        .replace('{n}', cur + 1).replace('{t}', stations.length);
-      if (bar) bar.style.width = ((cur + 1) / stations.length * 100) + '%';
-      var last = cur === stations.length - 1;
-      if (back) back.style.display = cur ? '' : 'none';
-      if (next) next.style.display = last ? 'none' : '';
-      if (nextLabel) nextLabel.textContent = cur === stations.length - 2
-        ? (form.getAttribute('data-j-review') || nextLabel.textContent)
-        : (form.getAttribute('data-j-next') || nextLabel.textContent);
-      if (submit) submit.style.display = last ? '' : 'none';
-      if (last) buildSummary();
-      if (focus) { var q = stations[cur].querySelector('.lp-station-q'); if (q) q.focus({ preventScroll: true }); }
-    }
-    function advance() { if (validateStation(cur) && cur < stations.length - 1) show(cur + 1, true); }
-    if (next) next.addEventListener('click', function () { clearTimeout(autoTimer); advance(); });
-    if (back) back.addEventListener('click', function () { clearTimeout(autoTimer); show(cur - 1, true); });
-    metroBtns.forEach(function (b, n) { b.addEventListener('click', function () { clearTimeout(autoTimer); if (n <= maxReached) show(n, true); }); });
-    form.addEventListener('click', function (e) {
-      var ed = e.target.closest ? e.target.closest('[data-edit-station]') : null;
-      if (ed) { show(parseInt(ed.getAttribute('data-edit-station'), 10) || 0, true); return; }
-      var kb = e.target.closest ? e.target.closest('[data-kw-field]') : null;
-      if (!kb) return;
-      var key = kb.getAttribute('data-kw-field'), val = kb.getAttribute('data-kw-value');
-      fieldEls(key).forEach(function (el) {
-        if (el.type === 'radio' || el.type === 'checkbox') el.checked = el.value === val;
-        else el.value = val;
-      });
-      form.dispatchEvent(new Event('change'));
-      stations.forEach(function (st, n) { if (st.querySelector('.lp-field[data-field="' + key + '"]')) { maxReached = Math.max(maxReached, n); show(n, true); } });
-    });
-    form.addEventListener('change', function (e) {
-      // a single-choice station answers and moves on, like the qualifier quiz
-      var t = e.target;
-      if (!t || t.type !== 'radio') return;
-      var st = stations[cur];
-      if (!st.contains(t) || cur >= stations.length - 2) return;
-      if (st.querySelectorAll('.lp-field').length !== 1) return;
-      clearTimeout(autoTimer);
-      autoTimer = setTimeout(function () { if (stations[cur] === st) advance(); }, RM ? 60 : 420);
-    });
-    form.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter') return;
-      var t = e.target;
-      if (!t || !/^(text|tel|email|number|search)$/.test(t.type || '')) return;
-      if (cur >= stations.length - 1) return;
-      e.preventDefault(); clearTimeout(autoTimer); advance();
-    });
-    // native validation on a hidden station must land the visitor on that station
-    form.addEventListener('invalid', function (e) {
-      var t = e.target;
-      stations.forEach(function (st, n) { if (st.contains(t) && n !== cur) { maxReached = Math.max(maxReached, n); show(n, false); } });
-    }, true);
-    show(0, false);
-    return {
-      reset: function () { maxReached = 0; show(0, false); },
-      goTo: function (key) {
-        stations.forEach(function (st, n) {
-          if (st.querySelector('.lp-field[data-field="' + key + '"]')) { maxReached = Math.max(maxReached, n); show(n, false); }
-        });
-        var f = form.querySelector('.lp-field[data-field="' + key + '"] input, .lp-field[data-field="' + key + '"] select, .lp-field[data-field="' + key + '"] textarea');
-        if (f) f.focus({ preventScroll: true });
-      }
-    };
-  }
   // success chime, same as the site's "start your project" form (Web Audio API, no asset)
   var audioCtx;
   function chime() {
@@ -803,7 +544,7 @@
   document.querySelectorAll('form[data-lp-form]').forEach(function (form) {
     applyConditions(form);
     form.addEventListener('change', function () { applyConditions(form); });
-    var steps = setupSteps(form) || setupJourney(form);
+    var steps = setupSteps(form);
     var msg = form.querySelector('.lp-form-msg');
     var btn = form.querySelector('button[type=submit]');
     var btnLabel = btn.querySelector('[data-label]'); var idleLabel = btnLabel ? btnLabel.textContent : '';
@@ -813,7 +554,6 @@
       var upd = function () { c.textContent = ta.value.length + (max ? ' / ' + max : ''); }; ta.addEventListener('input', upd); upd();
     });
     var p = form.querySelector('[name=_path]'); if (p) p.value = location.pathname + location.search;
-    var ci = form.querySelector('[name=_cta]'); if (ci && !ci.value) ci.value = lastCta();
     form.addEventListener('submit', function (ev) {
       var t = form.querySelector('[name=_t]'); if (t) t.value = String(Date.now() - started);
       if (!window.fetch || !window.FormData) return;            // plain POST fallback
@@ -824,7 +564,6 @@
         if (data[k] === undefined) data[k] = v; else if (Array.isArray(data[k])) data[k].push(v); else data[k] = [data[k], v];
       });
       try { data._ctx = window.NXJourney(); } catch (e) {}
-      if (!data._cta) data._cta = lastCta();
       form.querySelectorAll('.lp-field').forEach(function (f) { f.classList.remove('is-bad'); var e = f.querySelector('.lp-err'); if (e) e.textContent = ''; });
       busy(true); msg.className = 'lp-form-msg'; msg.textContent = '';
       fetch(form.getAttribute('action'), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(data) })
@@ -1028,4 +767,38 @@
       else b.remove();
     });
   }).catch(function () {});
+})();
+
+/* iSales journey: reveal on scroll, counters, typing (owner 2027-01-01). */
+(function () {
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function count(el) {
+    var end = parseFloat(el.getAttribute('data-isx-count')), suf = el.getAttribute('data-isx-suf') || '';
+    if (reduced || !isFinite(end)) { el.textContent = end + suf; return; }
+    var t0 = null;
+    function step(ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / 1200);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + suf;
+      if (p < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  function type(el) {
+    var full = el.getAttribute('data-isx-type'); if (!full || reduced) return;
+    el.textContent = ''; var i = 0;
+    var iv = setInterval(function () { i += 2; el.textContent = full.slice(0, i);
+      if (i >= full.length) clearInterval(iv); }, 28);
+  }
+  var targets = document.querySelectorAll('[data-isx-reveal], .isx-hero');
+  if (!targets.length) return;
+  if (!('IntersectionObserver' in window) || reduced) {
+    targets.forEach(function (el) { el.classList.add('is-on'); });
+    document.querySelectorAll('[data-isx-count]').forEach(count); return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (!e.isIntersecting) return;
+      e.target.classList.add('is-on');
+      e.target.querySelectorAll('[data-isx-count]').forEach(count);
+      e.target.querySelectorAll('[data-isx-type]').forEach(type);
+      io.unobserve(e.target); });
+  }, { threshold: 0.25 });
+  targets.forEach(function (el) { io.observe(el); });
 })();

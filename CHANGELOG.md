@@ -11,207 +11,22 @@ are named here.
 
 ## [Unreleased]
 
-- llms/SEO sync + documentation rule (owner 2026-12-31): `llms.txt`, `llms-full.txt` and
-  `.well-known/llms.txt` now all carry the sixth service under its current name
-  («تهيئة خدماتك ومنتجاتك لوكلاء العملاء» / NX Agent-Ready) in the summary, audience,
-  positioning and FAQ, with broad services-page-or-catalogue wording and light tanween;
-  sitemap empty `<url>` entries removed and home/services `lastmod` refreshed. Standing
-  rule: every page addition or edit updates documentation, llms files and SEO/AEO/GEO
-  surfaces in the same batch (guard test in site-seo.test.js).
-- NX Agent-Ready renamed and landing published (owner 2026-12-31): Arabic display name
-  «تهيئة خدماتك ومنتجاتك لوكلاء العملاء» everywhere (service page, homepage, footers,
-  related cards, landing pair, llms); landing ar/en live with the "why allow agents"
-  section; empty-dark-box bento sections replaced with filled grids/simulations on the
-  Agent-Ready, smart-business-website and zatca-fatoora-integration landings.
-
-- NX Agent-Ready form padding, second fix (owner 2026-12-31): the first
-  specificity fix still lost live — the page reset
-  `body.arx :is(section,.arx-bar,.stick) *` is (0,2,1) because `:is()` takes
-  its most specific argument, outranking `body.arx section form` (0,1,3),
-  so card padding stayed zero. Form now carries `.arx-form` and its rules
-  are `body.arx section form.arx-form` (0,2,3); asset v6. Regression test
-  in page-chrome-isolation.test.js pins selector, markup and asset version.
-
-- NX Agent-Ready live form padding fix (owner 2026-12-31): the page-scoped
-  reset `body.arx :is(section,.arx-bar,.stick) *` outranked `body.arx form`,
-  zeroing the assessment form card padding live (labels flush/clipped,
-  submit at card edge). Form rules raised to `body.arx section form`
-  (40px card padding, 20px inline on mobile), submit is a pill inside the
-  card both languages, asset v5. Home about stat corrected to six services
-  ar/en (was five beside six cards).
-
-- NX Agent-Ready publish batch prepared locally (owner 2026-12-31, not yet
-  pushed/deployed/published): catalog entries ar/en, static HTML mirrors
-  with dedicated 1200x630 share images on R2 (registered in the media
-  lifecycle), sitemap and llms/llms-full listings, shell footer links,
-  home services block becomes six services with a fifth path tab, and
-  cross-link snippets plus related cards on Automate, Connect, Build and
-  Upgrade (Scale: related card only), ar/en, in prepared documents and
-  static mirrors. Site-SEO page count 58 -> 60.
-- NX Agent-Ready service page, draft batch (owner 2026-12-31): prepared ar/en
-  documents `backend/site-content/{ar,en}/services/agent-ready.json` with own
-  layer `service-agent-ready.css` / `service-agent-ready.js` (body `p-svc hv2 arx`).
-  Hero simulation is a general services/products example end to end (customer
-  agent, KYA/KYC/KYB verification gateway, mandate limits, owner approval,
-  audit receipt); story chapters problem -> cost -> self-diagnosis -> solution
-  -> trust -> bounded mandates -> result; readiness check; three scopes with
-  no displayed prices (priced after knowing the scope of work, the size of
-  the establishment and the development required); scope-measuring request
-  form wired through `window.NXLead`. Draft/preview only: no catalog entry,
-  static HTML, sitemap or llms listing yet, so the public paths stay 404
-  until the separate publish batch is approved and deployed.
-
-- NX Agent-Ready draft preview header/footer and preview fix (owner feedback
-  2026-12-31): page layer CSS no longer leaks into the site chrome (the
-  universal reset and generic `.bar`/`.logo`/`.lang` rules were overriding
-  the fixed site nav, its wrap padding and the footer); chapter bar sits
-  below the fixed nav in flow and is hidden on mobile instead of leaving
-  an empty bar, hero clears the nav on mobile, anchors clear both bars;
-  sticky CTA hides from the request form onward (related + footer
-  included), is unclickable while hidden, and respects safe-area insets.
-  Audit receipt settled state is visible by default (its clip-path had
-  zeroed the IntersectionObserver ratio so it never revealed); readiness
-  result text darkened (it inherited the dark-section result colour);
-  scope-one pricing line aligned to the approved wording ar/en. Assets
-  bumped to `service-agent-ready.css/js?v=2`.
-
-- Blog connector moved to the connectors tab (owner 6.183, 2026-12-30): the
-  blog keys card left the blog/social tab, is now named «موصل المدونة» and
-  sits in the MCP connections tab under the platform connections, with an
-  explicit note that platform keys and blog keys do not work in each
-  other's place. The old tab is now social media only (Buffer), and the
-  status row links to the connectors tab. Same fix applied to the Orbit
-  admin/client panels and the waleed.in admin, which are copies of this
-  panel. Admin assets admin.js v70.
-
-- Blog assistant key editing on phones (owner 6.182, 2026-12-30): expanded
-  edit rows inside card tables no longer squeeze their explanation, secret
-  field, name and expiry into side-by-side columns with vertical Arabic text.
-  A full-width edit cell now stacks its fields at phone width, and it no
-  longer inherits the first column label. Admin assets admin.js v69 /
-  admin.css v54.
-
-- Admin login redesign (owner 6.181, 2026-12-30): the blue side banner is
-  gone; login and two-factor are one centred card with the original NX logo
-  on the navy brand background, mobile-first (50px/16px inputs, show/hide
-  password, busy spinner with double-submit guard). Wrong-password and
-  rate-limit errors now show in Arabic — they were silent because the shared
-  action helper swallows 401. Auth logic unchanged; admin.js v68 / admin.css
-  v53; rendered 1440/390 including error, busy and MFA states.
-
-- Visitor journey + analytics tabs (owner-approved 2026-12-29): shared
-  journey read model (`modules/analytics/journey.js`, same as Orbit) groups
-  legacy duplicate visit rows into sessions with collapsed repeat pages,
-  null duration when unmeasured, Riyadh-day counters (total/today/7/30/90)
-  and a summary card in the journey dialog. Analytics fixes identical to
-  Orbit: unified page-view definition (KPI = daily series = sources),
-  measured-only average duration, visitor-to-lead only for leads with a
-  visit, period-bounded lead attribution in channels/pages/entries/sources,
-  engagement total includes form submits, collected trend, real share
-  denominators with `<1%`, duplicate donuts removed, truncation flags
-  (200/100/300), UTM tree collapses empty levels with per-level filter,
-  referrers no longer mis-drill, Arabic CSV, API-served Arabic notes.
-  Admin assets bumped to admin.js v67 / admin.css v52 (rebased onto current
-  main so no newer Hub fixes regress). Test: `visitor-journey` isolated.
-
-### Mail sending failures made visible and resilient (owner 6.180, 2026-12-29)
-
-- Root cause of «إرسال للعميل» looking dead: Resend rejected every send with
-  `403 The server.nx.sa domain is not verified` because the key saved in
-  Settings → البريد belongs to a Resend account where the sender domain is not
-  verified, and it overrides the server key. The button disabled its click
-  target (often the icon), showed no busy state, and the error rendered in a
-  slot at the top of the page, far from the compose form; the stored message
-  error was a bare `403`.
-- The mailer now parses Resend's error body and returns/stores the real reason
-  (`request_messages.error`, `outbound_emails.error`, notification delivery
-  `last_error`), classified as `domain_not_verified` / `invalid_key` /
-  `network`. Send failures answer in plain Arabic naming the reason. When the
-  settings key is rejected for an unverified domain and a different server
-  `RESEND_API_KEY` exists, the send is retried once with the server key (a 403
-  means Resend did not accept it, so no duplicate); network failures are never
-  retried. The settings warning stays visible after a fallback send. Inbound
-  reply fetch likewise falls back to the server key.
-- Every compose surface (request page, email center single/campaign including
-  the lead-page «مراسلة بالبريد» path, settings test email) disables the actual
-  button with a «جارٍ الإرسال…» busy state, shows the error beside the form
-  and as a toast, and keeps the draft on failure. Settings → البريد explains
-  the unverified-domain blocker in Arabic with both remedies (verify the
-  domain in the account owning the saved key, adding the `send.<domain>` SPF
-  TXT + MX records Resend shows; or delete the saved key to return to the
-  server key).
-- Permanent rejections (HTTP 4xx except 408/409/429) no longer burn the
-  notification outbox's 8 attempts, and a bulk campaign fails its queued rest
-  at once with the same reason instead of calling Resend per recipient.
-  Transient failures keep retrying. Admin asset `admin.js?v=66`. No migration.
-  Regression tests in `hub-mail-storage`, `hub-requests`, `hub-email`,
-  `hub-admin-notifications` and `admin-static` (stubbed Resend, isolated DB).
-
-### Buffer publish probe during the limit pause (owner 6.179, 2026-12-28)
-
-- Refinement of the 6.178 circuit breaker: automatic sync still stays paused for the whole
-  pause after a Buffer 429/limit answer, but delivery may now probe publishing with at most
-  one waiting approved post per probe interval («تجربة النشر أثناء الإيقاف كل» in the Buffer
-  card, `buffer.sync.publish_probe_hours`, default 1 hour, 0–12; 0 is a full pause as
-  before), so publishing resumes as soon as Buffer accepts calls again instead of waiting
-  out the full pause.
-- The first probe runs one interval after the pause started, never immediately, and only
-  when an approved post is waiting and otherwise deliverable; with no waiting post there
-  are zero probe calls. The probe uses the normal delivery path (upload + create as
-  needed) and its calls are counted. Success clears the pause and normal delivery resumes;
-  another 429 renews the sync pause and spaces the next probe by another interval. A
-  non-limit probe failure follows the existing fail handling and that post is not
-  probe-retried every interval. A probe never triggers an extra sync.
-- The Buffer card shows the sync paused-until time and the next publish-probe time while
-  paused. Admin asset `admin.js?v=65`. No database migration (settings JSON; probe state in
-  the existing `buffer_api_usage` key). Regression tests in `hub-content.test.js`.
-
-### Buffer sync settings and API quota guard (owner 6.178, 2026-12-28)
-
-- Root cause of the exhausted Buffer quota: the Hub read Buffer back every 15 minutes with
-  two API calls each — 5,760 calls per 30 days against the free plan's 3,000 API calls per
-  rolling 30 days for the whole account (the 10-queued-per-channel limit is separate).
-- Automatic Buffer sync now runs at owner-chosen Asia/Riyadh times in the Buffer card
-  (default 08:00, 14:00, 19:30, 23:40; on/off toggle, 1–12 times), one combined query per
-  sync for every status due from 14 days ago onward, with the monthly estimate shown in the
-  card (120 calls by default) and at most one catch-up sync after a restart or pause.
-- Every Buffer network call the Hub makes (GraphQL and uploads) is counted in per-day
-  buckets (`buffer_api_usage` settings key, pruned to 30 days). Automatic sync pauses at an
-  owner-set monthly budget (default 2,400) with the reason shown in the card; publishing and
-  manual sync continue.
-- A 429/limit answer from Buffer opens a circuit breaker (default 12 hours, editable 1–72):
-  no Buffer call at all until it ends, approved posts wait without failing, and a post held
-  by the pause still goes out afterwards. A manual sync/test by the owner probes once
-  through the pause. Essential syncs (lost send answer, share-now confirmation) run over
-  budget but wait out a pause.
-- No database migration (settings JSON). Regression tests in `hub-content.test.js`.
-
-### Landing component polish (owner 6.177, 2026-12-26)
-
-- Hero flow stage is lighter and more readable (brighter glass panel and nodes,
-  larger captions/chips), the live-event pill wraps instead of truncating its
-  text, and the hero price/trust line is larger with stronger contrast.
-- New per-page `affiliate.hide_banner` toggle (admin «التحويل والملخص» tab and
-  MCP `update_landing_page`): hides the partner-program band the template
-  appends after the lead form without disabling the affiliate offer, the
-  marketer library entry, or attribution. Absent/false keeps today's band;
-  on a published page it applies on save like the other affiliate fields.
-  No database migration (document JSON).
-- Dashboard-tour screenshots render straight at their natural ratio, never
-  tilted or cropped; the priced-offer card shares its width between copy and
-  price instead of leaving an empty half.
-- Anchor jumps clear the fixed header (112px scroll offset) and reveal their
-  target instantly instead of faded; scroll-reveal is gentler and
-  pre-reveals, and the hero visual no longer starts near-invisible.
-- Eyebrow/tag colour now meets 4.5:1 on light canvas; card body text is
-  slightly larger. Regression tests in `hub-components.test.js`.
+- iSales White Label landing (owner approved publishing 2027-01-01):
+  service name / offer-card title «نظام المبيعات والتسويق الآلي» /
+  "Automated Sales & Marketing System" (set as `service_name` at Hub
+  creation; targeting and campaign launch stay a description inside the
+  page, not the title), hero «منصة تحمل علامتك التجارية، على دومينك الخاص» /
+  "A platform under your brand, on your own domain" — the owner removed the
+  «وNX تشغّلها خلف الستار» / "behind the scenes" tail everywhere. Hero
+  breaks the usual NX navy: warm ivory, deep navy text, one coral/amber
+  accent, dark command screen in its frame; unified header/menu/footer
+  untouched. Share image and card cover 1200x630 ar/en in the same light
+  spirit, registered in the media library. Summary (llms source), SEO/
+  social/card fields and alt text updated in the same batch.
+  Test: `isales-landing` 4/4.
+- Suppressed admin inbox (owner 6.171): mail settings warn when a team notification recipient is on Resend's suppression list and offer one-click unblock via the stored key (sending-only keys get the dashboard path); suppressed team addresses raise an in-app alarm to super_admins so new-request email notices never stop silently.
 
 - Public MCP Arabic search matching: proclitic stripping (بالنفاذ/للنفاذ/ونفاذ match نفاذ), interrogative/filler stopwords so «كيف» never outranks the core term, title-weighted scoring, and regression tests for the Nafath phrasings.
-- Migrations already on main, now named here for docs-sync:
-  `064_company_compliance_tenders`, `065_company_pages_polish`,
-  `066_tender_executor_pass`, `067_tender_source_links`,
-  `068_request_section_cta`.
-
 - Public MCP rich cards: selling headline, sector badge, three published highlights/chips, explicitly illustrative mini simulation, why-it-fits reason, progress steps on success; «most requested» badge only from aggregate real request counts.
 
 ### Public MCP: Your Tech Assistant by NX (owner 6.170, 2026-12-25)
@@ -226,7 +41,7 @@ are named here.
   with source `mcp`, `request.received` event) and appear in the same
   inbox. No OTP in v1: rate limits, session idempotency and spam checks,
   stored unverified and labelled as such in admin. Migration
-  `069_public_mcp`. Kill switch `PUBLIC_MCP_ENABLED=false`.
+  `065_public_mcp`. Kill switch `PUBLIC_MCP_ENABLED=false`.
 - Presentation polish: rich structured cards with next-step actions,
   confirmation/success/status cards, short display text, and server
   instructions that keep agent prose to one line without repeating cards.
@@ -234,8 +49,7 @@ are named here.
 - Admin connector settings tab («مساعدك التقني») with live-applied
   on/off, bilingual name/description, enabled tools, rate/spam limits,
   announced response time, price/referral visibility, and basic stats.
-- Deploy: Hub + site (migration 069 runs on hub boot; connector icon assets
-  ship with the site); no blog deploy.
+- Deploy: Hub only (migration 065 runs on boot); no site or blog deploy.
 
 ### AI-crawler content correction (owner 6.168, 2026-12-25)
 

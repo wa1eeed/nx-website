@@ -1,0 +1,62 @@
+# Landing page documents kept in the repository
+
+Draft page documents that live in code until the owner approves creating them
+in the Hub (landing_pages). Nothing here is published by existing in this
+folder: publishing still goes through the Hub quality gate.
+
+## iSales White Label (draft, owner 2027-01-01)
+
+- `isales-white-label.ar.json` — Arabic document, intended slug
+  `isales-white-label`.
+- `isales-white-label.en.json` — English document, intended slug
+  `isales-white-label-en`.
+- Naming (owner approved 2027-01-01, corrected same day): service name /
+  offer-card title is «نظام المبيعات والتسويق الآلي» / "Automated Sales &
+  Marketing System" — the system is automated sales and marketing; targeting
+  and campaign launch stay as a description of what it does inside the page,
+  not the title
+  (set as `service_name` when the pages are created in the Hub; it is a page
+  column, not a document field, and it feeds the offers card, schema
+  `serviceType` and the llms entry). Hero headline: «منصة تحمل علامتك
+  التجارية، على دومينك الخاص» / "A platform under your brand, on your own
+  domain". The owner then removed the «وNX تشغّلها خلف الستار» / "run by NX
+  behind the scenes" tail everywhere (White Label buyers already know), and
+  approved publishing the same day. The earlier
+  «منصة بيع باسمك» phrasing is retired everywhere in the documents, summary (llms source), SEO/social/card
+  fields and alt text, in the same batch.
+- Concept: one customer journey (discover, draft, send, open, click, reply,
+  deal). Hero variant `isales` renders the command-center simulation in a
+  frame with floating live cards and the journey line; each stage is an
+  `isales_journey` section with its own screen simulation and motion
+  (`components/isales.js`, styles in `assets/page.css`, behaviour in
+  `assets/landing.js`).
+- No displayed prices: the conversion is a request-pricing form
+  (`site-request`), priced after knowing the business size and scope.
+- All features are named, including A/B testing and WhatsApp, which activate
+  before final launch (owner decision).
+- Simulations are labelled illustrative with sample data, except two real
+  screenshots taken read-only from isales.nx.sa (owner 2027-01-01), served
+  from `assets/isales-funnel.jpg` (campaign message funnel, tracking section)
+  and `assets/isales-insights.jpg` (30-day activity, revenue section) via the
+  `/_a/:file` whitelist. Both are cropped to aggregated numbers only: no
+  company name or email appears, verified visually before mounting. Targeting,
+  messages and inbox screens expose real names/emails and must never be used;
+  the command center shows 0 SAR / 0%, so the hero stays a labelled
+  simulation. Captions state which part is real; alt text is descriptive in
+  both languages, and the answer-first summary (the llms.txt source) mentions
+  the two real screenshots, keeping docs, llms and SEO/AEO/GEO in one batch.
+- SEO/AEO/GEO fields are filled in the documents (title, description,
+  keywords, related queries, internal links, schema type, answer-first
+  summary, FAQ). The system generates canonical, hreflang, Open Graph,
+  JSON-LD, sitemap and `/landing/llms.txt` entries from the published
+  document, so llms files update in the same publish batch automatically.
+- Hero colour (owner approved 2027-01-01): breaks the usual NX navy with a
+  warm ivory background, deep NX navy text (13.7:1), one coral/amber accent,
+  and the command-center screen staying dark inside its frame. Header, menu
+  and footer are the unified ones, untouched. Share image and card cover
+  (1200x630, ar/en) follow the same spirit: light ivory background unlike the
+  dark unified internal-page share images, tilted browser frame on the
+  client's own domain, funnel bars with a coral touch, original NX logo in
+  its colours on light. Images live in the media library (R2) so the
+  quality gate sees them registered; `social.image` and `card.cover` carry
+  those URLs.
