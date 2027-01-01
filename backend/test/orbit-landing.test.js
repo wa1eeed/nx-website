@@ -20,13 +20,14 @@ for (const lang of ['ar', 'en']) {
     assert.ok(/llms/.test(text), 'llms named'); assert.ok(!/ERP/.test(JSON.stringify(doc.seo)+doc.summary.replace('ليس نظام ERP','').replace('Not an ERP system','')), 'no ERP positioning');
     assert.ok(doc.summary && doc.seo.title && doc.seo.description && doc.seo.primary_keyword);
     const all = JSON.stringify(doc);
+    assert.ok(!all.includes('نظام التحكم الشامل') && !all.includes('Website & Growth Control'), 'retired service name gone');
     assert.ok(!all.includes('خلف الستار') && !all.includes('behind the scenes'), 'no behind-the-scenes phrasing');
     assert.ok(doc.social.image && doc.card.cover, 'share image and card cover set');
     assert.ok(lang === 'ar'
       ? doc.sections[0].props.headline === 'موقع منشأتك وتواصلها وانتشارها، في لوحة تحكم واحدة'
-        && doc.seo.breadcrumb_label === 'نظام التحكم الشامل بالموقع والانتشار'
+        && doc.seo.breadcrumb_label === 'منصة Orbit لموقع منشأتك وانتشارها'
       : doc.sections[0].props.headline === 'Your business site, social and growth, in one control panel'
-        && doc.seo.breadcrumb_label === 'Website & Growth Control System');
+        && doc.seo.breadcrumb_label === 'Orbit Platform for Your Business Website & Growth');
     assert.ok(doc.sections.some(s => s.type === 'faq' && s.props.items.length >= 3));
     assert.ok(doc.sections.some(s => s.type === 'orbit_modules'), 'all-modules selling grid present');
     assert.deepStrictEqual(doc.sections.find(s => s.type === 'lead_form').props.visible_fields, ['name', 'phone', 'email', 'message'], 'short form: name, phone, email, optional details');

@@ -1,5 +1,5 @@
 {
-  "summary": "Website & Growth Control System from NX for companies: the website is built in, automating site and social, managing content, Google reputation and requests, growing reach and acquisition in Google search and AI answers. All 23 modules shown, grouped sell, content and reach, intelligence and control, activated by plan. Not an ERP system. Priced by business size.",
+  "summary": "Orbit Platform for Your Business Website & Growth from NX for companies: the website is built in, automating site and social, managing content, Google reputation and requests, growing reach and acquisition in Google search and AI answers. All 23 modules shown, grouped sell, content and reach, intelligence and control, activated by plan. Not an ERP system. Priced by business size.",
   "sections": [
     {
       "id": "hero",
@@ -7,7 +7,7 @@
       "variant": "orbit",
       "purpose": "attention",
       "props": {
-        "eyebrow": "Website & Growth Control System",
+        "eyebrow": "Orbit Platform for Your Business Website & Growth",
         "headline": "Your business site, social and growth, in one control panel",
         "highlight": "one control panel",
         "subheadline": "A comprehensive control system with the website built in, made for companies and commercial activities: it automates your site and social channels, manages your content, Google reputation and customer requests, and grows your reach and customer acquisition across search engines and AI answer engines.",
@@ -179,7 +179,7 @@
         "heading": "Questions asked before requesting a price",
         "items": [
           {
-            "q": "What is the Website & Growth Control System?",
+            "q": "What is the Orbit Platform for Your Business Website & Growth?",
             "a": "A comprehensive control system with the website built in, made for companies and commercial activities: it automates the site and social channels, manages content, Google reputation, requests and bookings, and prepares your business to spread across search engines and AI answer engines, all in one control panel."
           },
           {
@@ -211,7 +211,7 @@
       "variant": "split",
       "purpose": "conversion",
       "props": {
-        "heading": "Request your control system price",
+        "heading": "Request your Orbit Platform price",
         "text": "Tell us about your business activity and current presence, and we will reply with setup and operating pricing that fits. No fixed price, because the work differs from one business to another.",
         "form_key": "site-request-en",
         "points": [
@@ -248,7 +248,7 @@
     "animation": "subtle"
   },
   "strategy": {
-    "objective": "Qualified price requests for the Website & Growth Control System from companies and commercial activities",
+    "objective": "Qualified price requests for the Orbit Platform for Your Business Website & Growth from companies and commercial activities",
     "icp": "Companies and businesses wanting a digital presence that works without a marketing team",
     "pain_points": [
       "Site, social and reputation scattered across tools",
@@ -275,9 +275,9 @@
     "art_direction_notes": "Deep plum, lilac and lime; orbit rings around a control screen, each section its own motion"
   },
   "seo": {
-    "title": "Website & Growth Control System | Site and social in one panel",
+    "title": "Orbit Platform for Your Business Website & Growth | NX",
     "description": "Control system with website built in for companies: site and social automation, content, Google reputation, requests, AI visibility. All 23 modules shown.",
-    "primary_keyword": "Website & Growth Control System",
+    "primary_keyword": "Orbit Platform for Your Business Website & Growth",
     "secondary_keywords": [
       "automate company website and social media",
       "Google reputation management for businesses"
@@ -300,19 +300,19 @@
     ],
     "unique_value": "Built-in site, social, reputation, requests and search growth in one approval-gated control panel",
     "schema_type": "SoftwareApplication",
-    "breadcrumb_label": "Website & Growth Control System"
+    "breadcrumb_label": "Orbit Platform for Your Business Website & Growth"
   },
   "social": {
-    "og_title": "Website & Growth Control System | by NX Solutions",
+    "og_title": "Orbit Platform for Your Business Website & Growth | by NX Solutions",
     "og_description": "Your business site, social and growth in one control panel. Request a price.",
     "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/landing/2027/01/orbit-share-en-34a9c25f.jpg",
-    "image_alt": "Website & Growth Control System by NX Solutions",
+    "image_alt": "Orbit Platform for Your Business Website & Growth by NX Solutions",
     "x_card": "summary_large_image"
   },
   "card": {
     "summary": "Comprehensive control system with the website built in for companies and commercial activities: site and social automation, content, Google reputation, requests, and search and AI visibility. Request a price.",
     "cover": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/landing/2027/01/orbit-share-en-34a9c25f.jpg",
-    "cover_alt": "Website & Growth Control System",
+    "cover_alt": "Orbit Platform for Your Business Website & Growth",
     "campaign_type_label": "White Label"
   },
   "conversion": {

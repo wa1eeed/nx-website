@@ -11,6 +11,15 @@ are named here.
 
 ## [Unreleased]
 
+- Orbit offer card renamed and recoloured (owner 2027-01-01): the owner
+  rejected the offer-card name, card image and plum/lime colours as very
+  poor and unprofessional. Service name is now «منصة Orbit لموقع منشأتك
+  وانتشارها» / "Orbit Platform for Your Business Website & Growth" on the
+  page, offers hub, marketer portal, SEO and llms; share/card images
+  1200x630 ar/en redesigned from scratch in official Orbit colours (deep
+  institutional navy, white, blue-grey, official petrol, restrained
+  gold); hero and simulations recoloured to match.
+
 - Orbit landing shows all 23 modules and sells each one (owner 2027-01-01):
   owner asked whether the page showed every Orbit feature; audit against
   the 23-module registry found content calendar, affiliate, AI connection,

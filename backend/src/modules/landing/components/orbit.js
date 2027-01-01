@@ -5,8 +5,9 @@
  * business website built in, for companies and commercial activities:
  * automating the website and social channels, growing reach and customer
  * acquisition, and visibility in search engines and AI answer engines. It is
- * NOT an ERP and copy must never imply accounting/inventory/HR. Deep plum
- * with lilac and one lime accent, orbit rings around the control screen.
+ * NOT an ERP and copy must never imply accounting/inventory/HR. Official Orbit colours: deep institutional
+ * navy, white/blue-grey, official petrol, one restrained gold accent
+ * (plum/lime rejected by owner 2027-01-01 as unprofessional).
  * Every screen is a labelled simulation with sample data: a named sample
  * business, avatars, status pills, timelines, charts and notifications.
  * No side rail/menu in any simulation (owner 2027-01-01): a rail implies
@@ -90,10 +91,10 @@ const frame = (ctx, title, inner, cls = '') => `<figure class="obx-frame ${cls}"
 <figcaption class="obx-sample">${icon('shield')}${t(ctx).sample}</figcaption></figure>`;
 const avatar = (name, tone) => `<span class="obx-av obx-av-${tone}" aria-hidden="true">${esc(name.trim().slice(0, 1))}</span>`;
 const spark = (cls = '') => `<svg class="obx-spark ${cls}" viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true">
-<defs><linearGradient id="obxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8E356" stop-opacity=".45"/><stop offset="1" stop-color="#B8E356" stop-opacity="0"/></linearGradient></defs>
+<defs><linearGradient id="obxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17808C" stop-opacity=".45"/><stop offset="1" stop-color="#17808C" stop-opacity="0"/></linearGradient></defs>
 <path d="M0 78 L40 70 L80 74 L120 56 L160 60 L200 42 L240 34 L280 20 L320 12 L320 96 L0 96 Z" fill="url(#obxg)"/>
-<path class="obx-spark-line" d="M0 78 L40 70 L80 74 L120 56 L160 60 L200 42 L240 34 L280 20 L320 12" fill="none" stroke="#B8E356" stroke-width="3" stroke-linecap="round"/>
-<circle cx="280" cy="20" r="5" fill="#2B1035" stroke="#B8E356" stroke-width="3"/></svg>`;
+<path class="obx-spark-line" d="M0 78 L40 70 L80 74 L120 56 L160 60 L200 42 L240 34 L280 20 L320 12" fill="none" stroke="#17808C" stroke-width="3" stroke-linecap="round"/>
+<circle cx="280" cy="20" r="5" fill="#081C30" stroke="#17808C" stroke-width="3"/></svg>`;
 const kpi = (label, value, delta, count) => `<div class="obx-kpi"><small>${esc(label)}</small>
 <b class="mono"${count ? ` data-isx-count="${count}"` : ''}>${esc(value)}</b><em class="obx-delta">${esc(delta)}</em></div>`;
 

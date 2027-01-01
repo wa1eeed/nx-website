@@ -106,8 +106,10 @@ folder: publishing still goes through the Hub quality gate.
   search engines and AI search engines. It must never read as an ERP or a
   general company-resources system (no accounting/inventory/HR implication
   in title, hero or summary). Service name / offer-card title
-  «نظام التحكم الشامل بالموقع والانتشار» / "Website & Growth Control
-  System", set as `service_name` at Hub creation. Hero «موقع منشأتك
+  «منصة Orbit لموقع منشأتك وانتشارها» / "Orbit Platform for Your
+  Business Website & Growth", set as `service_name` at Hub creation
+  (renamed 2027-01-01: owner rejected the previous service name and the
+  plum/lime card image as very poor and unprofessional). Hero «موقع منشأتك
   وتواصلها وانتشارها، في لوحة تحكم واحدة». No prices: request-pricing
   form. No «خلف الستار» phrasing.
 - Features from orbit.nx.sa and Orbit documentation: built-in website on
@@ -117,13 +119,15 @@ folder: publishing still goes through the Hub quality gate.
   SEO/AEO/GEO and llms visibility, tracked links, one control panel.
   Eight `orbit_journey` sections (`components/orbit.js`), labelled
   simulations with sample data.
-- Fourth colour direction: deep-plum hero (#2B1035), lilac text above
-  10:1, one lime accent, orbit rings around the control screen — distinct
-  from iSales ivory/coral, personal emerald/gold and NX navy. Unified
-  header/menu/footer untouched. Share/card images 1200x630 ar/en in the
-  same plum spirit, original NX logo composited white on dark,
-  media-registered (ids 138/139); `social.image` and `card.cover` carry
-  those URLs.
+- Official Orbit colours (owner 2027-01-01): deep institutional navy
+  hero, white/blue-grey text above 10:1, official petrol, one restrained
+  gold accent, orbit rings — plum/lime removed everywhere including the
+  simulations. Distinct from iSales ivory/coral and personal
+  emerald/gold. Unified header/menu/footer untouched. Share/card images
+  1200x630 ar/en redesigned from scratch in the same official colours:
+  business website window on the client domain with KPIs and growth
+  chart, original NX logo composited white on dark, media-registered;
+  `social.image` and `card.cover` carry those URLs.
 - Product separation (owner 2027-01-01): the Automated Personal Website
   page never mentions Orbit; it is a smart automated site for
   entrepreneurs and professionals. Checked live in both languages (zero
