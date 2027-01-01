@@ -11,6 +11,19 @@ are named here.
 
 ## [Unreleased]
 
+- Automated Personal Website landing (owner approved publishing 2027-01-01,
+  second white-label product, same treatment as iSales): service name /
+  offer-card title «الموقع الشخصي المؤتمت» / "Automated Personal Website",
+  hero «حضورك الشخصي يعمل عنك، على دومينك الخاص» on a deep-emerald hero
+  with mint text and one gold accent — a third colour direction, distinct
+  from iSales ivory/coral and the usual NX navy; unified header/menu/footer
+  untouched. Eight `personal_journey` feature sections (site, articles,
+  social approval gate, agent from approved knowledge, classified requests,
+  analytics, tracked links, MCP), labelled simulations, no prices,
+  request-pricing form. Share/card images 1200x630 ar/en in the same
+  emerald editorial spirit, registered in the media library. Summary
+  (llms source), SEO/social/card fields and alt text in the same batch.
+  Test: `personal-landing` 4/4.
 - iSales White Label landing (owner approved publishing 2027-01-01):
   service name / offer-card title «نظام المبيعات والتسويق الآلي» /
   "Automated Sales & Marketing System" (set as `service_name` at Hub
@@ -24,6 +37,23 @@ are named here.
   spirit, registered in the media library. Summary (llms source), SEO/
   social/card fields and alt text updated in the same batch.
   Test: `isales-landing` 4/4.
+- Visitor journey + analytics tabs (prepared locally 2026-12-29, awaiting
+  owner approval before push/deploy): shared journey read model
+  (`modules/analytics/journey.js`, same as Orbit) groups legacy duplicate
+  visit rows into sessions with collapsed repeat pages, null duration when
+  unmeasured, Riyadh-day counters (total/today/7/30/90) and a summary card
+  in the journey dialog. Analytics fixes identical to Orbit: unified
+  page-view definition (KPI = daily series = sources), measured-only
+  average duration, visitor→lead only for leads with a visit,
+  period-bounded lead attribution in channels/pages/entries/sources,
+  engagement total includes form submits, collected trend, real share
+  denominators with `<1%`, duplicate donuts removed, truncation flags
+  (200/100/300), UTM tree collapses empty levels with per-level filter,
+  referrers no longer mis-drill, Arabic CSV, API-served Arabic notes.
+  Test: `visitor-journey` 1/1 isolated; `hub-analytics` 6/7 (pre-existing
+  NX Launch title failure). Screenshots:
+  `screenshots/analytics-journey-2026-12-29/` (14 files, 1440 + 390).
+
 - Suppressed admin inbox (owner 6.171): mail settings warn when a team notification recipient is on Resend's suppression list and offer one-click unblock via the stored key (sending-only keys get the dashboard path); suppressed team addresses raise an in-app alarm to super_admins so new-request email notices never stop silently.
 
 - Public MCP Arabic search matching: proclitic stripping (بالنفاذ/للنفاذ/ونفاذ match نفاذ), interrogative/filler stopwords so «كيف» never outranks the core term, title-weighted scoring, and regression tests for the Nafath phrasings.

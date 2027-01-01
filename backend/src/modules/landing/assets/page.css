@@ -1179,3 +1179,81 @@ html.lpx-sv-open{overflow:hidden}
 .isx-brand-dom{background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:.9rem}
 @media(max-width:640px){.isx-float-1{inset-inline-start:0}.isx-float{font-size:.82rem;padding:8px 12px}.isx-cols{gap:6px}.isx-col{padding:8px;min-height:120px}.isx-rev b{font-size:1.15rem}.isx-journey li{font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){.isx-float,.isx-co,.isx-reply,.isx-funnel span,.isx-bars span,.isx-moving,.isx-live i,.isx-journey i,.isx-track i{animation:none}[data-isx-reveal]{opacity:1;transform:none;transition:none}}
+
+/* ---------- Automated Personal Website (owner 2027-01-01) ---------- */
+/* Third colour direction: deep emerald, mint text (contrast >10:1 on the
+   hero), one gold accent — distinct from iSales ivory/coral and NX navy. */
+.lpx .lp-s-hero:has(.lp-hero-personal){background:#06231B;color:#F2FBF6;--lp-ink:#F2FBF6;--lp-ink2:#C9E8D8;--lp-acc:#E9C46A;--lp-line:rgba(201,232,216,.28);overflow:hidden;isolation:isolate}
+.lpx .lp-s-hero:has(.lp-hero-personal)::before{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(40% 44% at 12% 10%,rgba(233,196,106,.20),transparent 70%),radial-gradient(38% 42% at 88% 86%,rgba(52,211,153,.22),transparent 70%),radial-gradient(30% 34% at 80% 6%,rgba(167,243,208,.14),transparent 70%);filter:blur(10px)}
+.lpx .lp-hero-personal .eyebrow{color:#06231B;background:#E9C46A;border-color:#E9C46A}
+.lpx .lp-hero-personal .lp-sub{color:#C9E8D8;max-width:640px}
+.lpx .lp-hero-personal h1{color:#F2FBF6}
+.lpx .lp-hero-personal .lp-trust-note{color:#C9E8D8}
+@media(min-width:980px){.lpx .lp-hero-personal:has(.lp-hero-media){grid-template-columns:1.02fr .98fr;text-align:start}}
+.psx-hero{position:relative;padding:12px 4px 8px}
+.psx-frame{margin:0;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-l);overflow:hidden;text-align:start}
+.psx-hero .psx-frame{background:#0A3A2C;color:#F2FBF6;border-color:rgba(201,232,216,.35)}
+.psx-hero-frame{transform:perspective(1200px) rotateY(4deg) rotateX(2deg)}
+[dir=rtl] .psx-hero-frame{transform:perspective(1200px) rotateY(-4deg) rotateX(2deg)}
+.psx-bar{display:flex;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--canvas)}
+.psx-hero .psx-bar{background:#0D4636;border-bottom-color:rgba(201,232,216,.25);color:#F2FBF6}
+.psx-bar>span{width:10px;height:10px;border-radius:50%;background:#CBD5E1}
+.psx-bar b{margin-inline-start:8px;font-size:.92rem}
+.psx-live{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:.78rem;font-weight:600;color:#047857}
+.psx-hero .psx-live{color:#6EE7B7}
+.psx-live i{width:8px;height:8px;border-radius:50%;background:#10B981;animation:isx-pulse 2s infinite}
+.psx-screen{padding:20px;display:grid;gap:16px}
+.psx-sample{padding:10px 16px;font-size:.78rem;color:var(--ink-2);border-top:1px dashed var(--line);background:var(--canvas)}
+.psx-hero .psx-sample{background:#083024;color:#C9E8D8;border-top-color:rgba(201,232,216,.3)}
+.psx-id{display:flex;align-items:center;gap:14px}
+.psx-avatar{width:56px;height:56px;flex:none;border-radius:50%;background:linear-gradient(135deg,#E9C46A,#34D399);border:3px solid rgba(255,255,255,.65)}
+.psx-id b{display:block;font-size:1.25rem}
+.psx-id small{color:var(--ink-2)}
+.psx-hero .psx-id small{color:#C9E8D8}
+.psx-dom{margin-inline-start:auto;background:#06231B;color:#E9C46A;border-radius:999px;padding:8px 16px;font-size:.88rem}
+.psx-caps{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.psx-caps li{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.86rem;font-weight:600}
+.psx-hero .psx-caps li{border-color:rgba(201,232,216,.4);color:#F2FBF6}
+.psx-doors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.psx-doors>div{background:var(--canvas);border:1px solid var(--line);border-radius:14px;padding:14px;animation:isx-in .6s var(--ease) both;animation-delay:var(--d,0s)}
+.psx-hero .psx-doors>div{background:rgba(255,255,255,.07);border-color:rgba(201,232,216,.25)}
+.psx-doors small{display:block;color:var(--ink-2);font-size:.8rem;margin-bottom:4px}
+.psx-hero .psx-doors small{color:#C9E8D8}
+.psx-float{position:absolute;display:flex;align-items:center;gap:8px;background:#fff;color:#06231B;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:600;font-size:.9rem;box-shadow:var(--shadow-m);animation:isx-in .7s var(--ease) both}
+.psx-float .lp-ic{width:18px;height:18px;color:#047857}
+.psx-float-0{top:-6px;inset-inline-end:6%;animation-delay:.5s}
+.psx-float-1{top:42%;inset-inline-start:-8px;animation-delay:1s}
+.psx-float-2{bottom:64px;inset-inline-end:-4px;animation-delay:1.5s}
+.psx-line{display:flex;justify-content:space-between;list-style:none;margin:26px 0 0;padding:0;position:relative;color:#F2FBF6}
+.psx-line::before{content:"";position:absolute;top:7px;inset-inline:4%;height:2px;background:rgba(201,232,216,.35)}
+.psx-line li{position:relative;display:grid;justify-items:center;gap:8px;font-size:.82rem;font-weight:600}
+.psx-line i{width:14px;height:14px;border-radius:50%;background:#06231B;border:3px solid #E9C46A;animation:isx-pulse 2.4s infinite;animation-delay:var(--d)}
+.psx-sec{display:grid;gap:clamp(2rem,5vw,4rem);align-items:center}
+@media(min-width:980px){.psx-sec{grid-template-columns:1fr 1fr}.psx-sec:nth-of-type(even) .psx-vis{order:-1}}
+.psx-copy h2{margin-top:.6rem}
+.psx-art{font-size:1.15rem;font-weight:700;line-height:1.8;margin:0;min-height:3.6em}
+.psx-flow{display:flex;justify-content:space-between;list-style:none;margin:0;padding:0;position:relative}
+.psx-flow::before{content:"";position:absolute;top:7px;inset-inline:6%;height:2px;background:var(--line)}
+.psx-flow li{position:relative;display:grid;justify-items:center;gap:8px;font-weight:600;font-size:.88rem}
+.psx-flow i{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #047857;animation:isx-pulse 2.4s infinite;animation-delay:var(--d)}
+.psx-post{font-size:1.08rem;line-height:1.9;margin:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--canvas)}
+.psx-gate{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.psx-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:10px 20px;font-weight:700}
+.psx-btn.is-on{background:#047857;color:#fff;border-color:#047857}
+.psx-gate small{margin-inline-start:auto;color:var(--ink-2)}
+.psx-q{margin:0;padding:14px 16px;border-radius:14px;background:var(--canvas);border:1px solid var(--line);font-weight:600}
+.psx-a{margin:0;padding:14px 16px;border-radius:14px;background:#ECFDF5;border:1px solid #A7F3D0;line-height:1.9;min-height:3.8em}
+.psx-note{display:flex;align-items:center;gap:10px;margin:0;padding:14px;border-radius:14px;background:var(--canvas);border:1px solid var(--line)}
+.psx-req{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px;animation:isx-in .6s var(--ease) both;animation-delay:var(--d)}
+.psx-req p{margin:0}
+.psx-tag{flex:none;font-size:.78rem;font-weight:700;color:#065F46;background:#ECFDF5;border:1px solid #A7F3D0;padding:5px 10px;border-radius:999px}
+.psx-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.psx-kpi{background:var(--canvas);border:1px solid var(--line);border-radius:14px;padding:14px}
+.psx-kpi small{display:block;color:var(--ink-2);font-size:.8rem;margin-bottom:4px}
+.psx-kpi b{font-size:1.35rem;color:#065F46}
+.psx-bars{display:flex;align-items:flex-end;gap:10px;height:110px}
+.psx-bars span{flex:1;height:var(--h);border-radius:8px 8px 0 0;background:linear-gradient(180deg,#34D399,#047857);transform-origin:bottom;animation:isx-rise .8s var(--ease) both;animation-delay:var(--d)}
+.psx-link{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#06231B;color:#E9C46A;border-radius:14px;padding:16px 18px}
+.psx-link b{font-size:1.4rem;color:#fff}
+@media(max-width:640px){.psx-float-1{inset-inline-start:0}.psx-float{font-size:.82rem;padding:8px 12px}.psx-doors{grid-template-columns:1fr}.psx-kpis{grid-template-columns:1fr}.psx-line li{font-size:.72rem}}
+@media(prefers-reduced-motion:reduce){.psx-float,.psx-req,.psx-doors>div,.psx-bars span,.psx-live i,.psx-line i,.psx-flow i{animation:none}}

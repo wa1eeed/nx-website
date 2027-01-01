@@ -1,0 +1,306 @@
+{
+ "summary": "Automated Personal Website by NX: a site in your identity on your own domain, articles published in your name, automated social publishing behind your approval gate, an agent answering from approved knowledge, classified requests, analytics, tracked links and MCP readability for agents. Priced by scope.",
+ "sections": [
+  {
+   "id": "hero",
+   "type": "hero",
+   "variant": "personal",
+   "purpose": "attention",
+   "props": {
+    "eyebrow": "Automated Personal Website",
+    "headline": "Your personal presence works for you, on your own domain",
+    "highlight": "personal presence",
+    "subheadline": "A personal site in your identity on your own domain: articles published in your name, social presence run behind your approval gate, an agent answering from knowledge you approved, and partnership and collaboration requests classified in one dashboard.",
+    "value_points": [
+     "Automated articles and social posts, with your approval",
+     "An agent that answers from approved knowledge only",
+     "Priced after knowing the scope of work"
+    ],
+    "primary_cta": {
+     "label": "Request your personal site price",
+     "action": "form",
+     "href": "request-price",
+     "goal": "request_quote"
+    },
+    "secondary_cta": {
+     "label": "See how it works",
+     "action": "anchor",
+     "href": "site",
+     "goal": "learn_more"
+    },
+    "trust_note": "First operating year included, on your own domain and in your identity from day one."
+   }
+  },
+  {
+   "id": "site",
+   "type": "personal_journey",
+   "variant": "site",
+   "purpose": "interest",
+   "props": {
+    "eyebrow": "Foundation · Your site",
+    "heading": "A personal site in your identity that opens doors",
+    "intro": "An elegant presence page showing your capabilities and live projects, not a job CV. Visitors grasp your value and find a clear partnership, collaboration or contact door.",
+    "points": [
+     "On your own domain, in your visual identity",
+     "Capabilities and live projects in a readable editorial layout",
+     "One classified form: partnership, collaboration, contact"
+    ]
+   }
+  },
+  {
+   "id": "articles",
+   "type": "personal_journey",
+   "variant": "articles",
+   "purpose": "desire",
+   "props": {
+    "eyebrow": "Content · Articles",
+    "heading": "Articles published in your name, in your voice",
+    "intro": "A topic plan and carefully prepared drafts pass your review, then publish on your site in Arabic and English, ready for search and answer engines.",
+    "points": [
+     "Nothing publishes in your name before your approval",
+     "Arabic and English version of every article",
+     "Titles and summaries built for Google and AI answers"
+    ]
+   }
+  },
+  {
+   "id": "social",
+   "type": "personal_journey",
+   "variant": "social",
+   "purpose": "value_demonstration",
+   "props": {
+    "eyebrow": "Presence · Social",
+    "heading": "Automated social publishing, approval gate in your hand",
+    "intro": "Short, sharp posts in your voice are prepared and scheduled, and every post stops at your approval gate: approve, edit or reject. Nothing goes out without you.",
+    "points": [
+     "Regular scheduling without your time",
+     "Suggested replies to engagement, with your approval",
+     "One consistent voice across your platforms"
+    ]
+   }
+  },
+  {
+   "id": "agent",
+   "type": "personal_journey",
+   "variant": "agent",
+   "purpose": "trust_building",
+   "props": {
+    "eyebrow": "Agent · Answers for you",
+    "heading": "Your site agent answers visitors from knowledge you approved",
+    "intro": "A visitor asks about your capabilities or partnerships, and the agent answers only from knowledge you reviewed and approved, turning serious interest into a classified request.",
+    "points": [
+     "It never invents answers or promises about you",
+     "Serious questions become requests in your dashboard",
+     "Available to your visitors at any hour"
+    ]
+   }
+  },
+  {
+   "id": "requests",
+   "type": "personal_journey",
+   "variant": "requests",
+   "purpose": "decision",
+   "props": {
+    "eyebrow": "Opportunities · Dashboard",
+    "heading": "Classified requests and opportunities, ready for your decision",
+    "intro": "Every partnership, collaboration or consulting request reaches one dashboard, classified with its source and context, so you answer the serious ones and leave the rest.",
+    "points": [
+     "Automatic classification: partnership, collaboration, consulting",
+     "Every request source known from its tracked link",
+     "Instant alerts for important requests"
+    ]
+   }
+  },
+  {
+   "id": "analytics",
+   "type": "personal_journey",
+   "variant": "analytics",
+   "purpose": "value_demonstration",
+   "props": {
+    "eyebrow": "Measurement · Analytics",
+    "heading": "Know what is read about you, and what brings opportunities",
+    "intro": "Your site visits, article reads and incoming requests in one dashboard, with real measured numbers, not impressions.",
+    "points": [
+     "Which article brought real requests",
+     "Your presence growth month after month",
+     "Short periodic reports sent to you"
+    ]
+   }
+  },
+  {
+   "id": "tracking",
+   "type": "personal_journey",
+   "variant": "tracking",
+   "purpose": "value_demonstration",
+   "props": {
+    "eyebrow": "Tracking · Links",
+    "heading": "Tracked links that know where every opportunity came from",
+    "intro": "Every link you share in a post, article or introduction carries its tracking, so you know which channel brought the partnership and which brought nothing.",
+    "points": [
+     "A short tracked link for every post and article",
+     "Request source shown in your dashboard",
+     "Presence decisions based on numbers"
+    ]
+   }
+  },
+  {
+   "id": "mcp",
+   "type": "personal_journey",
+   "variant": "mcp",
+   "purpose": "decision",
+   "props": {
+    "eyebrow": "Agents · MCP",
+    "heading": "Your site is readable by customer and partner agents",
+    "intro": "AI agents read your capabilities and articles through MCP and structured machine files, so they recommend you, cite you and send structured requests.",
+    "points": [
+     "Your capabilities structured for agents to understand",
+     "Structured requests straight into your dashboard",
+     "Presence in AI answer engines"
+    ]
+   }
+  },
+  {
+   "id": "faq",
+   "type": "faq",
+   "variant": "accordion",
+   "purpose": "objection_handling",
+   "props": {
+    "heading": "Questions asked before requesting a price",
+    "items": [
+     {
+      "q": "What is the Automated Personal Website?",
+      "a": "A personal site in your identity on your own domain, with articles published in your name, automated social publishing behind your approval gate, an agent answering from approved knowledge, a classified requests dashboard, analytics, tracked links and MCP readability for agents."
+     },
+     {
+      "q": "Will anything publish in my name without my knowledge?",
+      "a": "No. Articles, posts and replies stop at your approval gate. You approve, edit or reject, and nothing goes out in your name before your approval."
+     },
+     {
+      "q": "How much does the Automated Personal Website cost?",
+      "a": "We do not show one fixed price because the work differs with the size of presence and content required. Request a price from the form and we will reply with pricing that fits you, with the first operating year included."
+     },
+     {
+      "q": "Is the site on my own domain?",
+      "a": "Yes, your site runs on your own domain in your visual identity from day one, with operation and hosting included in the package."
+     },
+     {
+      "q": "What exactly does the site agent do?",
+      "a": "It answers your site visitors only from knowledge you reviewed and approved, without inventing answers or promises, and turns serious questions into classified requests in your dashboard."
+     }
+    ]
+   }
+  },
+  {
+   "id": "request-price",
+   "type": "lead_form",
+   "variant": "split",
+   "purpose": "conversion",
+   "props": {
+    "heading": "Request your Automated Personal Website price",
+    "text": "Tell us about your current presence and what you want from your site, and we will reply with setup and operation pricing that fits. No fixed price, because the work differs from one person to another.",
+    "form_key": "site-request-en",
+    "points": [
+     "First operating year included",
+     "On your own domain, in your identity from day one"
+    ],
+    "privacy_note": "By sending the form you agree to the [privacy policy](/en/privacy/)."
+   }
+  }
+ ],
+ "design": {
+  "art_direction": "product_led",
+  "color_scheme": "dark",
+  "accent": "brand",
+  "typography": "standard",
+  "density": "comfortable",
+  "corners": "soft",
+  "navigation": "minimal",
+  "header_cta": {
+   "label": "Request price",
+   "href": "#request-price"
+  },
+  "sticky_mobile_cta": {
+   "label": "Request your site price",
+   "action": "form",
+   "href": "request-price"
+  },
+  "animation": "subtle"
+ },
+ "strategy": {
+  "objective": "Qualified price requests for the Automated Personal Website from entrepreneurs, consultants and executives",
+  "icp": "Entrepreneurs, consultants and executives who want presence and opportunities without a content team",
+  "pain_points": [
+   "Personal presence needs time they do not have",
+   "Opportunities get lost across messages and platforms"
+  ],
+  "desired_outcomes": [
+   "A presence that works daily and classified requests"
+  ],
+  "awareness_level": "solution_aware",
+  "funnel_stage": "BOFU",
+  "buying_motivation": "Partnership and collaboration opportunities without content work",
+  "objections": [
+   "Price not displayed",
+   "Publishing in my name without my knowledge"
+  ],
+  "search_intent": "automated personal website white label",
+  "traffic_source": "affiliate",
+  "usp": "Articles, posts, replies and opportunities in one system behind the owner approval gate",
+  "value_proposition": "Your personal presence works for you on your own domain, approval gate in your hand",
+  "offer_strategy": "No displayed prices, price-request form",
+  "primary_conversion_goal": "request_quote",
+  "secondary_conversion_goal": "learn_more",
+  "copy_framework": "storytelling",
+  "art_direction_notes": "Deep emerald, mint and gold; editorial personal site in a frame with live cards, each section its own motion"
+ },
+ "seo": {
+  "title": "Automated Personal Website | Your presence works for you",
+  "description": "Automated personal website on your own domain: articles in your name, approved social publishing, an agent answering for you, classified opportunities.",
+  "primary_keyword": "Automated Personal Website",
+  "secondary_keywords": [
+   "personal website on your own domain",
+   "automated social publishing with approval"
+  ],
+  "semantic_keywords": [
+   "personal digital presence",
+   "articles in your name",
+   "personal site agent"
+  ],
+  "long_tail_keywords": [
+   "automated personal website for entrepreneurs and consultants"
+  ],
+  "search_intent": "commercial",
+  "related_queries": [
+   "How do I build a personal digital presence without a content team?"
+  ],
+  "internal_links": [
+   "/landing/",
+   "/en/services/automation360/"
+  ],
+  "unique_value": "A complete personal presence that works for you with your approval, not a static profile page",
+  "schema_type": "SoftwareApplication",
+  "breadcrumb_label": "Automated Personal Website"
+ },
+ "social": {
+  "og_title": "Automated Personal Website | by NX Solutions",
+  "og_description": "Your personal presence works for you, on your own domain. Request a price.",
+  "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/landing/personal-website/2027/01/personal-share-en-ecc0e886.jpg",
+  "image_alt": "Automated Personal Website by NX Solutions",
+  "x_card": "summary_large_image"
+ },
+ "card": {
+  "summary": "An automated personal website in your identity on your domain: articles in your name, approved social publishing, an agent answering for you, classified opportunities. Request a price.",
+  "cover": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/landing/personal-website/2027/01/personal-share-en-ecc0e886.jpg",
+  "cover_alt": "Automated Personal Website",
+  "campaign_type_label": "White Label"
+ },
+ "conversion": {
+  "primary_goal": "request_quote",
+  "secondary_goal": "learn_more"
+ },
+ "affiliate": {
+  "enabled": true,
+  "audience": "Entrepreneurs, consultants and executives who want a personal presence that works for them",
+  "marketing_notes": "No displayed prices, sold by price request. Commission 15% for the first five clients, then 20%."
+ }
+}

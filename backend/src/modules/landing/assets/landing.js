@@ -787,7 +787,7 @@
     var iv = setInterval(function () { i += 2; el.textContent = full.slice(0, i);
       if (i >= full.length) clearInterval(iv); }, 28);
   }
-  var targets = document.querySelectorAll('[data-isx-reveal], .isx-hero');
+  var targets = document.querySelectorAll('[data-isx-reveal], .isx-hero, .psx-hero');
   if (!targets.length) return;
   if (!('IntersectionObserver' in window) || reduced) {
     targets.forEach(function (el) { el.classList.add('is-on'); });

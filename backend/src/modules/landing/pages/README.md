@@ -60,3 +60,36 @@ folder: publishing still goes through the Hub quality gate.
   its colours on light. Images live in the media library (R2) so the
   quality gate sees them registered; `social.image` and `card.cover` carry
   those URLs.
+
+## Automated Personal Website (owner approved publishing 2027-01-01)
+
+- `personal-website.ar.json` — Arabic document, slug `personal-website`.
+- `personal-website.en.json` — English document, slug `personal-website-en`.
+- Second of the three white-label products, built and published the same way
+  as iSales (owner: «يس و نفس الوضع»). Service name / offer-card title
+  «الموقع الشخصي المؤتمت» / "Automated Personal Website", set as
+  `service_name` at Hub creation. Hero «حضورك الشخصي يعمل عنك، على دومينك
+  الخاص» / "Your personal presence works for you, on your own domain".
+  No prices: request-pricing form (`site-request` / `site-request-en`),
+  priced after knowing the scope. No «خلف الستار» phrasing anywhere.
+- Concept: hero variant `personal` renders the personal site itself in an
+  editorial frame with floating live cards (article published, post awaiting
+  approval, partnership opportunity) and the presence line; each feature is
+  a `personal_journey` section with its own screen simulation and motion
+  (`components/personal.js`, styles in `assets/page.css`): site on the owner
+  domain, articles in the owner name, social publishing behind an approval
+  gate, agent answering from approved knowledge only, classified
+  requests/opportunities, analytics, tracked links, MCP readability.
+  Simulations are labelled illustrative with sample data; no real personal
+  data or screenshot of a real person is shown.
+- Colour direction is a third one, distinct from iSales ivory/coral and the
+  usual NX navy: deep emerald hero (#06231B), mint text (contrast above
+  10:1), one gold accent. Unified header/menu/footer untouched. Share image
+  and card cover 1200x630 ar/en follow the same emerald editorial spirit,
+  unlike the dark unified internal-page images and unlike iSales; original
+  NX logo composited, never redrawn. Images live in the media library (R2);
+  `social.image` and `card.cover` carry those URLs.
+- SEO/AEO/GEO fields are filled in the documents; the system generates
+  canonical, hreflang, Open Graph, JSON-LD, sitemap and `/landing/llms.txt`
+  entries from the published document and its answer-first summary, so llms
+  updates in the same publish batch. Regression: `personal-landing` 4/4.
