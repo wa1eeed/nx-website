@@ -335,8 +335,8 @@ function successPanel(st, L) {
 }
 def({
   type: 'lead_form', category: 'conversion', variants: ['inline', 'split', 'multi_step'],
-  description: 'Lead capture form bound to a Form from the Dynamic Forms module (create it with create_form; reference it by form_key). Submissions are validated and stored server-side, create or update a lead and lock the affiliate referral. Variants: inline, split (copy beside the form), multi_step (fields in steps of three).',
-  schema: { type: 'object', required: ['form_key', 'heading'], properties: { heading: HEADING, text: RICH(300), form_key: T(80, 2), points: list(T(90, 2), 4, 0), privacy_note: RICH(200) } },
+  description: 'Lead capture form bound to a Form from the Dynamic Forms module (create it with create_form; reference it by form_key). Submissions are validated and stored server-side, create or update a lead and lock the affiliate referral. Variants: inline, split (copy beside the form), multi_step (fields in steps of three). visible_fields optionally whitelists and orders the rendered fields (owner 2027-01-01: white-label pages show only name, phone, email and optional details instead of every internal site-form field); hidden fields stay in the form definition for the site wizard and CRM.',
+  schema: { type: 'object', required: ['form_key', 'heading'], properties: { heading: HEADING, text: RICH(300), form_key: T(80, 2), points: list(T(90, 2), 4, 0), privacy_note: RICH(200), visible_fields: list(T(40, 2), 8, 1) } },
   render: (p, s, ctx) => {
     const form = ctx.forms && ctx.forms.get(p.form_key);
     if (!form || form.status !== 'active') return '';
@@ -347,7 +347,7 @@ def({
     const html = `<form class="lp-form${s.variant === 'multi_step' ? ' lp-form-multi' : ''}" method="post" action="/landing/_form/${esc(form.key)}" data-lp-form="${esc(form.key)}" data-lp-sound="${sound ? 1 : 0}" accept-charset="utf-8">
 <input type="hidden" name="_page" value="${ctx.pageId || ''}"><input type="hidden" name="_lang" value="${L}"><input type="hidden" name="_path" value="${esc(ctx.pagePath || '')}"><input type="hidden" name="_t" value="">
 <div class="lp-hp" aria-hidden="true"><label>Website<input type="text" name="_hp" tabindex="-1" autocomplete="off"></label></div>
-<div class="lp-fields">${form.fields.map(f => formField(f, L)).join('')}</div>
+<div class="lp-fields">${(p.visible_fields && p.visible_fields.length ? p.visible_fields.map(k => form.fields.find(f => f.key === k)).filter(Boolean) : form.fields).map(f => formField(f, L)).join('')}</div>
 <p class="lp-form-msg" role="status" aria-live="polite"></p>
 ${successPanel(st, L)}
 <button class="btn btn-primary lp-submit" type="submit" data-lp-cta="form_submit" data-lp-goal="lead_submission" data-sending="${L === 'en' ? 'Sending…' : 'جارٍ الإرسال…'}"><span data-label>${esc(st.submit_label || (L === 'en' ? 'Send' : 'إرسال'))}</span>${icon('arrow', 'lp-submit-ic')}</button>

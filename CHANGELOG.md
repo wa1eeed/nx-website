@@ -11,6 +11,16 @@ are named here.
 
 ## [Unreleased]
 
+- Orbit realistic examples + short white-label forms (owner 2027-01-01):
+  Orbit feature simulations rebuilt to look like the real panel (control
+  rail, named sample business, avatars, status pills, activity timeline,
+  animated chart/funnel/visibility ring, week calendar, Google review card
+  with complaint themes, requests inbox, SERP/AI citation, tracked links;
+  native CSS scroll-driven entry, reduced-motion safe). `lead_form` gained
+  an ordered `visible_fields` whitelist; Orbit, iSales and Automated
+  Personal Website pages (ar/en) now render only name, phone, email and
+  optional details instead of all 13 shared site-form fields. Tests:
+  orbit/isales/personal landing 12/12.
 - Orbit White Label landing (owner 2027-01-01, third white-label product,
   same treatment as iSales and the Automated Personal Website): service
   name / offer-card title «نظام التحكم الشامل بالموقع والانتشار» /

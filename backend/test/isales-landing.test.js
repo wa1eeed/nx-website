@@ -30,6 +30,7 @@ for (const lang of ['ar', 'en']) {
       : doc.sections[0].props.headline === 'A platform under your brand, on your own domain'
         && doc.seo.breadcrumb_label === 'Automated Sales & Marketing System');
     assert.ok(doc.sections.some(s => s.type === 'faq' && s.props.items.length >= 3));
+    assert.deepStrictEqual(doc.sections.find(s => s.type === 'lead_form').props.visible_fields, ['name', 'phone', 'email', 'message'], 'short form: name, phone, email, optional details');
     assert.ok(doc.sections.some(s => s.type === 'lead_form' && s.props.form_key === (lang === 'ar' ? 'site-request' : 'site-request-en')));
   });
   test(`isales ${lang}: renders preview with journey screen and form`, () => {

@@ -1,307 +1,313 @@
 {
- "summary": "iSales White Label is the Automated Sales & Marketing System by NX, run by an AI agent: it targets companies and launches campaigns, sourced drafting, email and WhatsApp with A/B testing, open/click/reply tracking, pipeline and revenue, with two real aggregated screenshots. A platform under your brand, on your own domain, priced by size.",
- "sections": [
-  {
-   "id": "hero",
-   "type": "hero",
-   "variant": "isales",
-   "purpose": "attention",
-   "props": {
-    "eyebrow": "iSales White Label",
-    "headline": "A platform under your brand, on your own domain",
-    "highlight": "your brand",
-    "subheadline": "The agent researches, analyzes and drafts; the platform executes, stores, measures and sends. From discovering a company to closing the deal, in one place, under your brand and on your own domain.",
-    "value_points": [
-     "Automated targeting, drafting, sending and follow-up",
-     "Every message tracked: open, click, reply",
-     "Priced after knowing your size and scope"
-    ],
-    "primary_cta": {
-     "label": "Request iSales pricing",
-     "action": "form",
-     "href": "request-price",
-     "goal": "request_quote"
+  "summary": "iSales White Label is the Automated Sales & Marketing System by NX, run by an AI agent: it targets companies and launches campaigns, sourced drafting, email and WhatsApp with A/B testing, open/click/reply tracking, pipeline and revenue, with two real aggregated screenshots. A platform under your brand, on your own domain, priced by size.",
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero",
+      "variant": "isales",
+      "purpose": "attention",
+      "props": {
+        "eyebrow": "iSales White Label",
+        "headline": "A platform under your brand, on your own domain",
+        "highlight": "your brand",
+        "subheadline": "The agent researches, analyzes and drafts; the platform executes, stores, measures and sends. From discovering a company to closing the deal, in one place, under your brand and on your own domain.",
+        "value_points": [
+          "Automated targeting, drafting, sending and follow-up",
+          "Every message tracked: open, click, reply",
+          "Priced after knowing your size and scope"
+        ],
+        "primary_cta": {
+          "label": "Request iSales pricing",
+          "action": "form",
+          "href": "request-price",
+          "goal": "request_quote"
+        },
+        "secondary_cta": {
+          "label": "See the customer journey",
+          "action": "anchor",
+          "href": "targeting",
+          "goal": "learn_more"
+        },
+        "trust_note": "First year of operation included, hosted by NX under your brand and on your own domain."
+      }
     },
-    "secondary_cta": {
-     "label": "See the customer journey",
-     "action": "anchor",
-     "href": "targeting",
-     "goal": "learn_more"
+    {
+      "id": "targeting",
+      "type": "isales_journey",
+      "variant": "targeting",
+      "purpose": "interest",
+      "props": {
+        "eyebrow": "Step 1 · Discover",
+        "heading": "Finds the right companies and ranks them by fit",
+        "intro": "A company directory with fit scores and contact channels, and a missing-contact queue that completes itself when a channel is added.",
+        "points": [
+          "Deduplication by domain, email and mobile",
+          "Full company profile: stats, pipeline, message history",
+          "Bulk actions: archive or add to a campaign at once"
+        ]
+      }
     },
-    "trust_note": "First year of operation included, hosted by NX under your brand and on your own domain."
-   }
+    {
+      "id": "drafting",
+      "type": "isales_journey",
+      "variant": "drafting",
+      "purpose": "desire",
+      "props": {
+        "eyebrow": "Step 2 · Draft",
+        "heading": "Personalized messages, with no invented claims",
+        "intro": "The agent drafts from a structured style guide and your business knowledge; any claim about a prospect needs a sourced link and date.",
+        "points": [
+          "An evidence gate rejects contradictory claims",
+          "Tone formats for email and WhatsApp",
+          "Merge-tag preview and managed signature"
+        ]
+      }
+    },
+    {
+      "id": "campaigns",
+      "type": "isales_journey",
+      "variant": "campaigns",
+      "purpose": "value_demonstration",
+      "props": {
+        "eyebrow": "Step 3 · Send",
+        "heading": "Campaigns and an automated journey, with your approval first if you want it",
+        "intro": "Follow-up steps with triggers and delays, A/B testing across versions, and email and WhatsApp sending inside windows and daily limits that protect your domain.",
+        "points": [
+          "Manual approval or restricted auto-send, you decide",
+          "Eligibility checks, dedup, blocklist and unsubscribe",
+          "Sending-health board: delivery, bounce, complaints"
+        ]
+      }
+    },
+    {
+      "id": "tracking",
+      "type": "isales_journey",
+      "variant": "tracking",
+      "purpose": "value_demonstration",
+      "props": {
+        "eyebrow": "Step 4 · Track",
+        "heading": "Know what happened to every message, moment by moment",
+        "intro": "A full tracking line: created, approved, sent, delivered, opened, clicked, or bounced, with exact dates.",
+        "points": [
+          "Per-step journey analytics",
+          "Conversion funnel and its weakest point",
+          "Time opportunities spend in each stage"
+        ]
+      }
+    },
+    {
+      "id": "inbox",
+      "type": "isales_journey",
+      "variant": "inbox",
+      "purpose": "trust_building",
+      "props": {
+        "eyebrow": "Step 5 · Reply",
+        "heading": "Replies arrive classified, and follow-ups stop on their own",
+        "intro": "A reply inbox that classifies every reply: interested, needs review, stop request, auto-reply, with the message, attachments and customer context.",
+        "points": [
+          "Retargeting grouped by reason: cold, due, awaiting reply",
+          "Notifications with direct links to the action",
+          "Instant search across companies, opportunities and messages"
+        ]
+      }
+    },
+    {
+      "id": "pipeline",
+      "type": "isales_journey",
+      "variant": "pipeline",
+      "purpose": "decision",
+      "props": {
+        "eyebrow": "Step 6 · Deal",
+        "heading": "A visual pipeline from first contact to close",
+        "intro": "A board by stage, deal recording that feeds revenue figures, and structured loss reasons that feed loss analysis.",
+        "points": [
+          "Status strip: sent, opened, clicked counts",
+          "Timeline merging activities and email events",
+          "Built-in landing pages with visit counting",
+          "TikTok workflow: review, scheduling, performance"
+        ]
+      }
+    },
+    {
+      "id": "revenue",
+      "type": "isales_journey",
+      "variant": "revenue",
+      "purpose": "decision",
+      "props": {
+        "eyebrow": "Result · Revenue",
+        "heading": "Numbers that prove return, not impressions",
+        "intro": "A revenue and return tab: annual contract value, recurring revenue, average deal, win rate, and revenue attributed to each campaign.",
+        "points": [
+          "Command center with today's attention list",
+          "Six-month revenue trend and CSV export",
+          "Full Arabic interface, mobile and desktop"
+        ]
+      }
+    },
+    {
+      "id": "white-label",
+      "type": "isales_journey",
+      "variant": "white_label",
+      "purpose": "decision",
+      "props": {
+        "eyebrow": "White Label",
+        "heading": "Your brand up front",
+        "intro": "A platform under your brand, on your own domain, hosted on our server, first year of operation included, no code handover. Buying and transferring the code is a separate option whenever you ask.",
+        "points": [
+          "Priced after knowing your size and required work",
+          "Your data is exportable on transfer",
+          "Your brand and your own domain from day one"
+        ]
+      }
+    },
+    {
+      "id": "faq",
+      "type": "faq",
+      "variant": "accordion",
+      "purpose": "objection_handling",
+      "props": {
+        "heading": "Questions before requesting pricing",
+        "items": [
+          {
+            "q": "What is iSales White Label?",
+            "a": "The Automated Sales & Marketing System run by a connected AI agent: it targets companies and launches campaigns, drafts messages, schedules and sends, tracks opens, clicks and replies, and manages pipeline and revenue, delivered under your brand and on your own domain."
+          },
+          {
+            "q": "How much does iSales cost?",
+            "a": "There is no single displayed price because setup varies with your size and scope. Request pricing through the form and we will reply with pricing that fits, with the first year of operation included."
+          },
+          {
+            "q": "Do I own the code?",
+            "a": "The base model is operation on NX servers under your identity without code handover. Buying and transferring the code is a separate option priced on request, and your data is exportable."
+          },
+          {
+            "q": "Does it send WhatsApp and email?",
+            "a": "Yes, email and WhatsApp campaigns with ready tone formats, optional approval before sending, daily limits, eligibility checks, blocklist and unsubscribe."
+          },
+          {
+            "q": "How do I know messages arrived and opened?",
+            "a": "Every message has a tracking line: sent, delivered, opened, clicked or bounced, and customer replies arrive classified inside the platform and stop automated follow-ups automatically."
+          }
+        ]
+      }
+    },
+    {
+      "id": "request-price",
+      "type": "lead_form",
+      "variant": "split",
+      "purpose": "conversion",
+      "props": {
+        "heading": "Request iSales pricing for your business",
+        "text": "Tell us your size and activity and we will reply with setup and operation pricing that fits. No single price, because the work differs by business.",
+        "form_key": "site-request-en",
+        "points": [
+          "First year of operation included",
+          "Your brand and your own domain from day one"
+        ],
+        "privacy_note": "[Privacy policy](/en/privacy/) applies to this form.",
+        "visible_fields": [
+          "name",
+          "phone",
+          "email",
+          "message"
+        ]
+      }
+    }
+  ],
+  "design": {
+    "art_direction": "product_led",
+    "color_scheme": "light",
+    "accent": "brand",
+    "typography": "standard",
+    "density": "comfortable",
+    "corners": "soft",
+    "navigation": "minimal",
+    "header_cta": {
+      "label": "Request pricing",
+      "href": "#request-price"
+    },
+    "sticky_mobile_cta": {
+      "label": "Request iSales pricing",
+      "action": "form",
+      "href": "request-price"
+    },
+    "animation": "subtle"
   },
-  {
-   "id": "targeting",
-   "type": "isales_journey",
-   "variant": "targeting",
-   "purpose": "interest",
-   "props": {
-    "eyebrow": "Step 1 · Discover",
-    "heading": "Finds the right companies and ranks them by fit",
-    "intro": "A company directory with fit scores and contact channels, and a missing-contact queue that completes itself when a channel is added.",
-    "points": [
-     "Deduplication by domain, email and mobile",
-     "Full company profile: stats, pipeline, message history",
-     "Bulk actions: archive or add to a campaign at once"
-    ]
-   }
-  },
-  {
-   "id": "drafting",
-   "type": "isales_journey",
-   "variant": "drafting",
-   "purpose": "desire",
-   "props": {
-    "eyebrow": "Step 2 · Draft",
-    "heading": "Personalized messages, with no invented claims",
-    "intro": "The agent drafts from a structured style guide and your business knowledge; any claim about a prospect needs a sourced link and date.",
-    "points": [
-     "An evidence gate rejects contradictory claims",
-     "Tone formats for email and WhatsApp",
-     "Merge-tag preview and managed signature"
-    ]
-   }
-  },
-  {
-   "id": "campaigns",
-   "type": "isales_journey",
-   "variant": "campaigns",
-   "purpose": "value_demonstration",
-   "props": {
-    "eyebrow": "Step 3 · Send",
-    "heading": "Campaigns and an automated journey, with your approval first if you want it",
-    "intro": "Follow-up steps with triggers and delays, A/B testing across versions, and email and WhatsApp sending inside windows and daily limits that protect your domain.",
-    "points": [
-     "Manual approval or restricted auto-send, you decide",
-     "Eligibility checks, dedup, blocklist and unsubscribe",
-     "Sending-health board: delivery, bounce, complaints"
-    ]
-   }
-  },
-  {
-   "id": "tracking",
-   "type": "isales_journey",
-   "variant": "tracking",
-   "purpose": "value_demonstration",
-   "props": {
-    "eyebrow": "Step 4 · Track",
-    "heading": "Know what happened to every message, moment by moment",
-    "intro": "A full tracking line: created, approved, sent, delivered, opened, clicked, or bounced, with exact dates.",
-    "points": [
-     "Per-step journey analytics",
-     "Conversion funnel and its weakest point",
-     "Time opportunities spend in each stage"
-    ]
-   }
-  },
-  {
-   "id": "inbox",
-   "type": "isales_journey",
-   "variant": "inbox",
-   "purpose": "trust_building",
-   "props": {
-    "eyebrow": "Step 5 · Reply",
-    "heading": "Replies arrive classified, and follow-ups stop on their own",
-    "intro": "A reply inbox that classifies every reply: interested, needs review, stop request, auto-reply, with the message, attachments and customer context.",
-    "points": [
-     "Retargeting grouped by reason: cold, due, awaiting reply",
-     "Notifications with direct links to the action",
-     "Instant search across companies, opportunities and messages"
-    ]
-   }
-  },
-  {
-   "id": "pipeline",
-   "type": "isales_journey",
-   "variant": "pipeline",
-   "purpose": "decision",
-   "props": {
-    "eyebrow": "Step 6 · Deal",
-    "heading": "A visual pipeline from first contact to close",
-    "intro": "A board by stage, deal recording that feeds revenue figures, and structured loss reasons that feed loss analysis.",
-    "points": [
-     "Status strip: sent, opened, clicked counts",
-     "Timeline merging activities and email events",
-     "Built-in landing pages with visit counting",
-     "TikTok workflow: review, scheduling, performance"
-    ]
-   }
-  },
-  {
-   "id": "revenue",
-   "type": "isales_journey",
-   "variant": "revenue",
-   "purpose": "decision",
-   "props": {
-    "eyebrow": "Result · Revenue",
-    "heading": "Numbers that prove return, not impressions",
-    "intro": "A revenue and return tab: annual contract value, recurring revenue, average deal, win rate, and revenue attributed to each campaign.",
-    "points": [
-     "Command center with today's attention list",
-     "Six-month revenue trend and CSV export",
-     "Full Arabic interface, mobile and desktop"
-    ]
-   }
-  },
-  {
-   "id": "white-label",
-   "type": "isales_journey",
-   "variant": "white_label",
-   "purpose": "decision",
-   "props": {
-    "eyebrow": "White Label",
-    "heading": "Your brand up front",
-    "intro": "A platform under your brand, on your own domain, hosted on our server, first year of operation included, no code handover. Buying and transferring the code is a separate option whenever you ask.",
-    "points": [
-     "Priced after knowing your size and required work",
-     "Your data is exportable on transfer",
-     "Your brand and your own domain from day one"
-    ]
-   }
-  },
-  {
-   "id": "faq",
-   "type": "faq",
-   "variant": "accordion",
-   "purpose": "objection_handling",
-   "props": {
-    "heading": "Questions before requesting pricing",
-    "items": [
-     {
-      "q": "What is iSales White Label?",
-      "a": "The Automated Sales & Marketing System run by a connected AI agent: it targets companies and launches campaigns, drafts messages, schedules and sends, tracks opens, clicks and replies, and manages pipeline and revenue, delivered under your brand and on your own domain."
-     },
-     {
-      "q": "How much does iSales cost?",
-      "a": "There is no single displayed price because setup varies with your size and scope. Request pricing through the form and we will reply with pricing that fits, with the first year of operation included."
-     },
-     {
-      "q": "Do I own the code?",
-      "a": "The base model is operation on NX servers under your identity without code handover. Buying and transferring the code is a separate option priced on request, and your data is exportable."
-     },
-     {
-      "q": "Does it send WhatsApp and email?",
-      "a": "Yes, email and WhatsApp campaigns with ready tone formats, optional approval before sending, daily limits, eligibility checks, blocklist and unsubscribe."
-     },
-     {
-      "q": "How do I know messages arrived and opened?",
-      "a": "Every message has a tracking line: sent, delivered, opened, clicked or bounced, and customer replies arrive classified inside the platform and stop automated follow-ups automatically."
-     }
-    ]
-   }
-  },
-  {
-   "id": "request-price",
-   "type": "lead_form",
-   "variant": "split",
-   "purpose": "conversion",
-   "props": {
-    "heading": "Request iSales pricing for your business",
-    "text": "Tell us your size and activity and we will reply with setup and operation pricing that fits. No single price, because the work differs by business.",
-    "form_key": "site-request-en",
-    "points": [
-     "First year of operation included",
-     "Your brand and your own domain from day one"
+  "strategy": {
+    "objective": "Qualified pricing requests for iSales White Label from businesses and agencies",
+    "icp": "Businesses and agencies selling to other companies that need an automated sales and marketing system under their brand",
+    "pain_points": [
+      "Manual prospect follow-up gets lost",
+      "No visibility into opens or replies"
     ],
-    "privacy_note": "[Privacy policy](/en/privacy/) applies to this form."
-   }
+    "desired_outcomes": [
+      "A pipeline that runs itself and is measured"
+    ],
+    "awareness_level": "solution_aware",
+    "funnel_stage": "BOFU",
+    "buying_motivation": "More sales with a small team",
+    "objections": [
+      "Price not displayed",
+      "Code ownership"
+    ],
+    "search_intent": "automated sales and marketing system white label",
+    "traffic_source": "affiliate",
+    "usp": "Agent researches and drafts, platform executes and measures, under the client brand and domain",
+    "value_proposition": "From discovering a company to the deal in one system under your brand, on your own domain",
+    "offer_strategy": "No displayed prices, request-pricing form",
+    "primary_conversion_goal": "request_quote",
+    "secondary_conversion_goal": "learn_more",
+    "copy_framework": "storytelling",
+    "art_direction_notes": "One customer journey, framed screen simulations, different motion per section, NX identity"
+  },
+  "seo": {
+    "title": "Automated Sales & Marketing System | iSales White Label",
+    "description": "Automated Sales & Marketing System run by an AI agent: company targeting and campaign launch, verified drafting, email and WhatsApp campaigns, tracking and pipeline.",
+    "primary_keyword": "automated sales and marketing system",
+    "secondary_keywords": [
+      "company targeting and campaign launch",
+      "automated email WhatsApp campaigns"
+    ],
+    "semantic_keywords": [
+      "company targeting",
+      "email open tracking",
+      "sales pipeline"
+    ],
+    "long_tail_keywords": [
+      "automated lead follow-up system for companies"
+    ],
+    "search_intent": "commercial",
+    "related_queries": [
+      "How to follow up leads automatically?"
+    ],
+    "internal_links": [
+      "/landing/en/",
+      "/en/services/automation360/"
+    ],
+    "unique_value": "A full customer journey in one system under client identity, not just a sending tool",
+    "schema_type": "SoftwareApplication",
+    "breadcrumb_label": "Automated Sales & Marketing System"
+  },
+  "social": {
+    "og_title": "Automated Sales & Marketing System | iSales White Label by NX",
+    "og_description": "A platform under your brand, on your own domain. Request pricing.",
+    "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/landing/isales-white-label/2027/01/isales-share-en-cb6d47c6.jpg",
+    "image_alt": "Automated Sales & Marketing System, iSales White Label by NX Solutions",
+    "x_card": "summary_large_image"
+  },
+  "card": {
+    "summary": "Automated Sales & Marketing System run by an AI agent: targets companies and launches campaigns, under your brand and on your own domain. Request pricing.",
+    "cover": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/landing/isales-white-label/2027/01/isales-share-en-cb6d47c6.jpg",
+    "cover_alt": "Automated Sales & Marketing System, iSales White Label",
+    "campaign_type_label": "White Label"
+  },
+  "conversion": {
+    "primary_goal": "request_quote",
+    "secondary_goal": "learn_more"
+  },
+  "affiliate": {
+    "enabled": true,
+    "audience": "Businesses and agencies selling to other companies",
+    "marketing_notes": "No displayed prices, sold by pricing request. Commission 15% first five clients, then 20%."
   }
- ],
- "design": {
-  "art_direction": "product_led",
-  "color_scheme": "light",
-  "accent": "brand",
-  "typography": "standard",
-  "density": "comfortable",
-  "corners": "soft",
-  "navigation": "minimal",
-  "header_cta": {
-   "label": "Request pricing",
-   "href": "#request-price"
-  },
-  "sticky_mobile_cta": {
-   "label": "Request iSales pricing",
-   "action": "form",
-   "href": "request-price"
-  },
-  "animation": "subtle"
- },
- "strategy": {
-  "objective": "Qualified pricing requests for iSales White Label from businesses and agencies",
-  "icp": "Businesses and agencies selling to other companies that need an automated sales and marketing system under their brand",
-  "pain_points": [
-   "Manual prospect follow-up gets lost",
-   "No visibility into opens or replies"
-  ],
-  "desired_outcomes": [
-   "A pipeline that runs itself and is measured"
-  ],
-  "awareness_level": "solution_aware",
-  "funnel_stage": "BOFU",
-  "buying_motivation": "More sales with a small team",
-  "objections": [
-   "Price not displayed",
-   "Code ownership"
-  ],
-  "search_intent": "automated sales and marketing system white label",
-  "traffic_source": "affiliate",
-  "usp": "Agent researches and drafts, platform executes and measures, under the client brand and domain",
-  "value_proposition": "From discovering a company to the deal in one system under your brand, on your own domain",
-  "offer_strategy": "No displayed prices, request-pricing form",
-  "primary_conversion_goal": "request_quote",
-  "secondary_conversion_goal": "learn_more",
-  "copy_framework": "storytelling",
-  "art_direction_notes": "One customer journey, framed screen simulations, different motion per section, NX identity"
- },
- "seo": {
-  "title": "Automated Sales & Marketing System | iSales White Label",
-  "description": "Automated Sales & Marketing System run by an AI agent: company targeting and campaign launch, verified drafting, email and WhatsApp campaigns, tracking and pipeline.",
-  "primary_keyword": "automated sales and marketing system",
-  "secondary_keywords": [
-   "company targeting and campaign launch",
-   "automated email WhatsApp campaigns"
-  ],
-  "semantic_keywords": [
-   "company targeting",
-   "email open tracking",
-   "sales pipeline"
-  ],
-  "long_tail_keywords": [
-   "automated lead follow-up system for companies"
-  ],
-  "search_intent": "commercial",
-  "related_queries": [
-   "How to follow up leads automatically?"
-  ],
-  "internal_links": [
-   "/landing/en/",
-   "/en/services/automation360/"
-  ],
-  "unique_value": "A full customer journey in one system under client identity, not just a sending tool",
-  "schema_type": "SoftwareApplication",
-  "breadcrumb_label": "Automated Sales & Marketing System"
- },
- "social": {
-  "og_title": "Automated Sales & Marketing System | iSales White Label by NX",
-  "og_description": "A platform under your brand, on your own domain. Request pricing.",
-  "image": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/landing/isales-white-label/2027/01/isales-share-en-cb6d47c6.jpg",
-  "image_alt": "Automated Sales & Marketing System, iSales White Label by NX Solutions",
-  "x_card": "summary_large_image"
- },
- "card": {
-  "summary": "Automated Sales & Marketing System run by an AI agent: targets companies and launches campaigns, under your brand and on your own domain. Request pricing.",
-  "cover": "https://pub-c9deab024d154a8e802f9651f954ec00.r2.dev/hub/landing/isales-white-label/2027/01/isales-share-en-cb6d47c6.jpg",
-  "cover_alt": "Automated Sales & Marketing System, iSales White Label",
-  "campaign_type_label": "White Label"
- },
- "conversion": {
-  "primary_goal": "request_quote",
-  "secondary_goal": "learn_more"
- },
- "affiliate": {
-  "enabled": true,
-  "audience": "Businesses and agencies selling to other companies",
-  "marketing_notes": "No displayed prices, sold by pricing request. Commission 15% first five clients, then 20%."
- }
 }

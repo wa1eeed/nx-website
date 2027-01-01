@@ -132,3 +132,11 @@ folder: publishing still goes through the Hub quality gate.
   the companies/commercial-activities product. Do not mix the two.
 - SEO/AEO/GEO fields filled; llms entries generate from the published
   summary in the same batch. Regression: `orbit-landing` 4/4.
+
+- Short form + realistic Orbit screens (owner 2027-01-01): all three
+  white-label documents set `visible_fields: [name, phone, email, message]`
+  on `lead_form`, so only four fields render (the shared `site-request`
+  definition keeps its internal wizard/CRM fields for the site). Orbit
+  simulations were rebuilt as realistic panel screens (rail, sample
+  business, avatars, pills, timelines, charts) after the owner called the
+  first examples plain.

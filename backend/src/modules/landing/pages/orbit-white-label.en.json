@@ -203,7 +203,13 @@
           "First operating year included",
           "On your own domain in your identity from day one"
         ],
-        "privacy_note": "By sending the form you agree to the [privacy policy](/en/privacy/)"
+        "privacy_note": "By sending the form you agree to the [privacy policy](/en/privacy/)",
+        "visible_fields": [
+          "name",
+          "phone",
+          "email",
+          "message"
+        ]
       }
     }
   ],
