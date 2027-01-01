@@ -170,3 +170,6 @@ folder: publishing still goes through the Hub quality gate.
   وانتشارها», Orbit alone after first definition; Business Hub ar/en archived with 301 to Orbit, offer card
   and commission continue on Orbit, name retired from live surfaces.
   Summary/SEO/card/affiliate/FAQ updated in the same batch for llms/SEO.
+  Package heading (owner wording, 2027-01-01): «نظام ذكي متكامل: موقع رسمي
+  مدمج، ومحتوى مؤتمت، ونشر اجتماعي يعمل عنك». Countdown shows the date
+  only, no announcement source link (countdown source is optional in code).
