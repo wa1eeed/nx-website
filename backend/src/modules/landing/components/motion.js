@@ -49,47 +49,6 @@ function headline(p) {
   return h.replace(hl, `<span class="lpx-hl">${hl}</span>`);
 }
 
-// MacBook Scroll (owner 6.166): a laptop lid that opens and grows as the visitor
-// scrolls, with a real product screenshot inside the screen frame. The idea is
-// reimplemented in NX identity (no third-party code or assets). Server-rendered
-// open and readable without JS; landing.js only writes --mac-p (0..1) from the
-// scroll position, and CSS turns it into lid angle, scale and glare. Reduced
-// motion and animation:none pages keep the open, static laptop.
-function macFrame(image, title = '') {
-  if (!image) return '';
-  const wh = image.width && image.height ? ` width="${image.width}" height="${image.height}"` : '';
-  return `<figure class="lpx-mac" data-lpx-mac${title ? ` aria-label="${esc(title)}"` : ''}>
-<div class="lpx-mac-lid"><span class="lpx-mac-cam" aria-hidden="true"></span><div class="lpx-mac-screen"><img src="${esc(image.src)}" alt="${esc(image.alt)}"${wh} loading="lazy" decoding="async"><span class="lpx-mac-glare" aria-hidden="true"></span></div></div>
-<div class="lpx-mac-base" aria-hidden="true"><span></span></div>
-${image.caption ? `<figcaption>${esc(image.caption)}</figcaption>` : ''}</figure>`;
-}
-function macItem(it, i, ctx) {
-  return `<article class="lpx-mac-item">
-<div class="lpx-mac-copy"><p class="lpx-mac-n mono" aria-hidden="true">${String(i + 1).padStart(2, '0')}</p>${it.eyebrow ? `<p class="eyebrow">${esc(it.eyebrow)}</p>` : ''}<h3>${esc(it.title)}</h3>${it.text ? `<p>${inline(it.text)}</p>` : ''}${pointsList(it.points)}${it.cta ? buttons([it.cta], ctx) : ''}</div>
-<div class="lpx-mac-stage">${macFrame(it.image, it.title)}</div></article>`;
-}
-
-
-// Text countdown for the inline phrase (owner 6.168): "19 يوم و4 ساعات و12 دقيقة و30 ثانية".
-// landing.js carries the same formatter so the phrase ticks with the clock cells.
-function countText(ms, lang) {
-  const t = Math.max(0, Math.floor(ms / 1000));
-  const v = [Math.floor(t / 86400), Math.floor(t / 3600) % 24, Math.floor(t / 60) % 60, t % 60];
-  if (lang === 'en') {
-    const u = ['day', 'hour', 'minute', 'second'];
-    const parts = v.map((n, i) => n ? `${n} ${u[i]}${n === 1 ? '' : 's'}` : '').filter(Boolean);
-    return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : (parts[0] || '0 seconds');
-  }
-  const ar = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `${n} ${few}` : `${n} ${many}`;
-  const parts = [
-    v[0] ? ar(v[0], 'يوم واحد', 'يومان', 'أيام', 'يوم') : '',
-    v[1] ? ar(v[1], 'ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة') : '',
-    v[2] ? ar(v[2], 'دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة') : '',
-    v[3] ? ar(v[3], 'ثانية واحدة', 'ثانيتان', 'ثوانٍ', 'ثانية') : '',
-  ].filter(Boolean);
-  return parts.length ? parts.join(' و') : '0 ثانية';
-}
-
 function register(def) {
   def({
     type: 'ticker', category: 'attention', variants: ['marquee', 'static'],
@@ -103,14 +62,11 @@ function register(def) {
   });
   def({
     type: 'countdown', category: 'attention', variants: ['band', 'card'],
-    description: 'Live countdown to a REAL date (a regulatory deadline, a launch, an event) with its public source. Not for invented urgency: source_url is required and the date must be true. Opt-in inline_phrase (owner 6.168) adds one sentence with the remaining time as coloured text in parentheses, e.g. "ينتهي العرض خلال (19 يوم و4 ساعات…) بتوقيت الرياض" / "The offer ends in (19 days…) Riyadh time" — no date or clock time in the phrase; the professional days/hours/minutes/seconds clock stays, the source date line drops its date to avoid repetition, and done_text replaces the phrase when the offer ends. Without inline_phrase nothing changes (regulatory countdowns keep their date line).',
-    schema: { type: 'object', required: ['heading', 'target', 'source_label', 'source_url'], properties: { eyebrow: T(60), heading: HEADING, text: RICH(300),
+    description: 'Live countdown to a REAL date (a regulatory deadline, a launch, an event, or the end of an NX offer). Not for invented urgency: the date must be true. source_url/source_label are optional and shown only when a public announcement should be cited.',
+    schema: { type: 'object', required: ['heading', 'target'], properties: { eyebrow: T(60), heading: HEADING, text: RICH(300),
       target: T(40, 10, { format: 'date_time', description: 'ISO date or date-time of the real deadline.' }),
       source_label: T(120, 2, { description: 'Who announced the date, e.g. "هيئة الزكاة والضريبة والجمارك".' }),
       source_url: T(400, 8, { format: 'link', description: 'Public https link to the announcement.' }),
-      inline_phrase: { type: 'object', description: 'Opt-in inline sentence around a live text countdown in parentheses. Empty object uses the defaults for the page language.',
-        properties: { before: T(80, 2, { description: 'Text before the parentheses, e.g. "ينتهي العرض خلال" / "The offer ends in".' }),
-          after: T(80, 2, { description: 'Text after the parentheses, e.g. "بتوقيت الرياض" / "Riyadh time". No date or clock time here.' }) } },
       done_text: T(160, 2, { description: 'Shown after the date has passed.' }), cta: CTA } },
     render: (p, s, ctx) => {
       const L = ctx.lang === 'en' ? 'en' : 'ar';
@@ -119,18 +75,9 @@ function register(def) {
       const ms = Math.max(0, t - Date.now());
       const v = [Math.floor(ms / 864e5), Math.floor(ms / 36e5) % 24, Math.floor(ms / 6e4) % 60, Math.floor(ms / 1e3) % 60];
       const date = new Date(t).toLocaleDateString(L === 'en' ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Riyadh' });
-      const ip = p.inline_phrase;
-      const done = ms <= 0;
-      const doneText = p.done_text || (L === 'en' ? 'The offer has ended' : 'انتهى العرض');
-      const phrase = ip ? (done
-        ? `<p class="lpx-count-inline is-done" data-count-inline>${esc(doneText)}</p>`
-        : `<p class="lpx-count-inline" data-count-inline>${esc(ip.before || (L === 'en' ? 'The offer ends in' : 'ينتهي العرض خلال'))} (<span class="lpx-count-text" data-lpx-count-text data-lang="${L}">${esc(countText(ms, L))}</span>) ${esc(ip.after || (L === 'en' ? 'Riyadh time' : 'بتوقيت الرياض'))}</p>`) : '';
-      const src = ip
-        ? `<p class="lpx-count-src">${icon('clock')}<a href="${esc(p.source_url)}" rel="noopener" target="_blank">${esc(p.source_label)}</a></p>`
-        : `<p class="lpx-count-src">${icon('clock')}<time datetime="${esc(new Date(t).toISOString())}">${esc(date)}</time> · <a href="${esc(p.source_url)}" rel="noopener" target="_blank">${esc(p.source_label)}</a></p>`;
-      return `<div class="wrap"><div class="lpx-count lpx-count-${s.variant || 'band'}${done ? ' is-done' : ''}" data-lpx-count="${esc(new Date(t).toISOString())}"${p.done_text ? ` data-done="${esc(p.done_text)}"` : ''}>
-<div class="lpx-count-copy">${p.eyebrow ? `<p class="eyebrow">${esc(p.eyebrow)}</p>` : ''}<h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}${phrase}
-${src}</div>
+      return `<div class="wrap"><div class="lpx-count lpx-count-${s.variant || 'band'}" data-lpx-count="${esc(new Date(t).toISOString())}"${p.done_text ? ` data-done="${esc(p.done_text)}"` : ''}>
+<div class="lpx-count-copy">${p.eyebrow ? `<p class="eyebrow">${esc(p.eyebrow)}</p>` : ''}<h2>${esc(p.heading)}</h2>${p.text ? `<p>${inline(p.text)}</p>` : ''}
+<p class="lpx-count-src">${icon('clock')}<time datetime="${esc(new Date(t).toISOString())}">${esc(date)}</time>${p.source_url && p.source_label ? ` · <a href="${esc(p.source_url)}" rel="noopener" target="_blank">${esc(p.source_label)}</a>` : ''}</p></div>
 <div class="lpx-count-clock" role="timer" aria-live="off">${v.map((n, i) => `<div><b class="mono" data-u="${i}">${String(n).padStart(2, '0')}</b><span>${lab[i]}</span></div>`).join('')}</div>
 ${p.cta ? `<div class="lpx-count-cta">${buttons([p.cta], ctx)}</div>` : ''}</div></div>`;
     },
@@ -214,15 +161,6 @@ ${sc.toast ? `<div class="lpx-sim2-toast" data-toast>${icon('check')}<span><b>${
     },
   });
   def({
-    type: 'macbook_scroll', category: 'persuasion', variants: ['stack'],
-    description: 'MacBook Scroll tour (owner 6.166): one section holding 1 to 6 laptops stacked vertically; each lid opens and the laptop grows as the visitor scrolls, with a real product screenshot inside the screen frame. Use for a dashboard/product tour instead of three separate product_showcase sections (saves section slots). Screenshots must be real product screens; illustrative data must be labelled in the caption or text. Without JS or with reduced motion each laptop renders open and static.',
-    schema: { type: 'object', required: ['items'], properties: { ...headProps, cta: CTA,
-      items: list({ type: 'object', required: ['title', 'image'], properties: {
-        eyebrow: T(60), title: T(90, 2), text: RICH(320), image: IMAGE,
-        points: list(T(120, 2), 4, 0), cta: CTA } }, 6, 1) } },
-    render: (p, s, ctx) => `<div class="wrap">${head(p)}<div class="lpx-macs">${p.items.map((it, i) => macItem(it, i, ctx)).join('')}</div>${p.cta ? buttons([p.cta], ctx) : ''}</div>`,
-  });
-  def({
     type: 'stories', category: 'persuasion', variants: ['rings'],
     description: 'Story circles (owner 6.73): round thumbnails with an animated ring like a new story; a tap opens a full-screen 9:16 story player with progress bars, tap or swipe to move, a sound switch and a CTA that can prefill the page form. Use short vertical videos (about 20 to 30 s) that show one thing each, e.g. a sector demo. Label illustrative content as such (note).',
     schema: { type: 'object', required: ['items'], properties: { ...headProps,
@@ -238,4 +176,4 @@ ${sc.toast ? `<div class="lpx-sim2-toast" data-toast>${icon('check')}<span><b>${
   });
 }
 
-module.exports = { register, stage, headline, qrPattern, FLOW, macFrame, macItem, countText };
+module.exports = { register, stage, headline, qrPattern, FLOW };
