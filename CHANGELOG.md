@@ -11,38 +11,13 @@ are named here.
 
 ## [Unreleased]
 
-- Booking sector page rewritten as a custom build (owner 2027-01-01):
-  «منصة حجوزات تبنى بعلامتك» / "A Booking Platform Built Under Your
-  Brand" for whoever wants a platform built from scratch with their
-  own integrations and booking rules, explicitly not a ready system;
-  the ready offer stays the Smart Booking System landing page, linked
-  from the answer block. Distinct deep forest-teal/amber/cream
-  identity (sector-booking.css v4), hero phone simulation labelled as
-  a booking journey under the client brand, unified header/menu/footer
-  untouched, short form. Its offer card leaves the offers hub and
-  marketer portal (commission archived, attribution kept). llms names
-  the custom-build intent in both languages.
-
-- Agent-Ready landing merged into the service page (owner 2027-01-01):
-  the landing page and the service page carried the same name, promise
-  and KYA content and competed for one query. The service page stays;
-  it gains the landing page's clearer package outcomes and richer
-  sector examples (ar/en, static HTML and prepared documents). The
-  landing page is archived with a 301 to the service page, and its
-  offers-hub / marketer-portal card becomes a site-page offer card
-  pointing at the service page at the same commission, so marketer
-  links and attribution survive. `save_site_offer` joins the site-offer
-  MCP tools. llms names the three scopes and sector examples.
-
-- Offers cleanup, first approved batch (owner 2027-01-01): the ZATCA
-  Fatoora landing page is deleted radically with a 301 to NX Connect and
-  its homepage offer card removed; blockchain, insurtech, proptech,
-  healthtech and on-demand sector cards leave the offers hub and
-  marketer portal while their site pages stay live, commission rules
-  archived and attribution history kept. Site-offer listing/removal is
-  now exposed to MCP (`list_site_offers`, `remove_site_offer`) through
-  the same service and audit as admin. llms regenerates from live
-  offers, so removed cards leave it in the same batch.
+- Business Hub merged into Orbit (owner 2027-01-01): Orbit page renamed «منصة NX Orbit لموقع منشأتك وانتشارها» and keeps it;
+  name «منصة Orbit لموقع منشأتك وانتشارها» and gained the transferred
+  «باقة التشغيل الكامل من NX» at SAR 4,900 instead of 9,800 before VAT
+  until 12 January 2027 with countdown, a short pain opening, record-expiry
+  warnings and tender opportunities with two real cropped panel
+  screenshots. Business Hub ar/en archived with 301 to Orbit; offer card
+  and commission continue on Orbit. Business Hub name retired live.
 
 - Orbit offer card renamed and recoloured (owner 2027-01-01): the owner
   rejected the offer-card name, card image and plum/lime colours as very

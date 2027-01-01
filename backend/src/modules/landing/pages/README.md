@@ -160,3 +160,13 @@ folder: publishing still goes through the Hub quality gate.
   payment gateway on the business's own keys, verification quotas). FAQ
   and answer-first summary name all 23, so llms/SEO/AEO/GEO update in the
   same publish batch. Guard: exactly 23 module cards in `orbit-landing`.
+
+- Business Hub merge (owner 2027-01-01): Business Hub strengths moved into
+  Orbit — short pain opening, «باقة التشغيل الكامل من NX» SAR 4,900 instead
+  of 9,800 before VAT until 12 January 2027 with countdown and no monthly
+  operating package, record-expiry warnings and tender opportunities with
+  two real panel screenshots cropped to hide account email/CR/sidebar
+  (media 144/145). Brand «NX Orbit»; page/offer-card name «منصة NX Orbit لموقع منشأتك
+  وانتشارها», Orbit alone after first definition; Business Hub ar/en archived with 301 to Orbit, offer card
+  and commission continue on Orbit, name retired from live surfaces.
+  Summary/SEO/card/affiliate/FAQ updated in the same batch for llms/SEO.
